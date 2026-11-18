@@ -208,13 +208,16 @@ before it."
                    :params (list :sessionId session-id
                                  :prompt (vector (list :type "text"
                                                        :text "answer")))))
-            (yeah-check--await
-             (lambda ()
-               (and (cl-find-if (lambda (text)
-                                  (equal (yeah-check--answer) text))
-                                 (yeah-check--agent-messages))
-                    t))
-             30))))
+            ;; The wait is for the end of the turn and not for the equality
+            ;; of the text: the response to the prompt leaves when the run
+            ;; is done, and the message of the agent is on the wire before
+            ;; it.  The equality of the text is the assertion of the check
+            ;; and not the condition of the wait: a wait that asks for the
+            ;; equality waits the whole timeout on every run that the
+            ;; control has broken, and the loop of twenty runs of the check
+            ;; that decides its verdict costs a minute and not ten minutes
+            ;; because of this line.
+            (yeah-check--await-response process 3 30))))
     ;; the bytes on the wire
     (let* ((answer (yeah-check--answer))
            (expected (encode-coding-string answer 'utf-8))
