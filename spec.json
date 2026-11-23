@@ -1,5 +1,5 @@
 {
-  "schema_version": 5,
+  "schema_version": 6,
   "goal": {
     "text": "Yeah is an Emacs Lisp agent harness: the harness runs in a dedicated Emacs process (the service placement); the model goes through gptel, every tool goes through the registry and the permission system, the session log stays append-only, and the editor reaches it through the bridge or an ACP/MCP client",
     "scope": [
@@ -16,10 +16,7 @@
       "text": "every file under lib/ byte-compiles without errors and without warnings",
       "scope": [ "lib/", "scripts/dev" ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         { "kind": "verifier", "spec": "./scripts/dev byte-compile-all" }
       ],
@@ -33,10 +30,7 @@
       "text": "all ERT unit tests pass",
       "scope": [ "lib/", "tests/unit/" ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         { "kind": "verifier", "spec": "./scripts/dev ert tests/unit/*.el" }
       ],
@@ -53,10 +47,7 @@
         "tests/checks/check-wire-cancel-preempts.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -75,10 +66,7 @@
         "lib/yeah-bridge.el", "tests/checks/check-bridge-live-server.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -98,10 +86,7 @@
         "tests/checks/check-concurrent-sessions.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -121,10 +106,7 @@
         "tests/checks/check-wire-speaks-over-stdio.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -144,10 +126,7 @@
         "tests/checks/check-runtime-stays-responsive.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -167,10 +146,7 @@
         "tests/checks/check-product-installs.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -190,10 +166,7 @@
         "lib/yeah-acp.el", "tests/checks/check-run-registries.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -213,10 +186,7 @@
         "tests/checks/check-service-lifecycle.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -236,10 +206,7 @@
         "tests/checks/check-client-drives-service.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -259,10 +226,7 @@
         "lib/yeah-client.el", "tests/checks/check-service-ui.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -282,10 +246,7 @@
         "tests/checks/check-a-text-answer-does-not-end-a-supervised-run.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -305,10 +266,7 @@
         "tests/unit/test-yeah-control.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -328,10 +286,7 @@
         "tests/checks/check-service-permissions.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -351,10 +306,7 @@
         "tests/checks/check-registry-async.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -375,10 +327,7 @@
         "tests/checks/check-a-text-answer-does-not-end-a-supervised-run.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -402,10 +351,7 @@
         "tests/checks/check-tool-descriptions.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -425,10 +371,7 @@
         "tests/checks/check-todo.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -448,10 +391,7 @@
         "tests/checks/check-git-tools.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -471,10 +411,7 @@
         "tests/unit/test-yeah-files.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -494,10 +431,7 @@
         "tests/checks/check-wire-permission.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -517,10 +451,7 @@
         "tests/checks/check-service-ui-permission.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -540,10 +471,7 @@
         "tests/checks/check-service-socket-is-private.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -563,10 +491,7 @@
         "tests/checks/check-client-sees-service-death.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -586,10 +511,7 @@
         "tests/checks/check-service-init-file.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -609,10 +531,7 @@
         "tests/checks/check-session-log-append-only.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -632,10 +551,7 @@
         "tests/checks/check-sessions-have-a-tree.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -655,10 +571,7 @@
         "tests/checks/check-session-exports-to-org.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -679,10 +592,7 @@
         "tests/checks/check-interactive-journey.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -703,10 +613,7 @@
         "tests/checks/check-interface-renders-events.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -726,10 +633,7 @@
         "tests/checks/check-acp-dispatcher-routes-every-method.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -748,10 +652,7 @@
         "lib/yeah-acp.el", "tests/checks/check-acp-third-party-client.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -771,10 +672,7 @@
         "tests/checks/check-approvals-have-reply-kinds.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -794,10 +692,7 @@
         "tests/checks/check-emcp-registry-matches-schema.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -817,10 +712,7 @@
         "tests/checks/check-events-are-typed.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -839,10 +731,7 @@
         "lib/", "tests/checks/check-gptel-hooks-live-in-one-module.sh"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -862,10 +751,7 @@
         "tests/checks/check-gptel-is-the-only-call-site.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -884,10 +770,7 @@
         "lib/yeah-gptel.el", "tests/checks/check-gptel-request-shape.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -908,10 +791,7 @@
         "tests/checks/check-three-placements.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -931,10 +811,7 @@
         "tests/checks/check-subagent-depth-limit-is-enforced.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -953,10 +830,7 @@
         "lib/yeah-codes.el", "tests/checks/check-ptc-sandbox-restricts.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -977,10 +851,7 @@
         "tests/checks/check-agent-loop-wired.sh"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -1000,10 +871,7 @@
         "tests/checks/check-client-disconnect-during-permission.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -1023,10 +891,7 @@
         "tests/checks/check-tools-run-in-parallel.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -1045,10 +910,7 @@
         "lib/yeah-runtime.el", "tests/checks/check-runtime-never-blocks.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -1068,10 +930,7 @@
         "lib/yeah-session.el", "tests/checks/check-model-turn-runs.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -1092,10 +951,7 @@
         "tests/checks/check-turn-handles-tool-failures.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -1115,10 +971,7 @@
         "tests/checks/check-turn-compacts-asynchronously.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -1139,10 +992,7 @@
         "tests/checks/check-coding-tools-end-to-end.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -1162,10 +1012,7 @@
         "tests/checks/check-compaction-is-a-model-call.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -1185,10 +1032,7 @@
         "tests/checks/check-compaction-keeps-sources.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -1208,10 +1052,7 @@
         "tests/unit/test-yeah-ui.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -1231,10 +1072,7 @@
         "tests/unit/test-yeah-journal.el", "tests/unit/test-yeah-faces.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -1255,10 +1093,7 @@
         "tests/checks/check-service-ui.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -1275,10 +1110,7 @@
       "text": "A narration nudge names the exact next call: the unused path tool, the file the model named, and on a repeat it requires the next answer to contain the tool call, not another plan.",
       "scope": [ "lib/yeah-turn.el", "tests/unit/test-yeah-control.el" ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -1297,10 +1129,7 @@
         "lib/yeah-bridge.el", "tests/checks/check-bridge-keeps-the-answer.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -1316,14 +1145,12 @@
       "id": "the-bridge-check-decides-the-race-by-construction",
       "text": "the check of the bridge gives the same verdict on ten consecutive runs of the control, and the control bites on each of them",
       "scope": [
-        "lib/yeah-bridge.el", "tests/checks/check-bridge-keeps-the-answer.el",
+        "lib/yeah-bridge.el",
+        "tests/checks/check-bridge-keeps-the-answer.el",
         "tests/checks/check-bridge-check-decides-the-race-by-construction.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -1343,10 +1170,7 @@
         "tests/unit/test-yeah-control.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -1366,10 +1190,7 @@
         "tests/unit/test-yeah-ui.el", "tests/unit/test-yeah-journal.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -1389,10 +1210,7 @@
         "lib/yeah-service-ui.el", "tests/unit/test-yeah-interaction.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -1411,10 +1229,7 @@
         "lib/yeah-compose.el", "tests/unit/test-yeah-interaction.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -1431,10 +1246,7 @@
       "text": "a Yeah edit or write is previewed as a unified diff of the proposed change, and previewing changes neither the file on disk nor the modification tick or the undo list of a visited buffer",
       "scope": [ "lib/yeah-diff.el", "tests/unit/test-yeah-interaction.el" ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -1453,10 +1265,7 @@
         "lib/yeah-doctor-ui.el", "tests/unit/test-yeah-interaction.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -1475,10 +1284,7 @@
         "lib/yeah-session-list.el", "tests/unit/test-yeah-interaction.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -1495,10 +1301,7 @@
       "text": "the optional Markdown adapter fontifies a copy of the region and copies only face properties into the target buffer, leaving its text, major mode, narrowing, read-only state and modification tick untouched; without the package it is a plain-text no-op",
       "scope": [ "lib/yeah-markdown.el", "tests/unit/test-yeah-markdown.el" ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -1518,10 +1321,7 @@
         "tests/unit/test-yeah-approval.el", "tests/unit/test-yeah-run.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -1541,10 +1341,7 @@
         "tests/unit/test-yeah-acp.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -1564,10 +1361,7 @@
         "tests/checks/check-input-queue-events.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -1587,10 +1381,7 @@
         "tests/checks/check-approval-answers-later.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -1610,10 +1401,7 @@
         "tests/checks/check-wire-control.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -1630,10 +1418,7 @@
       "text": "The self-check proves every task of the task set has a prompt and an executable check that fails on an untouched workspace, and the runner records a harness that could not run as skipped or not-available, never as a pass.",
       "scope": [ "bench/manifest.el", "bench/run-bench.el", "bench/tasks/" ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         { "kind": "verifier", "spec": "./scripts/dev bench" }
       ],
@@ -1649,10 +1434,7 @@
         "lib/yeah.el", "tests/checks/check-yeah-opens-the-service.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -1672,10 +1454,7 @@
         "tests/checks/check-service-control.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -1695,10 +1474,7 @@
         "tests/checks/check-service-tcp.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -1715,10 +1491,7 @@
       "text": "An answer of the model that says nothing is not a result: with supervision the run nudges the model into the action, and without supervision the run fails instead of ending as a finished job.",
       "scope": [ "lib/yeah-turn.el", "tests/unit/test-yeah-control.el" ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -1735,10 +1508,7 @@
       "text": "A nudge that follows an empty answer carries the state of the work — the tools the run already called and the results they returned — and does not name an unused tool as the next call, so that the model continues instead of starting the work over.",
       "scope": [ "lib/yeah-turn.el", "tests/unit/test-yeah-control.el" ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -1755,10 +1525,7 @@
       "text": "An edit of a file that no buffer visits is not refused because of a tick the model could not have read: only a buffer that visits the file hands out a tick, so a tick for a file nobody had open is a guess, and the guard keeps the ticks that a read handed out.",
       "scope": [ "lib/yeah-edit.el", "tests/unit/test-yeah-edit.el" ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -1775,10 +1542,7 @@
       "text": "A run that the provider or the transport to it stopped is recorded as blocked and not as a failure of the agent: a provider that fails is not an agent that fails, and the measurement of nothing is not a failure.",
       "scope": [ "bench/run-bench.el" ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         { "kind": "verifier", "spec": "./scripts/dev bench" }
       ],
@@ -1792,10 +1556,7 @@
       "text": "A decision that arrives while the tools of the previous decision are still running waits for them: the run does not break, the decision is not lost, and the model sees the results of every batch together.",
       "scope": [ "lib/yeah-turn.el", "tests/unit/test-yeah-control.el" ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -1812,10 +1573,7 @@
       "text": "A tool call that is already running is not run again: the model that says the same thing twice runs the tool once, because a tool that runs twice repeats its side effect.",
       "scope": [ "lib/yeah-turn.el", "tests/unit/test-yeah-control.el" ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -1836,10 +1594,7 @@
         "tests/unit/test-yeah-edit.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -1859,10 +1614,7 @@
         "tests/unit/test-yeah-control.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -1882,10 +1634,7 @@
         "tests/unit/test-yeah-version.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -1905,10 +1654,7 @@
         "tests/unit/test-yeah-version-guard.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -1927,10 +1673,7 @@
         "lib/yeah-edit.el", "tests/unit/test-yeah-unsaved-guard.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -1950,10 +1693,7 @@
         "tests/unit/test-yeah-write-guard.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -1973,10 +1713,7 @@
         "tests/unit/test-yeah-untrusted.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -1996,10 +1733,7 @@
         "tests/unit/test-yeah-delegate-preset.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -2019,10 +1753,7 @@
         "tests/unit/test-yeah-delegate-asynchronous.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -2042,10 +1773,7 @@
         "tests/unit/test-yeah-delegate-plan-profile.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -2065,10 +1793,7 @@
         "tests/unit/test-yeah-delegate-journal.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -2087,10 +1812,7 @@
         "lib/yeah-delegate.el", "tests/unit/test-yeah-delegate-short-id.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -2110,10 +1832,7 @@
         "tests/unit/test-yeah-delegate-names-children.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -2133,10 +1852,7 @@
         "tests/unit/test-yeah-delegate-deadline.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -2156,10 +1872,7 @@
         "tests/unit/test-yeah-delegate-restart.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -2179,10 +1892,7 @@
         "tests/unit/test-yeah-delegate-depth-journal.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -2202,10 +1912,7 @@
         "tests/checks/check-bench-names-the-unfinished-shape.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -2225,10 +1932,7 @@
         "tests/checks/check-supervision-is-the-default.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -2248,10 +1952,7 @@
         "tests/checks/check-a-run-that-did-not-finish-is-not-a-success.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -2273,10 +1974,7 @@
         "tests/unit/test-yeah-live-answer.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -2296,10 +1994,7 @@
         "schemas/acp-v1.json", "tests/checks/check-wire-speaks-acp.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -2319,10 +2014,7 @@
         "lib/yeah-service-ui.el", "tests/checks/check-wire-speaks-acp.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -2339,10 +2031,7 @@
       "text": "The words of the agent reach the client: the summary of a finished run travels as the message of the agent (agent_message_chunk), because a model that answers only through the finish tool says nothing else.",
       "scope": [ "lib/yeah-acp.el", "tests/checks/check-wire-speaks-acp.el" ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -2359,10 +2048,7 @@
       "text": "The call of a tool travels with what the tool was called with and what it returned: rawInput holds the arguments of the call as values, and rawOutput holds the result.",
       "scope": [ "lib/yeah-acp.el", "tests/unit/test-yeah-acp.el" ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -2382,10 +2068,7 @@
         "tests/checks/check-wire-carries-the-text.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -2400,13 +2083,18 @@
     {
       "id": "the-wire-check-decides-its-verdict-by-construction",
       "text": "the check of the wire gives the same verdict on twenty consecutive runs of the control, and the control bites on each of them",
-      "scope": ["lib/yeah-wire.el", "tests/checks/check-wire-carries-the-text.el", "tests/checks/check-wire-check-decides-its-verdict-by-construction.el"],
+      "scope": [
+        "lib/yeah-wire.el", "tests/checks/check-wire-carries-the-text.el",
+        "tests/checks/check-wire-check-decides-its-verdict-by-construction.el"
+      ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
-      "requirements": [{"kind": "verifier", "spec": "./scripts/dev check tests/checks/check-wire-check-decides-its-verdict-by-construction.el"}],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-wire-check-decides-its-verdict-by-construction.el"
+        }
+      ],
       "falsifier": "the check of the wire gives different verdicts on consecutive runs of the control, or the control does not bite on one of them",
       "register": "fact",
       "control": "sed -i 's|(message \"wire-text: %s\" failure)|(message \"wire-text: %s at %s\" failure (float-time))|' tests/checks/check-wire-carries-the-text.el",
@@ -2417,10 +2105,7 @@
       "text": "the owner named the order of the next waves on 2026-11-16, and the plan of the project follows that order",
       "scope": [ "docs/PLAN.md" ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "review",
@@ -2437,16 +2122,12 @@
       "id": "the-text-of-the-harness-is-always-text",
       "text": "The text of the harness is always text: the output of a tool and the text of the model are multibyte strings that JSON accepts, and a byte that is not valid UTF-8 stands as the replacement character.",
       "scope": [
-        "lib/yeah-text.el",
-        "lib/yeah-result.el",
+        "lib/yeah-text.el", "lib/yeah-result.el",
         "tests/unit/test-yeah-text.el",
         "tests/checks/check-tool-output-is-valid-text.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -2466,10 +2147,7 @@
         "tests/checks/check-journal-survives-a-record-it-cannot-write.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -2485,17 +2163,12 @@
       "id": "a-tool-that-returns-bytes-does-not-kill-the-harness",
       "text": "A tool that returns bytes that are not text does not kill the harness: the process lives, the journal holds the record of the tool, and the broken byte stands as the replacement character.",
       "scope": [
-        "lib/yeah-process.el",
-        "lib/yeah-result.el",
-        "lib/yeah-session.el",
+        "lib/yeah-process.el", "lib/yeah-result.el", "lib/yeah-session.el",
         "lib/yeah-scheduler.el",
         "tests/checks/check-a-tool-that-returns-bytes-does-not-kill-the-harness.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -2511,15 +2184,11 @@
       "id": "a-run-degrades-when-the-summary-does-not-arrive",
       "text": "A run whose summary does not arrive degrades instead of dying: the journal says that the summary did not arrive, the old outputs of the tools are pruned, and the run goes on.",
       "scope": [
-        "lib/yeah-turn.el",
-        "lib/yeah-context.el",
+        "lib/yeah-turn.el", "lib/yeah-context.el",
         "tests/checks/check-compaction-degrades-when-the-summary-is-missing.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -2539,10 +2208,7 @@
         "tests/checks/check-an-error-record-is-bounded.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -2562,10 +2228,7 @@
         "tests/checks/check-the-noise-of-the-provider-does-not-end-a-working-run.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -2585,10 +2248,7 @@
         "tests/checks/check-the-noise-of-the-provider-does-not-end-a-working-run.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -2604,14 +2264,10 @@
       "id": "the-model-is-told-what-the-run-has-done",
       "text": "The model is told what the run has done: every request of the harness carries the transcript of the run before the prompt, so a model that answers with a plan instead of an action does not start the task over.",
       "scope": [
-        "lib/yeah-turn.el",
-        "tests/checks/check-the-model-sees-the-run.el"
+        "lib/yeah-turn.el", "tests/checks/check-the-model-sees-the-run.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -2627,14 +2283,10 @@
       "id": "the-transcript-is-a-projection-and-not-a-second-copy-of-the-run",
       "text": "The transcript of a run is a projection of the journal and not a second copy of the run: the journal keeps the plain message the run was written with, and the transcript is put together when the model is asked.",
       "scope": [
-        "lib/yeah-turn.el",
-        "tests/checks/check-the-model-sees-the-run.el"
+        "lib/yeah-turn.el", "tests/checks/check-the-model-sees-the-run.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -2654,10 +2306,7 @@
         "tests/checks/check-a-dropped-request-is-asked-again.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -2677,10 +2326,7 @@
         "tests/checks/check-a-dropped-request-is-asked-again.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -2700,10 +2346,7 @@
         "tests/checks/check-a-dropped-request-is-asked-again.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -2723,10 +2366,7 @@
         "tests/checks/check-the-compaction-waits-for-an-answer.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -2746,10 +2386,7 @@
         "tests/checks/check-the-compaction-waits-for-an-answer.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -2765,15 +2402,11 @@
       "id": "a-text-answer-does-not-end-a-supervised-run",
       "text": "A supervised run ends through the `finish' tool: a text answer that reports a result is not a completion, the run nudges the model into the call that ends it and carries the state of the work, and a model that never calls `finish' spends the budget of the nudges and ends as a failed run that says it did not finish.",
       "scope": [
-        "lib/yeah-turn.el",
-        "tests/unit/test-yeah-control.el",
+        "lib/yeah-turn.el", "tests/unit/test-yeah-control.el",
         "tests/checks/check-a-text-answer-does-not-end-a-supervised-run.el"
       ],
       "source": null,
-      "kind": "acceptance",
-      "phase": "pre-merge",
       "owner": "p.b.kosov@yandex.ru",
-      "review_on": [],
       "requirements": [
         {
           "kind": "verifier",
@@ -2783,6 +2416,26 @@
       "falsifier": "a supervised run ends as a completed job on a text answer alone, or a run that spent its budget ends without saying that it did not finish",
       "register": "fact",
       "control": "sed -i 's|(yeah-turn--supervised-p turn)|nil|' lib/yeah-turn.el",
+      "waiver": null
+    },
+    {
+      "id": "the-server-exits-when-the-session-is-over",
+      "text": "The process of the ACP server over stdio is gone within ten seconds after the client says that its session is over with the notification `session/exit', even when the client keeps the pipe of the server open; the server over a socket serves many clients and keeps running when one of them ends its session.",
+      "scope": [
+        "lib/yeah-acp.el", "lib/yeah-acp-vocabulary.el",
+        "tests/checks/check-the-server-exits-when-the-session-is-over.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-server-exits-when-the-session-is-over.el"
+        }
+      ],
+      "falsifier": "the server is still alive ten seconds after the client said that its session is over, or the server over a socket ended with the session of one client",
+      "register": "fact",
+      "control": "sed -i 's/(setq yeah-acp--exit-requested t)/(setq yeah-acp--exit-requested nil)/' lib/yeah-acp.el",
       "waiver": null
     }
   ]
