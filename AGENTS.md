@@ -455,6 +455,32 @@ work item. Never resolve it by silently making documentation more optimistic.
   The decision of the owner did not change (docs/PLAN.md §17.2, §18.1;
   docs/LIVE-EVIDENCE.md, "The self-development run that finished the wave 41"
   and "The map of the method came out green twice").
+- Wave 42 made the server end with the session of its client.  The process of
+  the ACP server outlived the agent: a client that kept the pipe of the server
+  open after the last turn left a process of Emacs behind, and nothing closed
+  it — the protocol has no way to say that the client will not ask for more
+  work, so the server over stdio waited for the end of the file that the
+  client was never going to send.  The client says it now with the
+  notification `session/exit' (the name lives in the vocabulary of the wire,
+  `lib/yeah-acp-vocabulary.el', so that the server of Yeah and every client of
+  it name the notification the same way): the session ends — the inputs that
+  wait for a run are withdrawn, the run that runs now is cancelled, the
+  session is forgotten — and the server over stdio, which serves one client
+  alone, ends with it: the process returns from its loop and is gone without
+  waiting for the client to close the pipe.  The server over a socket serves
+  many clients, so the end of the session of one of them ends that session
+  and not the server.  The check
+  (tests/checks/check-the-server-exits-when-the-session-is-over.el) starts a
+  real server process, drives a turn, sends the notification and keeps the
+  pipe of the client open; the process must be gone within ten seconds, and
+  the second case of the check proves that the server over a socket keeps
+  serving the clients that are still there.  The claim
+  `the-server-exits-when-the-session-is-over' is registered, and its control
+  was applied to a copy of the tree and bit: the check ended with the code 1
+  and with its own words ("the server is still alive ten seconds after the end
+  of its session").  The second half of the wave — the server that spins when
+  the provider is silent — is not this wave: its claim is not registered and
+  the loop that spins was neither localized nor measured; docs/PLAN.md §18.2.
 - Wave 53 made the words of the model not end a supervised run.  The live run
   of wave 42 (2026-11-18 06:24–06:38) found the defect: both attempts ended
   with `final state: completed' while the work was not done — 261 calls of
@@ -619,13 +645,13 @@ function or module.
 
 Yeah is an Emacs Lisp agent harness: the harness runs in a dedicated Emacs process (the service placement); the model goes through gptel, every tool goes through the registry and the permission system, the session log stays append-only, and the editor reaches it through the bridge or an ACP/MCP client
 
-122 claim(s).
+124 claim(s).
 
 ```sh
 mathc run
 ```
 
-Every verb: mathc help mathc init mathc goal mathc add mathc run mathc map mathc next mathc context mathc waive mathc record mathc install mathc doctor mathc adopt mathc import-adr mathc import-junit mathc authorize mathc re-evaluate mathc review-source mathc mcp
+Every verb: mathc help mathc init mathc goal mathc add mathc run mathc map mathc next mathc context mathc waive mathc record mathc install mathc doctor mathc adopt mathc import-adr mathc import-junit mathc authorize mathc approve mathc re-evaluate mathc review-source mathc review-decision mathc migrate mathc mcp
 <!-- math-coding:end -->
 
 ## Task recording for the Math Coding field pilot
