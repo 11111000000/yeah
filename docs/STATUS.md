@@ -47,6 +47,10 @@ these words are named in §4.
   the git tools of the review.
 - An edit never lands on a file with unsaved changes of the person, and it
   never runs the local variables of the project.
+- The platform knowledge tools: `now` returns the current time in UTC and
+  the local zone, `calc` evaluates exact Calc arithmetic that does not
+  overflow at 64 bits, and `manual` reads an Info node of the running Emacs
+  without evaluating anything.
 
 ### The wire
 

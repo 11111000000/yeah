@@ -1,0 +1,29 @@
+{
+  "id": "wave-119",
+  "title": "the agent asks the platform instead of guessing",
+  "intent": "The live pilots measured the model computing arithmetic through bash, whose integers overflow at 64 bits, and guessing dates. The wave adds three platform knowledge tools of the platform slices design (docs/PLATFORM-SLICES.md, slice A): now returns the current time in UTC and the local zone; calc evaluates exact Calc arithmetic with a bounded input and an honest error for a broken expression (Calc reports a broken expression by returning an error list, and the tool names it); manual reads an Info node without evaluating anything -- Info narrows the buffer to the node, the output is bounded, and a missing manual or node is an honest error. The tools are registered in yeah-builtins after the Emacs tools. The knot picture of the code packages names the new module and its count, and the rendered pictures of both themes are regenerated.",
+  "touches": [
+    "lib/yeah-platform.el",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "lib/yeah-builtins.el",
+    "site/assets/diagrams/code-packages-dark.svg",
+    "site/assets/diagrams/code-packages-light.svg",
+    "site/diagrams/code-packages.d2",
+    "spec.json",
+    "tests/unit/test-yeah-platform.el",
+    "waves/wave-119.json"
+  ],
+  "checks": [
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "the-agent-asks-the-platform-instead-of-guessing"
+  ],
+  "commitment": [],
+  "objection": "The manual tool depends on the Info manuals of the build: this Emacs carries the Elisp manual, and a build without it answers with an honest error instead of a text. Calc returns a symbolic formula as its own value, which is honest Calc behaviour and not a guess. now reads the clock of the Emacs the harness runs in. The wave carries no live run: the live proof of slice A is the next wave, the moat slice.",
+  "refuted_by": "a tool is missing, now returns a wrong time, calc returns a wrong result or a guess instead of an error, manual returns the text of another node, or the control of the claim does not make the check fail by its own assertion",
+  "note": null
+}
