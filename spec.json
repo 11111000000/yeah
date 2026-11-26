@@ -3946,6 +3946,26 @@
       "register": "fact",
       "control": "sed -i 's|--changed)|--changed-broken)|' scripts/gate",
       "waiver": null
+    },
+    {
+      "id": "the-agent-asks-the-platform-instead-of-guessing",
+      "text": "The agent asks the platform instead of guessing: the tools now, calc and manual return the current time in UTC and the local zone, exact Calc arithmetic that does not overflow at 64 bits, and the text of an Info node of the running Emacs; a broken expression or a missing node is an honest error, never a guess.",
+      "scope": [
+        "lib/yeah-platform.el", "lib/yeah-builtins.el",
+        "tests/unit/test-yeah-platform.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-platform.el"
+        }
+      ],
+      "falsifier": "a tool is missing, now returns a wrong time, calc returns a wrong result or a guess instead of an error, manual returns the text of another node, or the control of the claim does not make the check fail by its own assertion",
+      "register": "fact",
+      "control": "sed -i 's/calc-eval/ignore/' lib/yeah-platform.el",
+      "waiver": null
     }
   ]
 }
