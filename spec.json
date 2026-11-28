@@ -4051,6 +4051,26 @@
       "register": "fact",
       "control": "printf 'нет ни одного file-in-directory-p в коде\\n' >> docs/AGENT-SAFETY.md",
       "waiver": null
+    },
+    {
+      "id": "the-benchmark-readme-names-what-the-runner-writes",
+      "text": "the README of the benchmark names the fields that the runner writes into a record of a measurement, the paths of the benchmark that it lists exist, and the number of the tasks it names is the number of the task set",
+      "scope": [
+        "bench/README.md", "bench/run-bench.el",
+        "tests/checks/check-the-benchmark-readme-names-what-the-runner-writes.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-benchmark-readme-names-what-the-runner-writes.el"
+        }
+      ],
+      "falsifier": "the README names a field that the runner does not write, or the runner writes a field that the README does not name, or a path of the README is not there, or the number of the tasks is not the number of the task set",
+      "register": "fact",
+      "control": "sed -i 's/of ten tasks/of eleven tasks/' bench/README.md",
+      "waiver": null
     }
   ]
 }
