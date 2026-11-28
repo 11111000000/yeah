@@ -458,6 +458,7 @@ EOF
     diagrams=0
     pictures=0
     index=0
+    render_pids=""
     while IFS= read -r src; do
       [ -f "$src" ] || continue
       name="$(basename "$src" .puml)"
@@ -499,11 +500,25 @@ EOF
           echo "scripts/dev diagrams: cannot make $out" >&2
           exit 3
         }
-        if ! "$plantuml_bin" -tsvg -o "$out" "$wrapper" >"$tmp/log" 2>&1; then
-          echo "scripts/dev diagrams: plantuml failed on $name ($theme)" >&2
-          cat "$tmp/log" >&2
-          exit 1
-        fi
+        # The two themes of a picture are drawn at the same time: PlantUML
+        # starts a machine of its own for every picture, and the wait of one
+        # picture is the wait of the machine.
+        "$plantuml_bin" -tsvg -o "$out" "$wrapper" >"$tmp/log-$theme" 2>&1 &
+        render_pids="$render_pids $!"
+      done
+      render_failed=0
+      for pid in $render_pids; do
+        wait "$pid" || render_failed=1
+      done
+      render_pids=""
+      if [ "$render_failed" -ne 0 ]; then
+        echo "scripts/dev diagrams: plantuml failed on $name" >&2
+        cat "$tmp/log-light" >&2
+        exit 1
+      fi
+      for theme in light dark; do
+        flat="$(printf '%s' "$stem" | tr '/' '-')"
+        out="$tmp/out/$index-$theme"
         picture="$out/$flat-$theme.svg"
         if [ ! -s "$picture" ]; then
           # A diagram that names itself (`@startuml name') makes PlantUML
@@ -521,7 +536,7 @@ EOF
         fi
         if [ ! -s "$picture" ]; then
           echo "scripts/dev diagrams: plantuml wrote no picture for $name ($theme)" >&2
-          cat "$tmp/log" >&2
+          cat "$tmp/log-$theme" >&2
           exit 1
         fi
         if grep -q 'Syntax Error' "$picture"; then
@@ -586,14 +601,27 @@ EOF
           echo "scripts/dev diagrams: the font of the site (DejaVu Sans Mono) is not on this machine: the pictures of D2 would stand in another font" >&2
           exit 3
         fi
-        if ! "$d2_bin" --font-regular="$font_bin" "$wrapper" "$picture" >"$tmp/log" 2>&1; then
-          echo "scripts/dev diagrams: d2 failed on $name ($theme)" >&2
-          cat "$tmp/log" >&2
-          exit 1
-        fi
+        # The two themes of a picture are drawn at the same time: D2 starts a
+        # machine of its own for every picture, and the wait of one picture is
+        # the wait of the machine.
+        "$d2_bin" --font-regular="$font_bin" "$wrapper" "$picture" >"$tmp/log-$theme" 2>&1 &
+        render_pids="$render_pids $!"
+      done
+      render_failed=0
+      for pid in $render_pids; do
+        wait "$pid" || render_failed=1
+      done
+      render_pids=""
+      if [ "$render_failed" -ne 0 ]; then
+        echo "scripts/dev diagrams: d2 failed on $name" >&2
+        cat "$tmp/log-light" >&2
+        exit 1
+      fi
+      for theme in light dark; do
+        picture="$tmp/out/$index-$theme/$flat-$theme.svg"
         if [ ! -s "$picture" ]; then
           echo "scripts/dev diagrams: d2 wrote no picture for $name ($theme)" >&2
-          cat "$tmp/log" >&2
+          cat "$tmp/log-$theme" >&2
           exit 1
         fi
         # The picture of D2 is XML, and the engine of D2 0.7 writes a
