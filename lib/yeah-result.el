@@ -14,6 +14,7 @@
 ;;; Code:
 
 (require 'cl-lib)
+(require 'yeah-mask)
 (require 'yeah-text)
 
 (defgroup yeah-result nil
@@ -86,9 +87,14 @@ output held outside the model context."
 (defun yeah-result-from-output (content &optional limit metadata)
   "Return a bounded result for tool output CONTENT.
 When CONTENT exceeds LIMIT (default `yeah-result-output-limit'), write the
-full text to a private artifact and return its tail inline."
+full text to a private artifact and return its tail inline.
+
+The text of the output is masked before it is bounded: a secret of a
+known shape does not reach the journal, and the artifact beside it does
+not hold it either."
   (unless (stringp content)
     (setq content (format "%S" content)))
+  (setq content (yeah-mask-text content))
   ;; A tool may hand back bytes that are not text: `tail -c' cuts a character
   ;; of a UTF-8 file in half.  The text of the harness is always valid UTF-8,
   ;; and a byte that is not text becomes the replacement character.

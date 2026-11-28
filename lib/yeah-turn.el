@@ -43,6 +43,7 @@
 (require 'yeah-state)
 (require 'yeah-loop)
 (require 'yeah-tools)
+(require 'yeah-mask)
 (require 'yeah-perm)
 (require 'yeah-session)
 (require 'yeah-events)
@@ -521,14 +522,14 @@ returned slot owns stable ids shared by request, permission and tool-end."
           (yeah-turn--write turn "tool-request"
                             (yeah-turn--context
                              turn tool-call-id (yeah-turn-turn-event-id turn))
-                            :tool name :args (format "%S" args)
+                            :tool name :args (format "%S" (yeah-mask-value args))
                             :kind kind
-                            :named_args named-args))
+                            :named_args (yeah-mask-value named-args)))
          (permission-event-id
           (yeah-turn--write turn "permission-request"
                             (yeah-turn--context turn tool-call-id request-event-id)
                             :action name :resource resource
-                            :arguments (yeah-turn--arguments args)))
+                            :arguments (yeah-mask-text (yeah-turn--arguments args))))
          (slot (list :index index :name name :args args :spec spec
                      :kind kind
                      :resource resource :tool-call-id tool-call-id
