@@ -1,0 +1,23 @@
+{
+  "id": "wave-123",
+  "title": "every placement has a session of its own",
+  "intent": "The identifier of the session of a placement is built from the name of the placement and from the second of the moment, so two placements that begin in the same second receive the same identifier and write into the same file of the journal.  The journal is append-only and one writer at a time -- six processes of Emacs that write into one file of JSONL recorded 428 lines of 1 200 and three of the six processes died on the lock of the file -- so a collision of the identifier is not a cosmetic defect: it is the way two runs destroy each other's records.  The wave makes the identifier unique whatever the number of the simultaneous placements, and the check proves it by starting many placements at once and counting the files.",
+  "touches": [
+    "lib/yeah-placement.el",
+    "tests/checks/check-every-placement-has-its-own-session.el",
+    "waves/wave-123.json",
+    "docs/PLAN.md",
+    "spec.json"
+  ],
+  "checks": [
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev check tests/checks/check-every-placement-has-its-own-session.el"
+  ],
+  "claims": [
+    "every-placement-has-its-own-session"
+  ],
+  "commitment": [],
+  "objection": "The identifier of a session is read by a person and by a report, and a longer identifier with a counter in it is worse to read than a name and a second.  The wave keeps the name and the second and adds to them only what is needed for uniqueness, and the check reads the identifiers as they are written.  The second objection: the uniqueness of the identifier does not make the journal safe for many writers -- it makes the collision of the identifiers impossible, and the two questions are separate.  The wave answers the first and names the second as open: the journal of a placement is written by the process of that placement and by nobody else.",
+  "refuted_by": "two placements that begin in the same second receive the same identifier or write into the same file of the journal, or the identifier of a session is not readable by a person",
+  "note": "Measured before the wave, on 2026-11-28: two calls of yeah-placement-session-id in the same second returned `batch-20261128-090859' both times.  The parallelism of the journal was measured separately: six processes of Emacs that append to one file of JSONL wrote 428 lines of 1 200, three of the processes died with the words 'Cannot resolve lock conflict in batch mode', and none of the lines that were written was malformed."
+}

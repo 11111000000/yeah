@@ -1,0 +1,23 @@
+{
+  "id": "wave-120",
+  "title": "the benchmark records what a run cost",
+  "intent": "The benchmark of the project answered one question -- did the task pass -- and the answer was a verdict without a price.  The journal already writes the usage of every request (the `usage' records carry the input and the output tokens), and the runner of the benchmark read none of it, so a run that solved the task in three calls and a run that solved it in a hundred looked the same in the ledger of the measurements.  The wave makes the runner read the journal of the run and write into its own record what the run cost: the input and the output tokens, the number of calls of tools, the number of requests to the model and the wall-clock of the run.  Nothing about the verdict changes -- a task that passes still passes, and a task that fails still fails.  What changes is that the comparison with another harness stops being a comparison of counts of tasks and becomes a comparison of what the tasks cost.",
+  "touches": [
+    "bench/run-bench.el",
+    "tests/checks/check-the-benchmark-records-what-it-cost.el",
+    "waves/wave-120.json",
+    "docs/PLAN.md",
+    "spec.json"
+  ],
+  "checks": [
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev check tests/checks/check-the-benchmark-records-what-it-cost.el"
+  ],
+  "claims": [
+    "a-bench-run-records-what-it-cost"
+  ],
+  "commitment": [],
+  "objection": "The wave adds fields to the record of a measurement, and a record that grew is a record that every reader of the old results must still be able to read.  The objection is answered by the shape: the new fields are added, the old ones are not touched, and a result of the old shape still reads.  What the wave does NOT do is compare: the comparison of a run of Yeah with a run of another harness needs a baseline of that harness, and that baseline is a separate measurement, not a field of this record.",
+  "refuted_by": "the record of a run does not carry the fields of the cost, or the tokens of the record differ from the sum of the usage of the journal, or a result of the old shape no longer reads",
+  "note": "Measured before the wave, on 2026-11-28: the journal of the run of the wave 41 (sessions/wave41c.jsonl, 769 records) carries 251 records of the usage, and the sum of their input tokens is the number of the tokens the model was asked with.  The result of the benchmark before the wave carries only the task, the harness, the status, the code of the check and the reason (bench/run-bench.el).  The counter does not exist yet and the data does: the wave writes the counter, not the data."
+}

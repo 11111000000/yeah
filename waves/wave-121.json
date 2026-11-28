@@ -1,0 +1,24 @@
+{
+  "id": "wave-121",
+  "title": "a secret does not reach the journal",
+  "intent": "The journal of a run is append-only, and a record that is written is never rewritten -- so a secret that reaches it is there forever.  The safety document of the project named the channels (the output of a tool, the arguments of a call, the export of a session, the key of the provider in the environment of the process, a bearer token in the text of an error of a client of MCP), and none of them was closed.  The wave closes them in the place where the text of a result is born: the maskers of the known shapes (`Authorization: Bearer ...', `sk-...', `api_key=...') are applied to the content of a result and to the arguments of a call before they are written, and the export of a session goes through the same door.  The wave does NOT touch the key of the provider in the environment: the environment is the process, and the isolation of it is the sandbox, which is a decision of the owner.",
+  "touches": [
+    "lib/yeah-mask.el",
+    "lib/yeah-result.el",
+    "tests/checks/check-a-secret-never-reaches-the-journal.el",
+    "waves/wave-121.json",
+    "docs/PLAN.md",
+    "spec.json"
+  ],
+  "checks": [
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev check tests/checks/check-a-secret-never-reaches-the-journal.el"
+  ],
+  "claims": [
+    "a-secret-never-reaches-the-journal"
+  ],
+  "commitment": [],
+  "objection": "A masker that hides too much makes the journal unreadable, and a masker that hides too little leaves the secret in the tail of the value.  The wave therefore names the tail in its claim: the check must fail not only when the secret is visible, but also when a part of it survives the mask.  The second objection is the reverse one: the maskers are patterns, and a secret of a shape nobody named is not masked.  The wave does not claim to catch every secret; it claims that the named shapes do not reach the journal, and it says so.",
+  "refuted_by": "a secret of a named shape is visible in the output of a tool, in the arguments of a call or in the export of a session, or a part of a secret survives the mask",
+  "note": "The channels were named by the safety document of 2026-11-19 (docs/AGENT-SAFETY.md, section 2.3) and none of them was closed when this wave was planned on 2026-11-28: a search of lib/ found no mask and no check of one.  The journal writes a record with write-region and nothing else (lib/yeah-session.el)."
+}
