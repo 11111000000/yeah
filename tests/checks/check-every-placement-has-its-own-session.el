@@ -40,6 +40,10 @@
 (require 'cl-lib)
 (require 'yeah-placement)
 
+(defun yeah-check--root ()
+  "Return the root of the project."
+  (expand-file-name default-directory))
+
 (defun yeah-check--placement-id-parts (id)
   "Return the parts of the identifier ID."
   (split-string id "-"))
@@ -53,14 +57,17 @@ sessions of that second."
   (let* ((parts (yeah-check--placement-id-parts id))
          (date (nth 1 parts))
          (clock (nth 2 parts))
-         (ordinal (nth 3 parts)))
-    (and (= 4 (length parts))
+         (pid (nth 3 parts))
+         (ordinal (nth 4 parts)))
+    (and (= 5 (length parts))
          (stringp date)
          (= 8 (length date))
          (string-match-p "^[0-9]+$" date)
          (stringp clock)
          (= 6 (length clock))
          (string-match-p "^[0-9]+$" clock)
+         (stringp pid)
+         (string-match-p "^[0-9]+$" pid)
          (stringp ordinal)
          (string-match-p "^[0-9]+$" ordinal))))
 
@@ -107,6 +114,27 @@ sessions of that second."
                 (push (format "the file %s does not hold the id it was named for"
                               path)
                       failures)))))
+
+        ;; 2b. two processes do not share the identifier either.
+        ;;
+        ;; The counter of the session lives in the process, so two processes
+        ;; that begin in the same second counted from one.  The identifier
+        ;; therefore carries the process as well: four child processes that
+        ;; began in the same second gave one identifier when the number of
+        ;; the session was the only counter (measured on 2026-11-28).  The
+        ;; property is structural -- the identifier names the process -- and
+        ;; so it is measured here without starting a process of its own.
+        (let ((id (yeah-placement-session-id "batch"))
+              (pid (format "%d" (emacs-pid))))
+          (unless (string-match-p (regexp-quote (format "-%s-" pid)) id)
+            (push (format "the id %s does not name the process %s, so two processes may share it"
+                          id pid)
+                  failures))
+          ;; the process of the identifier is the process that made it.
+          (unless (equal (nth 3 (yeah-check--placement-id-parts id)) pid)
+            (push (format "the id %s names the process %s and not the process %s"
+                          id (nth 3 (yeah-check--placement-id-parts id)) pid)
+                  failures)))
 
         ;; 3. the identifier still says when the session began.
         (dolist (id (delete-dups (copy-sequence ids)))

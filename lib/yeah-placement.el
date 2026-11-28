@@ -99,14 +99,18 @@ when it began and which one it is among the sessions of that second.")
 (defun yeah-placement-session-id (placement)
   "Return a session id for the PLACEMENT of this run.
 
-The identifier names the placement, the second of the moment and the
-number of the session among the sessions of that second, so two
-placements that begin at the same moment do not share one journal
-file."
+The identifier names the placement, the second of the moment, the
+process and the number of the session among the sessions of that
+second, so two placements that begin at the same moment do not share
+one journal file -- and neither do two placements of two processes,
+which is the case that matters when children run apart (measured on
+2026-11-28: four child processes that began in the same second wrote
+one identifier when the number of the session was the only counter)."
   (let ((n (cl-incf yeah-placement--session-counter)))
-    (format "%s-%s-%d"
+    (format "%s-%s-%d-%d"
             placement
             (format-time-string "%Y%m%d-%H%M%S" (current-time))
+            (emacs-pid)
             n)))
 
 (defun yeah-placement-session (root &optional placement id)
