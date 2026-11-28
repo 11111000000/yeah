@@ -4111,6 +4111,26 @@
       "register": "fact",
       "control": "sed -i 's/(replace-match %S t t)/(replace-match %S t t) (save-buffer)/' lib/yeah-bridge.el",
       "waiver": null
+    },
+    {
+      "id": "every-placement-has-its-own-session",
+      "text": "the identifier of the session of a placement names the placement, the moment, the process and the number of the session among the sessions of that second, so two placements of one second and two placements of two processes hold different identifiers and write into different journals",
+      "scope": [
+        "lib/yeah-placement.el",
+        "tests/checks/check-every-placement-has-its-own-session.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-every-placement-has-its-own-session.el"
+        }
+      ],
+      "falsifier": "two placements of the same second hold the same identifier or write into the same file of the journal, or the identifier does not name the process that made it",
+      "register": "fact",
+      "control": "sed -i -e 's|(cl-incf yeah-placement--session-counter)|0|' -e 's|(emacs-pid)|0|' lib/yeah-placement.el",
+      "waiver": null
     }
   ]
 }
