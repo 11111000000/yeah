@@ -4111,6 +4111,27 @@
       "register": "fact",
       "control": "sed -i 's/(replace-match %S t t)/(replace-match %S t t) (save-buffer)/' lib/yeah-bridge.el",
       "waiver": null
+    },
+    {
+      "id": "an-edit-returns-what-it-verified-and-what-it-did-not",
+      "text": "Every effect of the harness returns its own verification: the result of an edit names every layer of verification that ran and every layer that did not, a layer that ran and failed is named with what it found, a layer that did not run says why it did not run, and the verification is a report and not a veto -- the edit that landed is the edit the model made.",
+      "scope": [
+        "lib/yeah-verify.el",
+        "lib/yeah-edit.el",
+        "tests/checks/check-an-edit-returns-what-it-verified.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-an-edit-returns-what-it-verified.el"
+        }
+      ],
+      "falsifier": "the result of an edit names no layer, or it calls a layer that did not run verified, or a layer that did not run names no reason, or a layer that failed hides what it found, or the verification undoes the edit, or the control of the claim does not make the check fail by its own assertion",
+      "register": "fact",
+      "control": "sed -i 's|(yeah-verify-report verification)|\"\"|' lib/yeah-edit.el",
+      "waiver": null
     }
   ]
 }

@@ -19,6 +19,7 @@
 (require 'yeah-result)
 (require 'yeah-undo)
 (require 'yeah-untrusted)
+(require 'yeah-verify)
 (require 'yeah-version)
 
 (defcustom yeah-edit-save-after-edit t
@@ -46,23 +47,33 @@ asking a question that a batch Emacs cannot answer."
       t)))
 
 (defun yeah-edit--ok (path buffer changed)
-  "Return a successful edit result for PATH, BUFFER and CHANGED."
+  "Return a successful edit result for PATH, BUFFER and CHANGED.
+The result names what was verified and what was not.  The verification
+is a report and not a veto: the edit that landed is the edit the model
+made, and the report says what is wrong with the text, so that the model
+can fix it."
   (let ((saved (yeah-edit--save buffer)))
     (with-current-buffer buffer
-      (let ((tick (buffer-chars-modified-tick)))
+      (let* ((tick (buffer-chars-modified-tick))
+             (verification (yeah-verify-buffer buffer path)))
         (yeah-result-ok
-         (if (zerop changed)
-             (format "No changes; tick %d%s." tick
-                     (if saved "; saved" ""))
-           (format "Replaced %d occurrence%s; tick %d%s."
-                   changed (if (= changed 1) "" "s") tick
-                   (if saved "; saved" "")))
+         (format "%s\n%s"
+                 (if (zerop changed)
+                     (format "No changes; tick %d%s." tick
+                             (if saved "; saved" ""))
+                   (format "Replaced %d occurrence%s; tick %d%s."
+                           changed (if (= changed 1) "" "s") tick
+                           (if saved "; saved" "")))
+                 (yeah-verify-report verification))
          (list :path path
                :changed changed
                :tick tick
                :version (yeah-version-file path)
                :saved (and saved t)
-               :modified (buffer-modified-p)))))))
+               :modified (buffer-modified-p)
+               :verification (plist-get verification :status)
+               :verified (plist-get verification :verified)
+               :not-verified (plist-get verification :not-verified)))))))
 
 (defun yeah-edit--match-positions (old-str)
   "Return exact match positions for OLD-STR, latest first."
@@ -239,18 +250,24 @@ read."
                    :changed 0
                    :version current-version)))
            (t
-            (let ((coding-system-for-write 'utf-8))
+            (let* ((coding-system-for-write 'utf-8)
+                   (verification nil))
               (with-temp-buffer
                 (insert content)
                 (write-region (point-min) (point-max) expanded nil 'silent nil
-                              (unless overwrite 'excl))))
+                              (unless overwrite 'excl)))
+              (setq verification (yeah-verify-content content expanded))
             (yeah-result-ok
-             (format "%s %s (%d bytes)."
-                     (if existed "Overwrote" "Created") expanded bytes)
+             (format "%s %s (%d bytes).\n%s"
+                     (if existed "Overwrote" "Created") expanded bytes
+                     (yeah-verify-report verification))
              (list :path expanded
                    :bytes bytes
                    :characters (length content)
-                   :overwritten (and existed t)))))))
+                   :overwritten (and existed t)
+                   :verification (plist-get verification :status)
+                   :verified (plist-get verification :verified)
+                   :not-verified (plist-get verification :not-verified))))))))
     (error
      (yeah-result-error (error-message-string err)))))
 
