@@ -235,6 +235,64 @@ happened."
                                             "unknown error"))
                               "the bridge is unavailable")))))))
 
+(defun yeah-bridge--edit-expression (name old-str new-str)
+  "Return the Elisp expression that replaces OLD-STR with NEW-STR in NAME.
+The expression is fixed; only the three strings travel into it, and they
+travel quoted.  The replacement happens in the buffer of the person and
+leaves the file on disk alone: the person decides when to save."
+  (format "(progn
+            (let ((buffer (get-buffer %S)))
+              (unless buffer
+                (error \"no live buffer named %%S\" %S))
+              (with-current-buffer buffer
+                (let* ((text (buffer-substring-no-properties (point-min) (point-max)))
+                       (needle (regexp-quote %S))
+                       (count (count-matches needle (point-min) (point-max))))
+                  (unless (= count 1)
+                    (error \"the text to replace occurs %%d times in the buffer, not once\" count))
+                  (goto-char (point-min))
+                  (search-forward needle nil t)
+                  (replace-match %S t t))
+                (format \"edited %%S: %%d characters; the buffer is modified and the file on disk is not\"
+                        (buffer-name) (buffer-size)))))"
+          name name old-str new-str))
+
+(defun yeah-bridge-buffer-edit (name old-str new-str)
+  "Replace OLD-STR with NEW-STR in the live buffer NAME of the attached Emacs.
+OLD-STR must occur exactly once in the buffer; the buffer of the person
+changes and the file on disk does not, so the person keeps the decision
+to save.
+
+Signals `user-error' when the bridge is unavailable, when the buffer is
+not there and when the text to replace is not there exactly once; the
+message says which of them happened."
+  (unless (stringp name)
+    (signal 'user-error
+            (list (format "yeah-bridge-buffer-edit: name must be a string, got %S"
+                          (type-of name)))))
+  (unless (stringp old-str)
+    (signal 'user-error
+            (list (format "yeah-bridge-buffer-edit: old_str must be a string, got %S"
+                          (type-of old-str)))))
+  (unless (stringp new-str)
+    (signal 'user-error
+            (list (format "yeah-bridge-buffer-edit: new_str must be a string, got %S"
+                          (type-of new-str)))))
+  (unless (and (> (length old-str) 0) (not (string= old-str new-str)))
+    (signal 'user-error
+            (list "yeah-bridge-buffer-edit: old_str must be nonempty and different from new_str")))
+  (let* ((expression (yeah-bridge--edit-expression name old-str new-str))
+         (result (yeah-bridge--run (list "--eval" expression))))
+    (if (plist-get result :ok)
+        (plist-get result :output)
+      (signal 'user-error
+              (list (format "yeah-bridge-buffer-edit: %s"
+                            (if (yeah-bridge-available-p)
+                                (format "the edit of the buffer failed: %s"
+                                        (or (plist-get result :message)
+                                            "unknown error"))
+                              "the bridge is unavailable")))))))
+
 (defun yeah-bridge-tool-specs ()
   "Return the bridge tool specifications, in registration order."
   (list
@@ -250,7 +308,16 @@ happened."
          "Return the contents of a live buffer of the attached Emacs."
          :input (list (list :name "name" :type 'string))
          :risk "read"
-         :handler #'yeah-bridge-buffer-read)))
+         :handler #'yeah-bridge-buffer-read)
+   (list :name "bridge__buffer_edit"
+         :description
+         "Replace exact text in a live buffer of the attached Emacs. old_str must occur exactly once in the buffer, and the buffer of the person changes while the file on disk does not: the person decides when to save. Use it when the person is editing the file and the change belongs to their buffer, and not to the disk behind their back."
+         :input (list (list :name "name" :type 'string)
+                      (list :name "old_str" :type 'string)
+                      (list :name "new_str" :type 'string))
+         :risk "write"
+         :resource "emacs"
+         :handler #'yeah-bridge-buffer-edit)))
 
 (defun yeah-bridge-register ()
   "Register the bridge tools in the tool registry and return them.

@@ -1,0 +1,28 @@
+{
+  "id": "wave-129",
+  "title": "the bridge edits the buffer of the person, and the moat slice runs live",
+  "intent": "The moat of Yeah is that the harness lives inside Emacs and reaches the live state of the person.  The read side was checked against a live Emacs server; the write side had no check at all.  The live run of the moat slice measured why it matters: the read side worked -- the model saw the unsaved work of the person -- and the write side was blocked, because the file is locked by the Emacs of the person and the harness runs in another process, which cannot write it.  The answer is not to write the disk behind the back of the person, but to change the buffer the person is editing.  The wave adds the tool bridge__buffer_edit: the text to replace must occur exactly once, the replacement is one step of undo in their Emacs, a text that occurs twice or not at all is refused, and the file on disk keeps the state it had -- the person decides when to save.  The wave adds the live check of the moat slice: a daemon Emacs plays the person with unsaved changes, a service Emacs drives a real model over ACP, and the model must read the live buffer, apply the fix in it, keep the work of the person and leave the file on disk alone.",
+  "touches": [
+    "lib/yeah-bridge.el",
+    "tests/checks/check-the-bridge-edits-the-buffer-of-the-person.el",
+    "tests/live/live-moat-slice.el",
+    "spec.json",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "docs/LIVE-EVIDENCE.md",
+    "waves/wave-129.json"
+  ],
+  "checks": [
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev check tests/checks/check-the-bridge-edits-the-buffer-of-the-person.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "the-bridge-edits-the-buffer-of-the-person"
+  ],
+  "commitment": [],
+  "objection": "The tool reaches the buffer of the person through emacsclient, so it needs the daemon of the person to be up, and the bridge keeps its two-second timeout -- the call may be killed after the edit has already landed, so the check reads the state of the buffer and not the answer of the call.  The remote Emacs is a detached one: its Lisp is a subset (replace-region is not autoloaded there, and count-matches counts from the point), and the expression of the tool uses only what such an Emacs has.  The live check is evidence without a claim: it needs a provider, and a skip is not a pass.",
+  "refuted_by": "the bridge writes the file on disk, or the replacement lands in a buffer that is not the buffer of the person, or a text that occurs twice or not at all is applied, or the change is not one step of undo in their Emacs, or the control of the claim does not make the check fail by its own assertion",
+  "note": "Measurements of 2026-11-28.  The canary of the wave is green (exit 0) and its control bites: the control adds `save-buffer' to the expression of the tool, and the check then fails on its own assertion that the file on disk is not written behind the back of the person.  The live check of the moat slice passes with a live model (MiniMax-M3.1-Flash): the model called `bridge__buffer_read' and `bridge__buffer_edit', the buffer of the person holds the fixed `add' and the unsaved `mul' of the person, the buffer is still modified, and the file on disk is untouched.  The first run of the live check measured the shape of the moat before the wave: the read side worked and the write side was blocked by the lock of the Emacs of the person."
+}
