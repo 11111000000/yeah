@@ -87,11 +87,27 @@ checked against."
    (seq-remove (lambda (record) (equal (plist-get record :type) "header"))
                (yeah-session-records session))))
 
+(defvar yeah-placement--session-counter 0
+  "The number of the sessions of this process, since it began.
+
+The second of the clock is not enough to name a session: two
+placements that begin in the same second would share one identifier
+and one journal file, and the journal is one writer at a time.  The
+counter is beside the second, so the identifier of a session says
+when it began and which one it is among the sessions of that second.")
+
 (defun yeah-placement-session-id (placement)
-  "Return a session id for the PLACEMENT of this run."
-  (format "%s-%s"
-          placement
-          (format-time-string "%Y%m%d-%H%M%S" (current-time))))
+  "Return a session id for the PLACEMENT of this run.
+
+The identifier names the placement, the second of the moment and the
+number of the session among the sessions of that second, so two
+placements that begin at the same moment do not share one journal
+file."
+  (let ((n (cl-incf yeah-placement--session-counter)))
+    (format "%s-%s-%d"
+            placement
+            (format-time-string "%Y%m%d-%H%M%S" (current-time))
+            n)))
 
 (defun yeah-placement-session (root &optional placement id)
   "Open a session for the project ROOT and return it.
