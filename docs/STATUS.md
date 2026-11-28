@@ -51,6 +51,9 @@ these words are named in §4.
   the local zone, `calc` evaluates exact Calc arithmetic that does not
   overflow at 64 bits, and `manual` reads an Info node of the running Emacs
   without evaluating anything.
+- The bridge reads the live buffers of the attached Emacs and edits them:
+  `bridge__buffer_edit` changes the buffer of the person, not the file
+  behind it, so the person keeps the decision to save.
 
 ### The wire
 

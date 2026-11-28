@@ -4051,6 +4051,26 @@
       "register": "fact",
       "control": "printf 'нет ни одного file-in-directory-p в коде\\n' >> docs/AGENT-SAFETY.md",
       "waiver": null
+    },
+    {
+      "id": "the-bridge-edits-the-buffer-of-the-person",
+      "text": "The bridge changes the live buffer of the person and not the file behind it: the text to replace must occur exactly once in that buffer, the replacement is one step of undo in their Emacs, a text that occurs twice or not at all is refused and the buffer is left alone, and the file on disk keeps the state it had -- the person decides when to save.",
+      "scope": [
+        "lib/yeah-bridge.el",
+        "tests/checks/check-the-bridge-edits-the-buffer-of-the-person.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-bridge-edits-the-buffer-of-the-person.el"
+        }
+      ],
+      "falsifier": "the bridge writes the file on disk, or the replacement lands in a buffer that is not the buffer of the person, or a text that occurs twice or not at all is applied, or the change is not one step of undo in their Emacs, or the control of the claim does not make the check fail by its own assertion",
+      "register": "fact",
+      "control": "sed -i 's/(replace-match %S t t)/(replace-match %S t t) (save-buffer)/' lib/yeah-bridge.el",
+      "waiver": null
     }
   ]
 }
