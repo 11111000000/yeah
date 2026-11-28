@@ -64,6 +64,20 @@ of paths, and the registry says how much of it may reach the model.")
      (user-error "invalid regexp %S: %s"
                  pattern (error-message-string err)))))
 
+(defun yeah-files--inside-p (root path)
+  "Return non-nil when PATH names a place below ROOT.
+
+ROOT is the root of a workspace and PATH is any path, absolute or
+relative; a relative path is counted from ROOT.  A path that is not
+there is still inside or outside: the boundary is about the place a
+path names and not about whether the file exists.  A root that is
+nothing holds every path: a run without a workspace has no boundary."
+  (if (not (and (stringp root) (> (length root) 0)))
+      t
+    (let* ((base (file-truename root))
+           (target (file-truename (expand-file-name path base))))
+      (file-in-directory-p target base))))
+
 (defun yeah-files--canonical-file (path)
   "Return the canonical name of readable regular file PATH."
   (unless (and (stringp path) (> (length path) 0))
