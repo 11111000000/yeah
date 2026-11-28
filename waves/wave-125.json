@@ -1,0 +1,25 @@
+{
+  "id": "wave-125",
+  "title": "the kernel refuses a path outside the workspace",
+  "intent": "The boundary of the working directory lived in one entrance only: the layer of the ACP protocol asked the client about a path below another root.  The other three ways into the agent -- the placements `batch' and `service' and the delegation -- went around it, and a tool allowlist says which tools a run may use and not where the work happens: the allowlist of a placement is `(name . \"*\")`, and a rule that names the tool and the star allows every path of that tool.  The wave gives the kernel the boundary: a run knows the root of its workspace, and a call that names a path outside that root is refused before the rules decide -- unless a rule names that path exactly, or a person is there to answer.  The boundary is one implementation for every tool that names a path (`path' or `directory' in the names the tool declared), and the refusal names the path and the workspace.  The layer of the protocol keeps its own boundary and its own questions: a client that granted a path outside the workspace is not contradicted by the kernel, because the client answers for the run and the kernel answers for the runs that have nobody.",
+  "touches": [
+    "lib/yeah-run.el",
+    "lib/yeah-files.el",
+    "lib/yeah-placement.el",
+    "tests/checks/check-a-run-with-nobody-refuses-a-path-outside-the-workspace.el",
+    "waves/wave-125.json",
+    "docs/PLAN.md",
+    "spec.json"
+  ],
+  "checks": [
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev check tests/checks/check-a-run-with-nobody-refuses-a-path-outside-the-workspace.el"
+  ],
+  "claims": [
+    "a-run-with-nobody-refuses-a-path-outside-the-workspace"
+  ],
+  "commitment": [],
+  "objection": "The wave refuses a path that the rules of the tools allow, and a rule is a decision of a person or of a project: the refusal puts the boundary above the rules.  The objection is answered by the order of the two: a rule that names the path exactly is an explicit grant and is honoured (the fourth case of the check), and a rule that names the tool and the star says which tools the run may use and not where the work happens.  A person at the keyboard is asked about the path instead of being refused it (the fifth case), so the boundary never takes the decision of a person away.  What the wave does NOT do is stop what a command does: `bash' may `cd /' and remove a file, and the boundary of a path is not a sandbox.  That is the decision of the owner (docs/AGENT-SAFETY.md 2.2), and it is named in the section of the plan that this wave writes.",
+  "refuted_by": "a run with nobody at the keyboard allows a path outside the workspace of the run, or the refusal does not name the path and the workspace, or a rule that names the path is not honoured, or a person is not asked about the path outside the workspace",
+  "note": "Measured on 2026-11-28: the check of the wave takes 130 ms on the honest tree and 537 ms with the control; the control replaces the predicate of the boundary with a predicate that holds every path, and the check then falls with the words `the refusal does not name the path' and `the person was not asked about the path outside the workspace'.  The unit tests of the project pass with the wave: 482 tests, 482 results as expected, 0 unexpected (`./scripts/dev ert tests/unit/*.el', 21.1 s).  The byte-compilation of `lib/' is clean.  The wave changed the answerer of the run, so it touches the permissions of every placement: the wave that came before it (the placement of the child) is the wave that must be measured next.  One thing was learned on the way and is not a defect of the project: in this Emacs (30.2) a plain `defun' with a positional argument before `&key' cannot be called at all (`wrong number of arguments'), and the project has no such function in `lib/' -- every one of them is a `cl-defun' (measured by a scan of the tree)."
+}

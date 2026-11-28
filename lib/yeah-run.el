@@ -30,7 +30,9 @@
 
 (require 'cl-lib)
 (require 'yeah-approval)
+(require 'yeah-files)
 (require 'yeah-perm)
+(require 'yeah-tools)
 (require 'yeah-turn)
 
 (defgroup yeah-run nil
@@ -41,7 +43,9 @@
   "Everything one run owns.
 
 ID names the run.  PLACEMENT says where the run lives: `attached',
-`service' or `batch'.  SESSION is the session the run writes into.
+`service' or `batch'.  ROOT is the root of the workspace of the run:
+the place the work of the run happens, and the boundary of the paths
+the run may touch.  SESSION is the session the run writes into.
 TRANSPORT is the function of (PROMPT CALLBACK) that reaches the model.
 ANSWERER answers a request for permission that the rules did not
 decide.  RULES are the permission rules of this run.  BUDGET is the
@@ -53,6 +57,7 @@ TOOLS-REGISTRY is the registry snapshot of this run: a tool one run
 registers does not appear in another."
   (id nil)
   (placement nil)
+  (root nil)
   (session nil)
   (transport nil)
   (answerer nil)
@@ -75,23 +80,27 @@ registers does not appear in another."
   (setq yeah-run--counter (1+ yeah-run--counter))
   (format "run-%d" yeah-run--counter))
 
-(cl-defun yeah-run-context-create (&key placement session transport answerer
-                                    rules budget deadline input
+(cl-defun yeah-run-context-create (&key placement root session transport
+                                    answerer rules budget deadline input
                                     steer-source on-done max-nudges id)
   "Return a run context for one run.
 
-PLACEMENT names where the run lives.  SESSION is the session it writes
-into.  TRANSPORT reaches the model.  ANSWERER answers the requests the
-rules do not decide.  RULES are the permission rules of the run; when
-they are nil the run starts from a copy of the persistent rules of the
-process.  The rules of the carriers that keep their rules in a file are
-not copied: they are read when the permission is computed, and a rule
-that was saved there outlives the run that started.
+PLACEMENT names where the run lives.  ROOT is the root of the workspace
+of the run: the place the work happens, and the boundary of the paths
+the run may touch; a run without a root has no boundary.  SESSION is
+the session it writes into.  TRANSPORT reaches the model.  ANSWERER
+answers the requests the rules do not decide.  RULES are the permission
+rules of the run; when they are nil the run starts from a copy of the
+persistent rules of the process.  The rules of the carriers that keep
+their rules in a file are not copied: they are read when the permission
+is computed, and a rule that was saved there outlives the run that
+started.
 BUDGET, DEADLINE, INPUT, STEER-SOURCE, ON-DONE and MAX-NUDGES are the
 rest of what the run needs."
   (let ((context (yeah-run-context--make
                   :id (or id (yeah-run--fresh-id))
                   :placement placement
+                  :root root
                   :session session
                   :transport transport
                   :answerer answerer
@@ -139,6 +148,52 @@ names a scope the run does not hold is refused by name."
          stored)))
     decision))
 
+(defun yeah-run-context--path-of (request)
+  "Return the path that REQUEST names, or nil when it names none.
+
+REQUEST is a request for permission.  Its arguments are the arguments
+of the call, and the names of those arguments are the names the tool
+declared: a call that touches a place names it in the argument `path'
+or in the argument `directory'.  A call that names no place has no
+path, and the boundary of the workspace is not about it."
+  (let* ((action (plist-get request :action))
+         (args (plist-get request :args)))
+    (when (and (stringp action) (listp args))
+      (let* ((named (yeah-tools-named-args action args))
+             (path (or (plist-get named :path)
+                       (plist-get named :directory))))
+        (when (and (stringp path) (> (length path) 0))
+          path)))))
+
+(defun yeah-run-context--outside-p (context request)
+  "Return non-nil when REQUEST names a path outside the workspace of CONTEXT.
+
+A run without a root has no workspace and no boundary: the boundary is
+a property of the place the work happens, and a run that has no place
+is a run that was told to work anywhere."
+  (let* ((root (yeah-run-context-root context))
+         (path (yeah-run-context--path-of request)))
+    (and root
+         path
+         (not (yeah-files--inside-p root path)))))
+
+(defun yeah-run-context--names-path-p (context request)
+  "Return non-nil when a rule of CONTEXT names the path of REQUEST exactly.
+
+A rule that names the path is an explicit grant: somebody said yes to
+this place, and the run may take it.  A rule that names the tool and
+the star says nothing about the place: the allowlist of a placement
+says which tools the run may use and not where the work happens."
+  (let* ((path (yeah-run-context--path-of request))
+         (action (plist-get request :action))
+         (rules (append (yeah-perm-file-rules)
+                        (yeah-run-context-rules context))))
+    (and path
+         (cl-some (lambda (rule)
+                    (and (member (plist-get rule :action) (list action "*"))
+                         (equal (plist-get rule :resource) path)))
+                  rules))))
+
 (defun yeah-run-context-policy (context)
   "Return the answerer of CONTEXT.
 
@@ -147,7 +202,14 @@ answerer of the context, when there is one; with nobody to ask, the
 answer is a refusal that says so.  A safe read needs no question: when
 there is a person to ask, the read answers itself and says why.  An
 `always' answer of the person is remembered in the rules of the
-context, so the same question is not asked twice."
+context, so the same question is not asked twice.
+
+A call that names a path outside the workspace of the run is refused
+before the rules decide, unless a rule names that path exactly or a
+person is there to answer.  The rules of a run name the tools it may
+use, and a tool allowlist says nothing about the place the work
+happens: the boundary of the workspace is a boundary of the place, and
+it is the same boundary for every tool that names a path."
   (let ((person (yeah-run-context-answerer context)))
     (lambda (request)
       (yeah-approval-scope-decision
@@ -156,19 +218,30 @@ context, so the same question is not asked twice."
               (effect (yeah-perm-effect action resource
                                      (append (yeah-perm-file-rules)
                                              (yeah-run-context-rules context)))))
-         (pcase effect
-           ('allow
-            (list :effect :allow :reply :once))
-           ('deny
-            (list :effect :deny :reply :reject
-                  :reason (format "the rules deny %s on %s" action resource)))
-           (_
-            (if person
-                (or (yeah-approval-safe-read-decision request)
-                    (yeah-run-context--answer context request person))
-              (list :effect :deny :reply :reject
-                    :reason (format "the rules ask about %s on %s and nobody answers"
-                                    action resource))))))
+         (cond
+          ((yeah-run-context--outside-p context request)
+           (cond
+            ((yeah-run-context--names-path-p context request)
+             (list :effect :allow :reply :once))
+            (person
+             (yeah-run-context--answer context request person))
+            (t
+             (list :effect :deny :reply :reject
+                   :reason (format "the path %s is outside the workspace %s"
+                                   (yeah-run-context--path-of request)
+                                   (yeah-run-context-root context))))))
+          ((eq effect 'allow)
+           (list :effect :allow :reply :once))
+          ((eq effect 'deny)
+           (list :effect :deny :reply :reject
+                 :reason (format "the rules deny %s on %s" action resource)))
+          (t
+           (if person
+               (or (yeah-approval-safe-read-decision request)
+                   (yeah-run-context--answer context request person))
+             (list :effect :deny :reply :reject
+                   :reason (format "the rules ask about %s on %s and nobody answers"
+                                   action resource))))))
        yeah-run--carrier))))
 
 (defun yeah-run-context-start (context prompt)

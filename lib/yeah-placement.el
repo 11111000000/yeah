@@ -133,7 +133,8 @@ every other tool is refused, because there is nobody to ask."
                                          rules budget deadline session)
   "Return a run context for PLACEMENT.
 
-ROOT is the project the run works in.  TRANSPORT reaches the model.
+ROOT is the project the run works in, and the boundary of the paths the
+run may touch.  TRANSPORT reaches the model.
 ANSWERER answers the requests the rules do not decide: the attached
 placement has a person, the other two have nobody.  RULES are the
 permission rules of the run; when they are nil the headless allowlist
@@ -146,6 +147,7 @@ is empty, which refuses everything that was not allowed before."
          (session (or session (yeah-placement-session root placement id))))
     (yeah-run-context-create
      :placement placement
+     :root root
      :session session
      :transport transport
      :answerer answerer
