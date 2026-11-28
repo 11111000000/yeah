@@ -4071,6 +4071,26 @@
       "register": "fact",
       "control": "sed -i 's/of ten tasks/of eleven tasks/' bench/README.md",
       "waiver": null
+    },
+    {
+      "id": "a-run-with-nobody-refuses-a-path-outside-the-workspace",
+      "text": "a run that has a workspace and nobody at the keyboard refuses a call that names a path outside that workspace, whatever the rules of the tools say; the refusal names the path and the workspace; a rule that names the path exactly is honoured, and a person is asked instead of refused",
+      "scope": [
+        "lib/yeah-run.el", "lib/yeah-files.el", "lib/yeah-placement.el",
+        "tests/checks/check-a-run-with-nobody-refuses-a-path-outside-the-workspace.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-run-with-nobody-refuses-a-path-outside-the-workspace.el"
+        }
+      ],
+      "falsifier": "a run with nobody at the keyboard allows a path outside the workspace of the run, or the refusal does not name the path and the workspace, or a rule that names the path is not honoured, or a person is not asked about the path outside the workspace",
+      "register": "fact",
+      "control": "sed -i 's|(file-in-directory-p target base)|t|' lib/yeah-files.el",
+      "waiver": null
     }
   ]
 }
