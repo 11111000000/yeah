@@ -184,8 +184,23 @@ This syntactic check is only a restriction on expressible forms, not proof
 of process, resource or side-effect isolation."
   (yeah-codes--walk form))
 
+(defun yeah-codes--walk-binding (binding)
+  "Walk the BINDING of a `let' and report whether it is allowed.
+
+A binding is a name and a value.  The name is not a call, and the
+value is a form of its own: the walk asks the value and nothing else."
+  (or (not (consp binding))
+      (not (cdr binding))
+      (yeah-codes--walk (car (cdr binding)))))
+
 (defun yeah-codes--walk (form)
-  "Walk FORM and report whether every call in it is allowed."
+  "Walk FORM and report whether every call in it is allowed.
+
+The walk of a form asks of every list inside it whether its head is
+a name the core list names.  Two forms of the core list carry lists
+that are not calls: the list of the bindings of a `let' and the
+clauses of a `cond'.  The walk knows the head of the form, so it
+walks those two the way they are and not by guessing their shape."
   (cond
    ((null form) t)
    ((symbolp form) t)
@@ -205,6 +220,25 @@ of process, resource or side-effect isolation."
        ((not (or (memq head yeah-codes--core)
                   (memq head (yeah-codes--tool-names))))
         nil)
+       ;; `let' and `let*': the second cell is the list of the bindings,
+       ;; and the cells after it are the body of the form
+       ((memq head '(let let*))
+        (let ((ok t))
+          (dolist (binding (nth 1 form))
+            (unless (yeah-codes--walk-binding binding) (setq ok nil)))
+          (dolist (cell (cddr form))
+            (unless (yeah-codes--walk cell) (setq ok nil)))
+          ok))
+       ;; `cond': every cell after the head is a clause -- a condition and
+       ;; the forms of its body
+       ((eq head 'cond)
+        (let ((ok t))
+          (dolist (clause (cdr form))
+            (when (consp clause)
+              (unless (yeah-codes--walk (car clause)) (setq ok nil))
+              (dolist (cell (cdr clause))
+                (unless (yeah-codes--walk cell) (setq ok nil)))))
+          ok))
        (t
         (let ((ok t))
           (dolist (cell form)
