@@ -383,7 +383,9 @@ no cost, and the reader does not die on a journal that a run left half
 written -- the same rule as the reader of the records themselves.
 
 The keys of the alist are `:input-tokens', `:output-tokens',
-`:tool-calls' and `:model-requests'."
+`:tool-calls' and `:model-requests'.  The wall-clock of the run is
+not in the journal: the runner of the benchmark measures it, and it
+adds the key `:wall-clock-seconds' to the cost it writes."
   (let ((input 0)
         (output 0)
         (requests 0)
@@ -580,11 +582,13 @@ Return the outcome of the harness."
 
 (defun yeah-bench--measure (name function task workspace prompt session-root)
   "Measure the harness NAME (FUNCTION) on TASK in WORKSPACE and return it."
-  (let* ((outcome (condition-case err
-                      (funcall function task workspace prompt session-root)
-                    (error (list :outcome "not-available"
-                                 :reason (format "the harness could not run: %s"
-                                                 (error-message-string err))))))
+  (let* ((started (float-time))
+         (outcome (condition-case err
+                     (funcall function task workspace prompt session-root)
+                   (error (list :outcome "not-available"
+                                :reason (format "the harness could not run: %s"
+                                                (error-message-string err))))))
+         (elapsed (- (float-time) started))
          (kind (or (plist-get outcome :outcome) "not-available"))
          (reason (or (plist-get outcome :reason) (plist-get outcome :note) ""))
          (provider-error (plist-get outcome :provider-error))
@@ -634,7 +638,8 @@ Return the outcome of the harness."
               :status status
               :check-exit exit
               :reason why
-              :cost (yeah-bench--journal-cost (plist-get outcome :journal))))))))
+              :cost (cons (cons :wall-clock-seconds elapsed)
+                           (yeah-bench--journal-cost (plist-get outcome :journal)))))))))
 
 ;;; The results.
 
@@ -659,7 +664,8 @@ Return the outcome of the harness."
                       (cons "input_tokens" (or (alist-get :input-tokens cost) 0))
                       (cons "output_tokens" (or (alist-get :output-tokens cost) 0))
                       (cons "tool_calls" (or (alist-get :tool-calls cost) 0))
-                      (cons "model_requests" (or (alist-get :model-requests cost) 0))))))
+                      (cons "model_requests" (or (alist-get :model-requests cost) 0))
+                      (cons "wall_clock_seconds" (or (alist-get :wall-clock-seconds cost) 0.0))))))
     (make-directory (file-name-directory file) t)
     (with-temp-buffer
       (let ((coding-system-for-write 'utf-8))

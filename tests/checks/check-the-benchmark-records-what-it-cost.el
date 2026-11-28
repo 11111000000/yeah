@@ -26,7 +26,8 @@
 ;;    tokens, the output tokens, the number of the calls of the tools and the
 ;;    number of the requests to the model.
 ;; 2. The record of a measurement carries the cost, and the file of the results
-;;    writes it.
+;;    writes it -- the tokens, the calls, the requests and the wall-clock of
+;;    the run.
 ;; 3. A journal that is not there, and a journal that a run left half written,
 ;;    are read without dying and without a price.
 ;;
@@ -54,6 +55,13 @@
     (dolist (record records)
       (insert (json-encode record))
       (insert "\n"))))
+
+(defun yeah-check--file-holds (file needle)
+  "Return non-nil when FILE holds NEEDLE."
+  (with-temp-buffer
+    (insert-file-contents file)
+    (goto-char (point-min))
+    (and (re-search-forward (regexp-quote needle) nil t) t)))
 
 (defun yeah-check--usage (input output)
   "Return a record of the usage of a request."
@@ -104,7 +112,8 @@
                                    :status "passed"
                                    :check-exit 0
                                    :reason "the check exited 0"
-                                   :cost (yeah-bench--journal-cost journal)))
+                                   :cost (cons (cons :wall-clock-seconds 1.5)
+                                               (yeah-bench--journal-cost journal))))
                (file (expand-file-name "result.jsonl" root)))
           (yeah-bench--write-result file measurement)
           (setq result file)
@@ -119,10 +128,25 @@
               (push (format "the record of the measurement says %S calls of tools and the journal holds 2"
                             (alist-get 'tool_calls record))
                     failures))
+            (unless (equal (alist-get 'wall_clock_seconds record) 1.5)
+              (push (format "the record of the measurement says %S seconds and the run took 1.5"
+                            (alist-get 'wall_clock_seconds record))
+                    failures))
             ;; the old shape of a result still reads: the old fields are there.
             (unless (equal (alist-get 'status record) "passed")
               (push "the record of the measurement lost the status it always had"
                     failures))))
+
+        ;; 2c. the wall-clock is measured by the runner and not read from the
+        ;;     journal: a journal holds no record of the time.
+        (unless (yeah-check--file-holds (expand-file-name "bench/run-bench.el"
+                                                           (yeah-check--root))
+                                         ":wall-clock-seconds")
+          (push "the runner does not measure the wall-clock of the run" failures))
+        (unless (yeah-check--file-holds (expand-file-name "bench/run-bench.el"
+                                                           (yeah-check--root))
+                                         "float-time")
+          (push "the runner does not hold the clock of the run" failures))
 
         ;; 3. a journal that is not there and a journal that is half written.
         (let ((cost (yeah-bench--journal-cost (expand-file-name "no-such.jsonl" root))))
