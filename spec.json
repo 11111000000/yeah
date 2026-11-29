@@ -4132,6 +4132,27 @@
       "register": "fact",
       "control": "sed -i 's|(yeah-verify-report verification)|\"\"|' lib/yeah-edit.el",
       "waiver": null
+    },
+    {
+      "id": "a-refactoring-tool-names-the-strategy-that-answered",
+      "text": "A refactoring tool of the platform is named by the intent of the model and not by the technology that answers it: the strategies behind the name are tried in order, the result names the strategy that answered and the files that changed, and a refusal names every strategy and the reason of every one of them.",
+      "scope": [
+        "lib/yeah-refactor.el",
+        "lib/yeah-builtins.el",
+        "tests/checks/check-a-refactoring-tool-names-the-strategy-that-answered.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-refactoring-tool-names-the-strategy-that-answered.el"
+        }
+      ],
+      "falsifier": "the result of a refactoring tool names no strategy, or it names a strategy that did not answer, or the refusal names no strategy or no reason, or the rename changes a string or a comment, or the control of the claim does not make the check fail by its own assertion",
+      "register": "fact",
+      "control": "sed -i 's|(yeah-refactor--rename-with-occurrences root symbol new-name)|(list :ok nil :reason \"the strategy of the occurrences was removed\")|' lib/yeah-refactor.el",
+      "waiver": null
     }
   ]
 }

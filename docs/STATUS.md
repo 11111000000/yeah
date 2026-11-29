@@ -62,6 +62,15 @@ these words are named in §4.
   the buffer are read as they are; flymake is never started.  The
   verification is a report and not a veto: the edit that landed is the edit
   the model made.
+- The refactoring tools are named by the intent of the model and not by the
+  technology that answers them: `rename-symbol` and `format-buffer`.  The
+  backend is a strategy behind the name — the language server of the
+  project when one already runs for the file, the occurrences of the word
+  in the code of the scope, the indentation of the mode of the file — and
+  the result names the strategy that answered and the files that changed.
+  A strategy that did not answer says why, and a refusal names every
+  strategy and the reason of every one of them.  The harness never starts
+  a server.
 
 ### The wire
 

@@ -1,0 +1,28 @@
+{
+  "id": "wave-131",
+  "title": "the tool is named by the intent, the backend is a strategy",
+  "intent": "The second promise of the platform loop of Yeah is that the tools are named by the intent of the model and not by the technology that answers them: the model says rename-symbol, and not lsp-rename or xref-rename.  The wave adds the module lib/yeah-refactor.el with the tools rename-symbol and format-buffer, and the strategies behind their names.  The strategies are tried in order, and the result says which one answered: the language server of the project when one already runs for the file (the harness never starts a server -- the project does not choose the executable that runs in the Emacs of the person), the occurrences of the word in the code of the files of the scope (a string and a comment are not code and are left alone), and the indentation of the mode of the file.  A strategy that did not answer says why, and a refusal names every strategy and the reason of every one of them.  The rename of the occurrences strategy is textual, and the result says so: a local variable that shadows the global is renamed too.",
+  "touches": [
+    "lib/yeah-refactor.el",
+    "lib/yeah-builtins.el",
+    "tests/checks/check-a-refactoring-tool-names-the-strategy-that-answered.el",
+    "tests/unit/test-yeah-refactor.el",
+    "spec.json",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "waves/wave-131.json"
+  ],
+  "checks": [
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev check tests/checks/check-a-refactoring-tool-names-the-strategy-that-answered.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "a-refactoring-tool-names-the-strategy-that-answered"
+  ],
+  "commitment": [],
+  "objection": "The strategy of the language server cannot run in this build: eglot is not installed here, and the harness never starts a server anyway, so the strategy reports that it is not available and the strategy of the occurrences answers.  The path of the language server is therefore untested in this wave, and the wave says so.  The rename of the occurrences strategy is textual and not semantic: it renames every occurrence of the word in the code of the scope, and a local variable that shadows the global is renamed with it.  The formatting strategy is the indentation of the mode of the file and nothing else: there is no black and no gofmt here, and the result says that the indentation is the only thing that changed.  The scope of a rename is the whole project unless the caller names a directory, and the scan is bounded by the number of files and the size of a file.",
+  "refuted_by": "the result of a refactoring tool names no strategy, or it names a strategy that did not answer, or the refusal names no strategy or no reason, or the rename changes a string or a comment, or the control of the claim does not make the check fail by its own assertion",
+  "note": "Measurements of 2026-11-29.  The canary of the wave is green (exit 0) and its control bites: the control takes the strategy of the occurrences away, the rename cannot happen, and the check fails by its own assertions (exit 1), not by a crash.  The unit tests of the module pass with the wave (5 tests).  While the wave was written, the shape of the checks of the repository was measured: 130 of the 134 checks call kill-emacs inside the unwind form of their cleanup, and a check that dies with an error there exits with 0 -- a check that crashes reports success.  The two checks of the waves 130 and 131 were written with the verdict outside the cleanup, so that a death of a check is a death and not a success; the rest of the checks are open."
+}
