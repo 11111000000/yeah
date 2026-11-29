@@ -12,3 +12,6 @@ _target/
 .math/
 bench/results/
 tests/artifacts/
+
+# Журналы прогонов (локальное состояние)
+sessions/
