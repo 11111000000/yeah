@@ -1,0 +1,29 @@
+{
+  "id": "wave-130",
+  "title": "the edit returns what it verified and what it did not",
+  "intent": "The promise of the platform loop of Yeah is that every effect returns its own verification: the model learns what the harness checked and what it did not check, and it learns it from the result of the effect and not from a rule it has to remember.  The edit landed the change and said nothing else: the model had to guess whether the text it wrote is still a text that Emacs can read.  The wave adds the module lib/yeah-verify.el and the first two layers of the verification: the syntax of the text and the diagnostics the buffer already carries.  The syntax layer reads a file of Elisp with the reader of Elisp, with read-eval-function bound to nil so that nothing of an untrusted file is evaluated, and it parses any other language with the tree-sitter grammar of that language when this Emacs has one -- and says that it has none when it has none.  The flymake layer reads the diagnostics that the buffer already carries and never starts a server.  Every layer that did not run names the reason it did not run, every layer that failed names what it found, and the verification is a report and not a veto: the edit that landed is the edit the model made.  The result of the write carries the same report.",
+  "touches": [
+    "lib/yeah-verify.el",
+    "lib/yeah-edit.el",
+    "tests/checks/check-an-edit-returns-what-it-verified.el",
+    "tests/unit/test-yeah-verify.el",
+    "spec.json",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "docs/ARCHITECTURE.md",
+    "waves/wave-130.json"
+  ],
+  "checks": [
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev check tests/checks/check-an-edit-returns-what-it-verified.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "an-edit-returns-what-it-verified-and-what-it-did-not"
+  ],
+  "commitment": [],
+  "objection": "The syntax layer reads the text of the file and not the file that Emacs loads, and the two differ: the reader of Emacs skips a shebang line, and the layer skips it too, but a file that the byte-compiler of Emacs reads and the reader of the harness does not is a file whose syntax the layer cannot judge.  The layer refuses the reader form #. of Elisp, so a file that uses it is reported as not readable even though Emacs would evaluate it on load -- the report says so, and it does not evaluate the file.  The tree-sitter layer cannot run in this Emacs: it has no grammar for any language, and the layer says that instead of pretending.  The flymake layer reads the diagnostics that the buffer already has and never starts a backend, so a buffer without flymake has no diagnostics to report and the layer says that too.",
+  "refuted_by": "the result of an edit names no layer, or it calls a layer that did not run verified, or a layer that did not run names no reason, or a layer that failed hides what it found, or the verification undoes the edit, or the control of the claim does not make the check fail by its own assertion",
+  "note": "Measurements of 2026-11-28.  The canary of the wave is green (exit 0) and its control bites: the control removes the report from the result of the edit, and the check then fails by its own assertions (exit 1), not by a crash.  The unit tests of the module pass with the wave: 491 tests, 491 results as expected, 0 unexpected (./scripts/dev ert tests/unit/*.el, 12.4 s).  The compilation of lib/ is clean.  The layer of the syntax was measured against the 71 files of lib/ of this repository: every one of them is readable Elisp, so the layer does not cry wolf on the code of the project."
+}
