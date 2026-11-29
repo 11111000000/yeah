@@ -4131,14 +4131,12 @@
       "register": "fact",
       "control": "sed -i -e 's|(cl-incf yeah-placement--session-counter)|0|' -e 's|(emacs-pid)|0|' lib/yeah-placement.el",
       "waiver": null
-    }
-,
+    },
     {
       "id": "an-edit-returns-what-it-verified-and-what-it-did-not",
       "text": "Every effect of the harness returns its own verification: the result of an edit names every layer of verification that ran and every layer that did not, a layer that ran and failed is named with what it found, a layer that did not run says why it did not run, and the verification is a report and not a veto -- the edit that landed is the edit the model made.",
       "scope": [
-        "lib/yeah-verify.el",
-        "lib/yeah-edit.el",
+        "lib/yeah-verify.el", "lib/yeah-edit.el",
         "tests/checks/check-an-edit-returns-what-it-verified.el"
       ],
       "source": null,
@@ -4158,8 +4156,7 @@
       "id": "a-refactoring-tool-names-the-strategy-that-answered",
       "text": "A refactoring tool of the platform is named by the intent of the model and not by the technology that answers it: the strategies behind the name are tried in order, the result names the strategy that answered and the files that changed, and a refusal names every strategy and the reason of every one of them.",
       "scope": [
-        "lib/yeah-refactor.el",
-        "lib/yeah-builtins.el",
+        "lib/yeah-refactor.el", "lib/yeah-builtins.el",
         "tests/checks/check-a-refactoring-tool-names-the-strategy-that-answered.el"
       ],
       "source": null,
@@ -4173,6 +4170,26 @@
       "falsifier": "the result of a refactoring tool names no strategy, or it names a strategy that did not answer, or the refusal names no strategy or no reason, or the rename changes a string or a comment, or the control of the claim does not make the check fail by its own assertion",
       "register": "fact",
       "control": "sed -i 's|(yeah-refactor--rename-with-occurrences root symbol new-name)|(list :ok nil :reason \"the strategy of the occurrences was removed\")|' lib/yeah-refactor.el",
+      "waiver": null
+    },
+    {
+      "id": "the-transcript-carries-the-fold-of-the-result",
+      "text": "the transcript of a run carries the fold of the result of a tool: a result that fits into the limit is carried whole, and a longer result is carried with its beginning and with its end, and it says how many characters of the result the model does not see; the fold is computed from the whole result in the journal and not from a result that was cut before",
+      "scope": [
+        "lib/yeah-context.el", "lib/yeah-turn.el",
+        "tests/checks/check-the-transcript-folds-the-result-of-a-tool.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-transcript-folds-the-result-of-a-tool.el"
+        }
+      ],
+      "falsifier": "the transcript carries the beginning of a long result and not its end, or it does not say how much of the result is not shown, or a result that fits is not carried whole, or the fold is computed from a result that was cut before the fold",
+      "register": "fact",
+      "control": "sed -i 's|yeah-context-fold payload yeah-turn--transcript-result-limit|yeah-turn--cut payload yeah-turn--transcript-result-limit|' lib/yeah-turn.el",
       "waiver": null
     }
   ]
