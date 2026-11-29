@@ -2828,6 +2828,41 @@ not the percentage of the CPU that `top` prints.
 transport that dies with "Curl failed with exit code 28" is the provider's
 death, not the harness's.
 
+**The execution of the first half (2026-11-18).**  The life cycle of the
+server was carried out: the client says that its session is over with the
+notification `session/exit' — the name lives in
+`lib/yeah-acp-vocabulary.el', so that the server of Yeah and every client of
+it name the notification the same way — the session ends (the inputs that
+wait for a run are withdrawn, the run that runs now is cancelled, the
+session is forgotten and its questions are dropped), and the server over
+stdio, which serves one client alone, ends with it: the process returns from
+its loop and is gone without waiting for the client to close the pipe.  The
+server over a socket serves many clients, so the end of the session of one
+of them ends that session and not the server (the flag that carries the
+request is bound to nil while one connection is served).  The check of the
+wave (`tests/checks/check-the-server-exits-when-the-session-is-over.el`)
+starts a real server process, drives a turn with a fake model, sends the
+notification and keeps the pipe of the client open — the end of the file
+never comes — and asks the process of the server to be gone within ten
+seconds; the second case of the check proves that the server over a socket
+keeps serving the clients that are still there.  The claim
+`the-server-exits-when-the-session-is-over' is registered in `spec.json',
+and its control (`sed -i 's/(setq yeah-acp--exit-requested t)/(setq
+yeah-acp--exit-requested nil)/' lib/yeah-acp.el') was applied to a copy of
+the tree and bit: the check ended with the code 1 and with its own words
+("the server is still alive ten seconds after the end of its session").
+
+**What the execution does not prove.**  The second half of the wave — the
+server that spins when the provider is silent — was not carried out: the
+claim `the-server-does-not-spin-when-the-provider-is-silent' is not
+registered, and the loop on the path of the live request of the provider was
+neither localized nor measured (the ticks of `/proc/<pid>/stat' were not
+taken).  The life cycle was not proven with the plugin of Paseo
+(`yeah-provider', outside this repository): the client of the check is an
+offline client that speaks the same JSON-RPC over the same two transports.
+The run of the method over the whole map was not made, so the first
+criterion of the exit is met by the check of the wave alone.
+
 ### 18.3 Wave 43 — the surface of ACP that an orchestrator needs
 
 **The defect.**  The integration with Paseo found four gaps of the surface,

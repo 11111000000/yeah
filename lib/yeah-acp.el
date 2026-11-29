@@ -34,6 +34,16 @@
 ;; event loop keeps running, so a cancellation is handled while the prompt
 ;; is still running.  `yeah-acp-serve-socket' is the transport of the
 ;; primary deployment.
+;;
+;; A client that says that its session is over sends the notification
+;; `session/exit' (the name lives in `yeah-acp-vocabulary').  The
+;; notification is not part of ACP: the protocol has no way to say that
+;; the client will not ask for more work, and a server that waits for the
+;; client to close the pipe outlives the agent -- a client that keeps its
+;; pipe open after the last turn leaves a process of Emacs behind, and
+;; nothing else closes it.  The session is ended, and the server over
+;; stdio ends with it.  The server over a socket serves many clients and
+;; keeps running: the session of one client is not the server.
 
 ;;; Code:
 
@@ -162,6 +172,17 @@ to the gptel transport of the service's own configuration.")
   "Output function of the connection being served, or nil for standard output.
 This variable is bound dynamically while a connection is served, so the
 messages of one connection do not reach another one.")
+
+(defvar yeah-acp--exit-requested nil
+  "Whether a client has said that its session is over.
+The client said that it will not ask for more work.  The server that
+serves this client alone -- the server over stdio -- ends with it: the
+process of the server has nothing left to do, and the client is not
+going to close the pipe.  The server of many clients -- the server over
+a socket -- keeps running: the sessions of the other clients are not
+over.  The socket handler binds this variable to nil while it serves
+one message, so that the end of the session of one client cannot end
+the server.")
 
 (defun yeah-acp--session-answerer (state)
   "Return the answerer of STATE: the client of the session over the wire.
@@ -559,6 +580,76 @@ that runs now and leaves the pending inputs of the session for a later run."
       (yeah-control-cancel (plist-get state :control) "cancelled by ACP client")))
   nil)
 
+(defun yeah-acp--session-ids-of-connection (connection)
+  "Return the ids of the sessions that belong to CONNECTION."
+  (let (ids)
+    (maphash (lambda (id state)
+               (when (eq connection (plist-get state :connection))
+                 (push id ids)))
+             yeah-acp--sessions)
+    ids))
+
+(defun yeah-acp--end-session (session-id)
+  "End SESSION-ID: withdraw its queued inputs, cancel its turn, forget it.
+A session that is over asks nothing more: the inputs that wait for a
+run are withdrawn, the run that runs now is cancelled, and the session
+is forgotten -- its listener leaves the writers of the journal, its
+questions are dropped, and nothing of it is answered anymore."
+  (let ((state (gethash session-id yeah-acp--sessions)))
+    (when state
+      (let ((control (plist-get state :control)))
+        (dolist (input (yeah-control-pending control))
+          (yeah-control-withdraw control (plist-get input :id)))
+        (yeah-control-cancel control "the client ended the session"))
+      (when-let ((listener (plist-get state :listener)))
+        (setq yeah-events-write-functions
+              (delete listener yeah-events-write-functions)))
+      (let ((stale nil))
+        (maphash (lambda (id question)
+                   (when (equal (plist-get question :session-id) session-id)
+                     (push id stale)))
+                 yeah-acp--pending-permissions)
+        (dolist (id stale)
+          (remhash id yeah-acp--pending-permissions)))
+      (remhash session-id yeah-acp--sessions)
+      state)))
+
+(defun yeah-acp--session-of-connection (session-id connection)
+  "Return the state of SESSION-ID when it belongs to CONNECTION.
+The server over a socket serves many clients at once: a client may end
+the sessions of itself and not the sessions of another one."
+  (let ((state (gethash session-id yeah-acp--sessions)))
+    (when (and state (eq connection (plist-get state :connection)))
+      state)))
+
+(defun yeah-acp-session-exit (request)
+  "Handle the `session/exit' notification REQUEST.
+The client says that its session is over: it will not ask for more
+work.  The queued inputs of the session are withdrawn, the run that
+runs now is cancelled, and the session is forgotten.  The server that
+serves this client alone -- the server over stdio -- ends with it: the
+process of the server has nothing left to do, and the client is not
+going to close the pipe.
+
+A request without a session id ends every session of the connection:
+the client is done with the server.  A session of another client is
+not touched: the server over a socket serves many clients.
+
+Return the ids of the sessions that are over."
+  (unless (listp request)
+    (signal 'user-error (list "session/exit params must be an object")))
+  (let ((session-id (plist-get request :sessionId))
+        (ended nil))
+    (if (stringp session-id)
+        (when (yeah-acp--session-of-connection session-id yeah-acp--connection)
+          (yeah-acp--end-session session-id)
+          (push session-id ended))
+      (dolist (id (yeah-acp--session-ids-of-connection yeah-acp--connection))
+        (yeah-acp--end-session id)
+        (push id ended)))
+    (setq yeah-acp--exit-requested t)
+    (nreverse ended)))
+
 (defun yeah-acp--require-session-id (request method)
   "Signal `user-error' unless REQUEST names a session for METHOD."
   (unless (and (listp request) (stringp (plist-get request :sessionId)))
@@ -738,25 +829,35 @@ of the dead connection are dropped."
   "Dispatch ACP METHOD with PARAMS and request ID.
 Return a response string for immediate requests, or nil for notifications
 and asynchronously answered prompts."
-  (pcase method
-    ("initialize"
-     (yeah-acp--response id (yeah-acp-initialize params)))
-    ("session/new"
-     (yeah-acp--response id (yeah-acp-session-new params)))
-    ("session/load"
-     (yeah-acp--response id (yeah-acp-session-load params)))
-    ("session/prompt"
-     (yeah-acp-session-prompt params id))
-    ("session/cancel"
-     (yeah-acp-session-cancel params))
-    ("session/steer"
-     (yeah-acp--response id (yeah-acp-session-steer params)))
-    ("session/withdraw"
-     (yeah-acp--response id (yeah-acp-session-withdraw params)))
-    ("session/recover"
-     (yeah-acp--response id (yeah-acp-session-recover params)))
-    (_
-     (yeah-acp--error id -32601 (format "Method not found: %s" method)))))
+  (if (equal method yeah-acp-session-exit-method)
+      ;; The notification that ends the session is not part of ACP, so it
+      ;; does not sit in the table of the methods below: it is the way the
+      ;; client says that it will not ask for more work.
+      (let ((ended (yeah-acp-session-exit params)))
+        (if id
+            ;; A client that sends it as a request waits for an answer: it
+            ;; gets one, and the answer names the sessions that are over.
+            (yeah-acp--response id (list :sessionsEnded ended))
+          nil))
+    (pcase method
+      ("initialize"
+       (yeah-acp--response id (yeah-acp-initialize params)))
+      ("session/new"
+       (yeah-acp--response id (yeah-acp-session-new params)))
+      ("session/load"
+       (yeah-acp--response id (yeah-acp-session-load params)))
+      ("session/prompt"
+       (yeah-acp-session-prompt params id))
+      ("session/cancel"
+       (yeah-acp-session-cancel params))
+      ("session/steer"
+       (yeah-acp--response id (yeah-acp-session-steer params)))
+      ("session/withdraw"
+       (yeah-acp--response id (yeah-acp-session-withdraw params)))
+      ("session/recover"
+       (yeah-acp--response id (yeah-acp-session-recover params)))
+      (_
+       (yeah-acp--error id -32601 (format "Method not found: %s" method))))))
 
 (defun yeah-acp-handle-message (json-string)
   "Handle one JSON-RPC message string and return a response string or nil."
@@ -803,10 +904,16 @@ After each request the server lets the work it started settle, so an
 asynchronous prompt answer leaves before the next request is read.
 A cancellation that arrives while a prompt runs is therefore read only
 after that prompt settled; `yeah-acp-serve-socket' does not have this
-limit."
+limit.
+
+The server ends when the client says that its session is over (the
+notification `session/exit'): the process has nothing left to do, and it
+does not wait for the client to close the pipe.  A client that keeps the
+pipe open after the last turn does not leave a process of Emacs behind."
   (setq yeah-acp--transport transport
         yeah-acp--answerer answerer
-        yeah-acp--output-function (or output-function #'yeah-acp--print-line))
+        yeah-acp--output-function (or output-function #'yeah-acp--print-line)
+        yeah-acp--exit-requested nil)
   (let ((yeah-acp--output yeah-acp--output-function))
     (catch 'eof
       (while t
@@ -816,9 +923,14 @@ limit."
           (unless (string-blank-p line)
             (let ((response (yeah-acp-handle-message line)))
               (when response
-                (funcall yeah-acp--output-function response)))
-            (yeah-wire-pump-until
-             (lambda () (null (yeah-acp--live-turns)))))))))
+                (funcall yeah-acp--output-function response))
+              (if yeah-acp--exit-requested
+                  ;; The client said that its session is over: the work of
+                  ;; the session was ended with the notification, and the
+                  ;; server ends now instead of waiting for the pipe.
+                  (throw 'eof nil)
+                (yeah-wire-pump-until
+                 (lambda () (null (yeah-acp--live-turns)))))))))))
   nil)
 
 ;;;###autoload
@@ -829,14 +941,20 @@ FAMILY is `local' for a Unix socket and `ipv4' for a loopback TCP port.
 The connection is a process, so the event loop keeps running while the
 server waits: a `session/cancel' that arrives during a running prompt is
 handled while that prompt is still running, and two connections are
-served at the same time."
+served at the same time.
+
+The server serves many clients, so the end of the session of one of them
+(the notification `session/exit') ends that session and not the server."
   (setq yeah-acp--transport transport
         yeah-acp--answerer answerer)
   (yeah-wire-socket-serve
    service
    (lambda (line respond &optional connection)
      (let ((yeah-acp--output respond)
-           (yeah-acp--connection connection))
+           (yeah-acp--connection connection)
+           ;; One client that ends its session does not end the server:
+           ;; the other clients are still served.
+           (yeah-acp--exit-requested nil))
        (let ((response (yeah-acp-handle-message line)))
          (when response
            (funcall respond response)))))

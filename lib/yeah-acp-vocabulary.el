@@ -15,6 +15,20 @@
 (defconst yeah-acp-protocol-version 1
   "Version of the ACP protocol Yeah speaks.")
 
+(defconst yeah-acp-session-exit-method "session/exit"
+  "The notification a client sends when the session of the agent is over.
+The notification is not part of ACP: the protocol has no way to say that
+the client will not ask for more work, and a server that waits for the
+client to close the pipe outlives the agent -- a client that keeps its pipe
+open after the last turn leaves a process of Emacs behind, and nothing
+else closes it.
+
+A client that sends this notification says that its session is over: the
+turn of the session is cancelled, the session is forgotten, and the server
+ends without waiting for the client to close the pipe.  The name lives
+here, so that the server of Yeah and every client of it name the
+notification the same way.")
+
 (defconst yeah-acp-queue-events-key "yeah.queueEvents"
   "Key in the `_meta' of the client capabilities that asks for Yeah's queue
 events.  The queue events are not part of ACP: a client that does not know
