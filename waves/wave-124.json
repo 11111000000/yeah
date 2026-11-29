@@ -1,0 +1,22 @@
+{
+  "id": "wave-124",
+  "title": "the safety document names the boundary the code has",
+  "intent": "The safety document of the project, written on 2026-11-19, says that no file of lib/ holds `file-in-directory-p' and that the boundary of the working directory does not exist.  Since the 26th of November the boundary exists: lib/yeah-acp.el holds the check that tells whether a path is below the root of the session, and the check of the workspace is what asks the person about the work outside.  A document that is wrong in the direction of the absence sends the next reader to build what is already built, and hides the part that is really missing -- the boundary is in the layer of the protocol and not in the kernel of the tools, so three of the four ways into the agent go around it.  The wave brings the document into agreement with the code and names the rest of the truth.",
+  "touches": [
+    "docs/AGENT-SAFETY.md",
+    "tests/checks/check-the-safety-document-names-the-boundary-the-code-has.el",
+    "waves/wave-124.json",
+    "docs/PLAN.md",
+    "spec.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-safety-document-names-the-boundary-the-code-has.el"
+  ],
+  "claims": [
+    "the-safety-document-names-the-boundary-the-code-has"
+  ],
+  "commitment": [],
+  "objection": "A check that reads a document and compares it with the code is a check of a document, and the method holds that a document is not a subject.  The objection is answered by the subject: the subject is the agreement between the document and the code, and it is falsifiable in the way that matters -- a reader who trusts the document must not be sent to build what exists.  The check does not judge the truth of the document about the future; it judges that the document does not claim an absence that the code does not have.",
+  "refuted_by": "the document still says that the boundary of the working directory does not exist, or it does not name the boundary that the code has",
+  "note": "Measured before the wave, on 2026-11-28: `file-in-directory-p' occurs in lib/ exactly once, in lib/yeah-acp.el:390, and the safety document of 2026-11-19 says at section 2.1 that it occurs nowhere in lib/.  The three ways into the agent that go around the boundary of the layer of the protocol are the placements of the batch and of the service and the delegation."
+}

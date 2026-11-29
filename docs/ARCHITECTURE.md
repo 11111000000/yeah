@@ -252,6 +252,15 @@ write of a whole file takes the same short version token as the edit, so a
 write never lands on a file the model did not read; the promise is kept and
 made explicit, not relaxed.*
 
+*Amended on 2026-11-28 (wave 130): the decision named the state a read
+returns and the guard an edit presents, and it said nothing about what the
+edit returns once it landed. The result of an edit now carries its own
+verification: every layer that ran is named with what it found, every layer
+that did not run is named with the reason, and the verification is a report
+and not a veto -- the edit that landed is the edit the model made. The guard
+of the decision is kept, and the loop of the platform is closed on top of
+it, not relaxed.*
+
 ### D6 — Large output becomes an artifact; context is calibrated
 
 Tool output has explicit limits. Oversized output is written with private

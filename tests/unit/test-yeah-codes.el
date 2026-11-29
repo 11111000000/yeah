@@ -105,6 +105,31 @@
         (when (file-exists-p target)
           (delete-file target))))))
 
+(ert-deftest yeah-codes-admits-the-forms-the-core-list-names ()
+  (yeah-codes-test--enabled
+    ;; the list of the bindings of a `let' and the clauses of a `cond' are
+    ;; not calls, and the walk must walk them the way they are
+    (should (eq t (plist-get (car (yeah-codes-eval
+                                     (list (list :name "read" :code "(let ((x 1)) x)"))))
+                                :ok)))
+    (should (eq t (plist-get (car (yeah-codes-eval
+                                     (list (list :name "read" :code "(let* ((x 1)) x)"))))
+                                :ok)))
+    (should (eq t (plist-get (car (yeah-codes-eval
+                                     (list (list :name "read" :code "(cond ((car (list 1)) :a) (t :b))"))))
+                                :ok)))))
+
+(ert-deftest yeah-codes-still-refuses-a-call-that-is-not-in-the-core ()
+  (yeah-codes-test--enabled
+    ;; the boundary of the module is untouched: a call of a function the
+    ;; core list does not name is refused
+    (should-error
+     (yeah-codes-eval (list (list :name "read" :code "(funcall (lambda (x) x) 1)")))
+     :type 'user-error)
+    (should-error
+     (yeah-codes-eval (list (list :name "read" :code "(delete-directory \"/tmp/nothing\")")))
+     :type 'user-error)))
+
 (ert-deftest yeah-codes-sandbox-available-p-is-featurep ()
   (should (eq (yeah-codes-sandbox-available-p) (featurep 'sandbox))))
 

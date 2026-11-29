@@ -466,6 +466,7 @@ failures=0
 diagrams=0
 pictures=0
 index=0
+render_pids=""
 
 find "$tmp/site/diagrams" -type f -name '*.puml' | LC_ALL=C sort >"$tmp/sources" || {
   echo "site-diagrams: cannot read the tree of the sources" >&2
@@ -489,6 +490,10 @@ while IFS= read -r src; do
     echo "site-diagrams: $site_src has no @startuml line: the inputs are wrong" >&2
     exit 2
   fi
+  # The two themes are drawn at the same time: PlantUML starts a machine of
+  # its own for every picture, and the wait of one picture is the wait of
+  # the machine.  The pictures are drawn first and compared afterwards: the
+  # comparison is the same either way, and the wall-clock is half of it.
   for theme in light dark; do
     # The skin of the theme goes inside the diagram: a skin outside of
     # @startuml is an error of PlantUML.
@@ -505,11 +510,24 @@ while IFS= read -r src; do
       echo "site-diagrams: cannot make the directory of the render" >&2
       exit 2
     }
-    if ! "$plantuml_bin" -tsvg -o "$out" "$wrapper" >"$tmp/plantuml.log" 2>&1; then
-      echo "site-diagrams: PlantUML cannot draw $site_src ($theme): the pictures were not drawn" >&2
-      sed -n '1,8p' "$tmp/plantuml.log" >&2
-      exit 3
-    fi
+    "$plantuml_bin" -tsvg -o "$out" "$wrapper" >"$tmp/plantuml-$theme.log" 2>&1 &
+    render_pids="$render_pids $!"
+  done
+  # The renders are waited for: a render that failed leaves no picture, and
+  # the picture that is not there is the refusal of the check.
+  render_failed=0
+  for pid in $render_pids; do
+    wait "$pid" || render_failed=1
+  done
+  render_pids=""
+  if [ "$render_failed" -ne 0 ]; then
+    echo "site-diagrams: PlantUML cannot draw $site_src: the pictures were not drawn" >&2
+    sed -n '1,8p' "$tmp/plantuml-light.log" >&2
+    exit 3
+  fi
+  for theme in light dark; do
+    flat="$(printf '%s' "$name" | tr '/' '-')"
+    out="$tmp/render/$index-$theme"
     picture="$out/$flat-$theme.svg"
     if [ ! -s "$picture" ]; then
       # A diagram that names itself (`@startuml name') makes PlantUML
@@ -580,6 +598,14 @@ while IFS= read -r src; do
   esac
   site_src="site/diagrams/$rel"
   index=$((index + 1))
+  # The two themes are drawn at the same time: D2 starts a machine of its
+  # own for every picture, and the wait of one picture is the wait of the
+  # machine.
+  font_bin="$(find_dejavu_mono || true)"
+  if [ -z "$font_bin" ]; then
+    echo "site-diagrams: the font of the site (DejaVu Sans Mono) is not on this machine: the pictures of D2 would stand in another font" >&2
+    exit 3
+  fi
   for theme in light dark; do
     flat="$(printf '%s' "$name" | tr '/' '-')"
     # The palette of the theme goes before the picture: D2 reads the
@@ -594,20 +620,26 @@ while IFS= read -r src; do
       echo "site-diagrams: cannot make the directory of the render" >&2
       exit 2
     }
+    "$d2_bin" --font-regular="$font_bin" "$wrapper" "$out/$flat-$theme.svg" >"$tmp/d2-$theme.log" 2>&1 &
+    render_pids="$render_pids $!"
+  done
+  render_failed=0
+  for pid in $render_pids; do
+    wait "$pid" || render_failed=1
+  done
+  render_pids=""
+  if [ "$render_failed" -ne 0 ]; then
+    echo "site-diagrams: D2 cannot draw $site_src: the pictures were not drawn" >&2
+    sed -n '1,8p' "$tmp/d2-light.log" >&2
+    exit 3
+  fi
+  for theme in light dark; do
+    flat="$(printf '%s' "$name" | tr '/' '-')"
+    out="$tmp/render/$index-$theme"
     picture="$out/$flat-$theme.svg"
-    font_bin="$(find_dejavu_mono || true)"
-    if [ -z "$font_bin" ]; then
-      echo "site-diagrams: the font of the site (DejaVu Sans Mono) is not on this machine: the pictures of D2 would stand in another font" >&2
-      exit 3
-    fi
-    if ! "$d2_bin" --font-regular="$font_bin" "$wrapper" "$picture" >"$tmp/d2.log" 2>&1; then
-      echo "site-diagrams: D2 cannot draw $site_src ($theme): the pictures were not drawn" >&2
-      sed -n '1,8p' "$tmp/d2.log" >&2
-      exit 3
-    fi
     if [ ! -s "$picture" ]; then
       echo "site-diagrams: D2 wrote no picture for $site_src ($theme): the pictures were not drawn" >&2
-      sed -n '1,8p' "$tmp/d2.log" >&2
+      sed -n '1,8p' "$tmp/d2-$theme.log" >&2
       exit 3
     fi
     target="site/assets/diagrams/$name-$theme.svg"

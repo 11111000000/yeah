@@ -141,12 +141,16 @@ Every run writes one JSON line per (task, harness) to
 `results/<timestamp>.jsonl`, and prints a comparison table:
 
 ```json
-{"task":"read-answer","harness":"yeah","status":"skipped","check_exit":null,"reason":"no provider"}
+{"task":"read-answer","harness":"yeah","status":"skipped","check_exit":null,"reason":"no provider","input_tokens":0,"output_tokens":0,"tool_calls":0,"model_requests":0,"wall_clock_seconds":0.0}
 ```
 
 The fields are the task, the harness, the status, the exit code of the check
-(`null` when the check did not run) and a short reason.  The table is the same
-information, for the eye.
+(`null` when the check did not run), a short reason, and what the run cost:
+the input and the output tokens, the number of the calls of the tools, the
+number of the requests to the model and the wall-clock of the run.  The cost
+is read from the journal of the run; a run that wrote no journal — a harness
+that could not run — costs nothing, and the fields of the cost are zero.  The
+table is the same information, for the eye.
 
 ## There is no threshold
 

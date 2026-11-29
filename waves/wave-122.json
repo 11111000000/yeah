@@ -1,0 +1,25 @@
+{
+  "id": "wave-122",
+  "title": "the walker of the PTC admits what the core list names",
+  "intent": "The experimental evaluator of the PTC declares in its core list that `let', `let*' and `cond' are names it may call, and the walker that guards the forms refuses a form that carries a binding: the list of the bindings is a list whose head is not a name of the list, so the whole form is refused before it is evaluated.  The evaluator is therefore narrower than it declares, and the narrowness is a defect of the walker rather than a decision about the language.  The wave makes the walker recognise the lists of the bindings and the clauses, and keeps the refusal of the call of a function that the list does not name -- that refusal is the boundary, and the wave does not touch it.",
+  "touches": [
+    "lib/yeah-codes.el",
+    "tests/checks/check-ptc-sandbox-restricts.el",
+    "tests/unit/test-yeah-codes.el",
+    "waves/wave-122.json",
+    "docs/PLAN.md",
+    "spec.json"
+  ],
+  "checks": [
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev check tests/checks/check-ptc-sandbox-restricts.el",
+    "./scripts/dev ert tests/unit/test-yeah-codes.el"
+  ],
+  "claims": [
+    "the-ptc-walker-admits-what-the-core-list-names"
+  ],
+  "commitment": [],
+  "objection": "The module is experimental, is off by default and is not wired into the agent loop, so a defect of its walker is not a defect of a product -- why should it be a wave?  The answer is that the claim of the module exists and says that the evaluator refuses the forbidden forms, and a reader of the code would take the core list for the boundary.  The wave makes the code say what it means.  It does not make the module part of the agent loop, and it does not make it a boundary of safety: `eval' still runs in the process of the person, and the docstring of the module says so.",
+  "refuted_by": "a form that carries a binding is refused while its head is a name of the core list, or a form whose head is not in the list is accepted and its side effect runs",
+  "note": "Measured before the wave, on 2026-11-28, with the evaluator enabled by hand on Emacs 30.2: `(let ((x 1)) x)' and `(cond ((car (list 1)) :a) (t :b))' are refused with the words 'the form read calls something outside the evaluator', while `(car (list 1 2))', `(if t 1 2)' and `(progn ...)' are accepted.  The refusal of `(delete-directory ...)', of `(funcall (lambda (x) x) 1)' and of `(eval (quote (car nil)))' is the boundary and stays."
+}

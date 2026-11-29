@@ -371,6 +371,40 @@ half written."
           (forward-line 1))
         (nreverse records)))))
 
+(defun yeah-bench--journal-cost (path)
+  "Return what the run whose journal is at PATH cost, as an alist.
+
+The cost of a run is what it asked the model with and what it got
+back, how many tools it called and how many requests it made.  The
+journal holds the answer: every request of the run wrote a record of
+the usage with the tokens of the request, and every call of a tool
+wrote a record of the end of the call.  A journal that is not there is
+no cost, and the reader does not die on a journal that a run left half
+written -- the same rule as the reader of the records themselves.
+
+The keys of the alist are `:input-tokens', `:output-tokens',
+`:tool-calls' and `:model-requests'.  The wall-clock of the run is
+not in the journal: the runner of the benchmark measures it, and it
+adds the key `:wall-clock-seconds' to the cost it writes."
+  (let ((input 0)
+        (output 0)
+        (requests 0)
+        (calls 0))
+    (when (and (stringp path) (file-exists-p path))
+      (dolist (record (yeah-bench--journal-records path))
+        (let ((type (alist-get 'type record)))
+          (cond
+           ((equal type "usage")
+            (setq requests (1+ requests)
+                  input (+ input (or (alist-get 'input record) 0))
+                  output (+ output (or (alist-get 'output record) 0))))
+           ((equal type "tool-end")
+            (setq calls (1+ calls)))))))
+    (list (cons :input-tokens input)
+          (cons :output-tokens output)
+          (cons :tool-calls calls)
+          (cons :model-requests requests))))
+
 (defun yeah-bench--journal-provider-error (path)
   "Return the provider failure that the journal at PATH names, or nil.
 Only the error records count: a tool output that quotes a provider message
@@ -459,6 +493,7 @@ SESSION-ROOT is the directory that holds the journal of the run."
       (error "the run did not start"))
     (list :outcome "ran"
           :note (format "the turn ended in %s" (yeah-bench--wait turn))
+          :journal (plist-get session :path)
           :provider-error (yeah-bench--journal-provider-error
                            (plist-get session :path))
           :unfinished (yeah-bench--journal-unfinished
@@ -547,11 +582,13 @@ Return the outcome of the harness."
 
 (defun yeah-bench--measure (name function task workspace prompt session-root)
   "Measure the harness NAME (FUNCTION) on TASK in WORKSPACE and return it."
-  (let* ((outcome (condition-case err
-                      (funcall function task workspace prompt session-root)
-                    (error (list :outcome "not-available"
-                                 :reason (format "the harness could not run: %s"
-                                                 (error-message-string err))))))
+  (let* ((started (float-time))
+         (outcome (condition-case err
+                     (funcall function task workspace prompt session-root)
+                   (error (list :outcome "not-available"
+                                :reason (format "the harness could not run: %s"
+                                                (error-message-string err))))))
+         (elapsed (- (float-time) started))
          (kind (or (plist-get outcome :outcome) "not-available"))
          (reason (or (plist-get outcome :reason) (plist-get outcome :note) ""))
          (provider-error (plist-get outcome :provider-error))
@@ -600,7 +637,9 @@ Return the outcome of the harness."
               :harness name
               :status status
               :check-exit exit
-              :reason why))))))
+              :reason why
+              :cost (cons (cons :wall-clock-seconds elapsed)
+                           (yeah-bench--journal-cost (plist-get outcome :journal)))))))))
 
 ;;; The results.
 
@@ -615,12 +654,18 @@ Return the outcome of the harness."
 
 (defun yeah-bench--write-result (file measurement)
   "Append MEASUREMENT to the result file FILE as one JSON line."
-  (let ((line (json-encode
-               (list (cons "task" (plist-get measurement :task))
-                     (cons "harness" (plist-get measurement :harness))
-                     (cons "status" (plist-get measurement :status))
-                     (cons "check_exit" (plist-get measurement :check-exit))
-                     (cons "reason" (plist-get measurement :reason))))))
+  (let* ((cost (plist-get measurement :cost))
+         (line (json-encode
+                (list (cons "task" (plist-get measurement :task))
+                      (cons "harness" (plist-get measurement :harness))
+                      (cons "status" (plist-get measurement :status))
+                      (cons "check_exit" (plist-get measurement :check-exit))
+                      (cons "reason" (plist-get measurement :reason))
+                      (cons "input_tokens" (or (alist-get :input-tokens cost) 0))
+                      (cons "output_tokens" (or (alist-get :output-tokens cost) 0))
+                      (cons "tool_calls" (or (alist-get :tool-calls cost) 0))
+                      (cons "model_requests" (or (alist-get :model-requests cost) 0))
+                      (cons "wall_clock_seconds" (or (alist-get :wall-clock-seconds cost) 0.0))))))
     (make-directory (file-name-directory file) t)
     (with-temp-buffer
       (let ((coding-system-for-write 'utf-8))

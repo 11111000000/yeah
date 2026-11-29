@@ -3,12 +3,13 @@
   "goal": {
     "text": "Yeah is an Emacs Lisp agent harness: the harness runs in a dedicated Emacs process (the service placement); the model goes through gptel, every tool goes through the registry and the permission system, the session log stays append-only, and the editor reaches it through the bridge or an ACP/MCP client",
     "scope": [
-      "lib/", "tests/", "scripts/", "schemas/", "docs/", "AGENTS.md",
-      "README.md", "ELISP_BEST_PRACTICES.md", "site/", "install/"
+      "lib/", "tests/", "scripts/", "schemas/", "docs/", "bench/",
+      "AGENTS.md", "README.md", "ELISP_BEST_PRACTICES.md", "site/",
+      "install/"
     ],
     "by": "p.b.kosov@yandex.ru",
-    "at": 1794485971,
-    "reason": null
+    "at": 1795892759,
+    "reason": "the scope of the aim did not name bench/, and three claims of the benchmark already hold it; the scope named the tree of the product and left the tree of the measurement out"
   },
   "claims": [
     {
@@ -3965,6 +3966,213 @@
       "falsifier": "a tool is missing, now returns a wrong time, calc returns a wrong result or a guess instead of an error, manual returns the text of another node, or the control of the claim does not make the check fail by its own assertion",
       "register": "fact",
       "control": "sed -i 's/calc-eval/ignore/' lib/yeah-platform.el",
+      "waiver": null
+    },
+    {
+      "id": "a-bench-run-records-what-it-cost",
+      "text": "the record of a measurement of the benchmark carries what the run cost: the input tokens, the output tokens, the number of the calls of the tools, the number of the requests to the model and the wall-clock of the run; the fields of the old shape of a record still read",
+      "scope": [
+        "bench/run-bench.el",
+        "tests/checks/check-the-benchmark-records-what-it-cost.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-benchmark-records-what-it-cost.el"
+        }
+      ],
+      "falsifier": "the record of a measurement carries no field of the cost, or the tokens of the record differ from the sum of the usage records of the journal, or the fields of the old shape are gone",
+      "register": "fact",
+      "control": "sed -i 's|(cons \"wall_clock_seconds\" (or (alist-get :wall-clock-seconds cost) 0.0))||' bench/run-bench.el",
+      "waiver": null
+    },
+    {
+      "id": "a-secret-never-reaches-the-journal",
+      "text": "a secret of the known shapes -- a bearer token of an authorization header, a key that begins with sk-, a key that is written as api_key= -- is masked in the output of a tool and in the arguments of a call before they are written into the journal, and the mask leaves no tail of the secret behind",
+      "scope": [
+        "lib/yeah-mask.el", "lib/yeah-result.el", "lib/yeah-turn.el",
+        "tests/checks/check-a-secret-never-reaches-the-journal.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-secret-never-reaches-the-journal.el"
+        }
+      ],
+      "falsifier": "the output of a tool or the arguments of a call carry the secret or a part of it, or the mask changed the arguments of the call instead of a copy of them",
+      "register": "fact",
+      "control": "sed -i 's|(dolist (pattern yeah-mask--patterns)|(dolist (pattern nil)|' lib/yeah-mask.el",
+      "waiver": null
+    },
+    {
+      "id": "the-ptc-walker-admits-what-the-core-list-names",
+      "text": "the walk of the PTC evaluator admits a form with the bindings of a let or the clauses of a cond, because the list of the bindings and the clauses are not calls, and it still refuses the call of a function that the core list does not name",
+      "scope": [
+        "lib/yeah-codes.el", "tests/checks/check-ptc-sandbox-restricts.el",
+        "tests/unit/test-yeah-codes.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-ptc-sandbox-restricts.el"
+        },
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-codes.el"
+        }
+      ],
+      "falsifier": "a form with the bindings of a let or with the clauses of a cond is refused, or a form that calls a function outside the core list is admitted",
+      "register": "fact",
+      "control": "sed -i 's|(memq head .(let let\\*))|(memq head nil)|' lib/yeah-codes.el",
+      "waiver": null
+    },
+    {
+      "id": "the-safety-document-names-the-boundary-the-code-has",
+      "text": "the safety document names the boundary of the working directory that the code has -- the check of the workspace in the layer of the protocol -- and it names the truth that is left: the boundary is not in the kernel of the tools",
+      "scope": [
+        "docs/AGENT-SAFETY.md", "lib/yeah-acp.el",
+        "tests/checks/check-the-safety-document-names-the-boundary-the-code-has.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-safety-document-names-the-boundary-the-code-has.el"
+        }
+      ],
+      "falsifier": "the document claims that the boundary does not exist, or it does not name the boundary that the code has, or the code does not hold it",
+      "register": "fact",
+      "control": "printf 'нет ни одного file-in-directory-p в коде\\n' >> docs/AGENT-SAFETY.md",
+      "waiver": null
+    },
+    {
+      "id": "the-benchmark-readme-names-what-the-runner-writes",
+      "text": "the README of the benchmark names the fields that the runner writes into a record of a measurement, the paths of the benchmark that it lists exist, and the number of the tasks it names is the number of the task set",
+      "scope": [
+        "bench/README.md", "bench/run-bench.el",
+        "tests/checks/check-the-benchmark-readme-names-what-the-runner-writes.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-benchmark-readme-names-what-the-runner-writes.el"
+        }
+      ],
+      "falsifier": "the README names a field that the runner does not write, or the runner writes a field that the README does not name, or a path of the README is not there, or the number of the tasks is not the number of the task set",
+      "register": "fact",
+      "control": "sed -i 's/of ten tasks/of eleven tasks/' bench/README.md",
+      "waiver": null
+    },
+    {
+      "id": "a-run-with-nobody-refuses-a-path-outside-the-workspace",
+      "text": "a run that has a workspace and nobody at the keyboard refuses a call that names a path outside that workspace, whatever the rules of the tools say; the refusal names the path and the workspace; a rule that names the path exactly is honoured, and a person is asked instead of refused",
+      "scope": [
+        "lib/yeah-run.el", "lib/yeah-files.el", "lib/yeah-placement.el",
+        "tests/checks/check-a-run-with-nobody-refuses-a-path-outside-the-workspace.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-run-with-nobody-refuses-a-path-outside-the-workspace.el"
+        }
+      ],
+      "falsifier": "a run with nobody at the keyboard allows a path outside the workspace of the run, or the refusal does not name the path and the workspace, or a rule that names the path is not honoured, or a person is not asked about the path outside the workspace",
+      "register": "fact",
+      "control": "sed -i 's|(file-in-directory-p target base)|t|' lib/yeah-files.el",
+      "waiver": null
+    },
+    {
+      "id": "the-bridge-edits-the-buffer-of-the-person",
+      "text": "The bridge changes the live buffer of the person and not the file behind it: the text to replace must occur exactly once in that buffer, the replacement is one step of undo in their Emacs, a text that occurs twice or not at all is refused and the buffer is left alone, and the file on disk keeps the state it had -- the person decides when to save.",
+      "scope": [
+        "lib/yeah-bridge.el",
+        "tests/checks/check-the-bridge-edits-the-buffer-of-the-person.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-bridge-edits-the-buffer-of-the-person.el"
+        }
+      ],
+      "falsifier": "the bridge writes the file on disk, or the replacement lands in a buffer that is not the buffer of the person, or a text that occurs twice or not at all is applied, or the change is not one step of undo in their Emacs, or the control of the claim does not make the check fail by its own assertion",
+      "register": "fact",
+      "control": "sed -i 's/(replace-match %S t t)/(replace-match %S t t) (save-buffer)/' lib/yeah-bridge.el",
+      "waiver": null
+    },
+    {
+      "id": "every-placement-has-its-own-session",
+      "text": "the identifier of the session of a placement names the placement, the moment, the process and the number of the session among the sessions of that second, so two placements of one second and two placements of two processes hold different identifiers and write into different journals",
+      "scope": [
+        "lib/yeah-placement.el",
+        "tests/checks/check-every-placement-has-its-own-session.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-every-placement-has-its-own-session.el"
+        }
+      ],
+      "falsifier": "two placements of the same second hold the same identifier or write into the same file of the journal, or the identifier does not name the process that made it",
+      "register": "fact",
+      "control": "sed -i -e 's|(cl-incf yeah-placement--session-counter)|0|' -e 's|(emacs-pid)|0|' lib/yeah-placement.el",
+      "waiver": null
+    }
+,
+    {
+      "id": "an-edit-returns-what-it-verified-and-what-it-did-not",
+      "text": "Every effect of the harness returns its own verification: the result of an edit names every layer of verification that ran and every layer that did not, a layer that ran and failed is named with what it found, a layer that did not run says why it did not run, and the verification is a report and not a veto -- the edit that landed is the edit the model made.",
+      "scope": [
+        "lib/yeah-verify.el",
+        "lib/yeah-edit.el",
+        "tests/checks/check-an-edit-returns-what-it-verified.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-an-edit-returns-what-it-verified.el"
+        }
+      ],
+      "falsifier": "the result of an edit names no layer, or it calls a layer that did not run verified, or a layer that did not run names no reason, or a layer that failed hides what it found, or the verification undoes the edit, or the control of the claim does not make the check fail by its own assertion",
+      "register": "fact",
+      "control": "sed -i 's|(yeah-verify-report verification)|\"\"|' lib/yeah-edit.el",
+      "waiver": null
+    },
+    {
+      "id": "a-refactoring-tool-names-the-strategy-that-answered",
+      "text": "A refactoring tool of the platform is named by the intent of the model and not by the technology that answers it: the strategies behind the name are tried in order, the result names the strategy that answered and the files that changed, and a refusal names every strategy and the reason of every one of them.",
+      "scope": [
+        "lib/yeah-refactor.el",
+        "lib/yeah-builtins.el",
+        "tests/checks/check-a-refactoring-tool-names-the-strategy-that-answered.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-refactoring-tool-names-the-strategy-that-answered.el"
+        }
+      ],
+      "falsifier": "the result of a refactoring tool names no strategy, or it names a strategy that did not answer, or the refusal names no strategy or no reason, or the rename changes a string or a comment, or the control of the claim does not make the check fail by its own assertion",
+      "register": "fact",
+      "control": "sed -i 's|(yeah-refactor--rename-with-occurrences root symbol new-name)|(list :ok nil :reason \"the strategy of the occurrences was removed\")|' lib/yeah-refactor.el",
       "waiver": null
     }
   ]
