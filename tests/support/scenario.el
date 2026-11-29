@@ -22,6 +22,14 @@
   "Return the text the probe saw at PATH."
   (format "probe saw %s" path))
 
+(defun yeah-scenario--path ()
+  "Return the path that the probe of the scenario names.
+The path is where the work of the run happens, and the boundary of the
+workspace of the run refuses a path that is outside it: the scenario lives
+inside the workspace of the run, and the check that starts the run says
+where that workspace is through the environment."
+  (or (getenv "YEAH_SCENARIO_PATH") "/tmp/probe-target"))
+
 (defun yeah-scenario-register ()
   "Register the probe tool, idempotently."
   (unless (yeah-tools-get "probe")
@@ -42,7 +50,7 @@ are not the end of a run."
   (funcall callback
            (list 'tool-call
                  (list (list :name "probe")
-                       (list "/tmp/probe-target")
+                       (list (yeah-scenario--path))
                        (lambda (value)
                          (funcall callback
                                   (list 'tool-call

@@ -108,6 +108,11 @@ truth of the placements."
   (setq yeah-data-home data-home)
   (unwind-protect
       (progn
+        ;; The scenario of the check lives inside the workspace of the run:
+        ;; the boundary of the workspace (wave 125) refuses a call that
+        ;; names a path outside it, and the probe of the scenario names a
+        ;; path.
+        (setenv "YEAH_SCENARIO_PATH" (expand-file-name "probe-target" project))
         (load (expand-file-name yeah-check--scenario) nil t)
 
         ;; --- attached: this Emacs, the person is there ---
