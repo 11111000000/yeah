@@ -149,7 +149,18 @@ list:
 - **The turn.** A message that reports a finished work and announces the
   next step reads as a result, and the harness does not see the plan in it.
   A run that ends on a text answer is a completed run even when the task
-  asked for the tool `finish`; the check of the task is the arbiter.
+  asked for the tool `finish`; the check of the task is the arbiter.  Measured
+  on 2026-11-29 with a live model: the work was done and the test of the
+  project passed, and the run ended in the state `failed` because the model
+  described its next step three times and the budget of the nudges was spent.
+  The plan of the repair is `docs/PLAN-USABLE-2026-11.md` §1.1, and the form
+  of the verdict is a decision of the owner.
+- **The loop of refusals.** A run that keeps calling a tool that was refused
+  never ends: the budget of the nudges is spent by the answers in words and
+  not by the calls that were refused.  The check of the three placements
+  hid it (the scenario of the check lived outside the workspace and was
+  refused; it is fixed now), and a person with a live agent will meet it.
+  The repair is `docs/PLAN-USABLE-2026-11.md` §1.2.
 - **The provider.** A provider that is overloaded or that drops a request
   ends a run in ways the runner of the benchmark does not tell apart: a run
   the provider stopped is blocked, and not a failure of the agent.
@@ -187,13 +198,16 @@ working product.
    control can bite, and their green says nothing about the claims of the
    specification.
 
-What was measured on 2026-11-26, on the tree that carries this file:
+What was measured on 2026-11-29, on the tree that carries this file:
 
 | What | Measured | Command |
 |---|---|---|
-| The unit tests of the kernel | 467 tests, 467 results as expected, 0 unexpected | `./scripts/dev ert tests/unit/*.el` |
-| The claims of the standing specification | 188 claims: 141 of them are bound to a canary, 43 to the unit tests, one to the byte-compilation, two to the benchmark, and one is the judgment of the owner | `./scripts/dev map` |
-| The verdict of the method | green: every one of the 188 claims holds, and the control of every one of them was shown to bite | `./scripts/dev gate` |
+| The unit tests of the kernel | 496 tests, 496 results as expected, 0 unexpected, 11.2 s | `./scripts/dev ert tests/unit/*.el` |
+| The claims of the standing specification | 207 claims: 158 are bound to a canary of `tests/checks` (three of them also to a unit test), 42 to a unit test, one to the whole unit suite, one to the byte-compilation, one to the pixel check, one to the check of the plugin, two to the benchmark, and one is the judgment of the owner | `./scripts/dev map` |
+| The verdict of the method | green: every one of the 207 claims holds, and the control of every one of them was shown to bite | `./scripts/dev gate` |
+| The transport to a live model | HTTP 200, the answer was a call of a tool; model MiniMax-M3.1-Flash, host api.minimax.io | `YEAH_TEST_KEY=$MINIMAX_API_KEY YEAH_TEST_HOST=api.minimax.io YEAH_TEST_MODEL=MiniMax-M3.1-Flash emacs -Q --batch -L lib -L . -L /home/az/.emacs.d/elpa/gptel-20261104.2111 -l tests/live/live-model-call.el` |
+| A live coding task | the file was repaired (`(+ a b)`) and the test of the project passes, but the run ended in the state `failed`: the model described its next step three times and the nudge budget was spent | `emacs -Q --batch -L lib -L . -L .../gptel-20261104.2111 -l tests/live/live-coding-task.el` |
+| The check of the three placements | 11.4 s (it used to hang past the limit of 120 s: the boundary of the workspace refused the path of the scenario, and the fake model called the refused tool again) | `./scripts/dev check tests/checks/check-three-placements.el` |
 
 One of the claims is a judgment and not a fact:
 `the-owner-decided-the-order-of-the-next-waves` is the order of the waves,

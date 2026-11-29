@@ -5,11 +5,40 @@ Emacs instead of beside it: the model is reached through
 [gptel](https://github.com/karthink/gptel), every effect is a permissioned
 Elisp function, and the history of a session is an append-only JSONL journal.
 
-> **Status: v0.3.0 — a kernel, not a finished product.** The tools work, the
+> **Status: v0.4.0 — a kernel, not a finished product.** The tools work, the
 > wire speaks ACP and MCP, and a live model completes a coding task through
 > the harness. What works and what is still open is written down in
 > [`docs/STATUS.md`](docs/STATUS.md). The machine-checked truth is
 > `spec.json`, read with `./scripts/dev map`.
+
+## What v0.4.0 carries
+
+The version is a minor one: the kernel grew, and the person should see what
+changed for them.
+
+- **The workspace is a boundary of the kernel.** A run with nobody at the
+  keyboard refuses a call that names a path outside its workspace, whatever
+  the permission rules say. The rules say which tools a run may use; the
+  boundary says where the work happens.
+- **The result of a tool is folded, not cut.** The transcript of a run carries
+  the beginning *and* the end of a long result, and it says how many
+  characters the model does not see. Before, the end of a result — the
+  conclusion of a command, the error of a test, the notice that the output was
+  truncated — was thrown away.
+- **Every edit says what it verified and what it did not.** The syntax of a
+  file is checked by the reader of Elisp, another language by the grammar of
+  tree-sitter when this Emacs has one, and the diagnostics of the buffer are
+  read as they are. A layer that did not run says why.
+- **The tools of refactoring are named by the intent.** `rename-symbol` and
+  `format-buffer` are the same names whatever answered: the language server of
+  the project when one already runs for the file, the occurrences of the word
+  in the code of the scope, the indentation of the mode of the file. The result
+  names the strategy that answered.
+- **The bridge edits the live buffer of the person** (`bridge__buffer_edit`),
+  and not the file behind it, so the person keeps the decision to save.
+- **A secret of a known shape does not reach the journal**, and the benchmark
+  records what a run cost: the requests of the model, the tokens, the calls of
+  the tools, the seconds on the wall clock.
 
 Yeah means Yeah, Emacs Agent Harness — a recursive acronym. The Y is the
 Y-combinator, and it names the shape the project aims at: bounded delegation,
