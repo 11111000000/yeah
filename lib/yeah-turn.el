@@ -40,6 +40,7 @@
 
 (require 'cl-lib)
 (require 'yeah-answer)
+(require 'yeah-context)
 (require 'yeah-state)
 (require 'yeah-loop)
 (require 'yeah-tools)
@@ -1225,7 +1226,7 @@ named with the arguments it was called with."
         (if (plist-get record :pruned)
             (format "[tool %s] the output of this call was pruned" name)
           (format "[tool %s %s] %s" name (or args "")
-                  (yeah-turn--cut payload yeah-turn--transcript-result-limit)))))
+                  (yeah-context-fold payload yeah-turn--transcript-result-limit)))))
      ((equal "retry" type)
       (format "[retry] the provider dropped the request: %s"
               (yeah-turn--cut payload 200)))
