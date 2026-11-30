@@ -32,7 +32,7 @@ function asRequest(message: AcpStreamMessage): {
   };
 }
 
-test("исход прогона переводится в уведомление оркестратора", () => {
+test("подталкивание оркестратору не показывается", () => {
   const update = yeahOutcomeNotification({
     method: OUTCOME_METHOD,
     params: {
@@ -41,15 +41,7 @@ test("исход прогона переводится в уведомление
       payload: "модель молчала, подтолкнуть её",
     },
   });
-  assert.deepEqual(update, {
-    type: "notice",
-    notice: {
-      id: "yeah-nudge-session-1-abc",
-      severity: "info",
-      title: "Агент подтолкнут",
-      description: "модель молчала, подтолкнуть её",
-    },
-  });
+  assert.equal(update, null);
 });
 
 test("прогон без результата — предупреждение, а упавший прогон — ошибка", () => {
@@ -107,14 +99,14 @@ test("уведомление без payload берёт reason", () => {
 test("уведомление без payload и reason не имеет описания", () => {
   const update = yeahOutcomeNotification({
     method: OUTCOME_METHOD,
-    params: { sessionId: "s-4", outcome: "nudge" },
+    params: { sessionId: "s-4", outcome: "unfinished" },
   });
   assert.deepEqual(update, {
     type: "notice",
     notice: {
-      id: "yeah-nudge-s-4",
-      severity: "info",
-      title: "Агент подтолкнут",
+      id: "yeah-unfinished-s-4",
+      severity: "warning",
+      title: "Прогон закончился без результата",
     },
   });
 });

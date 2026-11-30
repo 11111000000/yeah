@@ -1405,27 +1405,28 @@ because it is the cheapest safe way to touch the project for real."
 
 (defun yeah-turn--nudge-plan-text (turn answer)
   "Return the nudge for an answer that only announces the next step.
-The nudge names the tools the run has not called yet and, when one of them
-takes a path, the exact call to make: a model that describes its next step is
-answered with the step itself, and a second nudge says that the next answer
-must contain the call, not a plan."
-  (let* ((unused (yeah-turn--unused-tools turn))
-         (tool (yeah-turn--unused-path-tool turn))
+The nudge asks for the call and, when a tool of the run takes a path, the
+exact call to make: a model that describes its next step is answered with the
+step itself, and a second nudge says that the next answer must contain the
+call, not a plan.
+
+The nudge does not name the tools the run has not called yet: the request of
+the harness carries them already, and a list of them is a list of every tool
+of the registry -- a hundred names, most of them tools of the browser and of
+the orchestrator that the run will never call, in the prompt of a run that
+needs one."
+  (let* ((tool (yeah-turn--unused-path-tool turn))
          (path (yeah-turn--answer-path answer))
          (repeated (> (yeah-turn-nudges turn) 1)))
     (concat
      (when repeated
        "You have already been asked to act: your next answer must contain the tool call, not a plan.\n\n")
-     (if (null unused)
-         yeah-turn-nudge-message
-       (format (concat "%s\n\nYou have not called these tools yet: %s. "
-                       "Call one of them now, with the arguments it needs, "
-                       "or call `finish' with a summary when the task is done "
-                       "and verified. "
-                       "Do not describe what you are about to do instead of "
-                       "doing it.")
-               yeah-turn-nudge-message
-               (string-join unused ", ")))
+     (format (concat "%s\n\nCall the tool you need now, with the arguments it "
+                     "needs, or call `finish' with a summary when the task is "
+                     "done and verified. "
+                     "Do not describe what you are about to do instead of "
+                     "doing it.")
+             yeah-turn-nudge-message)
      (cond
       ((and tool path)
        (format (concat "\n\nMake this call now: `%s' on %s. "
@@ -1443,28 +1444,26 @@ A supervised run ends through the `finish' tool: the words of the model are
 not the end of the run.  The nudge asks for the call that ends the run, or
 for the work that is left, and it carries the state of the work so that the
 model continues instead of starting the task over."
-  (let* ((unused (yeah-turn--unused-tools turn))
-         (repeated (> (yeah-turn-nudges turn) 1)))
+  (let ((repeated (> (yeah-turn-nudges turn) 1)))
     (concat
      (when repeated
        "You have already been asked to finish: your next answer must be the call of `finish' or the next tool call, not another report.\n\n")
      "Your answer is not a completion: this run ends through the `finish' tool.\n\n"
      (yeah-turn--work-state-text turn)
-     (if (null unused)
-         (concat "If the work is done and verified, call `finish' with a summary of "
-                 "what you changed and how you checked it. If it is not done, "
-                 "continue with the tools you still need.\n\n")
-       (format (concat "If the work is done and verified, call `finish' with a summary "
-                       "of what you changed and how you checked it. If it is not done, "
-                       "continue with the tools you have not called yet: %s.\n\n")
-               (string-join unused ", "))))))
+     (concat "If the work is done and verified, call `finish' with a summary of "
+             "what you changed and how you checked it. If it is not done, "
+             "continue with the tools you still need.\n\n"))))
 
 (defun yeah-turn--nudge-text (turn &optional answer)
   "Return the nudge text for TURN after the model answered ANSWER.
-The nudge names the tools the run has not called yet and, when one of
-them takes a path, the exact call to make: a model that describes its
-next step is answered with the step itself, and a second nudge says
-that the next answer must contain the call, not a plan.
+The nudge asks for the call and, when a tool of the run takes a path,
+the exact call to make: a model that describes its next step is answered
+with the step itself, and a second nudge says that the next answer must
+contain the call, not a plan.
+
+The nudge does not name the tools the run has not called yet: the request
+of the harness carries them already, and a list of them is a list of
+every tool of the registry.
 
 A silence is not a plan: the model said nothing, and the run does not
 know what it meant to do next.  The nudge of a silence carries the state

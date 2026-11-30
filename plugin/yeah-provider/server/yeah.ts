@@ -291,14 +291,24 @@ interface OutcomeNotice {
  * Исходы прогона и то, как оркестратор их показывает.
  *
  * Серьёзность отвечает на вопрос человека «надо ли мне вмешиваться»: ошибка
- * прогона — надо, прогон без результата — стоит знать, а подталкивание — это
- * фон, о котором человек знать не обязан.
+ * прогона — надо, прогон без результата — стоит знать.
  */
 const OUTCOME_NOTICES: Record<string, OutcomeNotice | undefined> = {
-  nudge: { severity: "info", title: "Агент подтолкнут" },
   unfinished: { severity: "warning", title: "Прогон закончился без результата" },
   error: { severity: "error", title: "Прогон упал" },
 };
+
+/**
+ * Исходы прогона, которых оркестратор не видит.
+ *
+ * Подталкивание — это надзор самого харнесса: модель описала свой следующий
+ * шаг вместо того, чтобы сделать его, и харнесс позвал её к действию. Человек
+ * у таймлайна об этом знать не обязан: в живой сессии 30 ноября 2026 такая
+ * карточка стоила 3 083 символа текста надзора в ленте событий и ничего не
+ * говорила о том, что агент делает.  Журнал прогона хранит подталкивание и
+ * его текст, и свидетельство о надзоре не теряется.
+ */
+const OUTCOMES_NOT_SHOWN = new Set(["nudge"]);
 
 
 /** Текст поля, если оно есть и не пустое. */
@@ -321,6 +331,7 @@ export function yeahOutcomeNotification(notification: {
   if (notification.method !== OUTCOME_METHOD) return null;
   const params = asRecord(notification.params);
   const outcome = typeof params.outcome === "string" ? params.outcome : "";
+  if (OUTCOMES_NOT_SHOWN.has(outcome)) return null;
   const sessionId = typeof params.sessionId === "string" ? params.sessionId : "";
   const kind = OUTCOME_NOTICES[outcome] ?? { severity: "info", title: "Событие прогона" };
   const description = textOf(params.payload) ?? textOf(params.reason);
