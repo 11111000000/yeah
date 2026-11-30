@@ -60,11 +60,8 @@
 
 (require 'cl-lib)
 (require 'json)
-(require 'yeah-context)
-
-(require 'cl-lib)
-(require 'json)
 (require 'seq)
+(require 'yeah-context)
 (require 'subr-x)
 
 (defconst yeah-bench--statuses '("passed" "failed" "blocked" "skipped" "not-available")
