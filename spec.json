@@ -5074,6 +5074,28 @@
       "register": "fact",
       "control": "sed -i 's|.default(\\\"auto\\\")|.default(\\\"build\\\")|' plugin/yeah-provider/shared/settings.ts",
       "waiver": null
+    },
+    {
+      "id": "the-mcp-server-keeps-the-host-private",
+      "text": "The MCP server answers and keeps the host private: it publishes the read-only tools, it refuses a call of a tool it does not publish, it reads the arguments of the client in the three shapes they come in, it neither lists nor reads the transcript of a session, and no answer of it holds a path of the host.",
+      "scope": [
+        "lib/yeah-mcp.el",
+        "lib/yeah-emcp.el",
+        "schemas/emcp-v1.json",
+        "tests/checks/check-the-mcp-server-answers-and-keeps-the-host-private.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-mcp-server-answers-and-keeps-the-host-private.el" }
+      ],
+      "falsifier": "the server publishes a tool it does not publish, or it runs a call of an unpublished tool, or it lists or reads the transcript of a session, or an answer of it holds a path of the host, or the call does not reach the tool with the arguments of the client",
+      "register": "fact",
+      "control": "sed -i 's|(yeah-emcp--journal-buffer-p buffer)|nil|' lib/yeah-emcp.el",
+      "waiver": null
     }
   ]
 }

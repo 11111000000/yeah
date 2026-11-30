@@ -2341,6 +2341,21 @@ work item. Never resolve it by silently making documentation more optimistic.
   session does -- and the check says otherwise.  The profile does not make the
   agent safe: the price of it is written down in docs/AGENT-SAFETY.md.
 
+- Wave H1 made the MCP server of Yeah keep the host private.  The server
+  published whatever the registry held, ran a call of a tool it does not
+  publish, listed and read the transcript of a session -- the journal of the
+  run as the person reads it -- and answered with paths of the machine it
+  stands on.  It publishes the read-only tools and refuses the rest, the
+  arguments of the client are read in the three shapes they come in, the
+  transcript of a session is neither listed nor read, and the path of a file
+  is relative to the project it was found in (the claim
+  `the-mcp-server-keeps-the-host-private').  The check of the surface was in
+  the tree and did not finish: the pattern of the line that reads the answers
+  of the server matched a literal backslash and the letter n, so every
+  request of the check waited out its twenty seconds and the limit of the
+  gate stopped the check.  The pattern is fixed and the check answers in a
+  second.
+
 ## The commands
 
 ```sh

@@ -81,35 +81,70 @@ they are: `yeah-wire-print-line' knows how."
   "Return the published tool descriptions."
   (mapcar #'yeah-mcp--tool-description (yeah-emcp-published-ids)))
 
+(defun yeah-mcp--argument-key (key)
+  "Return the keyword symbol that names the argument KEY.
+The wire parses an object of JSON into a plist with keyword keys, and a
+library caller may hand a hash table with string keys; the tools of the
+surface read their arguments by keyword, so the key is made one."
+  (cond
+   ((keywordp key) key)
+   ((symbolp key) (intern-soft (format ":%s" key)))
+   ((stringp key) (intern-soft (format ":%s" key)))
+   (t nil)))
+
 (defun yeah-mcp--arguments-from-hash (table)
   "Return the argument list of the hash TABLE."
   (let ((args nil))
     (maphash
      (lambda (key value)
-       (setq args (append args (list (intern key) value))))
+       (let ((name (yeah-mcp--argument-key key)))
+         (when name
+           (setq args (append args (list name value))))))
      table)
     args))
 
-(defun yeah-mcp--arguments-from-list (cells)
+(defun yeah-mcp--arguments-from-alist (cells)
   "Return the argument list of the alist CELLS."
   (let ((args nil))
     (dolist (cell cells)
-      (when (and (consp cell) (stringp (car cell)))
-        (setq args (append args (list (intern (car cell)) (cdr cell))))))
+      (when (consp cell)
+        (let ((name (yeah-mcp--argument-key (car cell))))
+          (when name
+            (setq args (append args (list name (cdr cell))))))))
+    args))
+
+(defun yeah-mcp--arguments-from-plist (plist)
+  "Return the argument list of the plist PLIST."
+  (let ((args nil))
+    (while plist
+      (let ((name (yeah-mcp--argument-key (car plist))))
+        (when name
+          (setq args (append args (list name (cadr plist))))))
+      (setq plist (cddr plist)))
     args))
 
 (defun yeah-mcp--arguments (object)
-  "Return the MCP argument OBJECT as a list of keys and values."
+  "Return the MCP argument OBJECT as a list of keys and values.
+The wire hands the object of a call as a plist, and the two other shapes
+are the ones a library caller builds by hand."
   (cond
    ((hash-table-p object) (yeah-mcp--arguments-from-hash object))
-   ((listp object) (yeah-mcp--arguments-from-list object))
+   ((and (listp object) (consp (car object)))
+    (yeah-mcp--arguments-from-alist object))
+   ((listp object) (yeah-mcp--arguments-from-plist object))
    (t nil)))
 
 (defun yeah-mcp--call (params)
-  "Run the tool named in PARAMS and return the MCP result object."
+  "Run the tool named in PARAMS and return the MCP result object.
+Only a tool the server publishes is run: the surface is read-only
+unless the operator widens it, and a call that names a tool of the
+registry that the server does not publish is refused."
   (let ((name (plist-get params :name)))
     (unless (and name (yeah-emcp-tool-spec name))
       (signal 'user-error (list (format "unknown tool: %s" name))))
+    (unless (member name (yeah-emcp-published-ids))
+      (signal 'user-error
+              (list (format "the tool %s is not published by this server" name))))
     (let ((arguments (yeah-mcp--arguments (plist-get params :arguments))))
       (condition-case err
           (let ((text (yeah-emcp-handle-call name arguments)))
