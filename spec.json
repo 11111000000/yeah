@@ -5140,5 +5140,26 @@
       "control": "sed -i 's|(yeah-context-fold summary limit)|summary|' lib/yeah-context.el",
       "waiver": null
     }
+,
+    {
+      "id": "the-budget-of-the-nudges-pays-for-the-nudges-that-no-effect-answered",
+      "text": "The budget of the nudges pays for the nudges that no effect answered: a nudge that answered the plan of the model is paid back when the model acts after it, and a run whose model plans, acts and finishes is a run that works, while a run whose model reports its result in words and never calls `finish' still spends the budget and ends as a run that did not finish.",
+      "scope": [
+        "lib/yeah-turn.el",
+        "tests/checks/check-the-budget-of-the-nudges-pays-for-the-nudges-that-no-effect-answered.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-budget-of-the-nudges-pays-for-the-nudges-that-no-effect-answered.el" }
+      ],
+      "falsifier": "the budget is spent by a plan that the model answered with a call of a tool, or the run of a model that only talks does not end as a run that did not finish",
+      "register": "fact",
+      "control": "sed -i 's|(when (and (yeah-turn-nudge-unanswered turn)|(when (and nil (yeah-turn-nudge-unanswered turn)|' lib/yeah-turn.el",
+      "waiver": null
+    }
   ]
 }

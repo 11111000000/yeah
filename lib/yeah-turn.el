@@ -103,6 +103,15 @@ run twice."
   (nudge-spent 0)
   (nudge-calls 0)
   (silent-nudges 0)
+  ;; NUDGE-UNANSWERED is the nudge that was paid for and that no effect has
+  ;; answered yet.  The budget of the nudges pays for the nudges that no
+  ;; effect answered, and a nudge that the model answered with a call of a
+  ;; tool is answered: the payment of it is given back when the run calls
+  ;; the next tool.  The live run of 2026-11-30 spent two of its three
+  ;; nudges in the first fifteen seconds -- the model described the work it
+  ;; was going to do, and the run paid for both -- and the run had no
+  ;; supervision left for the thirty minutes that followed.
+  (nudge-unanswered nil)
   ;; RESULT-NUDGES counts the nudges that answered an answer of the model
   ;; which reported a result without the call of `finish'.  A supervised run
   ;; ends through `finish' (wave 53), so such an answer is not a completion
@@ -979,6 +988,13 @@ the results of every batch together."
        (aset refused (car entry) t)
        (aset results (car entry) (cdr entry)))
      (cl-incf (yeah-turn-calls turn) (length calls))
+     ;; The model acted after a nudge that was paid for: the payment is
+     ;; given back, because the budget of the nudges pays for the nudges
+     ;; that no effect answered.
+     (when (and (yeah-turn-nudge-unanswered turn)
+                (> (yeah-turn-calls turn) (yeah-turn-nudge-calls turn)))
+       (cl-decf (yeah-turn-nudge-spent turn))
+       (setf (yeah-turn-nudge-unanswered turn) nil))
      (dolist (slot runnable)
        (let ((name (plist-get slot :name)))
          (unless (member name (yeah-turn-tools-used turn))
@@ -1021,7 +1037,16 @@ for the nudges that no effect answered."
     ;; answer that a supervised run nudges into the call that ends it.
     (cl-incf (yeah-turn-result-nudges turn)))
   (when spend
-    (cl-incf (yeah-turn-nudge-spent turn)))
+    (cl-incf (yeah-turn-nudge-spent turn))
+    ;; Only the nudge that answered a plan of the model may be paid back.
+    ;; A plan is the announcement of a step that is not taken yet, and the
+    ;; model that takes the step has answered the nudge: the budget of the
+    ;; nudges pays for the nudges that no effect answered.  A nudge that
+    ;; answered a result is not paid back: a model that calls a tool and
+    ;; then reports the result in words, over and over, is a model that does
+    ;; not end its work, and the budget of the nudges is what ends it.
+    (when (yeah-turn--plan-p answer)
+      (setf (yeah-turn-nudge-unanswered turn) t)))
   (setf (yeah-turn-nudge-calls turn) (yeah-turn-calls turn))
   (let ((nudge (yeah-turn--nudge-text turn answer)))
     (yeah-turn--write turn "nudge"
