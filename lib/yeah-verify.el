@@ -247,11 +247,20 @@ buffer already has, and says that there are none when there are none."
                      (if (= (length diagnostics) 1) "" "s")
                      (mapconcat #'yeah-verify--diagnostic-text diagnostics "; ")))))))))
 
-(defun yeah-verify--run (buffer file)
-  "Return the verification of the text of BUFFER, the text of FILE."
-  (let* ((text (with-current-buffer buffer
-                 (buffer-substring-no-properties (point-min) (point-max))))
-         (bytes (string-bytes text)))
+(defun yeah-verify--text-of (buffer)
+  "Return the text of BUFFER.
+The whole text of the buffer is taken and not the text that the
+narrowing of the buffer lets one see: a file is not a window."
+  (with-current-buffer buffer
+    (save-restriction
+      (widen)
+      (buffer-substring-no-properties (point-min) (point-max)))))
+
+(defun yeah-verify--run (buffer file text)
+  "Return the verification of TEXT, the text of FILE.
+BUFFER is the buffer the flymake layer reads; it may be nil when there
+is no buffer to read."
+  (let* ((bytes (string-bytes text)))
     (if (> bytes yeah-verify-max-bytes)
         (list :status 'unverified
               :verified nil
@@ -300,13 +309,25 @@ is used."
                                       :reason "the buffer is not there"))
             :diagnostics nil
             :layers nil)
-    (yeah-verify--run buffer (or file (buffer-file-name buffer)))))
+    (yeah-verify--run buffer (or file (buffer-file-name buffer))
+                      (yeah-verify--text-of buffer))))
+
+(defun yeah-verify-text (text file &optional buffer)
+  "Return the verification of TEXT, the text of FILE.
+FILE names the file that the text belongs to; it is what the language of
+the text is taken from.  BUFFER is the buffer the flymake layer reads;
+when it is nil, that layer says that it did not run.
+
+This is the layer for the text that is on the disk: the text of a file
+is read from the file and not from a buffer that may hold another
+text."
+  (yeah-verify--run buffer file text))
 
 (defun yeah-verify-content (content file)
   "Return the verification of CONTENT, the text of FILE."
   (with-temp-buffer
     (insert content)
-    (yeah-verify--run (current-buffer) file)))
+    (yeah-verify--run (current-buffer) file content)))
 
 (defun yeah-verify-report (verification)
   "Return the report of VERIFICATION, as the model reads it.

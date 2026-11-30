@@ -46,34 +46,126 @@ asking a question that a batch Emacs cannot answer."
         (save-buffer))
       t)))
 
+(defun yeah-edit--coding-base (coding)
+  "Return the base of the coding system CODING, or nil when it has none.
+The base of a coding system is the one without the convention of the
+end of the line: `utf-8-unix' and `utf-8-dos' have the base `utf-8'.
+The base of `undecided' is `undecided' itself, and that base says
+that nothing was decided."
+  (condition-case nil
+      (coding-system-base coding)
+    (error nil)))
+
+(defun yeah-edit--file-coding (buffer)
+  "Return the coding system the file of BUFFER was written in.
+The coding system is the one of the write: a save fixes the coding
+of the buffer to the coding it wrote with, and the coding of the file
+decides how the bytes of the file are to be read.  The coding of the
+buffer before the save is not the one to trust, because visiting a
+file and saving it may both change it."
+  (with-current-buffer buffer
+    (or save-buffer-coding-system buffer-file-coding-system)))
+
+(defun yeah-edit--read-coding (coding)
+  "Return the coding system that reads the bytes of a file as characters.
+CODING is the coding system the file was written in.  The coding
+system `undecided' says nothing about the bytes, and the file is then
+read as UTF-8, the way the harness reads every file."
+  (if (and coding (not (eq (yeah-edit--coding-base coding) 'undecided)))
+      coding
+    'utf-8-unix))
+
+(defun yeah-edit--disk-text (path coding)
+  "Return the text that PATH holds on disk, read with CODING.
+The bytes of the file are decoded the way they were written: a file
+that is not UTF-8 is compared as the file is and not as the harness
+reads it, so that a file that holds the text of the edit is not
+called a file that does not.  The answer is nil when the file cannot
+be read: the file may be gone, and a file that is gone is not a file
+that holds the text of the edit."
+  (condition-case nil
+      (with-temp-buffer
+        (let ((coding-system-for-read coding))
+          (insert-file-contents path))
+        (buffer-string))
+    (error nil)))
+
+(defun yeah-edit--utf8-p (coding)
+  "Return non-nil when CODING is a coding system of UTF-8.
+The family of UTF-8 is named as it is: `utf-8', `utf-8-unix' and
+`utf-8-with-signature' are the same text in different wrappings."
+  (let ((base (yeah-edit--coding-base coding)))
+    (and base
+         (string-prefix-p "utf-8" (symbol-name base)))))
+
+(defun yeah-edit--disk-report (saved landed coding expected disk)
+  "Return the sentence that says what the file on disk holds.
+SAVED says whether the file was written at all, LANDED says whether
+the file holds the text of the edit, CODING is the coding system the
+file was written in, EXPECTED is the text of the edit and DISK is the
+text the file holds."
+  (cond
+   ((not saved)
+    "The edit is in the buffer; the file on disk was not written.")
+   ((null disk)
+    "The file on disk could not be read after the edit.")
+   ((not landed)
+    (format "The file on disk does not hold the text of the edit: the file holds %d characters and the edit holds %d; the file was written in %s."
+            (length disk) (length expected) coding))
+   ((yeah-edit--utf8-p coding)
+    "The file on disk holds the text of the edit.")
+   (t
+    (format "The file on disk holds the text of the edit; the file was written in %s."
+            coding))))
+
 (defun yeah-edit--ok (path buffer changed)
   "Return a successful edit result for PATH, BUFFER and CHANGED.
 The result names what was verified and what was not.  The verification
 is a report and not a veto: the edit that landed is the edit the model
 made, and the report says what is wrong with the text, so that the model
-can fix it."
-  (let ((saved (yeah-edit--save buffer)))
-    (with-current-buffer buffer
-      (let* ((tick (buffer-chars-modified-tick))
-             (verification (yeah-verify-buffer buffer path)))
-        (yeah-result-ok
-         (format "%s\n%s"
-                 (if (zerop changed)
-                     (format "No changes; tick %d%s." tick
-                             (if saved "; saved" ""))
-                   (format "Replaced %d occurrence%s; tick %d%s."
-                           changed (if (= changed 1) "" "s") tick
-                           (if saved "; saved" "")))
-                 (yeah-verify-report verification))
-         (list :path path
-               :changed changed
-               :tick tick
-               :version (yeah-version-file path)
-               :saved (and saved t)
-               :modified (buffer-modified-p)
-               :verification (plist-get verification :status)
-               :verified (plist-get verification :verified)
-               :not-verified (plist-get verification :not-verified)))))))
+can fix it.
+
+The result says what the file on disk holds as well: the text of the
+edit is compared with the text that was written to the disk.  The
+comparison is made on the file and not on the buffer of the edit, for
+a save may change the coding of the buffer, and the buffer is not the
+file: the file on disk is what the model reads next.  The verification
+describes the file on disk when the edit was written to it, and the
+buffer of the edit when it was not."
+  (let* ((expected (with-current-buffer buffer
+                     (save-restriction
+                       (widen)
+                       (buffer-substring-no-properties (point-min) (point-max)))))
+         (saved (yeah-edit--save buffer))
+         (coding (yeah-edit--read-coding (yeah-edit--file-coding buffer)))
+         (disk (and saved (yeah-edit--disk-text path coding)))
+         (landed (and disk (string= expected disk)))
+         (tick (with-current-buffer buffer (buffer-chars-modified-tick)))
+         (verification (if (and saved disk)
+                           (yeah-verify-text disk path buffer)
+                         (with-current-buffer buffer
+                           (yeah-verify-buffer buffer path)))))
+    (yeah-result-ok
+     (format "%s\n%s\n%s"
+             (if (zerop changed)
+                 (format "No changes; tick %d%s." tick
+                         (if saved "; saved" ""))
+               (format "Replaced %d occurrence%s; tick %d%s."
+                       changed (if (= changed 1) "" "s") tick
+                       (if saved "; saved" "")))
+             (yeah-edit--disk-report saved landed coding expected disk)
+             (yeah-verify-report verification))
+     (list :path path
+           :changed changed
+           :tick tick
+           :version (yeah-version-file path)
+           :saved (and saved t)
+           :landed (and landed t)
+           :coding coding
+           :modified (with-current-buffer buffer (buffer-modified-p))
+           :verification (plist-get verification :status)
+           :verified (plist-get verification :verified)
+           :not-verified (plist-get verification :not-verified)))))
 
 (defun yeah-edit--match-positions (old-str)
   "Return exact match positions for OLD-STR, latest first."
