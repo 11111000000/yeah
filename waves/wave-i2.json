@@ -1,0 +1,25 @@
+{
+  "id": "wave-i2",
+  "title": "the summary of a compaction does not grow",
+  "intent": "The summary of a compaction is the head of the projection of the session, and the summarizer of the next compaction reads it.  The summary was read whole, and the summary that the next compaction wrote carried the summary before it: the summaries of a run grew without bound, and every one of them was a model call whose prompt grew with the run.  The live run of 2026-11-30 measured it -- four summaries in thirty-five minutes, each of them longer than the one before it (9 996, 12 639, 13 455 and 16 949 characters) -- and the run before it (17:14, 170 minutes) made twenty-one compactions, two of which wrote a summary of ninety characters and lost the work of the run.  The wave makes the summary a fold like every other record: the summarizer reads the beginning of the summary before it, which holds the goal of the work, and the end of it, which holds the plan of the work that is left, and the middle of it is out.  The summary of the next compaction stops growing, and the measure of the context stops growing with it.",
+  "touches": [
+    "lib/yeah-context.el",
+    "tests/checks/check-the-summary-of-a-compaction-does-not-grow.el",
+    "spec.json",
+    "waves/wave-i2.json"
+  ],
+  "checks": [
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev check tests/checks/check-the-summary-of-a-compaction-does-not-grow.el",
+    "./scripts/dev check tests/checks/check-the-compaction-carries-the-fold.el",
+    "./scripts/dev check tests/checks/check-the-compaction-makes-the-context-smaller.el",
+    "./scripts/dev check tests/checks/check-the-window-of-the-model-carries-the-work-of-the-run.el"
+  ],
+  "claims": [
+    "the-summary-of-a-compaction-does-not-grow"
+  ],
+  "commitment": [],
+  "objection": "The fold of the summary keeps the beginning and the end of it, and the middle of the summary is where the facts of the work of the run were: a summary of ten thousand characters holds more than the goal and the plan, and the facts in its middle are now out of the prompt of the next compaction.  The claim says that the summary does not grow; it does not say that the summary holds everything, and the balance between the two is a decision of the owner.  The wave does not change how often a run compacts: the measure of the context counts the folded summary, so the compaction of a long run happens a little later, and the number of the compactions of a run is not measured by any check.",
+  "refuted_by": "the summarizer reads the whole summary of the last compaction, or it does not read the goal of the work, or it does not read the plan of the work that is left",
+  "note": "Measurements.  The live run of 2026-11-30 (the journal `session-19-d14e7.jsonl`) wrote four summaries of 9 996, 12 639, 13 455 and 16 949 characters, and each of them carried the text of the summary before it; the run of 17:14 (the journal `session-19-744e6a.jsonl`) made twenty-one compactions in a hundred and seventy minutes, two of which wrote summaries of 84 and 104 characters.  The check of the wave plays the shape with a fake transport: it writes a summary of five thousand characters with the goal of the work at its beginning and the plan of the work that is left at its end, it compacts a session that holds it, and it asserts that the prompt of the compaction carries the goal and the plan and not the middle of the summary.  The control of the claim takes the fold of the summary away (`summary' instead of the fold), and the check then fails by its own assertion: `the summarizer reads the whole summary before it' (exit 1)."
+}

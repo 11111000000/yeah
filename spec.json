@@ -5119,5 +5119,26 @@
       "control": "sed -i -e 's|yeah-context-read-result-limit 4000|yeah-context-read-result-limit 600|' -e 's|yeah-turn--transcript-budget 24000|yeah-turn--transcript-budget 7200|' -e 's|(yeah-context-fold (plist-get record :summary)|(yeah-turn--cut (plist-get record :summary)|' lib/yeah-context.el lib/yeah-turn.el",
       "waiver": null
     }
+,
+    {
+      "id": "the-summary-of-a-compaction-does-not-grow",
+      "text": "The summary of a compaction does not grow without bound: the summarizer of the next compaction reads the summary of the last one as a fold -- its beginning, which holds the goal of the work, and its end, which holds the plan of the work that is left -- and not as the whole of it, so that the summary which the next compaction writes does not carry the summary before it whole.",
+      "scope": [
+        "lib/yeah-context.el",
+        "tests/checks/check-the-summary-of-a-compaction-does-not-grow.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-summary-of-a-compaction-does-not-grow.el" }
+      ],
+      "falsifier": "the summarizer reads the whole summary of the last compaction, or it does not read the goal of the work, or it does not read the plan of the work that is left",
+      "register": "fact",
+      "control": "sed -i 's|(yeah-context-fold summary limit)|summary|' lib/yeah-context.el",
+      "waiver": null
+    }
   ]
 }
