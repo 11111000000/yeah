@@ -71,10 +71,12 @@ PROMPTS is a cell that holds the prompts of the requests."
 (defun yeah-check--target (session)
   "Return the number of characters at which the cut of SESSION falls after the long record.
 The compaction summarizes the records before the cut, and the cut falls where
-the printed length of the journal crosses the target."
+the length of the journal crosses the target.
+The length of a record is the length it has on the road to the model: the
+target is counted with the same measure the cut uses."
   (let* ((records (yeah-session-records session))
          (printed (mapcar (lambda (record)
-                            (length (prin1-to-string record)))
+                            (length (yeah-context-record-text record)))
                           records)))
     (+ (nth 0 printed) (nth 1 printed) 1)))
 
