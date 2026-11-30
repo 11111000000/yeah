@@ -27,7 +27,7 @@ jobs:
         # хостах в те же минуты отработал).
         run: |
           set -euo pipefail
-          version="v6.0.0"
+          version="v7.0.0"
           base="https://github.com/11111000000/math-coding/releases/download/${version}"
           mkdir -p /tmp/mathc-bin
           curl -fsSL "$base/SHA256SUMS" -o /tmp/mathc-bin/SHA256SUMS
