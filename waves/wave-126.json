@@ -1,0 +1,24 @@
+{
+  "id": "wave-126",
+  "title": "the transcript carries the fold of the result",
+  "intent": "The plan of the agent asked for the fold of the result of a package (P5 of docs/GAPS-2026-11.md), and the fold was to be a layer over the journal and not over the output: the model had to get a digest of the whole text of the results, and not a digest of a text that was cut before.  The transcript of a run cut every result of a tool at six hundred characters and kept the beginning only, so the end of a result -- the conclusion of a command, the error of a test, the notice that the output was truncated and the path of the artifact that holds the whole of it -- was thrown away, and the model decided on a picture of the work that was cut in half.  The wave gives the kernel the fold: a result that fits is carried whole, a longer result is carried with its beginning and with its end, and the transcript says how many characters of it the model does not see.  The fold is computed from the whole result in the journal, so the end of a result that was cut by the tool itself still reaches the model.  The claim is about the transcript of a run and not about the summary of a compaction: the compaction sends the whole of the journal to the model and is a question of its own.",
+  "touches": [
+    "lib/yeah-context.el",
+    "lib/yeah-turn.el",
+    "tests/checks/check-the-transcript-folds-the-result-of-a-tool.el",
+    "waves/wave-126.json",
+    "docs/PLAN.md",
+    "spec.json"
+  ],
+  "checks": [
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev check tests/checks/check-the-transcript-folds-the-result-of-a-tool.el"
+  ],
+  "claims": [
+    "the-transcript-carries-the-fold-of-the-result"
+  ],
+  "commitment": [],
+  "objection": "The fold shows the end of a result and says how much of it is not shown, and that is not the same thing as giving the model the whole result: the middle of a long result is still not seen, and the model still has to ask for it.  The objection is answered by the order of the two: the wave makes the loss visible and keeps the part that carries the conclusion, and the wave does NOT pretend that the model has the whole text.  A second objection: the end of a result is not always the interesting part -- a long listing of files ends with the last file, and the file the model wanted may be in the middle.  The answer is the same: the fold says how much is not shown and the beginning of the result is kept whole, and a tool that can be asked again is asked again.  What the wave does NOT do: the summary of a compaction still carries the whole journal printed as Elisp, and the fold does not touch it; and the model cannot read the artifact of a truncated result without a tool that reads a path outside the workspace, which the boundary of wave 125 refuses for a run with nobody at the keyboard.  Both are named in the section of the plan that this wave writes.",
+  "refuted_by": "the transcript carries the beginning of a long result and not its end, or it does not say how much of the result is not shown, or a result that fits is not carried whole, or the fold is computed from a result that was cut before the fold",
+  "note": "Measured on 2026-11-29: the check of the wave takes 345, 352 and 466 ms on the honest tree (three runs) and 456 ms with the control; the control takes the fold out of the transcript and puts the old cut back (`sed` over lib/yeah-turn.el), and the check then falls with the words 'the transcript does not carry the end of the result' and 'the transcript does not say how much of the result is not shown' (exit 1, a fall of the check and not a crash).  The fold of a result of 2024 characters at the limit of 600 is 600 characters: the beginning, the marker '[... 1508 characters of 2024 are not shown here; the whole result has 1 lines ...]' and the end.  The unit tests of the project pass with the wave: 496 tests, 496 results as expected, 0 unexpected (`./scripts/dev ert tests/unit/*.el', 11.1 s).  The byte-compilation of lib/ is clean.  One thing was learned on the way and is not a defect of the project: a lambda that is bound in a `let*' is a variable and not a function in Emacs Lisp, and the call of it fails with `void-function'; the fold calls a named function instead.  A second thing: the prompt of a request of the model carries the nudge of the harness, and a check that quotes the whole prompt in its failure message prints that nudge; the failure messages of the check quote the first two hundred characters of the prompt instead."
+}

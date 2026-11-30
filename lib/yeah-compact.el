@@ -24,6 +24,36 @@
   "Yeah compaction over the append-only session journal."
   :group 'yeah)
 
+(defconst yeah-compact--payload-limit yeah-context-result-limit
+  "How many characters of the payload of one record the compaction carries.
+The limit is the limit of the context: the model that reads the summary of
+the work has seen the same fold of the same result that the transcript
+carries.")
+
+(defun yeah-compact--render-record (record)
+  "Return RECORD as the summarizer reads it.
+A long payload is folded: the summarizer reads the beginning and the end of
+it, and it is told how much of it it does not see.  The fold is a layer over
+the journal and not over it: the journal keeps the whole payload, and the
+record that is folded here is a copy of it."
+  (let ((payload (plist-get record :payload)))
+    (if (and (stringp payload)
+             (> (length payload) yeah-compact--payload-limit))
+        (plist-put (copy-sequence record)
+                   :payload (yeah-context-fold payload yeah-compact--payload-limit))
+      record)))
+
+(defun yeah-compact--render (records)
+  "Return the text of RECORDS for the summarizer.
+Every record is printed, and a long payload is folded: the model that
+summarizes the work reads the beginning and the end of every result and is
+told how much of it it does not see.  The whole journal printed as Elisp is
+not what the summarizer reads: that text is long, unreadable and it hides
+the shape of the work in the noise of the printed records."
+  (mapconcat (lambda (record)
+                (format "%S" (yeah-compact--render-record record)))
+              records "\n"))
+
 (defun yeah-compact-cut-point (session target-chars)
   "Return the first record id whose cumulative printed length crosses TARGET-CHARS.
 Return nil when SESSION fits the target.  TARGET-CHARS must be nonnegative."
@@ -59,8 +89,7 @@ around `yeah-context-summarize'.  Use `yeah-compact-run-async' for gptel."
   (let ((summarizer (or summarizer
                         (lambda (records)
                           (yeah-context-summarize
-                           (mapconcat (lambda (record) (format "%S" record))
-                                      records "\n"))))))
+                           (yeah-compact--render records))))))
     (funcall summarizer (yeah-compact--before session cut-point))))
 
 (defun yeah-compact--result (session cut summary &optional error)
@@ -104,8 +133,7 @@ not compact the context twice, and the run is not continued twice."
         (funcall callback (yeah-compact--result session nil nil) nil)
       (let ((delivered nil))
         (yeah-context-summarize-async
-         (mapconcat (lambda (record) (format "%S" record))
-                    (yeah-compact--before session cut) "\n")
+         (yeah-compact--render (yeah-compact--before session cut))
          transport
          (lambda (summary info)
            (when (not delivered)

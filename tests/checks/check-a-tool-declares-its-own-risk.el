@@ -38,6 +38,20 @@
 ;;     evaluates the expression of the model and changes the world, and it
 ;;     reads a buffer through an expression of its own and does not;
 ;;
+;;   * the text of the kernel that it evaluates is READ and not assumed:
+;;     the measurement reads that text and says what it does, and a change
+;;     of a buffer in that text changes the world -- the buffer belongs to
+;;     the person on the other side of the bridge, and the kernel did not
+;;     create it.  This is the version of 2026-11-29, and the version
+;;     before it read the text of the kernel as a text that changes
+;;     nothing: the tool that edits the buffer of the person through the
+;;     bridge declared the risk `write' and the measurement found nothing,
+;;     and the claim was refuted by a tool that does change the world.
+;;     In the code of the kernel a change of a buffer is often the change
+;;     of a buffer that the tool itself made for itself -- the buffer that
+;;     holds the output of a program -- and that is its own business, as a
+;;     process that the tool itself started is its own business;
+;;
 ;;   * a process that the tool itself started is its own business, and a
 ;;     process that the tool found elsewhere is not: cancelling a job
 ;;     stops work that is running, and the timeout of the bridge cleans
@@ -338,8 +352,54 @@ would put the text of the model into the code that runs."
 (defun yeah-check--value-format (template)
   "Return the value of the FORMAT of TEMPLATE."
   (if (and (stringp template) (yeah-check--fixed-template-p template))
-      (list (list :template))
+      ;; The template is the text of the kernel that it evaluates, and the
+      ;; text is carried: the measurement reads it and says what it does.
+      ;; A text of the kernel that changes the world changes it, and the
+      ;; measurement that assumes otherwise sees a tool that writes as a
+      ;; tool that does nothing.
+      (list (list (cons :template template)))
     (yeah-check--value-unknown)))
+
+(defun yeah-check--code-of-a-template (template)
+  "Return the Elisp text of TEMPLATE with the arguments of it as data.
+The conversions of a template are `%S' and `%%' only, and the arguments of
+the template travel as quoted strings.  The conversion `%S' becomes a quoted
+string, and the escaped percent `%%' becomes a percent."
+  (let ((text "")
+        (index 0)
+        (length (length template)))
+    (while (< index length)
+      (let ((char (aref template index)))
+        (if (and (= char ?%) (< (1+ index) length))
+            (let ((next (aref template (1+ index))))
+              (cond
+               ((= next ?%)
+                (setq text (concat text "%"))
+                (setq index (+ index 2)))
+               ((= next ?S)
+                (setq text (concat text "\"x\""))
+                (setq index (+ index 2)))
+               (t
+                (setq text (concat text (char-to-string char)))
+                (setq index (1+ index)))))
+          (setq text (concat text (char-to-string char)))
+          (setq index (1+ index)))))
+    text))
+
+(defun yeah-check--effects-of-the-text (text)
+  "Return the effect categories of the Elisp TEXT of the kernel.
+TEXT is the text that the kernel evaluates in a program of its own: the
+text is read and walked, and the change of the world that the text does is
+the change of the world that the tool does.  A text that cannot be read
+changes nothing that the measurement can see."
+  (let ((before yeah-check--effects)
+        (yeah-check--text-of-the-kernel t)
+        (form (condition-case nil
+                  (read (yeah-check--code-of-a-template text))
+                (error nil))))
+    (when form
+      (yeah-check--walk form nil))
+    (cl-set-difference yeah-check--effects before)))
 
 ;; --------------------------------------------------------------------------
 ;; The effects of a handler
@@ -347,6 +407,21 @@ would put the text of the model into the code that runs."
 
 (defconst yeah-check--write-primitives '(write-region save-buffer with-temp-file copy-file)
   "The primitives that change what exists on the machine.")
+
+(defconst yeah-check--buffer-write-primitives
+  '(replace-match insert delete-region erase-buffer)
+  "The primitives that change the text of a buffer.
+A buffer of a person is what exists on the machine as much as a file is: the
+text of the buffer changes, and the file on the disk does not.")
+
+(defvar yeah-check--text-of-the-kernel nil
+  "Non-nil while the measurement walks the text that the kernel evaluates.
+In that text a change of a buffer changes the world: the buffer belongs to
+the person on the other side of the bridge, and the kernel did not create
+it.  In the code of the kernel a change of a buffer is often the change of
+a buffer that the tool itself made for itself -- the buffer that holds the
+output of a program -- and that is its own business, as a process that the
+tool itself started is its own business.")
 
 (defconst yeah-check--destroy-primitives '(rename-file delete-file)
   "The primitives that take something away.")
@@ -413,11 +488,17 @@ would put the text of the model into the code that runs."
      ;; the program evaluates a text: the text of the model changes the
      ;; world, the text of the kernel is the kernel's own business
      ((not (eq evaluated :none))
-      (if (or (eq evaluated :unknown)
-              (and (listp evaluated)
-                   (not (cl-every #'stringp evaluated))))
-          '("execute")
-        nil))
+      (cond
+       ;; the text is the kernel's own: the measurement reads it and says
+       ;; what it does.  The text of the kernel is not a text of the model,
+       ;; and it is not a text that changes nothing either.
+       ((and (consp evaluated) (eq (car evaluated) :template))
+        (yeah-check--effects-of-the-text (cdr evaluated)))
+       ((or (eq evaluated :unknown)
+            (and (listp evaluated)
+                 (not (cl-every #'stringp evaluated))))
+        '("execute"))
+       (t nil)))
      ;; a shell runs the text it is given
      ((and (stringp program)
            (cl-member program yeah-check--shells :test #'string=))
@@ -820,6 +901,9 @@ Return a cons of the environment after the call and the value of the call."
         (cons env (yeah-check--value-unknown)))))
    ((assq head yeah-check--definitions) (yeah-check--walk-defined head form env))
    ((memq head yeah-check--write-primitives)
+    (cons (yeah-check--record env "write") (yeah-check--value-unknown)))
+   ((and yeah-check--text-of-the-kernel
+         (memq head yeah-check--buffer-write-primitives))
     (cons (yeah-check--record env "write") (yeah-check--value-unknown)))
    ((memq head yeah-check--destroy-primitives)
     (cons (yeah-check--record env "destroy") (yeah-check--value-unknown)))

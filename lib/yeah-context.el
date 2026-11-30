@@ -76,6 +76,57 @@ does not walk the text character by character in Lisp.")
   "Return the estimated token count for RECORD."
   (yeah-context-estimate-tokens (format "%S" record)))
 
+(defconst yeah-context--fold-marker
+  "[... %d characters of %d are not shown here; the whole result has %d lines ...]"
+  "The marker the fold puts between the beginning and the end of a result.
+The marker says how much of the result the model does not see: a fold that
+hid the size of the result would be a cut with a better name.")
+
+(defconst yeah-context-result-limit 600
+  "How many characters of one result the model reads.
+The transcript of a run and the summary of a compaction fold the result of a
+tool with this limit, and the benchmark counts the share of the result that
+reached the model with it.  One number, and every place that folds a result
+folds it the same way.")
+
+(defun yeah-context--fold-marker-of (omitted length lines)
+  "Return the marker that says that OMITTED characters of LENGTH are not shown.
+LINES is the number of lines the whole result has."
+  (format yeah-context--fold-marker omitted length lines))
+
+(defun yeah-context-fold (text &optional limit)
+  "Return TEXT folded into LIMIT characters.
+A text that fits into LIMIT is returned as it is.  A longer text is folded:
+the beginning and the end of it are kept, the middle is left out, and the
+fold says how much of it the model does not see.
+
+The fold is computed from the whole of TEXT and not from a text that was cut
+before: the end of the result of a tool holds the notice that the output was
+truncated and the path of the artifact that holds the whole of it, and a fold
+that was computed from a cut text would have thrown both away.  The model
+that is told the size of the result and its end decides on a fuller picture
+than the model that is given the beginning and nothing else."
+  (unless (stringp text)
+    (setq text (format "%S" text)))
+  (let* ((limit (or limit yeah-context-result-limit))
+         (length (length text)))
+    (if (<= length limit)
+        text
+      (let* ((lines (1+ (cl-count ?\n text)))
+             ;; The marker states how much is not shown, and its own size
+             ;; decides how much room the beginning and the end have.  The
+             ;; two are settled in two passes, and the second one knows the
+             ;; size of the marker of the first.
+             (room (max 0 (- limit (+ 2 (length (yeah-context--fold-marker-of
+                                                (- length limit) length lines))))))
+             (head (/ room 2))
+             (tail (- room head))
+             (omitted (- length (+ head tail)))
+             (marker (yeah-context--fold-marker-of omitted length lines)))
+        (concat (substring text 0 head)
+                "\n" marker "\n"
+                (substring text (- length tail) length))))))
+
 (defun yeah-context-calibrate (estimated info)
   "Calibrate ESTIMATED tokens against provider usage in INFO.
 Return the new calibration, clamped to [0.5, 3.0].  Unknown or zero values

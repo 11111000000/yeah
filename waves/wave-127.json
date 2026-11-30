@@ -1,0 +1,24 @@
+{
+  "id": "wave-127",
+  "title": "the edit says what landed on the disk",
+  "intent": "The tool of the edit said that it replaced an occurrence and that it saved the buffer, and it verified the buffer.  It never compared the expected text with the file on disk, so the sentence of the result -- that the file holds the text of the edit -- was a sentence about a buffer and not about the file the model reads next.  Visiting a file decides its coding, and `save-buffer' writes with that coding, so the disk holds the expected text in the coding of the file; a comparison that reads the disk as UTF-8 fails on a correct file, and a comparison that reads the buffer says nothing about the file.  The wave compares the edit with the file on disk, in the coding the file was written in, and the verification of the edit describes the file on disk and not the buffer of the edit.",
+  "touches": [
+    "lib/yeah-edit.el",
+    "lib/yeah-verify.el",
+    "tests/unit/test-yeah-edit.el",
+    "waves/wave-127.json",
+    "docs/PLAN.md",
+    "spec.json"
+  ],
+  "checks": [
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev ert tests/unit/test-yeah-edit.el"
+  ],
+  "claims": [
+    "an-edit-says-what-landed-on-the-disk"
+  ],
+  "commitment": [],
+  "objection": "The harness reads files as UTF-8 and the edit writes in the coding of the file, so for a file that is not UTF-8 the model reads next a file whose characters are not the characters it wrote.  The wave does not change that convention -- the convention is a decision of the owner -- but it stops the result of the edit from hiding it: the result names the coding the file was written in.  A second objection: the comparison reads the file after the save, and a file that changed between the save and the read is not the file of the edit.  The window is small and the result says what it found, so a reader of the result sees a file that does not hold the text of the edit rather than a claim that it does.  What the wave does NOT do: it does not make the coding of the file and the coding of the harness one, and it does not verify that the file on disk is the file the model asked to change.",
+  "refuted_by": "the result of an edit says that the file on disk holds the text of the edit when the file does not, or it says that the file on disk does not hold the text of the edit when it does, or the comparison is made on the buffer of the edit and not on the file on disk, or the verification of the edit describes the buffer of the edit and not the file on disk",
+  "note": "Measured on 2026-11-30: five ERT tests in `tests/unit/test-yeah-edit.el' (lines 306, 326, 353, 380, 411) and the whole suite of the project: 501 tests, 501 results as expected, 0 unexpected (11.3 s).  The byte-compilation of `lib/` is clean.  Three controls were run and each of them fails the ERT by its own assertion: the comparison reads the buffer instead of the disk (two tests fail); the disk is read as UTF-8 whatever the coding of the file is (the test of the latin-1 file fails -- that is the false failure this wave repairs); the verification reads the buffer instead of the disk (the test of the verification fails).  The declared control of the claim (`sed` over `lib/yeah-edit.el', the comparison of the disk replaced by the expected text) was measured to bite on the merged tree."
+}

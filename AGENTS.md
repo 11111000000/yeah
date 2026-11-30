@@ -10,8 +10,8 @@
 > self-inspection and a fixed point where Yeah can develop and verify Yeah.
 > These are goals, not assertions about today's prototype.
 >
-> This repository is governed by **math-coding**, format version 6:
-> `spec.json` holds the standing specification (`schema_version: 6`) and the
+> This repository is governed by **math-coding**, format version 7:
+> `spec.json` holds the standing specification (`schema_version: 7`) and the
 > claims, `waves/*.json` holds the historical work units, and evidence comes
 > from checks bound by `mathc run`.  Version 4 is frozen and archived at
 > `waves/spec-v4.json`; its evidence is not current.
@@ -2253,6 +2253,36 @@ work item. Never resolve it by silently making documentation more optimistic.
   `tests/checks/check-the-machine-names-where-the-person-decides.el`, контроль — стереть define из
   палитры светлой темы; docs/PLAN.md §16.127).
 
+- Wave 132 ended the loop of the refusals.  A call that the permission system
+  did not let run — the rules denied it, the person rejected it, or the path
+  it names is outside the workspace of the run — is counted now, and the run
+  has a budget of those refusals (`yeah-turn-default-max-refusals`, five by
+  default).  When the budget is spent the run ends in the state `failed`, and
+  the journal names the tool that was refused and why it was refused (the
+  claim `a-run-that-calls-a-refused-tool-ends').  A call that ran and failed
+  is not a refusal: a run whose tests fail must not be ended by this budget,
+  and the refusal stays a refusal — the wave added the end of the loop and
+  not the permission to work outside the workspace of the run.
+- Wave 133 asked the compaction about the fold.  The compaction of the context
+  used to send the model the whole journal of the run printed as Elisp; it now
+  prints every record and folds a long payload, so the summarizer reads the
+  beginning and the end of the result and is told how much of it it does not
+  see (the claim `the-compaction-carries-the-fold-of-the-result').  The fold
+  is a layer over the journal and not over it: the journal keeps the whole
+  payload.  The limit of the context is one number now
+  (`yeah-context-result-limit'), and the transcript, the compaction and the
+  measurement of the benchmark fold a result with it.  The benchmark writes
+  the fifth field of a measurement — `result_share`, the share of the result
+  that reached the model.
+- Wave 127 made the edit say what landed on the disk.  The result of an edit
+  compared nothing with the file on disk and verified the buffer; it now
+  compares the text of the edit with the file on disk, in the coding the file
+  was written in, and the verification of the edit describes the file on disk
+  and not the buffer of the edit (the claim
+  `an-edit-says-what-landed-on-the-disk').  The harness reads files as UTF-8
+  and the edit writes in the coding of the file: the convention is unchanged
+  and it is named in the result of the edit.
+
 ## The commands
 
 ```sh
@@ -2332,13 +2362,13 @@ function or module.
 
 Yeah is an Emacs Lisp agent harness: the harness runs in a dedicated Emacs process (the service placement); the model goes through gptel, every tool goes through the registry and the permission system, the session log stays append-only, and the editor reaches it through the bridge or an ACP/MCP client
 
-184 claim(s).
+210 claim(s).
 
 ```sh
 mathc run
 ```
 
-Every verb: mathc help mathc init mathc goal mathc add mathc run mathc map mathc next mathc context mathc waive mathc record mathc install mathc doctor mathc adopt mathc import-adr mathc import-junit mathc authorize mathc approve mathc re-evaluate mathc review-source mathc review-decision mathc migrate mathc mcp
+Every verb: mathc help mathc init mathc goal mathc add mathc run mathc map mathc next mathc context mathc waive mathc record mathc install mathc doctor mathc adopt mathc import-adr mathc import-junit mathc authorize mathc approve mathc re-evaluate mathc review-source mathc review-decision mathc migrate mathc mcp mathc archive mathc bundle
 <!-- math-coding:end -->
 
 ## Task recording for the Math Coding field pilot

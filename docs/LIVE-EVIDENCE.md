@@ -14,9 +14,9 @@ skip is not a pass, and a skip never turns into a claim.
 | Check | What it proves | Needs | How to run | Last recorded run |
 |---|---|---|---|---|
 | `tests/live/live-model-call.el` | a real model answers through `yeah-gptel-request` — the one place where Yeah calls the model | provider key | `emacs -Q --batch -L lib -l tests/live/live-model-call.el` | 2026-11-16 16:05 UTC, on the code of wave 39 — pass on all four models: M2.5 and M2.7 answer with a tool call, M3 and M3.1-Flash answer with the text (`shape=text answer="OK"`); the status is `HTTP/2 200` every time.  The run before the repair of the stand (13:10 UTC, wave 38) failed on the stand and not on the provider (§ "The live checks of the ACP route") ||
-| `tests/live/live-coding-task.el` | the harness fixes a small broken project with its own tools (read, edit, run), and the project's test passes afterwards | provider key | `emacs -Q --batch -L lib -l tests/live/live-coding-task.el` | 2026-11-16 13:10 UTC, on the code of wave 38, with MiniMax-M2.7 — pass on the first attempt: the model repaired the project with the edit of Yeah and the test of the project passes afterwards ||
-| `tests/live/live-interactive-path.el` | the interactive product path against a live provider: open a session, ask, cancel, quit, restart, recover the pending input | provider key | `emacs -Q --batch -L lib -l tests/live/live-interactive-path.el` | 2026-11-16 13:10 UTC, on the code of wave 38, with MiniMax-M2.7 — pass on the first attempt ("the interactive path works") ||
-| `tests/live/live-service-path.el` | the primary deployment against a live provider: a clean service Emacs, a file asked over ACP, the write approved through `session/request_permission`, the file appears | provider key, network | `emacs -Q --batch -L lib -l tests/live/live-service-path.el` | 2026-11-16 16:08 UTC, on the code of wave 39 — pass on the first attempt ("the primary path works with a live model"): the harness nudges the model that only announced the file, the write is approved over the wire, and the file holds `42`.  The run of 14:34 UTC (wave 38) failed with `end_turn` and nothing done: the budget of the supervision of the kernel was zero, and the run of a model that only announced its next step was marked finished (§ "The live checks of the ACP route") ||
+| `tests/live/live-coding-task.el` | the harness fixes a small broken project with its own tools (read, edit, run), and the project's test passes afterwards | provider key | `emacs -Q --batch -L lib -l tests/live/live-coding-task.el` | 2026-11-30 10:04 UTC, on the code of the waves 127, 132 and 133, with MiniMax-M3.1-Flash — **pass**: the run ended in the state `completed`, the model called `finish` in the third turn, and the test of the project passes afterwards (§ "The live run of the release 0.4.0").  Before it: 2026-11-16 13:10 UTC, on the code of wave 38, with MiniMax-M2.7 — pass on the first attempt: the model repaired the project with the edit of Yeah and the test of the project passes afterwards ||
+| `tests/live/live-interactive-path.el` | the interactive product path against a live provider: open a session, ask, cancel, quit, restart, recover the pending input | provider key | `emacs -Q --batch -L lib -l tests/live/live-interactive-path.el` | 2026-11-30 10:23 UTC, on the code of the waves 127, 132 and 133, with MiniMax-M3.1-Flash — **pass** ("the interactive path works").  Before it: 2026-11-16 13:10 UTC, on the code of wave 38, with MiniMax-M2.7 — pass on the first attempt ("the interactive path works") ||
+| `tests/live/live-service-path.el` | the primary deployment against a live provider: a clean service Emacs, a file asked over ACP, the write approved through `session/request_permission`, the file appears | provider key, network | `emacs -Q --batch -L lib -l tests/live/live-service-path.el` | 2026-11-30 10:24 UTC, on the code of the waves 127, 132 and 133, with MiniMax-M3.1-Flash — **pass** ("the primary path works with a live model").  Before it: 2026-11-16 16:08 UTC, on the code of wave 39 — pass on the first attempt ("the primary path works with a live model"): the harness nudges the model that only announced the file, the write is approved over the wire, and the file holds `42`.  The run of 14:34 UTC (wave 38) failed with `end_turn` and nothing done: the budget of the supervision of the kernel was zero, and the run of a model that only announced its next step was marked finished (§ "The live checks of the ACP route") ||
 | `tests/live/live-fixed-point.el` | the fixed point: a child of Yeah repairs a Yeah canary and the canary passes afterwards | provider key | `emacs -Q --batch -L lib -l tests/live/live-fixed-point.el` | 2026-11-16 13:10 UTC, on the code of wave 38, with MiniMax-M2.7 — pass on the first attempt ("the child repaired the canary") ||
 | `tests/live/live-two-children.el` | two children in one turn of a live parent: the model is asked for two delegations in one turn, the journal of the parent holds the spawn of two children with different short ids, the finish of the parent comes after them, and both children end on their own | provider key | `emacs -Q --batch -L /path/to/gptel -L lib -l tests/live/live-two-children.el` | 2026-11-23 10:28 UTC, on the code of wave 110, with MiniMax-M2.7 — pass (exit 0): the spawn of `sub-1` and `sub-2` at 10:28:04 UTC in the turn `turn-2`, the finish of the parent at 10:28:18, and the end of both children on their own.  The first attempt failed on two defects of the path: the directories of the presets were bound with `let` and the tools of a child run in the event loop, long after the binding was gone ("no agent named \"reviewer\""), and the child had no tool `finish`, so it could never end and worked for ever ||
 | `tests/live/live-child-on-the-model-of-its-preset.el` | a child of a live provider runs on the model of its preset and not on the model of its parent: the parent runs on one model, the preset names another, the journal of the parent names the model of the preset in the spawn of the child, the journal of the child names the same model, and the child ends on its own through the `finish` tool | provider key | `emacs -Q --batch -L /path/to/gptel -L lib -l tests/live/live-child-on-the-model-of-its-preset.el` | 2026-11-24 02:47 UTC, on the code of wave 112, with MiniMax-M2.7 (the parent) and MiniMax-M2.5 (the preset of the child) — pass (exit 0): the spawn of `sub-1` at 02:47:34 names MiniMax-M2.5, the record of where the child stands in the tree of the delegations names the same model, and the child ended through the `finish` tool at 02:47:38.  The first attempt failed on two defects of the check itself: the journal of the child was read with a helper of two arguments and the check crashed, and the child had the tools `read` and `grep` besides `finish`, so the model searched the tree instead of finishing ||
@@ -3411,6 +3411,69 @@ says so.
 The numbers are a measurement and not a verdict about parity: the threshold is a decision of
 the owner (`docs/PLAN.md` §13), the sample is ten tasks, and the same code measured 9 of 10 two
 hours earlier.  Nobody may quote the pilot as a verdict about parity.
+
+## The live run of the release 0.4.0 — 2026-11-30 (10:04–10:05 UTC)
+
+The release 0.4.0 was measured against a live model before it was tagged.  The
+check is the same one the register names, on the code of the waves 127, 132 and
+133:
+
+```sh
+YEAH_TEST_KEY=$MINIMAX_API_KEY YEAH_TEST_HOST=api.minimax.io \
+  YEAH_TEST_MODEL=MiniMax-M3.1-Flash \
+  emacs -Q --batch -L /home/az/.emacs.d/elpa/gptel-20261104.2111 -L lib -L . \
+  -l tests/live/live-coding-task.el
+```
+
+**What happened.**  The run asked the model three times and called nine tools:
+five reads, two edits, one shell command and the `finish`.  The model read the
+file, took the version token the read handed out (`7f140b7b5013`), edited the
+body with `(+ a b)`, ran the test of the project — «Ran 1 tests, 1 results as
+expected, 0 unexpected» — and called `finish` in the third turn with a summary
+of what it changed and how it checked it.  The state of the run is
+**`completed`**:
+
+```
+live task: state=completed
+```
+
+The file on the disk after the run:
+
+```elisp
+(defun broken-add (a b)
+  "Return the sum of A and B."
+  (message "broken-add is broken")
+  (+ a b))
+```
+
+**Why this row is not the row of the day before.**  On 2026-11-29 the same
+check ended in the state `failed`: the work was done, the test of the project
+passed, and the model described its next step three times instead of calling
+`finish`, so the budget of the nudges was spent and the run ended as a failed
+run (`docs/PLAN-USABLE-2026-11.md` §1.1).  The verdict of a run depends on the
+model and not only on the harness, and the difference between the two rows is
+the difference between a model that finishes and a model that talks.  The
+harness did not change its verdict in between: what changed is that the row
+today is a row where the model finished.
+
+**What the run cost.**  The journal holds nine records of the usage with 14058
+input tokens and 1708 output tokens in total; the largest request carried 4378
+input tokens.  The share of the result that reached the model is written by the
+benchmark as `result_share` (wave 133).
+
+**The two other live paths of the release.**  The same day, on the same code
+and with the same model:
+
+| Path | Command | Verdict |
+|---|---|---|
+| the interactive path | `YEAH_TEST_KEY=$MINIMAX_API_KEY YEAH_TEST_HOST=api.minimax.io YEAH_TEST_MODEL=MiniMax-M3.1-Flash emacs -Q --batch -L /home/az/.emacs.d/elpa/gptel-20261104.2111 -L lib -L . -l tests/live/live-interactive-path.el` | **pass** — "the interactive path works" (10:23 UTC) |
+| the primary path, the service | `... -l tests/live/live-service-path.el` | **pass** — "the primary path works with a live model" (10:24 UTC) |
+
+The three live paths of the release are therefore measured on the code of the
+release: the task, the interactive path and the service path.  What they do not
+measure is the day of a person with the agent: the bridge is still verified
+against a live Emacs server and not against a person's Emacs in day-to-day use
+(`docs/STATUS.md` §3).
 
 ## What is still open
 

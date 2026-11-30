@@ -299,6 +299,7 @@ keyword is a name and not a call.")
     (cl-incf . :code)
     (cl-labels . :local-functions)
     (cl-loop . :code)
+    (cl-return . :value)
     (cond . :code)
     (condition-case . :handlers)
     (declare . :data)
@@ -382,6 +383,8 @@ The kinds are these.
                       are names and the values are code.
   :variable        -- the first argument is a name, the second is code, and
                       the rest of the arguments are data.
+  :value           -- the first argument is code, and the rest of the
+                      arguments are data.
   :definition      -- the first argument is a name, the second is a list of
                       names, and the rest of the arguments are code.
   :minor-mode      -- the first argument is a name, the second is a string,
@@ -856,6 +859,7 @@ the answer are names or data."
   (cond
    ((eq kind :code) (yeah-check--arguments-of form))
    ((eq kind :data) nil)
+   ((eq kind :value) (list (cadr form)))
    ((eq kind :setq)
     (let (parts)
       (let ((tail (cdr form)))

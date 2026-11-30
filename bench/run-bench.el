@@ -61,6 +61,7 @@
 (require 'cl-lib)
 (require 'json)
 (require 'seq)
+(require 'yeah-context)
 (require 'subr-x)
 
 (defconst yeah-bench--statuses '("passed" "failed" "blocked" "skipped" "not-available")
@@ -403,7 +404,32 @@ adds the key `:wall-clock-seconds' to the cost it writes."
     (list (cons :input-tokens input)
           (cons :output-tokens output)
           (cons :tool-calls calls)
-          (cons :model-requests requests))))
+          (cons :model-requests requests)
+          (cons :result-share (yeah-bench--journal-result-share path)))))
+
+(defun yeah-bench--journal-result-share (path)
+  "Return the share of the result of the tools that reached the model.
+
+The share is the number of the characters of the results of the tools that
+the model read, over the number of the characters of the results that the
+journal holds.  A result that fits into the limit of the context is read
+whole, and a longer one is read with its beginning and with its end: the
+fold is what the model sees, and the journal keeps the whole result.
+
+The numerator counts the text the model reads, and the marker of the fold
+counts in it, so the number is an upper bound of the share of the result
+itself.  Nil when the journal is not there: nothing was measured, and a
+number would be a guess."
+  (when (and (stringp path) (file-exists-p path))
+    (let ((full 0)
+          (shown 0))
+      (dolist (record (yeah-bench--journal-records path))
+        (when (equal (alist-get 'type record) "tool-end")
+          (let ((payload (alist-get 'payload record)))
+            (when (stringp payload)
+              (setq full (+ full (length payload))
+                    shown (+ shown (length (yeah-context-fold payload)))))))
+      (if (> full 0) (/ (float shown) full) 1.0)))))
 
 (defun yeah-bench--journal-provider-error (path)
   "Return the provider failure that the journal at PATH names, or nil.
@@ -665,6 +691,7 @@ Return the outcome of the harness."
                       (cons "output_tokens" (or (alist-get :output-tokens cost) 0))
                       (cons "tool_calls" (or (alist-get :tool-calls cost) 0))
                       (cons "model_requests" (or (alist-get :model-requests cost) 0))
+                      (cons "result_share" (alist-get :result-share cost))
                       (cons "wall_clock_seconds" (or (alist-get :wall-clock-seconds cost) 0.0))))))
     (make-directory (file-name-directory file) t)
     (with-temp-buffer
