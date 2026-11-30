@@ -14,11 +14,11 @@
 
 | # | Что | Измерено | Команда |
 |---|---|---|---|
-| 1 | Карта метода | 207 claim'ов; 206 `holds (current)`, 0 `refuted`, 1 `inconclusive` (исправлено в этом ходе, см. §1.4) | `mathc --root . map` |
-| 2 | Юнит-тесты | 496 тестов, 496 результатов как ожидалось, 0 неожиданных, 11,2 с | `./scripts/dev ert tests/unit/*.el` |
+| 1 | Карта метода | 210 claim'ов; 207 `holds (current)`, 0 `refuted`, 3 закрытых в этом ходе | `mathc --root . map` |
+| 2 | Юнит-тесты | 501 тест, 501 результат как ожидалось, 0 неожиданных, 12,3 с | `./scripts/dev ert tests/unit/*.el` |
 | 3 | Транспорт к живой модели | HTTP 200, ответ-вызов инструмента, модель MiniMax-M3.1-Flash | `YEAH_TEST_KEY=$MINIMAX_API_KEY YEAH_TEST_HOST=api.minimax.io YEAH_TEST_MODEL=MiniMax-M3.1-Flash emacs -Q --batch -L lib -L . -L /home/az/.emacs.d/elpa/gptel-20261104.2111 -l tests/live/live-model-call.el` |
 | 4 | Ключ z.ai | 403 `model_access_denied` для `glm-5.3-flash`, `glm-5.3`, `glm-5.4`, `glm-5-turbo` на `/v1/chat/completions` | та же проверка, другой ключ и хост |
-| 5 | Живая задача по коду | Файл починен (`(+ a b)`), тест проекта проходит, а run закончился в состоянии `failed` | `YEAH_TEST_MODEL=MiniMax-M3.1-Flash emacs -Q --batch -L lib -L . -L .../gptel-20261104.2111 -l tests/live/live-coding-task.el` |
+| 5 | Живая задача по коду | Файл починен (`(+ a b)`), тест проекта проходит; 2026-11-29 run закончился в состоянии `failed`, а 2026-11-30 (на коде волн 127, 132 и 133) — в состоянии `completed`: модель позвала `finish` на третьем ходу | `YEAH_TEST_MODEL=MiniMax-M3.1-Flash emacs -Q --batch -L lib -L . -L .../gptel-20261104.2111 -l tests/live/live-coding-task.el` |
 | 6 | Проверка трёх размещений | 11,4 с (было: не уложилась в 120 с и оставалась `inconclusive`) | `./scripts/dev check tests/checks/check-three-placements.el` |
 | 7 | Хост | Давление CPU 95 %, `fork-storm-guard` убил `mathc` (SIGTERM в 04:30:49, SIGKILL в 04:30:54) | `journalctl -u paseo-fork-storm-guard.service` |
 | 8 | Пилот бенча | 10 из 10 задач у Yeah и 10 из 10 у pi; пять из десяти run'ов Yeah при этом закончились в состоянии `failed` | `docs/LIVE-EVIDENCE.md`, пилот 2026-11-24 02:51 |
@@ -176,8 +176,8 @@ pid=7062 comm=mathc».
 
 | Волна | Что | Файловая собственность | Цена проверки | Решение владельца |
 |---|---|---|---|---|
-| 132 | run, который зовёт отвергнутый инструмент, заканчивается | `lib/yeah-turn.el`, `lib/yeah-perm.el` | T0: проверка файла (0,4 с) | нет |
-| 133 | compaction спрашивает модель о свёртке, а не о печатной дампе | `lib/yeah-compact.el`, `lib/yeah-context.el` | T0 + T1 (4,5 с) | нет |
+| 132 (сделана 2026-11-30) | run, который зовёт отвергнутый инструмент, заканчивается | `lib/yeah-turn.el`, `lib/yeah-perm.el` | T0: проверка файла (0,3 с) | нет |
+| 133 (сделана 2026-11-30) | compaction спрашивает модель о свёртке, а не о печатной дампе | `lib/yeah-compact.el`, `lib/yeah-context.el` | T0 + T1 (0,4 с) | нет |
 | 134 | приёмка живого пути и выпуск 0.4.0 | `docs/LIVE-EVIDENCE.md`, `docs/STATUS.md`, `VERSION`, `lib/yeah.el`, `site/index.html`, `README.md` | T3 (полный гейт, один раз) | **да**: порог паритета (§13), модель выпуска, исключение для guard'а |
 
 Порядок строго последовательный: 132 и 133 делят `lib/yeah-turn.el` и
@@ -220,8 +220,8 @@ pid=7062 comm=mathc».
 
 Что входит (измерено сегодня — что уже сделано, отмечено):
 
-- [x] карта метода: 207 claim'ов, все зелёные (после §1.4);
-- [x] юнит-тесты: 496 (11,2 с);
+- [x] карта метода: 210 claim'ов, все зелёные (после §1.4);
+- [x] юнит-тесты: 501 (12,3 с);
 - [x] транспорт к живой модели: HTTP 200 (MiniMax-M3.1-Flash);
 - [x] живая задача по коду: работа сделана и проверена тестом;
 - [ ] гейт полный: зелёный на тихом хосте, без убийства guard'ом;
@@ -230,7 +230,7 @@ pid=7062 comm=mathc».
 - [ ] живые пути: интерактивный путь и путь сервиса против живого провайдера
       (это открытое в `docs/LIVE-EVIDENCE.md`: «a real editor against a live
       provider: not yet checked»);
-- [ ] база бенча опубликована (§2.2);
+- [x] база бенча опубликована (§2.2): поле `result_share`;
 - [ ] версия 0.4.0 в четырёх местах: `VERSION`, `lib/yeah.el`, `site/index.html`,
       `README.md`;
 - [ ] `docs/STATUS.md` переписан числами этого дня;

@@ -36,9 +36,22 @@ changed for them.
   names the strategy that answered.
 - **The bridge edits the live buffer of the person** (`bridge__buffer_edit`),
   and not the file behind it, so the person keeps the decision to save.
+- **An edit says what landed on the disk.** The text of the edit is compared
+  with the file on disk, in the coding the file was written in, and the
+  verification of the edit describes the file on disk and not the buffer of
+  the edit.
+- **A run that calls a refused tool ends.** The calls that the permission
+  system did not let run are counted, and a run that keeps calling one of them
+  ends as failed with a record that names the tool and why it was refused.
+  Before, such a run asked the model again and again and never ended.
+- **The compaction asks about the fold.** The summary of the context was
+  written from the whole journal of the run, printed as Elisp. Now every
+  record is printed and a long result is folded: the summarizer reads the
+  beginning and the end of it and is told how much of it it does not see.
 - **A secret of a known shape does not reach the journal**, and the benchmark
   records what a run cost: the requests of the model, the tokens, the calls of
-  the tools, the seconds on the wall clock.
+  the tools, the share of the result that reached the model, the seconds on
+  the wall clock.
 
 Yeah means Yeah, Emacs Agent Harness — a recursive acronym. The Y is the
 Y-combinator, and it names the shape the project aims at: bounded delegation,
