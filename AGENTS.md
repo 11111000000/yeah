@@ -2356,6 +2356,56 @@ work item. Never resolve it by silently making documentation more optimistic.
   gate stopped the check.  The pattern is fixed and the check answers in a
   second.
 
+- Wave I1 gave the window of the model the work of the run.  The transcript
+  carried twelve records of six hundred characters, and a reading was folded
+  like the result of a command: the middle of a file -- the part the model
+  reads a file for -- never reached the model.  The live run of 2026-11-30
+  measured the price of it (36 % of the bytes it read were a re-read of the
+  same file, one file was read eight times, and the run never called
+  `finish').  The window is measured in characters now (24 000), the width of
+  the fold follows the kind of the call that made it (a reading is wide, a
+  search is wider than a command), and the summary of a compaction is folded
+  and not cut, so that the model reads the goal of the work and the plan of
+  the work that is left (the claim
+  `the-window-of-the-model-carries-the-work-of-the-run').  The cost of it is
+  in the tokens of every request: the work of the run went from about 1 800
+  tokens to about 6 000, and whether a run calls fewer tools is a property of
+  a live run and not of a check.
+
+- Wave I2 stopped the summary of a compaction from growing.  The summarizer of
+  the next compaction read the summary of the last one whole, and the summary
+  that it wrote carried the summary before it: 9 996, 12 639, 13 455 and
+  16 949 characters in the thirty-three minutes of the live run of the 30th
+  of November, and twenty-one compactions in the run that lasted a hundred
+  and seventy minutes.  The summary is a fold like every other record of the
+  journal now (the claim
+  `the-summary-of-a-compaction-does-not-grow').  What it costs: the facts
+  that were in the middle of a long summary are out of the prompt of the next
+  compaction, and the summary holds the goal and the plan.
+
+- Wave I4 made the budget of the nudges pay for the nudges that no effect
+  answered.  The model opened the live run of the 30th of November with two
+  plans, and the run paid for both nudges although the model called a tool
+  after each of them; the budget of three nudges was gone in fifteen seconds,
+  and the run had no supervision left for the thirty minutes that followed.
+  A nudge that answered a plan is paid back now when the model acts after it,
+  and a nudge that answered a result is not: the run of a model that calls a
+  tool and then reports the result in words, over and over, still spends the
+  budget and still ends as a run that did not finish (the claim
+  `the-budget-of-the-nudges-pays-for-the-nudges-that-no-effect-answered').
+
+- Wave I6 gave the model one call that answers what the project is.  The
+  model that has no such call answers the question with dozens: it reads the
+  tree, then the documents one by one, then the specification, and the live
+  run of the 30th of November read 337 KB in 63 calls of `read' and 24 calls
+  of `grep' to do it.  The tool `project-digest' names the tree of the
+  project, carries the head of the documents that describe it and carries the
+  standing specification it holds -- 5 080 characters for the project of
+  Yeah (the claim
+  `the-digest-of-the-project-tells-the-model-what-the-project-is').  The tool
+  is a reading of the project and not of the task: a question about one file
+  is answered by the file.
+
 ## The commands
 
 ```sh

@@ -5161,5 +5161,27 @@
       "control": "sed -i 's|(when (and (yeah-turn-nudge-unanswered turn)|(when (and nil (yeah-turn-nudge-unanswered turn)|' lib/yeah-turn.el",
       "waiver": null
     }
+,
+    {
+      "id": "the-digest-of-the-project-tells-the-model-what-the-project-is",
+      "text": "The digest of a project tells the model what the project is in one call: the digest names the directories and the files of the root of the project, it carries the head of the documents that describe it, and it carries the standing specification the project holds -- the number of its claims and the titles of the last of its waves.",
+      "scope": [
+        "lib/yeah-digest.el",
+        "lib/yeah-builtins.el",
+        "tests/checks/check-the-digest-of-the-project-tells-the-model-what-the-project-is.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-digest-of-the-project-tells-the-model-what-the-project-is.el" }
+      ],
+      "falsifier": "the digest does not name the tree of the project, or it does not carry the head of the documents of the project, or it does not carry the number of the claims, or it does not carry the titles of the waves",
+      "register": "fact",
+      "control": "sed -i 's|(yeah-digest--documents root)|nil|' lib/yeah-digest.el",
+      "waiver": null
+    }
   ]
 }

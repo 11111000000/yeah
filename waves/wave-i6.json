@@ -1,0 +1,27 @@
+{
+  "id": "wave-i6",
+  "title": "the digest of the project tells the model what the project is",
+  "intent": "The model that has no digest answers the question what the project is with dozens of reads: it reads the tree, then the documents one by one, then the specification, and every one of those reads costs a call and a fold.  The live run of 2026-11-30 read one file eight times and called three hundred and twenty-eight tools to answer a question that a digest answers in one.  The wave adds the tool `project-digest': it names the directories and the files of the root of the project, it carries the head of the documents that describe it, and it carries the standing specification the project holds -- the number of its claims and the titles of the last of its waves.  The digest of the project of the wave is five thousand characters, and the run that asks what the project is gets its answer in one call.",
+  "touches": [
+    "lib/yeah-digest.el",
+    "lib/yeah-builtins.el",
+    "tests/checks/check-the-digest-of-the-project-tells-the-model-what-the-project-is.el",
+    "spec.json",
+    "docs/PLAN.md",
+    "waves/wave-i6.json"
+  ],
+  "checks": [
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev check tests/checks/check-the-digest-of-the-project-tells-the-model-what-the-project-is.el",
+    "./scripts/dev check tests/checks/check-tool-descriptions.el",
+    "./scripts/dev check tests/checks/check-a-tool-declares-its-own-risk.el",
+    "./scripts/dev check tests/checks/check-a-tool-declares-its-own-limits.el"
+  ],
+  "claims": [
+    "the-digest-of-the-project-tells-the-model-what-the-project-is"
+  ],
+  "commitment": [],
+  "objection": "The digest is a reading of the project and not a reading of the task: a question that asks about one file is answered by the file, and the digest of a project of ten thousand files is a tree of the names and not the names of the files.  The wave does not make the model call the digest: the tool is in the registry and its description says when to use it, and whether the model reaches for it is a property of the model and not of the check.  The walk of the tree is bounded (two levels, five thousand files below one directory), and a project that is deeper than that is described by its root and by its documents.",
+  "refuted_by": "the digest does not name the tree of the project, or it does not carry the head of the documents of the project, or it does not carry the number of the claims, or it does not carry the titles of the waves",
+  "note": "Measurements.  The digest of the project of the wave is 5 080 characters: the tree (the counts of the files below every directory of the root), the head of six documents (README.md, AGENT-SAFETY.md, AGENTS.md and three of docs/), the number of the claims of spec.json (223) and the titles of the last four waves.  The check of the wave builds a project of the check (a readme, a document of docs/, a file of lib/, a spec.json with two claims and a wave with a title) and asserts that the digest carries the tree of it, the head of its documents, the number of its claims and the title of its wave.  The control of the claim takes the documents out of the digest, and the check then fails by its own assertion: `the digest does not carry the head of the documents' (exit 1).  The tool is declared with the kind `read', with the risk `read' and with the limit of the output of the file tools (32 768 characters), and the checks of the surface of the tools (the descriptions, the risk, the limits, the kind, the registry) all hold with it."
+}
