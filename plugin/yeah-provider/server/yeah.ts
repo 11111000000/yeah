@@ -14,9 +14,7 @@ import { spawnProcess } from "@getpaseo/plugin/server";
 import type {
   AcpStream,
   AcpToolCallSnapshot,
-  AcpVendorUpdate,
 } from "@getpaseo/plugin/server/acp";
-import type { ProviderNotice } from "@getpaseo/plugin/server/provider";
 import { ndJsonStream } from "@agentclientprotocol/sdk";
 import { Readable, Writable } from "node:stream";
 import path from "node:path";
@@ -24,7 +22,6 @@ import {
   OUTCOME_METHOD,
   RUN_OUTCOME_KEY,
   USAGE_KEY,
-  asRecord,
   yeahInitializeRequest,
 } from "../shared/vocabulary";
 
@@ -280,57 +277,7 @@ export function yeahToolCallTransformer(
 // сервисный.  Здесь оно только переэкспортируется — те, кто знает плагин по
 // прежним именам, продолжают знать его по прежним именам.
 export { OUTCOME_METHOD, RUN_OUTCOME_KEY, yeahInitializeRequest };
-
-/** Как исход прогона выглядит в интерфейсе оркестратора. */
-interface OutcomeNotice {
-  severity: "info" | "warning" | "error";
-  title: string;
-}
-
-/**
- * Исходы прогона и то, как оркестратор их показывает.
- *
- * Серьёзность отвечает на вопрос человека «надо ли мне вмешиваться»: ошибка
- * прогона — надо, прогон без результата — стоит знать, а подталкивание — это
- * фон, о котором человек знать не обязан.
- */
-const OUTCOME_NOTICES: Record<string, OutcomeNotice | undefined> = {
-  nudge: { severity: "info", title: "Агент подтолкнут" },
-  unfinished: { severity: "warning", title: "Прогон закончился без результата" },
-  error: { severity: "error", title: "Прогон упал" },
-};
-
-
-/** Текст поля, если оно есть и не пустое. */
-function textOf(value: unknown): string | undefined {
-  return typeof value === "string" && value.length > 0 ? value : undefined;
-}
-
-/**
- * Перевести уведомление ядра об исходе прогона в уведомление оркестратора.
- *
- * Уведомление с чужим методом — не наше: возвращается `null`, и оркестратор
- * не получает ничего. Исход, которого ядро ещё не знает, показывается как
- * событие прогона: лучше тихое уведомление, чем уведомление с чужой
- * серьёзностью.
- */
-export function yeahOutcomeNotification(notification: {
-  method: string;
-  params: unknown;
-}): AcpVendorUpdate | null {
-  if (notification.method !== OUTCOME_METHOD) return null;
-  const params = asRecord(notification.params);
-  const outcome = typeof params.outcome === "string" ? params.outcome : "";
-  const sessionId = typeof params.sessionId === "string" ? params.sessionId : "";
-  const kind = OUTCOME_NOTICES[outcome] ?? { severity: "info", title: "Событие прогона" };
-  const description = textOf(params.payload) ?? textOf(params.reason);
-  const notice: ProviderNotice = {
-    id: `yeah-${outcome}-${sessionId}`,
-    severity: kind.severity,
-    title: kind.title,
-  };
-  // Описание есть только когда есть о чем сказать: пустое поле оркестратор
-  // показал бы как пустое уведомление, а не как уведомление без описания.
-  if (description !== undefined) notice.description = description;
-  return { type: "notice", notice };
-}
+// Перевод исхода прогона живёт в своём модуле: он тянет только типы
+// библиотеки процесса, и его читает проверка метода, у которой нет
+// установленных зависимостей плагина.  Здесь он только переэкспортируется.
+export { yeahOutcomeNotification } from "./outcome";

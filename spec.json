@@ -4879,7 +4879,137 @@
       ],
       "falsifier": "the prompt of the compaction carries the whole journal printed as Elisp, or it does not say how much of the result is not shown, or the fold is computed from a payload that was cut before the fold",
       "register": "fact",
-      "control": "sed -i 's|(yeah-context-fold payload yeah-compact--payload-limit)|payload|' lib/yeah-compact.el",
+      "control": "sed -i 's|(yeah-context-fold payload yeah-context-result-limit)|payload|' lib/yeah-context.el",
+      "waiver": null
+    },
+    {
+      "id": "the-compaction-makes-the-context-smaller",
+      "text": "A compaction of a run whose context overflows makes the context smaller: the cut of the next compaction falls deeper, the projection holds fewer records, and the context of the run does not grow from one compaction to the next.",
+      "scope": [
+        "lib/yeah-compact.el",
+        "lib/yeah-context.el",
+        "lib/yeah-session.el",
+        "tests/checks/check-the-compaction-makes-the-context-smaller.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-compaction-makes-the-context-smaller.el" }
+      ],
+      "falsifier": "the cut of the second compaction is not deeper than the cut of the first one, or the projection holds more records after the compaction than before it, or the context of the run grows from one compaction to the next",
+      "register": "fact",
+      "control": "sed -i 's|(yeah-compact--cut-of (yeah-session-project session) target-chars)|(yeah-compact--cut-of (yeah-session-records session) target-chars)|' lib/yeah-compact.el",
+      "waiver": null
+    },
+    {
+      "id": "the-context-is-measured-by-what-the-model-reads",
+      "text": "The context of a run is measured by the text the model reads and not by the sum of the tokens the run has spent: the measure is the model-facing projection and the report of the last request, and the update of the usage of the context carries that measure.",
+      "scope": [
+        "lib/yeah-context.el",
+        "lib/yeah-acp.el",
+        "tests/unit/test-yeah-context.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "./scripts/dev ert tests/unit/test-yeah-context.el" }
+      ],
+      "falsifier": "the measure of the context grows with every request of the run, or the measure is the sum of the tokens of the run, or the update of the usage carries the sum of the tokens of the run",
+      "register": "fact",
+      "control": "sed -i 's|    (max (plist-get usage :estimated)|    (max (plist-get usage :total)|' lib/yeah-context.el",
+      "waiver": null
+    },
+    {
+      "id": "the-todo-tools-ask-nobody",
+      "text": "The tools that write into the journal of the run ask nobody: the list of the tasks of the run is a part of the journal of the run, and a note the run writes to itself changes nothing outside the run; a tool that changes the world is still asked about.",
+      "scope": [
+        "lib/yeah-approval.el",
+        "lib/yeah-acp.el",
+        "lib/yeah-product.el",
+        "lib/yeah-todo.el",
+        "tests/checks/check-the-todo-tools-ask-nobody.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-todo-tools-ask-nobody.el" }
+      ],
+      "falsifier": "the client is asked about the list of the tasks of the run, or the client is not asked about a tool that changes the world",
+      "register": "fact",
+      "control": "sed -i 's|(member (plist-get request :action) yeah-approval-journal-actions)|nil|' lib/yeah-approval.el",
+      "waiver": null
+    },
+    {
+      "id": "one-answer-settles-the-batch",
+      "text": "One answer settles the batch of the calls that wait: the answer of the person is a grant, and the grant covers the work it names -- the calls that wait for an answer of their own run on the grant that has arrived.",
+      "scope": [
+        "lib/yeah-acp.el",
+        "lib/yeah-turn.el",
+        "tests/checks/check-one-answer-settles-the-batch.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-one-answer-settles-the-batch.el" }
+      ],
+      "falsifier": "the calls of the batch that wait for an answer of their own do not run after the person answered one question, or the journal does not say that the grant of the answer covered them",
+      "register": "fact",
+      "control": "sed -i 's|(yeah-acp--settle-covered (plist-get question :session-id))|nil|' lib/yeah-acp.el",
+      "waiver": null
+    },
+    {
+      "id": "the-nudge-asks-for-the-call",
+      "text": "The nudge asks for the call and does not carry the list of the tools the run has not called yet: the request of the harness carries the tools already, and a list of them is a list of every tool of the registry.",
+      "scope": [
+        "lib/yeah-turn.el",
+        "tests/checks/check-the-nudge-does-not-carry-the-list-of-the-tools.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-nudge-does-not-carry-the-list-of-the-tools.el" }
+      ],
+      "falsifier": "the nudge names a tool of the registry that the run has not called, or the nudge does not ask for the call, or the run that described its next step was not nudged",
+      "register": "fact",
+      "control": "sed -i 's|^             yeah-turn-nudge-message)$|             (format \"%s You have not called these tools yet: %s.\" yeah-turn-nudge-message (string-join (yeah-turn--unused-tools turn) \", \")))|' lib/yeah-turn.el",
+      "waiver": null
+    },
+    {
+      "id": "the-orchestrator-is-not-shown-the-nudge",
+      "text": "The orchestrator is not shown the nudge: the nudge is the supervision of the harness, and the journal of the run holds it and its text; the run without a result and the failed run are shown.",
+      "scope": [
+        "plugin/yeah-provider/server/outcome.ts",
+        "plugin/yeah-provider/server/yeah.ts",
+        "plugin/yeah-provider/test/outcome.test.ts",
+        "tests/support/yeah-nudge-notice-driver.ts",
+        "tests/checks/check-the-orchestrator-is-not-shown-the-nudge.sh"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-orchestrator-is-not-shown-the-nudge.sh" }
+      ],
+      "falsifier": "the orchestrator is shown the nudge, or the run without a result is not shown, or the failed run is not shown",
+      "register": "fact",
+      "control": "sed -i 's|  if (OUTCOMES_NOT_SHOWN.has(outcome)) return null;||' plugin/yeah-provider/server/outcome.ts",
       "waiver": null
     }
   ]

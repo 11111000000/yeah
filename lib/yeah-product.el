@@ -53,10 +53,11 @@
   :type 'number
   :group 'yeah-product)
 
-(defconst yeah-product--safe-tools yeah-approval-safe-read-actions
-  "Read-oriented tools that do not need an interactive approval prompt.
-The list is the shared one of the approval layer: a tool that only looks
-needs no question.")
+(defconst yeah-product--safe-tools
+  (append yeah-approval-safe-read-actions yeah-approval-journal-actions)
+  "Tools that do not need an interactive approval prompt.
+The list is the shared one of the approval layer: a tool that only looks,
+and a tool that writes into the journal of the run, needs no question.")
 
 (defvar-local yeah-product--control nil
   "Controller for the current Yeah session buffer.")

@@ -36,6 +36,27 @@
     (should (plist-get (car projected) :pruned))
     (should-not (plist-get (car source) :pruned))))
 
+(ert-deftest yeah-context-size-is-not-the-sum-of-the-tokens-of-the-run ()
+  ;; A run that spent a lot of tokens is not a run with a big context: the sum
+  ;; of the tokens of the run grows with every request of the run, and the
+  ;; window of the model does not.
+  (let* ((root (make-temp-file "yeah-context-size" t))
+         (session (yeah-session-open "size" root)))
+    (unwind-protect
+        (progn
+          (yeah-events-write session "tool-end" :tool "read" :ok t
+                             :payload "a small result")
+          (yeah-events-write session "usage" :input 40000 :output 100)
+          (yeah-events-write session "usage" :input 40000 :output 100)
+          (let* ((records (yeah-context-project session))
+                 (usage (yeah-context-usage records))
+                 (size (yeah-context-size records)))
+            (should (= 80200 (plist-get usage :reported)))
+            (should (= 40100 (plist-get usage :latest)))
+            (should (= size (max (plist-get usage :estimated) 40100)))
+            (should (< size 80200))))
+      (delete-directory root t))))
+
 (ert-deftest yeah-context-prune-session-appends-event ()
   (let* ((root (make-temp-file "yeah-prune" t))
          (session (yeah-session-open "prune" root)))

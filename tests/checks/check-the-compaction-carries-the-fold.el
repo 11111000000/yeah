@@ -42,6 +42,12 @@
 (defconst yeah-check--filler-count 2000
   "How many characters of the filler the result of the tool holds.")
 
+(defconst yeah-check--argument-count 2000
+  "How many characters of the filler the arguments of the call hold.
+The arguments of a call carry what the call writes: the content of a file
+is an argument, and an argument that travels whole is a context that the
+model reads and cannot use.")
+
 (defconst yeah-check--filler-limit 700
   "How many characters of the filler the prompt may carry.
 The fold keeps the beginning and the end of the result and leaves the middle
@@ -53,10 +59,13 @@ out, so the prompt carries a part of the filler and not the whole of it.")
           (make-string yeah-check--filler-count ?x) "\n"
           yeah-check--tail))
 
-(defun yeah-check--filler (text)
-  "Return how many characters of the filler TEXT carries."
+(defun yeah-check--filler (text &optional char)
+  "Return how many characters of the filler TEXT carries.
+CHAR is the character of the filler; the result of a tool and the arguments
+of a call are two different fillers."
+  (setq char (char-to-string (or char ?x)))
   (let ((count 0))
-    (while (string-match "x" text)
+    (while (string-match (regexp-quote char) text)
       (setq count (1+ count)
             text (substring text (1+ (match-beginning 0)))))
     count))
@@ -71,12 +80,14 @@ PROMPTS is a cell that holds the prompts of the requests."
 (defun yeah-check--target (session)
   "Return the number of characters at which the cut of SESSION falls after the long record.
 The compaction summarizes the records before the cut, and the cut falls where
-the printed length of the journal crosses the target."
+the length of the journal crosses the target.
+The length of a record is the length it has on the road to the model: the
+target is counted with the same measure the cut uses."
   (let* ((records (yeah-session-records session))
          (printed (mapcar (lambda (record)
-                            (length (prin1-to-string record)))
+                            (length (yeah-context-record-text record)))
                           records)))
-    (+ (nth 0 printed) (nth 1 printed) 1)))
+    (+ (nth 0 printed) (nth 1 printed) (nth 2 printed) 1)))
 
 (defun yeah-check--run ()
   "Compact a session whose journal holds a long result, and return what happened.
@@ -85,6 +96,10 @@ journal printed as Elisp, and :records, the records of the journal."
   (let* ((root (make-temp-file "yeah-compact-fold" t))
          (session (yeah-session-open "compact" root))
          (prompts (cons nil nil)))
+    (yeah-events-write session "tool-request"
+                       :tool "write"
+                       :args (list "/tmp/the-file"
+                                   (make-string yeah-check--argument-count ?y)))
     (yeah-events-write session "tool-end"
                        :tool "bash" :ok t
                        :payload (yeah-check--long-payload))
@@ -121,6 +136,11 @@ journal printed as Elisp, and :records, the records of the journal."
     (let ((filler (yeah-check--filler prompt)))
       (when (> filler yeah-check--filler-limit)
         (push (format "the prompt of the compaction carries %d characters of the filler: the result was not folded"
+                      filler)
+              failures)))
+    (let ((filler (yeah-check--filler prompt ?y)))
+      (when (> filler yeah-check--filler-limit)
+        (push (format "the prompt of the compaction carries %d characters of the filler of the arguments: the arguments were not folded"
                       filler)
               failures)))
     (unless (< (yeah-context-estimate-tokens prompt)

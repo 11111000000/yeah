@@ -127,6 +127,51 @@ than the model that is given the beginning and nothing else."
                 "\n" marker "\n"
                 (substring text (- length tail) length))))))
 
+(defun yeah-context--fold-args (args)
+  "Return ARGS with every long string folded, or nil when nothing is folded.
+The arguments of a call carry what the call writes: the content of a file is
+an argument, and an argument that travels whole is a context that the model
+reads and cannot use."
+  (if (listp args)
+      (let ((folded nil))
+        (dolist (arg args)
+          (push (if (and (stringp arg)
+                          (> (length arg) yeah-context-result-limit))
+                     (yeah-context-fold arg yeah-context-result-limit)
+                   arg)
+                folded))
+        (setq folded (nreverse folded))
+        (if (equal folded args) nil folded))
+    nil))
+
+(defun yeah-context-record-text (record)
+  "Return the text of RECORD as the model reads it.
+The payload of a record is folded with the limit of the context: the model
+reads the beginning and the end of a result and not the whole of it.  The
+arguments of a call are folded with the same limit, for the same reason.
+
+This is the one place that says how big a record is on the road to the
+model.  The measure of the context, the cut of a compaction and the prompt
+of a summarizer read the record through this function, so that they speak
+of the same text."
+  (let* ((payload (plist-get record :payload))
+         (folded (and (stringp payload)
+                      (> (length payload) yeah-context-result-limit)
+                      (yeah-context-fold payload yeah-context-result-limit)))
+         (args (yeah-context--fold-args (plist-get record :args))))
+    (format "%S"
+            (cond
+             ((and folded args) (plist-put (plist-put (copy-sequence record)
+                                                    :payload folded)
+                                             :args args))
+             (folded (plist-put (copy-sequence record) :payload folded))
+             (args (plist-put (copy-sequence record) :args args))
+             (t record)))))
+
+(defun yeah-context-record-tokens-as-read (record)
+  "Return the estimated token count of RECORD as the model reads it."
+  (yeah-context-estimate-tokens (yeah-context-record-text record)))
+
 (defun yeah-context-calibrate (estimated info)
   "Calibrate ESTIMATED tokens against provider usage in INFO.
 Return the new calibration, clamped to [0.5, 3.0].  Unknown or zero values
@@ -140,23 +185,53 @@ leave the previous calibration unchanged."
       yeah-context-token-calibration)))
 
 (defun yeah-context-usage (records)
-  "Return reported, estimated and total token usage for RECORDS."
+  "Return reported, estimated and total token usage for RECORDS.
+
+The report of the provider and the estimate of the records are two values
+and not one: the report is what the provider counted, and the estimate is
+what the kernel counts of the records it holds.  The report of the run is
+the sum of the reports of its requests, and the report of the last request
+is the size of the window the provider saw: the two are told apart, because
+the sum grows with the run and the window does not."
   (let ((reported 0)
-        (estimated 0))
+        (latest 0)
+        (folded 0)
+        (raw 0))
     (dolist (record records)
       (if (equal (plist-get record :type) "usage")
-          (setq reported (+ reported (or (plist-get record :input) 0)
-                            (or (plist-get record :output) 0)))
-        (setq estimated (+ estimated (yeah-context-record-tokens record)))))
-    (let ((calibrated (round (* estimated yeah-context-token-calibration))))
-      (list :reported reported :estimated calibrated
-            :raw-estimated estimated
+          (let ((tokens (+ (or (plist-get record :input) 0)
+                           (or (plist-get record :output) 0))))
+            (setq reported (+ reported tokens)
+                  latest tokens))
+        (setq folded (+ folded (yeah-context-record-tokens-as-read record))
+              raw (+ raw (yeah-context-record-tokens record)))))
+    (let ((calibrated (round (* folded yeah-context-token-calibration))))
+      (list :reported reported :latest latest :estimated calibrated
+            :folded-estimated folded
+            :raw-estimated raw
             :calibration yeah-context-token-calibration
             :total (+ reported calibrated)))))
 
+(defun yeah-context-size (records)
+  "Return the estimated tokens of the context of a run that holds RECORDS.
+
+The context is what the model reads: the model-facing projection, measured
+with the fold of a result, and the tokens the provider reported for the last
+request.  The report is the floor of the measure, because the window the
+provider saw is at least that big.
+
+The sum of the tokens the run has spent is not the context: it grows with
+every request of the run, and a measure that grows with the run tells
+nothing about the window of the model."
+  (let ((usage (yeah-context-usage records)))
+    (max (plist-get usage :estimated)
+         (or (plist-get usage :latest) 0))))
+
 (defun yeah-context-overflow-p (records &optional budget)
-  "Return non-nil when RECORDS exceed BUDGET tokens."
-  (> (plist-get (yeah-context-usage records) :total)
+  "Return non-nil when RECORDS exceed BUDGET tokens.
+The measure is the context of the run and not the sum of the tokens the run
+has spent."
+  (> (yeah-context-size records)
      (or budget yeah-context-default-budget
          yeah-context--default-budget)))
 

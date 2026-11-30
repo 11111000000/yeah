@@ -24,25 +24,6 @@
   "Yeah compaction over the append-only session journal."
   :group 'yeah)
 
-(defconst yeah-compact--payload-limit yeah-context-result-limit
-  "How many characters of the payload of one record the compaction carries.
-The limit is the limit of the context: the model that reads the summary of
-the work has seen the same fold of the same result that the transcript
-carries.")
-
-(defun yeah-compact--render-record (record)
-  "Return RECORD as the summarizer reads it.
-A long payload is folded: the summarizer reads the beginning and the end of
-it, and it is told how much of it it does not see.  The fold is a layer over
-the journal and not over it: the journal keeps the whole payload, and the
-record that is folded here is a copy of it."
-  (let ((payload (plist-get record :payload)))
-    (if (and (stringp payload)
-             (> (length payload) yeah-compact--payload-limit))
-        (plist-put (copy-sequence record)
-                   :payload (yeah-context-fold payload yeah-compact--payload-limit))
-      record)))
-
 (defun yeah-compact--render (records)
   "Return the text of RECORDS for the summarizer.
 Every record is printed, and a long payload is folded: the model that
@@ -51,8 +32,25 @@ told how much of it it does not see.  The whole journal printed as Elisp is
 not what the summarizer reads: that text is long, unreadable and it hides
 the shape of the work in the noise of the printed records."
   (mapconcat (lambda (record)
-                (format "%S" (yeah-compact--render-record record)))
+                (yeah-context-record-text record))
               records "\n"))
+
+(defun yeah-compact--cut-of (records target-chars)
+  "Return the id of the record at which RECORDS cross TARGET-CHARS.
+The id is nil when RECORDS fit into the target.
+
+The length of a record is the length it has on the road to the model: the
+measure of the context and the cut of a compaction speak of the same text."
+  (let ((running 0)
+        (cut nil)
+        (rest records))
+    (while (and rest (null cut))
+      (let ((record (car rest)))
+        (setq running (+ running (length (yeah-context-record-text record))))
+        (if (> running target-chars)
+            (setq cut (plist-get record :id))
+          (setq rest (cdr rest)))))
+    cut))
 
 (defun yeah-compact-cut-point (session target-chars)
   "Return the first record id whose cumulative printed length crosses TARGET-CHARS.
@@ -64,21 +62,28 @@ Return nil when SESSION fits the target.  TARGET-CHARS must be nonnegative."
     (signal 'user-error
             (list (format "yeah-compact-cut-point: invalid target %S"
                           target-chars))))
-  (let ((running 0)
-        (result nil))
-    (dolist (record (yeah-session-records session))
-      (setq running (+ running (length (prin1-to-string record))))
-      (when (and (null result) (> running target-chars))
-        (setq result (plist-get record :id))))
-    result))
+  (yeah-compact--cut-of (yeah-session-project session) target-chars))
+
+(defun yeah-compact--records-before (records cut-point)
+  "Return the records of RECORDS that come before the record CUT-POINT."
+  (let ((before nil)
+        (rest records))
+    (while (and rest (not (equal (plist-get (car rest) :id) cut-point)))
+      (push (car rest) before)
+      (setq rest (cdr rest)))
+    (nreverse before)))
 
 (defun yeah-compact--before (session cut-point)
-  "Return SESSION records with ids strictly below CUT-POINT."
-  (cl-remove-if-not
-   (lambda (record)
-     (let ((id (plist-get record :id)))
-       (and (integerp id) (< id cut-point))))
-   (yeah-session-records session)))
+  "Return the records of the projection of SESSION before CUT-POINT.
+The projection is the compacted view of the session: the records before the
+cut of the projection are summarized, and the summary that the projection
+starts with is one of them -- the work that is already summarized is carried
+into the new summary and not forgotten.
+
+The cut is taken over the projection and not over the whole journal: a cut
+over the whole journal falls at the same place every time, and a compaction
+that cuts the same place again does not make the context smaller."
+  (yeah-compact--records-before (yeah-session-project session) cut-point))
 
 (defun yeah-compact-summarize (session cut-point &optional summarizer)
   "Summarize SESSION records before CUT-POINT with SUMMARIZER.
