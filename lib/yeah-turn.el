@@ -1311,8 +1311,15 @@ named with the arguments it was called with."
 The transcript is what the model has not seen: every request of the harness
 starts a fresh conversation, and a model that is not told what the run has
 already done starts the task over.  The transcript is a projection of the
-journal, and the journal keeps the plain messages it was written with."
-  (let* ((records (yeah-session-records (yeah-turn-session turn)))
+journal, and the journal keeps the plain messages it was written with.
+
+The projection is the compacted view of the session: the summary that the
+last compaction wrote, and the records that came after it.  The summary is
+the memory of the run, and it stays whatever the run did after it: a
+transcript of the recent records alone forgets the work of the run as soon
+as the run called a dozen more tools, and the summary of the compaction is
+then a record of the journal that nobody reads."
+  (let* ((records (yeah-session-project (yeah-turn-session turn)))
          (by-id (make-hash-table :test #'equal))
          (entries nil))
     (dolist (record records)
@@ -1325,11 +1332,21 @@ journal, and the journal keeps the plain messages it was written with."
           (push text entries))))
     (let ((entries (nreverse entries)))
       (when (> (length entries) yeah-turn--transcript-limit)
-        (setq entries (last entries yeah-turn--transcript-limit)))
+        (setq entries (yeah-turn--transcript--with-memory entries records)))
       (when entries
         (concat "This is what has been done in this run so far:\n\n"
                 (string-join entries "\n\n")
                 "\n\nDo not start the work over: continue from here.\n\n")))))
+
+(defun yeah-turn--transcript--with-memory (entries records)
+  "Return the ENTRIES of the transcript, keeping the memory of the run.
+ENTRIES are the lines of the transcript of the run and RECORDS are the
+records they came from.  The head of the projection is the summary that the
+last compaction wrote, and it stays: the room of the transcript is the work
+of the last few calls, and the memory of the run is the summary."
+  (if (and records (equal "compaction" (plist-get (car records) :type)))
+      (cons (car entries) (last entries (1- yeah-turn--transcript-limit)))
+    (last entries yeah-turn--transcript-limit)))
 
 (defun yeah-turn--unused-tools (turn)
   "Return the tools of TURN's registry that this run has not called yet."

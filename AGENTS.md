@@ -2308,10 +2308,24 @@ work item. Never resolve it by silently making documentation more optimistic.
   claim `the-orchestrator-is-not-shown-the-nudge').  What the wave does not
   do: the summary of a compaction still does not reach the model (the
   transcript of the run carries the last twelve records of the run, and the
-  compaction record is one of them), so the memory of a long run is still
-  thin; and the questions the orchestrator already showed and that the kernel
+  compaction record is one of them), so the memory of a long run was still
+  thin -- the wave G2 below puts the projection on the road to the model; and
+  the questions the orchestrator already showed and that the kernel
   settled by itself stay on its screen, because the protocol cannot withdraw a
   question that was asked.
+
+- Wave G2 put the memory of the run on the road to the model.  The compaction of the
+  context wrote a summary of the work of the run, and the summary stayed in the
+  journal -- but the transcript of the run read the last twelve records of the
+  journal, so the summary left the window of the model as soon as the run called
+  a dozen more tools, and a long run forgot everything it had learned while the
+  journal kept it.  The transcript is the projection of the session now: the
+  summary that the last compaction wrote, and the records that came after it
+  (the claim `the-model-reads-the-memory-of-the-run`).  The gap between the
+  summary and the last records is not closed by it: the work of the run after
+  the last compaction and before the last few calls enters the memory at the
+  next compaction, which summarizes it -- a window that carried the whole tail
+  of the projection would carry the whole budget of the context.
 
 ## The commands
 

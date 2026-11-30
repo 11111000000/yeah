@@ -5011,6 +5011,27 @@
       "register": "fact",
       "control": "sed -i 's|  if (OUTCOMES_NOT_SHOWN.has(outcome)) return null;||' plugin/yeah-provider/server/outcome.ts",
       "waiver": null
+    },
+    {
+      "id": "the-model-reads-the-memory-of-the-run",
+      "text": "The model reads the memory of the run: the transcript of the run is the projection of the session -- the summary that the last compaction wrote and the records that came after it -- so the summary stays in the window of the model even after the run wrote more records than the transcript carries.",
+      "scope": [
+        "lib/yeah-turn.el",
+        "lib/yeah-session.el",
+        "tests/checks/check-the-model-reads-the-memory-of-the-run.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-model-reads-the-memory-of-the-run.el" }
+      ],
+      "falsifier": "the prompt of the model does not carry the summary of the last compaction after the run wrote more records than the transcript of the run carries",
+      "register": "fact",
+      "control": "sed -i 's|(yeah-session-project (yeah-turn-session turn))|(yeah-session-records (yeah-turn-session turn))|' lib/yeah-turn.el",
+      "waiver": null
     }
   ]
 }
