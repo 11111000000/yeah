@@ -300,7 +300,7 @@ comes back carries the scope it named."
          ('deny (list :effect :deny :reply :reject
                       :reason (format "the rules deny %s on %s"
                                       action resource)))
-         (_ (or (yeah-approval-safe-read-decision request)
+         (_ (or (yeah-approval-no-question-decision request)
                 (yeah-acp--ask-client session-id output request)))))
      yeah-acp--carrier)))
 
@@ -471,7 +471,7 @@ user.  A safe read inside the workspace needs no question."
       (list :effect :allow :reply :once
             :reason "the workspace grant allows this action"))
      (t
-      (or (yeah-approval-safe-read-decision request)
+      (or (yeah-approval-no-question-decision request)
           (funcall ask request))))))
 
 (defun yeah-acp--session-transport (state)
@@ -827,8 +827,7 @@ The update travels only to the clients that asked for the outcome of a run:
 the kind of the update is marked as unstable in ACP, and a client built on an
 older schema refuses the whole update it does not know."
   (when (yeah-acp--outcome-events-p state)
-    (let* ((usage (yeah-context-usage (yeah-session-records session)))
-           (used (or (plist-get usage :total) 0)))
+    (let ((used (yeah-context-size (yeah-session-project session))))
       (yeah-acp--send-update
        (plist-get state :id)
        (list :sessionUpdate "usage_update"

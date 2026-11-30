@@ -276,6 +276,41 @@ changes nothing, so there is nothing to ask about."
           :reason (format "%s is a safe read: it changes nothing"
                           (plist-get request :action)))))
 
+(defconst yeah-approval-journal-actions
+  '("todo_add" "todo_update")
+  "Actions that write only into the journal of the run.
+The list of the tasks of the run is a part of the journal of the run, and
+the journal of the run is the bookkeeping of the run itself: a note the run
+writes to itself changes nothing outside the run, and there is nothing to
+ask about it.
+
+The rules still decide what they name, and an explicit refusal stays a
+refusal.")
+
+(defun yeah-approval-journal-write-p (request)
+  "Return non-nil when REQUEST names a write into the journal of the run."
+  (and (stringp (plist-get request :action))
+       (member (plist-get request :action) yeah-approval-journal-actions)
+       t))
+
+(defun yeah-approval-journal-write-decision (request)
+  "Return the decision of a write into the journal of the run, or nil.
+The write is allowed and says why it needed no question: the journal of the
+run is the bookkeeping of the run, and a note the run writes to itself
+changes nothing outside it."
+  (when (yeah-approval-journal-write-p request)
+    (list :effect :allow :reply :once
+          :reason (format "%s writes into the journal of the run and changes nothing outside it"
+                          (plist-get request :action)))))
+
+(defun yeah-approval-no-question-decision (request)
+  "Return the decision of a request that needs no question, or nil.
+A safe read and a write into the journal of the run need no question: the
+first changes nothing, and the second changes the bookkeeping of the run and
+nothing else.  Every other request is asked about."
+  (or (yeah-approval-safe-read-decision request)
+      (yeah-approval-journal-write-decision request)))
+
 (defun yeah-approval-remembers-p (decision)
   "Return non-nil when DECISION is an answer that is to be remembered.
 The answer of this call is forgotten and the refusal is forgotten as
@@ -380,7 +415,7 @@ the read answers itself and says why."
             :reason (format "the %s profile allows %s without a question"
                             profile action)))
      (person
-      (or (yeah-approval-safe-read-decision request)
+      (or (yeah-approval-no-question-decision request)
           (funcall person request)))
      (t
       (funcall (or person #'yeah-approval-policy-decision) request)))))

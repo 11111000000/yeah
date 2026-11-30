@@ -237,7 +237,7 @@ it is the same boundary for every tool that names a path."
                  :reason (format "the rules deny %s on %s" action resource)))
           (t
            (if person
-               (or (yeah-approval-safe-read-decision request)
+               (or (yeah-approval-no-question-decision request)
                    (yeah-run-context--answer context request person))
              (list :effect :deny :reply :reject
                    :reason (format "the rules ask about %s on %s and nobody answers"
