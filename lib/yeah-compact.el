@@ -24,14 +24,6 @@
   "Yeah compaction over the append-only session journal."
   :group 'yeah)
 
-(defun yeah-compact--render-record (record)
-  "Return RECORD as the summarizer reads it.
-A long payload is folded: the summarizer reads the beginning and the end of
-it, and it is told how much of it it does not see.  The fold is a layer over
-the journal and not over it: the journal keeps the whole payload, and the
-record that is folded here is a copy of it."
-  (yeah-context-record-text record))
-
 (defun yeah-compact--render (records)
   "Return the text of RECORDS for the summarizer.
 Every record is printed, and a long payload is folded: the model that

@@ -171,7 +171,7 @@ is the size of the window the provider saw: the two are told apart, because
 the sum grows with the run and the window does not."
   (let ((reported 0)
         (latest 0)
-        (estimated 0)
+        (folded 0)
         (raw 0))
     (dolist (record records)
       (if (equal (plist-get record :type) "usage")
@@ -179,10 +179,11 @@ the sum grows with the run and the window does not."
                            (or (plist-get record :output) 0))))
             (setq reported (+ reported tokens)
                   latest tokens))
-        (setq estimated (+ estimated (yeah-context-record-tokens-as-read record))
+        (setq folded (+ folded (yeah-context-record-tokens-as-read record))
               raw (+ raw (yeah-context-record-tokens record)))))
-    (let ((calibrated (round (* estimated yeah-context-token-calibration))))
+    (let ((calibrated (round (* folded yeah-context-token-calibration))))
       (list :reported reported :latest latest :estimated calibrated
+            :folded-estimated folded
             :raw-estimated raw
             :calibration yeah-context-token-calibration
             :total (+ reported calibrated)))))

@@ -1194,8 +1194,13 @@ ended by the noise of the provider."
                             :output (if (numberp output) output 0)))
         (let ((usage (yeah-context-usage
                       (yeah-context-project (yeah-turn-session turn)))))
+          ;; The calibration learns from the same text the measure speaks
+          ;; of: the estimate of what the model reads, and not the estimate
+          ;; of the records as they are.  The two scales differ by the fold,
+          ;; and a calibration of one scale against the other teaches the
+          ;; measure of the context a number that is not its own.
           (yeah-context-calibrate
-           (or (plist-get usage :raw-estimated)
+           (or (plist-get usage :folded-estimated)
                (plist-get usage :estimated))
            info))))
     (unless (and (consp answer) (eq (car answer) 'error))
