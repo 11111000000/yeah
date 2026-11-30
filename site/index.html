@@ -15,14 +15,14 @@
 <meta property="og:url" content="https://11111000000.github.io/yeah/">
 <meta property="og:title" content="Yeah, Emacs Agent Harness">
 <meta property="og:description" content="The Y is the Y-combinator: the agent runs inside Emacs. Emacs is not a client to an agent — it is the agent's runtime.">
-<meta property="og:image" content="https://11111000000.github.io/yeah/assets/og.png?v=2">
+<meta property="og:image" content="https://11111000000.github.io/yeah/assets/og.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A GNU Emacs 30.2 frame in its default light theme: the menu bar of 30.2, a tab bar of window configurations, a buffer with the words The agent is Emacs and the name Yeah, Emacs Agent Harness, and the mode line with the echo area.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Yeah, Emacs Agent Harness">
 <meta name="twitter:description" content="The Y is the Y-combinator: the agent runs inside Emacs. Emacs is not a client to an agent — it is the agent's runtime.">
-<meta name="twitter:image" content="https://11111000000.github.io/yeah/assets/og.png?v=2">
+<meta name="twitter:image" content="https://11111000000.github.io/yeah/assets/og.png?v=3">
 
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
@@ -231,11 +231,12 @@
               <a class="button button--primary" href="#install">install alpha</a>
               <a class="button" href="https://github.com/11111000000/yeah/blob/main/docs/VISION.md" rel="noopener">read vision</a>
               <a class="button" href="https://github.com/11111000000/yeah/blob/main/docs/ARCHITECTURE.md" rel="noopener">read architecture</a>
+              <a class="button" href="https://github.com/11111000000/yeah/releases/tag/v0.4.0" rel="noopener">release v0.4.0</a>
             </div>
 
             <p class="hero__status">
               <span class="label label--warning">v0.4.0</span>
-              The kernel asks only what matters: a read that changes nothing is not asked about.
+              The workspace is a boundary, and the result is folded.
               A kernel, not yet a complete product.
             </p>
           </div>
@@ -570,7 +571,7 @@
             <li><span class="org-star" aria-hidden="true">*</span><span class="todo todo--done">DONE</span><div><h3>1. Coding tools</h3><p>Read, guarded edit/write, asynchronous jobs, diagnostics and artifacts.</p></div></li>
             <li><span class="org-star" aria-hidden="true">*</span><span class="todo todo--done">DONE</span><div><h3>2. Context and compaction</h3><p>Usage calibration, asynchronous compaction, pruning and corrupt-tail recovery.</p></div></li>
             <li><span class="org-star" aria-hidden="true">*</span><span class="todo todo--done">DONE</span><div><h3>3. Human control</h3><p>Persistent pending input, steering, cancellation, nudges and deadlines.</p></div></li>
-            <li><span class="org-star" aria-hidden="true">*</span><span class="todo todo--done">DONE</span><div><h3>4. Public alpha gate</h3><p>The interactive path works against a live provider; clean installation from the published repository is verified. v0.4.0 carries the permissions the kernel asks about and the fold of the result: the model sees the end of a long result and not only its beginning, a run that keeps calling a refused tool ends instead of asking the model for ever, and the compaction of the context asks about the fold instead of printing the whole journal.</p></div></li>
+            <li><span class="org-star" aria-hidden="true">*</span><span class="todo todo--done">DONE</span><div><h3>4. Public alpha gate</h3><p>The interactive path works against a live provider; clean installation from the published repository is verified. v0.4.0 carries the workspace as a boundary and the fold of the result: a run with nobody at the keyboard refuses a path outside its workspace, the model sees the end of a long result and not only its beginning, a run that keeps calling a refused tool ends instead of asking the model for ever, and the compaction of the context asks about the fold instead of printing the whole journal.</p></div></li>
             <li><span class="org-star" aria-hidden="true">*</span><span class="todo todo--done">DONE</span><div><h3>5. ACP and MCP wire</h3><p>Stdio and local socket servers; socket cancellation preempts a prompt; a third-party client is verified with a fake model.</p></div></li>
             <li><span class="org-star" aria-hidden="true">*</span><span class="todo todo--done">DONE</span><div><h3>6. Placements</h3><p>Attached, service and batch share one event stream; the bridge is checked against a live Emacs server.</p></div></li>
             <li><span class="org-star" aria-hidden="true">*</span><span class="todo todo--done">DONE</span><div><h3>7. Delegation</h3><p>File-based agent presets and the fixed-point demonstration (one child repairing a Yeah canary) are verified with a live model. Parallel children, the cheaper child model and the Org projection remain open.</p></div></li>
@@ -596,7 +597,7 @@
             <section class="status-block" aria-labelledby="verified-title">
               <h3 id="verified-title"><span class="label label--success">PASS</span> Verified in this checkout</h3>
               <ul>
-                <li>All <code>lib/</code> modules byte-compile without warnings; <strong>463 / 463</strong> ERT unit tests pass, and the map is green for all <strong>186</strong> claims of the specification, each with a control that bites.</li>
+                <li>All <code>lib/</code> modules byte-compile without warnings; <strong>501 / 501</strong> ERT unit tests pass, and the map is green for all <strong>210</strong> claims of the specification, each with a control that bites.</li>
                 <li>A real model completes the coding task and drives the interactive path, including cancel, restart, resume and pending-input recovery.</li>
                 <li>The clean-Emacs bootstrap installs the published repository in a throwaway HOME; gptel is pinned to a revision that compiles cleanly.</li>
                 <li>ACP and MCP speak over stdio and a local socket; a third-party ACP client drives the wire with a fake model.</li>
@@ -604,6 +605,8 @@
                 <li>The bridge reads and edits buffers in a real Emacs server. It remains an explicit, separately approved capability.</li>
                 <li>Typed tools, structured failures, append-only events, projections, compaction and queued human control have executable checks.</li>
                 <li>A read that changes nothing is never asked about: it answers itself and says why. An answer of <code>always</code> becomes a rule, so the same question is not asked twice.</li>
+                <li>The workspace is a boundary of the kernel: a run with nobody at the keyboard refuses a call that names a path outside its workspace. The result of a tool is folded, not cut: the transcript carries the beginning and the end of a long result, and it says how many characters the model does not see.</li>
+                <li>A run that keeps calling a refused tool ends as failed, and the record names the tool and the reason of the refusal. An edit says what it verified and what it did not, and what landed on the disk.</li>
               </ul>
             </section>
 
@@ -803,6 +806,7 @@
               <a href="https://github.com/11111000000/yeah/blob/main/docs/ARCHITECTURE.md" rel="noopener">Architecture</a>
               <a href="https://github.com/11111000000/yeah/blob/main/docs/PLAN.md" rel="noopener">Plan</a>
               <a href="https://github.com/11111000000/yeah/blob/main/spec.json" rel="noopener">spec.json</a>
+              <a href="https://github.com/11111000000/yeah/releases/tag/v0.4.0" rel="noopener">release v0.4.0</a>
             </nav>
 
             <div class="footer__meta">
