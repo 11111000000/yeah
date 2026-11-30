@@ -89,6 +89,30 @@ tool with this limit, and the benchmark counts the share of the result that
 reached the model with it.  One number, and every place that folds a result
 folds it the same way.")
 
+(defconst yeah-context-read-result-limit 4000
+  "How many characters of the result of a reading tool the model reads.
+A reading tool returns the content the model reasons about, and six hundred
+characters of a file are a quarter of a screen: a model that was told a
+quarter of a file asks for the file again, and the run pays for the same
+bytes twice.  The limit is the width of the fold of a reading, and the fold
+keeps the beginning and the end of it and says what it does not show.")
+
+(defconst yeah-context-search-result-limit 1500
+  "How many characters of the result of a searching tool the model reads.
+The matches of a search are the answer of the search, and the head of the
+list of them is not the whole of it: the limit is wider than the limit of
+the result of a command and narrower than the limit of a reading.")
+
+(defun yeah-context-result-limit-of (kind)
+  "Return the limit of the fold of the result of a tool of KIND.
+KIND is the kind of the call of the tool on the wire: \"read\", \"search\",
+\"execute\", \"edit\" or \"other\".  The limit of a result follows the kind
+of the call that made it: the conclusion of a command fits into six hundred
+characters, and the content of a file does not."
+  (cond ((equal kind "read") yeah-context-read-result-limit)
+        ((equal kind "search") yeah-context-search-result-limit)
+        (t yeah-context-result-limit)))
+
 (defun yeah-context--fold-marker-of (omitted length lines)
   "Return the marker that says that OMITTED characters of LENGTH are not shown.
 LINES is the number of lines the whole result has."
@@ -150,23 +174,38 @@ The payload of a record is folded with the limit of the context: the model
 reads the beginning and the end of a result and not the whole of it.  The
 arguments of a call are folded with the same limit, for the same reason.
 
+The summary of a compaction is folded as well, and this is the reason: the
+summary of the last compaction is the head of the projection of the session,
+and the summarizer of the next compaction reads it.  A summary that is read
+whole is carried into the summary that follows it, and the summary of a run
+grows without bound: the live run of 2026-11-30 wrote four summaries in
+thirty-five minutes, and each of them was longer than the one before it
+(9 996, 12 639, 13 455 and 16 949 characters).  A fold of the summary keeps
+the goal of the work and the plan of the work that is left, and leaves the
+rest of it out, so that the summary stops growing.
+
 This is the one place that says how big a record is on the road to the
 model.  The measure of the context, the cut of a compaction and the prompt
 of a summarizer read the record through this function, so that they speak
 of the same text."
-  (let* ((payload (plist-get record :payload))
+  (let* ((limit yeah-context-result-limit)
+         (payload (plist-get record :payload))
+         (summary (plist-get record :summary))
          (folded (and (stringp payload)
-                      (> (length payload) yeah-context-result-limit)
-                      (yeah-context-fold payload yeah-context-result-limit)))
-         (args (yeah-context--fold-args (plist-get record :args))))
-    (format "%S"
-            (cond
-             ((and folded args) (plist-put (plist-put (copy-sequence record)
-                                                    :payload folded)
-                                             :args args))
-             (folded (plist-put (copy-sequence record) :payload folded))
-             (args (plist-put (copy-sequence record) :args args))
-             (t record)))))
+                      (> (length payload) limit)
+                      (yeah-context-fold payload limit)))
+         (folded-summary (and (stringp summary)
+                              (> (length summary) limit)
+                              (yeah-context-fold summary limit)))
+         (folded-args (yeah-context--fold-args (plist-get record :args)))
+         (text (copy-sequence record)))
+    (when folded
+      (setq text (plist-put text :payload folded)))
+    (when folded-summary
+      (setq text (plist-put text :summary folded-summary)))
+    (when folded-args
+      (setq text (plist-put text :args folded-args)))
+    (format "%S" text)))
 
 (defun yeah-context-record-tokens-as-read (record)
   "Return the estimated token count of RECORD as the model reads it."

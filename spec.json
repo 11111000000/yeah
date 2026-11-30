@@ -4810,7 +4810,7 @@
       ],
       "falsifier": "the transcript carries the beginning of a long result and not its end, or it does not say how much of the result is not shown, or a result that fits is not carried whole, or the fold is computed from a result that was cut before the fold",
       "register": "fact",
-      "control": "sed -i 's|yeah-context-fold payload yeah-turn--transcript-result-limit|yeah-turn--cut payload yeah-turn--transcript-result-limit|' lib/yeah-turn.el",
+      "control": "sed -i 's|(yeah-context-fold payload limit)|(yeah-turn--cut payload limit)|' lib/yeah-turn.el",
       "waiver": null
     },
     {
@@ -5095,6 +5095,92 @@
       "falsifier": "the server publishes a tool it does not publish, or it runs a call of an unpublished tool, or it lists or reads the transcript of a session, or an answer of it holds a path of the host, or the call does not reach the tool with the arguments of the client",
       "register": "fact",
       "control": "sed -i 's|(yeah-emcp--journal-buffer-p buffer)|nil|' lib/yeah-emcp.el",
+      "waiver": null
+    }
+,
+    {
+      "id": "the-window-of-the-model-carries-the-work-of-the-run",
+      "text": "The window of the model carries the work of the run: the transcript of the run is measured in characters and not in records, and the width of the fold of a result follows the kind of the call that made it -- a reading is wide, and the middle of a file reaches the model -- and the summary of a compaction is folded and not cut, so the model reads the goal of the work and the plan of the work that is left.",
+      "scope": [
+        "lib/yeah-context.el",
+        "lib/yeah-turn.el",
+        "tests/checks/check-the-window-of-the-model-carries-the-work-of-the-run.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-window-of-the-model-carries-the-work-of-the-run.el" }
+      ],
+      "falsifier": "the middle of a reading does not reach the model, or the window drops a record of the run that fits into it, or the end of the summary of the compaction does not reach the model",
+      "register": "fact",
+      "control": "sed -i -e 's|yeah-context-read-result-limit 4000|yeah-context-read-result-limit 600|' -e 's|yeah-turn--transcript-budget 24000|yeah-turn--transcript-budget 7200|' -e 's|(yeah-context-fold (plist-get record :summary)|(yeah-turn--cut (plist-get record :summary)|' lib/yeah-context.el lib/yeah-turn.el",
+      "waiver": null
+    }
+,
+    {
+      "id": "the-summary-of-a-compaction-does-not-grow",
+      "text": "The summary of a compaction does not grow without bound: the summarizer of the next compaction reads the summary of the last one as a fold -- its beginning, which holds the goal of the work, and its end, which holds the plan of the work that is left -- and not as the whole of it, so that the summary which the next compaction writes does not carry the summary before it whole.",
+      "scope": [
+        "lib/yeah-context.el",
+        "tests/checks/check-the-summary-of-a-compaction-does-not-grow.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-summary-of-a-compaction-does-not-grow.el" }
+      ],
+      "falsifier": "the summarizer reads the whole summary of the last compaction, or it does not read the goal of the work, or it does not read the plan of the work that is left",
+      "register": "fact",
+      "control": "sed -i 's|(yeah-context-fold summary limit)|summary|' lib/yeah-context.el",
+      "waiver": null
+    }
+,
+    {
+      "id": "the-budget-of-the-nudges-pays-for-the-nudges-that-no-effect-answered",
+      "text": "The budget of the nudges pays for the nudges that no effect answered: a nudge that answered the plan of the model is paid back when the model acts after it, and a run whose model plans, acts and finishes is a run that works, while a run whose model reports its result in words and never calls `finish' still spends the budget and ends as a run that did not finish.",
+      "scope": [
+        "lib/yeah-turn.el",
+        "tests/checks/check-the-budget-of-the-nudges-pays-for-the-nudges-that-no-effect-answered.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-budget-of-the-nudges-pays-for-the-nudges-that-no-effect-answered.el" }
+      ],
+      "falsifier": "the budget is spent by a plan that the model answered with a call of a tool, or the run of a model that only talks does not end as a run that did not finish",
+      "register": "fact",
+      "control": "sed -i 's|(when (and (yeah-turn-nudge-unanswered turn)|(when (and nil (yeah-turn-nudge-unanswered turn)|' lib/yeah-turn.el",
+      "waiver": null
+    }
+,
+    {
+      "id": "the-digest-of-the-project-tells-the-model-what-the-project-is",
+      "text": "The digest of a project tells the model what the project is in one call: the digest names the directories and the files of the root of the project, it carries the head of the documents that describe it, and it carries the standing specification the project holds -- the number of its claims and the titles of the last of its waves.",
+      "scope": [
+        "lib/yeah-digest.el",
+        "lib/yeah-builtins.el",
+        "tests/checks/check-the-digest-of-the-project-tells-the-model-what-the-project-is.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-digest-of-the-project-tells-the-model-what-the-project-is.el" }
+      ],
+      "falsifier": "the digest does not name the tree of the project, or it does not carry the head of the documents of the project, or it does not carry the number of the claims, or it does not carry the titles of the waves",
+      "register": "fact",
+      "control": "sed -i 's|(yeah-digest--documents root)|nil|' lib/yeah-digest.el",
       "waiver": null
     }
   ]

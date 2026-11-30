@@ -13,6 +13,7 @@
 ;;; Code:
 
 (require 'yeah-files)
+(require 'yeah-digest)
 (require 'yeah-edit)
 (require 'yeah-process)
 (require 'yeah-emacs)
@@ -25,6 +26,7 @@
 (defun yeah-builtins-specs ()
   "Return all built-in tool specifications in stable registration order."
   (append (yeah-files-tools)
+          (yeah-digest-tools)
           (yeah-edit-tools)
           (yeah-process-tools)
           (yeah-emacs-tools)
