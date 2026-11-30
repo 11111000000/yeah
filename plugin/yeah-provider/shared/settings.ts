@@ -45,7 +45,15 @@ export const yeahSettings = defineSettings({
      * вернуть `/v1/chat/completions`.
      */
     endpoint: z.string().max(4096).default("/api/v1/responses"),
-    /** Профиль разрешений: `build` спрашивает человека, `plan` запрещает, `auto` никого не спрашивает. */
+    /**
+     * Профиль разрешений: `build` спрашивает человека, `plan` запрещает, `auto` никого не спрашивает.
+     *
+     * Профиль по умолчанию — `auto`: оркестратор запускает агента без человека
+     * у клавиатуры (решение владельца от 2026-11-19, docs/ARCHITECTURE.md D9),
+     * и вопрос, на который никто не ответит, — это вопрос, который стоит
+     * прогона.  Профиль `build` оставлен для той установки, где человек
+     * отвечает за агента.
+     */
     profile: z
       .union([
         z.literal("plan"),
@@ -53,7 +61,7 @@ export const yeahSettings = defineSettings({
         z.literal("build"),
         z.literal("auto"),
       ])
-      .default("build"),
+      .default("auto"),
     /**
      * Размещение ядра: `spawn` — свой Emacs на соединение, `service` — один
      * Emacs на всех агентов, сессии приходят к нему по сокету.

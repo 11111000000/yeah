@@ -5032,6 +5032,48 @@
       "register": "fact",
       "control": "sed -i 's|(yeah-session-project (yeah-turn-session turn))|(yeah-session-records (yeah-turn-session turn))|' lib/yeah-turn.el",
       "waiver": null
+    },
+    {
+      "id": "the-auto-profile-asks-nobody",
+      "text": "The profile `auto' asks nobody: the standing rule that allows every action removes the question of the client in the route of ACP, and a tool that changes the world runs without anyone being asked.",
+      "scope": [
+        "lib/yeah-perm.el",
+        "lib/yeah-acp.el",
+        "tests/checks/check-the-auto-profile-asks-nobody.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-auto-profile-asks-nobody.el" }
+      ],
+      "falsifier": "the client is asked about a tool that changes the world under the profile auto, or the client is not asked about it without the rules of the profile",
+      "register": "fact",
+      "control": "sed -i 's|(string= \\\"*\\\" (plist-get rule :action))|(string= \\\"NEVER-MATCHES\\\" (plist-get rule :action))|' lib/yeah-perm.el",
+      "waiver": null
+    },
+    {
+      "id": "the-plugin-asks-nobody",
+      "text": "The plugin of Paseo asks nobody by default: the profile of the permissions of a fresh installation is `auto', because the orchestrator runs the agent without a person at the keyboard, and a question that nobody answers is a question that stops the run.",
+      "scope": [
+        "plugin/yeah-provider/shared/settings.ts",
+        "plugin/yeah-provider/index.server.ts",
+        "tests/checks/check-the-plugin-asks-nobody.sh"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-plugin-asks-nobody.sh" }
+      ],
+      "falsifier": "the profile of the settings of the plugin does not default to auto, or the defaults of the plugin do not carry it, or the launch does not carry the profile of the settings",
+      "register": "fact",
+      "control": "sed -i 's|.default(\\\"auto\\\")|.default(\\\"build\\\")|' plugin/yeah-provider/shared/settings.ts",
+      "waiver": null
     }
   ]
 }

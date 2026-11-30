@@ -1,0 +1,30 @@
+{
+  "id": "wave-g3",
+  "title": "the plugin of Paseo asks nobody",
+  "intent": "The orchestrator runs the agent without a person at the keyboard: a question that nobody answers is a question that stops the run.  The owner decided on 2026-11-19 that such a run takes the profile that allows the tools that change the world (docs/ARCHITECTURE.md D9), and the plugin of Paseo started the core with the profile build -- the one that asks.  The live run of the 30th of November 2026 asked the person six questions, and every one of them was a question about a tool that does not change the world.  The profile of the plugin is auto now, and the profile of the kernel under that name asks nobody: the standing rule that allows every action removes the question of the client in the route of ACP.  The README of the plugin said the opposite -- that a standing permission does not remove a question and only the mode of the session does -- and the check says otherwise: the question is gone.  The plugin of Paseo is installed as a directory, so the change takes effect on the next connection.",
+  "touches": [
+    "plugin/yeah-provider/shared/settings.ts",
+    "plugin/yeah-provider/index.server.ts",
+    "plugin/yeah-provider/README.md",
+    "lib/yeah-perm.el",
+    "spec.json",
+    "tests/checks/check-the-auto-profile-asks-nobody.el",
+    "tests/checks/check-the-plugin-asks-nobody.sh",
+    "docs/PLAN.md",
+    "AGENTS.md",
+    "waves/wave-g3.json"
+  ],
+  "checks": [
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev check tests/checks/check-the-auto-profile-asks-nobody.el",
+    "./scripts/dev check tests/checks/check-the-plugin-asks-nobody.sh"
+  ],
+  "claims": [
+    "the-auto-profile-asks-nobody",
+    "the-plugin-asks-nobody"
+  ],
+  "commitment": [],
+  "objection": "The wave does not make the agent safe: the profile auto allows the tools that change the world, and the price of that is written down in docs/AGENT-SAFETY.md -- the honest boundary of the agent is the account it runs as, the deletion of a file goes to the trash of the user, and the commands that destroy in place are refused by name (lib/yeah-shell-guard.el).  The wave also does not touch the mode of the session: the mode of the session is the other way to a run without questions, and the client of the orchestrator may still switch it.  The check of the plugin reads the source of the plugin and not its run: it proves the declaration of the default, and the check of the kernel proves the behaviour of the rules.",
+  "refuted_by": "the client is asked about a tool that changes the world under the profile auto, or the profile of the settings of the plugin does not default to auto",
+  "note": "Measurements.  The check of the kernel drives a real service over the wire with the rules of the profile auto and with the same call without them: with the rules the decision of the write is allow and the client is never asked, without them the decision is defer and the client is asked.  The control of the claim of the kernel takes the wildcard out of the matcher of the rules, and the check then fails by its own assertion: the client was asked about a tool that changes the world under the profile auto.  The control of the claim of the plugin puts the default build back into the schema of the settings, and the check of the plugin then fails by its own assertion.  The live setting of the plugin on this host was set to auto as well: the file of the settings of the plugin in the home of Paseo."
+}
