@@ -264,10 +264,11 @@ and may be remembered."
                                        (yeah-acp--jsonable-args
                                         (plist-get request :args)))
                        :options (yeah-acp--permission-options))))
-	    (puthash request-id
+    (puthash request-id
 	             (list :session-id session-id
 	                   :action (plist-get request :action)
 		                   :resource (plist-get request :resource)
+		                   :args (plist-get request :args)
 		                   :workspace workspace
 		                   :workspace-shell workspace-shell)
 	             yeah-acp--pending-permissions)
@@ -1389,10 +1390,53 @@ permission it answers.  Return non-nil when it was a response."
                         decision yeah-acp--carrier)))
           (when (yeah-approval-remembers-p scoped)
             (yeah-acp--remember-decision question scoped))
+	  ;; A grant that answers one question covers the questions that
+	  ;; wait: the person answers once, and the calls that wait for an
+	  ;; answer of their own run on the grant that has arrived.
+	  (yeah-acp--settle-covered (plist-get question :session-id))
           (when-let ((turn (yeah-acp--turn-waiting-for
                             (plist-get question :session-id) id)))
             (yeah-turn-resume-permission turn id scoped)))
         t))))
+
+(defun yeah-acp--covered-p (state question)
+  "Return non-nil when the rules of STATE now allow the question QUESTION.
+The question is covered the way the answerer of the workspace covers it:
+the grant of the workspace covers the work inside it, the grant of the
+shell covers the commands of the shell in it, and the work below another
+root is covered by a grant of its own."
+  (let* ((session-id (plist-get state :id))
+         (request (list :action (plist-get question :action)
+                        :resource (plist-get question :resource)
+                        :args (plist-get question :args)))
+         (class (yeah-acp--workspace-class state request)))
+    (pcase class
+      (:shell (yeah-acp--workspace-shell-granted-p state))
+      (:outside (yeah-acp--workspace-granted-p session-id request nil t))
+      (_ (yeah-acp--workspace-granted-p session-id request t)))))
+
+(defun yeah-acp--settle-covered (session-id)
+  "Settle the pending questions of SESSION-ID that the rules now allow.
+A grant that answers one question covers the questions that wait: the
+person answers once, and the calls that wait for an answer of their own run
+on the grant that has arrived.
+
+Return the ids of the questions that were settled."
+  (let ((state (yeah-acp--session-state session-id))
+        (settled nil))
+    (when state
+      (maphash
+       (lambda (id question)
+         (when (and (equal (plist-get question :session-id) session-id)
+                    (yeah-acp--covered-p state question))
+           (when-let ((turn (yeah-acp--turn-waiting-for session-id id)))
+             (yeah-turn-resume-permission
+              turn id
+              (list :effect :allow :reply :once
+                    :reason "the grant that answered the other question allows this action"))
+             (push id settled))))
+       yeah-acp--pending-permissions))
+    settled))
 
 (defun yeah-acp--connection-closed (connection)
   "Cancel the work CONNECTION started and forget its pending questions.
