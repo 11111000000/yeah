@@ -1,0 +1,26 @@
+{
+  "id": "wave-g2",
+  "title": "the model reads the memory of the run",
+  "intent": "The compaction of the context wrote a summary of the work of the run and the summary stayed in the journal, but the transcript of the run read the last twelve records of the journal: the summary left the window of the model as soon as the run called a dozen more tools, and it was then a record of the journal that nobody read.  A long run forgot everything it had learned while the journal kept it.  The architecture says the opposite: \"the projection of the context, the compaction and the pruning are still not on the road to the model\" (docs/ARCHITECTURE.md D6) -- and this wave puts the projection on that road.  The transcript of the run is the projection of the session now: the summary that the last compaction wrote, and the records that came after it.  The summary stays in the window of the model whatever the run did after it, and the room that is left is the work of the last few calls.",
+  "touches": [
+    "lib/yeah-turn.el",
+    "spec.json",
+    "tests/checks/check-the-model-reads-the-memory-of-the-run.el",
+    "docs/PLAN.md",
+    "AGENTS.md",
+    "waves/wave-g2.json"
+  ],
+  "checks": [
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev check tests/checks/check-the-model-reads-the-memory-of-the-run.el",
+    "./scripts/dev check tests/checks/check-the-transcript-folds-the-result-of-a-tool.el",
+    "./scripts/dev ert tests/unit/test-yeah-control.el"
+  ],
+  "claims": [
+    "the-model-reads-the-memory-of-the-run"
+  ],
+  "commitment": [],
+  "objection": "The wave does not close the gap between the summary and the last records: the work that the run did after the last compaction and before the last few calls is not in the window of the model, and it enters the memory of the run at the next compaction, which summarizes it.  The gap is the price of a window of twelve records, and a window that carries the whole tail of the projection would carry the whole budget of the context.  The wave also does not change the rhythm of the compaction: the compaction still happens when the projection does not fit into the budget, and each one of them costs a request to the provider.",
+  "refuted_by": "the prompt of the model does not carry the summary of the last compaction after the run wrote more records than the transcript of the run carries, or the model is not asked at all",
+  "note": "Measurements.  The check of the wave writes twenty records of work, the summary of a compaction over them, and twenty records more -- more than the twelve records that the transcript of the run carries.  With the transcript reading the journal the prompt of the model was 520 characters long and carried no summary; with the transcript reading the projection the summary of the run is in the prompt.  The control of the claim takes the projection away -- the transcript reads the journal again -- and the check then fails by its own assertion.  The claim of the wave is registered in spec.json (format version 7) with the verifier and the control above."
+}
