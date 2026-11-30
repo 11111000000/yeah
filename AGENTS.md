@@ -2327,6 +2327,20 @@ work item. Never resolve it by silently making documentation more optimistic.
   next compaction, which summarizes it -- a window that carried the whole tail
   of the projection would carry the whole budget of the context.
 
+- Wave G3 made the plugin of Paseo ask nobody.  The orchestrator runs the agent
+  without a person at the keyboard, and the owner decided on 2026-11-19 that such
+  a run takes the profile that allows the tools that change the world (docs/
+  ARCHITECTURE.md D9); the plugin of Paseo started the core with the profile
+  `build', the one that asks, and the live run of the 30th of November asked the
+  person six questions about tools that change nothing.  The profile of the plugin
+  is `auto` now, and under that name the kernel asks nobody: the standing rule
+  that allows every action removes the question of the client in the route of ACP
+  (the claim `the-auto-profile-asks-nobody' and the claim
+  `the-plugin-asks-nobody').  The README of the plugin said the opposite -- that
+  a standing permission does not remove a question and only the mode of the
+  session does -- and the check says otherwise.  The profile does not make the
+  agent safe: the price of it is written down in docs/AGENT-SAFETY.md.
+
 ## The commands
 
 ```sh
