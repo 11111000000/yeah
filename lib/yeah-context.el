@@ -127,22 +127,46 @@ than the model that is given the beginning and nothing else."
                 "\n" marker "\n"
                 (substring text (- length tail) length))))))
 
+(defun yeah-context--fold-args (args)
+  "Return ARGS with every long string folded, or nil when nothing is folded.
+The arguments of a call carry what the call writes: the content of a file is
+an argument, and an argument that travels whole is a context that the model
+reads and cannot use."
+  (if (listp args)
+      (let ((folded nil))
+        (dolist (arg args)
+          (push (if (and (stringp arg)
+                          (> (length arg) yeah-context-result-limit))
+                     (yeah-context-fold arg yeah-context-result-limit)
+                   arg)
+                folded))
+        (setq folded (nreverse folded))
+        (if (equal folded args) nil folded))
+    nil))
+
 (defun yeah-context-record-text (record)
   "Return the text of RECORD as the model reads it.
 The payload of a record is folded with the limit of the context: the model
-reads the beginning and the end of a result and not the whole of it.
+reads the beginning and the end of a result and not the whole of it.  The
+arguments of a call are folded with the same limit, for the same reason.
 
 This is the one place that says how big a record is on the road to the
 model.  The measure of the context, the cut of a compaction and the prompt
 of a summarizer read the record through this function, so that they speak
 of the same text."
-  (let ((payload (plist-get record :payload)))
-    (let ((folded (and (stringp payload)
-                        (> (length payload) yeah-context-result-limit)
-                        (yeah-context-fold payload yeah-context-result-limit))))
-      (format "%S" (if folded
-                       (plist-put (copy-sequence record) :payload folded)
-                     record)))))
+  (let* ((payload (plist-get record :payload))
+         (folded (and (stringp payload)
+                      (> (length payload) yeah-context-result-limit)
+                      (yeah-context-fold payload yeah-context-result-limit)))
+         (args (yeah-context--fold-args (plist-get record :args))))
+    (format "%S"
+            (cond
+             ((and folded args) (plist-put (plist-put (copy-sequence record)
+                                                    :payload folded)
+                                             :args args))
+             (folded (plist-put (copy-sequence record) :payload folded))
+             (args (plist-put (copy-sequence record) :args args))
+             (t record)))))
 
 (defun yeah-context-record-tokens-as-read (record)
   "Return the estimated token count of RECORD as the model reads it."

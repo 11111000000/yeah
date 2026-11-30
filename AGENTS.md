@@ -2282,6 +2282,36 @@ work item. Never resolve it by silently making documentation more optimistic.
   `an-edit-says-what-landed-on-the-disk').  The harness reads files as UTF-8
   and the edit writes in the coding of the file: the convention is unchanged
   and it is named in the result of the edit.
+- Wave G1 fixed the six defects of a live run of 2026-11-30.  A run under the
+  orchestrator of Paseo (the session `session-19-744e6a') failed to deliver
+  its answer and asked the person six questions; the journal of the run held
+  the evidence, and the wave fixed what the journal showed.  The compaction of
+  the context took its cut over the whole journal and not over the projection,
+  so every compaction summarized the same prefix again: the run compacted
+  twenty-one times, spent 163 051 tokens and died with the reason "the context
+  of the run overflowed twice and the model wrote no summary".  The cut falls
+  over the projection now, so every compaction cuts deeper and the context
+  gets smaller, and the measure of the context is the text the model reads and
+  not the sum of the tokens the run has spent (the claim
+  `the-compaction-makes-the-context-smaller' and the claim
+  `the-context-is-measured-by-what-the-model-reads').  The list of the tasks
+  of the run is a part of the journal of the run, so `todo_add' and
+  `todo_update' ask nobody now, and a grant that answers one question settles
+  the calls of the batch that wait (the claim `the-todo-tools-ask-nobody' and
+  the claim `one-answer-settles-the-batch'); a tool that changes the world is
+  still asked about, and the profile `auto' of the plugin of Paseo is the
+  setting that asks nobody at all.  The nudge named every tool the run had not
+  called yet (106 names, 3 083 characters, 74 of them the tools of the browser
+  of the orchestrator), and the orchestrator showed it as a card; the nudge
+  asks for the call and names the exact call now, and the orchestrator is not
+  shown the nudge at all (the claim `the-nudge-asks-for-the-call' and the
+  claim `the-orchestrator-is-not-shown-the-nudge').  What the wave does not
+  do: the summary of a compaction still does not reach the model (the
+  transcript of the run carries the last twelve records of the run, and the
+  compaction record is one of them), so the memory of a long run is still
+  thin; and the questions the orchestrator already showed and that the kernel
+  settled by itself stay on its screen, because the protocol cannot withdraw a
+  question that was asked.
 
 ## The commands
 

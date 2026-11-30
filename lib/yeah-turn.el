@@ -1292,10 +1292,11 @@ named with the arguments it was called with."
      ((equal "tool-end" type)
       (let* ((request (gethash (plist-get record :parent_event_id) by-id))
              (args (and request (plist-get request :args)))
+             (folded-args (yeah-context--fold-args args))
              (name (or (plist-get record :tool) "tool")))
         (if (plist-get record :pruned)
             (format "[tool %s] the output of this call was pruned" name)
-          (format "[tool %s %s] %s" name (or args "")
+          (format "[tool %s %s] %s" name (or folded-args args "")
                   (yeah-context-fold payload yeah-turn--transcript-result-limit)))))
      ((equal "retry" type)
       (format "[retry] the provider dropped the request: %s"
