@@ -66,6 +66,8 @@ SESSION is the session the run writes into. STATE is the state of the
 machine. STATES is the list of states the run has been in, in order.
 CALLS is the number of tool calls dispatched. TURNS is the number of
 times the model was asked. DONE says whether the model has finished.
+REFUSALS is the number of the calls the permission system refused, and
+MAX-REFUSALS is the budget of those refusals.
 ERROR holds the reason when the run stopped for a reason of its own.
 TOOLS-REGISTRY is the registry snapshot of this run, or nil for the
 shared one.  WORK-STATE holds what the tools of this run have done, the
@@ -106,6 +108,16 @@ run twice."
   ;; ends through `finish' (wave 53), so such an answer is not a completion
   ;; and the run says so instead of looking done.
   (result-nudges 0)
+  ;; REFUSALS counts the calls that the permission system did not let run,
+  ;; and MAX-REFUSALS is the budget of those refusals.  A model that keeps
+  ;; calling a tool that was refused spends the budget of the run on
+  ;; nothing: the run asks the model again, the model calls the same
+  ;; refused tool again, and the run never ends.  The budget bounds that
+  ;; loop, and LAST-REFUSAL is the refusal that happened last: the tool and
+  ;; the reason of it.
+  (refusals 0)
+  (max-refusals 0)
+  (last-refusal nil)
   ;; A request that the provider dropped is asked again (wave 48).  RETRIES
   ;; counts the tries of the request that is being asked now, MAX-RETRIES is
   ;; the budget of those tries, and PROMPT is the question of the last
@@ -149,6 +161,18 @@ it reports a result that no tool backs; the nudge names the tools the run
 has not called yet.  A run that spends its budget without an effect says so
 in the journal instead of looking done, and a run that is not supervised ends
 as soon as the model answers with text."
+  :type 'integer
+  :group 'yeah)
+
+(defcustom yeah-turn-default-max-refusals 5
+  "Default budget of the refusals of a run.
+A refusal is a call that the permission system did not let run: the rules
+denied it, the person rejected it, or the path it names is outside the
+workspace of the run.  The budget bounds a run that keeps calling a tool
+that was refused: without it the run asks the model again and again, and
+the model calls the same refused tool again and again, and the run never
+ends.  When the budget is spent the run ends as a failed run, and the
+journal names the tool that was refused and why it was refused."
   :type 'integer
   :group 'yeah)
 
@@ -572,6 +596,14 @@ slot owns stable ids shared by request, permission and tool-end."
       (plist-put slot :decision-event-id decision-event-id)
       (plist-put slot :refused (and (equal "deny" effect) detail))
       (plist-put slot :deferred (and (equal "defer" effect) detail))
+      (when (plist-get slot :refused)
+        ;; The call was refused.  The run counts the refusal: a model that
+        ;; calls the same refused tool again and again must not run for
+        ;; ever.
+        (cl-incf (yeah-turn-refusals turn))
+        (setf (yeah-turn-last-refusal turn)
+              (list :tool (plist-get slot :name)
+                    :reason (plist-get slot :refused))))
       slot)))
 
 (defun yeah-turn--arguments (args)
@@ -896,6 +928,13 @@ the results of every batch together."
               (plist-get slot :request-event-id))
              fields)
       (yeah-turn--remember-work turn (plist-get slot :name) result)))
+  ;; Every call of the batch has settled and every call of it is logged:
+  ;; the budget of the refusals is spent, and the run ends here.  The calls
+  ;; that were refused are not the work, and the run must not ask the model
+  ;; again for a call that the harness has already refused.
+  (when (and (not (yeah-turn-done turn))
+             (>= (yeah-turn-refusals turn) (yeah-turn-max-refusals turn)))
+    (yeah-turn--end-on-refusals turn))
   (yeah-turn--release-calls turn calls)
   (setf (yeah-turn-pending-results turn)
         (append (yeah-turn-pending-results turn) (list (cons calls results))))
@@ -1023,6 +1062,30 @@ when the run called its tools is a false record."
       (format "%s, called %s, and the run never finished"
               (string-join parts ", ")
               (yeah-turn--counted calls "tool")))))
+
+(defun yeah-turn--refusal-payload (turn)
+  "Return the payload that names the refusals of TURN.
+The payload says how many calls the permission system refused, which tool
+was refused the last time, and why it was refused: a run that ends on a
+refusal must say what stopped it."
+  (let ((last (yeah-turn-last-refusal turn)))
+    (format "the run called a refused tool %s: `%s' was refused (%s)"
+            (yeah-turn--counted (yeah-turn-refusals turn) "time")
+            (or (plist-get last :tool) "a tool")
+            (or (plist-get last :reason) "the rules said no"))))
+
+(defun yeah-turn--end-on-refusals (turn)
+  "End TURN when the budget of the refusals is spent.
+The run ends as a failed run: the refusal of the harness is not the work,
+and a run that calls the same refused tool again and again does the work
+never.  The record names the tool that was refused and why it was refused,
+so that the reader of the journal sees the cause and not only the verdict."
+  (yeah-turn--write turn "unfinished"
+                    (yeah-turn--context
+                     turn nil (yeah-turn-turn-event-id turn))
+                    :payload (yeah-turn--refusal-payload turn)
+                    :reason "the budget of the refusals was spent")
+  (yeah-turn--fail turn "the budget of the refusals was spent"))
 
 (defun yeah-turn--supervised-p (turn)
   "Return non-nil when the run of TURN is supervised.
@@ -1487,7 +1550,7 @@ completed effects or guarantee termination of process descendants."
 ;;;###autoload
 (defun yeah-turn-run (session prompt &optional transport answerer budget
                               max-nudges on-done steer-source input deadline
-                              registry max-retries)
+                              registry max-retries max-refusals)
   "Run the agent loop over SESSION with PROMPT and optional context BUDGET.
 MAX-NUDGES bounds completion supervision.  ON-DONE is called once at a
 terminal state.  STEER-SOURCE returns pending steering inputs for a batch.
@@ -1495,7 +1558,8 @@ INPUT is the frozen input plist captured at submission.  DEADLINE is an
 optional whole-run timeout in seconds and is cancelled at terminal states.
 REGISTRY is the registry snapshot of this run (from `yeah-tools-snapshot');
 nil uses the shared registry.  MAX-RETRIES bounds the tries of a request that
-the provider dropped."
+the provider dropped.  MAX-REFUSALS bounds the calls that the permission
+system refused."
   (let ((transport (or transport
                       (and (fboundp 'yeah-gptel-request) #'yeah-gptel-request)))
         (answerer (or answerer #'yeah-approval-policy-decision)))
@@ -1508,6 +1572,7 @@ transport was given")))
                  :budget (or budget yeah-context-default-budget)
                  :id (or (plist-get input :id) (yeah-turn--fresh-id))
                  :max-nudges (or max-nudges yeah-turn-default-max-nudges)
+                 :max-refusals (or max-refusals yeah-turn-default-max-refusals)
                  :on-done on-done
                  :steer-source steer-source
                  :input input

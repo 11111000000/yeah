@@ -1,0 +1,23 @@
+{
+  "id": "wave-132",
+  "title": "a run that calls a refused tool ends",
+  "intent": "The plan of a usable agent found a run that never ends: the budget of the nudges is spent by the answers of the model in words, and a call that the permission system refused is not an answer in words, so the budget of the nudges was never spent by it, the run asked the model again, the model called the same refused tool again, and the run went on for ever.  The check of the three placements hid the defect: the scenario of the check lived outside the workspace of the run, the call was refused, and the check hung until the harness stopped it.  The wave gives the run a budget of the refusals: every call that the permission system did not let run is counted, and when the budget is spent the run ends as a failed run.  The record of the end names the tool that was refused and why it was refused, so that the reader of the journal sees the cause and not only the verdict.  The refusal stays a refusal: the wave adds the end of the loop and not the permission to work outside the workspace of the run.",
+  "touches": [
+    "lib/yeah-turn.el",
+    "tests/checks/check-a-run-that-calls-a-refused-tool-ends.el",
+    "waves/wave-132.json",
+    "docs/PLAN.md",
+    "spec.json"
+  ],
+  "checks": [
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev check tests/checks/check-a-run-that-calls-a-refused-tool-ends.el"
+  ],
+  "claims": [
+    "a-run-that-calls-a-refused-tool-ends"
+  ],
+  "commitment": [],
+  "objection": "A refusal is not always the refusal of the permission system: a tool that runs and fails is not a refused call, and a run whose tests fail must not be ended by the budget of the refusals.  The wave counts the calls that the permission system did not let run -- the rules denied them, the person rejected them, or the path they name is outside the workspace of the run -- and not the calls that ran and failed.  A second objection: the budget is a number the wave chose, and a run that is refused twice or three times is a run that is learning.  The budget is five by default (`yeah-turn-default-max-refusals') and it is a custom, so the owner may widen it; what the wave guarantees is that the loop ends and that the end says what stopped it.  A third objection: the run ends in the state `failed' and not in a state of its own, and a run whose work was done and whose refusals were the last word reads as a failure.  The answer is the same one that the wave 126 gave: the state of the run is a promise about the completion of the run and not about the work of the model, and the reason of the end says what happened.  What the wave does NOT do: it does not tell the model that the call was refused a second time -- the refusal itself already reaches the model as the result of the call -- and it does not count the calls that the registry refused because the arguments did not fit the declaration of the tool.",
+  "refuted_by": "the run that called a refused tool does not end, or it ends in a state other than 'failed', or the journal does not name the tool that was refused and the reason of the refusal",
+  "note": "Measured on 2026-11-30: the check of the wave takes 306 ms on the honest tree and passes; with the control (the budget is taken out of the kernel by `sed` over `lib/yeah-turn.el') the check falls with its own words -- 'the run did not end: the model called the refused tool 20 times and the run went on' and 'the run ended in deciding, not failed: the refusals did not stop it' (exit 1, a fall of the check and not a crash, 10.4 s).  The control does not hang the check: the model of the check has a limit of twenty calls of its own, so the check falls by an assertion and not by the timeout of the harness.  The unit tests of the project pass with the wave: 501 tests, 501 results as expected, 0 unexpected (`./scripts/dev ert tests/unit/*.el').  The byte-compilation of `lib/` is clean.  The journal of the refused run holds the records of the refusals (`tool-end' with `ok: false') and the record of the end (`unfinished' with the payload 'the run called a refused tool 5 times: `probe' was refused (deny: probe on nil)'), and the state of the run is `failed'."
+}

@@ -4835,6 +4835,29 @@
       "register": "fact",
       "control": "sed -i 's|(disk (and saved (yeah-edit--disk-text path coding)))|(disk (and saved expected))|' lib/yeah-edit.el",
       "waiver": null
+    },
+    {
+      "id": "a-run-that-calls-a-refused-tool-ends",
+      "text": "A run that calls a tool that was refused ends: the run has a budget of the refusals, and when the budget is spent the run ends in the state 'failed', and the journal names the tool that was refused and why it was refused.",
+      "scope": [
+        "lib/yeah-turn.el",
+        "tests/checks/check-a-run-that-calls-a-refused-tool-ends.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-run-that-calls-a-refused-tool-ends.el"
+        }
+      ],
+      "falsifier": "the run that called a refused tool does not end, or it ends in a state other than 'failed', or the journal does not name the tool that was refused",
+      "register": "fact",
+      "control": "sed -i 's|(>= (yeah-turn-refusals turn) (yeah-turn-max-refusals turn))|nil|' lib/yeah-turn.el",
+      "waiver": null
     }
   ]
 }
