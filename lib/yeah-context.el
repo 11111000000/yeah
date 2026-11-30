@@ -137,13 +137,12 @@ model.  The measure of the context, the cut of a compaction and the prompt
 of a summarizer read the record through this function, so that they speak
 of the same text."
   (let ((payload (plist-get record :payload)))
-    (format "%S"
-            (if (and (stringp payload)
-                     (> (length payload) yeah-context-result-limit))
-                (plist-put (copy-sequence record)
-                           :payload (yeah-context-fold payload
-                                                      yeah-context-result-limit))
-              record))))
+    (let ((folded (and (stringp payload)
+                        (> (length payload) yeah-context-result-limit)
+                        (yeah-context-fold payload yeah-context-result-limit))))
+      (format "%S" (if folded
+                       (plist-put (copy-sequence record) :payload folded)
+                     record)))))
 
 (defun yeah-context-record-tokens-as-read (record)
   "Return the estimated token count of RECORD as the model reads it."
