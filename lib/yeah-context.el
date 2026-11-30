@@ -82,10 +82,12 @@ does not walk the text character by character in Lisp.")
 The marker says how much of the result the model does not see: a fold that
 hid the size of the result would be a cut with a better name.")
 
-(defconst yeah-context--fold-limit 600
-  "How many characters of one result the fold keeps when no limit is given.
-The limit of the transcript of a run is its own, and the fold takes it as an
-argument; this is the limit of a fold that is asked for on its own.")
+(defconst yeah-context-result-limit 600
+  "How many characters of one result the model reads.
+The transcript of a run and the summary of a compaction fold the result of a
+tool with this limit, and the benchmark counts the share of the result that
+reached the model with it.  One number, and every place that folds a result
+folds it the same way.")
 
 (defun yeah-context--fold-marker-of (omitted length lines)
   "Return the marker that says that OMITTED characters of LENGTH are not shown.
@@ -106,7 +108,7 @@ that is told the size of the result and its end decides on a fuller picture
 than the model that is given the beginning and nothing else."
   (unless (stringp text)
     (setq text (format "%S" text)))
-  (let* ((limit (or limit yeah-context--fold-limit))
+  (let* ((limit (or limit yeah-context-result-limit))
          (length (length text)))
     (if (<= length limit)
         text

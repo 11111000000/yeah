@@ -4858,6 +4858,29 @@
       "register": "fact",
       "control": "sed -i 's|(>= (yeah-turn-refusals turn) (yeah-turn-max-refusals turn))|nil|' lib/yeah-turn.el",
       "waiver": null
+    },
+    {
+      "id": "the-compaction-carries-the-fold-of-the-result",
+      "text": "The compaction asks the model about the fold of the journal: every record of the journal is printed, and a long payload is folded, so the summarizer reads the beginning and the end of the result and is told how much of it it does not see; the fold is computed from the whole payload of the journal and not from a payload that was cut before, and the journal itself keeps the whole result.",
+      "scope": [
+        "lib/yeah-compact.el", "lib/yeah-context.el",
+        "tests/checks/check-the-compaction-carries-the-fold.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-compaction-carries-the-fold.el"
+        }
+      ],
+      "falsifier": "the prompt of the compaction carries the whole journal printed as Elisp, or it does not say how much of the result is not shown, or the fold is computed from a payload that was cut before the fold",
+      "register": "fact",
+      "control": "sed -i 's|(yeah-context-fold payload yeah-compact--payload-limit)|payload|' lib/yeah-compact.el",
+      "waiver": null
     }
   ]
 }

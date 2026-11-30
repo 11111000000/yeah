@@ -1262,8 +1262,10 @@ The transcript is the continuity of the model between the requests of a run:
 the harness asks the model in a fresh conversation every time, so a model that
 is told nothing of the work starts the task over.")
 
-(defconst yeah-turn--transcript-result-limit 600
-  "How many characters of the result of a tool the transcript carries.")
+(defconst yeah-turn--transcript-result-limit yeah-context-result-limit
+  "How many characters of the result of a tool the transcript carries.
+The limit is the limit of the context: the transcript, the summary of a
+compaction and the measurement of the benchmark fold a result with it.")
 
 (defun yeah-turn--cut (text limit)
   "Return TEXT cut at LIMIT characters."

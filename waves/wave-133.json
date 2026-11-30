@@ -1,0 +1,28 @@
+{
+  "id": "wave-133",
+  "title": "the compaction asks about the fold of the journal",
+  "intent": "The plan of a usable agent found the third defect of the product: the compaction of the context asked the model to summarize the whole journal of the run, printed as Elisp -- `(format \"%S\" record)' for every record.  That text is long, unreadable and it hides the shape of the work in the noise of the printed records, and it is expensive: every request of the compaction carries the whole journal of the run.  The wave asks the model about the fold instead: every record is printed, and a long payload is folded -- the summarizer reads the beginning and the end of the result and is told how much of it it does not see.  The fold is the layer that the wave 126 gave to the transcript, and it is computed from the whole payload of the journal and not from a payload that was cut before.  The fold is a layer over the journal and not over it: the journal keeps the whole payload, and the record that the compaction folds is a copy of it.  The wave also gives the benchmark the fifth field of a measurement: the share of the result that reached the model, so that the pilot says how much of the work the model saw.",
+  "touches": [
+    "lib/yeah-compact.el",
+    "lib/yeah-context.el",
+    "lib/yeah-turn.el",
+    "bench/run-bench.el",
+    "bench/README.md",
+    "tests/checks/check-the-compaction-carries-the-fold.el",
+    "waves/wave-133.json",
+    "docs/PLAN.md",
+    "spec.json"
+  ],
+  "checks": [
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev check tests/checks/check-the-compaction-carries-the-fold.el",
+    "./scripts/dev bench"
+  ],
+  "claims": [
+    "the-compaction-carries-the-fold-of-the-result"
+  ],
+  "commitment": [],
+  "objection": "The fold of a compaction hides the middle of the work: the summary that the model writes is written from the beginnings and the ends of the results, and the middle of a long run is not there.  The answer is the order of the things: the compaction summarizes the records before the cut, and the records from the cut on stay in the journal whole, so the run keeps the work that the fold did not show.  A second objection: the fold of the compaction and the fold of the transcript are two numbers that must be one, or the model reads a result folded one way in the transcript and another way in the summary.  The wave makes them one: `yeah-context-result-limit' is the limit of the context, and the transcript, the compaction and the measurement of the benchmark fold a result with it.  A third objection: the share of the result that reached the model is measured with the marker of the fold counted in the numerator, so the number is an upper bound of the share of the result itself.  The field is named `result_share' and the README of the benchmark says that it is an upper bound.  What the wave does NOT do: it does not fold the summary itself, it does not change the budget of the context, and it does not give the model the middle of a long result -- the model asks for it with a tool, as it did before the wave.",
+  "refuted_by": "the prompt of the compaction carries the whole journal printed as Elisp, or it does not say how much of the result is not shown, or the fold is computed from a payload that was cut before the fold, or the journal holds the folded payload instead of the whole one",
+  "note": "Measured on 2026-11-30: the check of the wave takes 271-438 ms on the honest tree and passes; the prompt of the compaction is 1196 characters and 299 estimated tokens, and the journal printed as Elisp is 2595 characters and 649 estimated tokens -- the prompt is less than half of the text it replaces on a journal of one long result, and the share grows with the number of the results.  The control (the fold is taken out of the compaction by `sed` over `lib/yeah-compact.el') makes the check fall with its own words: 'the prompt of the compaction carries 2003 characters of the filler: the result was not folded', 'the prompt of the compaction does not say how much of the result is not shown' and 'the prompt of the compaction is not shorter than the journal printed as Elisp' (exit 1, a fall of the check and not a crash).  The self-check of the benchmark passes (`./scripts/dev bench'), and the checks of the apparatus of the benchmark pass (`check-the-benchmark-records-what-it-cost', `check-the-benchmark-readme-names-what-the-runner-writes', `check-bench-names-the-unfinished-shape').  The unit tests of the project pass with the wave: 501 tests, 501 results as expected, 0 unexpected (`./scripts/dev ert tests/unit/*.el').  The byte-compilation of `lib/` is clean."
+}
