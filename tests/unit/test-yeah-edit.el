@@ -303,5 +303,104 @@ of the file, because a read of the file cannot show them."
                                (with-current-buffer buffer (buffer-string)))))))
         (yeah-edit-test--cleanup path)))))
 
+(ert-deftest yeah-edit-reports-what-landed-on-the-disk ()
+  "The result of an edit says that the file on disk holds the text of the
+edit: the text of the edit is compared with the file on disk and not with
+the buffer of the edit."
+  (yeah-edit-test--with-tools
+    (let ((path (make-temp-file "yeah-edit-disk-" nil ".txt")))
+      (unwind-protect
+          (progn
+            (with-temp-file path
+              (insert "alpha beta"))
+            (let* ((result (yeah-tools-call "edit" (list path "beta" "omega")))
+                   (metadata (plist-get result :metadata))
+                   (text (yeah-result-model-text result)))
+              (should (yeah-result-success-p result))
+              (should (eq t (plist-get metadata :landed)))
+              (should (string-match-p "holds the text of the edit" text))
+              (should (equal "alpha omega"
+                             (yeah-edit-test--file-contents path)))))
+        (yeah-edit-test--cleanup path)))))
+
+(ert-deftest yeah-edit-reports-a-file-on-disk-that-does-not-hold-the-edit ()
+  "An edit whose file was written by something else after the save says
+that the file on disk does not hold the text of the edit."
+  (yeah-edit-test--with-tools
+    (let ((path (make-temp-file "yeah-edit-race-" nil ".txt")))
+      (unwind-protect
+          (progn
+            (with-temp-file path
+              (insert "alpha beta"))
+            ;; Something else writes the file right after the save of the
+            ;; edit: the file on disk holds another text, and the result
+            ;; has to say so.
+            (let ((after-save-hook
+                   (list (lambda ()
+                           (when (equal buffer-file-name path)
+                             (with-temp-file path
+                               (insert "someone else")))))))
+              (let* ((result (yeah-tools-call "edit" (list path "beta" "omega")))
+                     (metadata (plist-get result :metadata))
+                     (text (yeah-result-model-text result)))
+                (should (yeah-result-success-p result))
+                (should-not (plist-get metadata :landed))
+                (should (string-match-p "does not hold the text of the edit" text))
+                (should (equal "someone else"
+                               (yeah-edit-test--file-contents path))))))
+        (yeah-edit-test--cleanup path)))))
+
+(ert-deftest yeah-edit-compares-the-file-on-disk-and-not-the-buffer ()
+  "An edit of a file that is not UTF-8 says that the file holds the text of
+the edit: the bytes of the file are read the way they were written, and a
+file that holds the text is not called a file that does not."
+  (yeah-edit-test--with-tools
+    (let ((path (make-temp-file "yeah-edit-latin1-" nil ".txt")))
+      (unwind-protect
+          (progn
+            ;; The file holds the bytes of another coding system, and the
+            ;; harness reads every file as UTF-8.
+            (let ((coding-system-for-write 'latin-1))
+              (with-temp-file path
+                (insert "café sum\n")))
+            (should-not (equal "café sum\n"
+                               (yeah-edit-test--file-contents path)))
+            (let* ((result (yeah-tools-call "edit" (list path "sum" "total")))
+                   (metadata (plist-get result :metadata))
+                   (text (yeah-result-model-text result)))
+              (should (yeah-result-success-p result))
+              (should (eq t (plist-get metadata :landed)))
+              (should (string-match-p "holds the text of the edit" text))
+              (should (string-match-p "latin" text))
+              ;; The file on disk holds the text of the edit, in the coding
+              ;; of the file.
+              (should (equal "café total\n"
+                             (with-temp-buffer
+                               (let ((coding-system-for-read 'latin-1))
+                                 (insert-file-contents path))
+                               (buffer-string))))))
+        (yeah-edit-test--cleanup path)))))
+
+(ert-deftest yeah-edit-says-that-the-file-was-not-written-when-the-save-is-off ()
+  "With the save turned off the result says that the edit is in the buffer
+and that the file on disk was not written."
+  (yeah-edit-test--with-tools
+    (let ((path (make-temp-file "yeah-edit-nosave-" nil ".txt"))
+          (yeah-edit-save-after-edit nil))
+      (unwind-protect
+          (progn
+            (with-temp-file path
+              (insert "alpha beta"))
+            (let* ((result (yeah-tools-call "edit" (list path "beta" "omega")))
+                   (metadata (plist-get result :metadata))
+                   (text (yeah-result-model-text result)))
+              (should (yeah-result-success-p result))
+              (should-not (plist-get metadata :saved))
+              (should-not (plist-get metadata :landed))
+              (should (string-match-p "the file on disk was not written" text))
+              (should (equal "alpha beta"
+                             (yeah-edit-test--file-contents path)))))
+        (yeah-edit-test--cleanup path)))))
+
 (provide 'test-yeah-edit)
 ;;; test-yeah-edit.el ends here
