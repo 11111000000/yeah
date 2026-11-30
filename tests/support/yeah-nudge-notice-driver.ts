@@ -12,10 +12,8 @@
  * оркестратору: подталкивание — ничего, прогон без результата — предупреждение,
  * упавший прогон — ошибку.
  */
-import {
-  OUTCOME_METHOD,
-  yeahOutcomeNotification,
-} from "../../plugin/yeah-provider/server/yeah";
+import { yeahOutcomeNotification } from "../../plugin/yeah-provider/server/outcome";
+import { OUTCOME_METHOD } from "../../plugin/yeah-provider/shared/vocabulary";
 
 /** Уведомление оркестратора в том виде, в каком его показывает таймлайн. */
 interface Notice {

@@ -41,11 +41,6 @@ if [ "$node_major" -lt 22 ]; then
   exit 2
 fi
 
-if [ ! -d plugin/yeah-provider/node_modules ]; then
-  echo "nudge-notice: the dependencies of the plugin are not installed" >&2
-  exit 2
-fi
-
 # The plugin is TypeScript, and the check runs it as it is written: node
 # strips the types itself since 22.6, and the resolver of the check adds the
 # extension to the relative imports.
@@ -75,7 +70,7 @@ fi
 
 # The promise of the claim, read in the source of the plugin: the nudge is
 # not among the outcomes the orchestrator is shown.
-if ! grep -q 'OUTCOMES_NOT_SHOWN' plugin/yeah-provider/server/yeah.ts; then
+if ! grep -q 'OUTCOMES_NOT_SHOWN' plugin/yeah-provider/server/outcome.ts; then
   fail "the plugin does not name the outcomes the orchestrator is not shown"
 fi
 

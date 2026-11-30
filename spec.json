@@ -4993,6 +4993,7 @@
       "id": "the-orchestrator-is-not-shown-the-nudge",
       "text": "The orchestrator is not shown the nudge: the nudge is the supervision of the harness, and the journal of the run holds it and its text; the run without a result and the failed run are shown.",
       "scope": [
+        "plugin/yeah-provider/server/outcome.ts",
         "plugin/yeah-provider/server/yeah.ts",
         "plugin/yeah-provider/test/outcome.test.ts",
         "tests/support/yeah-nudge-notice-driver.ts",
@@ -5008,7 +5009,7 @@
       ],
       "falsifier": "the orchestrator is shown the nudge, or the run without a result is not shown, or the failed run is not shown",
       "register": "fact",
-      "control": "sed -i 's|  if (OUTCOMES_NOT_SHOWN.has(outcome)) return null;||' plugin/yeah-provider/server/yeah.ts",
+      "control": "sed -i 's|  if (OUTCOMES_NOT_SHOWN.has(outcome)) return null;||' plugin/yeah-provider/server/outcome.ts",
       "waiver": null
     }
   ]
