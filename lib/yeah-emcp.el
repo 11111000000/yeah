@@ -14,6 +14,13 @@
 ;; published set is a trust decision: mutating tools are only published when
 ;; the operator allows them, and the MCP server never publishes a tool that
 ;; is not in the registry.
+;;
+;; Two rules hold the surface to what it says.  The transcript of a session is
+;; the journal of that session as the person reads it, and it is neither
+;; listed nor read: the surface is not the surface of the person.  And the
+;; path of a file is relative to the project it was found in, because the
+;; client of the server is not on this machine and the place the harness
+;; stands is not the answer of a tool.
 
 ;;; Code:
 
@@ -81,15 +88,25 @@ Signals `user-error' when SPEC is malformed or the id is taken."
   (let ((value (and (listp args) (plist-get args name))))
     (if (null value) default value)))
 
+(defun yeah-emcp--journal-buffer-p (buffer)
+  "Return non-nil when BUFFER is the transcript of a session of Yeah.
+The transcript is the journal of the session as the person reads it, and
+the published surface is not the surface of the person: a client of the
+server does not read what the person and the harness wrote down."
+  (and (buffer-live-p buffer)
+       (with-current-buffer buffer
+         (derived-mode-p 'yeah-journal-mode))))
+
 (defun yeah-emcp--buffer-list (args)
   "Return the names of live buffers matching the optional prefix."
-  (let ((prefix (yeah-emcp--arg args :prefix)))
+  (let* ((prefix (yeah-emcp--arg args :prefix))
+         (buffers (seq-remove #'yeah-emcp--journal-buffer-p (buffer-list))))
     (mapcar #'buffer-name
             (if prefix
                 (seq-filter (lambda (buffer)
                               (string-prefix-p prefix (buffer-name buffer)))
-                            (buffer-list))
-              (buffer-list)))))
+                            buffers)
+              buffers))))
 
 (defun yeah-emcp--buffer-read (args)
   "Return the text of the buffer named in ARGS, optionally a region."
@@ -97,6 +114,9 @@ Signals `user-error' when SPEC is malformed or the id is taken."
          (buffer (and name (get-buffer name))))
     (unless (buffer-live-p buffer)
       (signal 'user-error (list (format "no live buffer named %s" name))))
+    (when (yeah-emcp--journal-buffer-p buffer)
+      (signal 'user-error
+              (list (format "the transcript of a session is not read: %s" name))))
     (with-current-buffer buffer
       (save-restriction
         (let ((start (or (yeah-emcp--arg args :start) (point-min)))
@@ -151,21 +171,28 @@ Signals `user-error' when SPEC is malformed or the id is taken."
     (mapcar #'file-name-nondirectory
             (seq-remove (lambda (name) (string-prefix-p "." name)) entries))))
 
+(defun yeah-emcp--project-root ()
+  "Return the root of the project of the running Emacs."
+  (if (fboundp 'project-current)
+      (let ((project (project-current nil)))
+        (if project
+            (file-truename (project-root project))
+          (file-truename default-directory)))
+    (file-truename default-directory)))
+
 (defun yeah-emcp--project-find-file (args)
-  "Return the path of the file named in ARGS under the current project."
-  (let* ((name (yeah-emcp--arg args :name))
-         (root (if (fboundp 'project-current)
-                    (let ((project (project-current nil)))
-                      (if project (project-root project) default-directory))
-                  default-directory)))
+  "Return the path of the file named in ARGS under the current project.
+The path is relative to the project: the client of the server is not on
+this machine, and the place the harness stands is not the answer of a
+tool of the surface."
+  (let ((name (yeah-emcp--arg args :name)))
     (unless name
       (signal 'user-error (list "emacs__project_find_file needs a name")))
-    (let ((found (directory-files-recursively
-                  (file-truename root) "" nil
-                  (lambda (path)
-                    (and (file-regular-p path)
-                         (equal (file-name-nondirectory path) name))))))
-      (or (car (sort found #'string<)) ""))))
+    (let* ((root (yeah-emcp--project-root))
+           (found (directory-files-recursively
+                   root (format "\\`%s\\'" (regexp-quote name)) nil))
+           (first (car (sort found #'string<))))
+      (if first (file-relative-name first root) ""))))
 
 (defun yeah-emcp--magit-status (args)
   "Return the Magit status of the current repository, or an explanation."

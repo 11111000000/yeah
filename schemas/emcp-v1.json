@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "yeah/schemas/emcp-v1.json",
   "title": "emcp tool surface (v1)",
-  "description": "The first-wave MCP tool surface of Yeah under the `emacs__*` namespace. Tool ids are stable; renaming any entry is a protected-policy transition. `tools` is the whole registry in lib/yeah-emcp.el. `published` is the subset the MCP server offers by default: the read-only tools. An operator may widen the published set with `yeah-emcp-publish-extra-tools`, and the registry remains the source of truth in every case.",
+  "description": "The first-wave MCP tool surface of Yeah under the `emacs__*` namespace. Tool ids are stable; renaming any entry is a protected-policy transition. `tools` is the whole registry in lib/yeah-emcp.el. `published` is the subset the MCP server offers by default: the read-only tools. An operator may widen the published set with `yeah-emcp-publish-extra-tools`, and the registry remains the source of truth in every case. The transcript of a session is the journal of that session and is neither listed nor read; the path of a file is relative to the project it was found in.",
   "type": "object",
   "required": ["tools", "published"],
   "properties": {

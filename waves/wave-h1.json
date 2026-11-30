@@ -1,0 +1,28 @@
+{
+  "id": "wave-h1",
+  "title": "the MCP server keeps the host private",
+  "intent": "The surface of the MCP server of Yeah grew tools and answers, and it grew them without holding to the boundary of the surface: the server published whatever the registry held, it ran a call of a tool it did not publish, it listed and read the transcript of a session -- the journal of the run, as the person reads it -- and it answered with paths of the machine it stands on.  The work that closed it is in the tree: the server publishes the read-only tools and refuses the rest, the arguments of the client are read in the three shapes they come in (a hash, an alist and a plist), the transcript of a session is neither listed nor read, and the path of a file is relative to the project it was found in.  The check of the surface was in the tree as well, and it did not finish: the pattern of the line that reads the answers of the server was written with an escaped backslash and matched a literal backslash and the letter n, so every request of the check waited out its twenty seconds and the check was stopped by the limit of the gate.  The pattern is fixed, the check answers in a second, and the claim of the surface is registered.",
+  "touches": [
+    "lib/yeah-mcp.el",
+    "lib/yeah-emcp.el",
+    "schemas/emcp-v1.json",
+    "tests/checks/check-the-mcp-server-answers-and-keeps-the-host-private.el",
+    "site/diagrams/placements.d2",
+    "spec.json",
+    "docs/PLAN.md",
+    "AGENTS.md",
+    "waves/wave-h1.json"
+  ],
+  "checks": [
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev check tests/checks/check-the-mcp-server-answers-and-keeps-the-host-private.el",
+    "./scripts/dev check tests/checks/check-every-diagram-points-at-files-that-exist.el"
+  ],
+  "claims": [
+    "the-mcp-server-keeps-the-host-private"
+  ],
+  "commitment": [],
+  "objection": "The wave does not widen the surface: the server publishes the read-only tools and the operator may widen the set, and the check proves the default.  It does not make the surface safe either -- the tools of the registry are the tools of the registry, and what they may do is written down in docs/AGENT-SAFETY.md.  The reference of the picture of the placements moved with the definition it names: the definition of the MCP server is at the line 208 of lib/yeah-mcp.el now, and the picture points there.",
+  "refuted_by": "the server publishes a tool it does not publish, or it runs a call of an unpublished tool, or it lists or reads the transcript of a session, or an answer of it holds a path of the host, or the call does not reach the tool with the arguments of the client",
+  "note": "Measurements.  The check of the surface starts a real server over a pipe and asks it the three methods of the protocol: the server answers, the list of the tools is the published one, a call of an unpublished tool is refused, the arguments of the client reach the tool, the transcript of the session is neither listed nor read, and no answer holds a path of the host.  The control of the claim takes the refusal of the transcript away, and the check then fails by its own assertion: the server read the transcript of a session.  The check of the surface ran for more than a hundred seconds before the pattern of the line was repaired, and it answers in a second now."
+}
