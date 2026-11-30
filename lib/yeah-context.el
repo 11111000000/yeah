@@ -89,6 +89,30 @@ tool with this limit, and the benchmark counts the share of the result that
 reached the model with it.  One number, and every place that folds a result
 folds it the same way.")
 
+(defconst yeah-context-read-result-limit 4000
+  "How many characters of the result of a reading tool the model reads.
+A reading tool returns the content the model reasons about, and six hundred
+characters of a file are a quarter of a screen: a model that was told a
+quarter of a file asks for the file again, and the run pays for the same
+bytes twice.  The limit is the width of the fold of a reading, and the fold
+keeps the beginning and the end of it and says what it does not show.")
+
+(defconst yeah-context-search-result-limit 1500
+  "How many characters of the result of a searching tool the model reads.
+The matches of a search are the answer of the search, and the head of the
+list of them is not the whole of it: the limit is wider than the limit of
+the result of a command and narrower than the limit of a reading.")
+
+(defun yeah-context-result-limit-of (kind)
+  "Return the limit of the fold of the result of a tool of KIND.
+KIND is the kind of the call of the tool on the wire: \"read\", \"search\",
+\"execute\", \"edit\" or \"other\".  The limit of a result follows the kind
+of the call that made it: the conclusion of a command fits into six hundred
+characters, and the content of a file does not."
+  (cond ((equal kind "read") yeah-context-read-result-limit)
+        ((equal kind "search") yeah-context-search-result-limit)
+        (t yeah-context-result-limit)))
+
 (defun yeah-context--fold-marker-of (omitted length lines)
   "Return the marker that says that OMITTED characters of LENGTH are not shown.
 LINES is the number of lines the whole result has."

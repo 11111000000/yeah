@@ -1261,16 +1261,28 @@ takes it for a result ends without the effect and looks done."
   (and (stringp answer)
        (string-blank-p answer)))
 
-(defconst yeah-turn--transcript-limit 12
-  "How many records of the run the transcript of the model carries.
+(defconst yeah-turn--transcript-budget 24000
+  "How many characters of the work of the run the transcript of the model carries.
 The transcript is the continuity of the model between the requests of a run:
 the harness asks the model in a fresh conversation every time, so a model that
-is told nothing of the work starts the task over.")
+is told nothing of the work starts the task over.
 
-(defconst yeah-turn--transcript-result-limit yeah-context-result-limit
-  "How many characters of the result of a tool the transcript carries.
-The limit is the limit of the context: the transcript, the summary of a
-compaction and the measurement of the benchmark fold a result with it.")
+The window is measured in characters and not in records, because the records
+are of different sizes: twelve results of a command fit into the window of
+six readings of a file, and a run that reads a project needs the second.  A
+window of twelve records was a window of seven thousand characters of work
+beside the thirteen thousand tokens of the system of the harness, and a model
+that works in such a window asks again for what it read before: the live run
+of 2026-11-30 read the same file eight times and never finished the task
+(docs/PLAN-AGENT-2026-11.md, the memory of the run).")
+
+(defconst yeah-turn--summary-limit 4000
+  "How many characters of the summary of a compaction the transcript carries.
+The summary is the memory of the run: its beginning holds the goal of the
+work and its end holds the plan of the work that is left, and a cut that
+keeps the beginning alone takes the plan away from the model.  The summary
+is folded and not cut: the fold keeps the beginning and the end of it and
+says how much of it the model does not see.")
 
 (defun yeah-turn--cut (text limit)
   "Return TEXT cut at LIMIT characters."
@@ -1293,17 +1305,19 @@ named with the arguments it was called with."
       (let* ((request (gethash (plist-get record :parent_event_id) by-id))
              (args (and request (plist-get request :args)))
              (folded-args (yeah-context--fold-args args))
-             (name (or (plist-get record :tool) "tool")))
+             (name (or (plist-get record :tool) "tool"))
+             (limit (yeah-context-result-limit-of (plist-get record :kind))))
         (if (plist-get record :pruned)
             (format "[tool %s] the output of this call was pruned" name)
           (format "[tool %s %s] %s" name (or folded-args args "")
-                  (yeah-context-fold payload yeah-turn--transcript-result-limit)))))
+                  (yeah-context-fold payload limit)))))
      ((equal "retry" type)
       (format "[retry] the provider dropped the request: %s"
               (yeah-turn--cut payload 200)))
      ((equal "compaction" type)
       (format "[summary of the work so far] %s"
-              (yeah-turn--cut (plist-get record :summary) 800)))
+              (yeah-context-fold (plist-get record :summary)
+                                 yeah-turn--summary-limit)))
      (t nil))))
 
 (defun yeah-turn--transcript (turn)
@@ -1331,22 +1345,34 @@ then a record of the journal that nobody reads."
         (when text
           (push text entries))))
     (let ((entries (nreverse entries)))
-      (when (> (length entries) yeah-turn--transcript-limit)
-        (setq entries (yeah-turn--transcript--with-memory entries records)))
+      (setq entries (yeah-turn--transcript--within entries records))
       (when entries
         (concat "This is what has been done in this run so far:\n\n"
                 (string-join entries "\n\n")
                 "\n\nDo not start the work over: continue from here.\n\n")))))
 
-(defun yeah-turn--transcript--with-memory (entries records)
-  "Return the ENTRIES of the transcript, keeping the memory of the run.
-ENTRIES are the lines of the transcript of the run and RECORDS are the
-records they came from.  The head of the projection is the summary that the
-last compaction wrote, and it stays: the room of the transcript is the work
-of the last few calls, and the memory of the run is the summary."
-  (if (and records (equal "compaction" (plist-get (car records) :type)))
-      (cons (car entries) (last entries (1- yeah-turn--transcript-limit)))
-    (last entries yeah-turn--transcript-limit)))
+(defun yeah-turn--transcript--within (entries records)
+  "Return the ENTRIES of the transcript that fit into the window of the model.
+ENTRIES are the lines of the transcript of the run, the oldest first, and
+RECORDS are the records they came from.  The head of the projection is the
+summary that the last compaction wrote, and it stays: the room of the window
+is the work of the last few calls, and the memory of the run is the summary.
+The rest of the lines are the newest ones that fit into the budget of the
+window.  A line that does not fit is dropped and the line before it is not:
+the newest work of the run is worth more than the older, and a window that
+is measured in characters holds the readings of a file and the results of a
+command in the same room."
+  (let* ((has-summary (and records
+                            (equal "compaction" (plist-get (car records) :type))))
+         (head (and has-summary (car entries)))
+         (rest (if has-summary (cdr entries) entries))
+         (room (max 0 (- yeah-turn--transcript-budget (length head))))
+         (kept nil))
+    (dolist (entry (reverse rest))
+      (when (> room 0)
+        (setq kept (cons entry kept))
+        (setq room (- room (length entry)))))
+    (append (if head (list head) nil) kept)))
 
 (defun yeah-turn--unused-tools (turn)
   "Return the tools of TURN's registry that this run has not called yet."

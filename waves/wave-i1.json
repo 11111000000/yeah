@@ -1,0 +1,27 @@
+{
+  "id": "wave-i1",
+  "title": "the window of the model carries the work of the run",
+  "intent": "The memory of the model was a window of twelve records of six hundred characters each, and a reading was folded like the result of a command.  A file of two thousand characters arrived at the model as its first three hundred characters and its last three hundred characters, and the middle of the file -- the part the model was reading it for -- was gone.  A model that is told such a window asks for the same file again.  The live run of 2026-11-30 measured this on itself: the question of the person was \u00ab\u0438\u0437\u0443\u0447\u0438 \u043f\u0440\u043e\u0435\u043a\u0442\u00bb, and the run read one file eight times, spent a third of its calls on a check that had nothing to do with the question, called no `finish' and ended as `unfinished'.  The wave widens the window: the window is measured in characters and not in records, the width of the fold of a result follows the kind of the call that made it (a reading is wide, a search is wider than a command), and the summary of a compaction is folded and not cut, so that the model reads the goal of the work and the plan of the work that is left.",
+  "touches": [
+    "lib/yeah-context.el",
+    "lib/yeah-turn.el",
+    "tests/checks/check-the-window-of-the-model-carries-the-work-of-the-run.el",
+    "spec.json",
+    "docs/GOALS-2026-11.md",
+    "docs/PLAN-AGENT-2026-11.md",
+    "waves/wave-i1.json"
+  ],
+  "checks": [
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev check tests/checks/check-the-window-of-the-model-carries-the-work-of-the-run.el",
+    "./scripts/dev check tests/checks/check-the-transcript-folds-the-result-of-a-tool.el",
+    "./scripts/dev check tests/checks/check-the-model-reads-the-memory-of-the-run.el"
+  ],
+  "claims": [
+    "the-window-of-the-model-carries-the-work-of-the-run"
+  ],
+  "commitment": [],
+  "objection": "The wave makes every request of the harness more expensive: the window of the work of the run grew from about 1 800 tokens to about 6 000, and a request carries it whole.  The check proves that the work of the run reaches the model; it does not prove that the run is faster, and the payoff of the wider window -- that the model stops reading the same file again -- is a claim about a live run and not about an offline check.  The wave does not touch the measure of the context: the compaction of a long run still cuts on the old measure, and the summary of a compaction still absorbs the summary before it; that is the subject of the next wave.  The standing claim of the fold of the result was not weakened: the fold is still a fold, and its width follows the kind of the call, and the control of that claim was repaired to break the fold that is now in the code.",
+  "refuted_by": "the middle of a reading does not reach the model, or the window drops a record of the run that fits into it, or the end of the summary of the compaction does not reach the model",
+  "note": "Measurements.  The live run of 2026-11-30 (the journal `session-19-d14e7.jsonl`, 328 calls of tools, 35 minutes) was read and counted: 63 calls of `read' carried 336 944 bytes, and 122 292 of them (36 %) were the bytes of a file that the run had already read at the same offset; `AGENTS.md' was read eight times, `README.md' six times, `docs/STATUS.md' six times; 118 of the 305 calls (39 %) went to the repair of a check that the question of the person did not ask for; `finish' was called zero times.  The check of the window plays the shape of that run with a fake transport: a reading of three thousand characters, a hundred small records and a summary of six thousand characters, and it asserts that the middle of the reading, the oldest record of the run and the plan at the end of the summary all reach the prompt of the model.  The control of the claim restores the window of the old subject -- the reading folded at six hundred characters, the window of seven thousand characters and the summary cut at its beginning -- and the check then fails by its own assertion (exit 1, `the window of the model does not carry the middle of a reading').  The control of the standing claim of the fold was repaired as well: it named a constant that the wave removed, and it now breaks the fold that is in the code (the check of the fold then fails by its own assertion, exit 1)."
+}

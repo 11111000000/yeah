@@ -4810,7 +4810,7 @@
       ],
       "falsifier": "the transcript carries the beginning of a long result and not its end, or it does not say how much of the result is not shown, or a result that fits is not carried whole, or the fold is computed from a result that was cut before the fold",
       "register": "fact",
-      "control": "sed -i 's|yeah-context-fold payload yeah-turn--transcript-result-limit|yeah-turn--cut payload yeah-turn--transcript-result-limit|' lib/yeah-turn.el",
+      "control": "sed -i 's|(yeah-context-fold payload limit)|(yeah-turn--cut payload limit)|' lib/yeah-turn.el",
       "waiver": null
     },
     {
@@ -5095,6 +5095,28 @@
       "falsifier": "the server publishes a tool it does not publish, or it runs a call of an unpublished tool, or it lists or reads the transcript of a session, or an answer of it holds a path of the host, or the call does not reach the tool with the arguments of the client",
       "register": "fact",
       "control": "sed -i 's|(yeah-emcp--journal-buffer-p buffer)|nil|' lib/yeah-emcp.el",
+      "waiver": null
+    }
+,
+    {
+      "id": "the-window-of-the-model-carries-the-work-of-the-run",
+      "text": "The window of the model carries the work of the run: the transcript of the run is measured in characters and not in records, and the width of the fold of a result follows the kind of the call that made it -- a reading is wide, and the middle of a file reaches the model -- and the summary of a compaction is folded and not cut, so the model reads the goal of the work and the plan of the work that is left.",
+      "scope": [
+        "lib/yeah-context.el",
+        "lib/yeah-turn.el",
+        "tests/checks/check-the-window-of-the-model-carries-the-work-of-the-run.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-window-of-the-model-carries-the-work-of-the-run.el" }
+      ],
+      "falsifier": "the middle of a reading does not reach the model, or the window drops a record of the run that fits into it, or the end of the summary of the compaction does not reach the model",
+      "register": "fact",
+      "control": "sed -i -e 's|yeah-context-read-result-limit 4000|yeah-context-read-result-limit 600|' -e 's|yeah-turn--transcript-budget 24000|yeah-turn--transcript-budget 7200|' -e 's|(yeah-context-fold (plist-get record :summary)|(yeah-turn--cut (plist-get record :summary)|' lib/yeah-context.el lib/yeah-turn.el",
       "waiver": null
     }
   ]
