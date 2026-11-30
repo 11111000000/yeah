@@ -264,7 +264,7 @@ and may be remembered."
                                        (yeah-acp--jsonable-args
                                         (plist-get request :args)))
                        :options (yeah-acp--permission-options))))
-    (puthash request-id
+	    (puthash request-id
 	             (list :session-id session-id
 	                   :action (plist-get request :action)
 		                   :resource (plist-get request :resource)
