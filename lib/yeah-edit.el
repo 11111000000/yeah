@@ -129,7 +129,9 @@ The result says what the file on disk holds as well: the text of the
 edit is compared with the text that was written to the disk.  The
 comparison is made on the file and not on the buffer of the edit, for
 a save may change the coding of the buffer, and the buffer is not the
-file: the file on disk is what the model reads next."
+file: the file on disk is what the model reads next.  The verification
+describes the file on disk when the edit was written to it, and the
+buffer of the edit when it was not."
   (let* ((expected (with-current-buffer buffer
                      (save-restriction
                        (widen)
@@ -139,7 +141,10 @@ file: the file on disk is what the model reads next."
          (disk (and saved (yeah-edit--disk-text path coding)))
          (landed (and disk (string= expected disk)))
          (tick (with-current-buffer buffer (buffer-chars-modified-tick)))
-         (verification (with-current-buffer buffer (yeah-verify-buffer buffer path))))
+         (verification (if (and saved disk)
+                           (yeah-verify-text disk path buffer)
+                         (with-current-buffer buffer
+                           (yeah-verify-buffer buffer path)))))
     (yeah-result-ok
      (format "%s\n%s\n%s"
              (if (zerop changed)

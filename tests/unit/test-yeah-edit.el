@@ -350,6 +350,33 @@ that the file on disk does not hold the text of the edit."
                                (yeah-edit-test--file-contents path))))))
         (yeah-edit-test--cleanup path)))))
 
+(ert-deftest yeah-edit-verifies-the-file-on-disk-and-not-the-buffer-of-the-edit ()
+  "The verification of an edit describes the file on disk: the file on disk
+holds Elisp that is readable, and the buffer of the edit does not."
+  (yeah-edit-test--with-tools
+    (let ((path (make-temp-file "yeah-edit-verify-disk-" nil ".el")))
+      (unwind-protect
+          (progn
+            (with-temp-file path
+              (insert "(defun add (a b)\n  (+ a b))\n"))
+            ;; The edit breaks the file of Elisp, and something else writes
+            ;; the file back right after the save: the file on disk holds
+            ;; Elisp that is readable, and the buffer of the edit does not.
+            (let ((after-save-hook
+                   (list (lambda ()
+                           (when (equal buffer-file-name path)
+                             (with-temp-file path
+                               (insert "(defun add (a b)\n  (+ a b))\n")))))))
+              (let* ((result (yeah-tools-call
+                              "edit" (list path "  (+ a b))\n" "  (+ a b)\n")))
+                     (metadata (plist-get result :metadata))
+                     (text (yeah-result-model-text result)))
+                (should (yeah-result-success-p result))
+                (should-not (plist-get metadata :landed))
+                (should (string-match-p "does not hold the text of the edit" text))
+                (should (string-match-p "readable Elisp" text))
+                )))))))
+
 (ert-deftest yeah-edit-compares-the-file-on-disk-and-not-the-buffer ()
   "An edit of a file that is not UTF-8 says that the file holds the text of
 the edit: the bytes of the file are read the way they were written, and a

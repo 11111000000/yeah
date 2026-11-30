@@ -4812,6 +4812,29 @@
       "register": "fact",
       "control": "sed -i 's|yeah-context-fold payload yeah-turn--transcript-result-limit|yeah-turn--cut payload yeah-turn--transcript-result-limit|' lib/yeah-turn.el",
       "waiver": null
+    },
+    {
+      "id": "an-edit-says-what-landed-on-the-disk",
+      "text": "the result of an edit says what the file on disk holds: the text of the edit is compared with the text that was written to the disk, the comparison is made on the file and not on the buffer of the edit, a file that is not UTF-8 is compared the way it was written, and the verification of the edit describes the file on disk and not the buffer of the edit",
+      "scope": [
+        "lib/yeah-edit.el", "lib/yeah-verify.el",
+        "tests/unit/test-yeah-edit.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-edit.el"
+        }
+      ],
+      "falsifier": "the result of an edit says that the file on disk holds the text of the edit when the file does not, or it says that the file on disk does not hold the text of the edit when it does, or the comparison is made on the buffer of the edit and not on the file on disk, or the verification of the edit describes the buffer of the edit and not the file on disk",
+      "register": "fact",
+      "control": "sed -i 's|(disk (and saved (yeah-edit--disk-text path coding)))|(disk (and saved expected))|' lib/yeah-edit.el",
+      "waiver": null
     }
   ]
 }
