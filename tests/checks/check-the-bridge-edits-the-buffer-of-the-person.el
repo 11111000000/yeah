@@ -91,14 +91,29 @@ loaded machine, so the read is repeated until it answers."
 
 (defun yeah-check--bridge-edit (name old-str new-str)
   "Call the bridge edit of the person and return what it answered.
-The answer may be an error: the verdict of the check is the state of the
-buffer, not the answer of the call."
-  (condition-case failure
-      (let ((yeah-bridge-program yeah-check--emacsclient)
-            (yeah-bridge-server *yeah-check--server*))
-        (yeah-bridge-buffer-edit name old-str new-str))
-    (error (format "ERROR %S" failure))))
-
+The answer may be an error: the verdict of the check is the state of
+the buffer, not the answer of the call.  The call may lose the race with
+the two-second timeout of the bridge on a loaded machine -- the read is
+repeated for the same reason -- so the call is repeated until it answers
+with something that is not the timeout, or until its own deadline is
+spent.  A refusal is an answer and is kept: what the check measures is
+the refusal, and the refusal is the same on every attempt."
+  (let ((deadline (+ (float-time) 15))
+        (answer nil))
+    (while (and (< (float-time) deadline)
+                (or (null answer)
+                    (and (stringp answer)
+                         (string-match-p "did not answer" answer))))
+      (setq answer
+            (condition-case failure
+                (let ((yeah-bridge-program yeah-check--emacsclient)
+                      (yeah-bridge-server *yeah-check--server*))
+                  (yeah-bridge-buffer-edit name old-str new-str))
+              (error (format "ERROR %S" failure))))
+      (unless (and (stringp answer)
+                   (not (string-match-p "did not answer" answer)))
+        (accept-process-output nil 0.2)))
+    answer))
 (let* ((failures nil)
        (name (format "yeah-bridge-edit-%d" (random 1000000)))
        (directory (make-temp-file "yeah-bridge-edit" t))
