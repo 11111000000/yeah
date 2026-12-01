@@ -3691,10 +3691,34 @@ Two things the measurement found that the code did not know:
   times: the prelude of the harness named every other tool of the work and
   did not name it.  Wave 138 names it.
 
-The controlled pair — one clean checkout of the main as the repository under
-study, and the harness of the waves against it — is the measurement that
-removes the difference between the two trees; it is running against the
-provider of 2026-12-01 and its numbers are appended here when it ends.
+The controlled pair — one clean checkout of the main as the repository
+under study, and the harness of the waves against it — removes the
+difference between the two trees:
+
+| | Harness | Repository | Calls | Requests | Wall | Compactions | Tokens in | Tokens out | Verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| before | the code of the main of 2026-12-01 05:08 | the tree of the main | 481 | 290 | 33.5 min | 9 | 754 656 | 157 968 | a report |
+| after | the code of the waves 133–139 | the same clean checkout | 201 | 154 | 24.8 min | 2 | 208 835 | 52 168 | a report of 3702 characters, the state `completed` |
+
+The tokens of the run are **3.6 times fewer** on the input and **3 times
+fewer** on the output, and the calls of the tools are **2.4 times fewer**:
+the budget of the calls stopped the run at two hundred, the run asked the
+model for its report, and the model reported.
+
+Two things the controlled run shows that the numbers alone do not:
+
+- **The demand for the report works in a live run.**  At the two hundredth
+  call the journal holds the demand ("The budget of the calls of this run
+  is spent: 200 calls.  Do not call more tools.  Call `finish' now with a
+  summary of what you have established, what you have changed, and what
+  remains undone."), and the model answered it with the report.
+- **The wall clock is not the cost of the run.**  The run spent most of
+  its twenty-five minutes waiting for a pilot of thirty minutes that the
+  model had started itself: the bound of the tool cuts the *call* and not
+  the *process*, and a job that outlives its call leaves the run waiting
+  for work nobody waits for.  The bound of the calls did its work — the
+  run stopped at two hundred — and the model answered; what the run waited
+  for was the job the model started.
 
 The command of a run:
 
