@@ -3847,3 +3847,55 @@ nothing.  The difference between the two is not the waves of the day: it is a co
 The evidence of the run: the summary is `bench/results/20261201T132637Z.jsonl`, the journal of it is
 `bench/results/20261201T132637Z/sessions/measure.jsonl.gz`, and the repository under study was a clone of the main of
 2026-12-01 05:08.
+
+## The measurement of 2026-12-01 18:32 — the study of a project, after the wave 147
+
+The question is the same: «изучи проект и проанализируй».  The model is MiniMax-M3.1-Flash and the provider is
+`api.minimaxi.chat` over the responses API.  The instrument is `bench/measure-a-study.el`, and it asks with the
+prompt of the product under test.  The repository under study is a **clone** of the project checked out at the main
+of 2026-12-01 05:08 (`e24d4fc`) — the same tree as the run of 13:26, so that the two rows differ in the harness
+and not in the subject.
+
+| | Harness | Calls | Requests | Wall | Compactions | Tokens in | Tokens out | Verdict |
+|---|---|---|---|---|---|---|---|---|
+| 13:26 | the waves 133–146 | 200 | 107 | 10.7 min | 1 | 214 430 | 26 933 | **failed, no report** |
+| 18:32 | the waves 133–147, and the instrument of 148 | 206 | 108 | 20.6 min | 2 | 163 056 | 34 775 | **completed, a report of 5 923 characters** |
+
+**The report arrived.**  The run spent the budget of the calls at the two hundredth call, the refusal of the call
+reached the model where the model made the call, and the model answered it with the report.  The journal holds the
+moment:
+
+```
+18:54:26  nudge         The budget of the calls of this run is spent: 200 calls.  Do not call more tools.  Call `finish` now with a summary ...
+18:54:26  tool-request  bash
+18:54:26  tool-end      bash  The call was refused: The budget of the calls of this run is spent: 200 calls.  Do not call more tools.  Call `finish` now ...
+18:54:26  tool-request  bash
+18:54:26  tool-end      bash  The call was refused: The budget of the calls of this run is spent: 200 calls. ...
+18:54:28  reasoning     Now I have a good picture. Let me do a final verification pass: run the ERT suite and byte-compile once more (done, both ...
+18:54:28  tool-end      bash  The call was refused: The budget of the calls of this run is spent: 200 calls. ...
+18:54:53  reasoning     The budget of calls is spent. I need to call `finish` now with a summary. Let me write a comprehensive analysis report. ...
+18:54:53  tool-end      finish  ## Что изучено  **Yeah** — агентный харнесс на Emacs Lisp: агент живёт *внутри* Emacs ...
+18:54:53  finish
+```
+
+Three things the journal says, and none of them is read out of the summary:
+
+- The refusal is **the result of the call**: the record of the call that was refused stands next to the request of
+  it, and the payload of it is the text the model read.  The run of 13:26 had no such record — the call was swallowed,
+  and the model saw a demand and no answer to its own question.
+- The model **understood** the refusal: its own reasoning at 18:54:53 says «The budget of calls is spent.  I need to
+  call `finish` now with a summary», and the call of `finish` follows it.
+- The report is a report: 5 923 characters, and the state of the run is `completed`.
+
+The instrument says the same in numbers: the refusals of the budget were 4, and `refusal-shown` is true — the
+journal carries the result of the call the model made.
+
+Two rows are not a pair, and the owner wrote the reason once: the model is a coin, and one row does not measure the
+harness.  What this row shows is that the refusal of the budget reached the model and was obeyed, and that a run which
+delivered nothing at 13:26 delivered a report here.  What it does not show is a number of minutes: the wall clock of
+this run is longer than the wall clock of the run of 13:26 (20.6 minutes against 10.7), and the two runs did not do
+the same work — the model of this run ran the checks of the project and waited for them.
+
+The evidence of the run: the summary is `bench/results/20261201T183230Z.jsonl`, the journal of it is
+`bench/results/20261201T183230Z/sessions/measure.jsonl.gz`, and the repository under study was a clone of the main
+of 2026-12-01 05:08.

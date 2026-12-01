@@ -5316,7 +5316,7 @@
     },
     {
       "id": "a-refused-call-of-a-spent-budget-is-seen-by-the-model",
-      "text": "A call that the budget of the calls of a run does not allow is refused, and the refusal is the result of the call: the model reads why the tool did not run, at the place where it asked for it, and the journal holds the request of the call and the refusal of it.  A run that swallows the call leaves the model with a question and no answer to it: the live run of 2026-12-01 asked for its report twice, the run swallowed both calls, and the report was never written.",
+      "text": "A call that the budget of the calls of a run does not allow is refused, and the refusal is the result of the call: the model reads why the tool did not run, at the place where it asked for it, and the journal holds the request of the call and the refusal of it.  A run that swallows the call leaves the model with a question and no answer to it: the live run of 2026-12-01 asked for its report twice, the run swallowed both calls, and the report was never written.  The live run of 2026-12-01 18:32 is the proof of the other half: the model read the refusal at the place of the call (\"The budget of calls is spent.  I need to call `finish' now with a summary\") and answered it with the report.",
       "scope": [
         "lib/yeah-turn.el",
         "tests/checks/check-a-refused-call-of-a-spent-budget-is-seen-by-the-model.el"
