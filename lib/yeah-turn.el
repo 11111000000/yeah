@@ -1417,13 +1417,14 @@ crowd out the instruction to continue.")
   "Remember that the tool NAME of TURN returned RESULT.
 The state of the work is what the nudge that follows a silence of the model
 carries: a model that is told to call a tool it has already called starts
-the work over."
+the work over.  The state of the work is the work of the last calls: the
+three results that came last, and not the three that came first.  The live
+run of 2026-12-01 was nudged with the state of the first minute of a run of
+eighteen minutes, and the model could not tell where the work stood."
   (push (cons name (yeah-result-model-text result))
         (yeah-turn-work-state turn))
   (setf (yeah-turn-work-state turn)
-        (nthcdr (max 0 (- (length (yeah-turn-work-state turn))
-                           yeah-turn--work-state-limit))
-                (yeah-turn-work-state turn))))
+        (take yeah-turn--work-state-limit (yeah-turn-work-state turn))))
 
 (defun yeah-turn--shorten (text)
   "Return TEXT cut to a length that a nudge can carry."
@@ -1441,7 +1442,7 @@ the work over."
                (lambda (entry)
                  (format "  %s -> %s" (car entry)
                          (yeah-turn--shorten (cdr entry))))
-               state
+               (reverse state)
                "\n")
               "\n"))))
 
