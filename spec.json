@@ -5548,6 +5548,75 @@
       "register": "fact",
       "control": "sed -i 's|(yeah-product--system-prompt root)|(yeah-product--no-prompt-here root)|' bench/measure-a-study.el",
       "waiver": null
+    },
+    {
+      "id": "the-model-is-told-what-to-do-with-a-job-id",
+      "text": "The system prompt tells the model that the answer of the tool `bash' is the id of a job and that `job-status' and `job-read' read that job.  The live run of 2026-12-01 waited for its own job with `sleep' and `tail' twelve times and called the tools of the job zero times, because nothing told it that the id of a job can be read.",
+      "scope": [
+        "lib/yeah-gptel.el",
+        "tests/checks/check-the-model-is-told-what-to-do-with-a-job-id.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-model-is-told-what-to-do-with-a-job-id.el"
+        }
+      ],
+      "falsifier": "the system prompt of a session does not tell the model what to do with the id of a job",
+      "register": "fact",
+      "control": "sed -i 's|.job-status. and .job-read.|the tools of the job.|' lib/yeah-gptel.el",
+      "waiver": null
+    },
+    {
+      "id": "the-tool-bash-says-what-its-answer-is",
+      "text": "The description of the tool `bash' says what its answer is: the id of the job it started, which `job-status' and `job-read' read.  A handle without a name is a handle the model does not use.",
+      "scope": [
+        "lib/yeah-process.el",
+        "tests/checks/check-the-tool-bash-says-what-its-answer-is.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-tool-bash-says-what-its-answer-is.el"
+        }
+      ],
+      "falsifier": "the description of the tool `bash' does not name the tools that read the job it started",
+      "register": "fact",
+      "control": "sed -i 's|.job-status. and .job-read. instead of waiting for it with .sleep..|the tools of the job.|' lib/yeah-process.el",
+      "waiver": null
+    },
+    {
+      "id": "the-model-is-told-about-the-digest-of-the-project",
+      "text": "The system prompt names the tool `project-digest', which answers in one call what dozens of reads answer: the tree of the project, the head of the documents that describe it and the standing specification it holds.  The live run of 2026-12-01 called the digest once in a hundred and forty-three calls of the shell, because nothing named it.",
+      "scope": [
+        "lib/yeah-gptel.el",
+        "tests/checks/check-the-model-is-told-about-the-digest-of-the-project.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-model-is-told-about-the-digest-of-the-project.el"
+        }
+      ],
+      "falsifier": "the system prompt of a session does not name the digest of the project",
+      "register": "fact",
+      "control": "sed -i 's|Call .project-digest. to learn what a project is before you read its |Learn what a project is before you read its |' lib/yeah-gptel.el",
+      "waiver": null
     }
   ]
 }

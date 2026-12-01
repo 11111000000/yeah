@@ -1,0 +1,31 @@
+{
+  "id": "wave-146",
+  "title": "the model is told what a job id is for",
+  "intent": "The tool `bash' runs a command asynchronously and answers with the id of the job it started, and the tools `job-status' and `job-read' read that job.  Nothing told the model this: the live run of 2026-12-01 waited for its own job with `sleep' and `tail' twelve times and called the tools of the job zero times.  The same run called the digest of the project once in a hundred and forty-three calls of the shell, because nothing named it either.  The wave names both in the system prompt and in the description of the tool, so that the model spends a call on the job and not on the waiting.",
+  "touches": [
+    "lib/yeah-gptel.el",
+    "lib/yeah-process.el",
+    "tests/checks/check-the-model-is-told-what-to-do-with-a-job-id.el",
+    "tests/checks/check-the-tool-bash-says-what-its-answer-is.el",
+    "tests/checks/check-the-model-is-told-about-the-digest-of-the-project.el",
+    "docs/PLAN.md",
+    "waves/wave-146.json",
+    "spec.json"
+  ],
+  "checks": [
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev check tests/checks/check-the-model-is-told-what-to-do-with-a-job-id.el",
+    "./scripts/dev check tests/checks/check-the-tool-bash-says-what-its-answer-is.el",
+    "./scripts/dev check tests/checks/check-the-model-is-told-about-the-digest-of-the-project.el"
+  ],
+  "claims": [
+    "the-model-is-told-what-to-do-with-a-job-id",
+    "the-tool-bash-says-what-its-answer-is",
+    "the-model-is-told-about-the-digest-of-the-project"
+  ],
+  "commitment": [],
+  "objection": "A prompt that names a tool does not make the model call it: the model called `run-status' zero times in the run of 2026-12-01 although the prelude named it since the wave 138.  The answer: the claim of this wave is not that the model calls the tool and not that the run gets shorter; the claim is that the model is told.  A tool that the model does not call is a tool the model does not need, and the wave says nothing against that.  A second objection: the twelve calls of waiting were cheap in the tokens and expensive in the wall clock, and the wave saves the calls and not the waiting itself: the job still runs while the run reads it.  The answer: that is the point -- the model reads the job when it asks for it and not every two minutes because it cannot sleep in a tool call.  A third objection: the wave names three things and measures none of them.  The answer: the wave measures what it claims -- the prompt names them, and the control bites; the number of calls the naming saves is the business of the measurement that follows, and that measurement is a separate wave with its own row.",
+  "refuted_by": "the system prompt of a session does not tell the model what to do with the id of a job, or the description of the tool `bash' does not name the tools that read the job, or the system prompt does not name the digest of the project",
+  "note": "Measured on 2026-12-01: the three checks of the wave read the system prompt of the two paths and the description of the tool `bash', and pass in about a third of a second each.  Each control bites with its own words: the control of the prompt replaces the names of the tools of the job and the check falls with 'the system prompt of the interactive path does not name the tool that reads a job' (exit 1); the control of the description replaces them in the tool and the check falls with 'the description of the tool bash does not name the tool of the status of a job' (exit 1); the control of the digest takes the name of the digest out of the prompt and the check falls with 'the system prompt of the path of ACP does not name the digest of the project' (exit 1).  The unit tests of the project pass with the wave: 502 tests, 502 results as expected, 0 unexpected.  The byte-compilation of `lib/' is clean."
+}
