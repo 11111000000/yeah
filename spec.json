@@ -5361,6 +5361,29 @@
       "register": "fact",
       "control": "sed -i 's|(list :deadline-seconds yeah-acp-default-deadline-seconds))|nil)|' lib/yeah-acp.el",
       "waiver": null
+    },
+    {
+      "id": "the-summary-of-the-context-is-asked-again",
+      "text": "The summary of the context is a request like any other, and a request that the provider never answered is asked again: the run records the try and waits for the summary instead of losing the context of the run.  The live measurement of 2026-12-01 lost a run of six minutes to a dropped summary, and the request of the model had asked again forty times before that.",
+      "scope": [
+        "lib/yeah-turn.el",
+        "tests/checks/check-the-summary-of-the-context-is-asked-again.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-summary-of-the-context-is-asked-again.el"
+        }
+      ],
+      "falsifier": "a summary that the provider dropped is not asked again, or the run ends with the reason that the model wrote no summary after a dropped summary",
+      "register": "fact",
+      "control": "sed -i 's|(yeah-turn--retryable-p info)|nil|' lib/yeah-turn.el",
+      "waiver": null
     }
   ]
 }

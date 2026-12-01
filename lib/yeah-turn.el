@@ -136,6 +136,10 @@ run twice."
   ;; a question that one call answers.
   (max-calls 0)
   (wrap-ups 0)
+  ;; COMPACTION-RETRIES counts the tries of the summary of the context that
+  ;; the provider dropped.  The summary is a request like any other, and the
+  ;; request of the model is asked again when the provider drops it.
+  (compaction-retries 0)
   ;; INPUT-TOKENS and OUTPUT-TOKENS are the tokens the provider reported for
   ;; the requests of the run, and COMPACTIONS counts the summaries of the
   ;; context that the run took.  The run keeps them so that it can say what
@@ -935,6 +939,52 @@ more and a run that cannot go on says so."
     (when (eq (yeah-turn-state turn) 'compacting)
       (yeah-turn--continue-batch turn))))
 
+(defun yeah-turn--compact-now (turn transport)
+  "Compact the session of TURN and continue the run when it is done.
+The summary is asked again when the provider dropped the request: a request
+that the provider never answered is asked again (wave 48), and the summary
+of the context is a request like any other.  The live measurement of
+2026-12-01 lost a run of six minutes to a dropped summary, and the run of
+the request of the model had asked again forty times before that."
+  (yeah-compact-run-async
+   (yeah-turn-session turn)
+   (* 4 (yeah-turn-budget turn))
+   transport
+   (lambda (result info)
+     (unless (yeah-turn-done turn)
+       (cond
+        ((plist-get result :error)
+         (if (and (yeah-turn--retryable-p info)
+                  (< (yeah-turn-compaction-retries turn)
+                     yeah-turn-default-max-retries))
+             ;; The provider dropped the request of the summary: it is asked
+             ;; again, and the run waits for it.
+             (progn
+               (cl-incf (yeah-turn-compaction-retries turn))
+               (yeah-turn--write turn "retry"
+                                     (yeah-turn--context turn)
+                                     :payload (format "the provider dropped the request of the summary of the context: %s"
+                                                      (yeah-turn--reason-text
+                                                       (plist-get result :error))))
+               (yeah-turn--compact-now turn transport))
+           (yeah-turn--compaction-failed turn (plist-get result :error))))
+        ((eq (yeah-turn-state turn) 'compacting)
+         (yeah-turn--continue-batch turn))
+        (t
+         ;; The run has moved on while the context was compacted.  The
+         ;; summary is in the journal, and the run goes on its own way:
+         ;; continuing it here would be a transition that the machine of
+         ;; the run does not have.
+         nil))))
+   (lambda () (not (yeah-turn-done turn)))
+   ;; The summarizer must know which question the run is answering: a
+   ;; summary written from the work of an older run carries the goal of
+   ;; that run, and the live run of 2026-12-01 answered the older goal
+   ;; because the summary was the only carrier of a goal it could see.
+   (when (stringp (yeah-turn-original-prompt turn))
+     (yeah-turn--cut (yeah-turn-original-prompt turn)
+                     yeah-turn--task-heading-limit))))
+
 (defun yeah-turn--maybe-compact (turn transport)
   "Compact TURN's session before continuing when its budget overflows."
   (if (yeah-context-overflow-p
@@ -942,31 +992,7 @@ more and a run that cannot go on says so."
        (yeah-turn-budget turn))
       (progn
         (yeah-turn--tick turn 'budget-overflow)
-        (yeah-compact-run-async
-         (yeah-turn-session turn)
-         (* 4 (yeah-turn-budget turn))
-         transport
-         (lambda (result _info)
-           (unless (yeah-turn-done turn)
-             (cond
-              ((plist-get result :error)
-               (yeah-turn--compaction-failed turn (plist-get result :error)))
-              ((eq (yeah-turn-state turn) 'compacting)
-               (yeah-turn--continue-batch turn))
-              (t
-               ;; The run has moved on while the context was compacted.  The
-               ;; summary is in the journal, and the run goes on its own way:
-               ;; continuing it here would be a transition that the machine of
-               ;; the run does not have.
-               nil))))
-         (lambda () (not (yeah-turn-done turn)))
-         ;; The summarizer must know which question the run is answering: a
-         ;; summary written from the work of an older run carries the goal of
-         ;; that run, and the live run of 2026-12-01 answered the older goal
-         ;; because the summary was the only carrier of a goal it could see.
-         (when (stringp (yeah-turn-original-prompt turn))
-           (yeah-turn--cut (yeah-turn-original-prompt turn)
-                           yeah-turn--task-heading-limit))))
+        (yeah-turn--compact-now turn transport))
     (yeah-turn--continue-batch turn)))
 
 (defun yeah-turn--prepare-batch (turn answerer calls)
