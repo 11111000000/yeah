@@ -22,6 +22,7 @@
 (require 'yeah-git)
 (require 'yeah-todo)
 (require 'yeah-trash)
+(require 'yeah-run-status)
 
 (defun yeah-builtins-specs ()
   "Return all built-in tool specifications in stable registration order."
@@ -35,6 +36,7 @@
           (yeah-todo-tools)
           (yeah-git-tools)
           (yeah-trash-tools)
+          (yeah-run-status-tools)
           (list (list :name "finish"
                       :description
                       "End the run. Call this only when the task is done and its work is verified: the run stops with your summary. A run that has not touched anything yet has nothing to finish."

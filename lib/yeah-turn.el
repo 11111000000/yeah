@@ -53,6 +53,7 @@
 (require 'yeah-compact)
 (require 'yeah-process)
 (require 'yeah-scheduler)
+(require 'yeah-run-context)
 
 ;; A tool of the model is a gptel-tool struct when gptel is loaded, and a
 ;; plist with a :name key otherwise; the checks use the latter.
@@ -135,6 +136,14 @@ run twice."
   ;; a question that one call answers.
   (max-calls 0)
   (wrap-ups 0)
+  ;; INPUT-TOKENS and OUTPUT-TOKENS are the tokens the provider reported for
+  ;; the requests of the run, and COMPACTIONS counts the summaries of the
+  ;; context that the run took.  The run keeps them so that it can say what
+  ;; it has cost without walking the journal again.
+  (input-tokens 0)
+  (output-tokens 0)
+  (compactions 0)
+  (started-at nil)
   ;; A request that the provider dropped is asked again (wave 48).  RETRIES
   ;; counts the tries of the request that is being asked now, MAX-RETRIES is
   ;; the budget of those tries, and PROMPT is the question of the last
@@ -787,6 +796,24 @@ is not going to report, and the run ends."
       (yeah-turn--tick turn 'nudge)
       (yeah-turn--ask turn text transport answerer))))
 
+(defun yeah-turn--facts (turn)
+  "Return the facts of TURN: what the run has cost so far.
+The facts are the answer to the question a model of the run may ask: how
+many calls it has made, how many requests it has sent, what the provider
+has reported for them, and how much of the budget of the calls is left."
+  (list :calls (yeah-turn-calls turn)
+        :requests (yeah-turn-turns turn)
+        :nudges (yeah-turn-nudges turn)
+        :wrap-ups (yeah-turn-wrap-ups turn)
+        :budget (yeah-turn-max-calls turn)
+        :input-tokens (yeah-turn-input-tokens turn)
+        :output-tokens (yeah-turn-output-tokens turn)
+        :compactions (yeah-turn-compactions turn)
+        :elapsed (if (yeah-turn-started-at turn)
+                      (- (float-time) (yeah-turn-started-at turn))
+                    0)
+        :question (yeah-turn-original-prompt turn)))
+
 (defun yeah-turn--take-calls (turn answerer transport calls)
   "Take the tool calls CALLS that a response of the model brought.
 A batch that arrives while the turn is deciding runs at once.  A batch
@@ -1104,7 +1131,8 @@ the results of every batch together."
        (let ((name (plist-get slot :name)))
          (unless (member name (yeah-turn-tools-used turn))
            (push name (yeah-turn-tools-used turn)))))
-     (let ((yeah-process--current-run-id (yeah-turn-id turn)))
+     (let ((yeah-process--current-run-id (yeah-turn-id turn))
+           (yeah-run-context--facts (yeah-turn--facts turn)))
        (yeah-scheduler-run
         (mapcar (lambda (slot) (yeah-turn--call-spec turn slot)) runnable)
         (lambda (settled)
@@ -1321,7 +1349,9 @@ ended by the noise of the provider."
                             (yeah-turn--context
                              turn nil (yeah-turn-turn-event-id turn))
                             :input (if (numberp input) input 0)
-                            :output (if (numberp output) output 0)))
+                            :output (if (numberp output) output 0))
+          (cl-incf (yeah-turn-input-tokens turn) (if (numberp input) input 0))
+          (cl-incf (yeah-turn-output-tokens turn) (if (numberp output) output 0)))
         (let ((usage (yeah-context-usage
                       (yeah-context-project (yeah-turn-session turn)))))
           ;; The calibration learns from the same text the measure speaks
@@ -1804,6 +1834,7 @@ transport was given")))
                  :tools-registry registry
                  :max-retries (or max-retries yeah-turn-default-max-retries)
                  :max-calls (or max-calls yeah-turn-default-max-calls)
+                 :started-at (float-time)
                  :pending-permissions (make-hash-table :test 'equal))))
       (when deadline
         (unless (and (numberp deadline) (> deadline 0))

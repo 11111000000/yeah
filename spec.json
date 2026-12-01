@@ -5313,6 +5313,31 @@
       "register": "fact",
       "control": "sed -i 's|(yeah-turn--calls-budget-spent-p turn new)|nil|' lib/yeah-turn.el",
       "waiver": null
+    },
+    {
+      "id": "the-agent-can-ask-what-its-run-has-cost",
+      "text": "The model of a run can ask what the run has cost: the tool `run-status' tells it the calls of the tools it has made, the requests it has sent, the tokens the provider reported, the compactions of its context, the nudges it has received, how much of the budget of the calls is left, and the task of the run.  A model that cannot see the cost of its run cannot stop in time: the live run of 2026-12-01 made four hundred and eighty-one calls of the tools before it answered, and nothing in its context said that it had spent a great deal.",
+      "scope": [
+        "lib/yeah-run-status.el",
+        "lib/yeah-run-context.el",
+        "lib/yeah-turn.el",
+        "tests/checks/check-the-agent-can-ask-what-its-run-has-cost.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-agent-can-ask-what-its-run-has-cost.el"
+        }
+      ],
+      "falsifier": "the tool of a run does not tell what the run has cost, or it tells the numbers of a run that is not working",
+      "register": "fact",
+      "control": "sed -i 's|(yeah-run-context--facts (yeah-turn--facts turn))|(yeah-run-context--facts nil)|' lib/yeah-turn.el",
+      "waiver": null
     }
   ]
 }
