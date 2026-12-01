@@ -108,7 +108,10 @@
                                  :tools (mapcar #'yeah-gptel-tool-for (yeah-tools-names))))
            #'yeah-approval-policy-decision
            nil 3))
-    (yeah-control-ask control prompt)
+    ;; The deadline of the run is the deadline of the service: a run of the
+    ;; product is bounded in time, and the measurement of the product must
+    ;; be bounded in time too.
+    (yeah-control-submit control prompt (list :deadline-seconds 1800) nil)
     (setq turn (yeah-control-active-turn control))
     (unless turn
       (error "measure-a-study: the run did not start"))
