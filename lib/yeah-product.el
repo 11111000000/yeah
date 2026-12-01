@@ -17,6 +17,7 @@
 (require 'yeah-approval-ui)
 (require 'yeah-control)
 (require 'yeah-delegate)
+(require 'yeah-digest)
 (require 'yeah-doctor-ui)
 (require 'yeah-events)
 (require 'yeah-input)
@@ -256,11 +257,23 @@ would answer."
 (defun yeah-product--system-prompt (root)
   "Return the system prompt of a session in the project ROOT.
 The model is told where it works, because a model that does not know
-the directory acts in a directory it guesses."
+the directory acts in a directory it guesses, and it is given the tree of
+the project, because a model that does not know the tree walks it: the live
+run of 2026-12-01 read the project with the shell, and two hundred and
+eighty-two of its four hundred and eighty-one calls were reads and searches
+that the tree answers."
   (concat yeah-gptel-prelude
           (format "
 You are working in the directory %s.
-" root)))
+" root)
+          (let ((tree (yeah-digest-tree-text root)))
+            (if (stringp tree)
+                (format "
+The files of the project you are working in:
+%s
+The tree is a map, not a task: read the files it names.
+" tree)
+              ""))))
 
 (defun yeah-product-open (&optional project-root transport answerer budget nudges frozen profile session-id)
   "Open or create an interactive Yeah session for PROJECT-ROOT.

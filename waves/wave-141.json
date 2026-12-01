@@ -1,0 +1,27 @@
+{
+  "id": "wave-141",
+  "title": "the tree of the project rides in the system prompt",
+  "intent": "A model that does not know the project walks it.  The live run of 2026-12-01 made four hundred and eighty-one calls of the tools for a question about the project of Yeah, and two hundred and eighty-two of those calls were reads and searches of the tree of the project: `ls', `find', `grep -rn' and `wc -l' over a tree that the harness can name in five hundred characters.  The wave gives every session the tree of its project in the system prompt -- the prompt that travels with every request and that no compaction folds away -- so that the map of the project is never something the model has to earn with calls.",
+  "touches": [
+    "lib/yeah-product.el",
+    "lib/yeah-acp.el",
+    "lib/yeah-digest.el",
+    "tests/checks/check-the-tree-of-the-project-rides-in-the-system-prompt.el",
+    "docs/PLAN.md",
+    "waves/wave-141.json",
+    "spec.json"
+  ],
+  "checks": [
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev check tests/checks/check-the-tree-of-the-project-rides-in-the-system-prompt.el",
+    "./scripts/dev check tests/checks/check-the-model-sees-the-run.el"
+  ],
+  "claims": [
+    "the-tree-of-the-project-rides-in-the-system-prompt"
+  ],
+  "commitment": [],
+  "objection": "The tree is the map of the project and a map of five hundred characters is a map that a model may not read: the live run of 2026-12-01 called the tool `project-digest' once or twice and then read the tree by hand anyway, so a tree in the system prompt may be as unread as the tool was.  The answer is that the two are not the same: the tool had to be found, named and called, and a model that spends a call on a map spends a call; the map in the system prompt is in front of the model before its first thought, and the cost of it is the size of the tree in every request, which is five hundred characters for this project and a bound of two thousand for a project with many files.  A second objection: the wave measured the tree of the project of the session and not the tree of the task; a session that works in a directory with many projects gets the map of all of them.  The answer is that the tree is the map of the directory the session works in, and the question names the directory it wants when it wants another one.  A third objection: the wave does not remove the reading of the project -- the model still reads the files it needs -- and it promises fewer calls, not a shorter report.  The wave promises no number at all; it promises that the map is there, and the number is the business of the measurement of wave 138.",
+  "refuted_by": "the system prompt of a session carries no tree of the project, or the tree names the files of the machine and not the files of the project",
+  "note": "Measured on 2026-12-01: the check of the wave takes about half a second on the honest tree and passes; with the control (the tree is not taken, by `sed' over `lib/yeah-product.el') the check falls with its own words -- 'the system prompt of the interactive path carries no tree of the project' (exit 1).  The unit tests of the project pass with the wave: 502 tests, 502 results as expected, 0 unexpected (`./scripts/dev ert tests/unit/*.el').  The byte-compilation of `lib/` is clean.  The wave changed no contract of the kernel: the prompt of the person is the prompt of the person, and the check `the-model-sees-the-run' says so and still passes."
+}

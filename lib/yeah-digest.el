@@ -199,6 +199,26 @@ with their titles."
                       (yeah-digest--spec root))))
     (mapconcat #'identity (delq nil parts) "\n\n")))
 
+(defun yeah-digest-text (&optional directory)
+  "Return the digest of the project at DIRECTORY, or nil when there is none.
+The digest is what the tool `project-digest' answers with.  The run of a
+project may carry it in its first request, so that the model knows the
+project before it asks about it."
+  (condition-case nil
+      (when (and (stringp directory) (file-directory-p directory))
+        (yeah-digest--project directory))
+    (error nil)))
+
+(defun yeah-digest-tree-text (&optional directory)
+  "Return the tree of the project at DIRECTORY, or nil when there is none.
+The tree is the map of the project: the names of the files it holds.  It is
+the part of the digest that a run carries in every request, because it is
+the part that keeps a model from walking the project by hand."
+  (condition-case nil
+      (when (and (stringp directory) (file-directory-p directory))
+        (yeah-digest--tree (yeah-digest--canonical-root directory)))
+    (error nil)))
+
 (defun yeah-digest-tools ()
   "Return the specification of the digest tool for Yeah's registry."
   (list
