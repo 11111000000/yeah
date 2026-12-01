@@ -5224,6 +5224,26 @@
       "register": "fact",
       "control": "sed -i 's|(project-root project)|(car (project-roots project))|' lib/yeah-refactor.el",
       "waiver": null
+    },
+    {
+      "id": "the-nudge-names-a-tool-that-cannot-change-the-world",
+      "text": "The nudge that answers a plan names only a tool that cannot change the world: the narration nudge of a plan that the model has not acted on yet names a tool of the kind read, of the kind search or of the kind fetch, and it names no tool at all when the registry of the run holds no such tool.  A nudge that asks the model to write is a write: the live run of 2026-12-01 was nudged to call the tool of the edit in a task of reading, and the model spent eight minutes on the defect it had found and edited the repository of the person.",
+      "scope": [
+        "lib/yeah-turn.el",
+        "tests/checks/check-the-nudge-names-a-tool-that-cannot-change-the-world.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-nudge-names-a-tool-that-cannot-change-the-world.el" }
+      ],
+      "falsifier": "the nudge names a tool that can change the world, or the nudge names no tool where the registry of the run holds a tool that cannot change the world, or the nudge names a tool where the registry holds none that cannot",
+      "register": "fact",
+      "control": "sed -i 's|(\"read\" \"search\" \"fetch\")|(\"read\" \"search\" \"fetch\" \"edit\" \"delete\" \"move\" \"execute\" \"other\")|' lib/yeah-turn.el",
+      "waiver": null
     }
   ]
 }
