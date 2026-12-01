@@ -64,8 +64,10 @@
       (should-not (yeah-input-pop fresh-session))
       (should (= 0 (yeah-input-count fresh-session)))
       (should-not (yeah-input-pending fresh-session))
-      (should (file-exists-p path))
-      (should (equal "nil\n" (yeah-input-test--file-contents path))))))
+      ;; An empty queue leaves no file behind: a missing file is an empty
+      ;; queue, and a file that says `nil' is the same thing written down
+      ;; once per session for ever (wave 140).
+      (should-not (file-exists-p path)))))
 
 (ert-deftest yeah-input-steering-preserves-frozen-configuration ()
   (yeah-input-test--with-temp-directory _directory

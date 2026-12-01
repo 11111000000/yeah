@@ -5407,6 +5407,29 @@
       "register": "fact",
       "control": "sed -i 's|(when (> timeout yeah-process--default-timeout)|(when nil|' lib/yeah-process.el",
       "waiver": null
+    },
+    {
+      "id": "an-empty-queue-leaves-no-file-behind",
+      "text": "The queue of the pending inputs of a session leaves no file behind when it empties: a missing file is an empty queue, and a file that says `nil' is the same thing written down once per session for ever.  The directory of the queues held thirty-three thousand such files on 2026-12-01, and the sessions of the checks are the half of it.",
+      "scope": [
+        "lib/yeah-input.el",
+        "tests/checks/check-an-empty-queue-leaves-no-file.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-an-empty-queue-leaves-no-file.el"
+        }
+      ],
+      "falsifier": "the file of a queue is still there after the queue emptied, or the directory of the queues grows with the sessions that came and went",
+      "register": "fact",
+      "control": "sed -i 's|  (if (null queue)|  (if nil|' lib/yeah-input.el",
+      "waiver": null
     }
   ]
 }

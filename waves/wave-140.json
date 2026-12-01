@@ -1,0 +1,25 @@
+{
+  "id": "wave-140",
+  "title": "an empty queue leaves no file behind",
+  "intent": "The queue of the pending inputs of a session is a file on the disk, and the file stayed behind when the queue emptied: the directory of the queues held thirty-three thousand files on 2026-12-01, and a missing file is an empty queue, so every one of them said nothing.  The wave makes the empty queue leave no file: the file of a session appears when there is something to wait for and disappears when there is nothing.",
+  "touches": [
+    "lib/yeah-input.el",
+    "tests/unit/test-yeah-input.el",
+    "tests/checks/check-an-empty-queue-leaves-no-file.el",
+    "docs/PLAN.md",
+    "waves/wave-140.json",
+    "spec.json"
+  ],
+  "checks": [
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev check tests/checks/check-an-empty-queue-leaves-no-file.el"
+  ],
+  "claims": [
+    "an-empty-queue-leaves-no-file-behind"
+  ],
+  "commitment": [],
+  "objection": "A file that says `nil' and a file that is not there are the same thing, and the code that reads the queue knows it: a missing file is an empty queue.  The objection is that a reader of the directory saw thirty-three thousand sessions, and the directory is a record of them.  The answer is that the journal is the record of the sessions, and the directory of the queues is not a record of anything: it is the place where the sessions wait for their turn, and a session that waits for nothing has no place there.  A second objection: a session that is opened and never used leaves no trace at all, and the trace of the sessions is wanted.  The answer is that the journal of the session is written when the session does something, and a session that did nothing has nothing to tell.  A third objection: the deletion is a deletion, and a crash between the write and the rename loses the queue.  The answer is that the deletion happens only when the queue is empty, and an empty queue has nothing to lose.",
+  "refuted_by": "the file of a queue is still there after the queue emptied, or the directory of the queues grows with the sessions that came and went",
+  "note": "Measured on 2026-12-01: the check of the wave takes about a fifth of a second on the honest tree and passes; with the control (the empty queue is not told apart, by `sed' over `lib/yeah-input.el') the check falls with its own words -- 'the file of the queue is still there after the queue emptied: the queues pile up' (exit 1).  The check fills a queue and empties it twelve times and reads the directory of the queues afterwards: it holds no file of the sessions that came and went.  The unit tests of the project pass with the wave: 502 tests, 502 results as expected, 0 unexpected (`./scripts/dev ert tests/unit/*.el').  The byte-compilation of `lib/' is clean.  The wave changes a contract that a unit test held: `yeah-input-fifo-persists-across-calls-and-session-objects' asserted that the file of a session is still there after its queue emptied and that it says `nil', and the test follows the wave -- the persistence of the queue across calls and across session objects is still asserted, and the file is now gone when there is nothing to wait for."
+}

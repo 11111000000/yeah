@@ -190,32 +190,42 @@ A missing file is an empty queue.  Any invalid existing file signals
                              path (error-message-string err))))))))
 
 (defun yeah-input--write-queue (session-id queue)
-  "Atomically persist SESSION-ID's QUEUE with private permissions."
+  "Atomically persist SESSION-ID's QUEUE with private permissions.
+An empty queue leaves no file behind: a missing file is an empty queue, and
+a file that says `nil' is the same thing written down once per session for
+ever.  The directory of the queues held thirty-three thousand such files on
+2026-12-01, and the sessions of the sessions of the tests are the half of
+it."
   (when (> (length queue) yeah-input--max-entries)
     (user-error "yeah-input: pending input is limited to %d entries"
                 yeah-input--max-entries))
-  (let ((content (yeah-input--serialize queue)))
-    (when (> (yeah-input--payload-bytes content) yeah-input--max-bytes)
-      (user-error "yeah-input: pending input exceeds %d UTF-8 bytes"
-                  yeah-input--max-bytes))
-    (let* ((directory (file-name-as-directory
-                       (expand-file-name yeah-input-directory)))
-           (path (yeah-input--path session-id)))
-      (make-directory directory t)
-      (set-file-modes directory #o700)
-      (let ((temporary (make-temp-file
-                        (expand-file-name ".pending-" directory) nil ".eld")))
-        (unwind-protect
-            (progn
-              (let ((coding-system-for-write 'utf-8-unix))
-                (with-temp-buffer
-                  (insert content)
-                  (write-region (point-min) (point-max) temporary nil 'silent)))
-              (set-file-modes temporary #o600)
-              (rename-file temporary path t)
-              (setq temporary nil))
-          (when (and temporary (file-exists-p temporary))
-            (delete-file temporary)))))))
+  (if (null queue)
+      ;; An empty queue leaves no file behind.
+      (let ((path (yeah-input--path session-id)))
+        (when (file-exists-p path)
+          (delete-file path)))
+    (let ((content (yeah-input--serialize queue)))
+      (when (> (yeah-input--payload-bytes content) yeah-input--max-bytes)
+        (user-error "yeah-input: pending input exceeds %d UTF-8 bytes"
+                    yeah-input--max-bytes))
+      (let* ((directory (file-name-as-directory
+                         (expand-file-name yeah-input-directory)))
+             (path (yeah-input--path session-id)))
+        (make-directory directory t)
+        (set-file-modes directory #o700)
+        (let ((temporary (make-temp-file
+                          (expand-file-name ".pending-" directory) nil ".eld")))
+          (unwind-protect
+              (progn
+                (let ((coding-system-for-write 'utf-8-unix))
+                  (with-temp-buffer
+                    (insert content)
+                    (write-region (point-min) (point-max) temporary nil 'silent)))
+                (set-file-modes temporary #o600)
+                (rename-file temporary path t)
+                (setq temporary nil))
+            (when (and temporary (file-exists-p temporary))
+              (delete-file temporary))))))))
 
 (defun yeah-input-enqueue (session input)
   "Validate INPUT, append it to SESSION's FIFO, and return its normal form.
