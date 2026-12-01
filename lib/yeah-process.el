@@ -184,6 +184,15 @@ optional IDLE seconds without output.  Return the job ID immediately."
     (unless (and (integerp timeout) (> timeout 0))
       (signal 'user-error
               (list "yeah-process-bash: timeout must be a positive integer")))
+    ;; The bound of the tool is the bound of the run: a command that asks
+    ;; for more than the tool declares outlives the call that asked for it,
+    ;; and the run goes on waiting for a process that nobody waits for.
+    ;; The live measurement of 2026-12-01 lost a run to a pilot of thirty
+    ;; minutes that the tool had promised to cut at two.
+    (when (> timeout yeah-process--default-timeout)
+      (signal 'user-error
+              (list (format "yeah-process-bash: the timeout must not be longer than %d seconds"
+                            yeah-process--default-timeout))))
     (unless (or (null directory) (stringp directory))
       (signal 'user-error
               (list "yeah-process-bash: directory must be a string")))

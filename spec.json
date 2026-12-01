@@ -5384,6 +5384,29 @@
       "register": "fact",
       "control": "sed -i 's|(yeah-turn--retryable-p info)|nil|' lib/yeah-turn.el",
       "waiver": null
+    },
+    {
+      "id": "the-timeout-of-a-command-is-bounded",
+      "text": "The timeout that a model asks for is bounded by the timeout that the tool declares: a command that asks for more than the bound of the tool is refused before the process starts.  The tool `bash' promises the bound in its description and did not keep it, and a process that outlives the call that asked for it leaves the run waiting for a job that nobody waits for: the live measurement of 2026-12-01 lost a run to a pilot of thirty minutes that the tool had promised to cut at two.",
+      "scope": [
+        "lib/yeah-process.el",
+        "tests/checks/check-the-timeout-of-a-command-is-bounded.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-timeout-of-a-command-is-bounded.el"
+        }
+      ],
+      "falsifier": "a command that asks for a timeout longer than the bound of the tool runs, or the tool refuses a timeout that is within its bound",
+      "register": "fact",
+      "control": "sed -i 's|(when (> timeout yeah-process--default-timeout)|(when nil|' lib/yeah-process.el",
+      "waiver": null
     }
   ]
 }
