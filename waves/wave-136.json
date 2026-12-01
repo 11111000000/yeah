@@ -1,0 +1,24 @@
+{
+  "id": "wave-136",
+  "title": "the service path gives a run a deadline",
+  "intent": "A client that drives Yeah through ACP has nobody beside it: a run that hangs -- a provider that never answers, a tool that waits for ever -- holds the client and the service with it.  The kernel knew the deadline of a run and the control read it from the frozen configuration of the input, and the path of ACP filled that configuration with nothing at all, so a run that arrived over the wire ran for ever.  The wave fills it: the frozen configuration of a prompt that arrives over ACP names the deadline of the run, and the run ends when the deadline passes.  The deadline of the service is half an hour: the live runs of the repository are that long, and the deadline is the backstop of a run that never ends, not the measure of a run that works too long.",
+  "touches": [
+    "lib/yeah-acp.el",
+    "tests/checks/check-the-service-path-gives-a-run-a-deadline.el",
+    "docs/PLAN.md",
+    "waves/wave-136.json",
+    "spec.json"
+  ],
+  "checks": [
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev check tests/checks/check-the-service-path-gives-a-run-a-deadline.el"
+  ],
+  "claims": [
+    "the-service-path-gives-a-run-a-deadline"
+  ],
+  "commitment": [],
+  "objection": "A deadline ends a run that is still working: a run that reads a whole project and reports it takes half an hour, and a deadline of half an hour cuts the tail of it.  The answer is that the deadline is a custom (`yeah-acp-default-deadline-seconds'), the owner may widen it or take it away with a zero, and the deadline of a run that is cut off leaves a record that names it, so that the work is not lost silently.  A second objection: the deadline belongs to the service and not to the client, and a client that knows its task better than the service cannot ask for more.  The answer is that the frozen configuration of the input carries the deadline, so that the place that fills it may change it, and the service fills it with the default of the service.  A third objection: the deadline of the service is a number that the wave chose, and thirty minutes is a number that fits the runs of the repository and not the runs of a client whose model is slow.  That is the honest boundary of the wave: the number is the default and it is a custom.",
+  "refuted_by": "a prompt that arrives over ACP carries no deadline, or a run that passes its deadline does not end",
+  "note": "Measured on 2026-12-01: the check of the wave takes about a second and a half on the honest tree and passes; with the control (the frozen configuration of the path of ACP names no deadline, by `sed' over `lib/yeah-acp.el') the check falls with its own words -- 'the frozen configuration of a prompt of ACP names no deadline: nil' and 'the run of the service path did not end: it has no deadline' (exit 1).  The unit tests of the project pass with the wave: 502 tests, 502 results as expected, 0 unexpected (`./scripts/dev ert tests/unit/*.el').  The byte-compilation of `lib/` is clean.  The check of the wave plays a transport that never answers and a deadline of a second, and the run ends with the record that names the deadline as the reason."
+}

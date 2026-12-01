@@ -5338,6 +5338,29 @@
       "register": "fact",
       "control": "sed -i 's|(yeah-run-context--facts (yeah-turn--facts turn))|(yeah-run-context--facts nil)|' lib/yeah-turn.el",
       "waiver": null
+    },
+    {
+      "id": "the-service-path-gives-a-run-a-deadline",
+      "text": "A run that arrives over ACP carries a deadline: the frozen configuration of the prompt names it, and a run that passes it ends, and the journal says that the deadline was the reason.  The kernel knew the deadline of a run and the control read it from the frozen configuration of the input, and the path of ACP filled that configuration with nothing, so that a run that hung held the client and the service with it.",
+      "scope": [
+        "lib/yeah-acp.el",
+        "tests/checks/check-the-service-path-gives-a-run-a-deadline.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-service-path-gives-a-run-a-deadline.el"
+        }
+      ],
+      "falsifier": "a prompt that arrives over ACP carries no deadline, or a run that passes its deadline does not end",
+      "register": "fact",
+      "control": "sed -i 's|(list :deadline-seconds yeah-acp-default-deadline-seconds))|nil)|' lib/yeah-acp.el",
+      "waiver": null
     }
   ]
 }
