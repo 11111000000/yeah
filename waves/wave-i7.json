@@ -1,0 +1,23 @@
+{
+  "id": "wave-i7",
+  "title": "the merge into main pushes and installs",
+  "intent": "A merge into main was a work of the agent that ended at the merge: the push of it and the installation of it were two more acts that the person had to remember, and the code that was merged was not the code that ran.  The rule of this wave makes the merge into main the authorization for the push that follows it and for the installation of the merged code: the agent pushes that merge to origin/main, updates the installed copy of the core (~/.emacs.d/elpa/yeah, the installation of the attached placement) together with its autoloads, and lets the core of the orchestrator start again, so that the next run of the agent is a run of the code that was just merged.  The rule is written in the entry point of the repository and in the practices, and the check of it reads both and asserts that the three steps are named in both.",
+  "touches": [
+    "AGENTS.md",
+    "docs/ENGINEERING.md",
+    "tests/checks/check-the-merge-into-main-pushes-and-installs.el",
+    "spec.json",
+    "waves/wave-i7.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-merge-into-main-pushes-and-installs.el",
+    "./scripts/dev check tests/checks/check-the-documentation-points-at-files-that-exist.el"
+  ],
+  "claims": [
+    "the-merge-into-main-pushes-and-installs"
+  ],
+  "commitment": [],
+  "objection": "The rule narrows a wider rule and does not replace it: a push of anything else, and any other change of the machine, is asked for as before.  The wave does not restart the Emacs of the person -- that is a change of the machine of the person -- and the installed copy follows the merge while the Emacs that loads it reads the new code when it starts.  The wave does not say that the merge into main is the right gate for every project; it says it for this one, where the merge is the work of the agent and the delivery of that work is the push of it.  The rule of the operator (services.agents-commons) asks for the push, and the rule of this repository asks for it no more: the two rules meet here, and the owner of both is the one who decides which of them speaks for a given act.",
+  "refuted_by": "the rule of the merge does not name the push, or it does not name the installation, or it does not name the restart, or it is not in the entry point of the repository, or it is not in the practices",
+  "note": "Measurements.  The steps of the rule were run on this machine before the rule was written: the push of the merge (6ca4075..fc6577a) went through in two seconds; the installation of the merged code was checked out into ~/.emacs.d/elpa/yeah (2d81864 -> fc6577a) and its autoloads were written again (loaddefs-generate over lib/, 74 files, the digest module among them); the origin of that installation pointed at a path that no longer exists (/tmp/yeah-proto2), and the rule re-points it at the repository.  The core of the orchestrator was killed and the plugin raised it again on the next session (plugin/yeah-provider/server/service.ts removes a socket that no longer listens).  The check of the rule reads AGENTS.md and docs/ENGINEERING.md and asserts that both name the three steps: the push (git push origin main), the installation (yeah-autoloads.el) and the restart (yeah-acp-serve).  The control of the claim takes the push out of the rule of the entry point, and the check then fails by its own assertion (exit 1).  The check of the rule was written twice: the first version pushed its failures onto a local list and reported nothing, and the control of it did not bite -- a check that cannot fail is a comment, and the second version gives the failures back to the caller."
+}
