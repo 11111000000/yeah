@@ -2406,6 +2406,17 @@ work item. Never resolve it by silently making documentation more optimistic.
   is a reading of the project and not of the task: a question about one file
   is answered by the file.
 
+- Wave I7 made the merge into `main` push and install.  A merge was the end
+  of the work of the agent: the push of it and the installation of it were
+  two more acts that the person had to remember, and the code that was
+  merged was not the code that ran.  The merge into `main` is now the
+  authorization for the push that follows it and for the installation of the
+  merged code: the agent pushes that merge, updates the installed copy of
+  the core with its autoloads and lets the core of the orchestrator start
+  again (the claim `the-merge-into-main-pushes-and-installs').  The rule
+  narrows a wider rule and does not replace it: a push of anything else, and
+  any other change of the machine, is asked for as before.
+
 ## The commands
 
 ```sh
@@ -2426,6 +2437,34 @@ is blocked tooling, not a successful check.
 
 Exit codes are: `0` pass, `1` fail, `2` blocked/input error and `3` unknown.
 Unknown is never pass.
+
+### The merge into main
+
+The merge into `main` is the authorization for the push that follows it and
+for the installation of the merged code.  The three steps below are the
+whole of it; the agent reports the revision it pushed and the revision it
+installed.
+
+```sh
+# 1. the push of the merge
+git push origin main
+
+# 2. the installed copy of the core follows the merge
+INSTALL="$HOME/.emacs.d/elpa/yeah"
+git -C "$INSTALL" remote set-url origin https://github.com/11111000000/yeah.git
+git -C "$INSTALL" fetch /home/az/Projects/yeah main
+git -C "$INSTALL" checkout -B master FETCH_HEAD
+emacs -Q --batch --eval "(progn (require 'loaddefs) (loaddefs-generate \"$INSTALL/lib\" \"$INSTALL/lib/yeah-autoloads.el\"))"
+
+# 3. the core of the orchestrator starts again with the merged code:
+#    the plugin raises the service again when the next session asks for it
+pkill -f 'yeah-acp-serve[-]socket'
+```
+
+The core of the route of Paseo runs from the checkout of the repository
+(`YEAH_ACP_LIB`), so it reads the merged code when it starts; the copy in
+`~/.emacs.d/elpa/yeah` is the installation of the attached placement, and
+the Emacs that loads it reads the merged code when it starts.
 
 ### The runners
 
@@ -2550,6 +2589,15 @@ measurement, not a reason to change the work.
 - No telemetry, secret logging, global default keybindings or global gptel
   mutation.
 - Development-only Nix/mathc/research clones never become runtime dependencies.
+- A merge into `main` is the authorization for the push that follows it and
+  for the installation of the merged code: the agent pushes that merge to
+  `origin/main`, updates the installed copy of the core, regenerates its
+  autoloads and lets the core of the orchestrator start again, so that the
+  next run of the agent is a run of the code that was just merged.  The
+  authorization covers that push and that installation and nothing else: a
+  push of anything else, and any other change of the machine, is asked for
+  as before.  The steps are in "The merge into main" below and in
+  `docs/ENGINEERING.md`.
 
 The detailed rationale and additional rules are in `docs/ENGINEERING.md` and
 `ELISP_BEST_PRACTICES.md`. Update documentation whenever behavior changes;

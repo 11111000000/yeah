@@ -293,3 +293,48 @@ A work item is done only when:
 6. generated artifacts are cleaned and the working tree contains only
    intended changes;
 7. remaining limits are stated plainly.
+
+## 12. The merge into main
+
+A merge into `main` is the authorization for the push that follows it and for
+the installation of the merged code.  The rule narrows a wider rule and not
+replaces it: a push of anything else, and any other change of the machine,
+is asked for as before.
+
+The three steps, and why each of them is here:
+
+1. **The push.**  `git push origin main`.  The merge into `main` is the
+   authorization, and the push that follows it is the delivery of that merge
+   and of nothing else.
+2. **The installation.**  The core of the route of Paseo runs from the
+   checkout of the repository (`YEAH_ACP_LIB`), and the copy in
+   `~/.emacs.d/elpa/yeah` is the installation of the attached placement that
+   `install/yeah-bootstrap.el` puts there.  The installation follows the
+   merge:
+
+   ```sh
+   INSTALL="$HOME/.emacs.d/elpa/yeah"
+   git -C "$INSTALL" remote set-url origin https://github.com/11111000000/yeah.git
+   git -C "$INSTALL" fetch /home/az/Projects/yeah main
+   git -C "$INSTALL" checkout -B master FETCH_HEAD
+   emacs -Q --batch --eval "(progn (require 'loaddefs) (loaddefs-generate \"$INSTALL/lib\" \"$INSTALL/lib/yeah-autoloads.el\"))"
+   ```
+
+   The fetch is from the checkout and not from the network: the merge is
+   local, and the installation follows it whatever the network does.  The
+   autoloads are written again because the installation holds them beside the
+   modules, and a module that the merge added is not in the autoloads of the
+   day before it.
+3. **The restart.**  A core that is already running holds the code of the
+   moment it started: the service of the orchestrator is killed, and the
+   plugin raises it again when the next session asks for it
+   (`plugin/yeah-provider/server/service.ts` removes a socket that no longer
+   listens and starts a new core with the merged `lib/`):
+
+   ```sh
+   pkill -f 'yeah-acp-serve[-]socket'
+   ```
+
+What the rule does not do: it does not restart the Emacs of the person (that
+is a change of the machine of the person, and it is asked for), and it does
+not push anything but the merge.

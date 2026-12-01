@@ -5183,5 +5183,27 @@
       "control": "sed -i 's|(yeah-digest--documents root)|nil|' lib/yeah-digest.el",
       "waiver": null
     }
+,
+    {
+      "id": "the-merge-into-main-pushes-and-installs",
+      "text": "A merge into main is the authorization for the push that follows it and for the installation of the merged code: the rule of the repository names the three steps -- the push of the merge, the update of the installed copy of the core with its autoloads, and the restart of the core of the orchestrator -- and the rule stands in the entry point of the repository and in the practices.",
+      "scope": [
+        "AGENTS.md",
+        "docs/ENGINEERING.md",
+        "tests/checks/check-the-merge-into-main-pushes-and-installs.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-merge-into-main-pushes-and-installs.el" }
+      ],
+      "falsifier": "the rule of the merge does not name the push, or it does not name the installation, or it does not name the restart, or it is not in the entry point of the repository, or it is not in the practices",
+      "register": "fact",
+      "control": "sed -i 's|git push origin main|git push origin HEAD|' AGENTS.md",
+      "waiver": null
+    }
   ]
 }
