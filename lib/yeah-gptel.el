@@ -66,6 +66,10 @@
    "Ask `run-status' when you need to know what the run has cost so far: the "
    "calls it made, the tokens it spent, and how much of the budget of its "
    "calls is left. "
+   "A command that runs long answers with the id of a job: read it with "
+   "`job-status' and `job-read' instead of waiting for it with `sleep'. "
+   "Call `project-digest' to learn what a project is before you read its "
+   "files one by one: it answers in one call what dozens of reads answer. "
    "When the work is done and verified, call the `finish' tool with a summary. "
    "A text answer that only describes what you will do is not a completion: "
    "it is answered with a nudge naming the tools you have not called yet.\n")

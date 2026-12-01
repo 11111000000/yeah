@@ -343,7 +343,7 @@ without changing its status."
   "Return Bash and job tool specifications for Yeah's tool registry."
   (list
    (list :name "bash"
-         :description "Run a command asynchronously with sh -c and bounded output. The command may run for at most 120 seconds, and the timeout you ask for may not be longer than that."
+         :description "Run a command asynchronously with sh -c and bounded output. The command may run for at most 120 seconds, and the timeout you ask for may not be longer than that. It answers with the id of the job it started: read the job with `job-status' and `job-read' instead of waiting for it with `sleep'."
          :input (list (list :name "command" :type 'string)
                       (list :name "timeout" :type 'integer :duration t :optional t)
                       (list :name "directory" :type 'string :optional t)
