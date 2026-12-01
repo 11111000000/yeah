@@ -3727,3 +3727,77 @@ emacs -Q --batch -L lib -L /path/to/gptel -L . \
   -l bench/measure-a-study.el -- \
   "изучи проект и проанализируй" "/path/to/the/repository" "/tmp/measure.json"
 ```
+
+## The measurement of the product of 2026-12-01 — the study of a project, after the waves 133–143
+
+The question is the same: «изучи проект и проанализируй».  The repository is
+the same: a clean checkout of the main of 2026-12-01 05:08 — the tree of the
+main, with nothing of the waves in it.  The model is MiniMax-M3.1-Flash and
+the provider is `api.minimaxi.chat` over the responses API.  The instrument
+is `bench/measure-a-study.el`, and it asks with the prompt of the product
+under test (wave 145).
+
+| | Harness | The prompt of the run | Calls | Requests | Wall | Compactions | Tokens in | Tokens out | Verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| before | the main of 2026-12-01 05:08 — the live session of the service | the prelude and the directory | 481 | 290 | 33.5 min | 9 | 754 656 | 157 968 | a report |
+| after, the waves 133–139 | the bench | the directory alone | 201 | 154 | 24.8 min | 2 | 208 835 | 52 168 | a report of 3 702 characters |
+| after, the waves 133–143 | the bench | the prompt of the product | 201 | 128 | 26.5 min | 2 | 132 096 | 42 397 | a report of 5 771 characters, the state `completed` |
+
+What the three rows say, and what they do not:
+
+- **The number of calls is the budget and not the work.**  Both runs of the
+  bench stopped at the budget of two hundred calls of the tools and then
+  called `finish`; the run of the service had no budget and spent four
+  hundred and eighty-one calls on the same question.  The budget is a wall,
+  and a wall that both runs hit says nothing about the work: what differs
+  between the two rows of the bench is the prompt and what it bought.
+- **The prompt of the product bought the tokens and the report.**  The two
+  rows of the bench are the same instrument, the same repository, the same
+  model and the same question; the difference is the prompt: the directory
+  alone, or the prompt of the product with its prelude and its map of the
+  project.  With the prompt of the product the run spent a third fewer
+  input tokens (132 096 against 208 835), a fifth fewer requests to the
+  provider (128 against 154) and wrote a report that is half again as long
+  (5 771 characters against 3 702).
+- **Against the run that came before, the product is a different cost.**  Two
+  and a half times fewer calls, two and a third fewer requests, five and a
+  half times fewer input tokens, three and three quarters times fewer output
+  tokens and a sixth less wall clock — for a report of the same kind.
+- **The report answers the question.**  It is an analysis of the project:
+  the modules of `lib/`, the lines of code, the functions, the method of the
+  waves and the claims of `spec.json`, the state of the tests.  It is not an
+  analysis of the agent that wrote it.  That was the complaint the person
+  brought, and it is the thing the measurement has to show.
+- **The demand for the report works in a live run, and the list is kept.**
+  The journal holds one demand — «The budget of the calls of this run is
+  spent: 200 calls.  Do not call more tools.  Call `finish' now with a
+  summary of what you have established, what you have changed, and what
+  remains undone.» — and the model answered it with the report.  The list of
+  the tasks of the run holds fourteen events: the model wrote six tasks
+  before the work and closed four of them as it went.
+- **The wall clock is again not the cost of the run.**  The run spent minutes
+  waiting for the test suite of the project and for its gate, which the
+  model had started itself.  The bound of the calls did its work; what the
+  run waited for was the job.
+- **The tool `run-status` was called zero times again.**  The tool is in the
+  registry and the prelude names it; the model does not ask what its run has
+  cost, because it does not need to know.  That is a fact about the model and
+  not a defect of the tool.
+- **The map of the project names the directories and not the files.**  A
+  hundred of the hundred and forty-three calls of `bash` walked or read the
+  tree, and the map that rides in the prompt answers «what is in this
+  project» but not «what files are in `lib/`».  A map that names the files
+  would answer some of those calls.  It is the open item of the wave that
+  follows this one.
+
+The evidence of the run: the summary of the run is
+`bench/results/20261201T085630Z.jsonl`, the journal of it is
+`bench/results/20261201T085630Z/sessions/measure.jsonl.gz`, and the
+repository under study was the clean checkout of the main of 2026-12-01
+05:08.  The command of a run:
+
+```sh
+emacs -Q --batch -L lib -L /path/to/gptel -L . \
+  -l bench/measure-a-study.el -- \
+  "изучи проект и проанализируй" "/path/to/the/repository" "/tmp/measure.json"
+```
