@@ -5244,6 +5244,26 @@
       "register": "fact",
       "control": "sed -i 's|(\"read\" \"search\" \"fetch\")|(\"read\" \"search\" \"fetch\" \"edit\" \"delete\" \"move\" \"execute\" \"other\")|' lib/yeah-turn.el",
       "waiver": null
+    },
+    {
+      "id": "the-nudge-carries-the-work-of-the-last-calls",
+      "text": "The nudge that follows a silence of the model carries the work of the last calls: the state of the work is the three results that came last, and not the three that came first, and the nudge names them in the order they came.  A model that is told where the work stood seventeen minutes ago cannot tell where the work stands: the live run of 2026-12-01 was nudged with the state of the first minute of a run of eighteen minutes.",
+      "scope": [
+        "lib/yeah-turn.el",
+        "tests/checks/check-the-nudge-carries-the-work-of-the-last-calls.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-nudge-carries-the-work-of-the-last-calls.el" }
+      ],
+      "falsifier": "the nudge carries the results that came first, or the nudge carries neither the results that came last nor the order they came in",
+      "register": "fact",
+      "control": "sed -i 's|(take yeah-turn--work-state-limit (yeah-turn-work-state turn))|(nthcdr (max 0 (- (length (yeah-turn-work-state turn)) yeah-turn--work-state-limit)) (yeah-turn-work-state turn))|' lib/yeah-turn.el",
+      "waiver": null
     }
   ]
 }

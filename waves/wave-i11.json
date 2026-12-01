@@ -1,0 +1,24 @@
+{
+  "id": "wave-i11",
+  "title": "the nudge carries the work of the last calls",
+  "intent": "The nudge that follows a silence of the model carries the state of the work, and the state of the work was the state of the beginning of the run.  The list of the results is built from the newest to the oldest, and the rule that kept three of them kept the three that came first: the live run of 2026-12-01 was nudged at 03:38:10 with the output of the first `ls -la' of the run and with the digest of the project of the first minute, and the model that reads it cannot tell where the work stands after seventeen minutes.  The wave keeps the three results that came last and names them in the order they came.  The check of the wave plays a run that calls one tool six times and then goes silent: the nudge carries the results of the fourth, of the fifth and of the sixth call, and it carries neither the result of the first nor the result of the third.",
+  "touches": [
+    "lib/yeah-turn.el",
+    "tests/checks/check-the-nudge-carries-the-work-of-the-last-calls.el",
+    "spec.json",
+    "docs/PLAN.md",
+    "waves/wave-i11.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-nudge-carries-the-work-of-the-last-calls.el",
+    "./scripts/dev ert tests/unit/test-yeah-control.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [
+    "the-nudge-carries-the-work-of-the-last-calls"
+  ],
+  "commitment": [],
+  "objection": "Three results are three results, and a run that calls a tool four hundred times has lost most of its work by the time the model is nudged: the window of the model and the state of the work are two different things, and the wave changes only the second.  The wave does not say that three is the right number: the number of the results that the state of the work keeps is a constant of the kernel, and the owner of the kernel may change it.  The wave does not change the nudge of a plan and does not change the nudge of a result: the state of the work travels with the nudge of a silence, because a silence is the only answer of the model that says nothing about the work.",
+  "refuted_by": "the nudge carries the results that came first, or the nudge carries neither the results that came last nor the order they came in",
+  "note": "Measurements.  The nudge of the live run of 2026-12-01 at 03:38:10 named the output of the first call of the run (the listing of the directory of the project) and the digest of the project, and not one result of the last seventeen minutes.  The check of the wave runs in under a second and passes on the tree of the wave; the control of the claim (the command is in spec.json) takes the state of the work back to the three results that came first, and the check then fails by its own assertion with six failures (exit 1): the nudge carries the results of the first, of the second and of the third call, and it does not carry the result of the fourth.  The unit tests of the control of the run pass unchanged (29 tests, 29 results as expected)."
+}
