@@ -48,8 +48,12 @@ broken bytes is better than a wire that carries nothing."
   (terpri))
 
 (defun yeah-wire-pump-until (predicate &optional timeout)
-  "Pump the event loop until PREDICATE returns non-nil or TIMEOUT seconds pass.
-TIMEOUT defaults to 600 seconds.  Return non-nil when the predicate held."
+  "Wait until PREDICATE returns non-nil or TIMEOUT seconds pass, and pump.
+TIMEOUT defaults to 600 seconds.  Return non-nil when the predicate held.
+The wait sleeps between the turns of the loop: waiting is not working, and
+a wait that polls the event loop without a sleep burns a whole core while
+the model of the run thinks -- the spin of PLAN 17.1 was read out of this
+loop, and the sleep is what keeps it asleep."
   (let* ((deadline (+ (float-time) (or timeout 600)))
          (ok nil))
     (while (and (not ok) (< (float-time) deadline))

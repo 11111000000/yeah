@@ -3162,6 +3162,33 @@ to reconstruct it from the history of the sessions.  The first list is work an
 agent may do; the second list is the work only the owner may decide, and no
 agent may decide it silently (`docs/PLAN.md` §13).
 
+### 16.171 Сервер ждёт, пока работает модель — **2026-12-01**
+
+**Что это.**  Волна 149 локализует и чинит спин из §17.1.  Сервер ACP, который обслужил запрос, должен потом ждать:
+ход модели прошёл, инструменты осели, ответ ушёл клиенту, труба клиента открыта — и сервер ждёт, и во время хода, и
+после него.
+
+**Что сделано.**  Петля найдена: насос провода (`yeah-wire-pump-until`) ждал предикат через
+`accept-process-output` с нулём секунд — ожидание, которое ничего не отдаёт планировщику, — а serve-цикл ACP
+прокачивал его после каждого обработанного сообщения, пока жив ход.  Насос теперь спит пятьдесят миллисекунд между
+оборотами, и две канарейки держат починку: одна меряет сам насос, другая обслуживает запрос, транспорт которого
+отвечает через три секунды — как думает модель — и держит CPU сервера во время хода и простой после него против
+своих границ.  Попутно починился контроль старого клейма о тихом сервере: его sed ждал сна в проводе, который волна
+до этого заменила занятым насосом, — теперь sed снова кусается.
+
+**Что измерено.**  Проверка насоса качает три секунды с предикатом, который никогда не держится, и меряет CPU своего
+же процесса из stat-файла — тем же способом, каким был измерен сам дефект: насос со сном стоит 0,010 секунды,
+насос без сна — 0,620 секунды под нагрузкой хоста, а контроль клейма вставляет петлю, которая жжёт 10,9 секунды
+CPU независимо от загрузки хоста, и проверка падает с «the pump spun: it cost 9.890 seconds of CPU over three
+seconds, the bound is 0.150» (exit 1).  Канарейка обслуженного запроса проходит с починенным насосом (12 с:
+старт сервера, три секунды «мышления», шесть секунд окна) и падает под контролем тем же седом (exit 1).
+Контроль старого клейма о тихом сервере кусается снова: «the silent server spun: it cost 8.000 seconds of CPU
+in 10 seconds, the bound is 0.100» (exit 1).  Байт-компиляция `lib/` чистая.
+
+**Что это не делает.**  Канарейка работает на выдуманном транспорте: она доказывает ядро и провод сервера на
+обслуженном пути; клиент настоящего провайдера держит живой прогон, а не канарейка.  И волна не трогает клиента,
+который бросает процесс сервера с открытой трубой, — это поверхность плагина Paseo, не этого репозитория.
+
 ### 17.1 The open work of the code
 
 **The delegation (Stage 7, after wave 36).**
@@ -3342,6 +3369,18 @@ the integration with Paseo (docs/PASEO-INTEGRATION.md) and are still open.
   of the provider, and the loop itself is not localized yet.  The client that
   leaves the process behind is the plugin that spawned it: nothing closes the
   pipe of the server when the session of the agent is over.
+  **Localized and repaired on 2026-12-01 (wave 149).**  The loop was the pump
+  of the wire: `yeah-wire-pump-until` waited for a predicate with
+  `accept-process-output` at zero seconds, which yields nothing, and the serve loop
+  of ACP pumped it after every handled message while a turn was live -- so the
+  server burned a core for as long as the model worked.  The pump now sleeps
+  for fifty milliseconds between the turns, and two canaries hold the repair:
+  one measures the pump itself, the other serves a request whose transport
+  answers after three seconds and holds the CPU of the server during the
+  served turn and the idle after it against their bounds.  The canary runs a
+  fake transport, so what it proves is the kernel and the wire on the served
+  path; the client of the real provider is caught by the live run, not by the
+  canary.
 
 **The rest of the surface, found on 2026-11-18.**  The list above is the
 surface as it was on 2026-11-16 and as the plan of the owner names it

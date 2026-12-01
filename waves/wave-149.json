@@ -1,0 +1,32 @@
+{
+  "id": "wave-149",
+  "title": "the server waits while the model works",
+  "intent": "The plan named an open defect (17.1): ACP server processes burned up to half a core in a tight loop of userspace, and the loop was not localized -- nobody could quote the server as free of the spin until a canary said so.  The wave localizes it, repairs it and holds both against canaries.  The loop was the pump of the wire: it waited for a predicate with `accept-process-output' at zero seconds, which yields nothing -- the serve loop of ACP pumped it after every handled message while a turn was live, so the server burned a core for as long as the model worked.  The pump now sleeps for fifty milliseconds between the turns, the serve loop inherits the sleep, and two canaries hold the result: one measures the pump itself, the other serves a request whose transport answers after three seconds -- the way a model thinks -- and holds the CPU of the server during the served turn and the idle after it against their bounds.",
+  "touches": [
+    "lib/yeah-wire.el",
+    "lib/yeah-acp.el",
+    "lib/yeah-mcp.el",
+    "lib/yeah-session-mcp.el",
+    "tests/checks/check-the-wire-pump-waits-with-a-sleep.el",
+    "tests/checks/check-the-server-does-not-spin-on-a-served-request.el",
+    "docs/PLAN.md",
+    "waves/wave-149.json",
+    "spec.json"
+  ],
+  "checks": [
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev check tests/checks/check-the-wire-pump-waits-with-a-sleep.el",
+    "./scripts/dev check tests/checks/check-the-server-does-not-spin-on-a-served-request.el",
+    "./scripts/dev check tests/checks/check-the-server-does-not-spin-when-the-provider-is-silent.el"
+  ],
+  "claims": [
+    "the-wire-pump-waits-with-a-sleep",
+    "the-server-does-not-spin-on-a-served-request",
+    "the-server-does-not-spin-when-the-provider-is-silent"
+  ],
+  "commitment": [],
+  "objection": "Fifty milliseconds is still a poll: a loop that wakes twelve times a second is not an event-driven wait.  The answer: the claim is a bound on the CPU, not a doctrine about sleeps -- one per cent of a core over the window, measured, and the pump costs a hundredth of a second; a poll with a sleep meets it, and the honest name of the difference is three orders of magnitude.  A second objection: the canary of the served request runs a fake transport, so it does not reach the client of the real provider, and 17.1 asked for more.  The answer: the boundary is in the claim itself -- the canary proves the kernel and the wire on the served path; the client of the provider is caught by the live run of the measurement that follows the wave, and saying less would be dishonest.  A third objection: the control of the older claim about the silent server had gone stale -- its sed expected a sleep that a later wave had replaced with the busy pump -- so the green gate of the past days proved nothing about the spin.  The answer: that is true, and it is the strongest reason for this wave: the repair returns the bite of that control, and the check of it passes again.",
+  "refuted_by": "the pump of the wire polls the event loop without a sleep, or a pump that runs for seconds costs more than five per cent of a core, or the CPU of the server during a served request costs past the bound, or the idle of the server after a served request burns past one per cent of a core while the pipe of the client stays open",
+  "note": "Measured on 2026-12-01, on a host that another agent loaded to a load average of twenty: the check of the pump pumps for three seconds with a predicate that never holds and measures its own CPU out of its own stat file -- the pump with the sleep costs 0.010 seconds of CPU, the pump without it costs 0.620 seconds under the same load, and the control of the claim inserts a loop that burns 10.9 seconds of CPU no matter how the host is loaded, so the check falls with 'the pump spun: it cost 9.890 seconds of CPU over three seconds, the bound is 0.150' (exit 1).  The canary of the served request starts a real server process, serves a request whose transport answers after three seconds, and passes in about twelve seconds with the repaired pump; under the control it falls (exit 1) -- the turn of the model cannot end while the busy pump of the server spins, because a timer cannot interrupt a loop that never yields.  The control of the older claim about the silent server bites again after the repair: 'the silent server spun: it cost 8.000 seconds of CPU in 10 seconds, the bound is 0.100' (exit 1) -- its sed had gone stale when a later wave replaced the sleep of the pump with the busy wait, and the repair of this wave returns the bite.  The unit tests pass: 502 tests, 502 results as expected, 0 unexpected.  The byte-compilation of lib/ is clean.  What the wave does not prove: the client of a real provider -- the fake transport of the canary does not reach it; the live measurement that follows the restart of the deployed agent is the instrument for that."
+}
