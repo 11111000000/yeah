@@ -5315,6 +5315,29 @@
       "waiver": null
     },
     {
+      "id": "a-refused-call-of-a-spent-budget-is-seen-by-the-model",
+      "text": "A call that the budget of the calls of a run does not allow is refused, and the refusal is the result of the call: the model reads why the tool did not run, at the place where it asked for it, and the journal holds the request of the call and the refusal of it.  A run that swallows the call leaves the model with a question and no answer to it: the live run of 2026-12-01 asked for its report twice, the run swallowed both calls, and the report was never written.",
+      "scope": [
+        "lib/yeah-turn.el",
+        "tests/checks/check-a-refused-call-of-a-spent-budget-is-seen-by-the-model.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-refused-call-of-a-spent-budget-is-seen-by-the-model.el"
+        }
+      ],
+      "falsifier": "the model does not read the refusal of the call it made, or the journal holds no refusal at the place of the call, or the refusal of the budget is delivered as a silence",
+      "register": "fact",
+      "control": "sed -i 's|(yeah-result-error refusal))|(yeah-result-error text))|' lib/yeah-turn.el",
+      "waiver": null
+    },
+    {
       "id": "the-agent-can-ask-what-its-run-has-cost",
       "text": "The model of a run can ask what the run has cost: the tool `run-status' tells it the calls of the tools it has made, the requests it has sent, the tokens the provider reported, the compactions of its context, the nudges it has received, how much of the budget of the calls is left, and the task of the run.  A model that cannot see the cost of its run cannot stop in time: the live run of 2026-12-01 made four hundred and eighty-one calls of the tools before it answered, and nothing in its context said that it had spent a great deal.",
       "scope": [

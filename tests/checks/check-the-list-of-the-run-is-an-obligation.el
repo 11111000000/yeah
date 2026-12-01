@@ -160,8 +160,17 @@ the number of the answers the model gave."
          (tool-ends (yeah-check--tool-ends records))
          (probes (cl-remove-if-not
                   (lambda (record)
-                    (equal "probe" (plist-get record :tool)))
+                    ;; A call that the run refused did not run: the record
+                    ;; of it says that it failed, and the refusal of it is
+                    ;; what the model reads.
+                    (and (equal "probe" (plist-get record :tool))
+                         (not (eq (plist-get record :ok) :false))))
                   tool-ends))
+         (refused-probes (cl-remove-if-not
+                           (lambda (record)
+                             (and (equal "probe" (plist-get record :tool))
+                                  (eq (plist-get record :ok) :false)))
+                           tool-ends))
          (todos (yeah-check--records-of-type records "todo"))
          (demands (cl-remove-if-not
                     (lambda (record)
@@ -193,6 +202,9 @@ the number of the answers the model gave."
     (when probes
       (push (format "the tool the list does not name ran %d times: the list of the run was only advice"
                     (length probes))
+            failures))
+    (unless refused-probes
+      (push "the journal holds no refusal of the tool the list does not name: the model saw no answer to its call"
             failures))
     (unless finishes
       (push "the journal holds no record of the finish of the run"
