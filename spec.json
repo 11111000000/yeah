@@ -4879,7 +4879,7 @@
       ],
       "falsifier": "the prompt of the compaction carries the whole journal printed as Elisp, or it does not say how much of the result is not shown, or the fold is computed from a payload that was cut before the fold",
       "register": "fact",
-      "control": "sed -i 's|(yeah-context-fold payload yeah-context-result-limit)|payload|' lib/yeah-context.el",
+      "control": "sed -i 's|(yeah-context-fold payload limit)|payload|' lib/yeah-context.el",
       "waiver": null
     },
     {
@@ -5030,7 +5030,7 @@
       ],
       "falsifier": "the prompt of the model does not carry the summary of the last compaction after the run wrote more records than the transcript of the run carries",
       "register": "fact",
-      "control": "sed -i 's|(yeah-session-project (yeah-turn-session turn))|(yeah-session-records (yeah-turn-session turn))|' lib/yeah-turn.el",
+      "control": "sed -i 's#(dolist (record records)#(dolist (record (cl-remove-if (lambda (r) (equal \"compaction\" (plist-get r :type))) records))#' lib/yeah-turn.el",
       "waiver": null
     },
     {
@@ -5203,6 +5203,46 @@
       "falsifier": "the rule of the merge does not name the push, or it does not name the installation, or it does not name the restart, or it is not in the entry point of the repository, or it is not in the practices",
       "register": "fact",
       "control": "sed -i 's|git push origin main|git push origin HEAD|' AGENTS.md",
+      "waiver": null
+    },
+    {
+      "id": "the-refactor-module-names-the-root-of-the-project",
+      "text": "The refactoring module names the root of the project with the function that is not obsolete: the byte-compilation of the module reports no warning about an obsolete function even when the library of the projects is loaded before the compilation, the module asks the project for the root of it and does not call the obsolete function project-roots, and the scope of the refactoring is the root that the project named.",
+      "scope": [
+        "lib/yeah-refactor.el",
+        "tests/checks/check-the-refactor-module-names-the-root-of-the-project.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-refactor-module-names-the-root-of-the-project.el" }
+      ],
+      "falsifier": "the byte-compilation of the module reports a warning about an obsolete function, or the module calls the obsolete function project-roots, or the scope of the refactoring is not the root that the project named",
+      "register": "fact",
+      "control": "sed -i 's|(project-root project)|(car (project-roots project))|' lib/yeah-refactor.el",
+      "waiver": null
+    },
+    {
+      "id": "the-nudge-names-a-tool-that-cannot-change-the-world",
+      "text": "The nudge that answers a plan names only a tool that cannot change the world: the narration nudge of a plan that the model has not acted on yet names a tool of the kind read, of the kind search or of the kind fetch, and it names no tool at all when the registry of the run holds no such tool.  A nudge that asks the model to write is a write: the live run of 2026-12-01 was nudged to call the tool of the edit in a task of reading, and the model spent eight minutes on the defect it had found and edited the repository of the person.",
+      "scope": [
+        "lib/yeah-turn.el",
+        "tests/checks/check-the-nudge-names-a-tool-that-cannot-change-the-world.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-nudge-names-a-tool-that-cannot-change-the-world.el" }
+      ],
+      "falsifier": "the nudge names a tool that can change the world, or the nudge names no tool where the registry of the run holds a tool that cannot change the world, or the nudge names a tool where the registry holds none that cannot",
+      "register": "fact",
+      "control": "sed -i 's|(\"read\" \"search\" \"fetch\")|(\"read\" \"search\" \"fetch\" \"edit\" \"delete\" \"move\" \"execute\" \"other\")|' lib/yeah-turn.el",
       "waiver": null
     }
   ]

@@ -1457,10 +1457,22 @@ Used to name the exact call a narration nudge should ask for."
          (when (string-match yeah-turn--path-regexp answer)
            (match-string 0 answer)))))
 
+(defconst yeah-turn--read-only-kinds
+  '("read" "search" "fetch")
+  "The kinds of a tool that cannot change the world.
+A tool of another kind may write, and the narration nudge names a tool: a
+nudge that asks the model to write is a write.  The live run of 2026-12-01
+was nudged to call the tool of the edit in a task of reading, and the model
+spent eight minutes on the defect it had found and edited the repository of
+the person.")
+
 (defun yeah-turn--unused-path-tool (turn)
   "Return the first tool of TURN that the run has not called and that
 takes a path argument, or nil.  The narration nudge names this tool
-because it is the cheapest safe way to touch the project for real."
+because it is the cheapest safe way to touch the project for real.
+Only a tool that cannot change the world is named: the nudge of a plan
+that the model has not acted on yet is advice, and advice that writes is
+a write."
   (let* ((registry (yeah-turn-tools-registry turn))
          (unused (yeah-turn--unused-tools turn)))
     (seq-find
@@ -1470,6 +1482,8 @@ because it is the cheapest safe way to touch the project for real."
                          (yeah-tools-get name))
                      (yeah-tools-get name))))
          (and spec
+              (cl-member (plist-get spec :kind)
+                         yeah-turn--read-only-kinds :test #'equal)
               (seq-some (lambda (arg)
                           (and (listp arg)
                                (member (plist-get arg :name)

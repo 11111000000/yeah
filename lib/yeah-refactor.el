@@ -37,7 +37,7 @@
 (require 'yeah-result)
 (require 'yeah-untrusted)
 
-(declare-function project-roots "project")
+(declare-function project-root "project" (project))
 (declare-function eglot-rename "eglot")
 (declare-function eglot-sync "eglot")
 
@@ -104,7 +104,7 @@ belongs to no project."
                                (project-current nil (file-name-directory file))
                              (error nil)))))
         (and project
-             (condition-case nil (car (project-roots project)) (error nil))))
+             (condition-case nil (project-root project) (error nil))))
       (file-name-directory (expand-file-name path))))
 
 (defun yeah-refactor--scope-files (root)

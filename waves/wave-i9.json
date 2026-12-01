@@ -1,0 +1,22 @@
+{
+  "id": "wave-i9",
+  "title": "the controls of the claims that the window of the model changed still bite",
+  "intent": "The map of 2026-12-01 said that two claims are inconclusive: `the-compaction-carries-the-fold-of-the-result' and `the-model-reads-the-memory-of-the-run'.  Both of them passed at the tree 6ca4075 and became inconclusive at 007ec93, and nothing in between touched the subject of either of them.  The reason is in the controls, and the method named it: a control that changes nothing proves nothing.  The control of the memory of the run replaced the projection of the journal with the records of the journal, and the projection is no longer the only way to the summary of the last compaction -- the window of the model keeps the summary as the head of the transcript of the run, and the raw records carry it as well, so the subject of the claim survived the control and the verifier still passed.  The control of the fold of the result replaced the fold of the payload with the payload itself at a call site that the wave i1 moved: the fold is now `(yeah-context-fold payload limit)', and the old pattern no longer occurs in the code, so the control changed nothing at all.  The wave repairs the bite of the two controls: the control of the memory takes the record of the compaction out of the transcript of the run, and the control of the fold takes the fold out of the payload of the record.  The wave changes no verifier, no claim and no evidence: it restores the teeth of two controls that the waves of the memory of the run blunted.",
+  "touches": [
+    "spec.json",
+    "docs/PLAN.md",
+    "waves/wave-i9.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-model-reads-the-memory-of-the-run.el",
+    "./scripts/dev check tests/checks/check-the-compaction-carries-the-fold.el"
+  ],
+  "claims": [
+    "the-model-reads-the-memory-of-the-run",
+    "the-compaction-carries-the-fold-of-the-result"
+  ],
+  "commitment": [],
+  "objection": "A control that is repaired by hand is a control that the next wave may blunt again, and the method is right to say so: the control of a claim is part of the claim, and a claim whose control follows the shape of the code is a claim that lives as long as the shape.  The wave does not change the verdict of either claim: it makes the method able to tell again, and a claim that the method can tell is a claim whose verdict is a statement.  The wave does not hide the blunting either: the map of 2026-12-01 named both claims as inconclusive before the wave, and the trail of the evidence keeps the inconclusive observations of the trees 007ec93 and f2e66abf next to the fresh ones.",
+  "refuted_by": "the control of the memory of the run does not change the subject of its claim, or the control of the fold does not change the subject of its claim, or the verifier of either claim does not fail under its control",
+  "note": "Measurements.  The map of the tree f2e66abf (the changed gate of 2026-12-01, 16 claims executed, 158 machine seconds) said `the-compaction-carries-the-fold-of-the-result: inconclusive' and `the-model-reads-the-memory-of-the-run: inconclusive', and the trail of the evidence says that the two claims passed at the tree 6ca4075 and were inconclusive at 007ec93 and at f2e66abf, with the fingerprints of the environment and of the tool the same.  Both verifiers pass on the tree of the wave (374 ms and 339 ms).  The control of the memory (the command is in spec.json) removes the record of the compaction from the transcript, and the check then fails by its own assertion: `the model does not read the memory of the run: the prompt carries 792 characters and not the summary' (exit 1).  The control of the fold (the command is in spec.json) takes the fold out of the payload, and the check then fails by its own assertion: `the prompt of the compaction carries 2003 characters of the filler: the result was not folded' (exit 1)."
+}
