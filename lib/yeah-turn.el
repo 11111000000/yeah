@@ -905,16 +905,14 @@ asked again with the demand, which is what the model reads then."
     (yeah-turn--tick turn 'tool-call)
     (yeah-turn--tick turn 'tool-end)
     (yeah-turn--tick turn 'budget-ok)
-    (if (cl-every (lambda (call) (null (nth 2 call))) calls)
-        ;; The provider gave no way to answer the call where it was made:
-        ;; the run asks the model again, and the demand is what it reads.
-        (progn
-          (yeah-turn--tick turn 'continue)
-          (yeah-turn--ask turn text transport answerer))
-      (setf (yeah-turn-pending-results turn)
-            (append (yeah-turn-pending-results turn)
-                    (list (cons calls results))))
-      (yeah-turn--continue-batch turn))))
+    (setf (yeah-turn-pending-results turn)
+          (append (yeah-turn-pending-results turn)
+                  (list (cons calls results))))
+    (yeah-turn--continue-batch turn)
+    (when (cl-every (lambda (call) (null (nth 2 call))) calls)
+      ;; The provider gave no way to answer the call where it was made: the
+      ;; run asks the model again, and the demand is what it reads.
+      (yeah-turn--ask turn text transport answerer))))
 
 (defun yeah-turn--facts (turn)
   "Return the facts of TURN: what the run has cost so far.

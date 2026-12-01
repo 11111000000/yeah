@@ -429,23 +429,31 @@ The kinds are these.
   '((:cells . 32)
     (:labels . 18)
     (:states . 11)
-    (:places . 24)
-    (:live-places . 24)
+    (:places . 27)
+    (:live-places . 27)
     (:places-without-a-definition . 0)
     (:places-of-a-dead-definition . 0)
-    (:places-naming-the-state . 15)
-    (:places-not-naming-the-state . 9)
-    (:labels-without-a-place-that-names-the-state . 8)
-    (:cells-resting-on-a-silent-place . 15)
+    (:places-naming-the-state . 17)
+    (:places-not-naming-the-state . 10)
+    (:labels-without-a-place-that-names-the-state . 7)
+    (:cells-resting-on-a-silent-place . 14)
     (:fans . 2)
     (:fans-with-a-stated-coverage . 1)
     (:fans-with-a-complete-coverage . 1))
-  "The numbers the check measured on the kernel of 2026-11-20.
+  "The numbers the check measured on the kernel of 2026-12-01.
 Every number of the report of the check is here, so that a measurement that
 got smaller cannot pass as if it were the same one: a proof that rests on
 less is a weaker proof, and the check says so instead of staying quiet.
 A number changes when the kernel changes on purpose, and the constant is
-changed then and not before.")
+changed then and not before.
+
+The wave 147 changed the kernel on purpose: the refusal of the call that
+the budget of the calls does not allow is a move of the machine, and the
+places of that move name the state of the run where the place of the
+demand did not name it.  The proof rests on more and not on less: the
+kernel has three places of a tick more than it had, one label of the table
+has a place that names the state where it had none, and one cell of the
+table rests on fewer places that say nothing about the state.")
 
 (defvar yeah-check--macros-of-the-kernel nil
   "The names of the macros the kernel defines.
