@@ -5246,6 +5246,31 @@
       "waiver": null
     },
     {
+      "id": "the-question-of-the-run-stays-in-the-window",
+      "text": "The question of the person that opened a run stays in the window of the run: every request of the run carries it outside the window of the work, and the summary of a compaction names it as the goal of the run.  The live run of 2026-12-01 answered an analysis of the project when the person had asked for an analysis of the session: the question had fallen out of the window of the transcript, and the only carrier of a goal the model could see was the summary of the last compaction, which carried the goal of the run before it.",
+      "scope": [
+        "lib/yeah-turn.el",
+        "lib/yeah-context.el",
+        "lib/yeah-compact.el",
+        "tests/checks/check-the-question-of-the-run-stays-in-the-window.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-question-of-the-run-stays-in-the-window.el"
+        }
+      ],
+      "falsifier": "a request of a run that follows the work of the run does not carry the question of the person, or the summary of a compaction of a run names a goal of an older run",
+      "register": "fact",
+      "control": "sed -i 's|(yeah-turn--task-heading turn)|nil|' lib/yeah-turn.el",
+      "waiver": null
+    },
+    {
       "id": "the-nudge-carries-the-work-of-the-last-calls",
       "text": "The nudge that follows a silence of the model carries the work of the last calls: the state of the work is the three results that came last, and not the three that came first, and the nudge names them in the order they came.  A model that is told where the work stood seventeen minutes ago cannot tell where the work stands: the live run of 2026-12-01 was nudged with the state of the first minute of a run of eighteen minutes.",
       "scope": [

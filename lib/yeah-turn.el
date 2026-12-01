@@ -134,6 +134,17 @@ run twice."
   (retries 0)
   (max-retries 0)
   (prompt nil)
+  ;; ORIGINAL-PROMPT is the question the run was opened with.  PROMPT is
+  ;; the question of the last request and a continuation carries a nudge
+  ;; in it, so the question of the person survives only in the journal --
+  ;; and the journal is read through the window of the transcript, where
+  ;; the newest work evicts the oldest lines.  The question is what the
+  ;; run answers, and the run carries it in the head of every request:
+  ;; the live run of 2026-12-01 answered an analysis of the project when
+  ;; the person had asked for an analysis of the session, because the
+  ;; question had fallen out of the window and the summary of the last
+  ;; compaction still carried the goal of the run before it.
+  (original-prompt nil)
   (model-fsm nil)
   (input nil)
   (deadline-timer nil)
@@ -834,7 +845,14 @@ more and a run that cannot go on says so."
                ;; continuing it here would be a transition that the machine of
                ;; the run does not have.
                nil))))
-         (lambda () (not (yeah-turn-done turn)))))
+         (lambda () (not (yeah-turn-done turn)))
+         ;; The summarizer must know which question the run is answering: a
+         ;; summary written from the work of an older run carries the goal of
+         ;; that run, and the live run of 2026-12-01 answered the older goal
+         ;; because the summary was the only carrier of a goal it could see.
+         (when (stringp (yeah-turn-original-prompt turn))
+           (yeah-turn--cut (yeah-turn-original-prompt turn)
+                           yeah-turn--task-heading-limit))))
     (yeah-turn--continue-batch turn)))
 
 (defun yeah-turn--prepare-batch (turn answerer calls)
@@ -1345,6 +1363,24 @@ named with the arguments it was called with."
                                  yeah-turn--summary-limit)))
      (t nil))))
 
+(defconst yeah-turn--task-heading-limit 2000
+  "How many characters of the question of the run the heading carries.
+A question of a person is short; the limit is the guard against a prompt
+that carries a file in it.")
+
+(defun yeah-turn--task-heading (turn)
+  "Return the heading that pins the question TURN answers, or nil.
+The heading is not part of the window of the run: the work of the run
+competes for the window and the newest work wins it, and the live run of
+2026-12-01 lost the question of the person to twenty-four tool results.
+The question is the one thing that is never the work, so it travels
+outside the window and is evicted never."
+  (let ((task (yeah-turn-original-prompt turn)))
+    (when (and (stringp task) (not (string-blank-p task)))
+      (concat "The task you are answering:\n\n"
+              (yeah-turn--cut task yeah-turn--task-heading-limit)
+              "\n\nAnswer THIS task; do not fall back to a task of an older run.\n\n"))))
+
 (defun yeah-turn--transcript (turn)
   "Return the transcript of the run of TURN for the model.
 The transcript is what the model has not seen: every request of the harness
@@ -1374,7 +1410,8 @@ then a record of the journal that nobody reads."
       (when entries
         (concat "This is what has been done in this run so far:\n\n"
                 (string-join entries "\n\n")
-                "\n\nDo not start the work over: continue from here.\n\n")))))
+                "\n\nDo not start the work over: continue from here.\n\n"
+                (yeah-turn--task-heading turn))))))
 
 (defun yeah-turn--transcript--within (entries records)
   "Return the ENTRIES of the transcript that fit into the window of the model.
@@ -1665,6 +1702,7 @@ transport was given")))
                  :max-refusals (or max-refusals yeah-turn-default-max-refusals)
                  :on-done on-done
                  :steer-source steer-source
+                 :original-prompt prompt
                  :input input
                  :tools-registry registry
                  :max-retries (or max-retries yeah-turn-default-max-retries)

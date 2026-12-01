@@ -121,13 +121,16 @@ the model responds asynchronously, it signals `user-error'; use
         (yeah-compact--result session cut summary)))))
 
 (defun yeah-compact-run-async (session target-chars transport callback
-                                        &optional live-p)
+                                        &optional live-p goal)
   "Compact SESSION with TRANSPORT and deliver the outcome to CALLBACK.
 TRANSPORT may be nil to use gptel or the configured test transport.  CALLBACK
 receives (RESULT INFO).  A failed or blank summary leaves the journal unchanged
 and produces a result with an :error field; no empty summary is committed.
 When optional LIVE-P is non-nil, it is called before committing and can cancel
 late compaction without modifying the journal.
+
+GOAL, when given, is the question the run is answering: the summary names it
+as the goal instead of the goal an older part of the session carries.
 
 The outcome is delivered once: a request that the provider answers twice does
 not compact the context twice, and the run is not continued twice."
@@ -159,7 +162,8 @@ not compact the context twice, and the run is not continued twice."
                 session (list :cut-point cut :summary summary))
                (funcall callback
                         (yeah-compact--result session cut summary)
-                        info))))))))))
+                info))))
+         goal))))))
 
 (defun yeah-compact-projection-length (session)
   "Return the number of records in SESSION's current projection."

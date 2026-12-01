@@ -313,10 +313,18 @@ whole, defaulting to one quarter of the default token budget."
                             (plist-get latest :keep-chars))
       (yeah-session-project session))))
 
-(defun yeah-context-summarize-async (text transport callback)
+(defun yeah-context-summarize-async (text transport callback &optional goal)
   "Ask TRANSPORT to summarize TEXT and deliver the result to CALLBACK.
 CALLBACK receives (SUMMARY INFO).  SUMMARY is nil for provider failures,
 non-string responses and blank answers.  The function returns immediately.
+
+GOAL, when given, is the question the run is answering.  The summarizer
+reads the work of the run and writes the goal of that work into its
+summary; a summary of a session that holds several questions carries the
+goal of the oldest of them, and the live run of 2026-12-01 answered the
+question of the run before it because the summary was the only carrier of
+a goal the model could see.  The goal names the question that the summary
+must keep.
 
 The provider answers in pieces, and the pieces are not the same thing: a
 model that reasons sends its thinking before its answer, and the thinking is
@@ -333,7 +341,12 @@ answered twice does not compact the context twice."
     (unless transport
       (signal 'user-error (list "yeah-context-summarize-async: no transport")))
     (funcall transport
-             (format yeah-context--summary-prompt text)
+             (concat
+              (format yeah-context--summary-prompt text)
+              (when (and (stringp goal) (not (string-blank-p goal)))
+                (concat "\n\nThe question the run is answering is:\n\n"
+                        goal
+                        "\n\nKeep THIS question as the goal of the summary; do not replace it with a question of an older run.")))
              (lambda (response &optional info)
                (when (and (not delivered)
                           (yeah-answer-end-p response))
