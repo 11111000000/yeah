@@ -68,7 +68,8 @@
     (:type "steering"
      :required (:payload))
     (:type "nudge"
-     :required (:payload))
+     :required (:payload)
+     :optional (:calls :budget :demand))
     (:type "retry"
      :required (:payload))
     (:type "cancel"

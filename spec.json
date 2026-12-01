@@ -5264,6 +5264,149 @@
       "register": "fact",
       "control": "sed -i 's|(take yeah-turn--work-state-limit (yeah-turn-work-state turn))|(nthcdr (max 0 (- (length (yeah-turn-work-state turn)) yeah-turn--work-state-limit)) (yeah-turn-work-state turn))|' lib/yeah-turn.el",
       "waiver": null
+    },
+    {
+      "id": "the-question-of-the-run-stays-in-the-window",
+      "text": "The question of the person that opened a run stays in the window of the run: every request of the run carries it outside the window of the work, and the summary of a compaction names it as the goal of the run.  The live run of 2026-12-01 answered an analysis of the project when the person had asked for an analysis of the session: the question had fallen out of the window of the transcript, and the only carrier of a goal the model could see was the summary of the last compaction, which carried the goal of the run before it.",
+      "scope": [
+        "lib/yeah-turn.el",
+        "lib/yeah-context.el",
+        "lib/yeah-compact.el",
+        "tests/checks/check-the-question-of-the-run-stays-in-the-window.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-question-of-the-run-stays-in-the-window.el"
+        }
+      ],
+      "falsifier": "a request of a run that follows the work of the run does not carry the question of the person, or the summary of a compaction of a run names a goal of an older run",
+      "register": "fact",
+      "control": "sed -i 's|(yeah-turn--task-heading turn)|nil|' lib/yeah-turn.el",
+      "waiver": null
+    },
+    {
+      "id": "a-run-that-spends-its-call-budget-asks-for-its-report",
+      "text": "A run that spends the budget of its calls asks for its report: the run stops calling the tools, it asks the model to call `finish' with what it has established, and a model that does not report ends the run as a failed run that names the budget of the calls as the reason.  The budgets of the kernel bound the tokens of the context, the nudges, the refusals and the retries, and not the work of the run: the live run of 2026-12-01 made four hundred and eighty-one calls of the tools for a question that the digest of the project answers in one, and nothing in the kernel stopped it.",
+      "scope": [
+        "lib/yeah-turn.el",
+        "lib/yeah-events.el",
+        "tests/checks/check-a-run-that-spends-its-call-budget-asks-for-its-report.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-run-that-spends-its-call-budget-asks-for-its-report.el"
+        }
+      ],
+      "falsifier": "the run calls the tools past the budget of its calls, or the run never asks for its report, or a run that does not report ends as a completed job",
+      "register": "fact",
+      "control": "sed -i 's|(yeah-turn--calls-budget-spent-p turn new)|nil|' lib/yeah-turn.el",
+      "waiver": null
+    },
+    {
+      "id": "the-agent-can-ask-what-its-run-has-cost",
+      "text": "The model of a run can ask what the run has cost: the tool `run-status' tells it the calls of the tools it has made, the requests it has sent, the tokens the provider reported, the compactions of its context, the nudges it has received, how much of the budget of the calls is left, and the task of the run.  A model that cannot see the cost of its run cannot stop in time: the live run of 2026-12-01 made four hundred and eighty-one calls of the tools before it answered, and nothing in its context said that it had spent a great deal.",
+      "scope": [
+        "lib/yeah-run-status.el",
+        "lib/yeah-run-context.el",
+        "lib/yeah-turn.el",
+        "tests/checks/check-the-agent-can-ask-what-its-run-has-cost.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-agent-can-ask-what-its-run-has-cost.el"
+        }
+      ],
+      "falsifier": "the tool of a run does not tell what the run has cost, or it tells the numbers of a run that is not working",
+      "register": "fact",
+      "control": "sed -i 's|(yeah-run-context--facts (yeah-turn--facts turn))|(yeah-run-context--facts nil)|' lib/yeah-turn.el",
+      "waiver": null
+    },
+    {
+      "id": "the-service-path-gives-a-run-a-deadline",
+      "text": "A run that arrives over ACP carries a deadline: the frozen configuration of the prompt names it, and a run that passes it ends, and the journal says that the deadline was the reason.  The kernel knew the deadline of a run and the control read it from the frozen configuration of the input, and the path of ACP filled that configuration with nothing, so that a run that hung held the client and the service with it.",
+      "scope": [
+        "lib/yeah-acp.el",
+        "tests/checks/check-the-service-path-gives-a-run-a-deadline.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-service-path-gives-a-run-a-deadline.el"
+        }
+      ],
+      "falsifier": "a prompt that arrives over ACP carries no deadline, or a run that passes its deadline does not end",
+      "register": "fact",
+      "control": "sed -i 's|(list :deadline-seconds yeah-acp-default-deadline-seconds))|nil)|' lib/yeah-acp.el",
+      "waiver": null
+    },
+    {
+      "id": "the-summary-of-the-context-is-asked-again",
+      "text": "The summary of the context is a request like any other, and a request that the provider never answered is asked again: the run records the try and waits for the summary instead of losing the context of the run.  The live measurement of 2026-12-01 lost a run of six minutes to a dropped summary, and the request of the model had asked again forty times before that.",
+      "scope": [
+        "lib/yeah-turn.el",
+        "tests/checks/check-the-summary-of-the-context-is-asked-again.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-summary-of-the-context-is-asked-again.el"
+        }
+      ],
+      "falsifier": "a summary that the provider dropped is not asked again, or the run ends with the reason that the model wrote no summary after a dropped summary",
+      "register": "fact",
+      "control": "sed -i 's|(yeah-turn--retryable-p info)|nil|' lib/yeah-turn.el",
+      "waiver": null
+    },
+    {
+      "id": "the-timeout-of-a-command-is-bounded",
+      "text": "The timeout that a model asks for is bounded by the timeout that the tool declares: a command that asks for more than the bound of the tool is refused before the process starts.  The tool `bash' promises the bound in its description and did not keep it, and a process that outlives the call that asked for it leaves the run waiting for a job that nobody waits for: the live measurement of 2026-12-01 lost a run to a pilot of thirty minutes that the tool had promised to cut at two.",
+      "scope": [
+        "lib/yeah-process.el",
+        "tests/checks/check-the-timeout-of-a-command-is-bounded.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-timeout-of-a-command-is-bounded.el"
+        }
+      ],
+      "falsifier": "a command that asks for a timeout longer than the bound of the tool runs, or the tool refuses a timeout that is within its bound",
+      "register": "fact",
+      "control": "sed -i 's|(when (> timeout yeah-process--default-timeout)|(when nil|' lib/yeah-process.el",
+      "waiver": null
     }
   ]
 }

@@ -53,6 +53,7 @@
 (require 'yeah-compact)
 (require 'yeah-process)
 (require 'yeah-scheduler)
+(require 'yeah-run-context)
 
 ;; A tool of the model is a gptel-tool struct when gptel is loaded, and a
 ;; plist with a :name key otherwise; the checks use the latter.
@@ -127,6 +128,26 @@ run twice."
   (refusals 0)
   (max-refusals 0)
   (last-refusal nil)
+  ;; MAX-CALLS is the budget of the calls of the tools of the run, and
+  ;; WRAP-UPS counts the demands for the report that the budget spent.  The
+  ;; budgets of the kernel bound the context, the nudges, the refusals and
+  ;; the retries; none of them bounds the work of the run, and the live run
+  ;; of 2026-12-01 made four hundred and eighty-one calls of the tools for
+  ;; a question that one call answers.
+  (max-calls 0)
+  (wrap-ups 0)
+  ;; COMPACTION-RETRIES counts the tries of the summary of the context that
+  ;; the provider dropped.  The summary is a request like any other, and the
+  ;; request of the model is asked again when the provider drops it.
+  (compaction-retries 0)
+  ;; INPUT-TOKENS and OUTPUT-TOKENS are the tokens the provider reported for
+  ;; the requests of the run, and COMPACTIONS counts the summaries of the
+  ;; context that the run took.  The run keeps them so that it can say what
+  ;; it has cost without walking the journal again.
+  (input-tokens 0)
+  (output-tokens 0)
+  (compactions 0)
+  (started-at nil)
   ;; A request that the provider dropped is asked again (wave 48).  RETRIES
   ;; counts the tries of the request that is being asked now, MAX-RETRIES is
   ;; the budget of those tries, and PROMPT is the question of the last
@@ -134,6 +155,17 @@ run twice."
   (retries 0)
   (max-retries 0)
   (prompt nil)
+  ;; ORIGINAL-PROMPT is the question the run was opened with.  PROMPT is
+  ;; the question of the last request and a continuation carries a nudge
+  ;; in it, so the question of the person survives only in the journal --
+  ;; and the journal is read through the window of the transcript, where
+  ;; the newest work evicts the oldest lines.  The question is what the
+  ;; run answers, and the run carries it in the head of every request:
+  ;; the live run of 2026-12-01 answered an analysis of the project when
+  ;; the person had asked for an analysis of the session, because the
+  ;; question had fallen out of the window and the summary of the last
+  ;; compaction still carried the goal of the run before it.
+  (original-prompt nil)
   (model-fsm nil)
   (input nil)
   (deadline-timer nil)
@@ -182,6 +214,27 @@ that was refused: without it the run asks the model again and again, and
 the model calls the same refused tool again and again, and the run never
 ends.  When the budget is spent the run ends as a failed run, and the
 journal names the tool that was refused and why it was refused."
+  :type 'integer
+  :group 'yeah)
+
+(defcustom yeah-turn-default-max-calls 200
+  "Default budget of the calls of the tools of a run.
+A budget of zero bounds no run.  The live run of 2026-12-01 made four
+hundred and eighty-one calls of the tools for a question that the digest of
+the project answers in one, and nothing in the kernel stopped it: the
+budgets of the kernel bound the tokens of the context, the nudges, the
+refusals and the retries, and not the work of the run.  When the budget is
+spent the run asks the model for its report instead of another call, and a
+model that does not report ends the run as a failed run that says so."
+  :type 'integer
+  :group 'yeah)
+
+(defcustom yeah-turn-default-max-wrap-ups 2
+  "How many times a run may ask for its report before it ends.
+The run asks for the report when the budget of its calls is spent, and a
+model that answers with another call has not reported.  Two demands are
+enough: a model that keeps calling tools after the second demand is not
+going to report, and the run must not live for ever."
   :type 'integer
   :group 'yeah)
 
@@ -694,6 +747,77 @@ journal matches the drop with the request it refuses."
     (setf (yeah-turn-pending-results turn) nil)
     batches))
 
+(defun yeah-turn--calls-budget-spent-p (turn calls)
+  "Return non-nil when the budget of the calls of TURN is spent.
+A batch that calls `finish' is not a batch of work: the run is ending, and
+the budget of the calls does not stand in the way of the end."
+  (and (> (yeah-turn-max-calls turn) 0)
+       (>= (yeah-turn-calls turn) (yeah-turn-max-calls turn))
+       (not (cl-find-if (lambda (call)
+                          (equal "finish" (yeah-turn--tool-name (nth 0 call))))
+                        calls))))
+
+(defun yeah-turn--report-text (turn)
+  "Return the question that asks the model of TURN for its report."
+  (format (concat "The budget of the calls of this run is spent: %d calls.  "
+                  "Do not call more tools.  Call `finish' now with a summary "
+                  "of what you have established, what you have changed, and "
+                  "what remains undone.")
+          (yeah-turn-max-calls turn)))
+
+(defun yeah-turn--end-on-call-budget (turn)
+  "End TURN when the budget of its calls is spent and the model did not report.
+The run ends as a failed run: a run that calls the tools for ever does not
+finish, and a run that ends as if it had finished is a false success.  The
+record names the budget and the calls that were made, so that the reader of
+the journal sees the cause and not only the verdict."
+  (yeah-turn--write turn "unfinished"
+                    (yeah-turn--context
+                     turn nil (yeah-turn-turn-event-id turn))
+                    :payload (format "the budget of the calls was spent: the run made %d calls of the tools and the model did not report"
+                                     (yeah-turn-calls turn))
+                    :reason "the budget of the calls was spent")
+  (yeah-turn--fail turn
+                   "the budget of the calls was spent and the model did not report"))
+
+(defun yeah-turn--ask-for-report (turn transport answerer)
+  "Ask the model of TURN for its report instead of another call.
+The demand is written into the journal as a record of its own, so that a
+reader of the journal sees that the run asked and the model did not answer.
+A model that asks for the report twice and does not report is a model that
+is not going to report, and the run ends."
+  (if (>= (yeah-turn-wrap-ups turn) yeah-turn-default-max-wrap-ups)
+      (yeah-turn--end-on-call-budget turn)
+    (cl-incf (yeah-turn-wrap-ups turn))
+    (let ((text (yeah-turn--report-text turn)))
+      (yeah-turn--write turn "nudge"
+                        (yeah-turn--context
+                         turn nil (yeah-turn-turn-event-id turn))
+                        :payload text
+                        :calls (yeah-turn-calls turn)
+                        :budget (yeah-turn-max-calls turn)
+                        :demand (yeah-turn-wrap-ups turn))
+      (yeah-turn--tick turn 'nudge)
+      (yeah-turn--ask turn text transport answerer))))
+
+(defun yeah-turn--facts (turn)
+  "Return the facts of TURN: what the run has cost so far.
+The facts are the answer to the question a model of the run may ask: how
+many calls it has made, how many requests it has sent, what the provider
+has reported for them, and how much of the budget of the calls is left."
+  (list :calls (yeah-turn-calls turn)
+        :requests (yeah-turn-turns turn)
+        :nudges (yeah-turn-nudges turn)
+        :wrap-ups (yeah-turn-wrap-ups turn)
+        :budget (yeah-turn-max-calls turn)
+        :input-tokens (yeah-turn-input-tokens turn)
+        :output-tokens (yeah-turn-output-tokens turn)
+        :compactions (yeah-turn-compactions turn)
+        :elapsed (if (yeah-turn-started-at turn)
+                      (- (float-time) (yeah-turn-started-at turn))
+                    0)
+        :question (yeah-turn-original-prompt turn)))
+
 (defun yeah-turn--take-calls (turn answerer transport calls)
   "Take the tool calls CALLS that a response of the model brought.
 A batch that arrives while the turn is deciding runs at once.  A batch
@@ -708,8 +832,13 @@ lost either."
       nil)
      ((eq (yeah-turn-state turn) 'deciding)
       (yeah-turn--tick turn 'stream-end)
-      (yeah-turn--tick turn 'tool-call)
-      (yeah-turn--dispatch-batch turn answerer new transport))
+      (if (yeah-turn--calls-budget-spent-p turn new)
+          ;; The budget of the calls of the run is spent: the run asks for
+          ;; the report instead of another call.
+          (yeah-turn--ask-for-report turn transport answerer)
+        (progn
+          (yeah-turn--tick turn 'tool-call)
+          (yeah-turn--dispatch-batch turn answerer new transport))))
      (t
       (setf (yeah-turn-pending-calls turn)
             (append (yeah-turn-pending-calls turn) (list new)))
@@ -810,6 +939,52 @@ more and a run that cannot go on says so."
     (when (eq (yeah-turn-state turn) 'compacting)
       (yeah-turn--continue-batch turn))))
 
+(defun yeah-turn--compact-now (turn transport)
+  "Compact the session of TURN and continue the run when it is done.
+The summary is asked again when the provider dropped the request: a request
+that the provider never answered is asked again (wave 48), and the summary
+of the context is a request like any other.  The live measurement of
+2026-12-01 lost a run of six minutes to a dropped summary, and the run of
+the request of the model had asked again forty times before that."
+  (yeah-compact-run-async
+   (yeah-turn-session turn)
+   (* 4 (yeah-turn-budget turn))
+   transport
+   (lambda (result info)
+     (unless (yeah-turn-done turn)
+       (cond
+        ((plist-get result :error)
+         (if (and (yeah-turn--retryable-p info)
+                  (< (yeah-turn-compaction-retries turn)
+                     yeah-turn-default-max-retries))
+             ;; The provider dropped the request of the summary: it is asked
+             ;; again, and the run waits for it.
+             (progn
+               (cl-incf (yeah-turn-compaction-retries turn))
+               (yeah-turn--write turn "retry"
+                                     (yeah-turn--context turn)
+                                     :payload (format "the provider dropped the request of the summary of the context: %s"
+                                                      (yeah-turn--reason-text
+                                                       (plist-get result :error))))
+               (yeah-turn--compact-now turn transport))
+           (yeah-turn--compaction-failed turn (plist-get result :error))))
+        ((eq (yeah-turn-state turn) 'compacting)
+         (yeah-turn--continue-batch turn))
+        (t
+         ;; The run has moved on while the context was compacted.  The
+         ;; summary is in the journal, and the run goes on its own way:
+         ;; continuing it here would be a transition that the machine of
+         ;; the run does not have.
+         nil))))
+   (lambda () (not (yeah-turn-done turn)))
+   ;; The summarizer must know which question the run is answering: a
+   ;; summary written from the work of an older run carries the goal of
+   ;; that run, and the live run of 2026-12-01 answered the older goal
+   ;; because the summary was the only carrier of a goal it could see.
+   (when (stringp (yeah-turn-original-prompt turn))
+     (yeah-turn--cut (yeah-turn-original-prompt turn)
+                     yeah-turn--task-heading-limit))))
+
 (defun yeah-turn--maybe-compact (turn transport)
   "Compact TURN's session before continuing when its budget overflows."
   (if (yeah-context-overflow-p
@@ -817,24 +992,7 @@ more and a run that cannot go on says so."
        (yeah-turn-budget turn))
       (progn
         (yeah-turn--tick turn 'budget-overflow)
-        (yeah-compact-run-async
-         (yeah-turn-session turn)
-         (* 4 (yeah-turn-budget turn))
-         transport
-         (lambda (result _info)
-           (unless (yeah-turn-done turn)
-             (cond
-              ((plist-get result :error)
-               (yeah-turn--compaction-failed turn (plist-get result :error)))
-              ((eq (yeah-turn-state turn) 'compacting)
-               (yeah-turn--continue-batch turn))
-              (t
-               ;; The run has moved on while the context was compacted.  The
-               ;; summary is in the journal, and the run goes on its own way:
-               ;; continuing it here would be a transition that the machine of
-               ;; the run does not have.
-               nil))))
-         (lambda () (not (yeah-turn-done turn)))))
+        (yeah-turn--compact-now turn transport))
     (yeah-turn--continue-batch turn)))
 
 (defun yeah-turn--prepare-batch (turn answerer calls)
@@ -999,7 +1157,8 @@ the results of every batch together."
        (let ((name (plist-get slot :name)))
          (unless (member name (yeah-turn-tools-used turn))
            (push name (yeah-turn-tools-used turn)))))
-     (let ((yeah-process--current-run-id (yeah-turn-id turn)))
+     (let ((yeah-process--current-run-id (yeah-turn-id turn))
+           (yeah-run-context--facts (yeah-turn--facts turn)))
        (yeah-scheduler-run
         (mapcar (lambda (slot) (yeah-turn--call-spec turn slot)) runnable)
         (lambda (settled)
@@ -1216,7 +1375,9 @@ ended by the noise of the provider."
                             (yeah-turn--context
                              turn nil (yeah-turn-turn-event-id turn))
                             :input (if (numberp input) input 0)
-                            :output (if (numberp output) output 0)))
+                            :output (if (numberp output) output 0))
+          (cl-incf (yeah-turn-input-tokens turn) (if (numberp input) input 0))
+          (cl-incf (yeah-turn-output-tokens turn) (if (numberp output) output 0)))
         (let ((usage (yeah-context-usage
                       (yeah-context-project (yeah-turn-session turn)))))
           ;; The calibration learns from the same text the measure speaks
@@ -1345,6 +1506,32 @@ named with the arguments it was called with."
                                  yeah-turn--summary-limit)))
      (t nil))))
 
+(defconst yeah-turn--task-heading-limit 2000
+  "How many characters of the question of the run the heading carries.
+A question of a person is short; the limit is the guard against a prompt
+that carries a file in it.")
+
+(defun yeah-turn--task-heading (turn)
+  "Return the heading that pins the question TURN answers, or nil.
+The heading is not part of the window of the run: the work of the run
+competes for the window and the newest work wins it, and the live run of
+2026-12-01 lost the question of the person to twenty-four tool results.
+The question is the one thing that is never the work, so it travels
+outside the window and is evicted never."
+  (let ((task (yeah-turn-original-prompt turn)))
+    (when (and (stringp task) (not (string-blank-p task)))
+      (concat "The task you are answering:\n\n"
+              (yeah-turn--cut task yeah-turn--task-heading-limit)
+              "\n\nAnswer THIS task; do not fall back to a task of an older run.\n\n"
+              ;; The budget of the calls travels with the question: a model
+              ;; that knows that the budget is nearly spent gathers what it
+              ;; has and reports, and a model that does not know it explores
+              ;; until the run asks it for the report.
+              (when (> (yeah-turn-max-calls turn) 0)
+                (format "Budget of the calls of this run: %d; spent: %d.\n\n"
+                        (yeah-turn-max-calls turn)
+                        (yeah-turn-calls turn)))))))
+
 (defun yeah-turn--transcript (turn)
   "Return the transcript of the run of TURN for the model.
 The transcript is what the model has not seen: every request of the harness
@@ -1374,7 +1561,8 @@ then a record of the journal that nobody reads."
       (when entries
         (concat "This is what has been done in this run so far:\n\n"
                 (string-join entries "\n\n")
-                "\n\nDo not start the work over: continue from here.\n\n")))))
+                "\n\nDo not start the work over: continue from here.\n\n"
+                (yeah-turn--task-heading turn))))))
 
 (defun yeah-turn--transcript--within (entries records)
   "Return the ENTRIES of the transcript that fit into the window of the model.
@@ -1640,7 +1828,7 @@ completed effects or guarantee termination of process descendants."
 ;;;###autoload
 (defun yeah-turn-run (session prompt &optional transport answerer budget
                               max-nudges on-done steer-source input deadline
-                              registry max-retries max-refusals)
+                              registry max-retries max-refusals max-calls)
   "Run the agent loop over SESSION with PROMPT and optional context BUDGET.
 MAX-NUDGES bounds completion supervision.  ON-DONE is called once at a
 terminal state.  STEER-SOURCE returns pending steering inputs for a batch.
@@ -1649,7 +1837,9 @@ optional whole-run timeout in seconds and is cancelled at terminal states.
 REGISTRY is the registry snapshot of this run (from `yeah-tools-snapshot');
 nil uses the shared registry.  MAX-RETRIES bounds the tries of a request that
 the provider dropped.  MAX-REFUSALS bounds the calls that the permission
-system refused."
+system refused.  MAX-CALLS bounds the calls of the tools of the run: when
+the budget is spent the run asks the model for its report instead of another
+call."
   (let ((transport (or transport
                       (and (fboundp 'yeah-gptel-request) #'yeah-gptel-request)))
         (answerer (or answerer #'yeah-approval-policy-decision)))
@@ -1665,9 +1855,12 @@ transport was given")))
                  :max-refusals (or max-refusals yeah-turn-default-max-refusals)
                  :on-done on-done
                  :steer-source steer-source
+                 :original-prompt prompt
                  :input input
                  :tools-registry registry
                  :max-retries (or max-retries yeah-turn-default-max-retries)
+                 :max-calls (or max-calls yeah-turn-default-max-calls)
+                 :started-at (float-time)
                  :pending-permissions (make-hash-table :test 'equal))))
       (when deadline
         (unless (and (numberp deadline) (> deadline 0))

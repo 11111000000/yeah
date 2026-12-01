@@ -1,0 +1,28 @@
+{
+  "id": "wave-135",
+  "title": "the agent can ask what its run has cost",
+  "intent": "A model that cannot see the cost of its run cannot stop in time.  The live run of 2026-12-01 made four hundred and eighty-one calls of the tools before it answered a question that the digest of the project answers in one, and nothing in its context said that it had spent a great deal: the window of the transcript holds the newest work, and the work of a run that explores is always newer than the news of how much the exploration cost.  The wave gives the model a tool that answers the question in one call: the calls of the tools, the requests to the provider, the tokens the provider reported, the compactions of the context, the nudges, how much of the budget of the calls is left, and the task of the run.  The tool reads nothing of the world and changes nothing, and the facts it reads are the facts the run keeps, so that the answer is the answer of this run and not of another one.",
+  "touches": [
+    "lib/yeah-run-status.el",
+    "lib/yeah-run-context.el",
+    "lib/yeah-turn.el",
+    "lib/yeah-builtins.el",
+    "tests/checks/check-the-agent-can-ask-what-its-run-has-cost.el",
+    "docs/PLAN.md",
+    "waves/wave-135.json",
+    "spec.json"
+  ],
+  "checks": [
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev check tests/checks/check-the-agent-can-ask-what-its-run-has-cost.el",
+    "./scripts/dev check tests/checks/check-a-run-that-spends-its-call-budget-asks-for-its-report.el"
+  ],
+  "claims": [
+    "the-agent-can-ask-what-its-run-has-cost"
+  ],
+  "commitment": [],
+  "objection": "A tool that tells the cost of the run is a tool that the model may call for the same reason it calls every other tool: to look.  The live run of 2026-12-01 made four hundred and eighty-one calls of the tools, and a model that asks what it has cost may make four hundred and eighty-one calls of this one.  The answer is that the tool is a read of the run itself, it costs one call, and the budget of the calls of wave 134 counts it like any other: a model that spends its budget on asking what it has cost ends with a report, and the report says what it has cost.  A second objection: the facts of the run live in a variable of the run, and a tool that reads a variable of the run is a tool that knows about the run; the module of the facts is a leaf of the tree of the code on purpose, so that the tool and the run meet there and neither of them requires the other.  A third objection: the tool tells the model what it has spent and not what it should do; a model that reads the numbers may go on doing the same thing for a hundred more calls.  That is the truth of the tool: it tells, and the budget of the calls decides.",
+  "refuted_by": "the tool of a run does not tell what the run has cost, or it tells the numbers of a run that is not working",
+  "note": "Measured on 2026-12-01: the check of the wave takes about a third of a second on the honest tree and passes; with the control (the facts of the run are not published, by `sed' over `lib/yeah-turn.el') the check falls with its own words -- 'the tool does not name the budget of the calls', 'the tool does not name the task of the run' and three more (exit 1).  The unit tests of the project pass with the wave: 502 tests, 502 results as expected, 0 unexpected (`./scripts/dev ert tests/unit/*.el').  The byte-compilation of `lib/` is clean.  The check of the wave plays a model that asks what the run has cost and then ends the run, and it reads the answer of the tool out of the journal."
+}

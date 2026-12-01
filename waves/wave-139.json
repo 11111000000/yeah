@@ -1,0 +1,24 @@
+{
+  "id": "wave-139",
+  "title": "the timeout of a command is bounded",
+  "intent": "The tool `bash' declares a bound of two minutes and promises it in its description: the timeout that the model asks for may not be longer than that.  The code did not keep the promise: a model that asked for a timeout of thirty minutes got one, and the process outlived the call that asked for it -- the harness cut the call and not the process, and the run went on waiting for a job that nobody waits for.  The live measurement of 2026-12-01 lost a run to a pilot of thirty minutes that the tool had promised to cut at two.  The wave keeps the promise: a timeout that is longer than the bound of the tool is refused before the process starts, and the refusal says what the bound is.",
+  "touches": [
+    "lib/yeah-process.el",
+    "tests/checks/check-the-timeout-of-a-command-is-bounded.el",
+    "docs/PLAN.md",
+    "waves/wave-139.json",
+    "spec.json"
+  ],
+  "checks": [
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev check tests/checks/check-the-timeout-of-a-command-is-bounded.el"
+  ],
+  "claims": [
+    "the-timeout-of-a-command-is-bounded"
+  ],
+  "commitment": [],
+  "objection": "A bound of two minutes is short for a build that takes three, and the tool refuses the command instead of running it longer.  The answer is that the bound of the tool is the bound of the run: a command that runs for ever holds the run and the client with it, and a long job belongs to the tools of the jobs, which report their own progress and can be read as often as the model wants.  A second objection: the model may need a long command and the refusal teaches it nothing but that the command is refused.  The answer is that the refusal names the bound, and the tools of the jobs are the way to a long work.  A third objection: the bound is a constant of the kernel and not a number the owner may change.  The answer is that the constant is the one the tool already declares and the description already promises.",
+  "refuted_by": "a command that asks for a timeout longer than the bound of the tool runs, or the tool refuses a timeout that is within its bound",
+  "note": "Measured on 2026-12-01: the check of the wave takes about a tenth of a second on the honest tree and passes; with the control (the bound is taken out of the tool by `sed' over `lib/yeah-process.el') the check falls with its own words -- 'the tool took a timeout of thirty minutes: the bound of the tool does not hold' (exit 1).  The unit tests of the project pass with the wave: 502 tests, 502 results as expected, 0 unexpected (`./scripts/dev ert tests/unit/*.el').  The byte-compilation of `lib/` is clean.  The check of the wave starts no process: the tool is refused before the process starts."
+}

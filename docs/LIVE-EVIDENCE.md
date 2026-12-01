@@ -3656,3 +3656,50 @@ against a live Emacs server and not against a person's Emacs in day-to-day use
   the repairs of 2026-11-22 and was not repaired: a change of a foreign check
   without a measurement is a risk.  The new helper of the repair returns its
   refusals instead of putting them into a foreign list.
+
+## The measurement of the run that studies a project — 2026-12-01
+
+The question is one: «изучи проект и проанализируй».  The repository is the
+project of Yeah, the model is MiniMax-M3.1-Flash, and the provider is
+`api.minimaxi.chat` over the responses API.  The instrument is
+`bench/measure-a-study.el`: it opens a session, asks the question, and writes
+down the records of the journal of the run.
+
+| | Harness | Repository | Calls of the tools | Requests to the provider | Wall | Compactions | Tokens in | Verdict |
+|---|---|---|---|---|---|---|---|---|
+| before | the code of the main of 2026-12-01 05:08 | the tree of the main | 481 | 290 | 33.5 min | 9 | 754 656 | a report |
+| after, sample one | the code of the waves 133–136 | the tree with the waves in it | 202 | 111 | 6.3 min | 1 | 455 923 | **failed** — the summary of the context was dropped by the provider and the kernel took the drop for a refusal of the model |
+| after, samples two and three | the code of the waves 133–137 | the same | — | — | — | — | — | the tool `run-status' was called **zero** times in three runs: the registry holds it and the prelude did not name it |
+
+The run that came before is the live session of the service: the journal of
+the session `session-4-2ec805`, 2026-12-01 05:09–05:43 UTC.  It read the
+project with the shell (406 of its 481 calls were `bash`, and 282 of those
+were reads and searches that `read`, `grep` and `glob` answer), it slept
+eleven times waiting for the logs of background jobs, and it answered the
+question with a report after thirty-three minutes.
+
+Two things the measurement found that the code did not know:
+
+- **A dropped summary killed a six-minute run.**  The request of the summary
+  of the context was dropped by the provider; the kernel took the drop for a
+  refusal of the model, pruned the context, and the second overflow ended
+  the run with the reason "the model wrote no summary" — a reason that was
+  not true, because the model was never asked.  Wave 137 asks the summary
+  again when the provider dropped it.
+- **A tool the model does not know about does not exist.**  The tool
+  `run-status` was in the registry of all three runs and was called zero
+  times: the prelude of the harness named every other tool of the work and
+  did not name it.  Wave 138 names it.
+
+The controlled pair — one clean checkout of the main as the repository under
+study, and the harness of the waves against it — is the measurement that
+removes the difference between the two trees; it is running against the
+provider of 2026-12-01 and its numbers are appended here when it ends.
+
+The command of a run:
+
+```sh
+emacs -Q --batch -L lib -L /path/to/gptel -L . \
+  -l bench/measure-a-study.el -- \
+  "изучи проект и проанализируй" "/path/to/the/repository" "/tmp/measure.json"
+```

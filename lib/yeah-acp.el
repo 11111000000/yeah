@@ -900,6 +900,25 @@ the session, in the order the journal holds them."
           (setq count (1+ count)))))
     count))
 
+(defcustom yeah-acp-default-deadline-seconds 1800
+  "The whole-run timeout of a prompt that arrives over ACP, in seconds.
+A client that drives Yeah through ACP has nobody beside it: a run that
+hangs -- a provider that never answers, a tool that waits for ever -- holds
+the client and the service with it.  The deadline ends such a run, and the
+journal says that the deadline was the reason.  A value of zero gives no
+run a deadline.  The live run of 2026-12-01 ran for thirty-three minutes
+and made four hundred and eighty-one calls of the tools; the deadline is
+the backstop of a run that never ends, and the budget of the calls is the
+measure of a run that works too long."
+  :type 'integer
+  :group 'yeah-acp)
+
+(defun yeah-acp--frozen ()
+  "Return the frozen configuration of a prompt that arrives over ACP."
+  (when (and (numberp yeah-acp-default-deadline-seconds)
+             (> yeah-acp-default-deadline-seconds 0))
+    (list :deadline-seconds yeah-acp-default-deadline-seconds)))
+
 (defun yeah-acp--output-for (state)
   "Return the output function of STATE: its connection's, or the global one."
   (or (plist-get state :output) yeah-acp--output-function
@@ -1101,7 +1120,7 @@ does not know the field ignores it."
          (control (plist-get state :control))
          (prompt (yeah-acp--prompt-text (plist-get request :prompt))))
     (yeah-control-submit
-     control prompt nil
+     control prompt (yeah-acp--frozen)
      (lambda (completion)
        (funcall
         output

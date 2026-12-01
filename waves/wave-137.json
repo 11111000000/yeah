@@ -1,0 +1,24 @@
+{
+  "id": "wave-137",
+  "title": "the summary of the context is asked again",
+  "intent": "The measurement of 2026-12-01 lost a run of six minutes to a request that the provider never answered: the request of the model had asked again forty times before that, and the summary of the context was asked once.  A dropped summary is a failure of the transport, and the kernel treats it as the refusal of the model: the context of the run is pruned, the run goes on with less memory than it had, and the second overflow ends the run with the reason that the model wrote no summary -- a reason that is not true, because the model was never asked.  The wave asks the summary again when the provider dropped it: the request is a request, the budget of the tries of a dropped request bounds it, and the journal holds the try, so that a reader of the journal sees that the provider dropped the request and not that the model refused to summarize.",
+  "touches": [
+    "lib/yeah-turn.el",
+    "tests/checks/check-the-summary-of-the-context-is-asked-again.el",
+    "docs/PLAN.md",
+    "waves/wave-137.json",
+    "spec.json"
+  ],
+  "checks": [
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev check tests/checks/check-the-summary-of-the-context-is-asked-again.el"
+  ],
+  "claims": [
+    "the-summary-of-the-context-is-asked-again"
+  ],
+  "commitment": [],
+  "objection": "A summary that is asked again is a summary that costs twice: the request of the summary is the largest request of the run, and asking it again spends the tokens of the run for a summary that may not arrive either.  The answer is that the budget of the tries bounds it (the same budget that bounds the tries of the request of the model), and that the alternative is worse: a run that loses its memory because the provider was busy for a minute ends with no report at all.  A second objection: the summary of a context that changed while the request was in the air summarizes a state that is not the state of the run.  The answer is that the compaction takes the cut over the projection and not over the journal, and the cut is taken again for the second try, so the second summary speaks of the work as it is when it is asked for.  A third objection: the wave changes the behaviour of the compaction for every run and not only for the run of the measurement.  That is the point of the wave: the defect was not of the measurement, it was of the path of the provider, and every run of every client met it.",
+  "refuted_by": "a summary that the provider dropped is not asked again, or the run ends with the reason that the model wrote no summary after a dropped summary",
+  "note": "Measured on 2026-12-01: the check of the wave takes about seven seconds on the honest tree and passes; with the control (the failure is not seen as a failure of the transport, by `sed' over `lib/yeah-turn.el') the check falls with its own words -- 'the journal holds no record of a try: the summary was not asked again' (exit 1).  The unit tests of the project pass with the wave: 502 tests, 502 results as expected, 0 unexpected (`./scripts/dev ert tests/unit/*.el').  The byte-compilation of `lib/` is clean.  The check of the wave plays a transport that drops the request of the summary once and answers it the second time, and it reads the record of the try out of the journal."
+}
