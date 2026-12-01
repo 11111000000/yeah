@@ -47,6 +47,7 @@
 (require 'yeah-model)
 (require 'yeah-perm)
 (require 'yeah-product)
+(require 'yeah-digest)
 (require 'yeah-result)
 (require 'yeah-session-mcp)
 (require 'yeah-turn)
@@ -500,7 +501,14 @@ know its directory guesses -- and a guess may walk through every project
 under the parent directory."
   (concat yeah-gptel-prelude
           (format "\nYou are working in the directory %s.\nStay inside this directory unless the person explicitly asks for another place.\n"
-                  (yeah-acp--workspace-root state))))
+                  (yeah-acp--workspace-root state))
+          ;; The tree of the project is the map of the project: a model that
+          ;; has it does not walk the project to find out what is in it.
+          (let ((tree (yeah-digest-tree-text (yeah-acp--workspace-root state))))
+            (if (stringp tree)
+                (format "\nThe files of the project you are working in:\n%s\nThe tree is a map, not a task: read the files it names.\n"
+                        tree)
+              ""))))
 
 (defun yeah-acp--make-control (state)
   "Return the controller of STATE.

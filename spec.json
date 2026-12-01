@@ -5430,6 +5430,31 @@
       "register": "fact",
       "control": "sed -i 's|  (if (null queue)|  (if nil|' lib/yeah-input.el",
       "waiver": null
+    },
+    {
+      "id": "the-tree-of-the-project-rides-in-the-system-prompt",
+      "text": "The system prompt of a session carries the tree of the project the session works in: a model that has the map of the project does not walk the project to find out what is in it.  The live run of 2026-12-01 read the project with the shell, and two hundred and eighty-two of its four hundred and eighty-one calls were reads and searches that the tree answers in one line.  The map rides in the system prompt and not in the question of the person, because the system prompt travels with every request and no compaction folds it away, and because the question is the question.",
+      "scope": [
+        "lib/yeah-product.el",
+        "lib/yeah-acp.el",
+        "lib/yeah-digest.el",
+        "tests/checks/check-the-tree-of-the-project-rides-in-the-system-prompt.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-tree-of-the-project-rides-in-the-system-prompt.el"
+        }
+      ],
+      "falsifier": "the system prompt of a session carries no tree of the project, or the tree names the files of the machine and not the files of the project",
+      "register": "fact",
+      "control": "sed -i 's|(let ((tree (yeah-digest-tree-text root)))|(let ((tree nil))|' lib/yeah-product.el",
+      "waiver": null
     }
   ]
 }
