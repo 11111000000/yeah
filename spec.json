@@ -4879,7 +4879,7 @@
       ],
       "falsifier": "the prompt of the compaction carries the whole journal printed as Elisp, or it does not say how much of the result is not shown, or the fold is computed from a payload that was cut before the fold",
       "register": "fact",
-      "control": "sed -i 's|(yeah-context-fold payload yeah-context-result-limit)|payload|' lib/yeah-context.el",
+      "control": "sed -i 's|(yeah-context-fold payload limit)|payload|' lib/yeah-context.el",
       "waiver": null
     },
     {
@@ -5030,7 +5030,7 @@
       ],
       "falsifier": "the prompt of the model does not carry the summary of the last compaction after the run wrote more records than the transcript of the run carries",
       "register": "fact",
-      "control": "sed -i 's|(yeah-session-project (yeah-turn-session turn))|(yeah-session-records (yeah-turn-session turn))|' lib/yeah-turn.el",
+      "control": "sed -i 's#(dolist (record records)#(dolist (record (cl-remove-if (lambda (r) (equal \"compaction\" (plist-get r :type))) records))#' lib/yeah-turn.el",
       "waiver": null
     },
     {
