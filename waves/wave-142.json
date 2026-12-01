@@ -1,0 +1,27 @@
+{
+  "id": "wave-142",
+  "title": "the list of the run is an obligation",
+  "intent": "The list of the tasks of a run is the plan of the model, and a model that keeps a plan is a model that can be held to it.  The live run of 2026-12-01 closed the task that held its report and went on with the work for twenty minutes; nothing in the kernel noticed, because the list was a piece of advice and the harness did not read it.  The wave makes the list an obligation: when every task of the list of the run is done and the model asks for another tool, the run asks the model for its report instead of another call, and the tool the model asked for does not run.  The tasks belong to the run that wrote them, so the list of a run is the list of that run and not the list of the run before it; the task events of the journal carry the run that wrote them.",
+  "touches": [
+    "lib/yeah-turn.el",
+    "lib/yeah-todo.el",
+    "tests/checks/check-the-list-of-the-run-is-an-obligation.el",
+    "docs/PLAN.md",
+    "waves/wave-142.json",
+    "spec.json"
+  ],
+  "checks": [
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev check tests/checks/check-the-list-of-the-run-is-an-obligation.el",
+    "./scripts/dev check tests/checks/check-todo.el",
+    "./scripts/dev check tests/checks/check-a-run-that-spends-its-call-budget-asks-for-its-report.el"
+  ],
+  "claims": [
+    "the-list-of-the-run-is-an-obligation"
+  ],
+  "commitment": [],
+  "objection": "The demand of the run costs the model a turn, and a model that wants to check its own work without naming that work in the list is refused.  The answer: the model may add a task for that work and do it; the tools of the list are exempt from the demand, so the list is never a trap.  A second objection: the wave reads the list of the run from the journal, and the task events that were written before the wave carry no run; the answer: an event without a run belongs to no run, and a run whose list the journal cannot name has no list to read -- the wave does not guess and does not fall back on the list of the session.  A third objection: a run that keeps no list at all is a run that the wave does not touch, and a model that plans in its head is free to go on doing so; the answer: that is true, and the wave is not a plan for the model -- the plan of a run that wants one is a list the model writes for itself.  The wave claims no number of calls: it claims that a closed list is not ignored.",
+  "refuted_by": "a model that closed every task of its list calls another tool and the tool runs, or the run never asks for the report, or the list of a run holds a task of another run",
+  "note": "Measured on 2026-12-01: the check of the wave plays the shape of the live run with a fake model -- it adds a task, closes it, asks for a tool the list does not name and is asked for its report, and then calls `finish' -- and it passes in about three tenths of a second.  With the control (the run does not read the list, by `sed' over `lib/yeah-turn.el') the check falls with its own words -- 'the tool the list does not name ran 1 times: the list of the run was only advice' and 'the run never asked for the report: the journal holds no demand' (exit 1).  The unit tests of the project pass with the wave: 502 tests, 502 results as expected, 0 unexpected (`./scripts/dev ert tests/unit/*.el').  The byte-compilation of `lib/' is clean.  The journal of the run of the check shows the whole shape: the two task events carry the run that wrote them, the tool the list does not name has no request in the journal at all, the demand is a nudge that names the closed tasks, and the run ends through `finish'."
+}

@@ -63,6 +63,16 @@ It is the journal the turn wrote the permission decision of the call into.")
 A call that was refused by the rules never reaches its tool, so it never
 counts; a call that runs takes one count back.")
 
+(defvar yeah-todo--dispatch-run-id nil
+  "The run whose allowed todo call is waiting to run, or nil.
+The tasks of a run belong to the run that wrote them: a session that
+served two runs holds the list of the first one and the list of the second
+one, and the second run has no business in the list of the first.")
+
+(defvar yeah-todo--run-id nil
+  "The run the todo tools act for, or nil when the run is unknown.
+A run that binds the journal of its tools by hand binds the run with it.")
+
 (defun yeah-todo--check-session (session)
   "Return SESSION when it is a session, and signal `user-error' otherwise."
   (unless (and (consp session)
@@ -132,23 +142,45 @@ in the order they were added."
   (yeah-todo--check-session session)
   (yeah-todo--items-in (yeah-session-records session)))
 
-(defun yeah-todo-add (session text)
+(defun yeah-todo-items-of-run (session run-id)
+  "Return the tasks that the run RUN-ID of SESSION added.
+The tasks of a session belong to the run that added them: a session that
+served two runs holds the list of the first one and the list of the second
+one, and the second run has no business in the list of the first."
+  (yeah-todo--check-session session)
+  (yeah-todo--items-in
+   (cl-remove-if-not (lambda (record)
+                       (equal run-id (plist-get record :run_id)))
+                     (yeah-session-records session))))
+
+(defun yeah-todo--write (session operation items run-id)
+  "Write the todo event of OPERATION with ITEMS into SESSION.
+RUN-ID is the run the event belongs to, or nil when the run is unknown.
+The event names its run, so that a reader of the journal can tell the list
+of one run from the list of the next one in the same session."
+  (if run-id
+      (yeah-events-write-with-context session "todo" (list :run_id run-id)
+                                      :items items :operation operation)
+    (yeah-events-write session "todo" :items items :operation operation)))
+
+(defun yeah-todo-add (session text &optional run-id)
   "Add the task TEXT to the list of SESSION and return the new task.
 The task is written into the journal of SESSION as a `todo' event, and it
-starts as `pending'."
+starts as `pending'.  RUN-ID is the run the task belongs to."
   (yeah-todo--check-session session)
   (yeah-todo--check-text text)
   (let* ((items (yeah-todo-items session))
          (item (list :id (yeah-todo--next-id items)
                      :text text
                      :status "pending")))
-    (yeah-events-write session "todo" :items (vector item) :operation "add")
+    (yeah-todo--write session "add" (vector item) run-id)
     item))
 
-(defun yeah-todo-update (session id &optional status text)
+(defun yeah-todo-update (session id &optional status text run-id)
   "Update the task ID of SESSION and return the task as it is now.
 STATUS and TEXT are what change; at least one of them must be given.
-Signals `user-error' when there is no task ID or when nothing changes."
+RUN-ID is the run the task belongs to.  Signals `user-error' when there is
+no task ID or when nothing changes."
   (yeah-todo--check-session session)
   (unless (and (stringp id) (not (string-empty-p id)))
     (signal 'user-error
@@ -169,7 +201,7 @@ Signals `user-error' when there is no task ID or when nothing changes."
     (let ((changed (list :id id
                           :text (or text (plist-get item :text))
                           :status (or status (plist-get item :status)))))
-      (yeah-events-write session "todo" :items (vector changed) :operation "update")
+      (yeah-todo--write session "update" (vector changed) run-id)
       changed)))
 
 (defun yeah-todo--observe (session type fields _id)
@@ -178,7 +210,8 @@ TYPE is the type of the event, FIELDS the fields it carries."
   (when (and (equal type "permission-decision")
              (equal (plist-get fields :effect) "allow")
              (member (plist-get fields :action) yeah-todo--tool-names))
-    (setq yeah-todo--dispatch-session session)
+    (setq yeah-todo--dispatch-session session
+          yeah-todo--dispatch-run-id (plist-get fields :run_id))
     (cl-incf yeah-todo--dispatch-pending)))
 
 (defun yeah-todo--install-observer ()
@@ -186,26 +219,36 @@ TYPE is the type of the event, FIELDS the fields it carries."
   (unless (memq #'yeah-todo--observe yeah-events-write-functions)
     (add-to-list 'yeah-events-write-functions #'yeah-todo--observe)))
 
-(defun yeah-todo--current-session ()
-  "Return the journal the todo tools act on.
-The binding of the run comes first.  When no run bound one, the journal of
-the run whose allowed call is waiting to run is used.  A call with neither
-is refused: there is no journal to write into."
+(defun yeah-todo--current-target ()
+  "Return the journal and the run that the todo tools act on.
+The result is a cons: the journal in the car and the run in the cdr.  The
+binding of the run comes first.  When no run bound one, the journal of the
+run whose allowed call is waiting to run is used, and with it the run that
+call belongs to.  A call with neither is refused: there is no journal to
+write into."
   (cond
    (yeah-todo--session
-    yeah-todo--session)
+    (cons yeah-todo--session yeah-todo--run-id))
    ((and yeah-todo--dispatch-session (> yeah-todo--dispatch-pending 0))
     (cl-decf yeah-todo--dispatch-pending)
-    yeah-todo--dispatch-session)
+    (cons yeah-todo--dispatch-session yeah-todo--dispatch-run-id))
    (t
     (signal 'user-error
             (list "yeah-todo: this call has no journal: the run did not bind one")))))
 
+(defun yeah-todo--current-session ()
+  "Return the journal the todo tools act on.
+See `yeah-todo--current-target' for the rules of the choice."
+  (car (yeah-todo--current-target)))
+
 (defmacro yeah-todo-with-session (session &rest body)
   "Run BODY with SESSION as the journal the todo tools act on.
-The binding is request-local: it lasts for the dynamic extent of BODY."
+The binding is request-local: it lasts for the dynamic extent of BODY.
+The run is not bound here: a run that binds the journal by hand has no run
+to name, and its tasks belong to no run."
   (declare (indent 1) (debug t))
-  `(let ((yeah-todo--session ,session))
+  `(let ((yeah-todo--session ,session)
+         (yeah-todo--run-id nil))
      ,@body))
 
 (defun yeah-todo--describe (item)
@@ -218,8 +261,9 @@ The binding is request-local: it lasts for the dynamic extent of BODY."
 (defun yeah-todo-add-tool (text)
   "Add the task TEXT to the list of the run and return the result.
 The result tells the model what the task is and where it stands."
-  (let* ((session (yeah-todo--current-session))
-         (item (yeah-todo-add session text)))
+  (let* ((target (yeah-todo--current-target))
+         (session (car target))
+         (item (yeah-todo-add session text (cdr target))))
     (yeah-result-ok
      (format "Added task %s: %s"
              (plist-get item :id) (plist-get item :text))
@@ -230,8 +274,9 @@ The result tells the model what the task is and where it stands."
 (defun yeah-todo-update-tool (id &optional status text)
   "Update the task ID of the run and return the result.
 STATUS and TEXT are what change; at least one of them must be given."
-  (let* ((session (yeah-todo--current-session))
-         (item (yeah-todo-update session id status text)))
+  (let* ((target (yeah-todo--current-target))
+         (session (car target))
+         (item (yeah-todo-update session id status text (cdr target))))
     (yeah-result-ok
      (format "Task %s is now %s: %s"
              (plist-get item :id)
