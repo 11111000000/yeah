@@ -1,0 +1,22 @@
+{
+  "id": "wave-138",
+  "title": "the run that studies a project is measured before and after",
+  "intent": "The waves 133 to 137 changed the kernel of Yeah, and a change of the kernel is a claim until it is measured.  The measurement is one question against one repository with one model: `изучи проект и проанализируй', the repository of Yeah, MiniMax-M3.1-Flash.  The wave adds the instrument of the measurement to the benchmark of the repository (`bench/measure-a-study.el'), records the run that came before the waves -- the live session of 2026-12-01 in the journal of the service -- and records the runs that came after.  The wave also changes one thing that the measurement found: the prelude of the harness did not name the tool that tells what the run has cost, and the model of the three live runs never called it -- a tool that the registry holds and that the model does not know, is a tool that does not exist.",
+  "touches": [
+    "bench/measure-a-study.el",
+    "lib/yeah-gptel.el",
+    "docs/LIVE-EVIDENCE.md",
+    "docs/PLAN.md",
+    "waves/wave-138.json",
+    "spec.json"
+  ],
+  "checks": [
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev ert tests/unit/*.el"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "A measurement of one question against one repository is one sample of one model on one day, and the numbers of the provider move: the run of the waves of 2026-12-01 answered the question in thirty-three minutes, and the run of the same day at 07:07 answered it in six.  The answer is that the wave records the samples with their dates and their commands, and that the verdict of the wave is not the number but the shape: the run that came before asked the tools of the shell four hundred and eighty-one times, and the runs that came after stopped at the budget of the calls and asked for the report.  A second objection: the question is about the project of Yeah, and the project changes under the question; the run of 07:07 studied a tree that carried the changes of the waves, and the run of the journal studied a tree of the main.  The answer is that the controlled runs study one tree -- a clean checkout of the main -- and the harness under test is the tree of the waves, so that the only difference between the two runs is the harness.  A third objection: the instrument is new, and a new instrument measures what its author wanted to measure.  The answer is that the instrument writes the records of the journal of the run and counts them, and that the numbers it writes can be read out of the journal by hand.",
+  "refuted_by": "the runs of the waves do not cost less than the run of the journal, or the tool that tells the cost of the run is never called and never advertised",
+  "note": "Measured on 2026-12-01 with MiniMax-M3.1-Flash against `api.minimaxi.chat' (the responses API), the same question and the same repository.  BEFORE: the live session of the service (the journal of the session `session-4-2ec805' of 2026-12-01 05:09-05:43 UTC) -- 481 calls of the tools, 290 requests to the provider, 33.5 minutes, nine compactions of the context, 754656 tokens on the input, and a report.  AFTER, first sample (the instrument of the wave, the code of the waves 133 to 136, the repository under study carried the changes of the waves): 202 calls of the tools, 111 requests, 6.3 minutes, one compaction, 455923 tokens on the input -- and the run FAILED: the request of the summary of the context was dropped by the provider, the kernel took the drop for a refusal of the model, and the second overflow ended the run with a reason that was not true.  That failure is the wave 137.  AFTER, second and third samples: the model of the runs did not call the tool `run-status' once in three runs -- the registry holds it and the prelude did not name it; the wave names it in the prelude.  The unit tests of the project pass: 502 tests, 502 results as expected, 0 unexpected."
+}

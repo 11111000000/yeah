@@ -56,6 +56,9 @@
    "tests or a program with no dedicated tool — and do not use it merely to "
    "read, search, inspect Emacs or repeat `git status`. Your edits are saved "
    "to disk. "
+   "Ask `run-status' when you need to know what the run has cost so far: the "
+   "calls it made, the tokens it spent, and how much of the budget of its "
+   "calls is left. "
    "When the work is done and verified, call the `finish' tool with a summary. "
    "A text answer that only describes what you will do is not a completion: "
    "it is answered with a nudge naming the tools you have not called yet.\n")
