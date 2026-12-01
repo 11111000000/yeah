@@ -1,0 +1,25 @@
+{
+  "id": "wave-148",
+  "title": "the measure names the mixture and the refusal",
+  "intent": "The instrument of the study compares the code of one checkout with the code of another, and what it wrote down before this wave could not say how the run worked: it counted the calls of the tools but not which tools they were, and it said nothing about the refusal of the budget of the calls.  The live run of 2026-12-01 spent the budget of its calls and the run swallowed the calls; the code after the wave 147 shows the refusal to the model instead, and an instrument that cannot name either the mixture of the tools or the refusal cannot compare the code before the wave with the code after it.  The wave moves the projection of the measured journal into its own module, which the check holds against records it made up, and the instrument runs on it.",
+  "touches": [
+    "bench/measure-report.el",
+    "bench/measure-a-study.el",
+    "tests/checks/check-the-measure-names-the-mixture-and-the-refusal.el",
+    "docs/PLAN.md",
+    "waves/wave-148.json",
+    "spec.json"
+  ],
+  "checks": [
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev check tests/checks/check-the-measure-names-the-mixture-and-the-refusal.el"
+  ],
+  "claims": [
+    "the-measure-names-the-mixture-and-the-refusal"
+  ],
+  "commitment": [],
+  "objection": "The instrument counts the refusals of every kind together, so a refusal of the shell guard and a refusal of the budget land in the same number.  The answer: the count is the count of the calls that did not run, and the number beside it names the thing the wave 147 promises -- whether one of the refusals was the budget refusal the model reads; the check holds both apart.  A second objection: a projection of a journal the instrument made itself is the instrument grading its own work.  The answer: the projection is a pure function of the records, the check feeds it records the check made up, and the control breaks the counting of the refusals in the projection itself -- the instrument does not take part in its own verdict.  A third objection: the numbers are of no use while no run has been measured with them.  The answer: that is the point of the wave -- the instrument must be able to say it before the run happens, not after.",
+  "refuted_by": "the outcome of the instrument does not name the tools that ran with their counts, or it does not say how many calls the run refused, or it does not say whether a refusal was the result the model read",
+  "note": "Measured on 2026-12-01: the check feeds the projection records the check made up -- two calls of `bash' that ran, one `read', one `project-digest', one `finish', and one call of `bash' the run refused with the refusal of the budget in its payload -- and it passes in under a fifth of a second (177 ms).  It holds four things: the mixture counts the two bash calls and not the refused one, the outcome says that the run refused one call, the outcome says that the refusal was the result the model read, and the outcome survives `json-encode' with both the mixture and the refusal in it.  The control bites four ways at once: it takes the refusal out of the counting, and the check falls with 'the outcome says the run refused 0 calls, not the one the journal holds', with 'the outcome does not say that the refusal was the result the model read: nil', with 'the mixture counts 3 bash calls, not the two that ran' -- the refused call lands in the work of the tool -- and with 'a refusal of another kind is counted as the refusal the model read' (exit 1).  The unit tests pass: 502 tests, 502 results as expected, 0 unexpected.  The byte-compilation of lib/ is clean.  What the wave does not do: it does not run a live measurement -- the first run measured with the new fields is the one that follows the restart of the deployed agent."
+}

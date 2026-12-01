@@ -34,6 +34,8 @@
 (require 'cl-lib)
 (require 'json)
 
+(require 'measure-report)
+
 (defun measure--env (&rest names)
   "Return the value of the first of NAMES that the environment holds."
   (let ((value nil))
@@ -43,22 +45,6 @@
           (when (and (stringp candidate) (not (string-blank-p candidate)))
             (setq value candidate)))))
     value))
-
-(defun measure--number (records type)
-  "Return how many records of TYPE the RECORDS hold."
-  (length (cl-remove-if-not (lambda (record)
-                              (equal type (plist-get record :type)))
-                            records)))
-
-(defun measure--sum (records type field)
-  "Return the sum of FIELD over the records of TYPE in RECORDS."
-  (let ((sum 0))
-    (dolist (record records)
-      (when (equal type (plist-get record :type))
-        (let ((value (plist-get record field)))
-          (when (numberp value)
-            (setq sum (+ sum value))))))
-    sum))
 
 (defun measure--system-prompt (root)
   "Return the system prompt of the run against the repository ROOT.
@@ -132,27 +118,12 @@ of the project in it."
       (while (and (not (yeah-turn-done turn))
                   (< (float-time) deadline))
         (accept-process-output nil 0.05)))
-    (let ((records (yeah-session-records session)))
-      (list :prompt prompt
-            :root root
-            :model model
-            :wall-seconds (- (float-time) started)
-            :state (yeah-turn-state turn)
-            :done (yeah-turn-done turn)
-            :tool-calls (measure--number records "tool-request")
-            :tool-ends (measure--number records "tool-end")
-            :requests (measure--number records "usage")
-            :compactions (measure--number records "compaction")
-            :nudges (measure--number records "nudge")
-            :input-tokens (measure--sum records "usage" :input)
-            :output-tokens (measure--sum records "usage" :output)
-            :journal (plist-get session :path)
-            :answer (let ((record (cl-find-if
-                                   (lambda (candidate)
-                                     (equal "finish" (plist-get candidate :type)))
-                                   records)))
-                       (when record
-                         (plist-get record :summary)))))))
+    (measure-report--outcome prompt root model
+                             (plist-get session :path)
+                             started
+                             (yeah-turn-state turn)
+                             (yeah-turn-done turn)
+                             (yeah-session-records session))))
 
 (let* ((args (let ((rest (append command-line-args-left nil)))
                 (while (and rest (not (equal (car rest) "--")))

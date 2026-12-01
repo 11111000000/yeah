@@ -3162,6 +3162,33 @@ to reconstruct it from the history of the sessions.  The first list is work an
 agent may do; the second list is the work only the owner may decide, and no
 agent may decide it silently (`docs/PLAN.md` §13).
 
+### 16.171 Сервер ждёт, пока работает модель — **2026-12-01**
+
+**Что это.**  Волна 149 локализует и чинит спин из §17.1.  Сервер ACP, который обслужил запрос, должен потом ждать:
+ход модели прошёл, инструменты осели, ответ ушёл клиенту, труба клиента открыта — и сервер ждёт, и во время хода, и
+после него.
+
+**Что сделано.**  Петля найдена: насос провода (`yeah-wire-pump-until`) ждал предикат через
+`accept-process-output` с нулём секунд — ожидание, которое ничего не отдаёт планировщику, — а serve-цикл ACP
+прокачивал его после каждого обработанного сообщения, пока жив ход.  Насос теперь спит пятьдесят миллисекунд между
+оборотами, и две канарейки держат починку: одна меряет сам насос, другая обслуживает запрос, транспорт которого
+отвечает через три секунды — как думает модель — и держит CPU сервера во время хода и простой после него против
+своих границ.  Попутно починился контроль старого клейма о тихом сервере: его sed ждал сна в проводе, который волна
+до этого заменила занятым насосом, — теперь sed снова кусается.
+
+**Что измерено.**  Проверка насоса качает три секунды с предикатом, который никогда не держится, и меряет CPU своего
+же процесса из stat-файла — тем же способом, каким был измерен сам дефект: насос со сном стоит 0,010 секунды,
+насос без сна — 0,620 секунды под нагрузкой хоста, а контроль клейма вставляет петлю, которая жжёт 10,9 секунды
+CPU независимо от загрузки хоста, и проверка падает с «the pump spun: it cost 9.890 seconds of CPU over three
+seconds, the bound is 0.150» (exit 1).  Канарейка обслуженного запроса проходит с починенным насосом (12 с:
+старт сервера, три секунды «мышления», шесть секунд окна) и падает под контролем тем же седом (exit 1).
+Контроль старого клейма о тихом сервере кусается снова: «the silent server spun: it cost 8.000 seconds of CPU
+in 10 seconds, the bound is 0.100» (exit 1).  Байт-компиляция `lib/` чистая.
+
+**Что это не делает.**  Канарейка работает на выдуманном транспорте: она доказывает ядро и провод сервера на
+обслуженном пути; клиент настоящего провайдера держит живой прогон, а не канарейка.  И волна не трогает клиента,
+который бросает процесс сервера с открытой трубой, — это поверхность плагина Paseo, не этого репозитория.
+
 ### 17.1 The open work of the code
 
 **The delegation (Stage 7, after wave 36).**
@@ -3342,6 +3369,18 @@ the integration with Paseo (docs/PASEO-INTEGRATION.md) and are still open.
   of the provider, and the loop itself is not localized yet.  The client that
   leaves the process behind is the plugin that spawned it: nothing closes the
   pipe of the server when the session of the agent is over.
+  **Localized and repaired on 2026-12-01 (wave 149).**  The loop was the pump
+  of the wire: `yeah-wire-pump-until` waited for a predicate with
+  `accept-process-output` at zero seconds, which yields nothing, and the serve loop
+  of ACP pumped it after every handled message while a turn was live -- so the
+  server burned a core for as long as the model worked.  The pump now sleeps
+  for fifty milliseconds between the turns, and two canaries hold the repair:
+  one measures the pump itself, the other serves a request whose transport
+  answers after three seconds and holds the CPU of the server during the
+  served turn and the idle after it against their bounds.  The canary runs a
+  fake transport, so what it proves is the kernel and the wire on the served
+  path; the client of the real provider is caught by the live run, not by the
+  canary.
 
 **The rest of the surface, found on 2026-11-18.**  The list above is the
 surface as it was on 2026-11-16 and as the plan of the owner names it
@@ -10612,3 +10651,30 @@ bound the run» (exit 1).  Проверки двух клеймов, чей ме
 **Что это не делает.**  Волна не обещает, что модель послушается: она обещает, что модель прочтёт отказ.  Модель может
 прочитать отказ и позвать инструмент снова — тогда прогон кончится неудачей, и это честно: отчёт не написан.  И волна
 не измеряет живого прогона: длина прогона — дело замера (`bench/measure-a-study.el`), а не этой волны.
+
+### 16.170 Прибор замера называет смесь инструментов и отказ бюджета — **2026-12-01**
+
+**Что это.**  Прибор замера сравнивает код одного чекaута с кодом другого, но то, что он записывал до этой волны, не
+могло сказать, **как** работал прогон: он считал вызовы инструментов, не называя их, и не говорил ничего об отказе
+бюджета вызовов.  Живой прогон 2026-12-01 потратил бюджет вызовов, и прогон проглотил вызовы; код после волны 147
+показывает отказ модели вместо молчания — и прибор, который не может назвать ни смесь инструментов, ни отказ, не может
+сравнить код до волны с кодом после неё.
+
+**Что сделано.**  Проекция журнала замера вынесена в свой модуль (`bench/measure-report.el`),
+который проверка держит против выдуманных записей — прибору нужен живой провайдер, проекции его журнала нужны только
+записи.  Итог замера называет теперь: каждый инструмент, который прошёл, со своим числом; сколько вызовов прогон
+отказал; был ли один из отказов тем результатом, который прочла модель; и как длин ответ.  Вызов, который прогон
+отказал, не считается работой инструмента — он считается отказом.
+
+**Что измерено.**  Проверка кормит проекцию выдуманными записями — два прошедших вызова `bash`, один
+`read`, один `project-digest`, один `finish` и один вызов `bash`, который прогон отказал с отказом бюджета в
+нагрузке — и проходит за пятую часть секунды (177 мс).  Контроль кусается четырьмя способами сразу: он убирает отказ из
+подсчёта, и проверка падает с «the outcome says the run refused 0 calls, not the one the journal holds», с «the
+outcome does not say that the refusal was the result the model read: nil», с «the mixture counts 3 bash calls, not the
+two that ran» — отказанный вызов попадает в работу инструмента — и с «a refusal of another kind is counted as the
+refusal the model read» (exit 1).  Модульные тесты проходят: 502 теста, 502 результата как ожидалось, 0 неожиданных.
+Байт-компиляция `lib/` чистая.
+
+**Что это не делает.**  Волна не измеряет живой прогон — она делает прибор, которым такой прогон измеряется.  И прибор
+считает отказы всяких видов одним числом, а видность называет отдельно: отказ оболочки и отказ бюджета ложатся в один
+счётчик, и проверка держит их рознь.

@@ -5338,6 +5338,80 @@
       "waiver": null
     },
     {
+      "id": "the-measure-names-the-mixture-and-the-refusal",
+      "text": "The instrument of the study names the mixture of the tools its run used and the refusal of the budget its run met: the outcome counts every tool that ran with its count, says how many calls the run refused, and says whether one of those refusals was the result the model read.  The live run of 2026-12-01 spent the budget of its calls and the run swallowed the calls; an instrument that cannot say so cannot compare the code before the wave with the code after it.",
+      "scope": [
+        "bench/measure-report.el",
+        "bench/measure-a-study.el",
+        "tests/checks/check-the-measure-names-the-mixture-and-the-refusal.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-measure-names-the-mixture-and-the-refusal.el"
+        }
+      ],
+      "falsifier": "the outcome of the instrument does not name the tools that ran with their counts, or it does not say how many calls the run refused, or it does not say whether a refusal was the result the model read",
+      "register": "fact",
+      "control": "sed -i 's|(eq (plist-get record :ok) :false)|nil|' bench/measure-report.el",
+      "waiver": null
+    },
+    {
+      "id": "the-wire-pump-waits-with-a-sleep",
+      "text": "The pump of the wire waits with a sleep between the turns of its loop: a wait that polls the event loop without a sleep burns a whole core while the model of the run thinks.  The spin of PLAN 17.1 was read out of this loop: the pump of 2026-12-01 waited with no sleep, and the server that served the live study carried the spin into the measurement.  The pump now sleeps for fifty milliseconds between the turns, and the check measures the CPU of its own process over three seconds of pumping: the pump that sleeps costs about a hundredth of a second, and the pump that spins costs seconds.",
+      "scope": [
+        "lib/yeah-wire.el",
+        "lib/yeah-acp.el",
+        "lib/yeah-mcp.el",
+        "lib/yeah-session-mcp.el",
+        "tests/checks/check-the-wire-pump-waits-with-a-sleep.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-wire-pump-waits-with-a-sleep.el"
+        }
+      ],
+      "falsifier": "the pump of the wire polls the event loop without a sleep, or a pump that runs for seconds costs more than five per cent of a core",
+      "register": "fact",
+      "control": "sed -i 's|(accept-process-output nil 0.05)|(progn (let ((n 0)) (while (< n 100000000) (setq n (1+ n)))) (accept-process-output nil 0.05))|' lib/yeah-wire.el",
+      "waiver": null
+    },
+    {
+      "id": "the-server-does-not-spin-on-a-served-request",
+      "text": "A server that has served a request must then wait: the turn of the model ran, the tools settled, the answer went back to the client, and the pipe of the client stays open -- and the server waits, both during the turn and after it.  The canary serves a request whose transport answers after three seconds, the way a model thinks before it answers, and holds the CPU of the server during the served turn against a bound of one and a half seconds, and the idle that follows it, with the pipe of the client open, against one per cent of a core.  The transport of the canary is a fake one: what it proves is the kernel and the wire of the server; the client of the real provider is caught by the live run, not by the canary.",
+      "scope": [
+        "lib/yeah-wire.el",
+        "lib/yeah-acp.el",
+        "tests/checks/check-the-server-does-not-spin-on-a-served-request.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-server-does-not-spin-on-a-served-request.el"
+        }
+      ],
+      "falsifier": "the CPU of the server during a served request costs past the bound, or the idle of the server after a served request burns past one per cent of a core while the pipe of the client stays open",
+      "register": "fact",
+      "control": "sed -i 's|(accept-process-output nil 0.05)|(progn (let ((n 0)) (while (< n 100000000) (setq n (1+ n)))) (accept-process-output nil 0.05))|' lib/yeah-wire.el",
+      "waiver": null
+    },
+    {
       "id": "the-agent-can-ask-what-its-run-has-cost",
       "text": "The model of a run can ask what the run has cost: the tool `run-status' tells it the calls of the tools it has made, the requests it has sent, the tokens the provider reported, the compactions of its context, the nudges it has received, how much of the budget of the calls is left, and the task of the run.  A model that cannot see the cost of its run cannot stop in time: the live run of 2026-12-01 made four hundred and eighty-one calls of the tools before it answered, and nothing in its context said that it had spent a great deal.",
       "scope": [
