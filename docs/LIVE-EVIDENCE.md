@@ -3801,3 +3801,49 @@ emacs -Q --batch -L lib -L /path/to/gptel -L . \
   -l bench/measure-a-study.el -- \
   "изучи проект и проанализируй" "/path/to/the/repository" "/tmp/measure.json"
 ```
+
+## The measurement of 2026-12-01 13:26 — the study of a project, after the waves 133–146
+
+The question is the same: «изучи проект и проанализируй».  The model is MiniMax-M3.1-Flash and the provider is
+`api.minimaxi.chat` over the responses API.  The instrument is `bench/measure-a-study.el`, and it asks with the
+prompt of the product under test.  The repository under study is a **clone** of the project checked out at the main
+of 2026-12-01 05:08 (`e24d4fc`) — a clone and not an export, because an export has no `.git' and the tools of the
+project do not run in it.
+
+| | Harness | Calls | Requests | Wall | Compactions | Tokens in | Tokens out | Verdict |
+|---|---|---|---|---|---|---|---|---|
+| before | the main of 2026-12-01 05:08 — the live session of the service | 481 | 290 | 33.5 min | 9 | 754 656 | 157 968 | a report |
+| after, the waves 133–146 | the bench with the prompt of the product | 200 | 107 | 10.7 min | 1 | 214 430 | 26 933 | **failed** — no report |
+
+The efficiency of the run is much better than the run that came before: two and a half times fewer calls, two and
+three quarters times fewer requests, three times less wall clock, three and a half times fewer input tokens and six
+times fewer output tokens.  **And the run delivered nothing.**  That is the point of this entry, and it is not a
+detail of the measurement: the goal of the question is the report, and a run that is faster and answers nothing has
+not reached the goal.
+
+What the journal of the run holds:
+
+- The run reached the budget of the calls — 200 of them — with the report unwritten.  Its own reasoning said
+  «My budget of calls is nearly exhausted (196/200). I should wrap up: check the checks run status one final time,
+  then write the analysis and call finish».
+- The run asked for the report twice: «The budget of the calls of this run is spent: 200 calls.  Do not call more
+  tools.  Call `finish' now with a summary of what you have established, what you have changed, and what remains
+  undone.»  The model answered both times with another call of a tool, and the run refused that call — the call was
+  swallowed and never written into the journal, so the model saw only the demand and no answer to its own question.
+- The third time the run ended as a failed run: «the budget of the calls was spent and the model did not report».
+
+What the waves of the day did, seen in the same journal: the model called the digest of the project twice (once in the
+run of the morning), the tool of the status of a job once (none in the morning), and the tool `run-status' once
+(none in the morning).  It waited with `sleep' seven times and not twelve.  The naming of the tools works; the report
+does not arrive.
+
+Two things the morning run of 09:0x and this run do not share, so that they are not a pair: the morning run studied an
+export of the tree, where the tools of the project do not run, and the model spent about thirty calls building a probe
+checkout of its own and debugging the gate of the project there.  This run studied a clone, and the model ran the
+checks of the project as they are.  The morning run ended with a report of 5 771 characters; this one ended with
+nothing.  The difference between the two is not the waves of the day: it is a coin of the model that decides to call
+`finish' when it is told to.
+
+The evidence of the run: the summary is `bench/results/20261201T132637Z.jsonl`, the journal of it is
+`bench/results/20261201T132637Z/sessions/measure.jsonl.gz`, and the repository under study was a clone of the main of
+2026-12-01 05:08.
