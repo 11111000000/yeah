@@ -60,6 +60,18 @@
             (setq sum (+ sum value))))))
     sum))
 
+(defun measure--system-prompt (root)
+  "Return the system prompt of the run against the repository ROOT.
+The prompt is the prompt of the product: the harness under test builds it,
+so the measurement measures the product and not an instrument of it.  The
+harness that has no prompt of its own gets the prelude of the harness and
+the directory, which is what the product asked before the prompt had a map
+of the project in it."
+  (if (fboundp 'yeah-product--system-prompt)
+      (yeah-product--system-prompt root)
+    (concat yeah-gptel-prelude
+            (format "\nYou are working in the directory %s.\n" root))))
+
 (defun measure--run (prompt root)
   "Run PROMPT against the repository ROOT and return the outcome."
   (require 'gptel)
@@ -68,6 +80,7 @@
   (require 'yeah-control)
   (require 'yeah-gptel)
   (require 'yeah-perm)
+  (require 'yeah-product)
   (require 'yeah-session)
   (require 'yeah-turn)
   (let* ((key (measure--env "YEAH_MEASURE_KEY" "YEAH_ACP_KEY" "YEAH_TEST_KEY"))
@@ -104,7 +117,7 @@
              (yeah-gptel-request request callback
                                  :backend backend
                                  :model (intern model)
-                                 :system (format "You are working in the directory %s.\n" root)
+                                 :system (measure--system-prompt root)
                                  :tools (mapcar #'yeah-gptel-tool-for (yeah-tools-names))))
            #'yeah-approval-policy-decision
            nil 3))

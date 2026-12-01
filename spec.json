@@ -5525,6 +5525,29 @@
       "register": "fact",
       "control": "sed -i 's|write the list of the |write a note of the |' lib/yeah-gptel.el",
       "waiver": null
+    },
+    {
+      "id": "the-measurement-asks-with-the-prompt-of-the-product",
+      "text": "The measurement of a run asks the model with the prompt of the product under test: a measurement that asks with a prompt of its own measures another agent than the one the person talks to.  The instrument of the measurement used to build a prompt of its own -- one line that named the directory of the repository -- while the product asks with the prelude of the harness and, since wave 141, with the map of the project in it.",
+      "scope": [
+        "bench/measure-a-study.el",
+        "tests/checks/check-the-measurement-asks-with-the-prompt-of-the-product.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-measurement-asks-with-the-prompt-of-the-product.el"
+        }
+      ],
+      "falsifier": "the instrument of the measurement asks with a prompt of its own and not with the prompt of the product",
+      "register": "fact",
+      "control": "sed -i 's|(yeah-product--system-prompt root)|(yeah-product--no-prompt-here root)|' bench/measure-a-study.el",
+      "waiver": null
     }
   ]
 }

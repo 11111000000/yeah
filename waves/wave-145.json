@@ -1,0 +1,25 @@
+{
+  "id": "wave-145",
+  "title": "the measurement asks with the prompt of the product",
+  "intent": "The instrument of the measurement built a system prompt of its own: one line that named the directory of the repository.  The product asks with the prelude of the harness and, since wave 141, with the map of the project in it, and a measurement that asks with another prompt measures another agent than the one the person talks to.  The wave makes the instrument ask with the prompt of the product under test, and it keeps the run of the study of 2026-12-01 with the numbers of the three rows: the run that came before, the run of the waves 133-139 and the run of the waves 133-143.",
+  "touches": [
+    "bench/measure-a-study.el",
+    "tests/checks/check-the-measurement-asks-with-the-prompt-of-the-product.el",
+    "docs/LIVE-EVIDENCE.md",
+    "docs/PLAN.md",
+    "waves/wave-145.json",
+    "spec.json"
+  ],
+  "checks": [
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev check tests/checks/check-the-measurement-asks-with-the-prompt-of-the-product.el"
+  ],
+  "claims": [
+    "the-measurement-asks-with-the-prompt-of-the-product"
+  ],
+  "commitment": [],
+  "objection": "The instrument and the product are different things, and a measurement that runs the product asks with the prompt of the person as well: the instrument has no person.  The answer: the prompt of the product is the prompt that the product sends, and the person is the one who asks the question; the instrument asks the question of the person and measures what the product does with it.  A second objection: the row of the run that came before was measured by the service and not by the bench, so the pair is not a pair of one instrument.  The answer: the asymmetry is named in the evidence, and it is the asymmetry the pair of the waves 133-139 already had; the two rows of the bench are the pair of one instrument, and they differ by the prompt.  A third objection: the wave promises no number of calls, because the number of calls of the run is the budget and not the work.  The answer: that is exactly what the evidence says, and the numbers that are left -- the tokens, the requests and the length of the report -- are the numbers the wave trusts.",
+  "refuted_by": "the instrument of the measurement asks with a prompt of its own and not with the prompt of the product",
+  "note": "Measured on 2026-12-01: the run of the study of the waves 133-143 against the clean checkout of the main of 05:08 took 26.5 minutes, made 201 calls of the tools (the budget of two hundred and the call of `finish`), asked the provider 128 times, spent 132 096 input tokens and 42 397 output tokens, and ended in the state `completed` with a report of 5 771 characters that is an analysis of the project.  The run of the waves 133-139 against the same checkout with the prompt of the instrument spent 208 835 input tokens and 52 168 output tokens, asked the provider 154 times and wrote a report of 3 702 characters.  The run that came before -- the live session of the service of 05:09 -- made 481 calls, asked the provider 290 times and spent 754 656 input tokens.  The check of the wave reads the instrument and the prompt of the product, and passes in about a third of a second; with the control (the instrument asks with a prompt of its own, by `sed' over `bench/measure-a-study.el') the check falls with its own words -- 'the instrument of the measurement does not ask with the prompt of the product' (exit 1).  The unit tests of the project pass with the wave: 502 tests, 502 results as expected, 0 unexpected.  The evidence of the run -- the summary and the journal of it -- is written to `bench/results/', which the repository ignores: the evidence of a live run is a local artifact and not a file of the tree."
+}
