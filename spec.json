@@ -5455,6 +5455,30 @@
       "register": "fact",
       "control": "sed -i 's|(let ((tree (yeah-digest-tree-text root)))|(let ((tree nil))|' lib/yeah-product.el",
       "waiver": null
+    },
+    {
+      "id": "the-list-of-the-run-is-an-obligation",
+      "text": "The list of the tasks of a run is an obligation and not a piece of advice: a model that closed every task of its list and then calls another tool is asked by the run for its report instead of another call, and the tool it asked for does not run.  The tasks belong to the run that wrote them, so the list of a run is the list of that run and not the list of the run before it.  The live run of 2026-12-01 closed the task that held its report and went on with the work for twenty minutes, and the run asked it for the report only when the budget of the calls ran out.",
+      "scope": [
+        "lib/yeah-turn.el",
+        "lib/yeah-todo.el",
+        "tests/checks/check-the-list-of-the-run-is-an-obligation.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-list-of-the-run-is-an-obligation.el"
+        }
+      ],
+      "falsifier": "a model that closed every task of its list calls another tool and the tool runs, or the run never asks for the report, or the list of a run holds a task of another run",
+      "register": "fact",
+      "control": "sed -i 's|(yeah-turn--tasks-done-p turn new)|nil|' lib/yeah-turn.el",
+      "waiver": null
     }
   ]
 }

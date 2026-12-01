@@ -54,6 +54,7 @@
 (require 'yeah-process)
 (require 'yeah-scheduler)
 (require 'yeah-run-context)
+(require 'yeah-todo)
 
 ;; A tool of the model is a gptel-tool struct when gptel is loaded, and a
 ;; plist with a :name key otherwise; the checks use the latter.
@@ -757,6 +758,52 @@ the budget of the calls does not stand in the way of the end."
                           (equal "finish" (yeah-turn--tool-name (nth 0 call))))
                         calls))))
 
+(defconst yeah-turn--report-exempt-tools
+  '("finish" "todo_add" "todo_update" "todo_list")
+  "The tools a model may call when every task of its list is done.
+The run that asks for the report must let the model answer: the tool that
+ends the run and the tools of the list itself are the answer, and a model
+that has more work to do names that work in the list.")
+
+(defun yeah-turn--tasks-done-p (turn calls)
+  "Return non-nil when every task of the run of TURN is done.
+CALLS are the calls the model asks for now.  A batch that calls the tool
+that ends the run or a tool of the list itself is the answer of the model
+and not work that the list forbids.
+
+The list of the tasks is the plan of the model, and a model that closed
+every task of its plan and then calls another tool contradicts itself: the
+live run of 2026-12-01 closed the task that held its report and went on
+with the work for twenty minutes, and the run asked it for the report only
+when the budget of the calls ran out."
+  (let* ((session (yeah-turn-session turn))
+         (items (and session
+                     (yeah-todo-items-of-run session (yeah-turn-id turn)))))
+    (and items
+         (cl-every (lambda (item)
+                     (equal "done" (plist-get item :status)))
+                   items)
+         (not (cl-find-if (lambda (call)
+                            (member (yeah-turn--tool-name (nth 0 call))
+                                    yeah-turn--report-exempt-tools))
+                          calls)))))
+
+(defun yeah-turn--tasks-text (turn)
+  "Return the question that asks the model of TURN to report or to name more.
+The question names the tasks that are done, so that the model sees what its
+list holds and does not have to read the list again to answer."
+  (let* ((session (yeah-turn-session turn))
+         (items (and session
+                     (yeah-todo-items-of-run session (yeah-turn-id turn)))))
+    (format (concat "Every task of your list is done (%s).  Do not call more "
+                    "tools without naming the work that is left: call "
+                    "`finish' now with a summary of what you have established "
+                    "and what remains undone, or add a task for the work that "
+                    "is left and do it.")
+            (if items
+                (mapconcat #'yeah-todo--describe items "; ")
+              "none"))))
+
 (defun yeah-turn--report-text (turn)
   "Return the question that asks the model of TURN for its report."
   (format (concat "The budget of the calls of this run is spent: %d calls.  "
@@ -765,32 +812,34 @@ the budget of the calls does not stand in the way of the end."
                   "what remains undone.")
           (yeah-turn-max-calls turn)))
 
-(defun yeah-turn--end-on-call-budget (turn)
-  "End TURN when the budget of its calls is spent and the model did not report.
-The run ends as a failed run: a run that calls the tools for ever does not
-finish, and a run that ends as if it had finished is a false success.  The
-record names the budget and the calls that were made, so that the reader of
-the journal sees the cause and not only the verdict."
+(defun yeah-turn--end-on-report (turn reason)
+  "End TURN when the run asked for the report and the model did not give one.
+The run ends as a failed run: a run that is asked to report and does not
+report does not finish, and a run that ends as if it had finished is a false
+success.  The record names the reason of the demand and the calls that were
+made, so that the reader of the journal sees the cause and not only the
+verdict."
   (yeah-turn--write turn "unfinished"
                     (yeah-turn--context
                      turn nil (yeah-turn-turn-event-id turn))
-                    :payload (format "the budget of the calls was spent: the run made %d calls of the tools and the model did not report"
+                    :payload (format "%s: the run made %d calls of the tools and the model did not report"
+                                     reason
                                      (yeah-turn-calls turn))
-                    :reason "the budget of the calls was spent")
+                    :reason reason)
   (yeah-turn--fail turn
-                   "the budget of the calls was spent and the model did not report"))
+                   (format "%s and the model did not report" reason)))
 
-(defun yeah-turn--ask-for-report (turn transport answerer)
+(defun yeah-turn--ask-for-report (turn transport answerer text reason)
   "Ask the model of TURN for its report instead of another call.
+TEXT is what the model is told, REASON is the short name of the demand.
 The demand is written into the journal as a record of its own, so that a
 reader of the journal sees that the run asked and the model did not answer.
 A model that asks for the report twice and does not report is a model that
 is not going to report, and the run ends."
   (if (>= (yeah-turn-wrap-ups turn) yeah-turn-default-max-wrap-ups)
-      (yeah-turn--end-on-call-budget turn)
+      (yeah-turn--end-on-report turn reason)
     (cl-incf (yeah-turn-wrap-ups turn))
-    (let ((text (yeah-turn--report-text turn)))
-      (yeah-turn--write turn "nudge"
+    (yeah-turn--write turn "nudge"
                         (yeah-turn--context
                          turn nil (yeah-turn-turn-event-id turn))
                         :payload text
@@ -798,7 +847,7 @@ is not going to report, and the run ends."
                         :budget (yeah-turn-max-calls turn)
                         :demand (yeah-turn-wrap-ups turn))
       (yeah-turn--tick turn 'nudge)
-      (yeah-turn--ask turn text transport answerer))))
+      (yeah-turn--ask turn text transport answerer)))
 
 (defun yeah-turn--facts (turn)
   "Return the facts of TURN: what the run has cost so far.
@@ -832,13 +881,22 @@ lost either."
       nil)
      ((eq (yeah-turn-state turn) 'deciding)
       (yeah-turn--tick turn 'stream-end)
-      (if (yeah-turn--calls-budget-spent-p turn new)
-          ;; The budget of the calls of the run is spent: the run asks for
-          ;; the report instead of another call.
-          (yeah-turn--ask-for-report turn transport answerer)
-        (progn
-          (yeah-turn--tick turn 'tool-call)
-          (yeah-turn--dispatch-batch turn answerer new transport))))
+      (cond
+       ((yeah-turn--calls-budget-spent-p turn new)
+        ;; The budget of the calls of the run is spent: the run asks for
+        ;; the report instead of another call.
+        (yeah-turn--ask-for-report turn transport answerer
+                                   (yeah-turn--report-text turn)
+                                   "the budget of the calls was spent"))
+       ((yeah-turn--tasks-done-p turn new)
+        ;; Every task of the plan of the model is closed and the model asks
+        ;; for another tool: the run asks for the report.
+        (yeah-turn--ask-for-report turn transport answerer
+                                   (yeah-turn--tasks-text turn)
+                                   "the list of the tasks of the run is done"))
+       (t
+        (yeah-turn--tick turn 'tool-call)
+        (yeah-turn--dispatch-batch turn answerer new transport))))
      (t
       (setf (yeah-turn-pending-calls turn)
             (append (yeah-turn-pending-calls turn) (list new)))
