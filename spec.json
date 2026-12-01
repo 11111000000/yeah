@@ -5479,6 +5479,52 @@
       "register": "fact",
       "control": "sed -i 's|(yeah-turn--tasks-done-p turn new)|nil|' lib/yeah-turn.el",
       "waiver": null
+    },
+    {
+      "id": "the-model-is-asked-for-independent-calls-at-once",
+      "text": "The system prompt asks the model to ask for independent calls in one answer: the calls of one answer run at the same time, so five reads asked for together cost one turn and not five.  Thirty-six percent of the answers of the live run of 2026-12-01 carried exactly one call, and the harness could have run them together.",
+      "scope": [
+        "lib/yeah-gptel.el",
+        "tests/checks/check-the-model-is-asked-for-independent-calls-at-once.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-model-is-asked-for-independent-calls-at-once.el"
+        }
+      ],
+      "falsifier": "the system prompt of a session does not ask the model for independent calls in one answer",
+      "register": "fact",
+      "control": "sed -i 's|Ask for independent calls in one answer|Ask for one call at a time|' lib/yeah-gptel.el",
+      "waiver": null
+    },
+    {
+      "id": "the-model-is-told-that-the-list-of-its-tasks-is-an-obligation",
+      "text": "The system prompt tells the model that the list of its tasks is an obligation and not a note: it writes the list before the work that takes more than one step and keeps it current.  A model that does not know that writes no list, and the demand of wave 142 has nothing to read.",
+      "scope": [
+        "lib/yeah-gptel.el",
+        "tests/checks/check-the-model-is-told-that-the-list-of-its-tasks-is-an-obligation.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-model-is-told-that-the-list-of-its-tasks-is-an-obligation.el"
+        }
+      ],
+      "falsifier": "the system prompt of a session does not tell the model that the list of its tasks is an obligation",
+      "register": "fact",
+      "control": "sed -i 's|write the list of the |write a note of the |' lib/yeah-gptel.el",
+      "waiver": null
     }
   ]
 }

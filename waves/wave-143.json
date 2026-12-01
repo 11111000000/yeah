@@ -1,0 +1,28 @@
+{
+  "id": "wave-143",
+  "title": "the model is asked for independent calls at once",
+  "intent": "The calls of one answer run at the same time: the harness has a scheduler, and the tools that do not touch the same resource do not wait for each other.  A model that asks for one read at a time pays a turn for every read, and thirty-six percent of the answers of the live run of 2026-12-01 carried exactly one call.  The system prompt asks the model to ask for independent calls at once -- the prompt travels with every request, so the ask is in front of the model before its first thought.  The same prompt says plainly that the list of the tasks is an obligation and not a note: the model writes the list before the work that takes more than one step and keeps it current, so that the demand of wave 142 has a list to read.",
+  "touches": [
+    "lib/yeah-gptel.el",
+    "tests/checks/check-the-model-is-asked-for-independent-calls-at-once.el",
+    "tests/checks/check-the-model-is-told-that-the-list-of-its-tasks-is-an-obligation.el",
+    "docs/PLAN.md",
+    "waves/wave-143.json",
+    "spec.json"
+  ],
+  "checks": [
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev check tests/checks/check-the-model-is-asked-for-independent-calls-at-once.el",
+    "./scripts/dev check tests/checks/check-the-model-is-told-that-the-list-of-its-tasks-is-an-obligation.el",
+    "./scripts/dev check tests/checks/check-the-tree-of-the-project-rides-in-the-system-prompt.el"
+  ],
+  "claims": [
+    "the-model-is-asked-for-independent-calls-at-once",
+    "the-model-is-told-that-the-list-of-its-tasks-is-an-obligation"
+  ],
+  "commitment": [],
+  "objection": "A prompt cannot make a model batch: the model decides how many calls it asks for, and the sentence in the prompt is advice like every other sentence.  The answer: the sentence is not the mechanism and does not pretend to be -- the mechanism is the scheduler, which already runs the calls of a batch at the same time (the claim `tools-run-in-parallel').  What the wave changes is the number of calls in a batch, and the number of the answers that carried exactly one call is what the measurement of wave 145 reads.  A second objection: the sentence about the list makes the model write lists it does not need, and a list of one task is a turn spent on a note.  The answer: the list is written with one call and it saves the run the wandering that the live run of 2026-12-01 showed; a model that keeps no list is not touched by the wave at all.  A third objection: the wave claims no number.  The number is the business of the measurement of wave 145, and the wave refuses to promise a figure that was not measured.",
+  "refuted_by": "the system prompt of a session does not ask the model for independent calls in one answer, or it does not tell the model that the list of its tasks is an obligation",
+  "note": "Measured on 2026-12-01: both checks of the wave read the system prompt of the two paths -- the interactive one and the one of ACP -- and pass in about a third of a second each.  The control of the first claim replaces the ask (`sed' over `lib/yeah-gptel.el') and the check falls with its own words -- 'the system prompt of the interactive path does not ask for independent calls at once' (exit 1).  The control of the second claim replaces the words about the list and its check falls with its own words as well -- 'the system prompt of the path of ACP does not ask for the list of the tasks' (exit 1).  The check of the tree of the project still passes: the prompt grew and the map is still there."
+}
