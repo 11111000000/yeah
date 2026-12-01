@@ -1,0 +1,26 @@
+{
+  "id": "wave-134",
+  "title": "a run that spends its call budget asks for its report",
+  "intent": "The live run of 2026-12-01 made four hundred and eighty-one calls of the tools for a question that the digest of the project answers in one, and nothing in the kernel stopped it.  The budgets of the kernel bound the tokens of the context, the nudges, the refusals and the retries, and not the work of the run: a model that keeps acting never spends the budget of the nudges, because a nudge that a model answered with a call is paid back, and a run that keeps calling the tools lives for ever.  The wave gives the run a budget of the calls.  When the budget is spent the run stops calling the tools and asks the model for its report; a model that reports ends the run with the report, and a model that does not report ends the run as a failed run that names the budget of the calls as the reason.  The budget rides with the question of the run, so that the model knows how much of it is left before it spends it.",
+  "touches": [
+    "lib/yeah-turn.el",
+    "lib/yeah-events.el",
+    "tests/checks/check-a-run-that-spends-its-call-budget-asks-for-its-report.el",
+    "docs/PLAN.md",
+    "waves/wave-134.json",
+    "spec.json"
+  ],
+  "checks": [
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev check tests/checks/check-a-run-that-spends-its-call-budget-asks-for-its-report.el",
+    "./scripts/dev check tests/checks/check-the-model-sees-the-run.el"
+  ],
+  "claims": [
+    "a-run-that-spends-its-call-budget-asks-for-its-report"
+  ],
+  "commitment": [],
+  "objection": "A budget of the calls is a number that the wave chose, and a run that is cut off in the middle of a real task loses the work it did not finish: the live run of 2026-12-01 needed four hundred and eighty-one calls because it read the project with the shell instead of with the tools the kernel has.  The answer is that the budget is a custom (`yeah-turn-default-max-calls') and the owner may widen it, and that the budget does not throw the work away: the run asks for its report and the report says what was established and what remains, so that a run that is cut off leaves a report and not a silence.  A second objection: a demand for the report is a nudge, and the budget of the nudges does not pay for it, so that the supervision of the run and the budget of the calls are two budgets and not one.  The answer is that they measure different things: the nudges measure a model that talks and does not act, and the budget of the calls measures a model that acts and does not stop.  A third objection: the demand for the report is a record of the type `nudge', and the vocabulary of the events grew three optional fields for it; a reader of an older journal does not see them, and that is the truth of a journal: the fields that a reader of an old record does not know are the fields that the record did not have.",
+  "refuted_by": "the run calls the tools past the budget of its calls, or the run never asks for its report, or a run that does not report ends as a completed job",
+  "note": "Measured on 2026-12-01: the check of the wave takes about half a second on the honest tree and passes; with the control (the budget is taken out of the kernel by `sed' over `lib/yeah-turn.el') the check falls with its own words -- 'the run made 39 calls of the tools and the budget was 5: the budget of the calls did not bound the run' and 'the run never asked for its report' (exit 1).  The unit tests of the project pass with the wave: 502 tests, 502 results as expected, 0 unexpected (`./scripts/dev ert tests/unit/*.el').  The byte-compilation of `lib/` is clean.  The check of the wave plays a model that calls the tools again and again and never calls the tool that ends the run: the run makes five calls, asks for its report twice, and ends as a failed run whose journal says that the budget of the calls was the reason."
+}
