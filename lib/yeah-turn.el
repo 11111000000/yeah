@@ -829,25 +829,92 @@ verdict."
   (yeah-turn--fail turn
                    (format "%s and the model did not report" reason)))
 
-(defun yeah-turn--ask-for-report (turn transport answerer text reason)
-  "Ask the model of TURN for its report instead of another call.
-TEXT is what the model is told, REASON is the short name of the demand.
+(defun yeah-turn--refuse-calls (turn calls transport answerer reason text budget)
+  "Refuse CALLS, and let the model read the refusal where it made the call.
+TRANSPORT asks the model, ANSWERER answers the requests of permission.
+REASON is the short name of the reason of the refusal, TEXT is what the
+model reads as the result of its call, and BUDGET is the budget of the
+calls of the run, or nil when the refusal is not about that budget.
+
+A call that the run does not allow is refused, and the refusal is the
+result of the call: the model asked for a tool, the tool did not run, and
+the model reads why.  A run that swallows the call leaves the model with a
+question and no answer to it, and the model asks the same question again:
+the live run of 2026-12-01 asked for its report twice, the run swallowed
+both calls, and the report was never written.
+
 The demand is written into the journal as a record of its own, so that a
 reader of the journal sees that the run asked and the model did not answer.
-A model that asks for the report twice and does not report is a model that
-is not going to report, and the run ends."
+A model that asks again after the refusal spends the budget of the demands,
+and the run ends as a failed run that names the reason."
   (if (>= (yeah-turn-wrap-ups turn) yeah-turn-default-max-wrap-ups)
       (yeah-turn--end-on-report turn reason)
     (cl-incf (yeah-turn-wrap-ups turn))
-    (yeah-turn--write turn "nudge"
-                        (yeah-turn--context
-                         turn nil (yeah-turn-turn-event-id turn))
-                        :payload text
-                        :calls (yeah-turn-calls turn)
-                        :budget (yeah-turn-max-calls turn)
-                        :demand (yeah-turn-wrap-ups turn))
-      (yeah-turn--tick turn 'nudge)
-      (yeah-turn--ask turn text transport answerer)))
+    (cl-incf (yeah-turn-nudges turn))
+    (let ((fields (list :payload text
+                         :calls (yeah-turn-calls turn)
+                         :demand (yeah-turn-wrap-ups turn))))
+      (when budget
+        (plist-put fields :budget budget))
+      (apply #'yeah-turn--write turn "nudge"
+             (yeah-turn--context turn nil (yeah-turn-turn-event-id turn))
+             fields))
+    (yeah-turn--refuse-batch turn calls text transport answerer)))
+
+(defun yeah-turn--refuse-batch (turn calls text transport answerer)
+  "Write the refusal of CALLS into the journal and give it to the model.
+TEXT is what the model reads as the result of every call of the batch.
+
+The refusal is written at the place of the call: the request of the call
+and the refusal of it, so that a reader of the log tells a refusal from a
+call that never came.  The refusal is not a call of a tool, and the budget
+of the calls does not count it: the budget bounds the work of the run, and
+the refusal is the answer that ends the work.
+
+The result of the call is delivered to the model the way the result of a
+call that ran is delivered, so that the model reads the refusal where it
+asked for the work.  A provider that gave no way to answer the call is
+asked again with the demand, which is what the model reads then."
+  (let ((results (make-vector (length calls) nil))
+        (index 0)
+        (refusal (format "The call was refused: %s" text)))
+    (dolist (call calls)
+      (let* ((name (yeah-turn--tool-name (nth 0 call)))
+             (args (yeah-tools-normalize-args name (nth 1 call)))
+             (kind (yeah-tools-kind name))
+             (named-args (yeah-tools-named-args name args))
+             (tool-call-id (format "%s-refusal-%d" (yeah-turn-id turn)
+                                    (yeah-turn-wrap-ups turn)))
+             (request-event-id
+              (yeah-turn--write turn "tool-request"
+                                (yeah-turn--context
+                                 turn tool-call-id (yeah-turn-turn-event-id turn))
+                                :tool name :args (format "%S" (yeah-mask-value args))
+                                :kind kind
+                                :named_args (yeah-mask-value named-args))))
+        (aset results index (yeah-result-error refusal))
+        (yeah-turn--write turn "tool-end"
+                          (yeah-turn--context turn tool-call-id request-event-id)
+                          :tool name :ok :false :payload refusal)
+        (setq index (1+ index))))
+    ;; The calls of the batch settled: they are refused, and the keys of
+    ;; them are free again, so that the model may ask for the same tool.
+    (yeah-turn--release-calls turn calls)
+    ;; The machine of the run says what happened: the call of the model was
+    ;; answered, and the answer was a refusal.
+    (yeah-turn--tick turn 'tool-call)
+    (yeah-turn--tick turn 'tool-end)
+    (yeah-turn--tick turn 'budget-ok)
+    (if (cl-every (lambda (call) (null (nth 2 call))) calls)
+        ;; The provider gave no way to answer the call where it was made:
+        ;; the run asks the model again, and the demand is what it reads.
+        (progn
+          (yeah-turn--tick turn 'continue)
+          (yeah-turn--ask turn text transport answerer))
+      (setf (yeah-turn-pending-results turn)
+            (append (yeah-turn-pending-results turn)
+                    (list (cons calls results))))
+      (yeah-turn--continue-batch turn))))
 
 (defun yeah-turn--facts (turn)
   "Return the facts of TURN: what the run has cost so far.
@@ -883,17 +950,20 @@ lost either."
       (yeah-turn--tick turn 'stream-end)
       (cond
        ((yeah-turn--calls-budget-spent-p turn new)
-        ;; The budget of the calls of the run is spent: the run asks for
-        ;; the report instead of another call.
-        (yeah-turn--ask-for-report turn transport answerer
-                                   (yeah-turn--report-text turn)
-                                   "the budget of the calls was spent"))
+        ;; The budget of the calls of the run is spent: the run refuses the
+        ;; call, and the model reads the refusal as the result of it.
+        (yeah-turn--refuse-calls turn new transport answerer
+                                 "the budget of the calls was spent"
+                                 (yeah-turn--report-text turn)
+                                 (yeah-turn-max-calls turn)))
        ((yeah-turn--tasks-done-p turn new)
         ;; Every task of the plan of the model is closed and the model asks
-        ;; for another tool: the run asks for the report.
-        (yeah-turn--ask-for-report turn transport answerer
-                                   (yeah-turn--tasks-text turn)
-                                   "the list of the tasks of the run is done"))
+        ;; for another tool: the run refuses the call, and the model reads
+        ;; the refusal as the result of it.
+        (yeah-turn--refuse-calls turn new transport answerer
+                                 "the list of the tasks of the run is done"
+                                 (yeah-turn--tasks-text turn)
+                                 nil))
        (t
         (yeah-turn--tick turn 'tool-call)
         (yeah-turn--dispatch-batch turn answerer new transport))))
@@ -1285,7 +1355,11 @@ whether the run had an effect at all.  A record that says `without an effect'
 when the run called its tools is a false record."
   (let* ((empty (yeah-turn-silent-nudges turn))
          (results (yeah-turn-result-nudges turn))
-         (plans (- (yeah-turn-nudges turn) empty results))
+         ;; The demands for the report are nudges too, and they are not the
+         ;; model describing its next step: they are counted apart, so that
+         ;; the record of the run says what the model did.
+         (plans (- (yeah-turn-nudges turn) empty results
+                   (yeah-turn-wrap-ups turn)))
          (calls (yeah-turn-calls turn))
          (parts (delq nil
                       (list (when (> empty 0)

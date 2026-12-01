@@ -132,8 +132,13 @@ report and must end without one."
                     records))
 
 (defun yeah-check--tool-ends (records)
-  "Return the records of the calls of the tools in RECORDS."
-  (yeah-check--records-of-type records "tool-end"))
+  "Return the records of the calls of the tools that ran in RECORDS.
+A call that the run refused is not a call of a tool: the tool did not run,
+and the record of it says that it failed.  The budget of the calls bounds
+the work of the run, and a refusal is the answer that ends the work."
+  (cl-remove-if-not (lambda (record)
+                      (not (eq (plist-get record :ok) :false)))
+                    (yeah-check--records-of-type records "tool-end")))
 
 (defun yeah-check--failures (result)
   "Return the ways in which the run did not ask for its report and end."
