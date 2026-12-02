@@ -62,7 +62,7 @@ call of a tool is the run that called it."
   (list
    (list :name "run-status"
          :description
-         "Tell what this run has cost so far: the calls of the tools it has made, the requests it has sent to the provider, the tokens the provider reported, the compactions of its context, the nudges it has received, and how much of the budget of its calls is left. Call it when you need to know whether the work is nearly done; it reads nothing and changes nothing."
+         "Tell what this run has cost so far: tool calls, requests to the provider, the tokens the provider reported, compactions, nudges, and how much of the budget of the calls is left. It reads nothing and changes nothing."
          :input nil
          :kind "read"
          :risk "read"
