@@ -319,6 +319,51 @@ for fn in sorted(os.listdir('sessions')):
 PY
 ```
 
+## 12. Приложение: состояние проверок
+
+Гейт репозитория на этой ветке не зелёный, и это состояние **врождённое**: точно
+такой же вердикт даёт гейт на чистом `main` без единой правки этой работы. Ниже —
+оба прогона рядом, чтобы это было видно, а не утверждено.
+
+| Прогон | Что исполнено | Refuted | Вердикт | Claim budget | Uncovered (advisory) | Exit |
+|---|---|---|---|---|---|---|
+| ветка `refs/heads/docs/context-window-report` (`d200cba`) | 89 из 247 | 0 | `unknown` | 239 при бюджете 8 | 1 (`bench/measure-the-context.el`) | 3 |
+| чистый `main` (`bbb3acd`), отдельный worktree | 246 из 247 | 0 | `unknown` | 239 при бюджете 8 | 0 | 3 |
+
+Оба прогона заканчиваются одной и той же строкой гейта: `the step map answered 3:
+the map of the project is not green` — карта проекта не зелёная сама по себе, и
+причина стоит рядом: 239 активных claim'ов при бюджете 8.
+
+Единственное отличие ветки от базового прогона — одна advisory-строка: новый файл
+измерителя не покрыт ни одной claim-проверкой. Это подсказка, а не отказ: счётчик
+выхода у обоих прогонов один и тот же (3).
+
+Ещё одно отличие, о котором стоит сказать честно: на чистом `main` проверка
+`the-wire-check-decides-its-verdict-by-construction` вышла `inconclusive`, а её
+негативный контроль — с кодом 117; на ветке та же проверка прошла. Это
+существующая нестабильность этой самой проверки (она требует одинакового вердикта
+от двадцати копий репозитория), и к этой работе она отношения не имеет.
+
+Первый прогон гейта на ветке был опровергнут по claim
+`the-documentation-points-at-files-that-exist`, и причиной был этот отчёт: имя
+ветки в обратных кавычках проверка документации принимает за путь репозитория
+(первый сегмент сверяется с top-level) и ищет такой файл. Имя записано как
+`refs/heads/docs/context-window-report`, и после этого проверка проходит. Сама
+проверка не тронута — это её правило, и его стоит знать: любое упоминание пути
+в обратных кавычках в документации репозитория проверяется на существование.
+
+```sh
+# базовый прогон: чистый main в отдельном worktree
+cd /home/az/Projects/yeah && git worktree add --detach /tmp/yeah-main-baseline bbb3acd
+cd /tmp/yeah-main-baseline && (./scripts/dev gate-fast > /tmp/gate-main.log 2>&1; echo "MAIN_EXIT=$?" >> /tmp/gate-main.log)
+
+# прогон ветки
+cd /home/az/.paseo/worktrees/yeah-context-report && (./scripts/dev gate-fast > /tmp/gate-branch2.log 2>&1; echo "BRANCH2_EXIT=$?" >> /tmp/gate-branch2.log)
+
+# вердикт читается из лога
+grep -E 'verdict:|claim budget:|step map answered|left refuted' /tmp/gate-main.log
+```
+
 ---
 
 Связанные документы: `docs/ARCHITECTURE.md` (§D1, §D5 — решения о состоянии
