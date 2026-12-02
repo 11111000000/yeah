@@ -178,7 +178,8 @@ SOFAR the records that came before RECORD."
       (list :calls 1))
      ((equal "usage" type)
       (list :usage (list :input (or (plist-get record :input) 0)
-                          :output (or (plist-get record :output) 0))))
+                          :output (or (plist-get record :output) 0)
+                          :cached (or (plist-get record :cached) 0))))
      ((equal "compaction" type)
       (list :conversation (mtc-est (or (plist-get record :summary) ""))))
      ((equal "tool-request" type)
@@ -236,14 +237,16 @@ provider is read from the records of the usage."
            (prompt-total (apply #'+ (mapcar (lambda (r) (plist-get r :prompt)) requests)))
            (reported-in (apply #'+ (mapcar (lambda (r) (plist-get r :input)) usage-rows)))
            (reported-out (apply #'+ (mapcar (lambda (r) (plist-get r :output)) usage-rows)))
+           (reported-cached
+            (apply #'+ (mapcar (lambda (r) (plist-get r :cached)) usage-rows)))
            (wire (+ sent (* n mtc-static-tokens)))
            (conversation-total (+ mtc-static-tokens conversation))
            (size (yeah-context-size records))
            (usage (yeah-context-usage records)))
-      (princ (format "%-10s requests=%-4d calls=%-4d | sent=%-9d (static %d x %d) | transcript=%-8d prompt=%-7d | reported in=%-8d out=%-7d | wire=%-9d conversation=%-9d ratio=%.1f | kernel ctx=%d (est=%d latest=%d)\n"
+      (princ (format "%-10s requests=%-4d calls=%-4d | sent=%-9d (static %d x %d) | transcript=%-8d prompt=%-7d | reported in=%-8d out=%-7d cached=%-8d | wire=%-9d conversation=%-9d ratio=%.1f | kernel ctx=%d (est=%d latest=%d)\n"
                      id n calls sent mtc-static-tokens n
                      transcript-total prompt-total
-                     reported-in reported-out
+                     reported-in reported-out reported-cached
                      wire conversation-total
                      (if (> conversation-total 0) (/ (float wire) conversation-total) 0.0)
                      size
@@ -252,6 +255,7 @@ provider is read from the records of the usage."
       (list :id id :requests n :calls calls
             :sent sent :transcript transcript-total :prompt prompt-total
             :reported-in reported-in :reported-out reported-out
+            :reported-cached reported-cached
             :wire wire :conversation conversation-total
             :ctx size))))
 

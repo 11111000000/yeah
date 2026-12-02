@@ -3379,11 +3379,12 @@
     },
     {
       "id": "the-journal-holds-the-usage-of-a-request-once",
-      "text": "The journal holds the usage of a request once: the road to the answer -- the reasoning of the model, the result of a tool that ran, the sentinel of a stream that is over -- carries the same tokens as the answer and does not write them again.",
+      "text": "The journal holds the usage of a request once: every shape of one response of the provider -- the reasoning of the model, the text it writes, the tool it calls, the result of a tool that ran, the sentinel of a stream, the empty message after the batch of the tools -- carries the same numbers, and the run writes the usage when numbers it has not written arrive: a conversation that does not grow is not a new request.",
       "scope": [
         "lib/yeah-answer.el", "lib/yeah-turn.el",
         "tests/support/yeah-session-usage-model.el",
-        "tests/checks/check-the-journal-holds-the-usage-of-a-request-once.el"
+        "tests/checks/check-the-journal-holds-the-usage-of-a-request-once.el",
+        "tests/checks/check-the-usage-of-one-response-is-written-once.el"
       ],
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
@@ -3394,11 +3395,15 @@
         {
           "kind": "verifier",
           "spec": "./scripts/dev check tests/checks/check-the-journal-holds-the-usage-of-a-request-once.el"
+        },
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-usage-of-one-response-is-written-once.el"
         }
       ],
-      "falsifier": "the journal holds two records of the usage of one request, or the answer to the prompt carries the tokens of the request twice, or the record of the usage holds other tokens than the ones the provider reported, or the control of the claim does not make the check fail by its own assertion",
+      "falsifier": "the journal holds two records with the numbers of one request, or the request whose numbers grew is not written, or the record of the usage holds other tokens than the ones the provider reported, or the control of the claim does not make the check fail by its own assertion",
       "register": "fact",
-      "control": "sed -i 's|(not (yeah-answer-road-p answer))|t|' lib/yeah-turn.el",
+      "control": "sed -i 's|(not (equal numbers (yeah-turn-last-usage turn)))|t|' lib/yeah-turn.el",
       "waiver": null
     },
     {
@@ -5784,6 +5789,30 @@
       "falsifier": "a job of a run is still running after the run ended",
       "register": "fact",
       "control": "sed -i 's|^    (yeah-process-cancel-run (yeah-turn-id turn))|    (when nil (yeah-process-cancel-run (yeah-turn-id turn)))|' lib/yeah-turn.el",
+      "waiver": null
+    },
+    {
+      "id": "the-journal-holds-the-cache-of-the-provider",
+      "text": "The journal holds the cache of the provider: the usage record of a request holds the tokens the provider wrote into the cache and the tokens it served from the cache, when the provider reported them, and a provider that reported nothing leaves the fields out.",
+      "scope": [
+        "lib/yeah-turn.el", "lib/yeah-context.el", "lib/yeah-events.el",
+        "bench/measure-the-context.el",
+        "tests/checks/check-the-usage-of-one-response-is-written-once.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "low",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-usage-of-one-response-is-written-once.el"
+        }
+      ],
+      "falsifier": "a usage record holds other cache numbers than the provider reported, or a provider that reported the cache leaves the field out, or the run counts the cache it did not write, or the control of the claim does not make the check fail by its own assertion",
+      "register": "fact",
+      "control": "sed -i 's|(when (numberp cached) (list :cached cached))|(list :cached 0)|' lib/yeah-turn.el",
       "waiver": null
     }
   ]

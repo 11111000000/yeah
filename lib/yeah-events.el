@@ -95,7 +95,8 @@
      :required (:kind :reason)
      :optional (:input_id))
     (:type "usage"
-     :required (:input :output))
+     :required (:input :output)
+     :optional (:cache :cached))
     (:type "todo"
      :required (:items :operation))
     (:type "error"
