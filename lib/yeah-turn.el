@@ -996,7 +996,10 @@ lost either."
 (defun yeah-turn--deliver-results (batches steering)
   "Deliver the results of BATCHES to the model of the turn.
 STEERING is what the person said while the tools ran; it rides with the
-first result."
+first result.  Every result is folded with the limit of the kind of the
+call that made it -- the fold and the limit the transcript of the run
+already read -- so the conversation of the provider carries what the
+model reads and not a bounded string the model never sees whole."
   (let ((batch-index 0)
         (clarification
          (mapconcat (lambda (input)
@@ -1009,7 +1012,11 @@ first result."
             (index 0))
         (dolist (call calls)
           (let ((continue (nth 2 call))
-                (value (concat (yeah-result-model-text (aref results index))
+                (value (concat (yeah-context-fold
+                                (yeah-result-model-text (aref results index))
+                                (yeah-context-result-limit-of
+                                 (yeah-tools-kind
+                                  (yeah-turn--tool-name (nth 0 call)))))
                                (if (zerop batch-index) clarification ""))))
             (when continue
               (funcall continue value)))
