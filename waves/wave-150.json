@@ -1,0 +1,30 @@
+{
+  "id": "wave-150",
+  "title": "the answer of bash names the job it started",
+  "intent": "The harness promised the model a handle it never gave.  The description of the tool `bash' said that the tool answers with the id of the job it started, and the system prompt said that a command that runs long answers with the id of a job, and the checks of the words of the promise were green -- but the promise itself was never kept: the id of the job lived in the metadata of the result, and the text the model reads carries the content of the result and nothing else.  The live run of 2026-12-01 showed the price of the promise that is not kept: the model called `job-status' with the id \"none\" and read the answer \"unknown job: none\", it could not run the gate of the project at all (the tool refused a timeout of 1200 seconds), it started the gate by hand with `nohup', and it read the log of the gate thirty times -- one call per question, each of them a new process, while the run waited.  The wave keeps the promise: every answer of the tool carries the id of the job and the state of the job, the answer of a command that wrote nothing is not empty, a command that outlives the wait of its call is answered with the handle of its job while the job lives on, and the run that started a job cancels it when the run ends.",
+  "touches": [
+    "lib/yeah-process.el",
+    "lib/yeah-result.el",
+    "lib/yeah-turn.el",
+    "tests/checks/check-the-answer-of-bash-names-the-job.el",
+    "docs/PLAN.md",
+    "waves/wave-150.json",
+    "spec.json"
+  ],
+  "checks": [
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev check tests/checks/check-the-answer-of-bash-names-the-job.el",
+    "./scripts/dev check tests/checks/check-the-tool-bash-says-what-its-answer-is.el",
+    "./scripts/dev check tests/checks/check-the-model-is-told-what-to-do-with-a-job-id.el"
+  ],
+  "claims": [
+    "the-answer-of-bash-names-the-job",
+    "a-command-that-outlives-the-call-is-answered-with-its-handle",
+    "a-job-never-outlives-its-run"
+  ],
+  "commitment": [],
+  "objection": "The wave loosens the bound of the tool: a job may live for nine hundred seconds, where the tool promised at most a hundred and twenty, and a bound that was put there for a reason (the live measurement of 2026-12-01 lost a run to a pilot of thirty minutes) is now looser.  The answer: the reason of the bound was named in the code that set it -- a command that asks for more than the tool declares outlives the call that asked for it, and the run goes on waiting for a process that nobody waits for.  That reason is gone with the promise kept: the call is answered at the bound with the handle of the job, the run goes on with work it can do, and the job dies with the run.  A second objection: the model may now poll the job instead of running a command that finishes, and a poll is a call.  The answer: a poll of `job-status' is a call without a process, and it answers the question the polls of the log answered badly -- is the job done, and what did it say -- in one call.  A third objection: the wave does not repair the other half of the cost of the run of 2026-12-01: of its 150 calls of the shell, 71 read the project, and the model read the tree with the shell because one call of `grep' covers seventy files and `read' covers one.  The answer: that is true, and it is the next wave, not this one; this wave repairs the promise that was broken, and the half that is not broken is a different question with its own numbers.",
+  "refuted_by": "the answer of a call of bash does not name the job, or the answer of a command that wrote nothing is empty, or the call of a command that outlives the wait is not answered, or the id in the answer is not an id the tools of the job accept, or a job of a run is still running after the run ended",
+  "note": "Measured on the journal of the live run of 2026-12-01 (18:32, the session `session-2-b59b8b`): 203 calls of tools in 101 turns, of which 150 were calls of the shell; of those 150, 71 read the project, 12 ran checks, 17 were other, and 50 read a file under /tmp -- the polls of a gate the model had to start by hand, because the direct call was refused with 'the timeout of 1200 seconds is more than the timeout of 120 seconds the tool declares'.  The model called `job-status' exactly once, with the id \"none\", and read the answer 'Error: yeah-process-job-status: unknown job: none'.  The check of the wave plays three shapes and passes in about a second and a third: a command that wrote nothing is answered with the id of its job and its state, a command that outlives the wait of the call is answered with the handle of the job while the job lives on, and the job of a run is cancelled when the run ends.  Every control of the three claims bites: the control that takes the note away makes the check fall with four failures (exit 1), the control that takes the handover away makes it fall with 'the call of a command that outlives the wait was not answered' (exit 1), and the control that takes the cancellation of the run away makes it fall with 'a job of the run outlives the run' (exit 1).  The unit tests pass: 502 tests, 502 results as expected, 0 unexpected.  The byte-compilation of lib/ is clean.  What the wave does not prove: that the model reads the handle and stops polling the log of a gate -- that is the instrument of the live measurement, and a wave that claims it without a measurement would be a wave that lies."
+}

@@ -156,6 +156,9 @@ legacy strings and scheduler error plists are accepted for compatibility."
            (artifacts (plist-get value :artifacts))
            (truncated (plist-get value :truncated))
            (metadata (plist-get value :metadata))
+           (note (or (plist-get value :note)
+                     (and (listp metadata)
+                          (plist-get metadata :note))))
            (tick (or (plist-get value :tick)
                      (and (listp metadata)
                           (plist-get metadata :tick))))
@@ -163,6 +166,8 @@ legacy strings and scheduler error plists are accepted for compatibility."
                         (and (listp metadata)
                              (plist-get metadata :version)))))
       (concat (yeah-text-valid base)
+              (when (and (stringp note) (> (length note) 0))
+                (format "\n[%s]" note))
               (when (and tick (integerp tick))
                 (format "\n[tick: %d]" tick))
               (when (and version (stringp version))
@@ -213,21 +218,24 @@ JSON objects stay plists with keyword keys; general lists become vectors so
 
 (defun yeah-result-details (value)
   "Return JSON-safe UI details for a structured result VALUE.
-The shape is `(:truncated BOOL :artifacts VECTOR :metadata DATA)', with the
-last two keys omitted when absent.  Nil is returned for legacy values and
-for structured results with no truncation, artifacts or metadata.  This
-projection does not change `yeah-result-model-text'."
+The shape is `(:truncated BOOL :artifacts VECTOR :metadata DATA :note TEXT)',
+with the last three keys omitted when absent.  Nil is returned for legacy
+values and for structured results with no truncation, artifacts, metadata or
+note.  This projection does not change `yeah-result-model-text'."
   (when (yeah-result-p value)
     (let ((truncated (plist-get value :truncated))
           (artifacts (plist-get value :artifacts))
-          (metadata (plist-get value :metadata)))
-      (when (or truncated artifacts metadata)
+          (metadata (plist-get value :metadata))
+          (note (plist-get value :note)))
+      (when (or truncated artifacts metadata note)
         (append
          (list :truncated (if truncated t :false))
          (when artifacts
            (list :artifacts (yeah-result-json-safe artifacts)))
          (when metadata
-           (list :metadata (yeah-result-json-safe metadata))))))))
+           (list :metadata (yeah-result-json-safe metadata)))
+         (when (and (stringp note) (> (length note) 0))
+           (list :note note)))))))
 
 (provide 'yeah-result)
 ;;; yeah-result.el ends here

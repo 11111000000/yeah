@@ -9,13 +9,19 @@
 
 ;;; Commentary:
 ;;
-;; The tool `bash' declares a bound of two minutes and promises it in its
-;; description: "The command may run for at most 120 seconds, and the
-;; timeout you ask for may not be longer than that".  The code did not keep
-;; the promise: a model that asked for a timeout of thirty minutes got one,
-;; and the process outlived the call that asked for it.  The live
-;; measurement of 2026-12-01 lost a run to a pilot of thirty minutes that
-;; the tool had promised to cut at two.
+;; The tool `bash' declares a bound of fifteen minutes and promises it in
+;; its description: "The command may live for at most 900 seconds".  The
+;; code did not keep that promise: a model that asked for a timeout of
+;; thirty minutes got one, and the process outlived the call that asked for
+;; it.  The live measurement of 2026-12-01 lost a run to a pilot of thirty
+;; minutes that the tool had promised to cut at two.
+;;
+;; The bound of the life of a job and the bound of the wait of the call are
+;; two things, and the wave of the handle made them two: the life of a job
+;; is what the model asks for (at most fifteen minutes), and the call waits
+;; for the job for at most two minutes -- a job that outlives the wait is
+;; answered with its handle and lives on, and the run that started it
+;; cancels it when the run ends.
 ;;
 ;; Two things are checked here.
 ;;
@@ -31,8 +37,11 @@
 (require 'cl-lib)
 (require 'yeah-process)
 
-(defconst yeah-check--bound 120
-  "The bound of the tool, in seconds.")
+(defconst yeah-check--bound 900
+  "The bound of the life of a job, in seconds.")
+
+(defconst yeah-check--over-bound 1800
+  "A timeout that is longer than the bound of the tool, in seconds.")
 
 (defun yeah-check--refusal (timeout)
   "Return the refusal of the tool for a command with TIMEOUT, or nil."
@@ -44,7 +53,7 @@
 (defun yeah-check--failures ()
   "Return the ways in which the bound of the tool does not hold."
   (let ((failures nil))
-    (let ((refusal (yeah-check--refusal 1800)))
+    (let ((refusal (yeah-check--refusal yeah-check--over-bound)))
       (unless refusal
         (push "the tool took a timeout of thirty minutes: the bound of the tool does not hold"
               failures))

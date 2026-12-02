@@ -311,13 +311,13 @@ the marks the harness adds to the text of the model."
                 failures)))))
 
   ;; --- 7. a duration longer than the timeout of the tool is refused ------
-  ;; The model asks `bash' for 300 seconds, and `bash' declares a timeout
-  ;; of 120 seconds.  The refusal names the tool and the bound, and the
-  ;; model reads it.
-  (let ((seen (yeah-check--run-turn "bash" (list "printf hello" 300))))
+  ;; The model asks `bash' for half an hour, and `bash' declares a timeout
+  ;; of 900 seconds -- the life of the job it starts.  The refusal names
+  ;; the tool and the bound, and the model reads it.
+  (let ((seen (yeah-check--run-turn "bash" (list "printf hello" 1800))))
     (unless (and seen
                  (string-match-p "bash" seen)
-                 (string-match-p "timeout of 120 seconds" seen))
+                 (string-match-p "timeout of 900 seconds" seen))
       (push (format "the call that asked for more work than the tool declares was not refused: %S"
                     seen)
             failures)))
@@ -349,7 +349,7 @@ the marks the harness adds to the text of the model."
   ;; call unsettled, and only the timer of the scheduler would close it — with
   ;; a failure that names the wrong reason.  The model must read the same
   ;; refusal it reads when no person was asked.
-  (let* ((seen (yeah-check--run-turn "bash" (list "printf hello" 300) 40
+  (let* ((seen (yeah-check--run-turn "bash" (list "printf hello" 1800) 40
                                       (yeah-check--later-answerer)))
          (decisions (cl-remove-if-not
                      (lambda (r) (equal (plist-get r :type) "permission-decision"))
@@ -365,7 +365,7 @@ the marks the harness adds to the text of the model."
             failures))
     (unless (and seen
                  (string-match-p "bash" seen)
-                 (string-match-p "more than the timeout of 120 seconds" seen))
+                 (string-match-p "more than the timeout of 900 seconds" seen))
       (push (format "the call that asked for more work than the tool declares was not refused by name when a person was asked: %S"
                     seen)
             failures)))

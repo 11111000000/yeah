@@ -5484,7 +5484,7 @@
     },
     {
       "id": "the-timeout-of-a-command-is-bounded",
-      "text": "The timeout that a model asks for is bounded by the timeout that the tool declares: a command that asks for more than the bound of the tool is refused before the process starts.  The tool `bash' promises the bound in its description and did not keep it, and a process that outlives the call that asked for it leaves the run waiting for a job that nobody waits for: the live measurement of 2026-12-01 lost a run to a pilot of thirty minutes that the tool had promised to cut at two.",
+      "text": "The timeout that a model asks for is bounded by the timeout that the tool declares: a command that asks for more than the bound of the tool is refused before the process starts.  The tool `bash' promises the bound in its description and did not keep it, and a process that outlived the call that asked for it left the run waiting for a job that nobody waits for: the live measurement of 2026-12-01 lost a run to a pilot of thirty minutes that the tool had promised to cut at two.  The bound of the life of a job (fifteen minutes) and the bound of the wait of the call (two minutes) are two things since the wave of the handle: a job that outlives the wait of the call does not leave the run waiting -- the call is answered with the handle of the job, and the run cancels the job when the run ends.",
       "scope": [
         "lib/yeah-process.el",
         "tests/checks/check-the-timeout-of-a-command-is-bounded.el"
@@ -5502,7 +5502,7 @@
       ],
       "falsifier": "a command that asks for a timeout longer than the bound of the tool runs, or the tool refuses a timeout that is within its bound",
       "register": "fact",
-      "control": "sed -i 's|(when (> timeout yeah-process--default-timeout)|(when nil|' lib/yeah-process.el",
+      "control": "sed -i 's|(when (> timeout yeah-process--job-timeout-limit)|(when nil|' lib/yeah-process.el",
       "waiver": null
     },
     {
@@ -5713,6 +5713,77 @@
       "falsifier": "the system prompt of a session does not name the digest of the project",
       "register": "fact",
       "control": "sed -i 's|Call .project-digest. to learn what a project is before you read its |Learn what a project is before you read its |' lib/yeah-gptel.el",
+      "waiver": null
+    },
+    {
+      "id": "the-answer-of-bash-names-the-job",
+      "text": "The answer of a call of the tool `bash' names the id of the job it started and the state of the job, and the answer of a command that wrote nothing is not empty.  The live run of 2026-12-01 called `job-status' with the id \"none\" and read the answer \"unknown job: none\": the tool promised the id of the job in its own description and in the system prompt, and never gave it.",
+      "scope": [
+        "lib/yeah-process.el",
+        "lib/yeah-result.el",
+        "tests/checks/check-the-answer-of-bash-names-the-job.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-answer-of-bash-names-the-job.el"
+        }
+      ],
+      "falsifier": "the answer of a call of bash does not name the job, or the answer of a command that wrote nothing is empty",
+      "register": "fact",
+      "control": "sed -i 's|(yeah-process--note job state)|nil|' lib/yeah-process.el",
+      "waiver": null
+    },
+    {
+      "id": "a-command-that-outlives-the-call-is-answered-with-its-handle",
+      "text": "A command that outlives the wait of its call is answered with the handle of its job; the job lives on, and the id in the answer is an id the tools of the job accept.  The live run of 2026-12-01 could not run the gate of the project at all -- the tool refused a timeout of 1200 seconds -- and started the gate by hand with `nohup' and read the log of it thirty times.",
+      "scope": [
+        "lib/yeah-process.el",
+        "tests/checks/check-the-answer-of-bash-names-the-job.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-answer-of-bash-names-the-job.el"
+        }
+      ],
+      "falsifier": "the call of a command that outlives the wait is not answered, or the id in the answer is not an id the tools of the job accept",
+      "register": "fact",
+      "control": "sed -i 's|(when (> timeout yeah-process--call-wait)|(when nil|' lib/yeah-process.el",
+      "waiver": null
+    },
+    {
+      "id": "a-job-never-outlives-its-run",
+      "text": "A job of a run does not outlive the run: the run cancels its jobs when the run ends.  This is the price of a job that may live longer than the call that started it.",
+      "scope": [
+        "lib/yeah-turn.el",
+        "lib/yeah-process.el",
+        "tests/checks/check-the-answer-of-bash-names-the-job.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-answer-of-bash-names-the-job.el"
+        }
+      ],
+      "falsifier": "a job of a run is still running after the run ended",
+      "register": "fact",
+      "control": "sed -i 's|^    (yeah-process-cancel-run (yeah-turn-id turn))|    (when nil (yeah-process-cancel-run (yeah-turn-id turn)))|' lib/yeah-turn.el",
       "waiver": null
     }
   ]

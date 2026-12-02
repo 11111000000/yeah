@@ -306,6 +306,13 @@ table of the machine and from nothing else (wave 77)."
   (dolist (close (yeah-turn-settlements turn))
     (funcall close))
   (setf (yeah-turn-settlements turn) nil)
+  ;; A job of the run does not outlive the run: the run is over, and nobody
+  ;; reads the job any more.  This is what makes a job that outlives the
+  ;; call of its command safe: the call of the command is answered with the
+  ;; handle of the job, and the run that started the job stops it when the
+  ;; run ends.
+  (when (yeah-turn-id turn)
+    (yeah-process-cancel-run (yeah-turn-id turn)))
   (unless (yeah-turn-done-notified turn)
     (setf (yeah-turn-done-notified turn) t)
     (when (functionp (yeah-turn-on-done turn))
