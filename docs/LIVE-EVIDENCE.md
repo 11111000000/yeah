@@ -3723,7 +3723,7 @@ Two things the controlled run shows that the numbers alone do not:
 The command of a run:
 
 ```sh
-emacs -Q --batch -L lib -L /path/to/gptel -L . \
+emacs -Q --batch -L lib -L bench -L /path/to/gptel -L . \
   -l bench/measure-a-study.el -- \
   "изучи проект и проанализируй" "/path/to/the/repository" "/tmp/measure.json"
 ```
@@ -3797,7 +3797,7 @@ repository under study was the clean checkout of the main of 2026-12-01
 05:08.  The command of a run:
 
 ```sh
-emacs -Q --batch -L lib -L /path/to/gptel -L . \
+emacs -Q --batch -L lib -L bench -L /path/to/gptel -L . \
   -l bench/measure-a-study.el -- \
   "изучи проект и проанализируй" "/path/to/the/repository" "/tmp/measure.json"
 ```

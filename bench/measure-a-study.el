@@ -22,7 +22,7 @@
 ;;
 ;; Usage:
 ;;
-;;   emacs -Q --batch -L lib -l bench/measure-a-study.el -- \
+;;   emacs -Q --batch -L lib -L bench -l bench/measure-a-study.el -- \
 ;;     "the question" "/path/to/the/repository" "/path/to/the/result.json"
 ;;
 ;; The provider is named by the environment: YEAH_MEASURE_KEY, or
