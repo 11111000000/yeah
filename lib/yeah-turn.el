@@ -147,6 +147,15 @@ run twice."
   ;; it has cost without walking the journal again.
   (input-tokens 0)
   (output-tokens 0)
+  ;; LAST-USAGE is the usage the run wrote last, as the provider reported
+  ;; it: the input, the output, the cache of the request and the tokens it
+  ;; served from the cache.  The transport hands the info of a request to
+  ;; every shape of it -- the text of the model, the tool it calls, the
+  ;; empty message after the batch of the tools -- and the shapes of one
+  ;; response carry the same numbers: the run writes the usage of a
+  ;; request once, and a conversation that does not grow is not a new
+  ;; request.
+  (last-usage nil)
   (compactions 0)
   (started-at nil)
   ;; A request that the provider dropped is asked again (wave 48).  RETRIES
@@ -1497,35 +1506,47 @@ ended by the noise of the provider."
     ;; in which it asks the model.
     (when (eq (yeah-turn-state turn) 'blocked-on-rate)
       (yeah-turn--tick turn 'rate-relief))
-    ;; The usage of the request is written once.  The transport hands the info
-    ;; of the request to every shape of it -- the reasoning of the model and
-    ;; the answer that follows it carry the same tokens -- and the road to the
-    ;; answer is not a second request.
+    ;; The usage of the request is written once.  The transport hands the
+    ;; info of the request to every shape of it: the reasoning of the
+    ;; model, the answer that follows it, the text it writes, the tool it
+    ;; calls and the empty message after the batch of the tools all carry
+    ;; the same numbers, and the shapes of one response are not many
+    ;; requests.  The run writes the usage when numbers it has not written
+    ;; arrive: a conversation that does not grow is not a new request, and
+    ;; the journal bills the request, not the shapes of it.
     (when (and (listp info)
                (plist-get info :yeah-usage)
                (not (yeah-answer-road-p answer)))
       (let* ((reported (plist-get info :yeah-usage))
              (input (plist-get reported :input))
-             (output (plist-get reported :output)))
-        (when (or (numberp input) (numberp output))
-          (yeah-turn--write turn "usage"
-                            (yeah-turn--context
-                             turn nil (yeah-turn-turn-event-id turn))
-                            :input (if (numberp input) input 0)
-                            :output (if (numberp output) output 0))
+             (output (plist-get reported :output))
+             (cache (plist-get reported :cache))
+             (cached (plist-get reported :cached))
+             (numbers (list input output cache cached)))
+        (when (and (or (numberp input) (numberp output))
+                   (not (equal numbers (yeah-turn-last-usage turn))))
+          (setf (yeah-turn-last-usage turn) numbers)
+          (apply #'yeah-turn--write
+                 turn "usage"
+                 (yeah-turn--context
+                  turn nil (yeah-turn-turn-event-id turn))
+                 (append (list :input (if (numberp input) input 0)
+                               :output (if (numberp output) output 0))
+                         (when (numberp cache) (list :cache cache))
+                         (when (numberp cached) (list :cached cached))))
           (cl-incf (yeah-turn-input-tokens turn) (if (numberp input) input 0))
-          (cl-incf (yeah-turn-output-tokens turn) (if (numberp output) output 0)))
-        (let ((usage (yeah-context-usage
-                      (yeah-context-project (yeah-turn-session turn)))))
-          ;; The calibration learns from the same text the measure speaks
-          ;; of: the estimate of what the model reads, and not the estimate
-          ;; of the records as they are.  The two scales differ by the fold,
-          ;; and a calibration of one scale against the other teaches the
-          ;; measure of the context a number that is not its own.
-          (yeah-context-calibrate
-           (or (plist-get usage :folded-estimated)
-               (plist-get usage :estimated))
-           info))))
+          (cl-incf (yeah-turn-output-tokens turn) (if (numberp output) output 0))
+          (let ((usage (yeah-context-usage
+                        (yeah-context-project (yeah-turn-session turn)))))
+            ;; The calibration learns from the same text the measure speaks
+            ;; of: the estimate of what the model reads, and not the estimate
+            ;; of the records as they are.  The two scales differ by the fold,
+            ;; and a calibration of one scale against the other teaches the
+            ;; measure of the context a number that is not its own.
+            (yeah-context-calibrate
+             (or (plist-get usage :folded-estimated)
+                 (plist-get usage :estimated))
+             info)))))
     (unless (and (consp answer) (eq (car answer) 'error))
       ;; The provider answered: the budget of the retries is fresh again.
       (setf (yeah-turn-retries turn) 0))

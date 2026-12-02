@@ -231,17 +231,26 @@ and not one: the report is what the provider counted, and the estimate is
 what the kernel counts of the records it holds.  The report of the run is
 the sum of the reports of its requests, and the report of the last request
 is the size of the window the provider saw: the two are told apart, because
-the sum grows with the run and the window does not."
+the sum grows with the run and the window does not.  The tokens the
+provider served from its cache are held apart as well, for the same
+reason: they are part of the report of a request, and they say what the
+window of the provider held again."
   (let ((reported 0)
         (latest 0)
         (folded 0)
-        (raw 0))
+        (raw 0)
+        (cached 0)
+        (cached-latest nil))
     (dolist (record records)
       (if (equal (plist-get record :type) "usage")
           (let ((tokens (+ (or (plist-get record :input) 0)
-                           (or (plist-get record :output) 0))))
+                           (or (plist-get record :output) 0)))
+                (served (plist-get record :cached)))
             (setq reported (+ reported tokens)
-                  latest tokens))
+                  latest tokens)
+            (when (numberp served)
+              (setq cached (+ cached served)
+                    cached-latest served)))
         (setq folded (+ folded (yeah-context-record-tokens-as-read record))
               raw (+ raw (yeah-context-record-tokens record)))))
     (let ((calibrated (round (* folded yeah-context-token-calibration))))
@@ -249,6 +258,8 @@ the sum grows with the run and the window does not."
             :folded-estimated folded
             :raw-estimated raw
             :calibration yeah-context-token-calibration
+            :cached cached
+            :cached-latest cached-latest
             :total (+ reported calibrated)))))
 
 (defun yeah-context-size (records)
