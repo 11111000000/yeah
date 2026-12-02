@@ -1,0 +1,29 @@
+{
+  "id": "wave-155",
+  "title": "the schema of the tools carries the contract in fewer words",
+  "intent": "The report on the window of the context (docs/CONTEXT-WINDOW-REPORT.ru.md, section 5) measured the schemas of the twenty-eight tools of the registry at 16 041 characters of JSON -- a third of the static part of every request, paid again at every turn -- and W5 of its plan asked for the diet of the descriptions.  This wave rewrites eight descriptions that repeated at length what the prelude and the refusals of the tools already teach: edit (1 282 to 482 characters), write (623 to 294), read (645 to 289), rename-symbol (794 to 486), format-buffer (356 to 199), run-status (357 to 215), project-digest (339 to 264) and git_commit (312 to 264).  The descriptions that are contracts of the protocol -- bash, manual, calc, the todo tools, git_diff, finish and the rest -- are not touched.  The measure after the diet: 5 536 characters of descriptions (was 7 751) and 13 890 characters of JSON on the wire of every request (was 16 041), about 540 tokens saved at every turn.  The honest ceiling is recorded: the diet of the descriptions alone cannot reach the ~2 000 tokens of the report's rough wish, because the descriptions were 1 938 tokens and the rest of the schema is the JSON envelope of gptel -- the parameters, the types and the escaping -- and not prose; the report says so.  The new claim `the-schema-of-the-tools-carries-the-contract-in-fewer-words' is registered with a check that builds the schema exactly as the wire builds it and a control that puts the old long description of edit back.",
+  "touches": [
+    "lib/yeah-edit.el",
+    "lib/yeah-files.el",
+    "lib/yeah-refactor.el",
+    "lib/yeah-run-status.el",
+    "lib/yeah-digest.el",
+    "lib/yeah-git.el",
+    "tests/checks/check-the-schema-of-the-tools-carries-the-contract-in-fewer-words.el",
+    "spec.json",
+    "waves/wave-155.json"
+  ],
+  "checks": [
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev check tests/checks/check-the-schema-of-the-tools-carries-the-contract-in-fewer-words.el"
+  ],
+  "claims": [
+    "the-schema-of-the-tools-carries-the-contract-in-fewer-words"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the descriptions carry doctrine the model needs -- the version token, the tick, the retry after a refusal -- and a diet may eat it.  The answer: the check holds the words of the protocol in the descriptions -- edit names the version token, the tick, replace_all and the unsaved changes of Emacs; write names the version token and overwrite; read names the version token and the tick -- and the refusals themselves still teach the doctrine when it matters, at the moment the model meets the guard.  A second objection: the caps of the check (500 characters per description, 14 000 for the whole schema) are numbers of this wave and not laws.  The answer: they are the numbers the diet measured with a margin -- the longest description is 486 and the schema is 13 882 -- and a check must name a number to hold a line; the caps are registered as the line the wave drew, and the control proves the line bites.  A third objection: the savings are small next to the transcript.  The answer: the schema is static -- the model pays it at every request of every run, and 540 tokens a request is a request in ten saved on a short run; the transcript, the bigger share, is the work of the wave 156.",
+  "refuted_by": "",
+  "note": "All checks ran and passed on the branch: byte-compile clean, 502 unit tests green, and the new check green in half a second -- 28 tools, 5 536 characters of descriptions, the longest 486, 13 890 characters of JSON on the wire.  The control of the claim bit: with the old long description of edit put back by the sed of the claim, the check failed by both of its own assertions -- `the description of edit is 797 characters and passes the cap of 500' and `the schema of 28 tools is 14197 characters of JSON and passes the cap of 14000' -- exit 1.  The gate of the first run of the branch refuted the standing claim `tool-descriptions-are-unambiguous': the diet had taken the word `path' out of the description of read, and the neighbour check that holds the vocabularies of read and buffer-read apart bit -- `the description of read does not mention path'.  The description says `by path' again and both checks pass; the refutation and the repair are the gate doing its work, and the wave records it here.  The gate ran again after the repair and was stopped before its final map; up to that point no verifier of the clean phase had failed, and every exit 1 in its log is a registered control biting.",
+  "refuted": false
+}

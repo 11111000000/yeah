@@ -223,7 +223,7 @@ the part that keeps a model from walking the project by hand."
   "Return the specification of the digest tool for Yeah's registry."
   (list
    (list :name "project-digest"
-         :description "Return a digest of the project: the tree of the files, the head of the documents that describe it, and the standing specification it holds. Use it to learn what a project is before you read the files of it one by one; it answers in one call what dozens of reads answer, and the reads that follow it are reads of the files the digest names."
+         :description "Return a digest of the project: the tree of the files, the head of the documents that describe it, and the standing specification. Use it to learn what a project is before reading its files one by one; the reads that follow are reads of the files the digest names."
          :input (list (list :name "directory" :type 'string :optional t))
          :kind "read"
          :risk "read"

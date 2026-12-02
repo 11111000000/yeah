@@ -296,7 +296,7 @@ rules must allow the commit before anything is written."
          :handler #'yeah-git--diff)
    (list :name "git_commit"
          :description
-         "Write a commit in the project. The rules must allow it: a rule that allows git_commit on the project directory is required, and a one-time approval is not enough. The files are the paths to commit, separated by commas or newlines, relative to the project directory; without them the staged changes are committed."
+         "Write a commit in the project. A rule that allows git_commit on the project directory is required; a one-time approval is not enough. files are paths relative to the project directory, separated by commas or newlines; without them the staged changes are committed."
          :input (list (list :name "directory" :type 'string)
                       (list :name "message" :type 'string)
                       (list :name "files" :type 'string :optional t))

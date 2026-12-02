@@ -4955,6 +4955,31 @@
       "waiver": null
     },
     {
+      "id": "the-schema-of-the-tools-carries-the-contract-in-fewer-words",
+      "text": "The schema of the tools that travels on the wire of every request carries the contract of the tools in fewer words: no description of the registry passes five hundred characters, the whole schema of the tools is at most fourteen thousand characters of JSON, and the words the protocol of the guards needs -- the version token, the tick, replace_all, the unsaved changes of Emacs, overwrite -- stay in the descriptions that taught them.",
+      "scope": [
+        "lib/yeah-edit.el",
+        "lib/yeah-files.el",
+        "lib/yeah-refactor.el",
+        "lib/yeah-run-status.el",
+        "lib/yeah-digest.el",
+        "lib/yeah-git.el",
+        "tests/checks/check-the-schema-of-the-tools-carries-the-contract-in-fewer-words.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-schema-of-the-tools-carries-the-contract-in-fewer-words.el" }
+      ],
+      "falsifier": "a description of the registry passes five hundred characters, or the schema of the tools passes fourteen thousand characters of JSON, or a description lost a word the protocol of the guards needs and the model can no longer speak it back, or the control of the claim does not make the check fail by its own assertion",
+      "register": "fact",
+      "control": "sed -i 's|Replace exact text in a file\\. old_str must be nonempty|Replace exact text in a file, guarded by an optional modification tick and an optional version token, and the guard is explained at length here again: pass the tick the read reported, pass the version token the read reported, and read the file again after every refusal, for the measure of the control is that the description grew past the cap. old_str must be nonempty|' lib/yeah-edit.el",
+      "waiver": null
+    },
+    {
       "id": "the-todo-tools-ask-nobody",
       "text": "The tools that write into the journal of the run ask nobody: the list of the tasks of the run is a part of the journal of the run, and a note the run writes to itself changes nothing outside the run; a tool that changes the world is still asked about.",
       "scope": [

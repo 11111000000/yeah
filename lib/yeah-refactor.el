@@ -334,7 +334,7 @@ that did not."
   (list
    (list :name "rename-symbol"
          :description
-         "Rename a symbol in the code of a project. The strategies are tried in order and the result names the one that answered: the language server of the project when one already runs for the file, and otherwise the occurrences of the word in the code of the files of the scope (a string and a comment are not code and are left alone). The rename of the occurrences strategy is textual: every occurrence of the word in the code of the scope is renamed, and a local variable that shadows the global is renamed too. The result names the files that changed. directory names the scope when it is given; otherwise the project of the file is the scope, and the directory of the file when the file belongs to no project. When no strategy can rename the symbol, the refusal names the reason of every strategy."
+         "Rename a symbol in the code of a project. Two strategies are tried in order: the language server when one already runs for the file, and otherwise every occurrence of the word in the code of the scope -- strings and comments are left alone, but a local variable that shadows the global is renamed too. The result names the strategy and the files that changed. directory names the scope; without it the project of the file, or its directory. A refusal names the reason of every strategy."
          :input (list (list :name "path" :type 'string)
                       (list :name "symbol" :type 'string)
                       (list :name "new_name" :type 'string)
@@ -346,7 +346,7 @@ that did not."
          :concurrency 'exclusive)
    (list :name "format-buffer"
          :description
-         "Format a file with the strategy that answers: the language server of the project when one already runs for the file, and otherwise the indentation of the mode of the file. The indentation is the only thing that changes: this is not a formatter of the style of the language, and there is no black and no gofmt here. The result says whether anything changed."
+         "Format a file: the language server when one already runs for the file, otherwise the indentation of the mode. Only indentation changes -- no black, no gofmt. The result says whether anything changed."
          :input (list (list :name "path" :type 'string))
          :kind "edit"
          :risk "write"

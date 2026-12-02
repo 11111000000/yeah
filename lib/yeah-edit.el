@@ -368,7 +368,7 @@ read."
   (list
    (list :name "edit"
          :description
-         "Replace exact text in a file, guarded by an optional modification tick and an optional version token. old_str must be nonempty and must match exactly once unless replace_all is true. tick is optional: pass the tick that the read of this file reported; the edit is refused when the file changed since that tick was taken, and the refusal reports the current tick, so you can retry with it. If the read of the file reported no tick, omit tick: a tick that no read handed out is ignored, and omitting tick edits the file without that guard. version is optional in the same way: pass the short version token that the read of this file reported, and the edit is refused when that token is not the version of the file now, so an edit never lands on a file you did not read. A token that does not match may have been copied wrong and not mean that the file changed: the refusal names the token, reports the current one, and you can retry with it. An edit of a file that Emacs holds unsaved changes of is refused as well, with or without a token: a read of the disk cannot show them, and the refusal asks the person to save the file first. The replacement is one undo step, and the file is saved unless yeah-edit-save-after-edit is nil. After a refusal, read the file again before retrying."
+         "Replace exact text in a file. old_str must be nonempty and match exactly once unless replace_all is true. Pass the tick and the version token the read of this file reported: the edit is refused when the file changed since, and the refusal reports the current ones to retry with. A tick or token no read handed out is ignored. An edit of a file with unsaved changes in Emacs is refused. The file is saved unless yeah-edit-save-after-edit is nil; after a refusal, read the file again."
          :input (list (list :name "path" :type 'string)
                       (list :name "old_str" :type 'string)
                       (list :name "new_str" :type 'string)
@@ -382,7 +382,7 @@ read."
          :concurrency 'exclusive)
    (list :name "write"
          :description
-         "Write UTF-8 content to a new file, creating it. An existing file is refused unless overwrite is true; to change part of a file that already exists, use the edit tool instead. version is optional: pass the short version token that the read of this file reported, and the write is refused when that token is not the version of the file now, so that a write never lands on a file you did not read. A token that does not match may have been copied wrong and not mean that the file changed: the refusal names the token and reports the current one, and you can retry with it. A write of a file that does not exist needs no token."
+         "Write UTF-8 content to a new file. An existing file is refused unless overwrite is true; to change part of an existing file, use edit. Pass the version token the read reported: the write is refused when the file changed since, and the refusal reports the current one. A new file needs no token."
          :input (list (list :name "path" :type 'string)
                       (list :name "content" :type 'string)
                       (list :name "overwrite" :type 'boolean :optional t)
