@@ -11,6 +11,18 @@
 ;; or is cancelled.  Job tools expose the same output without waiting for the
 ;; process.  Cancellation deletes only the managed process; it does not claim
 ;; to terminate descendants or roll back their effects.
+;;
+;; The answer of the tool names the job it started.  A promise the model
+;; cannot use is worse than no promise: the live run of 2026-12-01 called
+;; `job-status' with the id "none" and read the answer "unknown job: none",
+;; and then read the log of a gate it had started by hand thirty times.
+;; Every answer of the tool carries the id of the job and the state of the
+;; job, so the model holds a handle it can read.
+;;
+;; The call of a command waits for its job, and a job that outlives the wait
+;; does not hold the run: the call is answered with the handle of the job,
+;; the job lives on, and the run that started it cancels the job when the run
+;; ends.
 
 ;;; Code:
 
@@ -19,7 +31,25 @@
 (require 'yeah-shell-guard)
 
 (defconst yeah-process--default-timeout 120
-  "Default maximum process runtime in seconds.")
+  "Default life of a job, in seconds, when the model does not ask for one.")
+
+(defvar yeah-process--call-wait 120
+  "How many seconds the call of a command waits for its job.
+A job that is still running when the wait is over is handed over with its
+handle: the answer of the call names the job, and the job lives on.  The
+knob is a variable and not a constant because the check of the wave plays
+the shape of the handover with a wait of one second.")
+
+(defconst yeah-process--call-limit 180
+  "The bound of the call of a command as the scheduler sees it, in seconds.
+The bound is longer than the wait, so the answer of the call is the handle
+of the job and not the failure of the bound.")
+
+(defconst yeah-process--job-timeout-limit 900
+  "The longest life a job may be asked for, in seconds.
+A job that outlives the call does not hold the run: the answer of the call
+names the job, the run reads it with `job-status' and `job-read', and the
+run cancels the job when the run ends.")
 
 (defconst yeah-process--output-limit 32768
   "Maximum number of characters one job read may hand to the model.
@@ -41,13 +71,16 @@ of a job, and the registry says how large a slice it may get.")
   "Mutable state for one managed process.
 OUTPUT is the final output after settlement.  Before then, output is read
 from BUFFER.  SETTLED is the once-only guard shared by the sentinel, timer,
-and cancellation path."
+and cancellation path.  ANSWERED is the once-only guard of the answer of the
+call: the call is answered once, by the settlement of the job or by the
+handover of its handle."
   id
   run-id
   process
   stderr-process
   buffer
   timer
+  handover-timer
   done
   command
   directory
@@ -59,7 +92,8 @@ and cancellation path."
   (timed-out nil)
   (output "")
   result
-  (settled nil))
+  (settled nil)
+  (answered nil))
 
 (defun yeah-process--new-id ()
   "Allocate an ID that is not present in the job registry."
@@ -111,17 +145,74 @@ and cancellation path."
         :timeout-seconds (yeah-process--job-timeout job)
         :idle-seconds (yeah-process--job-idle job)))
 
+(defun yeah-process--state-text (job)
+  "Return the text that describes the state of JOB for the model.
+The state is a word the model can act on: a command that is still running
+is read with the tools of the job, and a command that was stopped is not
+read again."
+  (let ((status (yeah-process--job-status job)))
+    (cond
+     ((equal status "exited")
+      (format "exited with the code %s"
+              (if (yeah-process--job-exit job)
+                  (number-to-string (yeah-process--job-exit job))
+                "none")))
+     ((equal status "signaled")
+      "stopped by a signal")
+     ((equal status "timeout")
+      (format "stopped after %d seconds; the command did not finish"
+              (yeah-process--job-timeout job)))
+     ((equal status "idle-timeout")
+      (format "stopped after %d seconds without output"
+              (or (yeah-process--job-idle job) 0)))
+     ((equal status "cancelled")
+      "cancelled; the process was stopped")
+     ((equal status "running")
+      "still running")
+     (t status))))
+
+(defun yeah-process--note (job &optional state)
+  "Return the note that names JOB and its STATE for the model.
+The note is what the model reads of the answer: the id of the job is the
+only handle the model has, and a handle that is not named is a handle the
+model does not use."
+  (format "bash %s: %s"
+          (yeah-process--job-id job)
+          (or state (yeah-process--state-text job))))
+
+(defun yeah-process--answer (job output &optional state)
+  "Return the result of JOB with OUTPUT and the note that names it.
+The note is a field of its own, so the bound of the output does not cut it
+and the output of a job stays the output of the job."
+  (let ((result (yeah-result-from-output output nil (yeah-process--metadata job))))
+    (plist-put result :note (yeah-process--note job state))
+    result))
+
+(defun yeah-process--handover (job)
+  "Answer the call of JOB with the handle of the job that is still running.
+The job lives on: the run that started it reads the job with `job-status'
+and `job-read', and cancels it when the run ends.  The answer of the call
+is the handle and not the output of a command that has not finished."
+  (unless (yeah-process--job-settled job)
+    (unless (yeah-process--job-answered job)
+      (setf (yeah-process--job-answered job) t)
+      (funcall (yeah-process--job-done job)
+               (yeah-process--answer job (yeah-process--output job)
+                                     "still running; read it with job-status and job-read")))))
+
 (defun yeah-process--settle (job status exit timed-out &optional kill)
   "Settle JOB with STATUS, EXIT, and TIMED-OUT unless it already settled.
 When KILL is non-nil, delete the managed process after winning settlement.
-The stored continuation is called only by the winning path.  Return the
-job's result."
+The stored continuation is called only by the winning path, and only when
+the call has not been answered yet: a call that was answered with the
+handle of the job keeps that answer.  Return the job's result."
   (if (yeah-process--job-settled job)
       (yeah-process--job-result job)
     (let ((output (yeah-process--output job))
           (process (yeah-process--job-process job))
           (stderr-process (yeah-process--job-stderr-process job))
           (timer (yeah-process--job-timer job))
+          (handover-timer (yeah-process--job-handover-timer job))
           (idle-timer (yeah-process--job-idle-timer job))
           (buffer (yeah-process--job-buffer job)))
       (setf (yeah-process--job-settled job) t
@@ -132,6 +223,9 @@ job's result."
       (when timer
         (cancel-timer timer)
         (setf (yeah-process--job-timer job) nil))
+      (when handover-timer
+        (cancel-timer handover-timer)
+        (setf (yeah-process--job-handover-timer job) nil))
       (when idle-timer
         (cancel-timer idle-timer)
         (setf (yeah-process--job-idle-timer job) nil))
@@ -147,8 +241,10 @@ job's result."
       (when (buffer-live-p buffer)
         (kill-buffer buffer))
       (setf (yeah-process--job-result job)
-            (yeah-result-from-output output nil (yeah-process--metadata job)))
-      (funcall (yeah-process--job-done job) (yeah-process--job-result job))
+            (yeah-process--answer job output))
+      (unless (yeah-process--job-answered job)
+        (setf (yeah-process--job-answered job) t)
+        (funcall (yeah-process--job-done job) (yeah-process--job-result job)))
       (yeah-process--job-result job))))
 
 (defun yeah-process--arm-idle-timer (job)
@@ -184,15 +280,16 @@ optional IDLE seconds without output.  Return the job ID immediately."
     (unless (and (integerp timeout) (> timeout 0))
       (signal 'user-error
               (list "yeah-process-bash: timeout must be a positive integer")))
-    ;; The bound of the tool is the bound of the run: a command that asks
-    ;; for more than the tool declares outlives the call that asked for it,
-    ;; and the run goes on waiting for a process that nobody waits for.
-    ;; The live measurement of 2026-12-01 lost a run to a pilot of thirty
-    ;; minutes that the tool had promised to cut at two.
-    (when (> timeout yeah-process--default-timeout)
+    ;; The life of a job is the time the model asks for, and the call of
+    ;; the job waits for it for a shorter time: a command that outlives the
+    ;; wait is answered with the handle of the job, and the run reads the
+    ;; job instead of waiting for a process that nobody waits for.  The run
+    ;; cancels its jobs when the run ends, so a job does not outlive the
+    ;; run that started it.
+    (when (> timeout yeah-process--job-timeout-limit)
       (signal 'user-error
               (list (format "yeah-process-bash: the timeout must not be longer than %d seconds"
-                            yeah-process--default-timeout))))
+                            yeah-process--job-timeout-limit))))
     (unless (or (null directory) (stringp directory))
       (signal 'user-error
               (list "yeah-process-bash: directory must be a string")))
@@ -255,6 +352,14 @@ optional IDLE seconds without output.  Return the job ID immediately."
                    timeout nil
                    (lambda ()
                      (yeah-process--settle job "timeout" nil t t))))
+            ;; The call waits for the job, and a job that outlives the wait
+            ;; is handed over with its handle: the run goes on, and the
+            ;; model reads the job with the tools of the job.
+            (when (> timeout yeah-process--call-wait)
+              (setf (yeah-process--job-handover-timer job)
+                    (run-at-time yeah-process--call-wait nil
+                                 (lambda ()
+                                   (yeah-process--handover job)))))
             (yeah-process--arm-idle-timer job)
             id)
         (error
@@ -285,8 +390,7 @@ optional IDLE seconds without output.  Return the job ID immediately."
 (defun yeah-process-job-status (id)
   "Return ID's status, exit metadata, and a bounded output excerpt."
   (let ((job (yeah-process--lookup id "job-status")))
-    (yeah-result-from-output
-     (yeah-process--output job) nil (yeah-process--metadata job))))
+    (yeah-process--answer job (yeah-process--output job))))
 
 (defun yeah-process-job-read (id &optional offset limit)
   "Return ID's output beginning at zero-based character OFFSET.
@@ -305,17 +409,28 @@ only when the job has settled and this read reaches the end of its output."
     (let* ((output (yeah-process--output job))
            (length (length output))
            (start (min offset length))
-           (end (min length (+ start limit))))
-      (yeah-result-ok
-       (substring output start end)
-       (append
-        (yeah-process--metadata job)
-        (list :offset start
-              :limit limit
-              :next-offset end
-              :complete (and (yeah-process--job-settled job)
-                             (= end length))
-              :output-length length))))))
+           (end (min length (+ start limit)))
+           (complete (and (yeah-process--job-settled job)
+                          (= end length)))
+           (result
+            (yeah-result-ok
+             (substring output start end)
+             (append
+              (yeah-process--metadata job)
+              (list :offset start
+                    :limit limit
+                    :next-offset end
+                    :complete complete
+                    :output-length length)))))
+      (plist-put
+       result :note
+       (format "bash %s: characters %d-%d of %d; %s; %s"
+               id start end length
+               (if complete
+                   "the output is complete"
+                 "read the rest with job-read")
+               (yeah-process--state-text job)))
+      result)))
 
 (defun yeah-process-job-cancel (id)
   "Cancel ID's live managed process and settle it as cancelled.
@@ -343,7 +458,9 @@ without changing its status."
   "Return Bash and job tool specifications for Yeah's tool registry."
   (list
    (list :name "bash"
-         :description "Run a command asynchronously with sh -c and bounded output. The command may run for at most 120 seconds, and the timeout you ask for may not be longer than that. It answers with the id of the job it started: read the job with `job-status' and `job-read' instead of waiting for it with `sleep'."
+         :description (format
+                       "Run a command asynchronously with sh -c and bounded output. The command may run for at most %d seconds; the call waits for the job for at most %d seconds, and a command that is still running then answers with the id of its job. Every answer names the job and its state: read the job with `job-status' and `job-read' instead of waiting for it with `sleep'."
+                       yeah-process--job-timeout-limit yeah-process--call-wait)
          :input (list (list :name "command" :type 'string)
                       (list :name "timeout" :type 'integer :duration t :optional t)
                       (list :name "directory" :type 'string :optional t)
@@ -351,7 +468,7 @@ without changing its status."
          :kind "execute"
          :risk "execute"
          :resource "shell"
-         :timeout yeah-process--default-timeout
+         :timeout yeah-process--call-limit
          :async t
          :handler #'yeah-process-bash)
    (list :name "job-status"
