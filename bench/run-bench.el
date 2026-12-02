@@ -45,6 +45,9 @@
 ;;   YEAH_TEST_KEY             the provider key of the Yeah harness
 ;;   YEAH_TEST_HOST            the provider host, for example api.minimax.io
 ;;   YEAH_TEST_MODEL           the model, for example MiniMax-M3
+;;   YEAH_TEST_ENDPOINT        the chat endpoint of the provider, by default
+;;                             /v1/chat/completions; a provider whose OpenAI
+;;                             API lives under another path names it here
 ;;   YEAH_BENCH_EXTERNAL_COMMAND  the command template of the external harness
 ;;   YEAH_BENCH_EXTERNAL_NAME     the label of the external harness
 ;;   YEAH_BENCH_TASKS          the tasks of the measurement, comma separated;
@@ -492,9 +495,11 @@ SESSION-ROOT is the directory that holds the journal of the run."
   (let* ((key (getenv "YEAH_TEST_KEY"))
          (host (or (getenv "YEAH_TEST_HOST") "api.minimax.io"))
          (model (or (getenv "YEAH_TEST_MODEL") "MiniMax-M3"))
+         (endpoint (or (getenv "YEAH_TEST_ENDPOINT")
+                       "/v1/chat/completions"))
          (backend (gptel-make-openai "yeah-bench"
                                      :host host
-                                     :endpoint "/v1/chat/completions"
+                                     :endpoint endpoint
                                      :key key
                                      :models (list (intern model))))
          (session (yeah-session-open (format "bench-%s" (plist-get task :id))
