@@ -39,7 +39,8 @@
 (ert-deftest yeah-context-size-is-not-the-sum-of-the-tokens-of-the-run ()
   ;; A run that spent a lot of tokens is not a run with a big context: the sum
   ;; of the tokens of the run grows with every request of the run, and the
-  ;; window of the model does not.
+  ;; window of the model does not.  The measure is the window the model reads,
+  ;; floored by the report of the provider.
   (let* ((root (make-temp-file "yeah-context-size" t))
          (session (yeah-session-open "size" root)))
     (unwind-protect
@@ -53,7 +54,12 @@
                  (size (yeah-context-size records)))
             (should (= 80200 (plist-get usage :reported)))
             (should (= 40100 (plist-get usage :latest)))
-            (should (= size (max (plist-get usage :estimated) 40100)))
+            ;; The window is the transcript of the model, and the usage
+            ;; records are not in it: the window counts the work alone.
+            (should (< (plist-get usage :window) 100))
+            (should (= size (max 40100
+                                 (round (* (plist-get usage :window)
+                                           yeah-context-token-calibration)))))
             (should (< size 80200))))
       (delete-directory root t))))
 
