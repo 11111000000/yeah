@@ -3932,3 +3932,49 @@ measure the quality of the harness, it measures the shape of its journal, and th
 
 The evidence of the run: the summary is `bench/results/20261202T161440Z.jsonl`, and the journal of it is
 `bench/results/20261202T161440Z/sessions/bench-write-new-file.jsonl`, on the main of the wave 151 (`8b75c45`).
+
+## The study after the waves 155–156 — the diet of the schema and the fold of the loop
+
+The report on the window of the context (docs/CONTEXT-WINDOW-REPORT.ru.md) ended its plan with two waves that
+change what every request carries: the wave 155 put the descriptions of the tools on a diet (16 041 → 13 890
+characters of JSON, 4 011 → 3 473 tokens by the estimate of the kernel), and the wave 156 folded the result of
+every tool at the delivery to the model (4 000 characters for a reading, 1 500 for a search, 600 for a command —
+the fold and the limits the transcript already read).  The main of this measurement is `8eb114a`, and the static
+part of a request measured on it is **4 138 tokens** (was 4 672 on the code the report measured).
+
+The instrument is `bench/measure-a-study.el`, the question is «изучи проект и проанализируй», the repository is a
+clean checkout of the main `8eb114a`, the model is **glm-5.3-flash** over `api.z.ai`,
+`/api/paas/v4/chat/completions`, the third account.  Two runs, the same question and the same checkout:
+
+| | Calls | Requests | Wall | Compactions | Nudges | Tokens in | Tokens out | The end |
+|---|---|---|---|---|---|---|---|---|
+| the first run | 58 | 21 | 2.5 min | 0 | 3 | 60 833 | 6 579 | `unfinished`: the model reported in prose and never called `finish' |
+| the second run | 23 | 10 | 45 s | 0 | 0 | 35 772 | 1 984 | `completed`, an answer of 148 characters through `finish' |
+
+What the journals say, and none of it is read out of the summary:
+
+- **the first request is lighter by the count of the provider itself**: the bench task `write-new-file`, the same
+  task and the same model as the row of 16:14, ran on this main too — the first request carried **1 801** new
+  tokens where the code before the diet carried **2 130** (bench/results/20261202T161440Z.jsonl against
+  bench/results/20261202T174105Z.jsonl), and the conversation of the loop grew in the same low hundreds of tokens
+  per request (1 801 → 3 891 over thirteen requests, thirteen records, `cached=0` in all of them);
+- **the loop no longer spends the window on results the transcript folds**: the new input of the study runs peaks
+  at **9 600** (the completed run) and **11 117** (the first run) tokens, where the report measured § 5б peaks of
+  18–35 thousand raw — about 13 thousand after the dedup of the wave 151 — and the results that pushed those
+  peaks were readings of whole files;
+- **the cache of the provider is visible and it works on this provider**: the completed run's records run
+  `cached=0` for the first five requests and then 9 600, 10 752, 13 056, 15 040, **15 552** with new inputs
+  falling to 462 — the provider served the growing prefix out of its cache while the run read on; the first run
+  shows the same shape up to 15 936.  The kernel writes the field since the wave 151; these rows are the first
+  live readings where it is not zero;
+- **no compaction in either run**: the measure of the context is the window the model reads (the wave 153), and a
+  study of twenty-three calls never crosses the bar the old journal-sum crossed at seventy.
+
+The first run ended `unfinished` and the record says why: the model answered in prose three times without calling
+`finish', the nudge budget was spent, and the run was recorded as failed — the shape the pilots of November
+already know; it is a shape of the model on this provider and not of the waves, and it is recorded here because a
+measurement that hides its failed run measures nothing.  The second run completed through `finish'.
+
+The evidence of the runs: `bench/results/20261202T1743Z-study/` (the first run, the measure and the journal) and
+`bench/results/20261202T1747Z-study/` (the second), on the main `8eb114a`.  The bench row of the diet is
+`bench/results/20261202T174105Z.jsonl` with its journal in `bench/results/20261202T174105Z/sessions/`.
