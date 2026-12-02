@@ -3899,3 +3899,36 @@ the same work — the model of this run ran the checks of the project and waited
 The evidence of the run: the summary is `bench/results/20261201T183230Z.jsonl`, the journal of it is
 `bench/results/20261201T183230Z/sessions/measure.jsonl.gz`, and the repository under study was a clone of the main
 of 2026-12-01 05:08.
+
+## The measurement of 2026-12-02 16:14 — the journal that bills a request once, on glm-5.3-flash
+
+The question of this row is not the quality of the harness but the shape of its journal: wave 151 changed the write
+of the usage — the run writes it when numbers it has not written arrive, because the shapes of one response carry
+the same numbers — and the wave itself said that the live proof belongs to the next measurement.  The tokens of
+MiniMax ran out on 2 December, so this row runs on **glm-5.3-flash** over `api.z.ai`, the endpoint
+`/api/paas/v4/chat/completions` of the third account, which the bench learned to name (`YEAH_TEST_ENDPOINT`).
+
+The instrument is the bench, the task `write-new-file`, the harness Yeah on the code of the wave 151.  The task
+passed: the check exited 0 and the turn ended `completed`, in 30.6 seconds, one ask of the model, ten calls of the
+tools, **ten requests inside the loop** (the conversation the transport keeps while the tools of one turn run),
+29 870 input tokens and 1 440 output tokens.
+
+The journal says the repair holds, and none of it is read out of the summary:
+
+- **ten requests, ten records**: the journal holds exactly one record of the usage per request, and no two records
+  next to each other carry the same numbers — before the wave, the journals of the live runs held 2.55 records per
+  request (the report of the context window, § 6);
+- **the numbers grow monotonically**: the inputs run 2 130, 2 175, 2 416 … 3 840 — the conversation of the loop
+  grows by a couple of hundred tokens with every request, which is the growth the report measured at § 5б;
+- **the counters match the journal to the token**: the run counted 29 870 input tokens, the ten records of the
+  journal sum to 29 870, and the record of the bench says 29 870 — three readings of one number that agree;
+- **the cache of the provider is a field now**: every record holds `cached=0`, which is what the provider
+  reported.  Before the wave the kernel threw the field away and the question «does the provider serve a prefix
+  cache» could only be answered by an indirect sign; this row reads the answer off the journal.  A run of ten
+  requests does not say the provider has no cache — it says what the provider reported for these ten requests.
+
+One run of one task on one provider is a coin, as the owner wrote below the rows of the study: this row does not
+measure the quality of the harness, it measures the shape of its journal, and the shape is what the wave changed.
+
+The evidence of the run: the summary is `bench/results/20261202T161440Z.jsonl`, and the journal of it is
+`bench/results/20261202T161440Z/sessions/bench-write-new-file.jsonl`, on the main of the wave 151 (`8b75c45`).
