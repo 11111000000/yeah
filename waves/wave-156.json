@@ -1,0 +1,24 @@
+{
+  "id": "wave-156",
+  "title": "the loop hands the model the fold of a result",
+  "intent": "The report on the window of the context (docs/CONTEXT-WINDOW-REPORT.ru.md, section 6) found the loop of the tools spending the window on what the model never reads: the result of a call arrives bounded by the limit of its execution -- thirty-two thousand characters and more -- and `yeah-turn--deliver-results' put that whole string into the callback that continues the conversation of the provider, although the transcript of the same run folds the same result into the limit of the kind of its call before the model reads it.  W6 of the plan of the report asked for the budget of the exchange inside the loop of gptel; this wave closes the gap at the one place the results of a batch reach the conversation: the value handed to the callback of a call is the model text of its result folded with `yeah-context-fold' and `yeah-context-result-limit-of' on the kind of the call -- the same fold, the same limits (4000 for a reading, 1500 for a search, 600 for a command) that the projection of the transcript uses -- so the conversation of the provider and the transcript of the run agree on what the model reads.  The new claim `the-loop-hands-the-model-the-fold-of-a-result' is registered with a check that drives the delivery directly and a control that takes the fold out of it.",
+  "touches": [
+    "lib/yeah-turn.el",
+    "tests/checks/check-the-loop-hands-the-model-the-fold-of-a-result.el",
+    "spec.json",
+    "waves/wave-156.json"
+  ],
+  "checks": [
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev check tests/checks/check-the-loop-hands-the-model-the-fold-of-a-result.el"
+  ],
+  "claims": [
+    "the-loop-hands-the-model-the-fold-of-a-result"
+  ],
+  "commitment": [],
+  "objjection": "The first objection: the model may need the middle of a long result, and the fold keeps only the beginning and the end.  The answer: the fold is the fold the transcript already reads -- a model that needs the middle asks for the file again with an offset, exactly as it does after a compaction -- and the marker of the fold names the true size of what was left out, so the model knows there is more; the result of a reading keeps 4000 characters, a command 600, and a result that fits its limit travels whole.  A second objection: the wave folds at the delivery and not inside gptel, so the journal and the wire disagree on what was sent.  The answer: the journal holds the payload of the call as the tool produced it -- the record of the world -- and both projections of it, the conversation of the provider and the transcript, now fold it the same way; the check holds the delivery, and the claim of the measure holds the transcript.  A third objection: the check drives `yeah-turn--deliver-results' with hand-made batches instead of a live provider.  The answer: the delivery is a pure function of its batches -- the live path builds the same cons of calls and results -- and the check asserts on the one thing the wave changes: the string handed to the callback that continues the conversation.",
+  "refuted_by": "",
+  "note": "All checks ran and passed on the branch: byte-compile clean, 502 unit tests green, and the new check green in two seconds -- a reading of 40000 characters arrived as 4000, a command of 40000 as 600, a reading of 100 as 100, every fold carrying the marker that names the true size.  The control of the claim bit after one false start: the first control (`identity') broke the arity of the call and the second (an inline lambda) broke the balance of the parentheses, so the check crashed instead of asserting -- both were withdrawn, and a control that must fail by assertion must keep the call well formed; the registered control swaps the fold for `prog1', which returns its first argument, and the check then failed by its own words -- `the reading of 40000 characters arrived as 40000' and `the command arrived without the marker of the fold' -- exit 1.  The gate ran on the branch before the merge.",
+  "refuted": false
+}

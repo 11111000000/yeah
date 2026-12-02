@@ -4980,6 +4980,26 @@
       "waiver": null
     },
     {
+      "id": "the-loop-hands-the-model-the-fold-of-a-result",
+      "text": "The loop of the tools hands the model the fold of a result and not the whole of it: the string that continues the conversation of the provider is the model text of the result folded with the limit of the kind of the call that made it -- the same fold and the same limit the transcript of the run already read -- so a result of any size reaches the model as its beginning, the marker that names what is not shown, and its end, and a result that fits the limit of its kind travels whole.",
+      "scope": [
+        "lib/yeah-turn.el",
+        "tests/checks/check-the-loop-hands-the-model-the-fold-of-a-result.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-loop-hands-the-model-the-fold-of-a-result.el" }
+      ],
+      "falsifier": "a result that passes the limit of its kind reaches the model whole, or the fold of the loop is not the fold the transcript reads, or a short result arrives folded or cut, or the control of the claim does not make the check fail by its own assertion",
+      "register": "fact",
+      "control": "sed -i 's|(concat (yeah-context-fold|(concat (prog1|' lib/yeah-turn.el",
+      "waiver": null
+    },
+    {
       "id": "the-todo-tools-ask-nobody",
       "text": "The tools that write into the journal of the run ask nobody: the list of the tasks of the run is a part of the journal of the run, and a note the run writes to itself changes nothing outside the run; a tool that changes the world is still asked about.",
       "scope": [
