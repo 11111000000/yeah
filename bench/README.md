@@ -15,6 +15,7 @@ changes the behaviour of Yeah.
 |---|---|
 | `manifest.el` | the task set: the single place the runner reads the tasks from |
 | `run-bench.el` | the runner: the self-check and the measurement |
+| `measure-the-context.el` | the measure of the payload of one request: the static part of a request and the transcript of every request of the live runs, replayed through the code of the kernel |
 | `tasks/<id>/task.md` | the title, the exact prompt, and what "done" means |
 | `tasks/<id>/setup/` | the files copied into the workspace before the run |
 | `tasks/<id>/check.sh` | the command that judges the task, run in the workspace |
