@@ -4911,11 +4911,14 @@
     },
     {
       "id": "the-context-is-measured-by-what-the-model-reads",
-      "text": "The context of a run is measured by the text the model reads and not by the sum of the tokens the run has spent: the measure is the model-facing projection and the report of the last request, and the update of the usage of the context carries that measure.",
+      "text": "The context of a run is measured by the text the model reads and not by the sum of the tokens the run has spent: the measure is the bounded window of the transcript -- the summary of the last compaction and the newest work that fits into the budget of the window -- and the report of the last request of the provider is its floor, and the update of the usage of the context carries that measure. The journal of the run may grow without the window growing, and a measure that grows with the journal tells nothing about the window of the model.",
       "scope": [
         "lib/yeah-context.el",
+        "lib/yeah-turn.el",
         "lib/yeah-acp.el",
-        "tests/unit/test-yeah-context.el"
+        "bench/measure-the-context.el",
+        "tests/unit/test-yeah-context.el",
+        "tests/checks/check-the-measure-of-the-context-is-the-window-the-model-sees.el"
       ],
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
@@ -4923,11 +4926,12 @@
       "archived": false,
       "risks": [],
       "requirements": [
-        { "kind": "verifier", "spec": "./scripts/dev ert tests/unit/test-yeah-context.el" }
+        { "kind": "verifier", "spec": "./scripts/dev ert tests/unit/test-yeah-context.el" },
+        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-measure-of-the-context-is-the-window-the-model-sees.el" }
       ],
-      "falsifier": "the measure of the context grows with every request of the run, or the measure is the sum of the tokens of the run, or the update of the usage carries the sum of the tokens of the run",
+      "falsifier": "the measure of the context grows with the journal of the run and not with the window of the model, or the measure is the sum of the tokens of the run, or the update of the usage carries the sum of the tokens of the run, or the control of the claim does not make the check fail by its own assertion",
       "register": "fact",
-      "control": "sed -i 's|    (max (plist-get usage :estimated)|    (max (plist-get usage :total)|' lib/yeah-context.el",
+      "control": "sed -i 's|(max (or (plist-get usage :latest) 0)|(max (or (plist-get usage :total) 0)|' lib/yeah-context.el",
       "waiver": null
     },
     {

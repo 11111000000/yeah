@@ -125,7 +125,7 @@
 (defun mtc-task-heading (task calls)
   "Return the heading that pins the question TASK with CALLS spent."
   (concat "The task you are answering:\n\n"
-          (yeah-turn--cut task yeah-turn--task-heading-limit)
+          (yeah-context-cut task yeah-turn--task-heading-limit)
           "\n\nAnswer THIS task; do not fall back to a task of an older run.\n\n"
           (when (> yeah-turn-default-max-calls 0)
             (format "Budget of the calls of this run: %d; spent: %d.\n\n"
@@ -273,9 +273,10 @@ provider is read from the records of the usage."
 (defun mtc-crossing (file)
   "Return the point of the session FILE where the measure of the kernel crossed its budget.
 
-The measure of the kernel is the estimate of the whole journal of the run: it
-grows with the run and not with the window of the model.  The point where it
-crosses the budget is the point where the run compacts its context."
+The measure of the kernel is the window the model reads, floored by the
+report of the provider: the journal may grow without the window growing,
+and the point where the measure crosses the budget is the point where the
+run compacts its context."
   (let* ((id (file-name-base file))
          (session (yeah-session-open id mtc-root))
          (records (yeah-session-records session))

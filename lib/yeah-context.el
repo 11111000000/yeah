@@ -211,6 +211,109 @@ of the same text."
   "Return the estimated token count of RECORD as the model reads it."
   (yeah-context-estimate-tokens (yeah-context-record-text record)))
 
+(defconst yeah-context-window-budget 24000
+  "How many characters of the work of the run the window of the model carries.
+The transcript of the model and the measure of the context read this one
+number: the measure of the context is the window the model sees, and a
+measure the window does not bound is a measure of the journal and not of
+the model.
+
+The window is measured in characters and not in records, because the
+records are of different sizes: twelve results of a command fit into the
+window of six readings of a file, and a run that reads a project needs the
+second.  A window of twelve records was a window of seven thousand
+characters of work beside the thirteen thousand tokens of the system of the
+harness, and a model that works in such a window asks again for what it
+read before: the live run of 2026-11-30 read the same file eight times and
+never finished the task (docs/PLAN-AGENT-2026-11.md, the memory of the
+run).")
+
+(defconst yeah-context-summary-limit 4000
+  "How many characters of the summary of a compaction the window carries.
+The summary is the memory of the run: its beginning holds the goal of the
+work and its end holds the plan of the work that is left, and a cut that
+keeps the beginning alone takes the plan away from the model.  The summary
+is folded and not cut: the fold keeps the beginning and the end of it and
+says how much of it the model does not see.")
+
+(defun yeah-context-cut (text limit)
+  "Return TEXT cut at LIMIT characters."
+  (if (and (stringp text) (> (length text) limit))
+      (concat (substring text 0 limit) " [...]")
+    (or text "")))
+
+(defun yeah-context-transcript-text (record by-id)
+  "Return the line of the transcript for RECORD, or nil.
+BY-ID maps the id of a record to the record itself; the call of a tool is
+named with the arguments it was called with."
+  (let ((type (plist-get record :type))
+        (payload (plist-get record :payload)))
+    (cond
+     ((equal "assistant-message" type)
+      (format "[you] %s" (yeah-context-cut payload 400)))
+     ((equal "user-message" type)
+      (format "[message] %s" (yeah-context-cut payload 400)))
+     ((equal "tool-end" type)
+      (let* ((request (gethash (plist-get record :parent_event_id) by-id))
+             (args (and request (plist-get request :args)))
+             (folded-args (yeah-context--fold-args args))
+             (name (or (plist-get record :tool) "tool"))
+             (limit (yeah-context-result-limit-of (plist-get record :kind))))
+        (if (plist-get record :pruned)
+            (format "[tool %s] the output of this call was pruned" name)
+          (format "[tool %s %s] %s" name (or folded-args args "")
+                  (yeah-context-fold payload limit)))))
+     ((equal "retry" type)
+      (format "[retry] the provider dropped the request: %s"
+              (yeah-context-cut payload 200)))
+     ((equal "compaction" type)
+      (format "[summary of the work so far] %s"
+              (yeah-context-fold (plist-get record :summary)
+                                 yeah-context-summary-limit)))
+     (t nil))))
+
+(defun yeah-context-transcript-within (entries records)
+  "Return the ENTRIES of the transcript that fit into the window of the model.
+ENTRIES are the lines of the transcript of the run, the oldest first, and
+RECORDS are the records they came from.  The head of the projection is the
+summary that the last compaction wrote, and it stays: the room of the window
+is the work of the last few calls, and the memory of the run is the summary.
+The rest of the lines are the newest ones that fit into the budget of the
+window.  A line that does not fit is dropped and the line before it is not:
+the newest work of the run is worth more than the older, and a window that
+is measured in characters holds the readings of a file and the results of a
+command in the same room."
+  (let* ((has-summary (and records
+                            (equal "compaction" (plist-get (car records) :type))))
+         (head (and has-summary (car entries)))
+         (rest (if has-summary (cdr entries) entries))
+         (room (max 0 (- yeah-context-window-budget (length head))))
+         (kept nil))
+    (dolist (entry (reverse rest))
+      (when (> room 0)
+        (setq kept (cons entry kept))
+        (setq room (- room (length entry)))))
+    (append (if head (list head) nil) kept)))
+
+(defun yeah-context-transcript-entries (records)
+  "Return the bounded lines of the transcript of RECORDS, the oldest first.
+The transcript is what the model reads of the work of the run: the summary
+of the last compaction and the newest records that fit into the window.
+This is the one projection the transcript of the model and the measure of
+the context speak of, so that the two cannot drift apart: the model reads
+what the measure counts, and the measure counts what the model reads."
+  (let* ((by-id (make-hash-table :test #'equal))
+         (entries nil))
+    (dolist (record records)
+      (let ((id (plist-get record :id)))
+        (when (integerp id)
+          (puthash id record by-id))))
+    (dolist (record records)
+      (let ((text (yeah-context-transcript-text record by-id)))
+        (when text
+          (push text entries))))
+    (yeah-context-transcript-within (nreverse entries) records)))
+
 (defun yeah-context-calibrate (estimated info)
   "Calibrate ESTIMATED tokens against provider usage in INFO.
 Return the new calibration, clamped to [0.5, 3.0].  Unknown or zero values
@@ -234,7 +337,15 @@ is the size of the window the provider saw: the two are told apart, because
 the sum grows with the run and the window does not.  The tokens the
 provider served from its cache are held apart as well, for the same
 reason: they are part of the report of a request, and they say what the
-window of the provider held again."
+window of the provider held again.
+
+The window and the estimate are told apart as well: the estimate speaks of
+every record of the projection, and the window speaks of the entries the
+transcript keeps -- the summary of the last compaction and the newest work
+that fits into the budget of the window.  The model reads the window and
+not the journal, and the measure of the context is the window (see
+`yeah-context-size'); the estimate stays here as the number of the records
+the run holds, for the tools that measure the run and not the model."
   (let ((reported 0)
         (latest 0)
         (folded 0)
@@ -253,10 +364,14 @@ window of the provider held again."
                     cached-latest served)))
         (setq folded (+ folded (yeah-context-record-tokens-as-read record))
               raw (+ raw (yeah-context-record-tokens record)))))
-    (let ((calibrated (round (* folded yeah-context-token-calibration))))
+    (let ((window
+           (yeah-context-estimate-tokens
+            (string-join (yeah-context-transcript-entries records) "\n\n")))
+          (calibrated (round (* folded yeah-context-token-calibration))))
       (list :reported reported :latest latest :estimated calibrated
             :folded-estimated folded
             :raw-estimated raw
+            :window window
             :calibration yeah-context-token-calibration
             :cached cached
             :cached-latest cached-latest
@@ -265,17 +380,22 @@ window of the provider held again."
 (defun yeah-context-size (records)
   "Return the estimated tokens of the context of a run that holds RECORDS.
 
-The context is what the model reads: the model-facing projection, measured
-with the fold of a result, and the tokens the provider reported for the last
-request.  The report is the floor of the measure, because the window the
-provider saw is at least that big.
+The context is what the model reads, and what the model reads is bounded:
+the transcript of the run keeps the summary of the last compaction and the
+newest work that fits into the budget of the window, and the journal may
+grow without the window growing.  The measure is the calibrated estimate of
+that window, and the report of the provider is its floor: the provider
+counts the request the model saw -- the system, the tools, the window and
+the exchange of the live loop -- and a window the provider filled is a
+window the run must know of whatever the transcript says.
 
 The sum of the tokens the run has spent is not the context: it grows with
 every request of the run, and a measure that grows with the run tells
 nothing about the window of the model."
   (let ((usage (yeah-context-usage records)))
-    (max (plist-get usage :estimated)
-         (or (plist-get usage :latest) 0))))
+    (max (or (plist-get usage :latest) 0)
+         (round (* (or (plist-get usage :window) 0)
+                   yeah-context-token-calibration)))))
 
 (defun yeah-context-overflow-p (records &optional budget)
   "Return non-nil when RECORDS exceed BUDGET tokens.

@@ -1,0 +1,28 @@
+{
+  "id": "wave-153",
+  "title": "the measure of the context is the window the model sees",
+  "intent": "The report on the window of the context (docs/CONTEXT-WINDOW-REPORT.ru.md, section 4) measured the old kernel measure: the estimate summed the folded text of every record of the projection, so the bar of the context grew with the journal of the run and not with the window of the model -- the runs wave41b..wave42-1 crossed the budget of 60 000 tokens after 68-83 calls of the tools while their last request to the provider carried 1 640-1 713 tokens, and every compaction of those runs destroyed detail on a window that was units of percent full.  The wave makes the measure the bounded window the model reads: the transcript entries and their window budget move from the turn into the context (`yeah-context-transcript-entries`, `yeah-context-window-budget`, `yeah-context-summary-limit`, `yeah-context-cut`), the transcript of the model and the measure of the context now read the one projection and cannot drift apart, the measure is the calibrated estimate of that window floored by the report of the last request of the provider, and the trigger of the compaction follows that measure: a long journal does not overflow the budget, a provider report that fills the window does.  The claim `the-context-is-measured-by-what-the-model-reads` is amended and not replaced: its text names the bounded window now, its second verifier is the new check, and its control is replaced because the old control patched a line the new code no longer holds.",
+  "touches": [
+    "lib/yeah-context.el",
+    "lib/yeah-turn.el",
+    "bench/measure-the-context.el",
+    "tests/unit/test-yeah-context.el",
+    "tests/checks/check-the-measure-of-the-context-is-the-window-the-model-sees.el",
+    "spec.json",
+    "waves/wave-153.json"
+  ],
+  "checks": [
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev ert tests/unit/test-yeah-context.el",
+    "./scripts/dev check tests/checks/check-the-measure-of-the-context-is-the-window-the-model-sees.el",
+    "./scripts/dev check tests/checks/check-the-compaction-makes-the-context-smaller.el"
+  ],
+  "claims": [
+    "the-context-is-measured-by-what-the-model-reads"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the calibration now learns on the window and not on the folded estimate of the whole projection, and the provider's input counts the system, the tools and the exchange of the live loop beside the window, so the learned ratio speaks of the whole request and not of the transcript alone.  The answer: that is what the budget is compared against -- the budget of the kernel is a budget of a request, and the clamp of the calibration at 3.0 keeps the measure from inventing a window the provider never saw; the floor of the measure is the report itself, and the report needs no calibration.  A second objection: the old control of the amended claim (`sed` of `(max (plist-get usage :estimated)` into `:total`) went blind, because the new `yeah-context-size` holds that line no more; replacing the control is the same honest step the wave 151 took when its latch blinded the old road control.  A third objection: the measure may now sit far under the budget while the exchange of the live gptel loop grows to 18-35 thousand tokens, and the transcript window never sees that growth.  The answer: the report of the provider does see it -- the floor of the measure is exactly that report -- and the exchange itself is the work of the wave that follows (R6 of the report).",
+  "refuted_by": "",
+  "note": "All four checks ran and passed on the branch: byte-compile clean, 8/8 context units, the new check green in 81 seconds -- the journal of 402 records measures 6 150 tokens where the folded estimate of the same journal is 73 616 and the report of the provider is 3 100 -- and the compaction check still holds (the projection shrinks and the context of the run does not grow from one compaction to the next).  The control of the claim bit: with the measure patched back to the sum of the run (`:total`), the check failed by its own assertion -- `the measure is 76716 and crosses the bound 12000` -- exit 1.  The transcript of the model and the measure now read `yeah-context-transcript-entries`, one projection; `yeah-turn--transcript` is the wrapper that adds the heading of the task.  The full unit suite (502 tests) and the gate ran after the merge of the branch.",
+  "refuted": false
+}
