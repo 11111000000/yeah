@@ -827,16 +827,21 @@ that translates it."
 
 (defun yeah-acp--send-usage (state session)
   "Send the context usage of SESSION to the client of STATE.
-`usage_update' is a part of ACP, and the client of the orchestrator counts the
-tokens of the context itself.  The size of the context is the budget of the
-kernel and not the window of the provider: the kernel does not know the window
-of the provider and does not guess it.
+`usage_update' is a part of ACP, and the client of the orchestrator draws
+the bar of the context from it.  The update carries the load of the window
+the model reads: `used' is the measure of the context -- the bounded window
+of the transcript, floored by the report of the last request of the
+provider -- and never the sum of the tokens the run has spent, which grows
+with the run and says nothing about the window.  `size' is the budget the
+kernel enforces and not the window of the model: the kernel does not know
+the window of the provider, does not guess it, and names its own budget
+instead of pretending.
 
 The update travels only to the clients that asked for the outcome of a run:
 the kind of the update is marked as unstable in ACP, and a client built on an
 older schema refuses the whole update it does not know."
   (when (yeah-acp--outcome-events-p state)
-    (let ((used (yeah-context-size (yeah-session-project session))))
+    (let ((used (yeah-context-size (yeah-context-project session))))
       (yeah-acp--send-update
        (plist-get state :id)
        (list :sessionUpdate "usage_update"
