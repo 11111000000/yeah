@@ -4935,6 +4935,26 @@
       "waiver": null
     },
     {
+      "id": "the-usage-update-carries-the-load-of-the-window",
+      "text": "The usage update of the wire carries the load of the window the model reads and the budget the kernel enforces: `used' is the measure of the context -- the bounded window of the transcript floored by the report of the last request of the provider -- and never the sum of the tokens the run has spent, and `size' is the budget of the kernel, which the kernel names for what it is and does not pass off as the window of the model.",
+      "scope": [
+        "lib/yeah-acp.el",
+        "tests/checks/check-the-usage-update-carries-the-load-of-the-window.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "low",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-usage-update-carries-the-load-of-the-window.el" }
+      ],
+      "falsifier": "the update carries the sum of the tokens the run has spent as its used, or the measure of the context crossed the budget of the kernel and the update hid it, or the update names a size the kernel does not enforce, or the control of the claim does not make the check fail by its own assertion",
+      "register": "fact",
+      "control": "sed -i 's|(yeah-context-size (yeah-context-project session))|(plist-get (yeah-context-usage (yeah-context-project session)) :total)|' lib/yeah-acp.el",
+      "waiver": null
+    },
+    {
       "id": "the-todo-tools-ask-nobody",
       "text": "The tools that write into the journal of the run ask nobody: the list of the tasks of the run is a part of the journal of the run, and a note the run writes to itself changes nothing outside the run; a tool that changes the world is still asked about.",
       "scope": [

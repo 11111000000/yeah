@@ -1,0 +1,23 @@
+{
+  "id": "wave-154",
+  "title": "the usage update carries the load of the window",
+  "intent": "The report on the window of the context (docs/CONTEXT-WINDOW-REPORT.ru.md, sections 1 and 4) named the bar of the context the number that makes the comparison with another harness fair, and R3 of its plan asked the wire to carry the real load of the window and to stop passing the estimate of the journal off as one.  The wave 153 made the measure of the context the bounded window the model reads; this wave holds the wire to that measure: `used' of the `usage_update' is `yeah-context-size' of the projection the compaction trigger reads (`yeah-context-project', and not the bare session projection), and `size' stays the budget of the kernel, named for what it is -- the kernel does not know the window of the provider, does not guess it, and says so instead of pretending.  The owner's open question of where a real window size would come from (a setting of the preset, the metadata of the provider, or the budget as it is) is answered by the safe default the report itself allowed: the budget stays, and the doctrine of the update names it honestly.  The new claim `the-usage-update-carries-the-load-of-the-window' is registered with a check that plays the shape of the report -- a journal whose folded estimate crosses the budget, a window that does not -- and a control that puts the sum of the run back into `used'.",
+  "touches": [
+    "lib/yeah-acp.el",
+    "tests/checks/check-the-usage-update-carries-the-load-of-the-window.el",
+    "spec.json",
+    "waves/wave-154.json"
+  ],
+  "checks": [
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev check tests/checks/check-the-usage-update-carries-the-load-of-the-window.el"
+  ],
+  "claims": [
+    "the-usage-update-carries-the-load-of-the-window"
+  ],
+  "commitment": [],
+  "objection": "The first objection: `size' is still 60 000, and a reader of the bar may take it for the window of the model.  The answer: the kernel cannot know that window -- the report itself says the 60 000 of the UI was the budget of the kernel and not the window (section 9) -- and a wire that guessed a window would be a worse lie than a budget named as a budget; the docstring of the update says what the number is, and the report of the context window records the decision and its owner.  A second objection: the wave changes one call and one docstring, and the substance of the measure belongs to the wave 153.  The answer: the wire is a surface of its own -- the same measure can be computed and still shipped wrong -- and the check holds the surface, not the computation; the control bites on the wire and not on the kernel.  A third objection: the check builds its own ACP state instead of driving a real connection.  The answer: the state the check builds is the state the connection builds -- a capabilities hash and an output function -- and the check exercises exactly the two gates the update passes through: the capability of the client and the measure of the kernel.",
+  "refuted_by": "",
+  "note": "Both checks ran and passed on the branch: byte-compile clean, and the new check green in 21 seconds -- the journal of 402 records estimates at 73 526 tokens, the measure of the window is 6 150, and the update carries used=6150 size=60000 to the client that asked for the outcome and nothing at all to the client that did not.  The control of the claim bit: with `used' patched to the sum of the run, the check failed by its own assertion -- `the update says used=76626 and the measure of the context is 6150' -- exit 1.  The full unit suite and the gate ran on the branch before the merge.",
+  "refuted": false
+}
