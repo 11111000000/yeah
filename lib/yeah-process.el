@@ -40,11 +40,6 @@ handle: the answer of the call names the job, and the job lives on.  The
 knob is a variable and not a constant because the check of the wave plays
 the shape of the handover with a wait of one second.")
 
-(defconst yeah-process--call-limit 180
-  "The bound of the call of a command as the scheduler sees it, in seconds.
-The bound is longer than the wait, so the answer of the call is the handle
-of the job and not the failure of the bound.")
-
 (defconst yeah-process--job-timeout-limit 900
   "The longest life a job may be asked for, in seconds.
 A job that outlives the call does not hold the run: the answer of the call
@@ -468,7 +463,7 @@ without changing its status."
          :kind "execute"
          :risk "execute"
          :resource "shell"
-         :timeout yeah-process--call-limit
+         :timeout yeah-process--job-timeout-limit
          :async t
          :handler #'yeah-process-bash)
    (list :name "job-status"
