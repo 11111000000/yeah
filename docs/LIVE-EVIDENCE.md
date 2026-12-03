@@ -3978,3 +3978,39 @@ measurement that hides its failed run measures nothing.  The second run complete
 The evidence of the runs: `bench/results/20261202T1743Z-study/` (the first run, the measure and the journal) and
 `bench/results/20261202T1747Z-study/` (the second), on the main `8eb114a`.  The bench row of the diet is
 `bench/results/20261202T174105Z.jsonl` with its journal in `bench/results/20261202T174105Z/sessions/`.
+
+## The live run of the release 0.5.0 — 2026-12-03 (10:08–10:09 UTC)
+
+The release 0.5.0 was measured against a live model before it was tagged.
+Both checks ran on the code of the waves 158–166, with MiniMax-M3.1-Flash
+and the same commands the register names:
+
+```sh
+YEAH_TEST_KEY=$MINIMAX_API_KEY YEAH_TEST_HOST=api.minimax.io \
+  YEAH_TEST_MODEL=MiniMax-M3.1-Flash \
+  emacs -Q --batch -L /home/az/.emacs.d/elpa/gptel-20261104.2111 -L lib -L . \
+  -l tests/live/live-model-call.el
+YEAH_TEST_KEY=$MINIMAX_API_KEY YEAH_TEST_HOST=api.minimax.io \
+  YEAH_TEST_MODEL=MiniMax-M3.1-Flash \
+  emacs -Q --batch -L /home/az/.emacs.d/elpa/gptel-20261104.2111 -L lib -L . \
+  -l tests/live/live-coding-task.el
+```
+
+**What happened.**  The transport check: HTTP 200, the answer was a call of
+a tool — two calls, no refusals.  **pass**.  The coding task: the model read
+the broken file, took the version token the read handed out, edited
+`broken-add` to `(+ a b)`, ran the test of the project — «Ran 1 tests, 1
+results as expected, 0 unexpected» — and called `finish` in the fifth turn
+with a summary of what it changed and how it checked it.  The state of the
+run is **`completed`**.  **pass**.
+
+The before-and-after of the release story is the same task asked twice,
+«Проанализируй Этот проект».  On the code before these waves the run died of
+context overflow — the context overflowed twice, the model wrote no summary,
+the run ended in an error and no report was written (session-19-744e6a,
+November 30, 17:14–17:25 UTC, 86 calls of tools, 21 compactions).  On the
+code of the release the same task completed: the agent wrote the report and
+the plan into two documents of docs/ and ended through the `finish` tool
+(session-14-f90ce3, December 3, 06:51–08:03 UTC, 107 calls of tools).  The
+journals live under the data home of the project; they are evidence, not
+part of the repository.
