@@ -1,0 +1,19 @@
+{
+  "id": "wave-168",
+  "title": "the diagrams point at the code again",
+  "intent": "The wave 167 moved the lines of lib/: three hundred fifty-four docstrings were reworded, and every definition after them shifted.  The pictures of the site name their places as `file:line', so five references of four diagrams pointed into the void again and the claims of the diagrams went red.  The wave re-points every reference of every picture at the definition it means -- the last definition before the old address -- and renders the sixteen pictures again.  The lesson of the two waves together: a wave that moves the code moves the pictures with it, and the claims of the diagrams are the ones that say so.",
+  "touches": ["site/diagrams/", "site/assets/diagrams/", "docs/PLAN.md", "waves/wave-168.json"],
+  "checks": [
+    "./scripts/dev check tests/checks/check-every-diagram-points-at-files-that-exist.el",
+    "./scripts/dev check tests/checks/check-the-layer-diagram-points-at-files-that-exist.el",
+    "./scripts/dev check tests/checks/check-the-one-turn-diagram-shows-the-turn-of-the-agent.el",
+    "./scripts/dev check tests/checks/check-the-emacs-layer-diagram-shows-the-bridge-and-the-scopes.el",
+    "./scripts/dev check tests/checks/check-the-placements-diagram-shows-the-placements-and-the-protocols.el",
+    "./scripts/dev check tests/checks/check-site-diagrams-current.sh"
+  ],
+  "claims": ["the-one-turn-diagram-shows-the-turn-of-the-agent", "the-emacs-layer-diagram-shows-the-bridge-and-the-scopes", "the-placements-diagram-shows-the-placements-and-the-protocols", "every-diagram-points-at-files-that-exist", "the-diagram-on-the-site-is-current"],
+  "commitment": [],
+  "objection": "The first objection: re-pointing the references by the last definition before the old address is a rule, not a reading -- a picture may name a place that is not a definition.  The answer: the rule reproduces what the pictures meant, and the checks that read the pictures for their content -- one turn shows the turn, placements show the placements -- passed unchanged after the re-render.  The second objection: the wave repeats the work of wave 162.  The answer: it does, and that is the point -- the wave that moves the code moves the pictures with it; the absence of that rule is what made the claims red twice.",
+  "refuted_by": "",
+  "note": "All six checks of the pictures pass on the tree of the wave, and the sixteen pictures were rendered again.  The references of the four diagrams moved by two to twenty-four lines, which is the size of the drift of the wave 167."
+}
