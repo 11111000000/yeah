@@ -30,7 +30,7 @@ path: the model runs in this Emacs, and the bridge stays off."
     (yeah-product-open nil nil nil nil nil nil
                        (yeah-product--choose-profile)
                        (and latest
-                            (yes-or-no-p (format "Resume the last session (%s)? " latest))
+                            (y-or-n-p (format "Resume the last session (%s)? " latest))
                             latest))))
 
 ;;;###autoload

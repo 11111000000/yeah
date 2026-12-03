@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# tests/unit/test-scripts-dev.sh — smoke test for scripts/dev.
+# tests/shell/test-scripts-dev.sh — smoke test for scripts/dev.
 #
 # Asserts:
 #   * `scripts/dev smoke` exits 0;
