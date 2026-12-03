@@ -90,6 +90,82 @@ transport of gptel takes that model when nobody named another one."
           (yeah-gptel-request "question" #'ignore :tools nil)))
       (should (eq 'MiniMax-M2 captured)))))
 
+(ert-deftest yeah-gptel-request-routes-a-model-to-its-account ()
+  "The route of a model names the account that runs it.
+The request binds the backend of that account and the model name the
+account knows, and the globals of the service stay what they were."
+  (yeah-gptel-test--with-contract
+    (let (captured)
+      (cl-letf (((symbol-function 'gptel-request)
+                 (lambda (_prompt &rest _keys)
+                   (setq captured (list :backend gptel-backend
+                                        :model gptel-model))
+                   nil)))
+        (let ((yeah-model-backends
+               (list (list :name "glm/glm-5.3-flash" :backend 'glm-backend
+                           :model 'glm-5.3-flash)))
+              (yeah-model--current "glm/glm-5.3-flash"))
+          (yeah-gptel-request "question" #'ignore :tools nil)))
+      (should (eq 'glm-backend (plist-get captured :backend)))
+      (should (eq 'glm-5.3-flash (plist-get captured :model)))
+      ;; The configuration was captured for this request only.
+      (should (eq 'global-backend gptel-backend))
+      (should (eq 'global-model gptel-model)))))
+
+(ert-deftest yeah-gptel-request-keeps-a-name-without-a-route-on-the-service ()
+  "A name that no route holds runs on the one backend of the service."
+  (yeah-gptel-test--with-contract
+    (let (captured)
+      (cl-letf (((symbol-function 'gptel-request)
+                 (lambda (_prompt &rest _keys)
+                   (setq captured (list :backend gptel-backend
+                                        :model gptel-model))
+                   nil)))
+        (let ((yeah-model-backends
+               (list (list :name "glm/glm-5.3-flash" :backend 'glm-backend
+                           :model 'glm-5.3-flash)))
+              (yeah-model--current "MiniMax-M3.1-Flash"))
+          (yeah-gptel-request "question" #'ignore :tools nil)))
+      (should (eq 'global-backend (plist-get captured :backend)))
+      (should (eq 'MiniMax-M3.1-Flash (plist-get captured :model))))))
+
+(ert-deftest yeah-gptel-request-explicit-backend-wins-over-the-route ()
+  "A caller that named a backend named a backend: the route stays out."
+  (yeah-gptel-test--with-contract
+    (let (captured)
+      (cl-letf (((symbol-function 'gptel-request)
+                 (lambda (_prompt &rest _keys)
+                   (setq captured (list :backend gptel-backend
+                                        :model gptel-model))
+                   nil)))
+        (let ((yeah-model-backends
+               (list (list :name "glm/glm-5.3-flash" :backend 'glm-backend
+                           :model 'glm-5.3-flash)))
+              (yeah-model--current "glm/glm-5.3-flash"))
+          (yeah-gptel-request "question" #'ignore :tools nil
+                              :backend 'private-backend)))
+      (should (eq 'private-backend (plist-get captured :backend)))
+      ;; The route still names the model the account knows.
+      (should (eq 'glm-5.3-flash (plist-get captured :model))))))
+
+(ert-deftest yeah-gptel-request-a-symbol-model-bypasses-the-routes ()
+  "A model that was passed as a symbol travels as it was given."
+  (yeah-gptel-test--with-contract
+    (let (captured)
+      (cl-letf (((symbol-function 'gptel-request)
+                 (lambda (_prompt &rest _keys)
+                   (setq captured (list :backend gptel-backend
+                                        :model gptel-model))
+                   nil)))
+        (let ((yeah-model-backends
+               (list (list :name "glm/glm-5.3-flash" :backend 'glm-backend
+                           :model 'glm-5.3-flash)))
+              (yeah-model--current "glm/glm-5.3-flash"))
+          (yeah-gptel-request "question" #'ignore :tools nil
+                              :model 'private-model)))
+      (should (eq 'global-backend (plist-get captured :backend)))
+      (should (eq 'private-model (plist-get captured :model))))))
+
 (ert-deftest yeah-gptel-request-builds-registry-tools-by-default ()
   (yeah-gptel-test--with-contract
     (let (captured)

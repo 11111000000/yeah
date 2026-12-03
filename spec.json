@@ -3,13 +3,13 @@
   "goal": {
     "text": "Yeah is an Emacs Lisp agent harness: the harness runs in a dedicated Emacs process (the service placement); the model goes through gptel, every tool goes through the registry and the permission system, the session log stays append-only, and the editor reaches it through the bridge or an ACP/MCP client",
     "scope": [
-      "lib/", "tests/", "scripts/", "schemas/", "docs/", "bench/",
+      "lib/", "tests/", "scripts/", "schemas/", "docs/", "bench/", "plugin/",
       "AGENTS.md", "README.md", "ELISP_BEST_PRACTICES.md", "site/",
       "install/"
     ],
     "by": "p.b.kosov@yandex.ru",
-    "at": 1795892759,
-    "reason": "the scope of the aim did not name bench/, and three claims of the benchmark already hold it; the scope named the tree of the product and left the tree of the measurement out"
+    "at": 1796277377,
+    "reason": "the scope of the aim did not name plugin/, and the claims of the provider plugin already hold it (the-plugin-talks-to-the-core-over-a-socket, the-plugin-asks-nobody); the plugin is the second placement of the product (docs/PASEO-INTEGRATION-PLAN.md)"
   },
   "claims": [
     {
@@ -5882,6 +5882,51 @@
       "falsifier": "a usage record holds other cache numbers than the provider reported, or a provider that reported the cache leaves the field out, or the run counts the cache it did not write, or the control of the claim does not make the check fail by its own assertion",
       "register": "fact",
       "control": "sed -i 's|(when (numberp cached) (list :cached cached))|(list :cached 0)|' lib/yeah-turn.el",
+      "waiver": null
+    },
+    {
+      "id": "a-model-names-its-account",
+      "text": "A model names its account: the launch of a service with more than one account writes a route per model into the catalog of the core, and the one call site of the model reads it -- a session model that a route holds runs on the backend of its account under the model name the account knows, a name that no route holds runs on the backend of the service as before, and a model that was passed as a symbol bypasses the routes.",
+      "scope": [
+        "lib/yeah-model.el",
+        "lib/yeah-gptel.el",
+        "tests/checks/check-a-model-names-its-account.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-a-model-names-its-account.el" }
+      ],
+      "falsifier": "the request runs the model of the second account on the backend of the default account, or a name that no route holds stops running there",
+      "register": "fact",
+      "control": "sed -i 's|(and route (plist-get route :backend))|nil|' lib/yeah-gptel.el",
+      "waiver": null
+    },
+    {
+      "id": "a-plugin-carries-the-second-account",
+      "text": "The plugin of the orchestrator carries a second account beside the first: the settings name the account (host, endpoint, models, key file), the launch builds a backend of gptel per account and writes a route per model of the second account into the core, the catalog names the models of the second account with the prefix of their account, the key rides in the environment and never in the form, and an account without a key is no account.",
+      "scope": [
+        "plugin/yeah-provider/shared/settings.ts",
+        "plugin/yeah-provider/server/launch.ts",
+        "plugin/yeah-provider/server/transport.ts",
+        "plugin/yeah-provider/index.server.ts",
+        "tests/checks/check-a-plugin-carries-the-second-account.sh",
+        "tests/support/yeah-launch-forms.ts"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-a-plugin-carries-the-second-account.sh" }
+      ],
+      "falsifier": "the launch of two accounts builds one backend, or the launch writes no route for the models of the second account, or the form carries the key in its text",
+      "register": "fact",
+      "control": "sed -i 's|(concat \"glm/\" glm-name)|glm-name|' plugin/yeah-provider/server/launch.ts",
       "waiver": null
     }
   ]

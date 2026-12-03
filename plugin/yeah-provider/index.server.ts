@@ -35,7 +35,13 @@ import {
   yeahUsageNotification,
   yeahUsageRegistry,
 } from "./server/usage";
-import { yeahModelsOf, yeahSettings, type YeahSettingsValues } from "./shared/settings";
+import {
+  yeahCatalogModels,
+  yeahGlmModelsOf,
+  yeahModelsOf,
+  yeahSettings,
+  type YeahSettingsValues,
+} from "./shared/settings";
 import { repoPathFromEnv } from "./shared/paths";
 
 /** Настройки по умолчанию: те же значения, что в схеме настроек. */
@@ -49,6 +55,10 @@ const DEFAULTS: YeahSettingsValues = {
   endpoint: "/api/v1/responses",
   profile: "auto",
   keyFile: "~/.config/yeah/live.env",
+  glmHost: "api.z.ai",
+  glmEndpoint: "/api/v1/responses",
+  glmModels: "glm-5.3-flash,glm-5.3",
+  glmKeyFile: "~/.config/yeah/live-glm.env",
   dataHome: "",
   serviceMode: "spawn",
   serviceName: "paseo",
@@ -65,6 +75,9 @@ export function launchOf(values: YeahSettingsValues): YeahLaunch {
     models: yeahModelsOf(values),
     host: values.host,
     endpoint: values.endpoint,
+    glmHost: values.glmHost,
+    glmEndpoint: values.glmEndpoint,
+    glmModels: yeahGlmModelsOf(values),
     profile: values.profile,
     dataHome: values.dataHome ? expandHome(values.dataHome) : "",
   };
@@ -79,6 +92,20 @@ export function keyOf(values: YeahSettingsValues): string {
   if (fromEnv) return fromEnv;
   const file = readEnvFile(expandHome(values.keyFile));
   return file.YEAH_ACP_KEY ?? file.YEAH_TEST_KEY ?? "";
+}
+
+/**
+ * Ключ второго аккаунта (GLM): сначала своё окружение, потом свой файл,
+ * потом ключи Z.ai демона (аккаунт №3, как у codex; №1 — резерв).
+ * Значение не возвращается наружу и не печатается.
+ */
+export function glmKeyOf(values: YeahSettingsValues): string {
+  const fromEnv = process.env.YEAH_ACP_GLM_KEY ?? "";
+  if (fromEnv) return fromEnv;
+  const file = readEnvFile(expandHome(values.glmKeyFile));
+  const fromFile = file.YEAH_ACP_GLM_KEY ?? file.YEAH_TEST_KEY ?? "";
+  if (fromFile) return fromFile;
+  return process.env.ZAI3_API_KEY ?? process.env.ZAI_API_KEY ?? "";
 }
 
 export default function contribute(server: PluginServerContext) {
@@ -141,6 +168,7 @@ export default function contribute(server: PluginServerContext) {
       const transport = await yeahTransport({
         launch,
         key: keyOf(values),
+        glmKey: glmKeyOf(values),
         mode: values.serviceMode as YeahPlacement,
         serviceName: values.serviceName,
         service,
@@ -176,7 +204,7 @@ export default function contribute(server: PluginServerContext) {
         // `session/new` и меняет модель через `session/set_config_option`.
         // Плагин публикует каталог моделей, которые знает его бэкенд, и
         // не перехватывает смену модели -- запрос уходит в ядро.
-        discover: (catalog) => yeahCatalog(catalog, yeahModelsOf(values)),
+        discover: (catalog) => yeahCatalog(catalog, yeahCatalogModels(values)),
       },
     ],
   });

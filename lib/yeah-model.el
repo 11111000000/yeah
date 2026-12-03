@@ -40,11 +40,36 @@ Nil means the catalog is what the transport of the service knows: the
 models of the backend of gptel.  A name in this list is offered to the
 client whatever the transport knows, and it comes first in the catalog.")
 
+(defvar yeah-model-backends nil
+  "The accounts a session may run on, as routes from a name to a backend.
+Each entry is a plist `(:name NAME :backend BACKEND :model MODEL)': NAME
+is the full name the client gives the session, BACKEND is the gptel
+backend of the account the name belongs to, and MODEL is the name of the
+model as the account knows it.  The launch fills this list when the
+service carries more than one account: two accounts mean two backends,
+and every model belongs to the account whose route names it.  A name that
+no route holds runs on the one backend of the service, as before.")
+
 (defvar yeah-model--current nil
   "The name of the model the run in force runs on.
 It is bound around the call of the model transport: the transport of the
 service is one for every session, and the model of a session is a property
 of that session.")
+
+(defun yeah-model-route (name)
+  "Return the route of the model NAME, or nil when no route names it.
+The route is the plist the launch wrote into `yeah-model-backends': it
+tells the transport which backend of which account runs the model and
+what the model is called inside that account."
+  (and (stringp name)
+       (not (string-empty-p name))
+       (cl-find name yeah-model-backends
+                :test #'equal :key (lambda (route) (plist-get route :name)))))
+
+(defun yeah-model--route-names ()
+  "Return the names the routes hold, in the order they were written."
+  (delq nil (mapcar (lambda (route) (plist-get route :name))
+                    yeah-model-backends)))
 
 (defun yeah-model--transport-names ()
   "Return the names of the models the transport of the service knows.
@@ -57,9 +82,11 @@ can really run.  A harness without gptel knows no models of its own."
 
 (defun yeah-model-names ()
   "Return the names of the models a session may run on, in order.
-The catalog of the harness comes first, and the models the transport knows
-follow it.  A name is in the list once."
-  (delete-dups (append yeah-model-catalog (yeah-model--transport-names))))
+The names of the accounts come first, the catalog of the harness follows,
+and the models the transport knows come last.  A name is in the list once."
+  (delete-dups (append (yeah-model--route-names)
+                       yeah-model-catalog
+                       (yeah-model--transport-names))))
 
 (defun yeah-model-default ()
   "Return the name of the model a session runs on when nobody chose another.
