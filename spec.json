@@ -6406,7 +6406,7 @@
       "scope": [
         "lib/",
         "tests/checks/check-lib-passes-checkdoc.el",
-        "scripts/dev"
+        "scripts/"
       ],
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
