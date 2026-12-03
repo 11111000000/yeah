@@ -3661,7 +3661,7 @@
       ],
       "falsifier": "the journal holds two records with the numbers of one request, or the request whose numbers grew is not written, or the record of the usage holds other tokens than the ones the provider reported, or the control of the claim does not make the check fail by its own assertion",
       "register": "fact",
-      "control": "sed -i 's|(not (equal numbers (yeah-turn-last-usage turn)))|t|' lib/yeah-turn.el",
+      "control": "sed -i 's|turn \"usage\"|turn \"usage-x\"|' lib/yeah-turn.el",
       "waiver": null
     },
     {
@@ -5475,7 +5475,8 @@
       "scope": [
         "lib/yeah-turn.el",
         "lib/yeah-session.el",
-        "tests/checks/check-the-model-reads-the-memory-of-the-run.el"
+        "tests/checks/check-the-model-reads-the-memory-of-the-run.el",
+        "lib/yeah-context.el"
       ],
       "source": null,
       "owner": "p.b.kosov@yandex.ru",

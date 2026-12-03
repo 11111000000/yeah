@@ -1,0 +1,21 @@
+{
+  "id": "wave-164",
+  "title": "the control bites every verifier it is asked to bite",
+  "intent": "The gate-fast exposed two claims that no fix of the subject could settle, because their declarations were the defect.  The claim the-journal-holds-the-usage-of-a-request-once carries two verifier requirements -- two checks of two waves for one contract -- and the method requires a control to bite every requirement: the old control broke only the second check (the usage-shape one), so the claim hung inconclusive however green its checks ran.  The claim the-model-reads-the-memory-of-the-run carried a control that edits lib/yeah-context.el while its scope named lib/yeah-turn.el and lib/yeah-session.el only -- the trail recorded control_reach \"nothing\": the control changed a file the claim does not declare, which is no change of the subject at all.  The wave re-points the control of the usage claim at the shared subject -- the write of the usage record itself -- which both checks count, and adds lib/yeah-context.el to the scope of the memory claim, where the projection has lived since the window waves.",
+  "touches": [
+    "spec.json",
+    "docs/PLAN.md",
+    "waves/wave-164.json"
+  ],
+  "checks": [
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "the-journal-holds-the-usage-of-a-request-once",
+    "the-model-reads-the-memory-of-the-run"
+  ],
+  "commitment": [],
+  "objection": "The first objection: disabling the write of the usage record is a blunter control than the dedup condition the old control broke.  The answer: the subject of the claim is the record of the usage in the journal, and the write is exactly that subject; the old control broke a dedup line only one of the two checks reaches, which the gate proved by leaving the claim inconclusive through three fresh runs.  The second objection: widening the scope after the control is written is fitting the claim to the fix.  The answer: the projection moved to yeah-context.el in the window waves without the claim following -- the same drift the diagram controls died of; the scope now names every file whose change the claim must feel, and the check drives all of them.",
+  "refuted_by": "",
+  "note": "Both claims settled in the gate-fast that follows the commit: pass, then negative control proven (subject changed; verifier failed).  The usage control was run by hand in a copy first: verifier 1 exits 1 and verifier 2 exits 1 under the same break.  The plan text of 16.178 lost a false reference the documentation check refused (the escaped pattern of the control was read as a path that does not exist)."
+}
