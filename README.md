@@ -5,45 +5,50 @@ Emacs instead of beside it: the model is reached through
 [gptel](https://github.com/karthink/gptel), every effect is a permissioned
 Elisp function, and the history of a session is an append-only JSONL journal.
 
-> **Status: v0.5.0 — a kernel, not a finished product.** The tools work, the
+> **Status: v0.6.0 — a kernel, not a finished product.** The tools work, the
 > wire speaks ACP and MCP, and a live model completes a coding task through
 > the harness. What works and what is still open is written down in
 > [`docs/STATUS.md`](docs/STATUS.md). The machine-checked truth is
 > `spec.json`, read with `./scripts/dev map`.
 
-## What v0.5.0 carries
+## What v0.6.0 carries
 
-The version is a minor one: the kernel learned to keep a long run in its
-window, and the person should see what changed for them.
+The version is a minor one: the kernel gained boundaries and cost in the
+journal, the docstrings follow the conventions of Emacs, and the person
+should see what changed for them.
 
-- **The window survives a long run.** The context of a run is measured by
-  what the model reads; the result of a tool is folded into the limit of its
-  kind, with the beginning *and* the end and the count of what is not shown;
-  the transcript of the run is the memory the model reads before its prompt;
-  the compaction waits for the provider and asks again when the provider
-  drops the summary. The proof is one task asked twice: «Проанализируй Этот
-  проект» died of context overflow on November 30 and wrote its report on
-  December 3, on the code of these waves.
-- **The delivery keeps the promise of the limits.** A tool declares the
-  limits of its work — a timeout and an output bound, checked by name; a
-  result that the execution already bounded travels whole, with the notice
-  of the private artifact that holds the rest. How the limits and the fold
-  divide the output is a recorded decision of the owner.
-- **A model names its account.** A deployment with two provider accounts
-  routes the models of the second account to that account's backend: the
-  plugin builds one gptel backend per account, and the catalog of the
-  session carries the prefixed names the client chooses from.
-- **The wire reports the cost.** Every turn of a run carries the usage the
-  provider reported — input, output, cache — written once per response into
-  the journal and onto the wire, so the orchestrator counts what the kernel
-  counts.
-- **The kernel is navigable.** Nine files past five hundred lines carry
-  section headers; `docs/MODULES.md` maps all seventy-six modules in
-  families and names the ones that are easy to confuse; `docs/STATUS.md`
-  speaks of the tree of today with the commands that measured it.
-- **The check surface answers in CI.** The checks of the plugin run in
-  GitHub Actions, and `scripts/dev check-all` runs the whole check surface
-  of the project.
+- **The journal names the boundaries of a run.** turn-start when the run
+  began, turn-end with the final state where it ended, and one
+  usage-summary with the tokens the run spent: a reader of the log sees
+  the frame and the cost without summing records by hand. The state
+  travels as its name, because a symbol is not JSON (the live session of
+  December 3 caught twenty-six stand-in records of the boundary this fix
+  removed).
+- **The docstrings of lib follow the conventions of Emacs.** The debt of
+  three hundred fifty-four checkdoc diagnostics is paid (wave 167), and a
+  claim with a control keeps the debt from coming back: the check visits
+  the files and counts the diagnostics that checkdoc finds.
+- **The entry point is compact, and the gate runs one worker.** The
+  narrative of warnings moved to git history and the live documents; the
+  method of the release runs one worker, so the gate of this host stops
+  racing its own memory.
+- **The plan heuristic hears Russian.** A model that answers in Russian
+  announces its next step in Russian ("Сейчас изучу файл"), and the nudge
+  hears it: the heuristic of wave 167 was English-only, and the Russian
+  plans walked past it.
+- **The context limits are options, not constants.** The limits of the
+  fold (six hundred characters of a command, four thousand of a reading,
+  fifteen hundred of a search) are defcustoms: a user rebinds them, and
+  every place that folds a result folds it the new way.
+- **The canonical projection collapses permission pairs.** A permission
+  pair that the rules decided without a person is one canonical record:
+  the reader of the projection sees the decision, not the ceremony of the
+  question nobody was asked.
+- **The wire reports the model of every turn.** The usage-summary names
+  the model of the run, and the usage records carry it on the wire.
+- **The tool-end carries the structured fields.** The exit code, the
+  duration and the error of every tool call travel as fields, not as
+  prose (wave 172 and the H1 wave of the orchestrator integration).
 
 ## Why Emacs
 
