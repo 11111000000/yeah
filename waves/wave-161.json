@@ -1,0 +1,26 @@
+{
+  "id": "wave-161",
+  "title": "the delivery keeps the promise of the limits",
+  "intent": "The full gate of 2026-12-03 refuted a-tool-declares-its-own-limits: the model read 257 characters of an output that declares no limit, while the global limit is 32768.  The cause was not a slip but a collision of two claims: wave 156 made the delivery fold every result into the limit of the kind of its call -- six hundred characters for a command -- and the older limits contract promises the model the tail of its output, up to the declared limit or the global one, with the rest in a private artifact.  The owner decided the collision on 2026-12-03 in favor of the limits: a result that its execution already bounded travels whole, because the registry already cut it and the notice of the artifact rides on its text; a result no bound caught is still folded into the limit of its kind, exactly as wave 156 reads.  The memory of the run -- the transcript projection -- keeps its kind limits either way.",
+  "touches": [
+    "lib/yeah-turn.el",
+    "tests/checks/check-the-loop-hands-the-model-the-fold-of-a-result.el",
+    "spec.json",
+    "docs/PLAN.md",
+    "waves/wave-161.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-a-tool-declares-its-own-limits.el",
+    "./scripts/dev check tests/checks/check-the-loop-hands-the-model-the-fold-of-a-result.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [
+    "a-tool-declares-its-own-limits",
+    "the-loop-hands-the-model-the-fold-of-a-result"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the delivery could carry the whole bounded result AND the transcript could carry its fold, so the window pays twice for one output.  The answer: it paid twice before wave 156 as well, and the report's own numbers say what changed -- the live conversation is one bounded string per call, the transcript projection folds it for every later request; the window economy of wave 156 lives in the projection and is not touched here.  The second objection: the control of the fold claim was rewritten, and a rewritten control is a weakened verifier.  The answer: the old control was tied to the shape of the code the fix changed -- it matched a sexp that no longer exists and would have silently stopped biting, which is worse than a rewrite; the new control breaks the amended subject by its own line (the truncated flag read as nil) and the check fails by its case-4 assertion, exit 1, which the note records.  The third objection: the owner decision is recorded inside the claim text, where no one looks.  The answer: it names the date and the claim it settles against; docs/PLAN.md 16.176 carries the same record in prose.",
+  "refuted_by": "",
+  "note": "All checks ran on the branch.  check-a-tool-declares-its-own-limits passes again: the probe of the global limit reads 32768 characters, the probe of the declared limit reads 100.  The fold check passes with its new fourth case: a bounded result of 30020 characters of model text arrives as 30020, with the notice of the artifact and no fold marker.  Its control (the truncated flag read as nil) bit twice: the fold check failed by its case-4 assertion -- the bounded result arrived as 4000 -- and the limits check failed on its probes, exit 1 each.  The unit tests of the tree of the wave pass: 511/511; the byte-compile is clean.  The three inconclusive claims of the gate run (usage-once, transcript-fold, model-memory) pass when run directly; they were the victims of the OOM kill of the first gate attempt, and the fresh gate of this branch re-proves them."
+}

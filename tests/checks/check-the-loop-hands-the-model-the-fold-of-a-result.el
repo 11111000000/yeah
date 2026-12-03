@@ -30,6 +30,12 @@
 ;;    folded with the limit of a command, six hundred characters;
 ;; 3. a result that fits the limit of its kind travels whole, with no
 ;;    marker in it.
+;; 4. a result that its execution already bounded -- the registry cut it
+;;    to the smaller of the declared limit and the global one, and the
+;;    notice of the private artifact rides on the model text -- travels
+;;    whole: the claim `a-tool-declares-its-own-limits' promises the
+;;    model the tail of its output, and a second fold would cut the
+;;    notice and that tail away.
 ;;
 ;; The verdict is decided by construction: the control of the claim takes
 ;; the fold out of the delivery, and the check then fails by its own
@@ -96,6 +102,22 @@ Return the string the callback of the call received."
     (push (format "the reading of %d characters arrived as %d and the fold touched it: a result that fits the limit of its kind must travel whole"
                   yeah-check--small (length passing))
           failures))
+  ;; 4. A result its execution already bounded travels whole.
+  (let* ((result (yeah-result-ok (make-string 30000 ?x) nil t))
+         (expected (yeah-result-model-text result))
+         (delivered nil))
+    (yeah-turn--deliver-results
+     (list (cons (list (list (list :name "read") nil
+                             (lambda (value) (push value delivered))))
+                 (vector result)))
+     nil)
+    (setq delivered (car delivered))
+    (unless (and delivered
+                 (= (length delivered) (length expected))
+                 (not (string-match-p "are not shown here" delivered)))
+      (push (format "the bounded result arrived as %d characters, its model text is %d: a result the execution already bounded must travel whole"
+                    (length delivered) (length expected))
+            failures)))
   (dolist (failure failures)
     (message "check-the-loop-hands-the-model-the-fold-of-a-result: %s" failure))
   (when failures

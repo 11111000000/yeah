@@ -1012,10 +1012,13 @@ lost either."
 (defun yeah-turn--deliver-results (batches steering)
   "Deliver the results of BATCHES to the model of the turn.
 STEERING is what the person said while the tools ran; it rides with the
-first result.  Every result is folded with the limit of the kind of the
-call that made it -- the fold and the limit the transcript of the run
-already read -- so the conversation of the provider carries what the
-model reads and not a bounded string the model never sees whole."
+first result.  A result that its execution has not bounded is folded
+with the limit of the kind of the call that made it -- the fold and the
+limit the transcript of the run already read.  A result that the
+execution already bounded travels whole: the registry cut it to the
+smaller of the declared limit and the global one, and the notice of the
+private artifact rides on the model text, so a second fold would cut
+the notice and the tail the model is promised."
   (let ((batch-index 0)
         (clarification
          (mapconcat (lambda (input)
@@ -1027,12 +1030,17 @@ model reads and not a bounded string the model never sees whole."
             (results (cdr batch))
             (index 0))
         (dolist (call calls)
-          (let ((continue (nth 2 call))
-                (value (concat (yeah-context-fold
-                                (yeah-result-model-text (aref results index))
-                                (yeah-context-result-limit-of
-                                 (yeah-tools-kind
-                                  (yeah-turn--tool-name (nth 0 call)))))
+          (let* ((result (aref results index))
+                 (model-text (yeah-result-model-text result))
+                 (continue (nth 2 call))
+                 (delivered (if (plist-get result :truncated)
+                                model-text
+                              (yeah-context-fold
+                               model-text
+                               (yeah-context-result-limit-of
+                                (yeah-tools-kind
+                                 (yeah-turn--tool-name (nth 0 call)))))))
+                (value (concat delivered
                                (if (zerop batch-index) clarification ""))))
             (when continue
               (funcall continue value)))
