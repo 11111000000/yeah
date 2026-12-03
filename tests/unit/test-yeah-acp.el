@@ -370,7 +370,9 @@ the session, so the same question is not asked a second time."
                      "session/recover" (list :sessionId session-id))))
         (should (eq t (plist-get result :started)))
         (should (stringp (plist-get result :inputId)))
-        (should (equal "the pending one" asked))))))
+        (should (string-prefix-p "the pending one" asked))
+        ;; the first ask of the recovered run hears the mode (wave 183)
+        (should (string-match-p "The mode of this run" asked))))))
 
 (ert-deftest yeah-acp-load-replays-the-journal-into-the-editor-view ()
   "Opening a session again replays its records as session/update messages."

@@ -156,6 +156,27 @@ The mode of a session is the decision of the person and not a question to
 the person: a mode that forbids an action refuses it without asking."
   (eq (yeah-acp--mode-effect mode request) 'deny))
 
+(defun yeah-acp--mode-guidance (mode)
+  "Return the text of the guidance for the mode MODE.
+The guidance rides with the first prompt of a run: a model that hears
+the rules of its mode before it acts does not spend the budget of the
+refusals on the tools the mode forbids -- the live session of
+2026-12-03 spent five refusals in plan mode in a hundred and ten
+seconds, because the rules arrived only after every refusal."
+  (let* ((name (or mode yeah-acp--default-mode))
+         (rules (yeah-perm-profile name)))
+    (when rules
+      (format "The mode of this run is %s.  %s  The tools of looking: %s.  Plan the work with the todo tools; end the run through the finish tool."
+              name
+              (pcase name
+                ("plan"
+                 "Tools that change the world are denied in this mode: look, plan, and answer -- do not call them.")
+                ("build"
+                 "A step that changes the world asks the person for a decision.")
+                (_
+                 "The tools that change the world are allowed without a question."))
+              (mapconcat #'identity (yeah-risk-analysis-tools) ", ")))))
+
 (defun yeah-acp--session-mode (session-id)
   "Return the mode of SESSION-ID."
   (let ((state (yeah-acp--session-state session-id)))
@@ -364,9 +385,10 @@ question is asked of the connection the session belongs to."
 	      (cond
 	       ((yeah-acp--mode-denies-p mode request)
         (list :effect :deny :reply :reject
-              :reason (format "the %s mode does not allow %s"
-                              (or mode yeah-acp--default-mode)
-                              (plist-get request :action))))
+              :reason (yeah-approval-refusal-reason
+                       "mode"
+                       (or mode yeah-acp--default-mode)
+                       (plist-get request :action))))
 	       ((eq (yeah-acp--mode-effect mode request) 'allow)
 	        (yeah-acp--mode-allows state request))
 	       ((and (yeah-acp--workspace-trust-p state)
@@ -538,7 +560,10 @@ never written into the log."
                     nil nil
                     (list :cwd (plist-get state :cwd)
                           :mcp-servers (plist-get state :mcp-servers))
-                    (plist-get state :mcp-tools)))
+                    (plist-get state :mcp-tools)
+                    (lambda ()
+                      (yeah-acp--mode-guidance
+                       (plist-get state :mode)))))
 
 (defun yeah-acp-version ()
   "Return the ACP protocol version spoken by Yeah."

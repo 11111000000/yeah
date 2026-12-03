@@ -1,0 +1,28 @@
+{
+  "id": "wave-184",
+  "title": "the sensor deepens: the file scope, the exit field, the gone job",
+  "intent": "The second wave of the open plan (docs/PLAN.md, the open waves) deepens the sensor of self-analysis: the grep tool takes one named file as well as a directory -- the live session of 2026-12-03 lost two calls of its first turn to a refusal that called a readable file an unreadable directory; the tool-end of a bash call carries the exit of the job as the field exit_code, taken from the metadata of the settled job -- the exit lived in the payload by words, and a count taken by words lies; and the error of a job id that answers nothing says that the job is gone and that an id is only good in the run that started it -- the live session read `unknown job: 46` and guessed.",
+  "touches": [
+    "lib/yeah-files.el",
+    "lib/yeah-turn.el",
+    "lib/yeah-process.el",
+    "tests/unit/test-yeah-files-grep-file-scope.el",
+    "tests/unit/test-yeah-turn-bash-exit.el",
+    "tests/unit/test-yeah-risk-session.el",
+    "spec.json",
+    "waves/wave-184.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [
+    "grep-takes-a-file-scope",
+    "the-exit-of-a-job-is-a-field",
+    "a-gone-job-names-its-cause"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the duration of a bash call is still absent -- the wave-183 note says the job knows the time better than the wrapper does.  The answer: true and open -- the job carries its own life; the next step of the sensor carries the duration from the job the way the exit now travels, and the check of this wave does not claim it.  The second objection: the gone-job message is longer than the old one and the model reads more.  The answer: the extra words are the cause and the way out -- the refusal that does not lead is the refusal that repeats, which is the lesson of session-3-6425ad.",
+  "refuted_by": "",
+  "note": "Measured on the branch feat/agent-reliability, 2026-12-03: the three claims pass with their negative controls proven by hand before the declaration -- the file scope routed to the directory search kills the grep test, the extraction replaced by nil leaves no exit_code, the cause stripped from the message kills the gone-job test.  The unit tests of the wave pass; the full gate runs in the note of the gate."
+}

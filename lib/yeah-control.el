@@ -34,15 +34,23 @@
   frozen-defaults
   tools
   active-turn
-  completion-listeners)
+  completion-listeners
+  ;; GUIDANCE-FN answers the text the runs of this session give the
+  ;; model with their first prompt: the rules of the mode as it is now.
+  ;; A function and not a string, because the mode changes mid-session,
+  ;; and the rules a run hears must be the rules it lives under.
+  guidance-fn)
 
-(defun yeah-control-new (session &optional transport answerer budget max-nudges frozen tools)
+(defun yeah-control-new (session &optional transport answerer budget max-nudges frozen tools guidance-fn)
   "Return a controller for SESSION without starting any work.
 TRANSPORT, ANSWERER, BUDGET and MAX-NUDGES are frozen for subsequent inputs.
 FROZEN is additional serializable configuration recorded with each input.
 TOOLS are the tools of the session that the shared registry does not
 hold: the tools of the MCP servers the client named.  They belong to
-the runs of this session and to no other run."
+the runs of this session and to no other run.  GUIDANCE-FN answers the
+text the runs of the session give the model with their first prompt;
+the control calls it at every start, so the text names the mode that
+holds now."
   (yeah-control--make
    :session session
    :transport (or transport
@@ -52,7 +60,8 @@ the runs of this session and to no other run."
    :max-nudges (or max-nudges yeah-turn-default-max-nudges)
    :frozen-defaults frozen
    :tools tools
-   :completion-listeners (make-hash-table :test 'equal)))
+   :completion-listeners (make-hash-table :test 'equal)
+   :guidance-fn guidance-fn))
 
 (defun yeah-control--registry (control)
   "Return the registry snapshot of a run of CONTROL, or nil.
@@ -219,7 +228,11 @@ Return the active turn or nil when the queue holds no ask."
                   (yeah-control--deliver-steering control))
                 input
                 (plist-get (plist-get input :frozen) :deadline-seconds)
-                (yeah-control--registry control))))
+                (yeah-control--registry control)
+                nil nil nil
+                (let* ((fn (yeah-control-guidance-fn control))
+                       (text (when fn (funcall fn))))
+                  text))))
           (unless (yeah-turn-done turn)
             (setf (yeah-control-active-turn control) turn))
           turn)))))

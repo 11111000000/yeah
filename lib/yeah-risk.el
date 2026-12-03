@@ -28,7 +28,8 @@
 ;; Public operations: `yeah-risk-known-p' answers whether a value is in the
 ;; vocabulary, `yeah-risk-of' answers the risk of a tool,
 ;; `yeah-risk-mutating-p' answers whether a risk changes the world,
-;; `yeah-risk-mutating-tools' answers which tools change the world, and
+;; `yeah-risk-mutating-tools' answers which tools change the world,
+;; `yeah-risk-analysis-tools' answers which tools only look, and
 ;; `yeah-risk-failure' answers why the registry of the tools is not there.
 
 ;;; Code:
@@ -39,11 +40,15 @@
   "The risk a tool of Yeah carries."
   :group 'yeah)
 
-(defconst yeah-risk--vocabulary '("read" "write" "execute" "destroy")
+(defconst yeah-risk--vocabulary '("read" "write" "execute" "destroy" "session")
   "The risks a tool of Yeah may declare.
 A tool that only looks declares \"read\"; a tool that changes what exists
 declares \"write\"; a tool that runs code or a program declares
-\"execute\"; a tool that takes something away declares \"destroy\".")
+\"execute\"; a tool that takes something away declares \"destroy\"; a
+tool whose effect stays inside the run that carries it -- the plan of
+the run, the view of the run -- declares \"session\": the run is not
+the world, and the permission profile `plan' denies the world, not the
+run (a plan that cannot hold its own plan is not a plan).")
 
 (defvar yeah-risk--source nil
   "Function of no arguments that returns the declarations of the tools.
@@ -112,10 +117,12 @@ answer is nil, and nil is a risk that changes the world."
 
 (defun yeah-risk-mutating-p (risk)
   "Return non-nil for a RISK that is a change of the world.
-The risk \"read\" changes nothing; every other risk does, and a risk that
-is not known does as well: the rule asks by the declaration, and a
-declaration that is missing must never make the rule softer."
-  (not (and (stringp risk) (string= risk "read"))))
+The risks \"read\" and \"session\" change nothing outside the run: a
+read changes nothing at all, and a session risk changes only the state
+of the run that carries it.  Every other risk changes the world, and a
+risk that is not known does as well: the rule asks by the declaration,
+and a declaration that is missing must never make the rule softer."
+  (not (and (stringp risk) (member risk '("read" "session")))))
 
 (defun yeah-risk-mutating-tools ()
   "Return the names of the tools that change the world.
@@ -127,6 +134,18 @@ tool that declares no risk is in it because nothing says that it does not."
       (when (yeah-risk-mutating-p (cdr declaration))
         (push (car declaration) mutating)))
     (nreverse mutating)))
+
+(defun yeah-risk-analysis-tools ()
+  "Return the names of the tools that do not change the world.
+The set is the complement of `yeah-risk-mutating-tools': the tools a run
+may use to look -- at the world with the risk \"read\" and at itself
+with the risk \"session\".  The refusal of a mode names this set, so
+that a refusal leads instead of repeating."
+  (let (looking)
+    (dolist (declaration (yeah-risk--declarations))
+      (unless (yeah-risk-mutating-p (cdr declaration))
+        (push (car declaration) looking)))
+    (nreverse looking)))
 
 (provide 'yeah-risk)
 ;;; yeah-risk.el ends here

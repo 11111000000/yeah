@@ -417,7 +417,7 @@ the read answers itself and says why."
     (cond
      ((eq effect 'deny)
       (list :effect :deny :reply :reject
-            :reason (format "the %s profile does not allow %s" profile action)))
+            :reason (yeah-approval-refusal-reason "profile" profile action)))
      ((eq effect 'allow)
       (list :effect :allow :reply :once
             :reason (format "the %s profile allows %s without a question"
@@ -426,7 +426,18 @@ the read answers itself and says why."
       (or (yeah-approval-no-question-decision request)
           (funcall person request)))
      (t
-      (funcall (or person #'yeah-approval-policy-decision) request)))))
+     (funcall (or person #'yeah-approval-policy-decision) request)))))
+
+(defun yeah-approval-refusal-reason (kind name action)
+  "Return the reason the KIND NAME refuses the ACTION.
+The reason says what was refused, the tools of looking that remain, and
+the tool that ends the run: a refusal that does not lead is a refusal
+that repeats -- the live session of 2026-12-03 spent its budget of
+refusals on bash, todo_add and a browser call in plan mode, one after
+another, because no refusal said what to do instead."
+  (format "the %s %s does not allow %s; the tools of looking that remain: %s; this run ends through the finish tool"
+          name kind action
+          (mapconcat #'identity (yeah-risk-analysis-tools) ", ")))
 
 (defun yeah-approval-profile-answerer (profile &optional person)
   "Return an answerer that answers under the permission profile PROFILE.

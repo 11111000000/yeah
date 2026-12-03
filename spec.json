@@ -124,7 +124,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "archived": false,
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -1821,7 +1821,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "archived": false,
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -2391,7 +2391,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "archived": false,
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -2434,7 +2434,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "archived": false,
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -2849,7 +2849,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "archived": false,
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -3111,7 +3111,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "archived": false,
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -3136,7 +3136,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "archived": false,
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -3389,7 +3389,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "archived": false,
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -3946,7 +3946,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "archived": false,
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -4805,7 +4805,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "archived": false,
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -5114,7 +5114,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "archived": false,
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -5972,7 +5972,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "archived": false,
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -6037,7 +6037,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "archived": false,
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -6071,6 +6071,277 @@
       "falsifier": "the journal holds no turn-start, no turn-end with the final state, or no usage-summary of the run",
       "register": "fact",
       "control": "python3 -c \"s=open('lib/yeah-turn.el').read(); old='       turn \\\"turn-end\\\"'; assert old in s; open('lib/yeah-turn.el','w').write(s.replace(old,'       turn \\\"turn-end-disabled\\\"',1))\"",
+      "waiver": null
+    },
+    {
+      "id": "the-live-plan-is-readable-in-one-read",
+      "text": "the live plan docs/PLAN.md fits one read: under 50000 bytes, with the live sections present and the closed text in docs/archive/plan-history.md",
+      "scope": [
+        "docs/PLAN.md", "docs/archive/plan-history.md",
+        "tests/checks/check-the-live-plan-is-readable-in-one-read.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-live-plan-is-readable-in-one-read.el"
+        }
+      ],
+      "falsifier": "the live plan exceeds the bound of 50000 bytes, or loses a live section, or the archive loses the closed sections",
+      "register": "fact",
+      "control": "head -c 60000 /dev/zero | tr '\\0' 'x' >> docs/PLAN.md",
+      "waiver": null
+    },
+    {
+      "id": "plan-mode-holds-a-plan",
+      "text": "a session in the plan profile holds its own plan: the todo tools carry the risk session, the profile allows the tools of looking, and the vertical slice plans, reads and finishes in plan mode",
+      "scope": [
+        "lib/yeah-risk.el", "lib/yeah-perm.el", "lib/yeah-todo.el",
+        "tests/checks/check-a-plan-mode-session-plans-and-finishes.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-plan-mode-session-plans-and-finishes.el"
+        }
+      ],
+      "falsifier": "the todo tools are world-changing again and the plan-mode loop cannot plan",
+      "register": "fact",
+      "control": "sed -i 's/:risk \"session\"/:risk \"write\"/' lib/yeah-todo.el",
+      "waiver": null
+    },
+    {
+      "id": "the-loop-runs-in-plan-mode",
+      "text": "the vertical slice of the self-development loop runs end to end in plan mode: todo_add, the read of the live plan, journal-query over the run's own journal and the finish tool, with the guidance of the mode in the first prompt",
+      "scope": [
+        "lib/yeah-builtins.el", "lib/yeah-journal-query.el",
+        "lib/yeah-turn.el",
+        "tests/checks/check-a-plan-mode-session-plans-and-finishes.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-plan-mode-session-plans-and-finishes.el"
+        }
+      ],
+      "falsifier": "the journal-query tool is not registered and the loop dies at its own journal",
+      "register": "fact",
+      "control": "sed -i \"s/(require 'yeah-journal-query)//\" lib/yeah-builtins.el",
+      "waiver": null
+    },
+    {
+      "id": "a-run-hears-its-mode-before-it-acts",
+      "text": "the guidance of the mode rides with the first prompt of a run: the rules, the tools of looking and the finish demand arrive before the first refusal",
+      "scope": [
+        "lib/yeah-turn.el", "lib/yeah-acp.el", "lib/yeah-control.el",
+        "tests/unit/test-yeah-turn-guidance.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-turn-guidance.el"
+        }
+      ],
+      "falsifier": "the guidance never reaches the prompt the model is asked with",
+      "register": "fact",
+      "control": "sed -i 's/(concat prompt \"\\\\n\\\\n\" (yeah-turn-guidance turn))/prompt/' lib/yeah-turn.el",
+      "waiver": null
+    },
+    {
+      "id": "the-journal-answers-questions-by-fields",
+      "text": "the journal-query tool answers counts, usage sums and denied decisions from the fields of the event schema, and the records of one type are bounded",
+      "scope": [
+        "lib/yeah-journal-query.el", "tests/unit/test-yeah-journal-query.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-journal-query.el"
+        }
+      ],
+      "falsifier": "the usage sums count records of a type that does not exist and the sums come out zero",
+      "register": "fact",
+      "control": "sed -i 's/(equal (plist-get record :type) \"usage\")/(equal (plist-get record :type) \"never\")/' lib/yeah-journal-query.el",
+      "waiver": null
+    },
+    {
+      "id": "the-journal-carries-the-duration-of-a-call",
+      "text": "the tool-end record of a synchronous call carries its duration as the field duration_ms, measured at the call and not reconstructed from timestamps",
+      "scope": [
+        "lib/yeah-turn.el", "tests/unit/test-yeah-turn-duration.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-turn-duration.el"
+        }
+      ],
+      "falsifier": "the measured duration is replaced by zero and the journal carries no duration",
+      "register": "fact",
+      "control": "sed -i 's/(round (\\* 1000 (- (float-time) started)))/0/' lib/yeah-turn.el",
+      "waiver": null
+    },
+    {
+      "id": "grep-takes-a-file-scope",
+      "text": "the grep tool searches one named file as well as a directory, and a file without matches answers no matches, not a refusal about a directory",
+      "scope": [
+        "lib/yeah-files.el", "tests/unit/test-yeah-files-grep-file-scope.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-files-grep-file-scope.el"
+        }
+      ],
+      "falsifier": "the file scope is routed to the directory search and the readable file is refused as an unreadable directory again",
+      "register": "fact",
+      "control": "sed -i 's/(yeah-files--grep-single-file pattern directory limit)/(yeah-files--grep-directory pattern directory limit)/' lib/yeah-files.el",
+      "waiver": null
+    },
+    {
+      "id": "the-exit-of-a-job-is-a-field",
+      "text": "the tool-end record of a bash call carries the exit of the job as the field exit_code, taken from the metadata of the settled job",
+      "scope": [
+        "lib/yeah-turn.el", "tests/unit/test-yeah-turn-bash-exit.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-turn-bash-exit.el"
+        }
+      ],
+      "falsifier": "the extraction of the exit is gone and the journal carries no exit_code",
+      "register": "fact",
+      "control": "sed -i 's/(plist-get (plist-get details :metadata) :exit)/nil/g' lib/yeah-turn.el",
+      "waiver": null
+    },
+    {
+      "id": "a-gone-job-names-its-cause",
+      "text": "the error of a job id that answers nothing says that the job is gone and that an id is only good in the run that started it",
+      "scope": [
+        "lib/yeah-process.el", "tests/unit/test-yeah-risk-session.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-risk-session.el"
+        }
+      ],
+      "falsifier": "the error says only unknown job and names no cause",
+      "register": "fact",
+      "control": "sed -i 's/the job %s is gone -- a job id is only good in the run that started it and while the job lives; the ids of the jobs of this run are in the answers of bash/unknown job: %s/' lib/yeah-process.el",
+      "waiver": null
+    },
+    {
+      "id": "the-agent-walks-its-definitions",
+      "text": "the xref-definitions tool answers where a symbol of the kernel is defined as file:line: the index of the loaded code answers first, the lib of the project answers for a symbol that is not loaded, and a name defined nowhere is a failed result",
+      "scope": [
+        "lib/yeah-xref.el", "lib/yeah-builtins.el",
+        "tests/unit/test-yeah-xref.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-xref.el"
+        }
+      ],
+      "falsifier": "no definition is ever found and the tool fails every name",
+      "register": "fact",
+      "control": "sed -i 's/(let ((line (yeah-xref--definition-line file name)))/(let ((line nil))/' lib/yeah-xref.el",
+      "waiver": null
+    },
+    {
+      "id": "a-repeat-of-a-refusal-costs-a-word-not-a-budget",
+      "text": "the budget of the refusals counts the distinct tools: a repeat of a refused tool hears the same refusal with the word again, and the budget is not spent twice",
+      "scope": [
+        "lib/yeah-turn.el", "tests/unit/test-yeah-turn-repeat-refusal.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-turn-repeat-refusal.el"
+        }
+      ],
+      "falsifier": "the repeat detection is gone and the budget counts every refusal of the same tool again",
+      "register": "fact",
+      "control": "sed -i 's/(yeah-turn-refused-tools turn))))/(nil))))/' lib/yeah-turn.el",
+      "waiver": null
+    },
+    {
+      "id": "a-declared-look-travels-as-read",
+      "text": "a tool of a foreign MCP server that declares readOnlyHint declares the risk read and the plan profile allows it; a tool that declares nothing changes the world",
+      "scope": [
+        "lib/yeah-mcp-client.el",
+        "tests/unit/test-yeah-mcp-read-only-hint.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-mcp-read-only-hint.el"
+        }
+      ],
+      "falsifier": "the hint is ignored and a declared look is unknown again",
+      "register": "fact",
+      "control": "sed -i 's/(when (eq read-only t) \"read\")/nil/' lib/yeah-mcp-client.el",
       "waiver": null
     }
   ]

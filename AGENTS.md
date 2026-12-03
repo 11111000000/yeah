@@ -35,7 +35,10 @@ content lives in `docs/STATUS.md`, `docs/PLAN.md` and
    memory, and a memory is not evidence.
 3. `docs/ARCHITECTURE.md` — the normative target: purpose, ten decisions,
    contracts, security, placements and non-goals.
-4. `docs/PLAN.md` — the detailed eight-stage execution plan and release gates.
+4. `docs/PLAN.md` — the live plan: the baseline, the stage map, the release
+   gates, the owner decisions (§13), the open work (§17) and the open waves
+   (§18). The closed stage details and the wave history live in
+   `docs/archive/plan-history.md` (the split of 2026-12-03, wave 182).
 5. `docs/ENGINEERING.md` — binding dependency, infrastructure, library,
    process, security, testing and packaging practices.
 6. `spec.json` — the standing machine-checked specification.
@@ -47,9 +50,10 @@ content lives in `docs/STATUS.md`, `docs/PLAN.md` and
    orchestrator Paseo, the gaps of the ACP surface and the order of the work;
    the plugin of Paseo lives in `plugin/yeah-provider/` (TypeScript, outside
    `lib/`, which stays Elisp only).
-11. `docs/PLAN.md` §19 — the order of the work on the integration: the waves,
-    the four points outside the plan of the owner, and the decisions that only
-    the owner may make.
+11. `docs/archive/plan-history.md` §19 — the order of the work on the
+    integration: the waves, the four points outside the plan of the owner,
+    and the decisions that only the owner may make (moved out of
+    `docs/PLAN.md` by the split of 2026-12-03).
 12. `docs/ARCHITECTURE-CATCHUP-PLAN.md` — the order of the waves that bring
     the code up to the architecture: the tracks A, B and C of the code, the
     waves of the diagrams (D) and of the documentation (E), and the decision
@@ -255,8 +259,9 @@ Every verb: mathc help mathc init mathc goal mathc add mathc run mathc map mathc
 ## Where the state and the history live
 
 - `docs/STATUS.md` — the live numbers with the commands that measured them.
-- `docs/PLAN.md` §16 — the closed wave history; §17.1 — the open work;
-  §17.2 — the decisions only the owner makes.
+- `docs/PLAN.md` §17 — the open work and the decisions only the owner makes;
+  §18 — the plan of the open waves. The closed wave history (the old §16,
+  both parts) lives in `docs/archive/plan-history.md`.
 - `docs/LIVE-EVIDENCE.md` — the live runs, with commands, dates and outcomes.
 - `docs/GAPS-2026-11.md`, `docs/IMPROVEMENTS-2026-12-03.md` — the open gaps
   and the improvement plan derived from the live session of the harness.
@@ -266,4 +271,4 @@ Every verb: mathc help mathc init mathc goal mathc add mathc run mathc map mathc
 - `ELISP_BEST_PRACTICES.md` §11 — the trap log of the kernel.
 - The warnings narrative of the previous entry point lives in git history at
   `AGENTS.md` of 9445f4d and earlier; the waves live in `waves/*.json` and
-  `docs/PLAN.md` §16.
+  the closed history in `docs/archive/plan-history.md`.

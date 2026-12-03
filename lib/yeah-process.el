@@ -380,7 +380,7 @@ optional IDLE seconds without output.  Return the job ID immediately."
             (list (format "yeah-process-%s: id must be a string" operation))))
   (or (gethash id yeah-process--jobs)
       (signal 'user-error
-              (list (format "yeah-process-%s: unknown job: %s" operation id)))))
+              (list (format "yeah-process-%s: the job %s is gone -- a job id is only good in the run that started it and while the job lives; the ids of the jobs of this run are in the answers of bash" operation id)))))
 
 (defun yeah-process-job-status (id)
   "Return ID's status, exit metadata, and a bounded output excerpt."

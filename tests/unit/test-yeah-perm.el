@@ -125,12 +125,14 @@ evaluator raises `user-error'."
     (should (string-prefix-p "ask: " msg))))
 
 (ert-deftest yeah-perm-profile-plan-denies-the-tools-that-change-the-world ()
-  "The plan profile refuses the tools that change the world and says
-nothing about the others."
+  "The plan profile refuses the tools that change the world and allows
+the tools of looking: the profile decides, and a plan mode in which
+`read' or `todo_add' asks is a plan mode that plans nothing (wave 183)."
   (let ((rules (yeah-perm-profile "plan")))
     (should (eq 'deny (yeah-perm-effect "edit" "/tmp/x" rules)))
     (should (eq 'deny (yeah-perm-effect "bash" "/bin/ls" rules)))
-    (should (eq 'ask (yeah-perm-effect "read" "/tmp/x" rules)))))
+    (should (eq 'allow (yeah-perm-effect "read" "/tmp/x" rules)))
+    (should (eq 'allow (yeah-perm-effect "todo_add" "todo-list" rules)))))
 
 (ert-deftest yeah-perm-profile-build-asks-for-the-tools-that-change-the-world ()
   "The build profile asks the person about the tools that change the
@@ -207,7 +209,9 @@ risk is named too, because a risk that is not known changes the world."
       (yeah-tools-unregister "tmp-only-looks")
       (yeah-tools-unregister "tmp-changes-the-world")
       (yeah-tools-unregister "tmp-says-nothing"))
-    (should-not (member "tmp-only-looks" actions))
+    ;; the profile decides both ways now: the tool of looking is named
+    ;; with an allow, the world-changing tools with a deny (wave 183)
+    (should (member "tmp-only-looks" actions))
     (should (member "tmp-changes-the-world" actions))
     (should (member "tmp-says-nothing" actions))))
 

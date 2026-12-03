@@ -1,0 +1,30 @@
+{
+  "id": "wave-185",
+  "title": "the agent walks its definitions; the outer world and the repeats",
+  "intent": "The third and fourth waves of the open plan (docs/PLAN.md, the open waves) in one unit.  The third wave gives the session that develops Yeah the navigation of a developer: the xref-definitions tool answers where a symbol is defined as file:line -- the index of the loaded code (`xref') names the file, the definition line is read from the file, and a symbol that only lives in the source is found in the lib/ of the project.  The fourth wave opens the plan mode to the outer world that behaves: a tool of a foreign MCP server that declares `readOnlyHint' declares the risk `read', and the plan profile allows it -- the live session of 2026-12-03 spent its last refusal on a read-only browser call; a tool that declares nothing still changes the world.  And the budget of the refusals counts the distinct tools: a repeat of a refused tool costs the stronger word -- `the tool X was refused again' -- and not a second refusal, which is the lesson of the three todo_add refusals of one batch in the live session.",
+  "touches": [
+    "lib/yeah-xref.el",
+    "lib/yeah-builtins.el",
+    "lib/yeah-mcp-client.el",
+    "lib/yeah-turn.el",
+    "docs/MODULES.md",
+    "tests/unit/test-yeah-xref.el",
+    "tests/unit/test-yeah-turn-repeat-refusal.el",
+    "tests/unit/test-yeah-mcp-read-only-hint.el",
+    "spec.json",
+    "waves/wave-185.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [
+    "the-agent-walks-its-definitions",
+    "a-repeat-of-a-refusal-costs-a-word-not-a-budget",
+    "a-declared-look-travels-as-read"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the xref tool reads the file for the definition line instead of trusting the backend.  The answer: the backend names the file, and the line is only claimed after the file is read and the definition is seen -- the claim of the answer is the observation of the line, not the hope of an index.  The second objection: counting distinct refusals weakens the budget -- a model that ping-pongs two refused tools spends two counts and runs for ever.  The answer: the run is still bounded by the budget of the calls and the nudges; the refusal of every repeat says `again', and the live evidence of the next session measures whether the word works.  The third objection: the readOnlyHint of a foreign server is a promise of a stranger.  The answer: yes -- and the annotation is the one thing the server may say about a tool; the plan profile believes a declared look and denies a silence, which keeps the unknown on the deny side.",
+  "refuted_by": "",
+  "note": "Measured on the branch feat/agent-reliability, 2026-12-03: 542 unit tests pass, 0 unexpected; the byte-compile is clean; the diagrams were re-pointed at the moved definitions and rendered again.  Each negative control bit and was proven by hand before the declaration -- the definition line replaced by nil fails the xref tests, the repeat detection replaced by nil counts a second refusal and fails the repeat test, the hint replaced by nil fails the MCP test.  The module map names the new module.  The claim budget settled twice: three narrow pins of wave 184 and three of wave 185 were archived with reasons, and the map holds 40 active claims.  `./scripts/dev gate-fast` answers 0 (green) twice, before and after the archival; the next hint names the uncovered file bench/README.md, information and not a verdict.  The full gate runs before the merge into main, per the cadence of the owner."
+}
