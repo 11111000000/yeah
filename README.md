@@ -5,66 +5,45 @@ Emacs instead of beside it: the model is reached through
 [gptel](https://github.com/karthink/gptel), every effect is a permissioned
 Elisp function, and the history of a session is an append-only JSONL journal.
 
-> **Status: v0.4.0 — a kernel, not a finished product.** The tools work, the
+> **Status: v0.5.0 — a kernel, not a finished product.** The tools work, the
 > wire speaks ACP and MCP, and a live model completes a coding task through
 > the harness. What works and what is still open is written down in
 > [`docs/STATUS.md`](docs/STATUS.md). The machine-checked truth is
 > `spec.json`, read with `./scripts/dev map`.
 
-## What v0.4.0 carries
+## What v0.5.0 carries
 
-The version is a minor one: the kernel grew, and the person should see what
-changed for them.
+The version is a minor one: the kernel learned to keep a long run in its
+window, and the person should see what changed for them.
 
-- **The workspace is a boundary of the kernel.** A run with nobody at the
-  keyboard refuses a call that names a path outside its workspace, whatever
-  the permission rules say. The rules say which tools a run may use; the
-  boundary says where the work happens.
-- **The result of a tool is folded, not cut.** The transcript of a run carries
-  the beginning *and* the end of a long result, and it says how many
-  characters the model does not see. Before, the end of a result — the
-  conclusion of a command, the error of a test, the notice that the output was
-  truncated — was thrown away.
-- **Every edit says what it verified and what it did not.** The syntax of a
-  file is checked by the reader of Elisp, another language by the grammar of
-  tree-sitter when this Emacs has one, and the diagnostics of the buffer are
-  read as they are. A layer that did not run says why.
-- **The tools of refactoring are named by the intent.** `rename-symbol` and
-  `format-buffer` are the same names whatever answered: the language server of
-  the project when one already runs for the file, the occurrences of the word
-  in the code of the scope, the indentation of the mode of the file. The result
-  names the strategy that answered.
-- **The bridge edits the live buffer of the person** (`bridge__buffer_edit`),
-  and not the file behind it, so the person keeps the decision to save.
-- **An edit says what landed on the disk.** The text of the edit is compared
-  with the file on disk, in the coding the file was written in, and the
-  verification of the edit describes the file on disk and not the buffer of
-  the edit.
-- **A run that calls a refused tool ends.** The calls that the permission
-  system did not let run are counted, and a run that keeps calling one of them
-  ends as failed with a record that names the tool and why it was refused.
-  Before, such a run asked the model again and again and never ended.
-- **The compaction asks about the fold.** The summary of the context was
-  written from the whole journal of the run, printed as Elisp. Now every
-  record is printed and a long result is folded: the summarizer reads the
-  beginning and the end of it and is told how much of it it does not see.
-- **A secret of a known shape does not reach the journal**, and the benchmark
-  records what a run cost: the requests of the model, the tokens, the calls of
-  the tools, the share of the result that reached the model, the seconds on
-  the wall clock.
-
-Yeah means Yeah, Emacs Agent Harness — a recursive acronym. The Y is the
-Y-combinator, and it names the shape the project aims at: bounded delegation,
-runtime self-inspection, and a fixed point at which Yeah can develop and
-verify Yeah itself.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="site/assets/diagrams/fixed-point-dark.svg">
-  <img alt="The fixed point of the Y: the person gives a task to the environment, the environment holds the files, the buffers and the checks of the project, the agent reads the environment and calls the tools of the kernel, the change is the new environment, the agent delegates a child when the task needs one, and then the agent runs the check of the environment and repairs it until the check passes." src="site/assets/diagrams/fixed-point-light.svg" width="100%" style="width:100%;height:auto">
-</picture>
-
-The website is <https://11111000000.github.io/yeah/>: the frame of Emacs
-30.2, with the diagrams of the architecture.
+- **The window survives a long run.** The context of a run is measured by
+  what the model reads; the result of a tool is folded into the limit of its
+  kind, with the beginning *and* the end and the count of what is not shown;
+  the transcript of the run is the memory the model reads before its prompt;
+  the compaction waits for the provider and asks again when the provider
+  drops the summary. The proof is one task asked twice: «Проанализируй Этот
+  проект» died of context overflow on November 30 and wrote its report on
+  December 3, on the code of these waves.
+- **The delivery keeps the promise of the limits.** A tool declares the
+  limits of its work — a timeout and an output bound, checked by name; a
+  result that the execution already bounded travels whole, with the notice
+  of the private artifact that holds the rest. How the limits and the fold
+  divide the output is a recorded decision of the owner.
+- **A model names its account.** A deployment with two provider accounts
+  routes the models of the second account to that account's backend: the
+  plugin builds one gptel backend per account, and the catalog of the
+  session carries the prefixed names the client chooses from.
+- **The wire reports the cost.** Every turn of a run carries the usage the
+  provider reported — input, output, cache — written once per response into
+  the journal and onto the wire, so the orchestrator counts what the kernel
+  counts.
+- **The kernel is navigable.** Nine files past five hundred lines carry
+  section headers; `docs/MODULES.md` maps all seventy-six modules in
+  families and names the ones that are easy to confuse; `docs/STATUS.md`
+  speaks of the tree of today with the commands that measured it.
+- **The check surface answers in CI.** The checks of the plugin run in
+  GitHub Actions, and `scripts/dev check-all` runs the whole check surface
+  of the project.
 
 ## Why Emacs
 

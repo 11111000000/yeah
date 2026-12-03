@@ -1,0 +1,24 @@
+{
+  "id": "wave-166",
+  "title": "the version is 0.5.0",
+  "intent": "The release ritual of 0.4.0 (docs/PLAN-USABLE-2026-11.md wave 134) names the four places the version lives -- VERSION, the package header of lib/yeah.el, site/index.html, README.md -- and the release notes the person reads.  The wave writes 0.5.0 into all four and rewrites the carries-section of the README in the voice of the release: the window that survives a long run (the waves 151-156, with the before-and-after of the task «Проанализируй Этот проект» -- dead of context overflow on November 30, finished with a written report on December 3), the delivery that keeps the promise of the tool limits (the owner decision of 2026-12-03), the accounts of a model (wave 157), the usage on the wire, the navigation of the kernel (the sections and docs/MODULES.md of the waves 158-159) and the check surface in CI.  The site carried four version mentions besides the three known ones -- the text of a button, a roadmap milestone and a footer -- and the check of the site, which refuses two versions on one page, drove the last of them out.",
+  "touches": [
+    "VERSION",
+    "lib/yeah.el",
+    "site/index.html",
+    "README.md",
+    "docs/PLAN.md",
+    "waves/wave-166.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-site-shows-the-current-version.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [
+    "the-site-shows-the-current-version"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the roadmap milestone of the site said what v0.4.0 carried, and the wave replaced the number and the sentence -- history rewritten?  The answer: the site refuses two versions on one page, so a milestone can name a version only when it is the current one; the sentence now describes the release without a number, and the history of what each release carried lives in the release notes and in git, where it belongs.  The second objection: the README names a live run of a session journal as release proof, and a journal is not a check.  The answer: the claim of the release is the gate and the live checks; the before-and-after of the task is a story for the person, and it points at the two journals on disk, not at a claim.",
+  "refuted_by": "",
+  "note": "The check of the site passes on the page of 0.5.0: one version, the current one.  The byte-compile is clean.  The live checks of the release run in the same wave and their record goes to docs/LIVE-EVIDENCE.md."
+}
