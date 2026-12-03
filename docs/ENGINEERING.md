@@ -194,6 +194,14 @@ iteration pays for the claims it touched and not for the whole standing
 specification. `gate` stays the standard final gate: every claim, three
 attempts, thirty minutes — the release ritual is not partial.
 
+The cadence of the two gates is fixed by the owner (2026-12-03): **the full
+`gate` runs only before a merge into `main`**.  Per-wave work answers
+`gate-fast` (the claims the wave touched) plus the unit tests and the
+byte-compilation; the map verdict of the loop may stay unknown — unknown is
+not pass, and the pre-merge gate is what proves the merge.  Do not run the
+full gate per wave: on this host it costs 15–25 minutes, and its copy of the
+checkout races with concurrent writes to the tree.
+
 If `mathc` is unavailable or incompatible, report the map/gate as blocked.
 Do not replace a failing standard check with a custom success command.
 
