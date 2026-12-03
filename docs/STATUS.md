@@ -44,6 +44,21 @@ these words are named in §4.
 - A budget of the refusals: a call that the permission system did not let run
   is counted, and a run that keeps calling a refused tool ends as failed with
   a record that names the tool and the reason of the refusal.
+- The fields of the settlement: the `tool-end` of a call carries `exit_code`
+  and `duration_ms` as fields -- the exit of a job from the metadata of its
+  settlement (wave 184), the duration of a synchronous call from the call
+  itself and the duration of a job from the time the job started (wave 187),
+  and the note of a settled job says `exited with the code 0 in 0.2 s`.
+  Measured 2026-12-03: `./scripts/dev ert tests/unit/test-yeah-turn-bash-duration.el`
+  (550 tests pass, 0 unexpected); the session of the morning had 88 of 88
+  records without the field, the scripted session of wave 187 carries
+  `duration_ms 208` in its record.
+- The guidance and the nudge: the guidance of a mode names the tools of the
+  artifacts (edit and write for the files of the run) and says that a report
+  in words does not end a run; the nudge that answers a report carries the
+  files the run changed, and a repeated nudge names the exact call of
+  `finish`.  Measured 2026-12-03:
+  `./scripts/dev ert tests/unit/test-yeah-turn-guidance-artifacts.el`.
 
 ### The tools
 

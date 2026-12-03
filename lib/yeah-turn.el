@@ -1364,6 +1364,15 @@ the results of every batch together."
                              (list :exit_code
                                    (plist-get (plist-get details :metadata)
                                               :exit)))))
+      ;; The duration of a job is a field of the journal too: the settled
+      ;; job knows how long it ran, and the wrapper of a synchronous call
+      ;; timed its own path already.
+      (when (and details
+                 (plist-get (plist-get details :metadata) :duration))
+        (setq fields (append fields
+                             (list :duration_ms
+                                   (plist-get (plist-get details :metadata)
+                                              :duration)))))
       (apply #'yeah-turn--write
              turn "tool-end"
              (yeah-turn--context
@@ -1849,6 +1858,27 @@ eighteen minutes, and the model could not tell where the work stood."
                "\n")
               "\n"))))
 
+(defun yeah-turn--artifact-text (turn)
+  "Return, for TURN, the text that names the files this run changed.
+The state of the work holds the results of the last calls; the results
+of the tools of the edit and of the write name the file they landed on.
+A nudge that carries the artifacts lets the model summarize its own work
+in the summary of `finish' instead of guessing what it did -- the live
+run of 2026-12-03 produced its artifacts and never called `finish',
+because no message it read carried them back."
+  (let ((paths nil))
+    (dolist (entry (yeah-turn-work-state turn))
+      (when (member (car entry) '("edit" "write"))
+        (let ((text (cdr entry)) (start 0))
+          (while (and (stringp text)
+                      (string-match yeah-turn--path-regexp text start))
+            (cl-pushnew (match-string 0 text) paths :test #'equal)
+            (setq start (match-end 0))))))
+    (if (null paths)
+        ""
+      (format "The run changed these files: %s.\n\n"
+              (mapconcat #'identity (nreverse paths) ", ")))))
+
 (defconst yeah-turn--path-regexp
   "\\(?:[A-Za-z0-9_.-]+/\\)?[A-Za-z0-9_.-]+\\.[A-Za-z0-9_]+\\b"
   "Regexp matching a file name in an answer of the model.")
@@ -1943,9 +1973,12 @@ model continues instead of starting the task over."
        "You have already been asked to finish: your next answer must be the call of `finish' or the next tool call, not another report.\n\n")
      "Your answer is not a completion: this run ends through the `finish' tool.\n\n"
      (yeah-turn--work-state-text turn)
+     (yeah-turn--artifact-text turn)
      (concat "If the work is done and verified, call `finish' with a summary of "
              "what you changed and how you checked it. If it is not done, "
-             "continue with the tools you still need.\n\n"))))
+             "continue with the tools you still need.\n\n")
+     (when repeated
+       "Make this call now: `finish', with the summary argument. Your next answer must be the call of `finish', not another report.\n\n"))))
 
 (defun yeah-turn--nudge-text (turn &optional answer)
   "Return the nudge text for TURN after the model answered ANSWER.

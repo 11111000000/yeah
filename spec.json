@@ -6219,7 +6219,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "archived": false,
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -6241,7 +6241,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "archived": false,
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -6263,7 +6263,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "archived": false,
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -6386,6 +6386,73 @@
       "falsifier": "the fallback is gone and the summary carries nil where the model should be",
       "register": "fact",
       "control": "sed -i 's/(symbol-name gptel-model)/nil/' lib/yeah-turn.el",
+      "waiver": null
+    },
+    {
+      "id": "a-settled-job-names-its-duration",
+      "text": "the metadata of a settled job carries the milliseconds the job ran, and the state of an exited or signaled job names the seconds",
+      "scope": [
+        "lib/yeah-process.el", "tests/unit/test-yeah-process-duration.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-process-duration.el"
+        }
+      ],
+      "falsifier": "the settle forgets the started time and the metadata carries nil where the duration should be",
+      "register": "fact",
+      "control": "sed -i 's/(yeah-process--job-started job)/nil/' lib/yeah-process.el",
+      "waiver": null
+    },
+    {
+      "id": "the-tool-end-of-a-job-carries-the-duration",
+      "text": "the tool-end of a settled job carries duration_ms as a field of the journal, next to the exit_code",
+      "scope": [
+        "lib/yeah-turn.el", "tests/unit/test-yeah-turn-bash-duration.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-turn-bash-duration.el"
+        }
+      ],
+      "falsifier": "the settle of a batch drops the duration and the journal carries no field",
+      "register": "fact",
+      "control": "sed -i 's/:duration)/nil)/g' lib/yeah-turn.el",
+      "waiver": null
+    },
+    {
+      "id": "the-guidance-carries-the-artifacts-and-the-finish",
+      "text": "the guidance of a mode names the edit and write tools for the artifacts of the run and says that a report in words does not end the run, and a repeated nudge demands the exact call of finish",
+      "scope": [
+        "lib/yeah-acp.el", "lib/yeah-turn.el",
+        "tests/unit/test-yeah-turn-guidance-artifacts.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-turn-guidance-artifacts.el"
+        }
+      ],
+      "falsifier": "the guidance loses the rule and the nudge loses the artifacts and the demand",
+      "register": "fact",
+      "control": "sed -i 's/a report in words does not end it/nil/' lib/yeah-acp.el",
       "waiver": null
     }
   ]

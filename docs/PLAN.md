@@ -561,9 +561,10 @@ layer the loop needs, in one wave:
   vocabulary of `lib/yeah-events.el` — the sensor of self-analysis, built
   where the data already has a schema;
 - the `tool-end` fields `exit_code` and `duration_ms` filled on the
-  normal path of completion (the vocabulary declares them; the live
-  journal does not write them yet — measured on session-3-6425ad,
-  2026-12-03: 88 of 88 records without the fields);
+  normal path of completion (wave 184 filled the exit from the metadata
+  of the settled job; wave 187 filled the duration from the time the
+  job started — the session of 2026-12-03 morning had 88 of 88 records
+  without the fields, and the sensor now reads them as fields);
 - the guidance of the mode at turn-start and the nudge that demands the
   call of `finish`.
 
@@ -589,3 +590,13 @@ with the owner (§17.2).
 From S1b on, the loop eats its own food: every wave measures its share of
 bash calls and its refusals through `journal-query`, and the numbers land
 in the note of the wave.
+
+**S5 — the duration of the jobs and the guidance that carries the work.**
+Taken by the owner on 2026-12-03.  A settled job names the milliseconds it
+ran: `duration_ms` next to `exit_code` in the `tool-end` of the journal,
+and `in 0.2 s` in the note the model reads.  The guidance of a mode names
+the tools of the artifacts and the rule that a report in words does not end
+a run; the nudge that answers a report carries the files the run changed,
+and a repeated nudge demands the exact call of `finish`.  The acceptance is
+the scripted-session pattern: a bash call whose journal record carries both
+fields, read back by `journal-query`.

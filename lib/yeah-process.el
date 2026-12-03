@@ -82,9 +82,11 @@ handover of its handle."
   timeout
   idle
   idle-timer
+  started
   (status "running")
   exit
   (timed-out nil)
+  (duration-ms nil)
   (output "")
   result
   (settled nil)
@@ -134,6 +136,7 @@ handover of its handle."
         :run-id (yeah-process--job-run-id job)
         :status (yeah-process--job-status job)
         :exit (yeah-process--job-exit job)
+        :duration (yeah-process--job-duration-ms job)
         :timeout (yeah-process--job-timed-out job)
         :command (yeah-process--job-command job)
         :directory (yeah-process--job-directory job)
@@ -148,12 +151,14 @@ read again."
   (let ((status (yeah-process--job-status job)))
     (cond
      ((equal status "exited")
-      (format "exited with the code %s"
+      (format "exited with the code %s%s"
               (if (yeah-process--job-exit job)
                   (number-to-string (yeah-process--job-exit job))
-                "none")))
+                "none")
+              (yeah-process--duration-suffix job)))
      ((equal status "signaled")
-      "stopped by a signal")
+      (format "stopped by a signal%s"
+              (yeah-process--duration-suffix job)))
      ((equal status "timeout")
       (format "stopped after %d seconds; the command did not finish"
               (yeah-process--job-timeout job)))
@@ -165,6 +170,15 @@ read again."
      ((equal status "running")
       "still running")
      (t status))))
+
+(defun yeah-process--duration-suffix (job)
+  "Return the text that names how long JOB ran, or the empty text.
+A duration that the job does not know says nothing: a state that was
+never settled has no length to name."
+  (let ((ms (yeah-process--job-duration-ms job)))
+    (if (integerp ms)
+        (format " in %.1f s" (/ ms 1000.0))
+      "")))
 
 (defun yeah-process--note (job &optional state)
   "Return the note that names JOB and its STATE for the model.
@@ -214,6 +228,10 @@ handle of the job keeps that answer.  Return the job's result."
             (yeah-process--job-status job) status
             (yeah-process--job-exit job) exit
             (yeah-process--job-timed-out job) timed-out
+            (yeah-process--job-duration-ms job)
+            (when (yeah-process--job-started job)
+              (round (* 1000 (- (float-time)
+                                (yeah-process--job-started job)))))
             (yeah-process--job-output job) output)
       (when timer
         (cancel-timer timer)
@@ -304,11 +322,12 @@ optional IDLE seconds without output.  Return the job ID immediately."
                  :id id
                  :run-id yeah-process--current-run-id
                  :buffer buffer
-                 :done done
-                 :command command
-                 :directory directory
-                 :timeout timeout
-                 :idle idle)))
+                :done done
+                :command command
+                :directory directory
+                :timeout timeout
+                :idle idle
+                :started (float-time))))
       (condition-case err
           (progn
             (let* ((default-directory directory)
