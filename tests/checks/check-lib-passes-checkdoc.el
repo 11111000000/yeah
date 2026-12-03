@@ -34,24 +34,28 @@
 (let ((failures nil)
       (diagnostics (get-buffer-create "*yeah-checkdoc-claim*")))
   (dolist (file (directory-files "lib" t "^[a-z][a-z-]*\\.el\\'"))
-    (with-temp-buffer
-      (insert-file-contents file)
-      (emacs-lisp-mode)
+    ;; The file is visited, not inserted into a temporary buffer: the
+    ;; diagnostics of checkdoc name the buffer of the file, and a buffer
+    ;; without a file name prints as `#<buffer  *temp*>' -- with spaces,
+    ;; which the search below refuses.  A visited file prints as the file
+    ;; name, and the diagnostics are found and counted.
+    (let ((buf (find-file-noselect file)))
       (with-current-buffer diagnostics
         (let ((inhibit-read-only t))
           (erase-buffer)))
       (setq checkdoc-diagnostic-buffer (buffer-name diagnostics))
-      (checkdoc-current-buffer t)
+      (with-current-buffer buf
+        (checkdoc-current-buffer t))
       (with-current-buffer diagnostics
         ;; checkdoc writes a banner of its own into the buffer of the
         ;; diagnostics; a real diagnostic is a line of the shape
         ;; FILE:LINE: MESSAGE, and only those lines are a failure.
         (goto-char (point-min))
-        (while (re-search-forward "^\\([^ 
-]+:[0-9]+: .*\\)$" nil t)
+        (while (re-search-forward "^\\([^ \n]+:[0-9]+: .*\\)$" nil t)
           (push (format "%s: %s" (file-name-nondirectory file)
                         (string-trim (match-string 1)))
-                failures)))))
+                failures)))
+    (kill-buffer buf)))
   (dolist (failure failures)
     (message "checkdoc: %s" failure))
   (kill-emacs (if failures 1 0)))
