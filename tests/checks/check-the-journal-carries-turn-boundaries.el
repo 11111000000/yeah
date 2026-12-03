@@ -71,8 +71,10 @@
         (push "the turn-start does not carry the turn id of the run" failures))
       (unless (equal (plist-get (car ends) :turn_id) turn-id)
         (push "the turn-end does not carry the turn id of the run" failures))
-      (unless (eq (plist-get (car ends) :state) 'completed)
-        (push (format "the turn-end carries the state %S, not completed"
+      ;; the state travels as its name (wave 175): the record is JSON,
+      ;; and a symbol is not JSON
+      (unless (equal (plist-get (car ends) :state) "completed")
+        (push (format "the turn-end carries the state %S, not the string \"completed\""
                       (plist-get (car ends) :state))
               failures))
       (unless (equal (plist-get (car summaries) :turn_id) turn-id)
