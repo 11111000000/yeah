@@ -1,0 +1,27 @@
+{
+  "id": "wave-173",
+  "title": "the journal carries the boundaries and the cost of a turn",
+  "intent": "The review of the live session (docs/SESSION-REVIEW-2026-12-03.md, section 4) found the boundaries of a turn reconstructed by hand from turn ids and the finish record, and the cost of a run summed by a script.  The wave writes the boundaries into the journal itself: turn-start when the run begins, turn-end with the final state where it ends, and one usage-summary with the tokens of the run -- the sums the turn already tracks.  The events join the vocabulary of the journal (yeah-events), the write happens exactly once per run, and a canary with a control that bites holds the boundary pair in place.",
+  "touches": [
+    "lib/yeah-turn.el",
+    "lib/yeah-events.el",
+    "tests/unit/test-yeah-turn-boundaries.el",
+    "tests/checks/check-the-journal-carries-turn-boundaries.el",
+    "tests/unit/test-yeah-run.el",
+    "tests/unit/test-yeah-placement.el",
+    "spec.json",
+    "waves/wave-173.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-journal-carries-turn-boundaries.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [
+    "the-journal-carries-turn-boundaries"
+  ],
+  "commitment": [],
+  "objection": "The first objection: three new event types grow the vocabulary the readers must know.  The answer: the vocabulary is the contract, and a reader that ignores unknown types is not broken by them; the review asked for boundaries exactly because reconstructing them from unrelated records was the hidden contract.  The second objection: the exact record sequences of two unit tests changed, and a test that asserts a sequence is a test of the schema.  The answer: yes -- the schema changed deliberately, and the two tests now encode the new order; the next schema change edits them again, which is the price of a journal whose shape is pinned by tests.  The third objection: the full gate was skipped by the decision of the owner of 2026-12-03, so the wave is carried by unit tests, its canary and gate-fast alone.  The answer: recorded here as the state of the evidence; the next full gate re-proves the wave with everything else.",
+  "refuted_by": "",
+  "note": "The canary passes; its control (the turn-end write disabled in mark-done) bites: the check exits 1.  The unit tests of the tree of the wave pass: 512 tests, 512 results as expected -- 511 of the tree plus the new boundaries test; the two sequence tests of the run and the batch placement were updated to the new journal shape, which the change makes deliberate.  The byte-compile is clean."
+}

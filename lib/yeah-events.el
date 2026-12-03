@@ -41,6 +41,13 @@
      :optional (:journal_path))
     (:type "user-message"
      :required (:payload))
+    (:type "turn-start"
+     :required (:turn_id :prompt))
+    (:type "turn-end"
+     :required (:turn_id :state)
+     :optional (:reason))
+    (:type "usage-summary"
+     :required (:turn_id :input :output))
     (:type "assistant-message"
      :required (:payload))
     (:type "reasoning"

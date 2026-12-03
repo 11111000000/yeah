@@ -89,9 +89,9 @@ calls the `finish' tool, and the journal says that the run finished."
           (should (eq 'completed (yeah-turn-state (yeah-run-context-turn context))))
           (let* ((session (yeah-run-context-session context))
                  (records (yeah-session-records session)))
-            (should (equal '("header" "user-message" "tool-request"
+            (should (equal '("header" "user-message" "turn-start" "tool-request"
                              "permission-request" "permission-decision"
-                             "tool-end" "finish")
+                             "tool-end" "finish" "turn-end" "usage-summary")
                            (mapcar (lambda (record) (plist-get record :type))
                                    records)))))
       (ignore-errors (delete-directory root t))

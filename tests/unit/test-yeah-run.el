@@ -203,7 +203,7 @@ supervision of the model."
             (yeah-run-context-start context "the task")
             (should (member "permission-request" seen))
             (should-not (member "permission-decision" seen))
-            (should (equal '("header" "user-message" "tool-request"
+            (should (equal '("header" "user-message" "turn-start" "tool-request"
                              "permission-request")
                            seen))
             (should (equal '("allow") (yeah-run-test--decisions session))))))

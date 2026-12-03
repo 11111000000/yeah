@@ -310,8 +310,25 @@ provider that is busy is a wait of its own: the run moves into
 (defun yeah-turn--mark-done (turn)
   "Mark TURN done and notify exactly once.
 The state of the turn is not touched here: a state of the run comes from the
-table of the machine and from nothing else (wave 77)."
-  (setf (yeah-turn-done turn) t)
+table of the machine and from nothing else (wave 77).
+The boundary of the turn is in the journal: a reader of the log sees where
+the run ended and what it cost, without summing records by hand."
+  (let ((first-done (not (yeah-turn-done turn))))
+    (setf (yeah-turn-done turn) t)
+    (when first-done
+      (yeah-turn--write
+       turn "turn-end"
+       (yeah-turn--context turn)
+       :turn_id (format "%s-turn-%d" (yeah-turn-id turn)
+                        (max 1 (yeah-turn-turns turn)))
+       :state (yeah-turn-state turn))
+      (yeah-turn--write
+       turn "usage-summary"
+       (yeah-turn--context turn)
+       :turn_id (format "%s-turn-%d" (yeah-turn-id turn)
+                        (max 1 (yeah-turn-turns turn)))
+       :input (yeah-turn-input-tokens turn)
+       :output (yeah-turn-output-tokens turn))))
   (when-let ((timer (yeah-turn-deadline-timer turn)))
     (cancel-timer timer)
     (setf (yeah-turn-deadline-timer turn) nil))
@@ -1920,6 +1937,12 @@ transcript and carries the prompt as it is."
       (setf (yeah-turn-turn-event-id turn)
             (yeah-turn--write turn "user-message" (yeah-turn--context turn)
                               :payload prompt))
+      (yeah-turn--write
+       turn "turn-start"
+       (yeah-turn--context turn)
+       :turn_id (format "%s-turn-%d" (yeah-turn-id turn)
+                        (max 1 (yeah-turn-turns turn)))
+       :prompt prompt)
       (setf (yeah-turn-model-fsm turn)
             (yeah-tools-with-registry (yeah-turn-tools-registry turn)
               (funcall transport
