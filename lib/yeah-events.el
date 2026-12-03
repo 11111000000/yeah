@@ -47,7 +47,8 @@
      :required (:turn_id :state)
      :optional (:reason))
     (:type "usage-summary"
-     :required (:turn_id :input :output))
+     :required (:turn_id :input :output)
+     :optional (:model))
     (:type "assistant-message"
      :required (:payload))
     (:type "reasoning"

@@ -40,6 +40,7 @@
 
 (require 'cl-lib)
 (require 'yeah-answer)
+(require 'yeah-model)
 (require 'yeah-context)
 (require 'yeah-state)
 (require 'yeah-loop)
@@ -331,7 +332,8 @@ the run ended and what it cost, without summing records by hand."
        :turn_id (format "%s-turn-%d" (yeah-turn-id turn)
                         (max 1 (yeah-turn-turns turn)))
        :input (yeah-turn-input-tokens turn)
-       :output (yeah-turn-output-tokens turn))))
+       :output (yeah-turn-output-tokens turn)
+       :model (yeah-model-current))))
   (when-let ((timer (yeah-turn-deadline-timer turn)))
     (cancel-timer timer)
     (setf (yeah-turn-deadline-timer turn) nil))

@@ -105,3 +105,20 @@ one usage-summary whose numbers match the usage records of the run."
 
 (provide 'test-yeah-turn-boundaries)
 ;;; test-yeah-turn-boundaries.el ends here
+
+(ert-deftest yeah-turn-usage-summary-names-the-model ()
+  "The usage-summary carries the name of the model of the run."
+  (let* ((root (make-temp-file "yeah-model-summary" t))
+         (session (yeah-session-open "model-summary" root))
+         (yeah-model--current "test-model")
+         turn)
+    (unwind-protect
+        (progn
+          (setq turn (yeah-turn-run
+                      session "probe"
+                      (lambda (_p cb) (funcall cb "the answer"))
+                      nil nil 0))
+          (let ((summary (car (yeah-turn-boundaries-test--records-of-type
+                               session "usage-summary"))))
+            (should (equal (plist-get summary :model) "test-model"))))
+      (ignore-errors (delete-directory root t t)))))
