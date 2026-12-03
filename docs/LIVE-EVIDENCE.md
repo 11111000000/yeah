@@ -4014,3 +4014,43 @@ the plan into two documents of docs/ and ended through the `finish` tool
 (session-14-f90ce3, December 3, 06:51–08:03 UTC, 107 calls of tools).  The
 journals live under the data home of the project; they are evidence, not
 part of the repository.
+
+## The live evidence of wave 187 — the duration fields, read by the loop's own tool — 2026-12-03 (23:52 UTC)
+
+Wave 187 made the duration of a job a field of the journal.  The live
+question is whether a real model on the merged code (`a728f31`) sees and
+uses those fields without a script of another language.  The run:
+MiniMax-M3.1-Flash on api.minimax.io, a fresh session in a temporary
+directory, tools `bash`, `journal-query`, `run-status`, `read`,
+`todo_add`, `todo_update`, `todo_list`; the model was asked to run two
+bash commands (`sleep 0.4; echo first`, `echo second`), to read the
+summary of its own journal with `journal-query`, and to confirm from the
+`tool-end` records that the bash calls carry `exit_code` and
+`duration_ms`, then to call `finish` with a summary naming the two
+durations.
+
+```sh
+emacs -Q --batch -L /home/az/.emacs.d/elpa/gptel-20261104.2111 -L lib \
+  -l tests/live/live-duration-evidence.el
+```
+
+**What happened.**  The run ended in the state **`completed`** through
+`finish`.  The journal holds **12** `tool-end` records; **4** of them are
+bash calls, and every one carries `exit_code` and `duration_ms` as
+fields: **3, 407, 411, 4** ms — the two `sleep 0.4` jobs measured
+407 and 411 ms, and the answer the model read said `exited with the code
+0 in 0.4 s`.  The model called **`journal-query` twice itself** — the
+loop ate its own food — and no bash request it made named python: the
+counting happened by the fields of the schema, not by a script.  Usage:
+13 397 tokens in, 2 396 out.  **pass**.
+
+**The friction the run exposed, recorded because a measurement that
+hides its failures measures nothing.**  The run spent **5 refusals**:
+one `read` of its own directory path (the refusal names the cause —
+`Not a regular file`), and four `journal-query` calls that passed the
+`last` argument as the strings `"10"` and `"0"` where the tool declares
+a number.  The model recovered on its own — two later `journal-query`
+calls succeeded — but the string-versus-number typing of the sensor's
+own arguments is the next friction of the loop, and it cost four calls
+in a twelve-call run.  The journal of the run lives in the temporary
+directory of the session; it is evidence, not part of the repository.
