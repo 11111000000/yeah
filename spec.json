@@ -4012,7 +4012,7 @@
       ],
       "falsifier": "the diagram names a file, a line or a module that is not there, or it drops a module of `lib/' silently: a reference to a file that does not exist, a reference to a line the file does not have, a reference to a line that carries no definition, a reference to a path that leaves the repository, a module of `lib/' that the diagram neither names nor lists in its note, a module that the note names without a reason, a module that the note names and the diagram names as well, a block of the picture that names no file, or a package of the picture that is not there, or the control of the claim does not make the check fail by its own assertion",
       "register": "fact",
-      "control": "sed -i 's|lib/yeah-perm.el:213||' site/diagrams/core-layers.d2",
+      "control": "sed -E -i 's|lib/yeah-perm\\.el:[0-9]+||' site/diagrams/core-layers.d2",
       "waiver": null
     },
     {
@@ -4329,7 +4329,7 @@
       ],
       "falsifier": "the picture names a file, a line or a definition that is not there, it drops one of the seven steps of the turn or puts the steps in another order, it drops one of the six modules that hold the turn together, it has no line that names the five answers of the person, or the control of the claim does not make the check fail by its own assertion",
       "register": "fact",
-      "control": "sed -i 's|lib/yeah-perm.el:528||' site/diagrams/one-turn.puml",
+      "control": "sed -E -i 's|lib/yeah-perm\\.el:[0-9]+||' site/diagrams/one-turn.puml",
       "waiver": null
     },
     {
@@ -4492,7 +4492,7 @@
       ],
       "falsifier": "a picture of the site names a file, a line or a definition that is not there, or names a place that is not there, or it says nothing at all, or its name is not the name of its file, or it ends with no `@enduml', or it names no place of the repository and is not the machine of the states, or the generator of the machine of the states is not there, or a picture in a subdirectory of `site/diagrams/' is not measured, or the control of the claim does not make the check fail by its own assertion",
       "register": "fact",
-      "control": "sed -i 's|lib/yeah-tools.el:119|lib/yeah-tools.el:999999|' site/diagrams/core-layers.d2",
+      "control": "sed -E -i 's|lib/yeah-tools\\.el:[0-9]+|lib/yeah-tools.el:999999|' site/diagrams/core-layers.d2",
       "waiver": null
     },
     {
@@ -5166,7 +5166,7 @@
       ],
       "falsifier": "the transcript carries the beginning of a long result and not its end, or it does not say how much of the result is not shown, or a result that fits is not carried whole, or the fold is computed from a result that was cut before the fold",
       "register": "fact",
-      "control": "sed -i 's|(yeah-context-fold payload limit)|(yeah-turn--cut payload limit)|' lib/yeah-turn.el",
+      "control": "sed -i 's|(yeah-context-fold payload limit)|payload|g' lib/yeah-context.el",
       "waiver": null
     },
     {
@@ -5490,7 +5490,7 @@
       ],
       "falsifier": "the prompt of the model does not carry the summary of the last compaction after the run wrote more records than the transcript of the run carries",
       "register": "fact",
-      "control": "sed -i 's#(dolist (record records)#(dolist (record (cl-remove-if (lambda (r) (equal \"compaction\" (plist-get r :type))) records))#' lib/yeah-turn.el",
+      "control": "sed -i 's#(dolist (record records)#(dolist (record (cl-remove-if (lambda (r) (equal \"compaction\" (plist-get r :type))) records))#g' lib/yeah-context.el",
       "waiver": null
     },
     {

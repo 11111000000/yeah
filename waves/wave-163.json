@@ -1,0 +1,24 @@
+{
+  "id": "wave-163",
+  "title": "the controls follow the pictures and the code",
+  "intent": "The gate-fast after wave 162 settled five claims as inconclusive, and the reason was honest: a negative control that no longer bites proves nothing.  Three controls of the diagram claims sed-ed the exact line numbers wave 162 had just re-pointed -- 528, 213, 119 -- so their seds matched nothing.  Two controls of the projection claims sed-ed lib/yeah-turn.el for forms that live in lib/yeah-context.el since the window waves -- they were dead on main before this branch, and the full gate exposed them.  The wave re-points the controls: the diagram controls match the reference by its module and any line (`lib/yeah-perm.el:[0-9]+`, as the placements control already did), so the next renumbering of the pictures cannot kill them silently; the projection controls target the file the code lives in now, and the fold control breaks the subject by removing the fold instead of calling a function that does not exist -- a control that crashes the check proves nothing either.",
+  "touches": [
+    "spec.json",
+    "docs/PLAN.md",
+    "waves/wave-163.json"
+  ],
+  "checks": [
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "the-one-turn-diagram-shows-the-turn-of-the-agent",
+    "the-layer-diagram-points-at-files-that-exist",
+    "every-diagram-points-at-files-that-exist",
+    "the-transcript-carries-the-fold-of-the-result",
+    "the-model-reads-the-memory-of-the-run"
+  ],
+  "commitment": [],
+  "objection": "The first objection: a control that matches `any line of the module' is weaker than one that matches the exact reference.  The answer: the subject of these claims is that the picture names a file at a line that carries a definition -- any reference to the module is part of that subject, and removing one is exactly the breakage the claim forbids; the exact-number control was the stronger form that died on every renumbering, which the gate has now demonstrated twice.  The second objection: the projection controls were dead on main, so the holds those claims carried were not proven by a biting control -- why only now?  The answer: the window waves moved the projection into yeah-context.el without touching the claims, and the next full run exposed it; this is the same lesson as the diagrams, on a second layer, and the audit's advice stands: every wave that moves code between files owes a grep of the controls that name the old address.",
+  "refuted_by": "",
+  "note": "All five rewritten controls were run by hand in copies of the tree before the commit: each breaks its subject and its check fails by its own assertion, exit 1 -- the fold control removes the fold, the memory control removes the compaction records from the projection, the diagram controls remove or re-point a reference.  The gate-fast that follows re-runs the six claims whose materials changed and the map says what the fresh evidence is worth."
+}
