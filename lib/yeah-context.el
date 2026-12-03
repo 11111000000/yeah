@@ -84,26 +84,32 @@ does not walk the text character by character in Lisp.")
 The marker says how much of the result the model does not see: a fold that
 hid the size of the result would be a cut with a better name.")
 
-(defconst yeah-context-result-limit 600
+(defcustom yeah-context-result-limit 600
   "How many characters of one result the model reads.
 The transcript of a run and the summary of a compaction fold the result of a
 tool with this limit, and the benchmark counts the share of the result that
 reached the model with it.  One number, and every place that folds a result
-folds it the same way.")
+folds it the same way."
+  :type 'integer
+  :group 'yeah-context)
 
-(defconst yeah-context-read-result-limit 4000
+(defcustom yeah-context-read-result-limit 4000
   "How many characters of the result of a reading tool the model reads.
 A reading tool returns the content the model reasons about, and six hundred
 characters of a file are a quarter of a screen: a model that was told a
 quarter of a file asks for the file again, and the run pays for the same
 bytes twice.  The limit is the width of the fold of a reading, and the fold
-keeps the beginning and the end of it and says what it does not show.")
+keeps the beginning and the end of it and says what it does not show."
+  :type 'integer
+  :group 'yeah-context)
 
-(defconst yeah-context-search-result-limit 1500
+(defcustom yeah-context-search-result-limit 1500
   "How many characters of the result of a searching tool the model reads.
 The matches of a search are the answer of the search, and the head of the
 list of them is not the whole of it: the limit is wider than the limit of
-the result of a command and narrower than the limit of a reading.")
+the result of a command and narrower than the limit of a reading."
+  :type 'integer
+  :group 'yeah-context)
 
 ;;;; The limits of kinds and the fold
 
