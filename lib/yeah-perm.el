@@ -98,6 +98,8 @@ other place asks for them here and never writes the list again.")
 
 (declare-function yeah-product-project-root "yeah-product" ())
 
+;;;; Where the rules live
+
 (defun yeah-perm--project-root ()
   "Return the root of the project whose rules are read.
 The product layer knows the root of the project (`yeah-product-project-root')
@@ -161,6 +163,8 @@ The scope `once' is the scope of the call itself: it holds no rule,
 and a rule that carries it is refused by name.  The scopes are written
 from the most specific one to the broadest one, and the rules are
 collected the other way around, because the last matching rule wins.")
+
+;;;; Scopes and rules
 
 (defun yeah-perm--effect-p (x)
   "Non-nil if X is one of the three effect symbols."
@@ -258,6 +262,8 @@ of the process and the rules of the carriers that keep their rules in
 a file (`yeah-perm-effective-rules')."
   yeah-perm--rules)
 
+;;;; Profiles
+
 (defun yeah-perm--refusal-cause ()
   "Return the cause of the refusal of the rule, as a string.
 The cause is the error of the load of the registry of the tools, and it is
@@ -326,6 +332,8 @@ global one."
     (signal 'user-error
             (list (format "yeah-perm-rules-append: malformed rule %S" rule))))
   (append rules (list rule)))
+
+;;;; Rules on disk
 
 (defun yeah-perm--rule->json (rule)
   "Return RULE as the JSON object of a rules file.
@@ -511,6 +519,8 @@ of the user has changed the machine of the person, and a test does not
 change the machine of the person."
   (yeah-perm--forget-written-rules)
   (setq yeah-perm--rules nil))
+
+;;;; Evaluation
 
 (defun yeah-perm--rule-matches-p (rule action resource)
   "Non-nil if RULE matches a query `(ACTION RESOURCE)'.

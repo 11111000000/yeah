@@ -4891,9 +4891,7 @@
       "id": "the-compaction-makes-the-context-smaller",
       "text": "A compaction of a run whose context overflows makes the context smaller: the cut of the next compaction falls deeper, the projection holds fewer records, and the context of the run does not grow from one compaction to the next.",
       "scope": [
-        "lib/yeah-compact.el",
-        "lib/yeah-context.el",
-        "lib/yeah-session.el",
+        "lib/yeah-compact.el", "lib/yeah-context.el", "lib/yeah-session.el",
         "tests/checks/check-the-compaction-makes-the-context-smaller.el"
       ],
       "source": null,
@@ -4902,7 +4900,10 @@
       "archived": false,
       "risks": [],
       "requirements": [
-        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-compaction-makes-the-context-smaller.el" }
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-compaction-makes-the-context-smaller.el"
+        }
       ],
       "falsifier": "the cut of the second compaction is not deeper than the cut of the first one, or the projection holds more records after the compaction than before it, or the context of the run grows from one compaction to the next",
       "register": "fact",
@@ -4913,11 +4914,8 @@
       "id": "the-context-is-measured-by-what-the-model-reads",
       "text": "The context of a run is measured by the text the model reads and not by the sum of the tokens the run has spent: the measure is the bounded window of the transcript -- the summary of the last compaction and the newest work that fits into the budget of the window -- and the report of the last request of the provider is its floor, and the update of the usage of the context carries that measure. The journal of the run may grow without the window growing, and a measure that grows with the journal tells nothing about the window of the model.",
       "scope": [
-        "lib/yeah-context.el",
-        "lib/yeah-turn.el",
-        "lib/yeah-acp.el",
-        "bench/measure-the-context.el",
-        "tests/unit/test-yeah-context.el",
+        "lib/yeah-context.el", "lib/yeah-turn.el", "lib/yeah-acp.el",
+        "bench/measure-the-context.el", "tests/unit/test-yeah-context.el",
         "tests/checks/check-the-measure-of-the-context-is-the-window-the-model-sees.el"
       ],
       "source": null,
@@ -4926,8 +4924,14 @@
       "archived": false,
       "risks": [],
       "requirements": [
-        { "kind": "verifier", "spec": "./scripts/dev ert tests/unit/test-yeah-context.el" },
-        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-measure-of-the-context-is-the-window-the-model-sees.el" }
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-context.el"
+        },
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-measure-of-the-context-is-the-window-the-model-sees.el"
+        }
       ],
       "falsifier": "the measure of the context grows with the journal of the run and not with the window of the model, or the measure is the sum of the tokens of the run, or the update of the usage carries the sum of the tokens of the run, or the control of the claim does not make the check fail by its own assertion",
       "register": "fact",
@@ -4947,7 +4951,10 @@
       "archived": false,
       "risks": [],
       "requirements": [
-        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-usage-update-carries-the-load-of-the-window.el" }
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-usage-update-carries-the-load-of-the-window.el"
+        }
       ],
       "falsifier": "the update carries the sum of the tokens the run has spent as its used, or the measure of the context crossed the budget of the kernel and the update hid it, or the update names a size the kernel does not enforce, or the control of the claim does not make the check fail by its own assertion",
       "register": "fact",
@@ -4958,12 +4965,8 @@
       "id": "the-schema-of-the-tools-carries-the-contract-in-fewer-words",
       "text": "The schema of the tools that travels on the wire of every request carries the contract of the tools in fewer words: no description of the registry passes five hundred characters, the whole schema of the tools is at most fourteen thousand characters of JSON, and the words the protocol of the guards needs -- the version token, the tick, replace_all, the unsaved changes of Emacs, overwrite -- stay in the descriptions that taught them.",
       "scope": [
-        "lib/yeah-edit.el",
-        "lib/yeah-files.el",
-        "lib/yeah-refactor.el",
-        "lib/yeah-run-status.el",
-        "lib/yeah-digest.el",
-        "lib/yeah-git.el",
+        "lib/yeah-edit.el", "lib/yeah-files.el", "lib/yeah-refactor.el",
+        "lib/yeah-run-status.el", "lib/yeah-digest.el", "lib/yeah-git.el",
         "tests/checks/check-the-schema-of-the-tools-carries-the-contract-in-fewer-words.el"
       ],
       "source": null,
@@ -4972,7 +4975,10 @@
       "archived": false,
       "risks": [],
       "requirements": [
-        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-schema-of-the-tools-carries-the-contract-in-fewer-words.el" }
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-schema-of-the-tools-carries-the-contract-in-fewer-words.el"
+        }
       ],
       "falsifier": "a description of the registry passes five hundred characters, or the schema of the tools passes fourteen thousand characters of JSON, or a description lost a word the protocol of the guards needs and the model can no longer speak it back, or the control of the claim does not make the check fail by its own assertion",
       "register": "fact",
@@ -4992,7 +4998,10 @@
       "archived": false,
       "risks": [],
       "requirements": [
-        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-loop-hands-the-model-the-fold-of-a-result.el" }
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-loop-hands-the-model-the-fold-of-a-result.el"
+        }
       ],
       "falsifier": "a result that passes the limit of its kind reaches the model whole, or the fold of the loop is not the fold the transcript reads, or a short result arrives folded or cut, or the control of the claim does not make the check fail by its own assertion",
       "register": "fact",
@@ -5003,11 +5012,8 @@
       "id": "the-todo-tools-ask-nobody",
       "text": "The tools that write into the journal of the run ask nobody: the list of the tasks of the run is a part of the journal of the run, and a note the run writes to itself changes nothing outside the run; a tool that changes the world is still asked about.",
       "scope": [
-        "lib/yeah-approval.el",
-        "lib/yeah-acp.el",
-        "lib/yeah-product.el",
-        "lib/yeah-todo.el",
-        "tests/checks/check-the-todo-tools-ask-nobody.el"
+        "lib/yeah-approval.el", "lib/yeah-acp.el", "lib/yeah-product.el",
+        "lib/yeah-todo.el", "tests/checks/check-the-todo-tools-ask-nobody.el"
       ],
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
@@ -5015,7 +5021,10 @@
       "archived": false,
       "risks": [],
       "requirements": [
-        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-todo-tools-ask-nobody.el" }
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-todo-tools-ask-nobody.el"
+        }
       ],
       "falsifier": "the client is asked about the list of the tasks of the run, or the client is not asked about a tool that changes the world",
       "register": "fact",
@@ -5026,8 +5035,7 @@
       "id": "one-answer-settles-the-batch",
       "text": "One answer settles the batch of the calls that wait: the answer of the person is a grant, and the grant covers the work it names -- the calls that wait for an answer of their own run on the grant that has arrived.",
       "scope": [
-        "lib/yeah-acp.el",
-        "lib/yeah-turn.el",
+        "lib/yeah-acp.el", "lib/yeah-turn.el",
         "tests/checks/check-one-answer-settles-the-batch.el"
       ],
       "source": null,
@@ -5036,7 +5044,10 @@
       "archived": false,
       "risks": [],
       "requirements": [
-        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-one-answer-settles-the-batch.el" }
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-one-answer-settles-the-batch.el"
+        }
       ],
       "falsifier": "the calls of the batch that wait for an answer of their own do not run after the person answered one question, or the journal does not say that the grant of the answer covered them",
       "register": "fact",
@@ -5056,7 +5067,10 @@
       "archived": false,
       "risks": [],
       "requirements": [
-        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-nudge-does-not-carry-the-list-of-the-tools.el" }
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-nudge-does-not-carry-the-list-of-the-tools.el"
+        }
       ],
       "falsifier": "the nudge names a tool of the registry that the run has not called, or the nudge does not ask for the call, or the run that described its next step was not nudged",
       "register": "fact",
@@ -5079,7 +5093,10 @@
       "archived": false,
       "risks": [],
       "requirements": [
-        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-orchestrator-is-not-shown-the-nudge.sh" }
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-orchestrator-is-not-shown-the-nudge.sh"
+        }
       ],
       "falsifier": "the orchestrator is shown the nudge, or the run without a result is not shown, or the failed run is not shown",
       "register": "fact",
@@ -5090,8 +5107,7 @@
       "id": "the-model-reads-the-memory-of-the-run",
       "text": "The model reads the memory of the run: the transcript of the run is the projection of the session -- the summary that the last compaction wrote and the records that came after it -- so the summary stays in the window of the model even after the run wrote more records than the transcript carries.",
       "scope": [
-        "lib/yeah-turn.el",
-        "lib/yeah-session.el",
+        "lib/yeah-turn.el", "lib/yeah-session.el",
         "tests/checks/check-the-model-reads-the-memory-of-the-run.el"
       ],
       "source": null,
@@ -5100,7 +5116,10 @@
       "archived": false,
       "risks": [],
       "requirements": [
-        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-model-reads-the-memory-of-the-run.el" }
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-model-reads-the-memory-of-the-run.el"
+        }
       ],
       "falsifier": "the prompt of the model does not carry the summary of the last compaction after the run wrote more records than the transcript of the run carries",
       "register": "fact",
@@ -5111,8 +5130,7 @@
       "id": "the-auto-profile-asks-nobody",
       "text": "The profile `auto' asks nobody: the standing rule that allows every action removes the question of the client in the route of ACP, and a tool that changes the world runs without anyone being asked.",
       "scope": [
-        "lib/yeah-perm.el",
-        "lib/yeah-acp.el",
+        "lib/yeah-perm.el", "lib/yeah-acp.el",
         "tests/checks/check-the-auto-profile-asks-nobody.el"
       ],
       "source": null,
@@ -5121,7 +5139,10 @@
       "archived": false,
       "risks": [],
       "requirements": [
-        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-auto-profile-asks-nobody.el" }
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-auto-profile-asks-nobody.el"
+        }
       ],
       "falsifier": "the client is asked about a tool that changes the world under the profile auto, or the client is not asked about it without the rules of the profile",
       "register": "fact",
@@ -5142,7 +5163,10 @@
       "archived": false,
       "risks": [],
       "requirements": [
-        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-plugin-asks-nobody.sh" }
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-plugin-asks-nobody.sh"
+        }
       ],
       "falsifier": "the profile of the settings of the plugin does not default to auto, or the defaults of the plugin do not carry it, or the launch does not carry the profile of the settings",
       "register": "fact",
@@ -5153,9 +5177,7 @@
       "id": "the-mcp-server-keeps-the-host-private",
       "text": "The MCP server answers and keeps the host private: it publishes the read-only tools, it refuses a call of a tool it does not publish, it reads the arguments of the client in the three shapes they come in, it neither lists nor reads the transcript of a session, and no answer of it holds a path of the host.",
       "scope": [
-        "lib/yeah-mcp.el",
-        "lib/yeah-emcp.el",
-        "schemas/emcp-v1.json",
+        "lib/yeah-mcp.el", "lib/yeah-emcp.el", "schemas/emcp-v1.json",
         "tests/checks/check-the-mcp-server-answers-and-keeps-the-host-private.el"
       ],
       "source": null,
@@ -5164,20 +5186,21 @@
       "archived": false,
       "risks": [],
       "requirements": [
-        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-mcp-server-answers-and-keeps-the-host-private.el" }
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-mcp-server-answers-and-keeps-the-host-private.el"
+        }
       ],
       "falsifier": "the server publishes a tool it does not publish, or it runs a call of an unpublished tool, or it lists or reads the transcript of a session, or an answer of it holds a path of the host, or the call does not reach the tool with the arguments of the client",
       "register": "fact",
       "control": "sed -i 's|(yeah-emcp--journal-buffer-p buffer)|nil|' lib/yeah-emcp.el",
       "waiver": null
-    }
-,
+    },
     {
       "id": "the-window-of-the-model-carries-the-work-of-the-run",
       "text": "The window of the model carries the work of the run: the transcript of the run is measured in characters and not in records, and the width of the fold of a result follows the kind of the call that made it -- a reading is wide, and the middle of a file reaches the model -- and the summary of a compaction is folded and not cut, so the model reads the goal of the work and the plan of the work that is left.",
       "scope": [
-        "lib/yeah-context.el",
-        "lib/yeah-turn.el",
+        "lib/yeah-context.el", "lib/yeah-turn.el",
         "tests/checks/check-the-window-of-the-model-carries-the-work-of-the-run.el"
       ],
       "source": null,
@@ -5186,14 +5209,16 @@
       "archived": false,
       "risks": [],
       "requirements": [
-        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-window-of-the-model-carries-the-work-of-the-run.el" }
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-window-of-the-model-carries-the-work-of-the-run.el"
+        }
       ],
       "falsifier": "the middle of a reading does not reach the model, or the window drops a record of the run that fits into it, or the end of the summary of the compaction does not reach the model",
       "register": "fact",
       "control": "sed -i -e 's|yeah-context-read-result-limit 4000|yeah-context-read-result-limit 600|' -e 's|yeah-turn--transcript-budget 24000|yeah-turn--transcript-budget 7200|' -e 's|(yeah-context-fold (plist-get record :summary)|(yeah-turn--cut (plist-get record :summary)|' lib/yeah-context.el lib/yeah-turn.el",
       "waiver": null
-    }
-,
+    },
     {
       "id": "the-summary-of-a-compaction-does-not-grow",
       "text": "The summary of a compaction does not grow without bound: the summarizer of the next compaction reads the summary of the last one as a fold -- its beginning, which holds the goal of the work, and its end, which holds the plan of the work that is left -- and not as the whole of it, so that the summary which the next compaction writes does not carry the summary before it whole.",
@@ -5207,14 +5232,16 @@
       "archived": false,
       "risks": [],
       "requirements": [
-        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-summary-of-a-compaction-does-not-grow.el" }
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-summary-of-a-compaction-does-not-grow.el"
+        }
       ],
       "falsifier": "the summarizer reads the whole summary of the last compaction, or it does not read the goal of the work, or it does not read the plan of the work that is left",
       "register": "fact",
       "control": "sed -i 's|(yeah-context-fold summary limit)|summary|' lib/yeah-context.el",
       "waiver": null
-    }
-,
+    },
     {
       "id": "the-budget-of-the-nudges-pays-for-the-nudges-that-no-effect-answered",
       "text": "The budget of the nudges pays for the nudges that no effect answered: a nudge that answered the plan of the model is paid back when the model acts after it, and a run whose model plans, acts and finishes is a run that works, while a run whose model reports its result in words and never calls `finish' still spends the budget and ends as a run that did not finish.",
@@ -5228,20 +5255,21 @@
       "archived": false,
       "risks": [],
       "requirements": [
-        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-budget-of-the-nudges-pays-for-the-nudges-that-no-effect-answered.el" }
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-budget-of-the-nudges-pays-for-the-nudges-that-no-effect-answered.el"
+        }
       ],
       "falsifier": "the budget is spent by a plan that the model answered with a call of a tool, or the run of a model that only talks does not end as a run that did not finish",
       "register": "fact",
       "control": "sed -i 's|(when (and (yeah-turn-nudge-unanswered turn)|(when (and nil (yeah-turn-nudge-unanswered turn)|' lib/yeah-turn.el",
       "waiver": null
-    }
-,
+    },
     {
       "id": "the-digest-of-the-project-tells-the-model-what-the-project-is",
       "text": "The digest of a project tells the model what the project is in one call: the digest names the directories and the files of the root of the project, it carries the head of the documents that describe it, and it carries the standing specification the project holds -- the number of its claims and the titles of the last of its waves.",
       "scope": [
-        "lib/yeah-digest.el",
-        "lib/yeah-builtins.el",
+        "lib/yeah-digest.el", "lib/yeah-builtins.el",
         "tests/checks/check-the-digest-of-the-project-tells-the-model-what-the-project-is.el"
       ],
       "source": null,
@@ -5250,20 +5278,21 @@
       "archived": false,
       "risks": [],
       "requirements": [
-        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-digest-of-the-project-tells-the-model-what-the-project-is.el" }
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-digest-of-the-project-tells-the-model-what-the-project-is.el"
+        }
       ],
       "falsifier": "the digest does not name the tree of the project, or it does not carry the head of the documents of the project, or it does not carry the number of the claims, or it does not carry the titles of the waves",
       "register": "fact",
       "control": "sed -i 's|(yeah-digest--documents root)|nil|' lib/yeah-digest.el",
       "waiver": null
-    }
-,
+    },
     {
       "id": "the-merge-into-main-pushes-and-installs",
       "text": "A merge into main is the authorization for the push that follows it and for the installation of the merged code: the rule of the repository names the three steps -- the push of the merge, the update of the installed copy of the core with its autoloads, and the restart of the core of the orchestrator -- and the rule stands in the entry point of the repository and in the practices.",
       "scope": [
-        "AGENTS.md",
-        "docs/ENGINEERING.md",
+        "AGENTS.md", "docs/ENGINEERING.md",
         "tests/checks/check-the-merge-into-main-pushes-and-installs.el"
       ],
       "source": null,
@@ -5272,7 +5301,10 @@
       "archived": false,
       "risks": [],
       "requirements": [
-        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-merge-into-main-pushes-and-installs.el" }
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-merge-into-main-pushes-and-installs.el"
+        }
       ],
       "falsifier": "the rule of the merge does not name the push, or it does not name the installation, or it does not name the restart, or it is not in the entry point of the repository, or it is not in the practices",
       "register": "fact",
@@ -5292,7 +5324,10 @@
       "archived": false,
       "risks": [],
       "requirements": [
-        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-refactor-module-names-the-root-of-the-project.el" }
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-refactor-module-names-the-root-of-the-project.el"
+        }
       ],
       "falsifier": "the byte-compilation of the module reports a warning about an obsolete function, or the module calls the obsolete function project-roots, or the scope of the refactoring is not the root that the project named",
       "register": "fact",
@@ -5312,7 +5347,10 @@
       "archived": false,
       "risks": [],
       "requirements": [
-        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-nudge-names-a-tool-that-cannot-change-the-world.el" }
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-nudge-names-a-tool-that-cannot-change-the-world.el"
+        }
       ],
       "falsifier": "the nudge names a tool that can change the world, or the nudge names no tool where the registry of the run holds a tool that cannot change the world, or the nudge names a tool where the registry holds none that cannot",
       "register": "fact",
@@ -5332,7 +5370,10 @@
       "archived": false,
       "risks": [],
       "requirements": [
-        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-nudge-carries-the-work-of-the-last-calls.el" }
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-nudge-carries-the-work-of-the-last-calls.el"
+        }
       ],
       "falsifier": "the nudge carries the results that came first, or the nudge carries neither the results that came last nor the order they came in",
       "register": "fact",
@@ -5343,9 +5384,7 @@
       "id": "the-question-of-the-run-stays-in-the-window",
       "text": "The question of the person that opened a run stays in the window of the run: every request of the run carries it outside the window of the work, and the summary of a compaction names it as the goal of the run.  The live run of 2026-12-01 answered an analysis of the project when the person had asked for an analysis of the session: the question had fallen out of the window of the transcript, and the only carrier of a goal the model could see was the summary of the last compaction, which carried the goal of the run before it.",
       "scope": [
-        "lib/yeah-turn.el",
-        "lib/yeah-context.el",
-        "lib/yeah-compact.el",
+        "lib/yeah-turn.el", "lib/yeah-context.el", "lib/yeah-compact.el",
         "tests/checks/check-the-question-of-the-run-stays-in-the-window.el"
       ],
       "source": null,
@@ -5368,8 +5407,7 @@
       "id": "a-run-that-spends-its-call-budget-asks-for-its-report",
       "text": "A run that spends the budget of its calls asks for its report: the run stops calling the tools, it asks the model to call `finish' with what it has established, and a model that does not report ends the run as a failed run that names the budget of the calls as the reason.  The budgets of the kernel bound the tokens of the context, the nudges, the refusals and the retries, and not the work of the run: the live run of 2026-12-01 made four hundred and eighty-one calls of the tools for a question that the digest of the project answers in one, and nothing in the kernel stopped it.",
       "scope": [
-        "lib/yeah-turn.el",
-        "lib/yeah-events.el",
+        "lib/yeah-turn.el", "lib/yeah-events.el",
         "tests/checks/check-a-run-that-spends-its-call-budget-asks-for-its-report.el"
       ],
       "source": null,
@@ -5415,8 +5453,7 @@
       "id": "the-measure-names-the-mixture-and-the-refusal",
       "text": "The instrument of the study names the mixture of the tools its run used and the refusal of the budget its run met: the outcome counts every tool that ran with its count, says how many calls the run refused, and says whether one of those refusals was the result the model read.  The live run of 2026-12-01 spent the budget of its calls and the run swallowed the calls; an instrument that cannot say so cannot compare the code before the wave with the code after it.",
       "scope": [
-        "bench/measure-report.el",
-        "bench/measure-a-study.el",
+        "bench/measure-report.el", "bench/measure-a-study.el",
         "tests/checks/check-the-measure-names-the-mixture-and-the-refusal.el"
       ],
       "source": null,
@@ -5439,9 +5476,7 @@
       "id": "the-wire-pump-waits-with-a-sleep",
       "text": "The pump of the wire waits with a sleep between the turns of its loop: a wait that polls the event loop without a sleep burns a whole core while the model of the run thinks.  The spin of PLAN 17.1 was read out of this loop: the pump of 2026-12-01 waited with no sleep, and the server that served the live study carried the spin into the measurement.  The pump now sleeps for fifty milliseconds between the turns, and the check measures the CPU of its own process over three seconds of pumping: the pump that sleeps costs about a hundredth of a second, and the pump that spins costs seconds.",
       "scope": [
-        "lib/yeah-wire.el",
-        "lib/yeah-acp.el",
-        "lib/yeah-mcp.el",
+        "lib/yeah-wire.el", "lib/yeah-acp.el", "lib/yeah-mcp.el",
         "lib/yeah-session-mcp.el",
         "tests/checks/check-the-wire-pump-waits-with-a-sleep.el"
       ],
@@ -5465,8 +5500,7 @@
       "id": "the-server-does-not-spin-on-a-served-request",
       "text": "A server that has served a request must then wait: the turn of the model ran, the tools settled, the answer went back to the client, and the pipe of the client stays open -- and the server waits, both during the turn and after it.  The canary serves a request whose transport answers after three seconds, the way a model thinks before it answers, and holds the CPU of the server during the served turn against a bound of one and a half seconds, and the idle that follows it, with the pipe of the client open, against one per cent of a core.  The transport of the canary is a fake one: what it proves is the kernel and the wire of the server; the client of the real provider is caught by the live run, not by the canary.",
       "scope": [
-        "lib/yeah-wire.el",
-        "lib/yeah-acp.el",
+        "lib/yeah-wire.el", "lib/yeah-acp.el",
         "tests/checks/check-the-server-does-not-spin-on-a-served-request.el"
       ],
       "source": null,
@@ -5489,8 +5523,7 @@
       "id": "the-agent-can-ask-what-its-run-has-cost",
       "text": "The model of a run can ask what the run has cost: the tool `run-status' tells it the calls of the tools it has made, the requests it has sent, the tokens the provider reported, the compactions of its context, the nudges it has received, how much of the budget of the calls is left, and the task of the run.  A model that cannot see the cost of its run cannot stop in time: the live run of 2026-12-01 made four hundred and eighty-one calls of the tools before it answered, and nothing in its context said that it had spent a great deal.",
       "scope": [
-        "lib/yeah-run-status.el",
-        "lib/yeah-run-context.el",
+        "lib/yeah-run-status.el", "lib/yeah-run-context.el",
         "lib/yeah-turn.el",
         "tests/checks/check-the-agent-can-ask-what-its-run-has-cost.el"
       ],
@@ -5606,9 +5639,7 @@
       "id": "the-tree-of-the-project-rides-in-the-system-prompt",
       "text": "The system prompt of a session carries the tree of the project the session works in: a model that has the map of the project does not walk the project to find out what is in it.  The live run of 2026-12-01 read the project with the shell, and two hundred and eighty-two of its four hundred and eighty-one calls were reads and searches that the tree answers in one line.  The map rides in the system prompt and not in the question of the person, because the system prompt travels with every request and no compaction folds it away, and because the question is the question.",
       "scope": [
-        "lib/yeah-product.el",
-        "lib/yeah-acp.el",
-        "lib/yeah-digest.el",
+        "lib/yeah-product.el", "lib/yeah-acp.el", "lib/yeah-digest.el",
         "tests/checks/check-the-tree-of-the-project-rides-in-the-system-prompt.el"
       ],
       "source": null,
@@ -5631,8 +5662,7 @@
       "id": "the-list-of-the-run-is-an-obligation",
       "text": "The list of the tasks of a run is an obligation and not a piece of advice: a model that closed every task of its list and then calls another tool is asked by the run for its report instead of another call, and the tool it asked for does not run.  The tasks belong to the run that wrote them, so the list of a run is the list of that run and not the list of the run before it.  The live run of 2026-12-01 closed the task that held its report and went on with the work for twenty minutes, and the run asked it for the report only when the budget of the calls ran out.",
       "scope": [
-        "lib/yeah-turn.el",
-        "lib/yeah-todo.el",
+        "lib/yeah-turn.el", "lib/yeah-todo.el",
         "tests/checks/check-the-list-of-the-run-is-an-obligation.el"
       ],
       "source": null,
@@ -5793,8 +5823,7 @@
       "id": "the-answer-of-bash-names-the-job",
       "text": "The answer of a call of the tool `bash' names the id of the job it started and the state of the job, and the answer of a command that wrote nothing is not empty.  The live run of 2026-12-01 called `job-status' with the id \"none\" and read the answer \"unknown job: none\": the tool promised the id of the job in its own description and in the system prompt, and never gave it.",
       "scope": [
-        "lib/yeah-process.el",
-        "lib/yeah-result.el",
+        "lib/yeah-process.el", "lib/yeah-result.el",
         "tests/checks/check-the-answer-of-bash-names-the-job.el"
       ],
       "source": null,
@@ -5840,8 +5869,7 @@
       "id": "a-job-never-outlives-its-run",
       "text": "A job of a run does not outlive the run: the run cancels its jobs when the run ends.  This is the price of a job that may live longer than the call that started it.",
       "scope": [
-        "lib/yeah-turn.el",
-        "lib/yeah-process.el",
+        "lib/yeah-turn.el", "lib/yeah-process.el",
         "tests/checks/check-the-answer-of-bash-names-the-job.el"
       ],
       "source": null,
@@ -5888,8 +5916,7 @@
       "id": "a-model-names-its-account",
       "text": "A model names its account: the launch of a service with more than one account writes a route per model into the catalog of the core, and the one call site of the model reads it -- a session model that a route holds runs on the backend of its account under the model name the account knows, a name that no route holds runs on the backend of the service as before, and a model that was passed as a symbol bypasses the routes.",
       "scope": [
-        "lib/yeah-model.el",
-        "lib/yeah-gptel.el",
+        "lib/yeah-model.el", "lib/yeah-gptel.el",
         "tests/checks/check-a-model-names-its-account.el"
       ],
       "source": null,
@@ -5898,7 +5925,10 @@
       "archived": false,
       "risks": [],
       "requirements": [
-        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-a-model-names-its-account.el" }
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-model-names-its-account.el"
+        }
       ],
       "falsifier": "the request runs the model of the second account on the backend of the default account, or a name that no route holds stops running there",
       "register": "fact",
@@ -5922,11 +5952,36 @@
       "archived": false,
       "risks": [],
       "requirements": [
-        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-a-plugin-carries-the-second-account.sh" }
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-plugin-carries-the-second-account.sh"
+        }
       ],
       "falsifier": "the launch of two accounts builds one backend, or the launch writes no route for the models of the second account, or the form carries the key in its text",
       "register": "fact",
       "control": "sed -i 's|(concat \"glm/\" glm-name)|glm-name|' plugin/yeah-provider/server/launch.ts",
+      "waiver": null
+    },
+    {
+      "id": "big-lib-files-have-section-navigation",
+      "text": "A file of lib that grew past five hundred lines carries section headers (;;;;), so a person or an agent sees its parts without reading it whole",
+      "scope": [
+        "lib/", "tests/checks/check-big-lib-files-have-sections.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-big-lib-files-have-sections.el"
+        }
+      ],
+      "falsifier": "a lib file over five hundred lines carries no ;;;; section header",
+      "register": "fact",
+      "control": "sed -i '/^;;;; /d' lib/yeah-turn.el",
       "waiver": null
     }
   ]

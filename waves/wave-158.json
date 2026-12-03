@@ -1,0 +1,32 @@
+{
+  "id": "wave-158",
+  "title": "big lib files carry section headers",
+  "intent": "The kernel grew: nine files of lib/ passed five hundred lines, and yeah-turn.el passed nineteen hundred, yet none of them carried a single section header -- a reader, a person or an agent, saw eighty defuns as one undivided stream.  The wave adds the native Emacs navigation: a `;;;;' header at the head of every part of every big file, so `outline-mode' and `imenu' open the file's structure and a reader finds the part it needs without reading the file whole.  The wave also carries the guard that keeps the navigation there: a check that refuses a file over five hundred lines with no section header, bound to a claim whose control strips the headers of yeah-turn.el and bites.",
+  "touches": [
+    "lib/yeah-turn.el",
+    "lib/yeah-acp.el",
+    "lib/yeah-ui.el",
+    "lib/yeah-service-ui.el",
+    "lib/yeah-journal.el",
+    "lib/yeah-perm.el",
+    "lib/yeah-tools.el",
+    "lib/yeah-approval.el",
+    "lib/yeah-context.el",
+    "tests/checks/check-big-lib-files-have-sections.el",
+    "spec.json",
+    "docs/PLAN.md",
+    "waves/wave-158.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-big-lib-files-have-sections.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [
+    "big-lib-files-have-section-navigation"
+  ],
+  "commitment": [],
+  "objection": "The first objection: headers are comments, and comments drift -- a section named at line 200 says nothing when the part moves.  The answer: the headers name parts, not lines; a rename of a function under a header leaves the header true, and the wave that moves a part between sections edits one comment line, which is exactly the price of honest navigation.  The second objection: the check is shallow -- any single `;;;;' line satisfies it, even a meaningless one.  The answer: the check holds the floor, and the meaning of the words is the reviewer's; a check that judged the quality of prose would be a gate no one can pass deliberately.  The third objection: nine files is arbitrary -- a five-hundred-line file without headers is readable and a four-hundred-ninety-line monolith is not.  The answer: the bound is a floor, not a target; the files that carry headers now are all far over it, and the floor catches the next file before it becomes one.",
+  "refuted_by": "",
+  "note": "All checks ran on the branch.  The check passes in about a quarter of a second.  Its control (every ;;;; line of yeah-turn.el deleted) bit: the check named the file -- yeah-turn.el, 1969 lines -- and exited 1.  The first draft of the check was vacuously green: it measured (nth 1 (file-attributes ...)) -- the number of hard links, not the size -- so the control bit before the commit and the trap of ELISP_BEST_PRACTICES §11.18 (a rule that cannot fire) was caught by the method, which is the reason the method demands a control that bites.  The check now counts the lines of the text and refuses to be vacuous: a lib/ that holds no file is a failure, not a pass.  The unit tests of the tree of the wave pass: 511 tests, 511 results as expected, 0 unexpected; the byte-compile of lib/ is clean.  The wave is comments only: no definition moved."
+}

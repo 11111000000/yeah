@@ -81,6 +81,8 @@ The key is the connection; the standard output connection is the key
 nil.  What a client announced at `initialize' says what it
 understands of the wire.")
 
+;;;; Vocabulary: modes, options, the shape of a session
+
 (defun yeah-acp--jsonable-args (args)
   "Return ARGS as a JSON value: an array when every element serializes,
 the printed form otherwise."
@@ -240,6 +242,8 @@ the kernel use for it."
                    :kind (yeah-acp--option-kind answer)))
            (yeah-approval-reply-kinds))))
 
+;;;; Asking the client
+
 (defun yeah-acp--ask-client (session-id output request)
   "Ask the client about REQUEST and return the deferral of the question.
 The question carries the four scopes of an answer -- once, session,
@@ -328,6 +332,8 @@ to the gptel transport of the service's own configuration.")
 This variable is bound dynamically while a connection is served, so the
 messages of one connection do not reach another one.")
 
+;;;; Answerers: modes and the person
+
 (defun yeah-acp--mode-allows (state request)
   "Return the decision that the mode of STATE allows REQUEST without a question.
 A standing refusal of the person still wins: the mode of the session is
@@ -371,6 +377,8 @@ question is asked of the connection the session belongs to."
                      (yeah-acp--client-answerer (plist-get state :id)
                                                  (yeah-acp--output-for state)))
 	                  request))))))
+
+;;;; The workspace boundary
 
 (defun yeah-acp--workspace-root (state)
   "Return the project root of the workspace session STATE."
@@ -476,6 +484,8 @@ user.  A safe read inside the workspace needs no question."
       (or (yeah-approval-no-question-decision request)
           (funcall ask request))))))
 
+;;;; Session facts and wire plumbing
+
 (defun yeah-acp--session-transport (state)
   "Return the transport of the session of STATE.
 The transport of the service is the transport of every session, and the
@@ -569,6 +579,8 @@ they are: `yeah-wire-print-line' knows how."
               (list (format "unknown ACP session: %s" session-id))))
     state))
 
+;;;; Initialize and capabilities
+
 (defun yeah-acp-initialize (handshake)
   "Negotiate an ACP HANDSHAKE and return agent capabilities."
   (unless (and (listp handshake)
@@ -635,6 +647,8 @@ in the `_meta' of the capabilities it announced."
               (eq (plist-get request :mcpServers) :null)
               (listp (plist-get request :mcpServers)))
     (signal 'user-error (list "mcpServers must be an array or null"))))
+
+;;;; Updates on the wire
 
 (defun yeah-acp--send-update (session-id update &optional output)
   "Send a session/update notification for SESSION-ID and UPDATE.
@@ -809,6 +823,8 @@ editor learns the queue from the journal and keeps no state of its own."
 The tokens a run spent are not here: they travel as `usage_update', which is
 a part of ACP, and the client of the orchestrator counts them itself.")
 
+;;;; Outcome and usage
+
 (defun yeah-acp--send-outcome (state type fields)
   "Send the outcome event TYPE with FIELDS to the client of STATE.
 The outcome of a run is Yeah's own vocabulary: it travels to the clients that
@@ -893,6 +909,8 @@ translates it into the number of tokens the orchestrator shows."
       ;; of the context above carries the size of the window and not them.
       (yeah-acp--send-usage-of-turn state fields))
     (yeah-acp--send-outcome state type fields)))
+
+;;;; Replay and the life of a session
 
 (defun yeah-acp--replay (state session)
   "Send the journal of SESSION to the client as session/update notifications.
@@ -1053,6 +1071,8 @@ the mode it is in, and the model it names is the model it runs on."
             :configOptions (yeah-acp--config-options
                             (yeah-acp--session-model state) state)))))
 
+;;;; Prompt, stop reasons and the usage of a turn
+
 (defun yeah-acp--prompt-text (blocks)
   "Return prompt text from ACP content BLOCKS.
 Text and resource_link blocks are supported; every other block is refused."
@@ -1155,6 +1175,8 @@ A server that serves one client over a pipe ends with that session: the
 process must not outlive the agent.  A service on a socket outlives its
 sessions by design and does not read this flag.")
 
+;;;; Session methods of the wire
+
 (defun yeah-acp-session-set-mode (request)
   "Set the mode of the session named by REQUEST and answer that it is set.
 REQUEST carries the `sessionId' and the `modeId'.  A mode is the permission
@@ -1254,6 +1276,8 @@ that runs now and leaves the pending inputs of the session for a later run."
     (when state
       (yeah-control-cancel (plist-get state :control) "cancelled by ACP client")))
   nil)
+
+;;;; Queued inputs: steer, withdraw, recover
 
 (defun yeah-acp--require-session-id (request method)
   "Signal `user-error' unless REQUEST names a session for METHOD."
@@ -1410,6 +1434,8 @@ rules of the session."
            stored))))
     scoped))
 
+;;;; Routing and dispatch
+
 (defun yeah-acp--route-response (message)
   "Route a client RESPONSE (a message with an id and no method) to the
 permission it answers.  Return non-nil when it was a response."
@@ -1549,6 +1575,8 @@ and asynchronously answered prompts."
              (yeah-acp--error id -32602 (error-message-string err))))))
     (error
      (yeah-acp--error nil -32700 "Parse error"))))
+
+;;;; Serving
 
 (defun yeah-acp--read-line ()
   "Read one line from standard input, or nil at end of file."

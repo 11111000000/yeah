@@ -263,6 +263,8 @@ refusal of the model) is not asked again: the run fails and says why."
 The request that met one of them may be asked again: the provider did not
 answer, and it did not refuse.")
 
+;;;; Status codes and transport retries
+
 (defun yeah-turn--status-code (info)
   "Return the HTTP status of INFO as an integer, or nil when there is none.
 The transport of gptel reports the status as a string ("529"), and a check
@@ -301,6 +303,8 @@ provider that is busy is a wait of its own: the run moves into
   (when (and status (memq status yeah-turn--busy-statuses))
     (yeah-turn--tick turn 'rate-blocked))
   (yeah-turn--ask turn (or (yeah-turn-prompt turn) "") transport answerer))
+
+;;;; The state of the turn and its journal
 
 (defun yeah-turn--mark-done (turn)
   "Mark TURN done and notify exactly once.
@@ -416,6 +420,8 @@ name the failure are kept, and the text is cut at `yeah-turn--reason-limit'."
                         (- (length text) yeah-turn--reason-limit)))
       text)))
 
+;;;; Failure
+
 (defun yeah-turn--fail (turn reason)
   "Stop TURN because of REASON, and say why in the log.
 The reason that goes into the log is bounded: the answer of a provider that
@@ -441,6 +447,8 @@ keeps records, not conversations."
                         (yeah-turn--context turn nil (yeah-turn-turn-event-id turn))
                         :payload text))
     text))
+
+;;;; Permission: asking and answering
 
 (defun yeah-turn-resume-permission (turn request-id decision)
   "Answer the deferred permission request REQUEST-ID of TURN with DECISION.
@@ -595,6 +603,8 @@ it runs."
                 (or (plist-get decision :reason)
                     "the person refused"))))))
 
+;;;; Dispatch guards
+
 (defun yeah-turn--dispatch-guarded (slot done)
   "Dispatch the tool of SLOT and settle DONE with the failure when it fails.
 A deferred call is dispatched when the person answered, and that moment lies
@@ -685,6 +695,8 @@ slot owns stable ids shared by request, permission and tool-end."
                     :reason (plist-get slot :refused))))
       slot)))
 
+;;;; The calls of the model: identity and acceptance
+
 (defun yeah-turn--arguments (args)
   "Return the JSON-safe arguments of a tool call."
   (apply #'vector (mapcar #'yeah-result-json-safe args)))
@@ -757,6 +769,8 @@ journal matches the drop with the request it refuses."
     (let ((key (yeah-turn--call-key call)))
       (setf (yeah-turn-active-keys turn)
             (cl-delete key (yeah-turn-active-keys turn) :test #'equal)))))
+
+;;;; Results, budgets and refusal
 
 (defun yeah-turn--take-results (turn)
   "Return the batches of TURN that have settled, and forget them."
@@ -948,6 +962,8 @@ has reported for them, and how much of the budget of the calls is left."
                     0)
         :question (yeah-turn-original-prompt turn)))
 
+;;;; Dispatch and delivery
+
 (defun yeah-turn--take-calls (turn answerer transport calls)
   "Take the tool calls CALLS that a response of the model brought.
 A batch that arrives while the turn is deciding runs at once.  A batch
@@ -1067,6 +1083,8 @@ delivered only after the entire batch has settled."
          (t
           (yeah-turn--deliver-results (yeah-turn--take-results turn) steering)))))))
 
+;;;; Compaction
+
 (defun yeah-turn--compaction-failed (turn reason)
   "Degrade after the summary of the context did not arrive.
 The run does not die because the model wrote no summary: the old outputs of
@@ -1143,6 +1161,8 @@ the request of the model had asked again forty times before that."
         (yeah-turn--tick turn 'budget-overflow)
         (yeah-turn--compact-now turn transport))
     (yeah-turn--continue-batch turn)))
+
+;;;; One batch through the scheduler
 
 (defun yeah-turn--prepare-batch (turn answerer calls)
   "Return the prepared slots of CALLS, in the order of the calls.
@@ -1324,6 +1344,8 @@ the results of every batch together."
               (format "the harness could not record the results of the tools: %s"
                       (error-message-string err)))))))))))
 
+;;;; Supervision: nudges and the end that does not lie
+
 (defun yeah-turn--acted-since-nudge-p (turn)
   "Return non-nil when the model called a tool since the last nudge of TURN.
 The provider answers with an empty message after the tools of the model have
@@ -1431,6 +1453,8 @@ completion, and the run nudges the model into the call that ends it.  A run
 that asked for no supervision at all ends on the word of the model, because
 there is nobody to nudge it."
   (> (yeah-turn-max-nudges turn) 0))
+
+;;;; The answer of the model
 
 (defun yeah-turn--answer-text (turn answer transport answerer)
   "Handle a text ANSWER from the model: record it, nudge it or end the run.
@@ -1640,6 +1664,8 @@ outside the window and is evicted never."
                         (yeah-turn-max-calls turn)
                         (yeah-turn-calls turn)))))))
 
+;;;; The transcript and the memory of the work
+
 (defun yeah-turn--transcript (turn)
   "Return the transcript of the run of TURN for the model.
 The transcript is what the model has not seen: every request of the harness
@@ -1840,6 +1866,8 @@ for the call of `finish' or for the work that is left."
     (yeah-turn--nudge-plan-text turn answer))
    (t
     (yeah-turn--nudge-result-text turn))))
+
+;;;; The run: ask, cancel, run
 
 (defun yeah-turn--ask (turn prompt transport answerer)
   "Ask the model PROMPT with TRANSPORT, and continue TURN when it answers.

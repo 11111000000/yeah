@@ -57,6 +57,8 @@ and explicit user instructions.  Return only the summary.\n\n%s"
 The count is measured with `how-many', which is C speed, so the estimate
 does not walk the text character by character in Lisp.")
 
+;;;; Estimating the window
+
 (defun yeah-context-estimate-tokens (text)
   "Estimate tokens in TEXT using Latin/CJK-aware character classes."
   (if (not (stringp text))
@@ -102,6 +104,8 @@ keeps the beginning and the end of it and says what it does not show.")
 The matches of a search are the answer of the search, and the head of the
 list of them is not the whole of it: the limit is wider than the limit of
 the result of a command and narrower than the limit of a reading.")
+
+;;;; The limits of kinds and the fold
 
 (defun yeah-context-result-limit-of (kind)
   "Return the limit of the fold of the result of a tool of KIND.
@@ -167,6 +171,8 @@ reads and cannot use."
         (setq folded (nreverse folded))
         (if (equal folded args) nil folded))
     nil))
+
+;;;; Projections of records
 
 (defun yeah-context-record-text (record)
   "Return the text of RECORD as the model reads it.
@@ -314,6 +320,8 @@ what the measure counts, and the measure counts what the model reads."
           (push text entries))))
     (yeah-context-transcript-within (nreverse entries) records)))
 
+;;;; Calibration and usage
+
 (defun yeah-context-calibrate (estimated info)
   "Calibrate ESTIMATED tokens against provider usage in INFO.
 Return the new calibration, clamped to [0.5, 3.0].  Unknown or zero values
@@ -405,6 +413,8 @@ has spent."
      (or budget yeah-context-default-budget
          yeah-context--default-budget)))
 
+;;;; Pruning
+
 (defun yeah-context-prune (records &optional keep-chars)
   "Return a projected copy of RECORDS with old tool outputs marked pruned.
 The input records are not modified.  KEEP-CHARS is the recent suffix retained
@@ -443,6 +453,8 @@ whole, defaulting to one quarter of the default token budget."
         (yeah-context-prune (yeah-session-project session)
                             (plist-get latest :keep-chars))
       (yeah-session-project session))))
+
+;;;; Compaction
 
 (defun yeah-context-summarize-async (text transport callback &optional goal)
   "Ask TRANSPORT to summarize TEXT and deliver the result to CALLBACK.

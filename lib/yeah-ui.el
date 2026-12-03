@@ -45,6 +45,8 @@
   (state 'idle)
   error)
 
+;;;; Blocks of the projection
+
 (defun yeah-ui--value (record &rest keys)
   "Return the value of the first of KEYS present in RECORD."
   (cl-loop for key in keys
@@ -143,6 +145,8 @@ EXPLICIT is the activity id supplied by a real activity event, if any."
                  (equal key (yeah-ui--projection-current-activity-key projection)))
       (yeah-ui--start-activity projection record index))
     (yeah-ui--projection-current-activity projection)))
+
+;;;; Tool calls
 
 (defun yeah-ui--start-call (projection record index request-p stable-p)
   "Create a tool block from RECORD at INDEX.
@@ -244,6 +248,8 @@ PROJECTION and NAME select the ambiguous candidates; INDEX locates RECORD."
           (yeah-ui--mark-ambiguous-calls projection name record index))
          (t
           (yeah-ui--generic projection record index 'unmatched-tool-end))))))))
+
+;;;; Approvals
 
 (defun yeah-ui--approval-key (record)
   "Return the legacy correlation key of an approval RECORD."
@@ -398,6 +404,8 @@ key."
      (t
       (yeah-ui--generic projection record index 'unmatched-permission-decision)))))
 
+;;;; Children and inputs
+
 (defun yeah-ui--spawn (projection record index)
   "Project one spawn RECORD at INDEX."
   (let* ((child (plist-get record :child))
@@ -479,6 +487,8 @@ key."
   "Remove the explicitly identified pending input of RECORD from PROJECTION."
   (when-let ((id (yeah-ui--value record :input_id :input-id)))
     (remhash id (yeah-ui--projection-inputs-by-id projection))))
+
+;;;; Simple events and the projection
 
 (defun yeah-ui--message (projection record index kind role)
   "Add a message block of KIND and ROLE for RECORD at INDEX."
