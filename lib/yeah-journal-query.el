@@ -134,10 +134,10 @@ as a JSON object and not as an array of printed conses."
 
 (defun yeah-journal-query-tool (&optional path type mode last)
   "Answer a question about the journal at PATH by the fields of its schema.
-TYPE filters the records by their `type'.  MODE is `summary' (the
-default), `count' (the number of the records TYPE names) or `records'
-(the last LAST records of TYPE, bounded).  The tool reads and never
-writes: the journal is append-only."
+TYPE filters the records by their `type'.  MODE is `summary' by
+default, `count' for the number of the records TYPE names, or
+`records' for the last LAST records of TYPE, bounded.  The tool reads
+and never writes: the journal is append-only."
   (let ((path (or path (yeah-journal-query--default-path))))
     (unless (and (stringp path) (> (length path) 0))
       (signal 'user-error

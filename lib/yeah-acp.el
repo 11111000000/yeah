@@ -157,7 +157,7 @@ the person: a mode that forbids an action refuses it without asking."
   (eq (yeah-acp--mode-effect mode request) 'deny))
 
 (defun yeah-acp--mode-guidance (mode)
-  "Return the text that tells the model what the mode MODE allows.
+  "Return the text of the guidance for the mode MODE.
 The guidance rides with the first prompt of a run: a model that hears
 the rules of its mode before it acts does not spend the budget of the
 refusals on the tools the mode forbids -- the live session of
