@@ -166,7 +166,7 @@ seconds, because the rules arrived only after every refusal."
   (let* ((name (or mode yeah-acp--default-mode))
          (rules (yeah-perm-profile name)))
     (when rules
-      (format "The mode of this run is %s.  %s  The tools of looking: %s.  Plan the work with the todo tools; end the run through the finish tool."
+      (format "The mode of this run is %s.  %s  The tools of looking: %s.  Plan the work with the todo tools.  Edit your own files and reports with the edit and write tools -- bash is for the commands no tool of the kernel covers.  The run ends through the finish tool: a report in words does not end it, the call of finish does."
               name
               (pcase name
                 ("plan"

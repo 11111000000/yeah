@@ -1,0 +1,32 @@
+{
+  "id": "wave-187",
+  "title": "the duration of the jobs; the guidance that carries the work",
+  "intent": "The owner took the next wave on 2026-12-03 with two halves.  The first: a settled job names how long it ran -- the job remembers the time it started, the settlement computes the milliseconds, the metadata carries them, and the journal writes `duration_ms' next to the `exit_code' that wave 184 put there; the note the model reads says `exited with the code 0 in 0.2 s' instead of a number the model would sum with a script.  The live session of 2026-12-03 morning (session-3-6425ad) had 88 of 88 tool-end records without a duration, and the model of the session summed nothing -- it reported without knowing how long anything took.  The second half strengthens the guidance that rides with the run: the guidance of a mode names the tools of the artifacts (edit and write for the files of the run -- bash is for the commands no tool covers) and says plainly that a report in words does not end a run; the nudge that answers a report carries the files the run changed, so the model can summarize its own work in `finish' instead of guessing it -- the same live run produced its artifacts and never called `finish', because no message it read carried its work back; a repeated nudge names the exact call (`finish', with the summary argument) the way a narration nudge names the exact tool.",
+  "touches": [
+    "lib/yeah-process.el",
+    "lib/yeah-turn.el",
+    "lib/yeah-acp.el",
+    "tests/unit/test-yeah-process-duration.el",
+    "tests/unit/test-yeah-turn-bash-duration.el",
+    "tests/unit/test-yeah-turn-guidance-artifacts.el",
+    "site/diagrams/one-turn.puml",
+    "site/diagrams/emacs-layer.d2",
+    "docs/STATUS.md",
+    "docs/PLAN.md",
+    "spec.json",
+    "waves/wave-187.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [
+    "a-settled-job-names-its-duration",
+    "the-tool-end-of-a-job-carries-the-duration",
+    "the-guidance-carries-the-artifacts-and-the-finish"
+  ],
+  "commitment": [],
+  "objection": "The first objection: a duration measured at the settlement is not the wall-clock time of the command -- timers, handover and cancellation all settle the same job.  The answer: yes, and that is the point -- the field says how long the job ran until the settlement that answered the run, which is the number the run and the person care about; the timeout state still names the limit it was stopped at.  The second objection: the guidance grows and every prompt pays for it.  The answer: the two added sentences replace a class of failures that cost a whole failed run in the live session; the guidance rides once, with the first prompt, and the artifact list rides only in the nudges that need it.  The third objection: the artifacts are read out of the results of the work state by a regular expression over file names.  The answer: the list is advice to the model, not counted evidence -- the claims of this wave are counted by the fields of the journal, never by words in a payload.",
+  "refuted_by": "",
+  "note": "Measured on the branch feat/wave-187-job-durations-guidance, 2026-12-03: 550 unit tests pass, 0 unexpected; the byte-compile is clean; `./scripts/dev gate-fast` answers 0 three times (before the archival, after the archival, and after the diagrams moved).  Each negative control bit and was proven by hand -- the started time replaced by nil fails the process test, the duration extraction replaced by nil fails the journal test, the guidance sentence replaced by nil fails the guidance test.  The loop ate its own food and caught its own mistake: the first proof of the controls was run before the work was staged, `git checkout --' restored the files to HEAD and silently reverted the wave, and the measurement with `journal-query' -- 0 of the fresh records carrying `duration_ms' -- exposed the reverted tree before anything was committed; the session of the morning had 88 of 88 records without the field, the scripted session of this wave carries `duration_ms 208' in its record and `in 0.2 s' in the note.  The insertions moved the definitions the diagrams name: the pictures were re-pointed (yeah-turn.el:2095, yeah-turn.el:1652) and rendered again, per the convention of waves 184-186.  The claim budget settled: three narrow pins of wave 184 (the exit field, the file scope, the gone-job cause) were archived with reasons, and the map holds 40 active claims, verdict green."
+}
