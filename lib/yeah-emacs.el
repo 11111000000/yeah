@@ -128,7 +128,7 @@ permits reading beyond the current narrowing."
      ((not (buffer-live-p buffer))
       (yeah-result-error (format "no live buffer named %s" name)))
      ((or (< offset 1) (< limit 1))
-      (yeah-result-error "offset and limit must be positive"))
+      (yeah-result-error "Offset and limit must be positive"))
      (t
       (with-current-buffer buffer
         (save-restriction
@@ -157,7 +157,7 @@ start a language server."
                   (current-buffer))))
     (cond
      ((not (buffer-live-p buffer))
-      (yeah-result-error "diagnostics require an existing visiting buffer"))
+      (yeah-result-error "Diagnostics require an existing visiting buffer"))
      ((not (and (boundp 'flymake-mode) flymake-mode
                 (fboundp 'flymake-diagnostics)))
       (yeah-result-error

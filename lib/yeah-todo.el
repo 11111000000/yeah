@@ -205,8 +205,8 @@ no task ID or when nothing changes."
       changed)))
 
 (defun yeah-todo--observe (session type fields _id)
-  "Note the allowed todo call of SESSION, so that the tool finds its journal.
-TYPE is the type of the event, FIELDS the fields it carries."
+  "Note the allowed todo call of SESSION, so the tool reach its journal.
+The event is of TYPE and carries FIELDS."
   (when (and (equal type "permission-decision")
              (equal (plist-get fields :effect) "allow")
              (member (plist-get fields :action) yeah-todo--tool-names))
@@ -215,7 +215,7 @@ TYPE is the type of the event, FIELDS the fields it carries."
     (cl-incf yeah-todo--dispatch-pending)))
 
 (defun yeah-todo--install-observer ()
-  "Install the observer that lets a todo tool find the journal of its run."
+  "Install the observer through which a todo tool reach the journal of its run."
   (unless (memq #'yeah-todo--observe yeah-events-write-functions)
     (add-to-list 'yeah-events-write-functions #'yeah-todo--observe)))
 

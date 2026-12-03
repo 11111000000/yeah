@@ -241,7 +241,7 @@ PROFILE and ROOT enrich the session metadata without changing the journal."
     (setq yeah-product--refresh-timer nil)))
 
 (defun yeah-product--choose-profile ()
-  "Ask the person which permission profile the session runs under.
+  "Ask the person for the permission profile of the session.
 The answer is `plan', `build' or `auto'; `build' is the default, and it
 is the behaviour of the harness without a profile: the person is asked
 for every tool that changes the world.  `auto' is for a session that
@@ -276,7 +276,7 @@ The tree is a map, not a task: read the files it names.
               ""))))
 
 (defun yeah-product-open (&optional project-root transport answerer budget nudges frozen profile session-id)
-  "Open or create an interactive Yeah session for PROJECT-ROOT.
+  "Open or create an interactive Yeah session for PROJECT-ROOT with BUDGET.
 TRANSPORT and ANSWERER are optional kernel inputs used by tests and callers;
 interactive use defaults to gptel and one-key human approvals.
 PROFILE is the permission profile of the session: `plan' refuses the tools
@@ -329,7 +329,7 @@ resumes an existing session of the project instead of starting a new one."
 (defun yeah-product--current-control ()
   "Return the controller of the current `yeah-mode' buffer."
   (unless (and (derived-mode-p 'yeah-mode) yeah-product--control)
-    (user-error "yeah: current buffer is not a Yeah session"))
+    (user-error "Yeah: current buffer is not a Yeah session"))
   yeah-product--control)
 
 (defun yeah-product-ask (&optional prompt)
@@ -379,7 +379,7 @@ Interactively, open the full steering composer."
                                    (plist-get input :id)))
                            pending)))
      (unless choices
-       (user-error "yeah: no pending input"))
+       (user-error "Yeah: no pending input"))
      (list (cdr (assoc (completing-read "Withdraw input: " choices nil t)
                        choices)))))
   (yeah-control-withdraw (yeah-product--current-control) id)
@@ -405,7 +405,7 @@ person, in the format the person already reads."
   (interactive "fDiff buffer with file: ")
   (let ((buffer (find-buffer-visiting (expand-file-name path))))
     (unless (buffer-live-p buffer)
-      (user-error "yeah: no visiting buffer for %s" path))
+      (user-error "Yeah: no visiting buffer for %s" path))
     (diff-buffer-with-file buffer)))
 
 (defun yeah-doctor ()

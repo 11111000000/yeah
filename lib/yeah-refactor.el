@@ -240,11 +240,11 @@ DIRECTORY names the scope when it is given.  The strategies are tried in
 order and the result names the one that answered, or the reason of every
 one that did not."
   (unless (and (stringp symbol) (> (length symbol) 0))
-    (user-error "rename-symbol: symbol must be a nonempty string"))
+    (user-error "Rename-symbol: symbol must be a nonempty string"))
   (unless (and (stringp new-name) (> (length new-name) 0))
-    (user-error "rename-symbol: new_name must be a nonempty string"))
+    (user-error "Rename-symbol: new_name must be a nonempty string"))
   (if (string= symbol new-name)
-      (yeah-result-error "rename-symbol: the new name is the old name")
+      (yeah-result-error "Rename-symbol: the new name is the old name")
     (let* ((root (yeah-refactor--scope-root path directory))
            (attempts nil)
            (answer nil)

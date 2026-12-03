@@ -67,7 +67,7 @@ that is not alive any more."
           (string-to-number (car (last fields))))))))
 
 (defun yeah-life-directory ()
-  "Return the user-private directory that holds the life sockets.
+  "Return the user-private directory of the life sockets.
 Anyone who can connect to a life socket can end the life of a child, so
 the directory is never world-writable: it goes under XDG_RUNTIME_DIR when
 there is one, else under a directory of this user with mode 0700."
@@ -97,7 +97,7 @@ of a socket is not worth the risk of killing a living owner."
       ;; away: a socket of a zombie must not keep a service from
       ;; starting.
       (if (and owner (yeah-proc-alive-p (yeah-proc-state owner)))
-          (error "yeah-life-adopt: the life socket %s belongs to a living process"
+          (error "Yeah-life-adopt: the life socket %s belongs to a living process"
                  path)
         (ignore-errors (delete-file path)))))
   (make-directory (file-name-directory path) t)

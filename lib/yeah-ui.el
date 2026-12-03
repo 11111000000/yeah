@@ -80,7 +80,8 @@
   block)
 
 (defun yeah-ui--generic (projection record index &optional reason)
-  "Add an explicit generic block for RECORD at INDEX with optional REASON."
+  "Add an explicit generic block for RECORD at INDEX with optional REASON.
+PROJECTION is the projection the block joins."
   (yeah-ui--add-block
    projection
    (yeah-ui--block record index :event (yeah-ui--event-block-id record index)
@@ -93,7 +94,7 @@
   (and value (not (memq value '(:false :json-false)))))
 
 (defun yeah-ui--allowed-p (effect)
-  "Return non-nil when permission EFFECT allows execution."
+  "Return non-nil when permission EFFECT allow execution."
   (or (eq effect 'allow) (eq effect :allow) (equal effect "allow")))
 
 (defun yeah-ui--normalize-args (record)
@@ -120,6 +121,7 @@ and retain the original string when it is not one complete readable value."
 
 (defun yeah-ui--start-activity (projection record index &optional explicit)
   "Start and add an activity for RECORD at INDEX.
+PROJECTION is the projection the activity belongs to.
 EXPLICIT is the activity id supplied by a real activity event, if any."
   (let* ((key (or (yeah-ui--value record :turn_id :turn-id)
                   (yeah-ui--value record :run_id :run-id)
@@ -137,7 +139,7 @@ EXPLICIT is the activity id supplied by a real activity event, if any."
     activity))
 
 (defun yeah-ui--activity-for (projection record index)
-  "Return the activity that owns a tool RECORD at INDEX."
+  "Return the activity of PROJECTION that owns a tool RECORD at INDEX."
   (let ((key (or (yeah-ui--value record :turn_id :turn-id)
                  (yeah-ui--value record :run_id :run-id)
                  'session)))
@@ -149,7 +151,7 @@ EXPLICIT is the activity id supplied by a real activity event, if any."
 ;;;; Tool calls
 
 (defun yeah-ui--start-call (projection record index request-p stable-p)
-  "Create a tool block from RECORD at INDEX.
+  "Create a tool block from RECORD at INDEX into PROJECTION.
 REQUEST-P says whether this is a request rather than an unmatched end.
 STABLE-P says whether the record has a stable tool call id."
   (let* ((activity (yeah-ui--activity-for projection record index))
@@ -187,7 +189,7 @@ STABLE-P says whether the record has a stable tool call id."
     call))
 
 (defun yeah-ui--mark-ambiguous-calls (projection name record index)
-  "Mark same-name legacy calls ambiguous and preserve RECORD as a generic event.
+  "Mark same-name legacy requests ambiguous and preserve RECORD as a generic event.
 PROJECTION and NAME select the ambiguous candidates; INDEX locates RECORD."
   (let ((calls (gethash name (yeah-ui--projection-legacy-calls projection))))
     (dolist (call calls)
@@ -273,7 +275,7 @@ PROJECTION and NAME select the ambiguous candidates; INDEX locates RECORD."
              (yeah-ui--projection-legacy-approvals projection))))
 
 (defun yeah-ui--request-approval (projection record index)
-  "Project one permission-request RECORD at INDEX."
+  "Project one permission-request RECORD at INDEX into PROJECTION."
   (let* ((tool-id (yeah-ui--value record :tool_call_id :tool-call-id))
          (id (yeah-ui--event-block-id record index))
          (key (yeah-ui--approval-key record))
@@ -315,7 +317,7 @@ PROJECTION and NAME select the ambiguous candidates; INDEX locates RECORD."
     approval))
 
 (defun yeah-ui--decision-candidates (projection record)
-  "Return uniquely indexed pending approval candidates for RECORD."
+  "Return the pending approval candidates of PROJECTION for RECORD."
   (let* ((tool-id (yeah-ui--value record :tool_call_id :tool-call-id))
          (parent-id (yeah-ui--value record :parent_event_id :parent-event-id))
          (request-id (yeah-ui--value record :request_event_id :request-event-id))
@@ -337,7 +339,7 @@ PROJECTION and NAME select the ambiguous candidates; INDEX locates RECORD."
                  (yeah-ui--projection-legacy-approvals projection)))))
 
 (defun yeah-ui--decide-approval (projection record index)
-  "Project one permission-decision RECORD at INDEX.
+  "Project one permission-decision RECORD at INDEX into PROJECTION.
 A defer marker keeps the approval pending; only a final allow or deny resolves
 it.  The deferred wire request id is metadata, not a second tool correlation
 key."
@@ -407,7 +409,7 @@ key."
 ;;;; Children and inputs
 
 (defun yeah-ui--spawn (projection record index)
-  "Project one spawn RECORD at INDEX."
+  "Project one spawn RECORD at INDEX into PROJECTION."
   (let* ((child (plist-get record :child))
          (spawn-id (plist-get record :id))
          (spawn (yeah-ui--block
@@ -428,7 +430,7 @@ key."
     spawn))
 
 (defun yeah-ui--child-end (projection record index)
-  "Project one child-end RECORD at INDEX and link its unique spawn."
+  "Project one child-end RECORD at INDEX into PROJECTION, with its spawn."
   (let* ((child (plist-get record :child))
          (candidates (gethash child (yeah-ui--projection-children projection)))
          (ok (yeah-ui--true-p (plist-get record :ok)))
@@ -491,7 +493,7 @@ key."
 ;;;; Simple events and the projection
 
 (defun yeah-ui--message (projection record index kind role)
-  "Add a message block of KIND and ROLE for RECORD at INDEX."
+  "Add a message block of KIND and ROLE for RECORD at INDEX into PROJECTION."
   (let ((text (plist-get record :payload)))
     (yeah-ui--add-block
      projection
@@ -508,7 +510,8 @@ key."
       (setf (yeah-ui--projection-error projection) nil))))
 
 (defun yeah-ui--simple-event (projection record index kind fields state)
-  "Add a block of KIND with FIELDS for RECORD at INDEX and set STATE."
+  "Add a block of KIND with FIELDS for RECORD at INDEX into PROJECTION.
+It also sets STATE."
   (yeah-ui--add-block
    projection
    (apply #'yeah-ui--block record index kind

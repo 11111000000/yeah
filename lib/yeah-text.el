@@ -47,7 +47,7 @@ the code point of such a character is in the range from this one up to
 #x3FFFFF.")
 
 (defun yeah-text--sequence-length (byte)
-  "Return the length of the UTF-8 sequence that starts with BYTE, or nil."
+  "Return the length of the UTF-8 sequence for BYTE, or nil."
   (cond ((<= byte #x7f) 1)
         ((<= byte #xbf) nil)
         ((<= byte #xdf) 2)

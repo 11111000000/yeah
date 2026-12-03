@@ -51,12 +51,12 @@ answer of that dictionary.  The answer `global' is offered under the key
 of the forever of the person.")
 
 (defun yeah-approval--key-of (answer)
-  "Return the key the view offers ANSWER under, or nil when it has none."
+  "Return the key the view offer ANSWER under, or nil when it has none."
   (let ((entry (assq answer yeah-approval--keys)))
     (and entry (cdr entry))))
 
 (defun yeah-approval--offers ()
-  "Return the offers of the view: every answer of the kernel and its words.
+  "Return the offer of the view: every answer of the kernel and its words.
 The answers are read from the one dictionary of the kernel, and this
 module writes none of them again."
   (mapcar (lambda (answer)

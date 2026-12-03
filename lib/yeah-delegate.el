@@ -163,7 +163,7 @@ that a restart of the harness forgot is in its own journal."
       0))
 
 (defun yeah-delegate--check-depth (preset depth)
-  "Refuse the delegation of PRESET when the child would be deeper than it allows.
+  "Refuse the delegation of PRESET when the child would exceed the depth limit.
 DEPTH is the depth the child would have."
   (let ((allowed (yeah-delegate--allowed-depth preset)))
     (when (and allowed (> depth allowed))
@@ -182,7 +182,7 @@ says who the child is."
       (concat yeah-gptel-prelude "\n\n" body))))
 
 (defun yeah-delegate--gptel-transport (model system tools)
-  "Return the transport of a child that runs on MODEL with SYSTEM.
+  "Return the transport of a child on MODEL with SYSTEM.
 TOOLS are the names of the tools the child may use."
   (lambda (prompt callback)
     (yeah-gptel-request prompt callback
@@ -191,7 +191,7 @@ TOOLS are the names of the tools the child may use."
                         :tools (mapcar #'yeah-gptel-tool-for tools))))
 
 (defun yeah-delegate--transport (model system tools)
-  "Return the transport of the child that runs on MODEL with SYSTEM.
+  "Return the transport of the child on MODEL with SYSTEM.
 TOOLS are the names of the tools the child may use."
   (if yeah-delegate--transport-factory
       (funcall yeah-delegate--transport-factory model system tools)

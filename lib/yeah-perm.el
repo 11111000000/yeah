@@ -118,7 +118,7 @@ touch the machine of the person binds this to a directory of its own:
 the rules of the check live there and not in the file of the user.")
 
 (defun yeah-perm--config-home ()
-  "Return the directory that holds the configuration of the user.
+  "Return the directory of the user's permission configuration.
 The directory is the one of `yeah-perm-config-home' when that variable is
 set, and the one of `XDG_CONFIG_HOME' otherwise -- the one of the home
 directory when the variable of the environment is not set either."
@@ -132,12 +132,12 @@ directory when the variable of the environment is not set either."
     (expand-file-name ".config" (getenv "HOME")))))
 
 (defun yeah-perm--project-rules-file ()
-  "Return the file that holds the rules of the project.
+  "Return the file of the project's permission rules.
 The file is the `rules.json' of the `.yeah' directory of the project."
   (expand-file-name ".yeah/rules.json" (yeah-perm--project-root)))
 
 (defun yeah-perm--user-rules-file ()
-  "Return the file that holds the rules of the user.
+  "Return the file of the user's permission rules.
 The file is the `rules.json' of the `yeah' directory of the
 configuration of the user."
   (expand-file-name "yeah/rules.json" (yeah-perm--config-home)))
@@ -148,8 +148,7 @@ configuration of the user."
     (:session session "the rules of the session" nil)
     (:project project "the rules of the project" yeah-perm--project-rules-file)
     (:global global "the rules of the user" yeah-perm--user-rules-file))
-  "The scope, the carrier that holds its rules, what the carrier holds
-and the file that holds them.
+  "The four things a rule names: scope, carrier, rules, and file.
 
 Every scope of the dictionary has exactly one carrier, and the
 correspondence between a scope and its carrier lives here and nowhere
@@ -188,7 +187,7 @@ interface spell the scope the same way, and the spelling is made here."
     (format "%S" scope)))
 
 (defun yeah-perm--carrier-entry (scope)
-  "Return the entry of the table that holds the rules of SCOPE, or nil."
+  "Return the entry of the rules table for SCOPE, or nil."
   (seq-find (lambda (candidate) (eq (nth 0 candidate) scope))
             yeah-perm--carriers))
 
@@ -201,13 +200,13 @@ CARRIER is the name of a holder of rules: `once', `run', `session',
     (and entry (nth 0 entry))))
 
 (defun yeah-perm-carrier-of-scope (scope)
-  "Return what holds the rules of SCOPE, or nil when nothing holds them.
+  "Return the carrier of the rules of SCOPE, or nil when there is none.
 The answer says what the carrier is, so that a refusal can say why."
   (let ((entry (yeah-perm--carrier-entry scope)))
     (and entry (nth 2 entry))))
 
 (defun yeah-perm--rule-p (rule)
-  "Non-nil if RULE looks like a valid rule plist."
+  "Non-nil if RULE is a valid rule plist."
   (and (consp rule)
        (stringp (plist-get rule :action))
        (> (length (plist-get rule :action)) 0)
@@ -246,7 +245,7 @@ Signals `user-error' on a malformed argument."
 
 (defun yeah-perm-rules-add (rule)
   "Append RULE to the current agent's permission ruleset.
-Returns RULE. Signals `user-error' if RULE is malformed."
+Returns RULE.  Signals `user-error' if RULE is malformed."
   (unless (yeah-perm--rule-p rule)
     (signal 'user-error
             (list (format "yeah-perm-rules-add: malformed rule %S" rule))))
@@ -346,7 +345,7 @@ spelled as the words the kernel uses for them."
         :scope (yeah-perm-scope-name (plist-get rule :scope))))
 
 (defun yeah-perm--rule-from-json (object file)
-  "Return the rule that the JSON object OBJECT holds, or refuse.
+  "Return the rule in the JSON object OBJECT, or refuse.
 FILE is the file the object was read from: the refusal names it, and it
 names the reason as well."
   (unless (and (listp object)
@@ -373,7 +372,7 @@ names the reason as well."
           :scope (intern (concat ":" scope-name) nil))))
 
 (defun yeah-perm--read-rules-file (file)
-  "Return the rules that FILE holds, or nil when there is no file.
+  "Return the rules in FILE, or nil when there is no file.
 A file that is not there is a file of no rules and not an error.  A
 file that cannot be read is a refusal that names the file and the
 reason: a rule that cannot be read is never ignored."
@@ -509,7 +508,7 @@ read is left alone: the reset of the tests never dies."
   (setq yeah-perm--created nil))
 
 (defun yeah-perm-rules-reset-for-test ()
-  "Drop every rule; for tests only.
+  "Drop every rule; for the test only.
 Not exported; documented here so test authors can find it.
 Matches the convention used by `yeah-emcp--reset-for-test' and
 `yeah-tools-reset-for-test'.
@@ -560,7 +559,7 @@ somewhere else to ask asks there."
   "Evaluate `(ACTION RESOURCE)' against the current ruleset.
 RULES may name another ruleset; the current global one is used when it
 is nil.  Scans the rule list in registration order; the **last**
-matching rule wins. Returns `:allow' on the happy path.
+matching rule wins.  Returns `:allow' on the happy path.
 On `:deny', raises `(user-error \"deny: <action> on <resource>\")'.
 On `:ask', raises `(user-error \"ask: <action> on <resource>\")'.
 When no rule matches, the default effect is `:ask'.
@@ -580,7 +579,7 @@ The matching algorithm is documented at the top of this file."
 
 (defun yeah-perm-record-decision (action resource reply save)
   "Record a runtime decision for `(ACTION RESOURCE)'.
-REPLY is one of `allow', `deny', `ask'. SAVE is `nil' for
+REPLY is one of `allow', `deny', `ask'.  SAVE is nil for
 session-only, the symbol `always' to persist.
 
 When REPLY is `allow' and SAVE is `always', add an allow rule through

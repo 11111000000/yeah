@@ -93,7 +93,7 @@ Returns nil if LINE is blank or unparseable."
 
 (defun yeah-session--write-line (path line)
   "Append LINE (plus newline) to the JSONL file at PATH.
-Creates the file if it does not exist. Caller is responsible
+Creates the file if it does not exist.  Caller is responsible
 for uniqueness; this is the lowest-level mutation primitive."
   (let ((coding-system-for-write 'utf-8))
     (with-temp-buffer
@@ -173,7 +173,7 @@ behind -- the orchestrator opens a session to read the catalog of the models
 and never runs anything in it, and such a session must not litter the journal
 of the project.  If the file does exist, the records are read into
 memory; the in-memory state is the source of truth for the
-returned session object. Idempotent.
+returned session object.  Idempotent.
 
 CWD is the directory the work of the session happens in: the tools of
 the session run there, and a relative path of a tool is counted from it.
@@ -287,7 +287,7 @@ and a tool that needs one says so instead of guessing."
   yeah-session--current)
 
 (defun yeah-session-close (session)
-  "Close SESSION, releasing any file handle. No record mutation."
+  "Close SESSION, releasing any file handle.  No record mutation."
   (unless (and (consp session) (stringp (plist-get session :id)))
     (signal 'user-error
             (list (format "yeah-session-close: not a session %S" session))))
@@ -402,7 +402,7 @@ filter; the constant schema version does not change semantic event equality."
 (defun yeah-session-project (session)
   "Return the compacted projection of SESSION.
 If no `compaction' record exists, the projection is the full
-record list. If one or more compaction records exist, the
+record list.  If one or more compaction records exist, the
 projection is the most recent compaction record followed by
 the records whose `:id' is strictly greater than the most
 recent compaction record's `:cut_point', excluding the

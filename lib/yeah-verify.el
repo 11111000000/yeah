@@ -125,7 +125,7 @@ reader does not run."
       ;; reader runs code at read time, and the text of the file is the
       ;; input of an untrusted project.
       (when read-eval-function
-        (error "yeah-verify: the reader of this Emacs evaluates while reading"))
+        (error "Yeah-verify: the reader of this Emacs evaluates while reading"))
       (condition-case err
           (progn
             (while (and (not marker-read) (not (eobp)))
@@ -330,7 +330,7 @@ text."
     (yeah-verify--run (current-buffer) file content)))
 
 (defun yeah-verify-report (verification)
-  "Return the report of VERIFICATION, as the model reads it.
+  "Return the report of VERIFICATION, as the model read it.
 The report has two lines: what was verified and what was not.  Every
 entry names its layer and says what it found or why it did not run."
   (let ((verified (plist-get verification :verified))

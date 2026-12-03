@@ -181,7 +181,7 @@ registry that the server does not publish is refused."
   (json-parse-string json-string :object-type 'plist :array-type 'list))
 
 (defun yeah-mcp-handle-message (json-string)
-  "Handle one MCP JSON-RPC message and return a response string or nil."
+  "Handle the JSON-STRING of one MCP JSON-RPC message, and return a response."
   (let ((parsed (condition-case nil
                     (yeah-mcp--parse json-string)
                   (error nil))))

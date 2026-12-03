@@ -55,13 +55,13 @@ of paths, and the registry says how much of it may reach the model.")
 (defun yeah-files--validate-regexp (pattern)
   "Return PATTERN after validating its type and Emacs regexp syntax."
   (unless (stringp pattern)
-    (user-error "pattern must be a string, got %S" (type-of pattern)))
+    (user-error "Pattern must be a string, got %S" (type-of pattern)))
   (condition-case err
       (progn
         (string-match-p pattern "")
         pattern)
     (invalid-regexp
-     (user-error "invalid regexp %S: %s"
+     (user-error "Invalid regexp %S: %s"
                  pattern (error-message-string err)))))
 
 (defun yeah-files--inside-p (root path)
@@ -81,21 +81,21 @@ nothing holds every path: a run without a workspace has no boundary."
 (defun yeah-files--canonical-file (path)
   "Return the canonical name of readable regular file PATH."
   (unless (and (stringp path) (> (length path) 0))
-    (user-error "path must be a nonempty string, got %S" path))
+    (user-error "Path must be a nonempty string, got %S" path))
   (let ((canonical (file-truename path)))
     (unless (file-exists-p canonical)
-      (user-error "file does not exist: %s" canonical))
+      (user-error "File does not exist: %s" canonical))
     (unless (file-regular-p canonical)
-      (user-error "not a regular file: %s" canonical))
+      (user-error "Not a regular file: %s" canonical))
     (unless (file-readable-p canonical)
-      (user-error "file is not readable: %s" canonical))
+      (user-error "File is not readable: %s" canonical))
     canonical))
 
 (defun yeah-files--canonical-directory (directory)
   "Return the canonical name of readable DIRECTORY or `default-directory'."
   (let ((actual (or directory default-directory)))
     (unless (and (stringp actual) (> (length actual) 0))
-      (user-error "directory must be a nonempty string, got %S" directory))
+      (user-error "Directory must be a nonempty string, got %S" directory))
     (let ((canonical (file-truename actual)))
       (unless (file-directory-p canonical)
         (user-error "not a readable directory: %s" canonical))
@@ -131,7 +131,7 @@ nothing holds every path: a run without a workspace has no boundary."
                               (count-lines (point-min) (point-max))))
                 (version (yeah-version-text (buffer-string))))
            (when (> actual-offset (max 1 total-lines))
-             (user-error "offset %d exceeds the file's %d lines"
+             (user-error "Offset %d exceeds the file's %d lines"
                          actual-offset total-lines))
            (goto-char (point-min))
            (forward-line (1- actual-offset))
@@ -181,7 +181,7 @@ Return no more than LIMIT paths."
                            metadata truncated)))))))
 
 (defun yeah-files--binary-buffer-p ()
-  "Return non-nil when the current buffer looks like a binary file."
+  "Return non-nil when the current buffer is a binary file."
   (save-excursion
     (goto-char (point-min))
     (search-forward "\0"

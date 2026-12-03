@@ -32,7 +32,7 @@
        t))
 
 (defun yeah-markdown--fontification-runs ()
-  "Return face runs in the current temporary fontification buffer.
+  "Return face run in the current temporary fontification buffer.
 Each run is (START END PROPERTY VALUE), using the temporary buffer's
 positions.  Invisibility, display, keymaps and other properties are not
 included."
@@ -59,7 +59,7 @@ current buffer; its major mode and non-face text properties are preserved."
         (limit (max start end)))
     (when (or (< beginning (point-min))
               (> limit (point-max)))
-      (user-error "yeah-markdown: region is outside the accessible buffer"))
+      (user-error "Yeah-markdown: region is outside the accessible buffer"))
     (when (< beginning limit)
       (condition-case nil
           (when (yeah-markdown-available-p)

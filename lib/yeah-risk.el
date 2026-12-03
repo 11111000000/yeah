@@ -68,7 +68,7 @@ is a value outside `yeah-risk--vocabulary'."
 (defun yeah-risk--install-source (source)
   "Install SOURCE as the source of the declarations of the tools.
 SOURCE is a function of no arguments that returns the alist of
-(NAME . RISK).  Returns SOURCE."
+\(NAME . RISK).  Returns SOURCE."
   (setq yeah-risk--source source)
   source)
 
@@ -111,7 +111,7 @@ answer is nil, and nil is a risk that changes the world."
     (and declaration (cdr declaration))))
 
 (defun yeah-risk-mutating-p (risk)
-  "Return non-nil when RISK changes the world.
+  "Return non-nil for a RISK that is a change of the world.
 The risk \"read\" changes nothing; every other risk does, and a risk that
 is not known does as well: the rule asks by the declaration, and a
 declaration that is missing must never make the rule softer."

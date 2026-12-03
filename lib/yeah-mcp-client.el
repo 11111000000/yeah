@@ -351,7 +351,7 @@ time, and the calls of two servers do."
                          (plist-get object :result)))))))))
 
 (defun yeah-mcp-client-tool-specs (client &optional prefix)
-  "Return the specifications of the tools of CLIENT.
+  "Return the specifications of the tools of CLIENT with PREFIX.
 The tools are not registered anywhere: the caller decides where they
 live, because a tool of a server of a session belongs to that session
 and to no other."

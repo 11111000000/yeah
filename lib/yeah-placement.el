@@ -124,14 +124,14 @@ PLACEMENT names the session; ID names the session file when given."
                         root)))
 
 (defun yeah-placement-allow-rules (names)
-  "Return the rules that allow the tool NAMEs and nothing else.
+  "Return the rules that allow exactly the tools of NAMES and nothing else.
 This is the headless allowlist: the tools that are named may run, and
 every other tool is refused, because there is nobody to ask."
   (mapcar (lambda (name) (yeah-perm-rule-make name "*" 'allow)) names))
 
 (cl-defun yeah-placement-context (placement &key root id transport answerer
                                          rules budget deadline session)
-  "Return a run context for PLACEMENT.
+  "Return a run context for PLACEMENT with the run id ID.
 
 ROOT is the project the run works in, and the boundary of the paths the
 run may touch.  TRANSPORT reaches the model.
@@ -161,7 +161,7 @@ is empty, which refuses everything that was not allowed before."
   context)
 
 (defun yeah-placement-await (turn &optional timeout)
-  "Wait for TURN to reach a terminal state and return that state."
+  "Wait for TURN to reach a terminal state within TIMEOUT, and return it."
   (let ((deadline (+ (float-time) (or timeout yeah-placement-timeout))))
     (while (and (not (yeah-turn-done turn)) (< (float-time) deadline))
       (accept-process-output nil 0.05))
@@ -187,7 +187,8 @@ The scenario of a check names one; otherwise gptel is the transport."
 
 (cl-defun yeah-placement-attach (prompt &key root transport answerer rules
                                        budget deadline)
-  "Run PROMPT in the attached placement: in this Emacs, with a person.
+  "Run PROMPT in the attached placement at ROOT, on TRANSPORT.
+This Emacs has a person at the keyboard.  RULES are the rules of the run.
 
 ANSWERER answers the requests for permission; when it is nil the
 person is asked through the one-key approval of the product."
@@ -203,7 +204,10 @@ person is asked through the one-key approval of the product."
 
 (cl-defun yeah-placement-service (prompt &key root transport answerer rules
                                          budget deadline)
-  "Run PROMPT in the service placement: in this Emacs, with nobody.
+  "Run PROMPT in the service placement at ROOT, on TRANSPORT.
+This Emacs has nobody at the keyboard.  ANSWERER asks the person.
+RULES are the rules of the run.  BUDGET is the budget of the run.
+DEADLINE is the limit of the whole run.
 
 The service placement is this process: an Emacs of its own, started by
 `yeah-placement-service-start'.  Nobody is at that keyboard, so the
@@ -220,7 +224,10 @@ rules answer, and a request the rules do not decide is refused."
 
 (cl-defun yeah-placement-batch (prompt &key root transport answerer rules
                                        budget deadline)
-  "Run PROMPT in the batch placement: in this Emacs, with nobody.
+  "Run PROMPT in the batch placement at ROOT, on TRANSPORT.
+This Emacs has nobody at the keyboard.  ANSWERER asks the person.
+RULES are the rules of the run.  BUDGET is the budget of the run.
+DEADLINE is the limit of the whole run.
 
 The batch placement is one task and one exit code.  Its policy is the
 headless allowlist and nothing else."
@@ -235,7 +242,7 @@ headless allowlist and nothing else."
     (yeah-placement-run context prompt)))
 
 (defun yeah-placement-child-command (placement prompt root allow scenario)
-  "Return the command that runs PLACEMENT in a child Emacs.
+  "Return the command for PLACEMENT in a child Emacs.
 
 PROMPT is the task, ROOT is the project, ALLOW is the comma-separated
 list of the tools the run may use and SCENARIO names an Elisp file the
@@ -290,7 +297,9 @@ the child loads before the run."
   (yeah-placement--start-child "service" "service" prompt root allow scenario))
 
 (cl-defun yeah-placement-batch-start (prompt &key root allow scenario)
-  "Start the batch placement in a child Emacs and return the process."
+  "Start the batch placement with PROMPT at ROOT in a child Emacs.
+ALLOW are the rules of the run.  SCENARIO names the file the child loads.
+It returns the process."
   (yeah-placement--start-child "batch" "batch" prompt root allow scenario))
 
 (defun yeah-placement--allow-list (allow)

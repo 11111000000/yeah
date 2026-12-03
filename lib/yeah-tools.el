@@ -9,14 +9,14 @@
 
 ;;; Commentary:
 ;;
-;; The Yeah agent loop calls "tools" by name. The tools themselves
+;; The Yeah agent loop calls "tools" by name.  The tools themselves
 ;; are plain Elisp functions, registered against a name and a
-;; declared `:input' shape. This file is the in-process registry
+;; declared `:input' shape.  This file is the in-process registry
 ;; the loop dispatches against; it is the **kernel** counterpart to
 ;; `lib/yeah-emcp.el' (the MCP-server registry).
 ;;
 ;; Where `emcp' is for external MCP clients, the tools registry is
-;; internal to the loop. The two registries have the same shape on
+;; internal to the loop.  The two registries have the same shape on
 ;; purpose: a tool that lives in both is registered once in each,
 ;; and the same handler function serves both sides.
 ;;
@@ -110,7 +110,7 @@ is a kind outside `yeah-tools--kinds'."
        (cl-member kind yeah-tools--kinds :test #'equal) t))
 
 (defun yeah-tools--spec-p (spec)
-  "Non-nil if SPEC looks like a valid tool spec plist."
+  "Non-nil if SPEC is a valid tool spec plist."
   (and (consp spec)
        (stringp (plist-get spec :name))
        (> (length (plist-get spec :name)) 0)
@@ -119,7 +119,7 @@ is a kind outside `yeah-tools--kinds'."
        (functionp (plist-get spec :handler))))
 
 (defun yeah-tools-register (spec)
-  "Register SPEC in the tools registry. Returns SPEC.
+  "Register SPEC in the tools registry and return it.
 
 SPEC is a plist of shape
 
@@ -131,7 +131,7 @@ SPEC is a plist of shape
 
 where NAME is a string, DESC is a string, PARAM is a string, TYPE
 is one of `string', `integer', `symbol', `boolean', and FN is a
-function. Required parameters come first; optional ones come last.
+function.  Required parameters come first; optional ones come last.
 
 Three more fields are optional and say what the tool is and how it runs:
 
@@ -155,7 +155,7 @@ Three more fields are optional and say what the tool is and how it runs:
                A tool that declares a risk outside this vocabulary is
                refused by name.
 
-  :concurrency  `shared' (the default) or `exclusive'. A shared tool
+  :concurrency  `shared' (the default) or `exclusive'.  A shared tool
                 may run alongside the other shared tools of the same
                 answer; an exclusive tool runs alone, and everything
                 else waits for it.
@@ -174,7 +174,7 @@ Three more fields are optional and say what the tool is and how it runs:
 
   :async        non-nil when the handler takes a continuation: it is
                 called as (FN ARGS DONE) and calls DONE with the
-                result. A tool that waits — on a process, on a timer —
+                result.  A tool that waits — on a process, on a timer —
                 says so, and the scheduler does not block on it.
 
 Two more fields are optional and say what the tool may do at once.  They
@@ -260,7 +260,7 @@ registered."
 (defun yeah-tools-concurrency (spec)
   "Return the concurrency mode of the tool SPEC: `shared' or `exclusive'.
 The default is `shared': a tool that may run alongside the other shared
-tools of the same answer. A tool that writes something nobody else may
+tools of the same answer.  A tool that writes something nobody else may
 touch at the same time declares itself `exclusive'."
   (let ((mode (plist-get spec :concurrency)))
     (if (memq mode '(shared exclusive)) mode 'shared)))
@@ -288,7 +288,7 @@ is refused at the registration."
       nil)))
 
 (defun yeah-tools-output-limit (spec)
-  "Return the output limit that applies to the tool SPEC, in characters.
+  "Return the output limit of the tool SPEC, in characters.
 The limit is the smaller of the limit the tool declares and the global
 limit `yeah-result-output-limit': the global limit is a ceiling that a
 declaration cannot raise.  A tool that declares no limit works by the
@@ -299,7 +299,7 @@ global limit."
       yeah-result-output-limit)))
 
 (defun yeah-tools-unregister (name)
-  "Remove the tool registered under NAME. No-op if absent."
+  "Remove the tool registered under NAME.  No-op if absent."
   (when (gethash name (yeah-tools--active-registry))
     (remhash name (yeah-tools--active-registry))
     (if yeah-tools--registry-override
@@ -379,7 +379,7 @@ refused by the dispatch, and the names of its arguments are not read."
     n))
 
 (defun yeah-tools--check-durations (name spec args)
-  "Signal a `user-error' unless every duration of ARGS fits the timeout of SPEC.
+  "Signal a `user-error' for NAME: a duration of ARGS too long for SPEC.
 A parameter that the tool declares as a duration (`:duration t') says how
 long the work may take.  A call that asks for more than the timeout the
 tool declares is refused by name: the registry limits what the model may
@@ -399,9 +399,9 @@ ask for, and the model does not lift that limit by asking for more."
           (setq index (1+ index)))))))
 
 (defun yeah-tools--check-args (name spec args)
-  "Signal a `user-error' unless ARGS fit the input of the tool SPEC.
+  "Signal a `user-error' for NAME unless ARGS fit the input of SPEC.
 The count of the arguments, and the type of every one of them, must
-match what the tool declared. This is the gate: a tool is never called
+match what the tool declared.  This is the gate: a tool is never called
 with arguments it did not ask for.  A duration that is longer than the
 timeout of the tool is refused as well."
   (let* ((params (plist-get spec :input))
@@ -431,7 +431,7 @@ timeout of the tool is refused as well."
 
 (defun yeah-tools--validate-and-apply (name spec args)
   "Validate ARGS against SPEC for tool NAME, then call the handler.
-Returns the handler's result. Signals `user-error' on count or
+Returns the handler's result.  Signals `user-error' on count or
 type mismatch."
   (yeah-tools--check-args name spec args)
   (apply (plist-get spec :handler) args))
@@ -441,7 +441,7 @@ type mismatch."
 (defun yeah-tools-dispatch (name args &optional done)
   "Run the tool NAME with ARGS and hand the result to DONE.
 
-DONE is called with the result of the tool. A tool that is not
+DONE is called with the result of the tool.  A tool that is not
 asynchronous answers at once; a tool that is asynchronous takes the
 continuation itself and calls it when it has settled.
 
@@ -501,10 +501,10 @@ that are already positional are returned as they are."
 (defun yeah-tools-call (name args)
   "Dispatch a tool call: look up NAME, validate ARGS, call handler.
 
-Returns the handler's result. ARGS is a list of positional
+Returns the handler's result.  ARGS is a list of positional
 arguments; its length must be between the count of required
 parameters and the total count of parameters declared in the
-spec. Each non-nil argument must satisfy the declared `:type'.
+spec.  Each non-nil argument must satisfy the declared `:type'.
 
 The output of the tool is bounded by the limit the tool declares: the
 model reads the tail of an output that does not fit, and the whole text
@@ -539,7 +539,7 @@ than the timeout the tool declares."
     (setq yeah-tools--built-in-p t)))
 
 (defun yeah-tools-reset-for-test ()
-  "Drop every registration; for tests only.
+  "Drop every registration; for the test only.
 Not exported; documented here so test authors can find it.
 After resetting, the built-in `read' tool is re-registered so the
 registry is in the same state as after fresh `require'."

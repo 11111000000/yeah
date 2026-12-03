@@ -10,14 +10,14 @@
 ;;; Commentary:
 ;;
 ;; The agent loop mutates buffers as a side effect of every
-;; tool call. Strong invariant A3 requires that
+;; tool call.  Strong invariant A3 requires that
 ;; `buffer-undo-list' carry a recoverable record around every
 ;; such side effect so that `M-x undo' (or programmatic
 ;; `undo') reverts the change cleanly.
 ;;
 ;; This module is the thin wrapper that places an
 ;; `(undo-boundary)' marker in the buffer before and after a
-;; thunk. The boundary is recorded in the buffer's local
+;; thunk.  The boundary is recorded in the buffer's local
 ;; `buffer-undo-list'; one `undo' step rolls back everything
 ;; the thunk did.
 ;;
@@ -47,9 +47,9 @@ The real definition lives in `simple.el'.")
 
 (defun yeah-undo-around-buffer (buffer thunk)
   "Execute THUNK inside BUFFER with an `(undo-boundary)' before and after.
-BUFFER is the buffer to wrap; when `nil', the current buffer
-is used. THUNK is a function of no arguments. Returns the
-result of THUNK. If THUNK signals an error, the after-boundary
+BUFFER is the buffer to wrap; when nil, the current buffer
+is used.  THUNK is a function of no arguments.  Returns the
+result of THUNK.  If THUNK signals an error, the after-boundary
 still runs and the error re-propagates.
 `(buffer-enable-undo)' is called so the boundary is recorded
 even when the buffer starts with undo disabled."
@@ -63,7 +63,7 @@ even when the buffer starts with undo disabled."
 
 (defun yeah-undo-around-file (path thunk)
   "Execute THUNK inside the buffer visiting PATH with an undo boundary.
-PATH is a filename. If a buffer already visits PATH (per
+PATH is a filename.  If a buffer already visits PATH (per
 `find-buffer-visiting'), it is used; otherwise the file is
 opened via `find-file-noselect' and the resulting buffer is
 recorded on `yeah-undo--opened-buffers' for later cleanup.
@@ -86,7 +86,7 @@ Returns the result of THUNK."
 (defun yeah-undo-cleanup ()
   "Kill every buffer opened by `yeah-undo-around-file' since the last call.
 Walks `yeah-undo--opened-buffers' in LIFO order, killing each
-buffer and emptying the stack. Returns the number of buffers
+buffer and emptying the stack.  Returns the number of buffers
 killed."
   (let ((--count 0)
         (stack yeah-undo--opened-buffers))
@@ -101,16 +101,16 @@ killed."
 (defun yeah-undo-list-size (buffer)
   "Return the length of BUFFER's `buffer-undo-list' as an integer.
 Convenience for tests that want to assert the `(undo-boundary)'
-markers were recorded. Returns 0 when undo is disabled (the
-buffer-local value of `buffer-undo-list' is then `t')."
+markers were recorded.  Returns 0 when undo is disabled (the
+buffer-local value of `buffer-undo-list' is then t)."
   (with-current-buffer buffer
     (let ((ul (symbol-value 'buffer-undo-list)))
       (if (listp ul) (length ul) 0))))
 
 (defun yeah-undo-reset-for-test ()
-  "Drop every opened buffer from `yeah-undo--opened-buffers'. Tests only.
+  "Drop every opened buffer of the undo test harness.
 Matches the `yeah-tools-reset-for-test' /
-`yeah-perm-rules-reset-for-test' convention. Does not kill the
+`yeah-perm-rules-reset-for-test' convention.  Does not kill the
 buffers themselves."
   (setq yeah-undo--opened-buffers nil))
 

@@ -31,7 +31,7 @@
 (defcustom yeah-bridge-program "emacsclient"
   "Program used to reach the attached Emacs.
 The program is run directly, without a shell, so it must be an
-executable found on `exec-path' or the path of an executable file."
+executable found on `,exec-path' or the path of an executable file."
   :type 'string
   :group 'yeah-bridge)
 
@@ -82,7 +82,7 @@ Return non-nil when the process exited in time."
     (not (process-live-p process))))
 
 (defun yeah-bridge--run-program (path args timeout)
-  "Run PATH with ARGS and collect what it printed.
+  "Run PATH with ARGS, waiting at most TIMEOUT, and collect what it printed.
 Return a plist with the keys `:ok', `:status', `:output' and
 `:message'; see `yeah-bridge--run' for their meaning."
   (let ((output "")
@@ -197,7 +197,7 @@ evaluation itself fails; the message says which of the two happened."
                               "the bridge is unavailable")))))))
 
 (defun yeah-bridge--decode (output)
-  "Return the string OUTPUT holds, decoding its printed form.
+  "Return the string in OUTPUT, decoding its printed form.
 `emacsclient --eval' prints the value of the evaluation: a string
 arrives quoted, as its printed form.  When OUTPUT looks like a printed
 string it is read back; anything else is returned unchanged."
@@ -236,7 +236,7 @@ happened."
                               "the bridge is unavailable")))))))
 
 (defun yeah-bridge--edit-expression (name old-str new-str)
-  "Return the Elisp expression that replaces OLD-STR with NEW-STR in NAME.
+  "Return the Elisp expression that replace OLD-STR with NEW-STR in NAME.
 The expression is fixed; only the three strings travel into it, and they
 travel quoted.  The replacement happens in the buffer of the person and
 leaves the file on disk alone: the person decides when to save."

@@ -51,7 +51,7 @@ The root of the project is the directory of the run, and a directory that
 is not there is an error the model is told about."
   (let ((canonical (file-truename (or directory default-directory))))
     (unless (file-directory-p canonical)
-      (user-error "directory is not a directory: %s" canonical))
+      (user-error "Directory is not a directory: %s" canonical))
     canonical))
 
 (defun yeah-digest--files-below (directory depth)

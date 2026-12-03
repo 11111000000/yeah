@@ -176,7 +176,7 @@ model does not use."
           (or state (yeah-process--state-text job))))
 
 (defun yeah-process--answer (job output &optional state)
-  "Return the result of JOB with OUTPUT and the note that names it.
+  "Return the result of JOB with its OUTPUT and final STATE in the note.
 The note is a field of its own, so the bound of the output does not cut it
 and the output of a job stays the output of the job."
   (let ((result (yeah-result-from-output output nil (yeah-process--metadata job))))

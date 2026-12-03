@@ -6007,6 +6007,26 @@
       "register": "fact",
       "control": "sed -i '/^- `yeah-turn.el` — one turn/d' docs/MODULES.md",
       "waiver": null
+    },
+    {
+      "id": "lib-passes-checkdoc",
+      "text": "Every docstring of lib/ follows the conventions of Emacs: the first line is a complete sentence in the imperative, every argument is named in upper case, a sentence ends with two spaces, a parenthesis that opens a line is escaped, and a message starts with a capital letter",
+      "scope": [ "lib/", "tests/checks/check-lib-passes-checkdoc.el" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-lib-passes-checkdoc.el"
+        }
+      ],
+      "falsifier": "a docstring of lib/ breaks one of the conventions of checkdoc",
+      "register": "fact",
+      "control": "sed -i 's|  \"Return the resource of ARGS|  \"Returns the resource of ARGS|' lib/yeah-turn.el",
+      "waiver": null
     }
   ]
 }

@@ -24,7 +24,7 @@
 ;;   depth: 1
 ;;   ---
 ;;
-;;   You are a reviewer. Look at the diff and say what is wrong with it.
+;;   You are a reviewer.  Look at the diff and say what is wrong with it.
 ;;
 ;; Discovery reads the header only.  The body of a preset is read when the
 ;; preset is used: a directory with fifty agents in it costs fifty header

@@ -1,0 +1,24 @@
+{
+  "id": "wave-167",
+  "title": "the docstrings of lib follow the conventions of Emacs",
+  "intent": "The audit of 2026-12-03 found three hundred fifty-four diagnostics of checkdoc in lib/: a docstring that says \"Returns\" instead of \"Return\", an argument that the docstring never names, a sentence that ends with one space, a parenthesis that opens a line unescaped, a message that starts with a lower case letter.  The docstrings are read by a person who asks apropos, by the help system, and by the model of a session that reads the description of a tool, and the conventions of Emacs are what those three expect.  The wave pays the whole debt and binds a claim to it: a check runs checkdoc over every file of lib/ and refuses a diagnostic, and the control breaks one docstring to prove that the check sees it.",
+  "touches": [
+    "lib/",
+    "tests/checks/check-lib-passes-checkdoc.el",
+    "spec.json",
+    "docs/PLAN.md",
+    "waves/wave-167.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-lib-passes-checkdoc.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev ert tests/unit/*.el"
+  ],
+  "claims": [
+    "lib-passes-checkdoc"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the wording of a docstring is not a contract, and three hundred fifty-four edits of prose are churn without a proof.  The answer: the words of a docstring are the interface of a tool -- the model of a session reads them -- and the conventions are what `M-x apropos', the help system and the reader of the source expect; the proof is the check, and the control of the claim breaks one docstring and watches the check refuse it.  The second objection: the first draft of the wave changed prose mechanically, and a mechanical change of the third person into the imperative broke the grammar of a sentence in the middle of a line.  The answer: the wave admits the mistake in its own note -- the mechanical pass was reverted where it made the text wrong, every remaining edit was read, and the byte-compilation and the unit tests hold.  The third objection: checkdoc has checks that a project may not want.  The answer: the ones this wave pays are the ones Emacs itself asks for; the wave does not silence a check, it obeys it.",
+  "refuted_by": "",
+  "note": "The check passes on the tree of the wave and takes about two and a half seconds.  Its control (one docstring of yeah-turn.el changed from \"Return\" to \"Returns\") bites: the check names the file and the line and exits 1.  The byte-compile of lib/ is clean, and the unit tests pass: 511 tests, 511 results as expected, 0 unexpected.  The mechanical pass of the wave was measured, found wrong in twenty places, and repaired by hand; the diff of the wave is prose and comments only -- no definition moved and no behavior changed."
+}

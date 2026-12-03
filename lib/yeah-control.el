@@ -71,7 +71,7 @@ sessions."
         snapshot))))
 
 (defun yeah-control--frozen (control kind prompt frozen)
-  "Build a new KIND input for PROMPT with FROZEN configuration."
+  "Build a new KIND input for PROMPT with FROZEN configuration in CONTROL."
   (list :kind kind
         :prompt prompt
         :frozen (append (list :budget (yeah-control-budget control)
@@ -103,7 +103,7 @@ The inputs leave the queue because a run takes them: the journal says
         (yeah-control--steering-batch control)))
 
 (defun yeah-control--journal-kind (input)
-  "Return the kind of INPUT as the string the journal holds."
+  "Return the journal's string form of the kind of INPUT."
   (format "%s" (or (plist-get input :kind) 'ask)))
 
 (defun yeah-control--write-queued (control input)
@@ -144,7 +144,7 @@ the event: a withdrawn input must leave the pending list of the editor."
                      :reason reason))
 
 (defun yeah-control--release-steering (control)
-  "Withdraw the steering that the run which just ended never delivered.
+  "Withdraw from CONTROL the steering the ended run never delivered.
 A steering is addressed to one run.  When that run is over, the
 steering is not handed to the next one: it is withdrawn, and the
 withdrawal is written into the journal, so that the person can see
@@ -171,7 +171,7 @@ Multiple listeners run in registration order and are removed before running."
   callback)
 
 (defun yeah-control--notify-completion (control input &optional turn state)
-  "Notify and remove INPUT's listeners with TURN and terminal STATE."
+  "Notify and remove, in CONTROL, the listeners of INPUT with TURN and STATE."
   (let* ((input-id (plist-get input :id))
          (listeners (yeah-control-completion-listeners control))
          (callbacks (and listeners (gethash input-id listeners)))
@@ -225,7 +225,7 @@ Return the active turn or nil when the queue holds no ask."
           turn)))))
 
 (defun yeah-control-submit (control prompt &optional frozen on-complete)
-  "Queue PROMPT with FROZEN data and return its persistent input id.
+  "Queue PROMPT with FROZEN data in CONTROL, and return its persistent id.
 ON-COMPLETE receives one plist of shape
 `:input-id ID :input INPUT :turn TURN-OR-NIL :state STATE'.  It is runtime
 state only, never serialized with INPUT.  A queued input has its own completion
@@ -249,7 +249,7 @@ finished synchronously.  Use `yeah-control-submit' to obtain the input id."
   (yeah-control-active-turn control))
 
 (defun yeah-control-steer (control prompt &optional frozen)
-  "Queue clarification for the active run, or an ordinary ask when idle.
+  "Queue the PROMPT of a clarification in CONTROL, or an ask when idle.
 Steering is delivered after the current tool batch, never between tools."
   (let ((active (yeah-control-active-turn control)))
     (if (and active (not (yeah-turn-done active)))
@@ -262,12 +262,12 @@ Steering is delivered after the current tool batch, never between tools."
   (yeah-control-active-turn control))
 
 (defun yeah-control-cancel (control &optional reason)
-  "Cancel CONTROL's active turn, leaving pending inputs for subsequent runs."
+  "Cancel the active turn of CONTROL with REASON, leaving pending inputs."
   (when-let ((active (yeah-control-active-turn control)))
     (yeah-turn-cancel active reason)))
 
 (defun yeah-control-recover-next (control)
-  "Explicitly start the oldest pending input after a restart or cancellation.
+  "Explicitly start in CONTROL the oldest pending input after a restart.
 The journal says `input-recovered': the input was started by the person,
 not by the automatic continuation of a run."
   (yeah-control--start-next control t))
@@ -277,7 +277,7 @@ not by the automatic continuation of a run."
   (yeah-input-pending (yeah-control-session control)))
 
 (defun yeah-control-withdraw (control id)
-  "Withdraw pending input ID and complete its runtime listeners as cancelled.
+  "Withdraw from CONTROL the pending input ID and complete its listeners.
 The journal records the withdrawal with the id of the input: the pending
 list of the editor is a projection of the journal, and a withdrawn input
 must leave it."

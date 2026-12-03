@@ -38,7 +38,7 @@
   :group 'yeah)
 
 (defconst yeah-gptel--supported-versions '("0.9.9.5" "0.9.9.6")
-  "gptel versions whose request contract has been checked by Yeah.")
+  "Gptel versions whose request contract has been checked by Yeah.")
 
 (defcustom yeah-gptel-prelude
   (concat

@@ -50,10 +50,10 @@ truth that a commit is asked of.")
 (defun yeah-git--directory (directory)
   "Return DIRECTORY as an absolute name of a directory that exists."
   (unless (and (stringp directory) (> (length directory) 0))
-    (user-error "the project directory must be a nonempty string, got %S" directory))
+    (user-error "The project directory must be a nonempty string, got %S" directory))
   (let ((expanded (file-name-as-directory (expand-file-name directory))))
     (unless (file-directory-p expanded)
-      (user-error "the project directory does not exist: %s" expanded))
+      (user-error "The project directory does not exist: %s" expanded))
     expanded))
 
 (defun yeah-git--excerpt (output limit)
@@ -163,7 +163,7 @@ timeout."
 COMMANDS is a list of argument lists for git.  A command that fails stops
 the plan: DONE receives that failure and the commands after it do not run."
   (if (null commands)
-      (funcall done (yeah-result-error "yeah-git: there was nothing to run"))
+      (funcall done (yeah-result-error "Yeah-git: there was nothing to run"))
     (yeah-git--run
      directory (car commands)
      (lambda (result)
@@ -193,9 +193,9 @@ the ones to show."
              (path (nth 1 args))
              (staged (nth 2 args)))
         (when (and path (not (stringp path)))
-          (user-error "the path must be a string, got %S" (type-of path)))
+          (user-error "The path must be a string, got %S" (type-of path)))
         (when (and staged (not (booleanp staged)))
-          (user-error "staged must be true or false, got %S" staged))
+          (user-error "Staged must be true or false, got %S" staged))
         (yeah-git--run
          directory
          (append (list "--no-pager" "diff")
@@ -211,7 +211,7 @@ the ones to show."
 FILES is a string: the paths are separated by commas or newlines.  A path
 that holds a comma is not a path this tool can name."
   (when (and files (not (stringp files)))
-    (user-error "the files must be a string, got %S" (type-of files)))
+    (user-error "The files must be a string, got %S" (type-of files)))
   (let ((parts (split-string (or files "") "[,\n]")))
     (seq-remove (lambda (part) (string= "" part))
                 (mapcar #'string-trim parts))))
@@ -238,7 +238,7 @@ either RAW or its absolute form DIRECTORY: both are the same project."
          (resources (delete-dups (list raw directory)))
          (effect (yeah-git--effect resources rules)))
     (unless (eq effect 'allow)
-      (user-error "the rules do not allow a commit in %s (%s)"
+      (user-error "The rules do not allow a commit in %s (%s)"
                   directory
                   (if (eq effect 'deny) "denied" "not allowed")))))
 
@@ -265,7 +265,7 @@ rules must allow the commit before anything is written."
              (message (nth 1 args))
              (files (yeah-git--split-files (nth 2 args))))
         (unless (and (stringp message) (> (length message) 0))
-          (user-error "the commit message must be a nonempty string, got %S" message))
+          (user-error "The commit message must be a nonempty string, got %S" message))
         (yeah-git--authorize directory (nth 0 args))
         (yeah-git--run-plan directory
                             (yeah-git--commit-commands message files)

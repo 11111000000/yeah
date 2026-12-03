@@ -257,7 +257,7 @@ When WIDTH is a positive integer, limit the result to that many display
 columns with an ellipsis.  The untruncated, unpropertized text is retained
 in `help-echo'.  A nil or blank LABEL becomes \"Details\"."
   (when (and width (not (and (integerp width) (> width 0))))
-    (user-error "yeah-faces: metadata width must be a positive integer"))
+    (user-error "Yeah-faces: metadata width must be a positive integer"))
   (let* ((text (string-trim
                 (replace-regexp-in-string
                  "[[:space:]]+" " "
@@ -270,12 +270,12 @@ in `help-echo'.  A nil or blank LABEL becomes \"Details\"."
     (propertize shown 'face 'yeah-faces-metadata 'help-echo plain)))
 
 (defun yeah-faces-button (label action &optional help-echo)
-  "Return a local text button labelled LABEL that calls ACTION.
+  "Return a local text button labelled LABEL bound to ACTION.
 ACTION receives no arguments.  HELP-ECHO defaults to an activation hint.
 A nil or blank LABEL becomes \"Action\".  The returned string carries its
 own button keymap; no global keybinding or buffer is created or changed."
   (unless (functionp action)
-    (user-error "yeah-faces: button action must be a function"))
+    (user-error "Yeah-faces: button action must be a function"))
   (let* ((text (yeah-faces--label-text label "Action"))
          (plain (substring-no-properties text))
          (hint (yeah-faces--label-text

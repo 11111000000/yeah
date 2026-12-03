@@ -65,10 +65,10 @@ Return NAME when valid."
   name)
 
 (defun yeah-codes-allow (name)
-  "Add NAME to the PTC whitelist. Return the new whitelist.
+  "Add NAME to the PTC whitelist.  Return the new whitelist.
 
 Duplicates are silently absorbed; the whitelist is not
-reordered. NAME must be a non-empty string; any other shape
+reordered.  NAME must be a non-empty string; any other shape
 raises `user-error'."
   (yeah-codes--string-p-or-error name)
   (unless (yeah-codes--whitelist-member name)
@@ -77,9 +77,9 @@ raises `user-error'."
   yeah-codes--whitelist)
 
 (defun yeah-codes-disallow (name)
-  "Remove NAME from the PTC whitelist. Return the new whitelist.
+  "Remove NAME from the PTC whitelist.  Return the new whitelist.
 
-No-op if NAME is absent. NAME must be a string; any other
+No-op if NAME is absent.  NAME must be a string; any other
 shape raises `user-error'."
   (yeah-codes--string-p-or-error name)
   (setq yeah-codes--whitelist
@@ -96,11 +96,11 @@ shape raises `user-error'."
     name))
 
 (defun yeah-codes--read-form (code)
-  "Parse CODE (a string) as a single body form. Raise `user-error'.
+  "Parse CODE (a string) as a single body form.  Raise `user-error'.
 
 The body is wrapped in parens before `read' so that the
-parser sees a list. Read errors of any flavour
-(`scan-error', `end-of-file', `invalid-read-syntax',
+parser sees a list.  Read errors of any flavour
+\(`scan-error', `end-of-file', `invalid-read-syntax',
 `wrong-type-argument') are mapped to a single
 `user-error' signal so nothing leaks past the boundary."
   (condition-case err
@@ -119,11 +119,11 @@ normalizes data returned by the evaluator; it is not an isolation boundary."
   (read (prin1-to-string value)))
 
 (defun yeah-codes--input-binding (cell)
-  "Return the (SYMBOL VALUE) binding cell for one INPUTS cell.
+  "Return the (SYMBOL VALUE) binding cell for the CELL of INPUTS.
 
-INPUTS cell has shape `(KEY . ANY)'. KEY is a string or
-symbol; the result uses a symbol. VALUE is `prin1'/`read'
-round-tripped so the boundary is JSON-clean. The result is
+INPUTS cell has shape `(KEY . ANY)'.  KEY is a string or
+symbol; the result uses a symbol.  VALUE is `prin1'/`read'
+round-tripped so the boundary is JSON-clean.  The result is
 a two-element **list** `(NAME VALUE)', not a dotted pair; a
 `let' binding list requires proper lists, not dotted pairs."
   (let* ((key (car cell))
@@ -157,7 +157,7 @@ The names of the tools are therefore data, and the registry checks them.")
   (mapcar #'intern (yeah-tools-names)))
 
 (defun yeah-codes--rewrite (form)
-  "Rewrite FORM so that a call of a tool goes through `tool'.
+  "Rewrite FORM so that a call of a tool is routed through `tool'.
 
 A call whose head is the name of a tool becomes
 `(funcall tool \"NAME\" ARG ...)'. The model writes the call as it
@@ -265,21 +265,22 @@ before anything runs."
     (yeah-result-model-text (apply #'yeah-tools-call name (list args)))))
 
 (defun yeah-codes--tool-bindings ()
-  "Return the binding list of the evaluator: the tools are reached through
-the single function `tool', whose value the rewritten forms call with
+  "Return the binding list of the evaluator.
+The tools are reached through the single function `tool', whose value the
+rewritten forms call with
 `funcall'."
   (list (list 'tool (lambda (name &rest args)
                         (apply #'yeah-codes--tool-call name args)))))
 
 (defun yeah-codes--eval-one (form inputs)
-  "Evaluate one FORM. Return `(:name ... :result ... :ok t)'.
+  "Evaluate one FORM.  Return `(:name ... :result ... :ok t)'.
 
-FORM is a plist (:name NAME :code CODE). INPUTS is the full
-alist. NAME is whitelisted at the caller (`yeah-codes-eval').
+FORM is a plist (:name NAME :code CODE).  INPUTS is the full
+alist.  NAME is whitelisted at the caller (`yeah-codes-eval').
 CODE is parsed, wrapped in a `let' that binds INPUTS and the tools,
 then `eval'd — but only after the body has been walked: a call that
 is not a tool of the registry and not one of `yeah-codes--core' is
-refused before a single form is evaluated. The result is
+refused before a single form is evaluated.  The result is
 prin1/read round-tripped."
   (let* ((name (yeah-codes--plist-name form))
          (code (plist-get form :code))

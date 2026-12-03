@@ -117,7 +117,7 @@ The resource is held until the call settles."
       (remhash resource (yeah-batch-resources batch)))))
 
 (defun yeah-scheduler--timeout-result (call)
-  "Return the failure of a call that crossed the timeout it declares.
+  "Return the failure when the CALL crossed the timeout it declares.
 The failure names the tool and the bound: the model has to see which
 limit it crossed."
   (list :yeah-error
@@ -234,10 +234,10 @@ The value is the (INDEX . CALL) pair of that call."
               pending))
 
 (defun yeah-scheduler--before-gate (pending gate)
-  "Return the calls of PENDING that come before GATE.
-GATE is the first exclusive call of PENDING, or nil when there is none.  The
-calls after the gate wait for it: an exclusive tool runs alone, and everything
-else waits for it."
+  "Return the part of PENDING before GATE.
+GATE is the first exclusive member of PENDING, or nil when there is none.
+The requests after the gate wait for it: an exclusive tool runs alone, and
+everything else waits for it."
   (if gate
       (let (before
             (rest pending))
@@ -292,7 +292,8 @@ for it."
 
 ;;;###autoload
 (defun yeah-scheduler-run (calls continuation)
-  "Run CALLS and invoke CONTINUATION once when every call has settled.
+  "Run the batch and invoke CONTINUATION once when every call has settled.
+CALLS is that batch.
 
 Each call is a plist with :name, :args, :handler, :async and :mode
  (`shared' or `exclusive').  A call may declare the resource it touches under

@@ -197,7 +197,7 @@ were thrown away; the person chooses one and it comes back."
                                                entries)
                                        nil t))))
     (unless choice
-      (user-error "the trash is empty"))
+      (user-error "The trash is empty"))
     (let ((entry (cl-find choice entries
                           (lambda (entry)
                             (string= choice

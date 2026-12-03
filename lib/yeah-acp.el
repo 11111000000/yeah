@@ -84,8 +84,8 @@ understands of the wire.")
 ;;;; Vocabulary: modes, options, the shape of a session
 
 (defun yeah-acp--jsonable-args (args)
-  "Return ARGS as a JSON value: an array when every element serializes,
-the printed form otherwise."
+  "Return ARGS as a JSON value.
+An array when every element serializes, and the printed form otherwise."
   (condition-case nil
       (let ((array (apply #'vector args)))
         (ignore (json-serialize array))
@@ -115,7 +115,7 @@ own grants.")
     ("auto" "Auto" "the agent may change the world, and nobody is there to answer"))
   "The name and the description of every mode of a session.
 The modes themselves are the permission profiles of the kernel
-(`yeah-perm-profiles'); this table only names them for the client, which
+\(`yeah-perm-profiles'); this table only names them for the client, which
 shows the names and the descriptions to the person.")
 
 (defun yeah-acp--available-modes ()
@@ -172,7 +172,7 @@ ACP spells the option as a boolean: on means Build asks once for work in
 the session directory; off restores the old per-call questions.")
 
 (defun yeah-acp--session-model (state)
-  "Return the name of the model the session of STATE runs on.
+  "Return the name of the model of STATE's session.
 The model the client chose for the session comes first, and the model of
 the service comes next: a session that nobody gave a model runs on the
 model the transport would use."
@@ -209,7 +209,7 @@ the behaviour they had."
       (not (eq (plist-get state :workspace-trust) :false))))
 
 (defun yeah-acp--config-options (model &optional state)
-  "Return the configuration options of a session that runs on MODEL.
+  "Return the configuration options of a session on MODEL, given STATE.
 The options travel as a vector: a list of objects does not serialize, and
 the wire of ACP carries an array."
   (if state
@@ -218,7 +218,7 @@ the wire of ACP carries an array."
     (vector (yeah-acp--model-option model))))
 
 (defun yeah-acp--option-kind (answer)
-  "Return the kind of the ACP option that offers ANSWER.
+  "Return the kind of the ACP option for ANSWER.
 The kind stays inside the vocabulary of ACP: `allow_once', `allow_always'
 and `reject_once'.  The scope of the answer travels in the option id and
 not in the kind: the kind says what the answer does, and the option id
@@ -245,7 +245,8 @@ the kernel use for it."
 ;;;; Asking the client
 
 (defun yeah-acp--ask-client (session-id output request)
-  "Ask the client about REQUEST and return the deferral of the question.
+  "Ask the client of SESSION-ID about REQUEST and return the deferral.
+OUTPUT carries the question to the client over the wire.
 The question carries the four scopes of an answer -- once, session,
 project and global -- and the refusal.  The scope travels in the option
 id: the kind of the option stays inside the vocabulary of ACP.  The
@@ -284,12 +285,11 @@ and may be remembered."
     (list :defer request-id)))
 
 (defconst yeah-acp--carrier 'session
-  "The carrier of the rules an ACP session writes: the rules of this
-session.  The scope of that carrier is the scope of an answer of the
-session.")
+  "The carrier of the rules an ACP session writes: the rules of this session.
+The scope of that carrier is the scope of an answer of the session.")
 
 (defun yeah-acp--client-answerer (session-id output)
-  "Return the answerer of SESSION-ID that asks the client over the wire.
+  "Return the answerer of SESSION-ID that asks the client over OUTPUT.
 The rules decide first; what they do not name is asked of the client as a
 `session/request_permission', and the call waits for the answer.  A safe
 read needs no question: it is allowed, and it says why.  The question
@@ -335,7 +335,7 @@ messages of one connection do not reach another one.")
 ;;;; Answerers: modes and the person
 
 (defun yeah-acp--mode-allows (state request)
-  "Return the decision that the mode of STATE allows REQUEST without a question.
+  "Return the decision of the mode of STATE for REQUEST without a question.
 A standing refusal of the person still wins: the mode of the session is
 the decision about the session, and the refusal of the person about a
 tool is the decision about that tool."
@@ -426,7 +426,7 @@ person says otherwise."
 
 (defun yeah-acp--workspace-granted-p
     (session-id request &optional wildcard-only exact-only)
-  "Return non-nil when the session rules allow REQUEST.
+  "Return non-nil when the session rules allow REQUEST of SESSION-ID.
 WILDCARD-ONLY asks only for the workspace-wide grant; otherwise an
 exact rule of this request is enough as well."
   (let* ((rules (yeah-acp--session-rules session-id))
@@ -572,7 +572,7 @@ they are: `yeah-wire-print-line' knows how."
   (format "%s-%d-%x" prefix yeah-acp--counter (random #x1000000)))
 
 (defun yeah-acp--session-state (session-id &optional required)
-  "Return the ACP state for SESSION-ID, optionally requiring it to exist."
+  "Return the ACP state for SESSION-ID; REQUIRED asks for an error when missing."
   (let ((state (gethash session-id yeah-acp--sessions)))
     (when (and required (null state))
       (signal 'user-error
@@ -634,7 +634,7 @@ in the `_meta' of the capabilities it announced."
   (yeah-acp--meta-capability-p state yeah-acp-outcome-capability))
 
 (defun yeah-acp--validate-session-request (request &optional load)
-  "Validate a session/new or session/load REQUEST.  LOAD selects its shape."
+  "Validate a session/new or session/load REQUEST.  LOAD names its shape."
   (unless (listp request)
     (signal 'user-error (list "session request must be an object")))
   (when load
@@ -706,7 +706,7 @@ came."
       (yeah-acp--tool-input (plist-get fields :args)))))
 
 (defun yeah-acp--tool-call (tool-call-id name kind status &optional input result)
-  "Return a tool_call or tool_call_update ACP update for TOOL-CALL-ID.
+  "Return the ACP update of the kind STATUS names for TOOL-CALL-ID.
 NAME is the name of the tool and KIND is its kind: a client renders the
 call of a tool by its kind, and the kind of a call is a fact of the tool
 and not a guess of its name.  INPUT is what the tool was called with and
@@ -894,7 +894,7 @@ translates it into the number of tokens the orchestrator shows."
                                       :outputTokens (if (numberp output) output 0)))))))))
 
 (defun yeah-acp--observe-event (state session type fields id)
-  "Send ACP updates for journal events belonging to STATE's SESSION."
+  "Send the ACP update of TYPE for journal events of STATE's SESSION."
   (when (eq session (plist-get state :session))
     (let ((update (yeah-acp--update-for type fields id
                                          (yeah-acp--queue-events-p state))))
@@ -913,7 +913,7 @@ translates it into the number of tokens the orchestrator shows."
 ;;;; Replay and the life of a session
 
 (defun yeah-acp--replay (state session)
-  "Send the journal of SESSION to the client as session/update notifications.
+  "Send the journal of STATE's SESSION as session/update notifications.
 Return the number of records that were replayed.  The editor rebuilds its
 transcript from them: the messages, the tool calls and the queue events of
 the session, in the order the journal holds them."
@@ -956,7 +956,9 @@ measure of a run that works too long."
       #'yeah-acp--print-line))
 
 (defun yeah-acp--register-session (session cwd &optional tools servers)
-  "Register SESSION for ACP and return its state plist.
+  "Register SESSION for ACP with CWD and return its state plist.
+TOOLS are the tools the session offers to the client.
+SERVERS are the MCP servers of the session.
 The state carries the output function of the connection the session was
 created on, so its notifications reach that connection; when the session
 was created without a connection the current output function is used.
@@ -1036,7 +1038,7 @@ it was left in."
     model))
 
 (defun yeah-acp-session-load (request)
-  "Load an existing session and replay its journal into the editor's view.
+  "Load the session REQUEST names and replay its journal into the editor's view.
 The records of the session become session/update notifications, so that the
 editor can rebuild the transcript of a session it opens again.  The answer
 names the session, the number of records that were replayed, the modes of
@@ -1300,7 +1302,7 @@ input is known even when the run it started has already ended."
     (and record (plist-get record :input_id))))
 
 (defun yeah-acp--steer-input-id (control session prompt)
-  "Queue PROMPT as steering in CONTROL and return the id of the new input.
+  "Queue PROMPT as steering in the SESSION of CONTROL; return the new input id.
 A steering that waits in the queue is named by the queue itself; a steering
 that the control turned into an ask (the session was idle) is named by the
 run it started."
@@ -1437,8 +1439,9 @@ rules of the session."
 ;;;; Routing and dispatch
 
 (defun yeah-acp--route-response (message)
-  "Route a client RESPONSE (a message with an id and no method) to the
-permission it answers.  Return non-nil when it was a response."
+  "Route the client MESSAGE -- a response that carries an id and no method.
+The permission it answers is found and the decision is remembered; return
+non-nil when it was a response."
   (let ((id (plist-get message :id)))
     (when (and id (null (plist-get message :method)))
       (when-let ((question (gethash id yeah-acp--pending-permissions)))
@@ -1559,7 +1562,7 @@ and asynchronously answered prompts."
      (yeah-acp--error id -32601 (format "Method not found: %s" method)))))
 
 (defun yeah-acp-handle-message (json-string)
-  "Handle one JSON-RPC message string and return a response string or nil."
+  "Handle the JSON-STRING of one JSON-RPC message; return a response or nil."
   (condition-case nil
       (let* ((parsed (json-parse-string json-string :object-type 'plist
                                         :array-type 'list))
@@ -1583,7 +1586,7 @@ and asynchronously answered prompts."
   (yeah-wire-read-line))
 
 (defun yeah-acp--live-turns ()
-  "Return the turns that run now, one per session at most.
+  "Return one running turn per session, at most.
 The turn of a session is the one its controller runs: the wire drives the
 sessions through their controllers, so the controllers know what runs."
   (let (turns)
@@ -1655,7 +1658,7 @@ ended -- when its last session is closed."
       ;; The owner is gone before the server even started: there is
       ;; nothing to serve, and a server that serves nobody is a leftover.
       (yeah-life-socket-close life)
-      (error "yeah-acp-serve-socket: the owner of the server is gone"))
+      (error "Yeah-acp-serve-socket: the owner of the server is gone"))
     (unwind-protect
         (yeah-wire-socket-serve
          service
@@ -1673,7 +1676,7 @@ ended -- when its last session is closed."
         (yeah-life-socket-close life)))))
 
 (defun yeah-acp--reset-for-test ()
-  "Clear ACP sessions, listeners and pending questions for tests."
+  "Clear every ACP session, listener and pending question of a test."
   (maphash
    (lambda (_id state)
      (when-let ((listener (plist-get state :listener)))

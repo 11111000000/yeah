@@ -68,12 +68,12 @@
      (compacting       interrupt     . interrupted)
      (blocked-on-rate  interrupt     . interrupted))
   "The raw transition cells of the machine.
-Each cell has the shape (FROM LABEL . TO). The runtime
+Each cell has the shape (FROM LABEL . TO).  The runtime
 transition table is built from this list at load time so that
 the count can be checked.")
 
 (unless (= 32 (length yeah-loop--raw-transitions))
-  (error "yeah-loop: transition count drift; expected 32, got %d"
+  (error "Yeah-loop: transition count drift; expected 32, got %d"
          (length yeah-loop--raw-transitions)))
 
 (defvar yeah-loop-transitions yeah-loop--raw-transitions
@@ -82,8 +82,7 @@ Changes must keep the run bounded and recoverable and be reflected in
 `docs/ARCHITECTURE.md', `docs/PLAN.md' and the relevant checks.")
 
 (defun yeah-loop--find-transition (from label)
-  "Return the destination state for the transition FROM
-triggered by LABEL, or nil if no such transition exists."
+  "Return the destination state for FROM with LABEL, or nil when there is none."
   (catch 'found
     (dolist (cell yeah-loop-transitions nil)
       (when (and (eq (nth 0 cell) from)
@@ -100,7 +99,7 @@ triggered by LABEL, or nil if no such transition exists."
   "One step of the agent loop.
 
 Return the next state when LABEL is a valid transition from
-FROM. Signal `user-error' otherwise. The function is pure:
+FROM.  Signal `user-error' otherwise.  The function is pure:
 no global state, no IO, no side effects.
 
 FROM must satisfy `yeah-state-p'; LABEL must be a symbol."

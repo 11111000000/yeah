@@ -98,7 +98,7 @@ far as the life of a service is concerned."
            (string= state "R"))))
 
 (defun yeah-proc--number (field)
-  "Return the number in FIELD, or nil when FIELD holds no number.
+  "Return the number in FIELD, or nil when there is no number.
 A field that is not a number is not a zero: a reader that turns it into
 a zero decides about a process it knows nothing about."
   (when (and (stringp field) (string-match-p "\\`[0-9]+\\'" field))

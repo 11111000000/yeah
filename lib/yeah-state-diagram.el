@@ -64,9 +64,9 @@ table comes from."
     ;; that lies is not a diagram.
     (when (> (length states)
              (length (delete-dups (mapcar #'cdr by-state))))
-      (error "yeah-state-diagram: two states of the machine have the same identifier"))
+      (error "Yeah-state-diagram: two states of the machine have the same identifier"))
     (when (and start (not (assq start by-state)))
-      (error "yeah-state-diagram: the state %S of the first cell is not a state of the machine" start))
+      (error "Yeah-state-diagram: the state %S of the first cell is not a state of the machine" start))
     (push "@startuml state-machine" lines)
     (push "' The machine of the kernel: the states of `yeah-state-list' and the cells of `yeah-loop--raw-transitions'." lines)
     ;; The subject of the picture is the state where the person decides:

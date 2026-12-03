@@ -89,7 +89,7 @@ and the models the transport knows come last.  A name is in the list once."
                        (yeah-model--transport-names))))
 
 (defun yeah-model-default ()
-  "Return the name of the model a session runs on when nobody chose another.
+  "Return the name of the model for a session when nobody chose another.
 The model the transport would use comes first, and the first model of the
 catalog is the fallback: a session that nobody gave a model still runs on a
 model the client can name."
@@ -109,7 +109,7 @@ backend: the symbol of such a name is the symbol the backend knows."
   (and (stringp name) (not (string-empty-p name)) (intern name)))
 
 (defun yeah-model-current ()
-  "Return the name of the model the run in force runs on, or nil."
+  "Return the name of the model of the run in force, or nil."
   yeah-model--current)
 
 (provide 'yeah-model)

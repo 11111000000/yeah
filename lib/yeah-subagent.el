@@ -55,7 +55,7 @@ child that is left alone stops after one answer."
   :group 'yeah-subagent)
 
 (defvar yeah-subagent--max-depth 3
-  "Maximum sub-agent depth. The top-level loop is at depth 0.
+  "Maximum sub-agent depth.  The top-level loop is at depth 0.
 A child whose depth would be equal to or greater than this limit is refused.")
 
 (defvar yeah-subagent--active (make-hash-table :test 'eq :size 8)
@@ -75,8 +75,8 @@ Each record has shape (:id ID :role ROLE :prompt PROMPT :depth DEPTH
   (setq yeah-subagent--active (make-hash-table :test 'eq :size 8)))
 
 (defun yeah-subagent--root-from (session)
-  "Return the root directory of SESSION, the directory that holds the
-`sessions/' subdir holding the JSONL file."
+  "Return the root directory of SESSION, the directory of the sessions/ subdir.
+The JSONL file of the session lives under that directory."
   (let ((path (plist-get session :path)))
     (when (stringp path)
       (let* ((dir (file-name-directory path))
@@ -88,7 +88,8 @@ Each record has shape (:id ID :role ROLE :prompt PROMPT :depth DEPTH
           (directory-file-name root))))))
 
 (defun yeah-subagent--validate (parent-session role prompt depth)
-  "Validate the arguments of a spawn.  Signals `user-error' on a bad shape."
+  "Validate the ROLE and the arguments of a spawn of PARENT-SESSION.
+A bad shape is an error."
   (unless (and (consp parent-session) (plist-get parent-session :path))
     (signal 'user-error
             (list (format "yeah-subagent-spawn: bad parent session %S"
@@ -156,7 +157,7 @@ reason is what the parent needs: a child that ran out of time says so."
 (cl-defun yeah-subagent-spawn (parent-session role prompt
                                   &key depth transport tools budget timeout
                                        answerer short-id model)
-  "Spawn a child sub-agent and return its record.
+  "Spawn a child sub-agent with ANSWERER and return its record.
 
 PARENT-SESSION is the session of the parent.  ROLE names what the child
 does.  PROMPT is the task of the child.  DEPTH is the depth of the
@@ -247,7 +248,7 @@ CHILD-ID does not name a sub-agent."
       record)))
 
 (defun yeah-subagent-cancel (child-id &optional reason)
-  "Cancel the child CHILD-ID and everything it spawned.
+  "Cancel the child CHILD-ID, with REASON, and everything it spawned.
 Return non-nil when a running child was cancelled."
   (let ((record (gethash child-id yeah-subagent--active)))
     (when record

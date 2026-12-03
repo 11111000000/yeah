@@ -32,8 +32,8 @@ boundary is recorded in both cases, so the person can revert."
   :group 'yeah)
 
 (defun yeah-edit--save (buffer)
-  "Save BUFFER when `yeah-edit-save-after-edit' is non-nil, and return
-non-nil when the buffer was saved.  Saving writes the buffer to the file
+  "Save BUFFER when `yeah-edit-save-after-edit' is non-nil.
+Return non-nil when the buffer was saved.  Saving writes the buffer to the file
 it visits; it never discards the person's unsaved changes, because those
 changes live in the buffer, not in the file.  When the file changed on
 disk since the buffer was read, saving is refused cleanly instead of
@@ -41,7 +41,7 @@ asking a question that a batch Emacs cannot answer."
   (with-current-buffer buffer
     (when yeah-edit-save-after-edit
       (unless (verify-visited-file-modtime buffer)
-        (user-error "edit: the file changed on disk; not saving"))
+        (user-error "Edit: the file changed on disk; not saving"))
       (let ((require-final-newline nil))
         (save-buffer))
       t)))
@@ -67,7 +67,7 @@ file and saving it may both change it."
     (or save-buffer-coding-system buffer-file-coding-system)))
 
 (defun yeah-edit--read-coding (coding)
-  "Return the coding system that reads the bytes of a file as characters.
+  "Return the coding system that read the bytes of a file as characters.
 CODING is the coding system the file was written in.  The coding
 system `undecided' says nothing about the bytes, and the file is then
 read as UTF-8, the way the harness reads every file."
@@ -76,7 +76,7 @@ read as UTF-8, the way the harness reads every file."
     'utf-8-unix))
 
 (defun yeah-edit--disk-text (path coding)
-  "Return the text that PATH holds on disk, read with CODING.
+  "Return the text of PATH on disk, read with CODING.
 The bytes of the file are decoded the way they were written: a file
 that is not UTF-8 is compared as the file is and not as the harness
 reads it, so that a file that holds the text of the edit is not
@@ -99,7 +99,7 @@ The family of UTF-8 is named as it is: `utf-8', `utf-8-unix' and
          (string-prefix-p "utf-8" (symbol-name base)))))
 
 (defun yeah-edit--disk-report (saved landed coding expected disk)
-  "Return the sentence that says what the file on disk holds.
+  "Return the sentence about the file on disk.
 SAVED says whether the file was written at all, LANDED says whether
 the file holds the text of the edit, CODING is the coding system the
 file was written in, EXPECTED is the text of the edit and DISK is the
@@ -181,7 +181,7 @@ buffer of the edit when it was not."
           positions)))))
 
 (defun yeah-edit--edit-validated (path old-str new-str expected-tick replace-all expected-version)
-  "Edit PATH replacing OLD-STR with NEW-STR.
+  "Edit PATH replacing OLD-STR with NEW-STR, or all of them when REPLACE-ALL.
 EXPECTED-TICK is an optional expected modification tick.  REPLACE_ALL controls
 whether all matches or exactly one match are accepted.  EXPECTED-VERSION is an
 optional expected version token of the file."
@@ -198,7 +198,7 @@ optional expected version token of the file."
          (refusal nil))
     (unless buffer
       (unless (file-exists-p expanded)
-        (user-error "edit: file does not exist: %s" expanded))
+        (user-error "Edit: file does not exist: %s" expanded))
       ;; The file belongs to an untrusted project.  Emacs runs the local
       ;; variables of a file and the directory-local variables of its
       ;; directory when it opens it, and that code is the code of the
@@ -284,7 +284,7 @@ optional expected version token of the file."
                     (yeah-edit--ok expanded buffer (length positions)))))))))))))
 
 (defun yeah-edit--edit (path old-str new-str &optional tick replace-all version)
-  "Return a structured result for a guarded edit of PATH.
+  "Return a structured result for the guarded edit of OLD-STR at PATH.
 OLD_STR must be nonempty.  NEW_STR may be empty.  TICK, when non-nil, must
 match `buffer-chars-modified-tick'.  REPLACE_ALL permits multiple matches.
 VERSION, when non-nil, must be the version token of the file as a read
@@ -292,17 +292,17 @@ reported it."
   (condition-case err
       (progn
         (unless (and (stringp path) (not (string= path "")))
-          (user-error "edit: path must be a nonempty string"))
+          (user-error "Edit: path must be a nonempty string"))
         (unless (and (stringp old-str) (not (string= old-str "")))
-          (user-error "edit: old_str must be a nonempty string"))
+          (user-error "Edit: old_str must be a nonempty string"))
         (unless (stringp new-str)
-          (user-error "edit: new_str must be a string"))
+          (user-error "Edit: new_str must be a string"))
         (when (and tick (not (integerp tick)))
-          (user-error "edit: tick must be an integer"))
+          (user-error "Edit: tick must be an integer"))
         (when (and replace-all (not (booleanp replace-all)))
-          (user-error "edit: replace_all must be a boolean"))
+          (user-error "Edit: replace_all must be a boolean"))
         (when (and version (not (stringp version)))
-          (user-error "edit: version must be a string"))
+          (user-error "Edit: version must be a string"))
         (yeah-edit--edit-validated path old-str new-str tick replace-all version))
     (error
      (yeah-result-error (error-message-string err)))))
@@ -317,13 +317,13 @@ read."
   (condition-case err
       (progn
         (unless (and (stringp path) (not (string= path "")))
-          (user-error "write: path must be a nonempty string"))
+          (user-error "Write: path must be a nonempty string"))
         (unless (stringp content)
-          (user-error "write: content must be a string"))
+          (user-error "Write: content must be a string"))
         (when (and overwrite (not (booleanp overwrite)))
-          (user-error "write: overwrite must be a boolean"))
+          (user-error "Write: overwrite must be a boolean"))
         (when (and version (not (stringp version)))
-          (user-error "write: version must be a string"))
+          (user-error "Write: version must be a string"))
         (let* ((expanded (expand-file-name path))
                (existed (file-exists-p expanded))
                (bytes (length (encode-coding-string content 'utf-8)))

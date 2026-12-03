@@ -112,7 +112,7 @@ stored shape is required."
                    (and (= (length input) 10)
                         (plist-member input :id)
                         (plist-member input :created-at))))
-    (user-error "yeah-input: malformed input plist"))
+    (user-error "Yeah-input: malformed input plist"))
   (let ((kind (plist-get input :kind))
         (prompt (plist-get input :prompt))
         (frozen (plist-get input :frozen))
@@ -123,19 +123,19 @@ stored shape is required."
                         (plist-get input :created-at)
                       (format-time-string "%Y-%m-%dT%H:%M:%S%z"))))
     (unless (memq kind '(ask steering))
-      (user-error "yeah-input: :kind must be `ask' or `steering'"))
+      (user-error "Yeah-input: :kind must be `ask' or `steering'"))
     (unless (stringp prompt)
-      (user-error "yeah-input: :prompt must be a string"))
+      (user-error "Yeah-input: :prompt must be a string"))
     (unless (yeah-input--plist-p frozen)
-      (user-error "yeah-input: :frozen must be a plist"))
+      (user-error "Yeah-input: :frozen must be a plist"))
     (unless (yeah-input--serializable-p frozen)
-      (user-error "yeah-input: :frozen must contain serializable data"))
+      (user-error "Yeah-input: :frozen must contain serializable data"))
     (unless (and (stringp id) (> (length id) 0))
-      (user-error "yeah-input: :id must be a nonempty string"))
+      (user-error "Yeah-input: :id must be a nonempty string"))
     (when (cl-find id existing
                    :key (lambda (entry) (plist-get entry :id))
                    :test #'string=)
-      (user-error "yeah-input: duplicate input id"))
+      (user-error "Yeah-input: duplicate input id"))
     (unless (and (stringp created-at) (> (length created-at) 0))
       (user-error "yeah-input: :created-at must be a nonempty string"))
     (list :kind kind :prompt prompt :frozen (copy-tree frozen)
@@ -162,7 +162,7 @@ A missing file is an empty queue.  Any invalid existing file signals
         (progn
           (when (> (file-attribute-size (file-attributes path))
                    yeah-input--max-bytes)
-            (user-error "pending input file exceeds the byte limit"))
+            (user-error "Pending input file exceeds the byte limit"))
           (with-temp-buffer
             (let ((coding-system-for-read 'utf-8-unix))
               (insert-file-contents path))
@@ -172,11 +172,11 @@ A missing file is an empty queue.  Any invalid existing file signals
               (setq data (read (current-buffer)))
               (skip-chars-forward " \t\r\n\f")
               (unless (eobp)
-                (user-error "pending input file contains trailing data"))
+                (user-error "Pending input file contains trailing data"))
               (unless (proper-list-p data)
-                (user-error "pending input file must contain a list"))
+                (user-error "Pending input file must contain a list"))
               (when (> (length data) yeah-input--max-entries)
-                (user-error "pending input file exceeds the entry limit"))
+                (user-error "Pending input file exceeds the entry limit"))
               (let (queue)
                 (dolist (input data)
                   (setq queue
@@ -192,12 +192,12 @@ A missing file is an empty queue.  Any invalid existing file signals
 (defun yeah-input--write-queue (session-id queue)
   "Atomically persist SESSION-ID's QUEUE with private permissions.
 An empty queue leaves no file behind: a missing file is an empty queue, and
-a file that says `nil' is the same thing written down once per session for
+a file whose value nil is written down once per session for
 ever.  The directory of the queues held thirty-three thousand such files on
 2026-12-01, and the sessions of the sessions of the tests are the half of
 it."
   (when (> (length queue) yeah-input--max-entries)
-    (user-error "yeah-input: pending input is limited to %d entries"
+    (user-error "Yeah-input: pending input is limited to %d entries"
                 yeah-input--max-entries))
   (if (null queue)
       ;; An empty queue leaves no file behind.
@@ -206,7 +206,7 @@ it."
           (delete-file path)))
     (let ((content (yeah-input--serialize queue)))
       (when (> (yeah-input--payload-bytes content) yeah-input--max-bytes)
-        (user-error "yeah-input: pending input exceeds %d UTF-8 bytes"
+        (user-error "Yeah-input: pending input exceeds %d UTF-8 bytes"
                     yeah-input--max-bytes))
       (let* ((directory (file-name-as-directory
                          (expand-file-name yeah-input-directory)))
@@ -237,7 +237,7 @@ input without evicting an older one."
          (queue (yeah-input--read-queue
                  (yeah-input--path session-id) session-id)))
     (when (>= (length queue) yeah-input--max-entries)
-      (user-error "yeah-input: pending input is limited to %d entries"
+      (user-error "Yeah-input: pending input is limited to %d entries"
                   yeah-input--max-entries))
     (let ((normalized (yeah-input--normalize input session-id queue)))
       (yeah-input--write-queue session-id (append queue (list normalized)))

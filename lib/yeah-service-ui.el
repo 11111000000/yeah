@@ -348,7 +348,7 @@ running while the person decides."
      (funcall respond nil))))
 
 (defun yeah-service-ui--send-prompt (prompt callback)
-  "Send PROMPT through this buffer's service session."
+  "Send PROMPT through this buffer's service session with CALLBACK."
   (unless (and yeah-service-ui--client yeah-service-ui--session-id)
     (user-error "No service session in this buffer"))
   (when yeah-service-ui--busy
@@ -546,7 +546,7 @@ init, so the model is the one the person uses.  NAME names the service;
 the default is \"default\".
 The person chooses the standing permissions of the service: `plan' lets
 the agent look but not touch, `build' asks the person for every effect
-(this buffer answers over the wire) and `allow' lets the agent edit."
+\(this buffer answers over the wire) and `allow' lets the agent edit."
   (interactive)
   (let* ((name (or name "default"))
          (existing (gethash name yeah-service--processes))

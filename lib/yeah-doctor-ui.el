@@ -44,7 +44,7 @@
         (t (list :status :ok :detail "Directory is writable"))))
 
 (defun yeah-doctor-ui--report ()
-  "Return the diagnostic checks as a list of plists.
+  "Return every diagnostic of the doctor as a list of plists.
 Each check has `:name', `:status', `:detail' and optional `:action'."
   (let ((checks nil))
     (cl-labels ((add (name status detail &optional action)
@@ -117,7 +117,8 @@ Each check has `:name', `:status', `:detail' and optional `:action'."
     (_ (cons "UNKNOWN" 'yeah-faces-metadata))))
 
 (defun yeah-doctor-ui--render (checks)
-  "Return the rendered diagnostic report CHECKS."
+  "Return the rendered diagnostic report of the doctor.
+CHECKS are the diagnostics that were run."
   (concat
    (propertize "Yeah Doctor\n\n" 'face 'yeah-faces-user-heading)
    (mapconcat

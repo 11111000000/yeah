@@ -30,8 +30,9 @@
   "How many identical mutating calls in a row indicate a possible loop.")
 
 (defun yeah-runtime-doom-loop-p (calls)
-  "Return non-nil when CALLS repeats one mutating call three times in a row.
-Read, glob and grep calls are inspection, so their repetition is legitimate."
+  "Return non-nil when one mutating call is repeated three times in a row.
+CALLS is the batch of requests the run brought.  Read, glob and grep calls
+are inspection, so their repetition is legitimate."
   (let ((run 0)
         (last nil)
         (found nil))
@@ -71,7 +72,7 @@ Read, glob and grep calls are inspection, so their repetition is legitimate."
       (funcall callback (list :ok nil :attempts attempt :output output))))))
 
 (defun yeah-runtime--attempt (command callback timeout attempt retries backoff)
-  "Run COMMAND once and hand its outcome to CALLBACK."
+  "Run COMMAND once with TIMEOUT and hand its outcome to CALLBACK."
   (let ((output "")
         (answered nil)
         (timed-out nil)

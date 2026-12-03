@@ -58,7 +58,7 @@ reflected in `docs/ARCHITECTURE.md', `docs/PLAN.md' and the relevant checks.")
 
 (defvar yeah-state--table nil
   "Hash table mapping state symbols to plist metadata.
-Used by `yeah-state-describe' and by the validator. Not used
+Used by `yeah-state-describe' and by the validator.  Not used
 by the loop itself.")
 
 (defun yeah-state--init-table ()
@@ -80,7 +80,7 @@ Idempotent."
   (puthash 'failed                  '(:category :term   :terminal t)   yeah-state--table)
   (dolist (state yeah-state-list)
     (unless (gethash state yeah-state--table)
-      (error "yeah-state: missing metadata for state %S" state))))
+      (error "Yeah-state: missing metadata for state %S" state))))
 
 (defun yeah-state-terminal-p (state)
   "Non-nil if STATE is a terminal state of the FSM.

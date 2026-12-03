@@ -105,7 +105,7 @@ around `yeah-context-summarize'.  Use `yeah-compact-run-async' for gptel."
         :projection-count (length (yeah-session-project session))))
 
 (defun yeah-compact-run (session target-chars &optional summarizer)
-  "Compact SESSION synchronously when SUMMARIZER answers immediately.
+  "Compact SESSION synchronously when SUMMARIZER answers, toward TARGET-CHARS.
 This function never pumps the event loop.  If no SUMMARIZER is supplied and
 the model responds asynchronously, it signals `user-error'; use
 `yeah-compact-run-async' in production."
@@ -123,7 +123,8 @@ the model responds asynchronously, it signals `user-error'; use
 (defun yeah-compact-run-async (session target-chars transport callback
                                         &optional live-p goal)
   "Compact SESSION with TRANSPORT and deliver the outcome to CALLBACK.
-TRANSPORT may be nil to use gptel or the configured test transport.  CALLBACK
+TARGET-CHARS is the size the summary aims for.  TRANSPORT may be nil to use
+gptel or the configured test transport.  CALLBACK
 receives (RESULT INFO).  A failed or blank summary leaves the journal unchanged
 and produces a result with an :error field; no empty summary is committed.
 When optional LIVE-P is non-nil, it is called before committing and can cancel

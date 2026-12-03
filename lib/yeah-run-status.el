@@ -31,7 +31,7 @@
   (/ (or seconds 0) 60.0))
 
 (defun yeah-run-status--text (facts)
-  "Return the text that tells what the run of FACTS has cost.
+  "Return the text of what the run of FACTS has cost.
 FACTS is the plist of the facts of the run; nil is the run that is not
 working now."
   (if (null facts)
@@ -58,7 +58,7 @@ call of a tool is the run that called it."
          "The task of the run is not known here.")))))
 
 (defun yeah-run-status-tools ()
-  "Return the specification of the tool that tells what the run has cost."
+  "Return the tool specification for the cost of the run."
   (list
    (list :name "run-status"
          :description

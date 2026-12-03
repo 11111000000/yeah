@@ -44,7 +44,7 @@
   "Map a service name to its process.")
 
 (defun yeah-service--emacs-program ()
-  "Return the program that runs the service Emacs.
+  "Return the program of the service Emacs.
 
 The service runs the SAME Emacs as the person: the binary that is
 running now, when the platform can name it.  A program name that the
@@ -116,7 +116,7 @@ The file contains the port number only; it is not a credential."
   (file-name-directory (or (locate-library "yeah-acp") "yeah-acp.el")))
 
 (defun yeah-service--rules-eval (rules)
-  "Return the Elisp that installs RULES in the service.
+  "Return the Elisp for the installation of RULES in the service.
 RULES is a list of permission rule plists, as `yeah-perm-rule-make'
 builds them; the service adds each of them to its own ruleset."
   (if (null rules)

@@ -48,7 +48,7 @@ broken bytes is better than a wire that carries nothing."
   (terpri))
 
 (defun yeah-wire-pump-until (predicate &optional timeout)
-  "Wait until PREDICATE returns non-nil or TIMEOUT seconds pass, and pump.
+  "Wait until PREDICATE return non-nil or TIMEOUT seconds pass, and pump.
 TIMEOUT defaults to 600 seconds.  Return non-nil when the predicate held.
 The wait sleeps between the turns of the loop: waiting is not working, and
 a wait that polls the event loop without a sleep burns a whole core while

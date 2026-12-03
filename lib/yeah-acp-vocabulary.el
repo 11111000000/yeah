@@ -16,8 +16,8 @@
   "Version of the ACP protocol Yeah speaks.")
 
 (defconst yeah-acp-queue-events-key "yeah.queueEvents"
-  "Key in the `_meta' of the client capabilities that asks for Yeah's queue
-events.  The queue events are not part of ACP: a client that does not know
+  "Key in the `_meta' of the client capabilities that asks for the queue events.
+The queue events are not part of ACP: a client that does not know
 them refuses the whole update, so they travel only to a client that asked
 for them.")
 
@@ -37,8 +37,8 @@ session; a client that announces nothing is served plain ACP."
   (list :_meta (list yeah-acp-queue-events-capability t)))
 
 (defconst yeah-acp-outcome-key "yeah.runOutcome"
-  "Key in the `_meta' of the client capabilities that asks for the outcome of a
-run: the nudge that pushed it, the run that ended without an effect and the
+  "Key in the `_meta' of the client capabilities that asks for the outcome.
+The outcome of a run: the nudge that pushed it, the run that ended without
 error that stopped it.  The outcome of a run is Yeah's own vocabulary, and a
 client that does not ask for it is served plain ACP.")
 
@@ -50,8 +50,8 @@ so the key of the announcement is this keyword and not the plain symbol of
 the same name.")
 
 (defun yeah-acp-outcome-capabilities ()
-  "Return the capabilities a client announces to understand the outcome of a
-run.  The announcement travels in the `_meta' of the capabilities of the
+  "Return the capabilities a client announces to understand the outcome.
+The announcement travels in the `_meta' of the capabilities of the
 client: the outcome of a run is not ACP, so a client that does not ask for it
 never sees it.  The plugin of the orchestrator announces it and translates
 what comes back into what the orchestrator shows."
@@ -65,8 +65,8 @@ a run spent are not here -- they travel as `usage_update', which is a part of
 ACP.")
 
 (defconst yeah-acp-usage-key "yeah.usage"
-  "Key in the `_meta' of the client capabilities that asks for the tokens of a
-turn.  The tokens of a turn are the vocabulary of Yeah: the provider of the
+  "Key in the `_meta' of the client capabilities that asks for the tokens.
+The tokens of a turn are the vocabulary of Yeah: the provider of the
 model reports them, and the kernel does not count them itself.  A client that
 does not ask for them is served plain ACP.")
 

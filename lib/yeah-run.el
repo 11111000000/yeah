@@ -83,7 +83,7 @@ registers does not appear in another."
 (cl-defun yeah-run-context-create (&key placement root session transport
                                     answerer rules budget deadline input
                                     steer-source on-done max-nudges id)
-  "Return a run context for one run.
+  "Return a run context for one run, with the run id ID.
 
 PLACEMENT names where the run lives.  ROOT is the root of the workspace
 of the run: the place the work happens, and the boundary of the paths

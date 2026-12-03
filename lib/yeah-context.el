@@ -118,7 +118,7 @@ characters, and the content of a file does not."
         (t yeah-context-result-limit)))
 
 (defun yeah-context--fold-marker-of (omitted length lines)
-  "Return the marker that says that OMITTED characters of LENGTH are not shown.
+  "Return the marker for the OMITTED characters of LENGTH that are not shown.
 LINES is the number of lines the whole result has."
   (format yeah-context--fold-marker omitted length lines))
 
@@ -175,7 +175,7 @@ reads and cannot use."
 ;;;; Projections of records
 
 (defun yeah-context-record-text (record)
-  "Return the text of RECORD as the model reads it.
+  "Return the model's text of RECORD.
 The payload of a record is folded with the limit of the context: the model
 reads the beginning and the end of a result and not the whole of it.  The
 arguments of a call are folded with the same limit, for the same reason.
@@ -186,7 +186,7 @@ and the summarizer of the next compaction reads it.  A summary that is read
 whole is carried into the summary that follows it, and the summary of a run
 grows without bound: the live run of 2026-11-30 wrote four summaries in
 thirty-five minutes, and each of them was longer than the one before it
-(9 996, 12 639, 13 455 and 16 949 characters).  A fold of the summary keeps
+\(9 996, 12 639, 13 455 and 16 949 characters).  A fold of the summary keeps
 the goal of the work and the plan of the work that is left, and leaves the
 rest of it out, so that the summary stops growing.
 
@@ -214,7 +214,7 @@ of the same text."
     (format "%S" text)))
 
 (defun yeah-context-record-tokens-as-read (record)
-  "Return the estimated token count of RECORD as the model reads it."
+  "Return the model's estimated token count of RECORD."
   (yeah-context-estimate-tokens (yeah-context-record-text record)))
 
 (defconst yeah-context-window-budget 24000
@@ -386,7 +386,7 @@ the run holds, for the tools that measure the run and not the model."
             :total (+ reported calibrated)))))
 
 (defun yeah-context-size (records)
-  "Return the estimated tokens of the context of a run that holds RECORDS.
+  "Return the estimated tokens of the context around RECORDS.
 
 The context is what the model reads, and what the model reads is bounded:
 the transcript of the run keeps the summary of the last compaction and the
@@ -437,7 +437,7 @@ whole, defaulting to one quarter of the default token budget."
     projected))
 
 (defun yeah-context-prune-session (session &optional keep-chars)
-  "Record a pruning event for SESSION and return its projected records."
+  "Record the KEEP-CHARS pruning event of SESSION, and return its projection."
   (let ((keep (or keep-chars (/ yeah-context-default-budget 4))))
     (yeah-events-write session "pruning" :keep-chars keep)
     (yeah-context-prune (yeah-session-project session) keep)))
@@ -502,7 +502,7 @@ answered twice does not compact the context twice."
                             info)))))))
 
 (defun yeah-context-summarize (text &optional transport)
-  "Return a summary only when TRANSPORT answers synchronously.
+  "Return a summary of TEXT only when TRANSPORT answers synchronously.
 This compatibility wrapper never waits.  For real asynchronous providers use
 `yeah-context-summarize-async'.  A pending or failed answer signals
 `user-error' instead of producing an empty authoritative summary."

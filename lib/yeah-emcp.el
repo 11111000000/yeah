@@ -61,7 +61,7 @@ Naming a tool id publishes it as well; the id must exist in the registry."
   :group 'yeah-emcp)
 
 (defsubst yeah-emcp--spec-p (spec)
-  "Return non-nil when SPEC looks like a valid tool spec plist."
+  "Return non-nil when SPEC is a valid tool spec plist."
   (and (consp spec)
        (stringp (plist-get spec :id))
        (stringp (plist-get spec :description))
@@ -69,7 +69,7 @@ Naming a tool id publishes it as well; the id must exist in the registry."
        (functionp (plist-get spec :handler))))
 
 (defun yeah-emcp-register-tool (spec)
-  "Register SPEC in the emacs tool registry and return SPEC.
+  "Register SPEC in the Emacs tool registry and return SPEC.
 Signals `user-error' when SPEC is malformed or the id is taken."
   (unless (yeah-emcp--spec-p spec)
     (signal 'user-error
@@ -98,7 +98,7 @@ server does not read what the person and the harness wrote down."
          (derived-mode-p 'yeah-journal-mode))))
 
 (defun yeah-emcp--buffer-list (args)
-  "Return the names of live buffers matching the optional prefix."
+  "Return the names of live buffers matching the optional prefix in ARGS."
   (let* ((prefix (yeah-emcp--arg args :prefix))
          (buffers (seq-remove #'yeah-emcp--journal-buffer-p (buffer-list))))
     (mapcar #'buffer-name
@@ -195,7 +195,7 @@ tool of the surface."
       (if first (file-relative-name first root) ""))))
 
 (defun yeah-emcp--magit-status (args)
-  "Return the Magit status of the current repository, or an explanation."
+  "Return the Magit status of the repository from ARGS, or an explanation."
   (ignore args)
   (if (and (fboundp 'magit-status) (fboundp 'magit-mode-get-buffers))
       (with-current-buffer (car (magit-mode-get-buffers))
@@ -209,7 +209,7 @@ tool of the surface."
     (format "%S" value)))
 
 (defun yeah-emcp--ensure-built-ins ()
-  "Register the built-in emacs tools, idempotently."
+  "Register the built-in Emacs tools, idempotently."
   (unless yeah-emcp--built-in-p
     (dolist (entry
              (list (list "emacs__buffer_list"
@@ -282,7 +282,7 @@ through `yeah-emcp-publish-extra-tools'."
                  (list (format "yeah-emcp-handle-call: %S raised: %S" id err))))))))
 
 (defun yeah-emcp--reset-for-test ()
-  "Drop every registration for tests."
+  "Drop every registration for test."
   (clrhash yeah-emcp--registry)
   (setq yeah-emcp--order nil
         yeah-emcp--built-in-p nil))

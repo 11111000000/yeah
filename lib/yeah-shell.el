@@ -27,8 +27,8 @@
   "Prompt string for the Yeah REPL.")
 
 (defvar yeah-shell--history (make-ring 200)
-  "History ring for Yeah REPL input. Bounded size; oldest
-entries are dropped as new ones are added.")
+  "History ring for Yeah REPL input, of bounded size.
+The oldest entries are dropped as new ones are added.")
 
 (defun yeah-shell-history ()
   "Return the current Yeah shell history as a list (oldest first)."
@@ -76,7 +76,7 @@ entries are dropped as new ones are added.")
     buf))
 
 (defun yeah-shell-send-input (input)
-  "Send INPUT to the agent loop. Stub: echo back and append to history."
+  "Send INPUT to the agent loop.  Stub: echo back and append to history."
   (interactive "sYeah> ")
   (let ((buf (yeah-shell--ensure-buffer)))
     (when (buffer-live-p buf)

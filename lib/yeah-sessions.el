@@ -9,15 +9,15 @@
 
 ;;; Commentary:
 ;;
-;; A log of a run is a file. A project has many of them, and a person
+;; A log of a run is a file.  A project has many of them, and a person
 ;; needs three things about them: which ones there are, what any of them
 ;; cost, and what happens when a run is continued from a point other than
 ;; the end.
 ;;
-;; The tree is the honest answer to the third. A session is not a line
+;; The tree is the honest answer to the third.  A session is not a line
 ;; but a path: to continue from an earlier point is to take the path that
 ;; ends there and to let the rest of the line be the path that was
-;; abandoned. Nothing is deleted — the abandoned path is still in the log
+;; abandoned.  Nothing is deleted — the abandoned path is still in the log
 ;; — and the branch is what the next appends build on.
 
 ;;; Code:
@@ -90,7 +90,7 @@ second source of truth."
 
 (defun yeah-sessions-branch (records at)
   "Return the branch of RECORDS that ends at the record AT.
-AT is the identifier of a record. The records after it are the path that
+AT is the identifier of a record.  The records after it are the path that
 was abandoned: they are kept, and they are reported as the branch that
 was left, so that nothing disappears and the choice is visible."
   (let ((path nil)

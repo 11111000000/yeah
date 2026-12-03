@@ -44,7 +44,7 @@ output held outside the model context."
         :metadata metadata))
 
 (defun yeah-result-error (message &optional metadata artifacts)
-  "Return a failed result with printable MESSAGE and optional METADATA."
+  "Return a failed result with printable MESSAGE, METADATA and ARTIFACTS."
   (list :ok nil
         :content nil
         :error (if (stringp message) message (format "%S" message))
@@ -85,7 +85,7 @@ output held outside the model context."
       file)))
 
 (defun yeah-result-from-output (content &optional limit metadata)
-  "Return a bounded result for tool output CONTENT.
+  "Return a bounded result for tool output CONTENT with METADATA.
 When CONTENT exceeds LIMIT (default `yeah-result-output-limit'), write the
 full text to a private artifact and return its tail inline.
 
@@ -109,7 +109,7 @@ not hold it either."
         (yeah-result-ok tail metadata t (list artifact))))))
 
 (defun yeah-result-bound (value limit)
-  "Return VALUE with the output the model reads bounded by LIMIT characters.
+  "Return VALUE with the output bounded for the model by LIMIT characters.
 LIMIT is the number of characters of the output of the tool that reach the
 model.  The whole text of an output that does not fit goes into a private
 artifact and the model reads the tail of it, exactly as

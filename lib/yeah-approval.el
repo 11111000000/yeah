@@ -9,25 +9,25 @@
 
 ;;; Commentary:
 ;;
-;; A run of the agent may have a person at the keyboard or may not. Both
+;; A run of the agent may have a person at the keyboard or may not.  Both
 ;; are normal, and the kernel must not know which it is: it asks, and
-;; something answers. The something is the ANSWERER, and it is handed to
+;; something answers.  The something is the ANSWERER, and it is handed to
 ;; the kernel the way the transport is handed to it.
 ;;
 ;; There are two kinds of answerer:
 ;;
-;;   * the POLICY, which answers from the rules. It is the answerer of a
+;;   * the POLICY, which answers from the rules.  It is the answerer of a
 ;;     run with nobody watching: it allows what the rules allow and
-;;     refuses everything else. A run without a person does not ask a
+;;     refuses everything else.  A run without a person does not ask a
 ;;     question it cannot answer; it answers it from the rules.
 ;;
 ;;   * the PERSON, who answers with one of the answers of the kernel:
-;;     `once', `session', `project', `global' or `reject'. ONCE is for this
-;;     call and is forgotten. SESSION is for the carrier of the path that
+;;     `once', `session', `project', `global' or `reject'.  ONCE is for this
+;;     call and is forgotten.  SESSION is for the carrier of the path that
 ;;     asks: the rules of the run, of the session, or of the process.
 ;;     PROJECT is for the file of the project and GLOBAL for the file of the
-;;     user. The answer is written into the rules, and the rules are what
-;;     the policy reads. REJECT is for this call, and it is not remembered.
+;;     user.  The answer is written into the rules, and the rules are what
+;;     the policy reads.  REJECT is for this call, and it is not remembered.
 ;;     The legacy name `always' is read as the answer `session'.
 ;;
 ;; So the two kinds are not two truths about what may happen: the person
@@ -88,8 +88,8 @@ asks for.
 The alias is written here, next to the dictionary, and nowhere else.")
 
 (defconst yeah-approval--carrier 'global
-  "The carrier of the rules a plain answer writes: the rules of the
-process.  The scope of that carrier is the scope of a plain answer.")
+  "The carrier of the rules a plain answer writes: the rules of the process.
+The scope of that carrier is the scope of a plain answer.")
 
 ;;;; The vocabulary of replies
 
@@ -300,7 +300,7 @@ refusal.")
        t))
 
 (defun yeah-approval-journal-write-decision (request)
-  "Return the decision of a write into the journal of the run, or nil.
+  "Return the decision for REQUEST, a write into the journal of the run, or nil.
 The write is allowed and says why it needed no question: the journal of the
 run is the bookkeeping of the run, and a note the run writes to itself
 changes nothing outside it."
@@ -310,7 +310,7 @@ changes nothing outside it."
                           (plist-get request :action)))))
 
 (defun yeah-approval-no-question-decision (request)
-  "Return the decision of a request that needs no question, or nil.
+  "Return the decision for REQUEST when no question is needed, or nil.
 A safe read and a write into the journal of the run need no question: the
 first changes nothing, and the second changes the bookkeeping of the run and
 nothing else.  Every other request is asked about."
@@ -344,7 +344,7 @@ of DECISION is used when it is not.  The rule says where it lives."
 (defun yeah-approval-policy-decision (request)
   "Answer REQUEST from the rules.
 This is the answerer of a run with nobody at the keyboard: it allows
-what the rules allow and refuses everything else. A question that
+what the rules allow and refuses everything else.  A question that
 nobody is there to answer is answered by the rules, and the rules
 refuse what they do not name."
   (let ((action (plist-get request :action))
@@ -500,7 +500,7 @@ CALLBACK is called exactly once, with the decision of the answer.
 
 ANSWERER is either an ordinary answerer — a function of REQUEST that
 answers at once — or one marked by `yeah-approval-async': a function of
-(REQUEST DONE) that calls DONE with the decision whenever the answer
+\(REQUEST DONE) that calls DONE with the decision whenever the answer
 arrives.  A second answer is ignored.  An answerer that fails, a
 decision that is not a decision, and a question that is not answered
 within the timeout of a marked answerer become refusals that say why.

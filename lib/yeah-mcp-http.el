@@ -39,8 +39,8 @@
   "The version of the protocol of MCP that the kernel speaks.")
 
 (defcustom yeah-mcp-http-timeout 30
-  "How long the kernel waits for the answer of an MCP server over HTTP, in
-seconds.  A server that does not answer in this time is a server the session
+  "The seconds the kernel waits for the answer of an MCP server over HTTP.
+A server that does not answer in this time is a server the session
 cannot use: the session is refused rather than opened without the tools the
 client asked for."
   :type 'number
@@ -204,7 +204,7 @@ answer in the wrong place."
   (yeah-mcp-http--events client))
 
 (defun yeah-mcp-http--plain (client)
-  "Read the body of an answer that comes whole."
+  "Read the body of an answer that CLIENT received whole."
   (let ((pending (yeah-mcp-http-pending client)))
     (setf (yeah-mcp-http-pending client) "")
     (setf (yeah-mcp-http-body client)
@@ -216,7 +216,7 @@ answer in the wrong place."
         (setf (yeah-mcp-http-finished client) t)))))
 
 (defun yeah-mcp-http--chunks (client)
-  "Read the body of an answer that comes in pieces."
+  "Read the body of an answer that CLIENT received in pieces."
   (let ((stop nil))
     (while (and (not stop)
                 (not (yeah-mcp-http-finished client))

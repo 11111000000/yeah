@@ -38,7 +38,7 @@
   text)
 
 (defun yeah-compose-history-list ()
-  "Return remembered prompts, newest first."
+  "Return what the shell remembers, newest first."
   (ring-elements yeah-compose--history))
 
 (defun yeah-compose--history-nth (index)

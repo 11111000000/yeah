@@ -213,7 +213,7 @@ Waits up to TIMEOUT seconds (default 10) for the socket to appear."
 
 ;;;###autoload
 (defun yeah-client-request (client method params on-answer)
-  "Send a request with METHOD and PARAMS; ON-ANSWER gets (RESULT ERROR)."
+  "Send a CLIENT request with METHOD and PARAMS; ON-ANSWER gets (RESULT ERROR)."
   (let ((id (cl-incf (yeah-client-counter client))))
     (puthash id on-answer (yeah-client-pending client))
     (yeah-client--send client (list :jsonrpc "2.0" :id id
@@ -222,7 +222,7 @@ Waits up to TIMEOUT seconds (default 10) for the socket to appear."
 
 ;;;###autoload
 (defun yeah-client-notify (client method params)
-  "Send a notification with METHOD and PARAMS."
+  "Send a CLIENT notification with METHOD and PARAMS."
   (yeah-client--send client (list :jsonrpc "2.0"
                                   :method method :params params)))
 

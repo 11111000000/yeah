@@ -63,7 +63,7 @@ updates."
   (if (stringp text) (substring-no-properties text) (format "%s" text)))
 
 (defun yeah-journal--line (text &optional face)
-  "Return one rendered LINE with optional FACE."
+  "Return one rendered LINE of TEXT with optional FACE."
   (if face
       (propertize text 'face face)
     text))
@@ -514,7 +514,7 @@ BUFFER-NAME names the transcript buffer.  Return the journal."
 ;;;; Navigation and commands
 
 (defun yeah-journal--next-block (journal direction)
-  "Move to the next block in DIRECTION."
+  "Move to the next block in DIRECTION within the JOURNAL buffer."
   (let* ((buffer (yeah-journal-buffer journal))
          (entries (sort (copy-sequence (hash-table-values (yeah-journal-blocks journal)))
                         (lambda (left right)
