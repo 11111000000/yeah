@@ -27,6 +27,9 @@ const launch: YeahLaunch = {
   models: ["MiniMax-M3.1-Flash"],
   host: "api.minimax.io",
   endpoint: "/v1/chat/completions",
+  glmHost: "",
+  glmEndpoint: "",
+  glmModels: [],
   profile: "build",
   dataHome: "",
 };

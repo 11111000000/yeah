@@ -28,6 +28,12 @@ export interface YeahLaunch {
   host: string;
   /** Эндпоинт провайдера. */
   endpoint: string;
+  /** Хост второго аккаунта (GLM); пусто — аккаунта нет. */
+  glmHost: string;
+  /** Эндпоинт второго аккаунта. */
+  glmEndpoint: string;
+  /** Модели второго аккаунта; пусто — аккаунта нет. */
+  glmModels: readonly string[];
   /** Профиль разрешений: `plan` запрещает, `build` спрашивает человека. */
   profile: "plan" | "workspace" | "build" | "auto";
   /** Каталог данных Yeah; пусто — умолчание ядра. */
@@ -43,6 +49,10 @@ export const ENV = {
   host: "YEAH_ACP_HOST",
   endpoint: "YEAH_ACP_ENDPOINT",
   key: "YEAH_ACP_KEY",
+  glmHost: "YEAH_ACP_GLM_HOST",
+  glmEndpoint: "YEAH_ACP_GLM_ENDPOINT",
+  glmModels: "YEAH_ACP_GLM_MODELS",
+  glmKey: "YEAH_ACP_GLM_KEY",
   profile: "YEAH_ACP_PROFILE",
   dataHome: "YEAH_ACP_DATA_HOME",
   /** Путь сокета, на котором сервис слушает ACP. */
@@ -108,10 +118,48 @@ const CORE_SETUP = `  (dolist (dir (list (getenv "${ENV.lib}") (getenv "${ENV.gp
                 :endpoint api-endpoint
                 :key key
                 :models (mapcar #'intern names)))))
-    (setq gptel-model
+  (setq gptel-model
           (intern (if (and model (not (string-empty-p model)))
                      model
                    (car names))))
+  ;; Второй аккаунт — второй бэкенд и маршруты его моделей.  Модель, которую
+  ;; клиент называет с префиксом аккаунта (glm/glm-5.3-flash), ядро ведёт
+  ;; на бэкенде этого аккаунта под голым именем; имя без маршрута едет на
+  ;; бэкенд сервиса, как раньше.  Аккаунт без ключа или без моделей — не
+  ;; аккаунт: пустая переменная окружения значит отсутствие значения.
+  (let ((glm-host (getenv "${ENV.glmHost}"))
+        (glm-endpoint (getenv "${ENV.glmEndpoint}"))
+        (glm-key (getenv "${ENV.glmKey}"))
+        (glm-raw (getenv "${ENV.glmModels}")))
+    (when (and glm-key (not (string-empty-p glm-key))
+               glm-host (not (string-empty-p glm-host))
+               glm-raw (not (string-empty-p glm-raw)))
+      (require 'yeah-model)
+      (let* ((glm-names (split-string glm-raw "," t "[ \t]+"))
+             (glm-api-endpoint (if (and glm-endpoint
+                                        (not (string-empty-p glm-endpoint)))
+                                   glm-endpoint
+                                 "/api/v1/responses"))
+             (glm-backend
+              (if (string-match-p "responses" glm-api-endpoint)
+                  (gptel-make-openai-responses "paseo-glm"
+                    :host glm-host
+                    :endpoint glm-api-endpoint
+                    :key glm-key
+                    :models (mapcar #'intern glm-names))
+                (gptel-make-openai "paseo-glm"
+                  :host glm-host
+                  :endpoint glm-api-endpoint
+                  :key glm-key
+                  :models (mapcar #'intern glm-names)))))
+        (setq yeah-model-backends
+              (append
+               (mapcar (lambda (glm-name)
+                         (list :name (concat "glm/" glm-name)
+                               :backend glm-backend
+                               :model (intern glm-name)))
+                       glm-names)
+               yeah-model-backends)))))
     (require 'yeah-perm)
     (require 'yeah-acp)
 	    (dolist (rule (yeah-perm-profile (if (and profile (not (string-empty-p profile)))
@@ -155,6 +203,7 @@ export function serviceCommand(launch: YeahLaunch): readonly [string, ...string[
 export function launchEnv(
   launch: YeahLaunch,
   key: string,
+  glmKey = "",
   base: NodeJS.ProcessEnv = process.env,
 ): Record<string, string> {
   const env: Record<string, string> = {};
@@ -168,6 +217,13 @@ export function launchEnv(
   env[ENV.host] = launch.host;
   env[ENV.endpoint] = launch.endpoint;
   env[ENV.key] = key;
+  // Запуск без второго аккаунта — запуск, у которого этих полей нет:
+  // драйвер проверки и старые вызывающие передают запуск целиком, и пустая
+  // переменная окружения значит отсутствие значения, а не значение.
+  env[ENV.glmHost] = launch.glmHost ?? "";
+  env[ENV.glmEndpoint] = launch.glmEndpoint ?? "";
+  env[ENV.glmModels] = (launch.glmModels ?? []).join(",");
+  env[ENV.glmKey] = glmKey;
   env[ENV.profile] = launch.profile;
   env[ENV.dataHome] = launch.dataHome;
   const emacsDir = path.dirname(launch.emacs);

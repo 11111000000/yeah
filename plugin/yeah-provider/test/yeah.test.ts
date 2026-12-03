@@ -25,6 +25,9 @@ const launch: YeahLaunch = {
   models: ["MiniMax-M3.1-Flash", "MiniMax-M2"],
   host: "api.minimax.io",
   endpoint: "/v1/chat/completions",
+  glmHost: "api.z.ai",
+  glmEndpoint: "/api/v1/responses",
+  glmModels: ["glm-5.3-flash", "glm-5.3"],
   profile: "build",
   dataHome: "",
 };
@@ -65,14 +68,22 @@ test("пустая переменная окружения — это отсут
 
 test("ключ провайдера не попадает в команду", () => {
   const secret = "sk-test-secret-value";
-  const env = launchEnv(launch, secret, {});
+  const env = launchEnv(launch, secret, "sk-test-glm-value", {});
   assert.equal(env[ENV.key], secret);
+  assert.equal(env[ENV.glmKey], "sk-test-glm-value");
+  assert.equal(env[ENV.glmModels], "glm-5.3-flash,glm-5.3");
   assert.ok(!acpCommand(launch).join(" ").includes(secret));
   assert.ok(!LAUNCH_FORM.includes(secret));
+  assert.ok(!LAUNCH_FORM.includes("sk-test-glm-value"));
 });
 
 test("окружение запуска несёт пути ядра и профиль", () => {
-  const env = launchEnv({ ...launch, profile: "plan", dataHome: "/tmp/yeah-data" }, "k", {});
+  const env = launchEnv(
+    { ...launch, profile: "plan", dataHome: "/tmp/yeah-data" },
+    "k",
+    "",
+    {},
+  );
   assert.equal(env[ENV.profile], "plan");
   assert.equal(env[ENV.dataHome], "/tmp/yeah-data");
   assert.equal(env[ENV.lib], launch.lib);
@@ -84,12 +95,12 @@ test("окружение запуска несёт пути ядра и проф
 
 test("запуск не мутирует окружение плагина", () => {
   const before = process.env[ENV.key];
-  launchEnv(launch, "sk-test-secret-value", {});
+  launchEnv(launch, "sk-test-secret-value", "", {});
   assert.equal(process.env[ENV.key], before);
 });
 
 test("каталог Emacs попадает в PATH", () => {
-  const env = launchEnv(launch, "k", { PATH: "/usr/bin" });
+  const env = launchEnv(launch, "k", "", { PATH: "/usr/bin" });
   assert.equal(env.PATH, `/nix/store/whatever/bin${path.delimiter}/usr/bin`);
 });
 

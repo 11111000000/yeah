@@ -75,6 +75,22 @@ export const yeahSettings = defineSettings({
     serviceName: z.string().max(200).default("paseo"),
     /** Файл окружения с ключом провайдера; вне дерева репозитория. */
     keyFile: z.string().max(4096).default("~/.config/yeah/live.env"),
+    /**
+     * Второй аккаунт провайдера — GLM (Z.ai).
+     *
+     * Аккаунт живёт рядом с первым: ядро получает два бэкенда, и модель
+     * второго аккаунта клиент называет с префиксом `glm/` (`glm/glm-5.3-flash`),
+     * как в конфиге codex (`zai_3/glm-5.3-flash`).  Пустой список моделей
+     * или пустой ключ — отсутствие аккаунта, а не аккаунт без моделей.
+     */
+    /** Хост второго аккаунта. */
+    glmHost: z.string().max(200).default("api.z.ai"),
+    /** Эндпоинт второго аккаунта: Responses API Z.ai. */
+    glmEndpoint: z.string().max(4096).default("/api/v1/responses"),
+    /** Модели второго аккаунта: список через запятую. */
+    glmModels: z.string().max(2000).default("glm-5.3-flash,glm-5.3"),
+    /** Файл окружения с ключом второго аккаунта; вне дерева репозитория. */
+    glmKeyFile: z.string().max(4096).default("~/.config/yeah/live-glm.env"),
     /** Каталог данных Yeah; пусто — умолчание ядра. */
     dataHome: z.string().max(4096).default(""),
   }),
@@ -97,4 +113,26 @@ export function yeahModelsOf(values: YeahSettingsValues): string[] {
     .filter((name) => name.length > 0);
   const models = listed.length > 0 ? listed : [values.model];
   return models.includes(values.model) ? models : [values.model, ...models];
+}
+
+/** Модели второго аккаунта: те, что перечислены в `glmModels`. */
+export function yeahGlmModelsOf(values: YeahSettingsValues): string[] {
+  return values.glmModels
+    .split(",")
+    .map((name) => name.trim())
+    .filter((name) => name.length > 0);
+}
+
+/**
+ * Каталог провайдера: модели первого аккаунта без префикса и модели второго
+ * с префиксом своего аккаунта (`glm/glm-5.3-flash`).
+ *
+ * Префикс — это имя аккаунта, а не часть имени модели: ядро читает его из
+ * маршрута и передаёт в аккаунт голое имя.  Первая модель каталога — модель
+ * запуска первого аккаунта, поэтому дефолт провайдера не меняется.
+ */
+export function yeahCatalogModels(values: YeahSettingsValues): string[] {
+  const glm = yeahGlmModelsOf(values).map((name) => `glm/${name}`);
+  const catalog = [...yeahModelsOf(values), ...glm];
+  return [...new Set(catalog)];
 }
