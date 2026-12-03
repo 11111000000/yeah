@@ -1,0 +1,22 @@
+{
+  "id": "wave-159",
+  "title": "the map of lib",
+  "intent": "lib/ grew to seventy-six files, and the names of five families do not say what separates them: yeah-proc and yeah-process, four session files, three run files, five MCP surfaces, and two generations of delegation.  The wave carries docs/MODULES.md -- one line per module, in seven families, with the confusable families named and separated -- so a newcomer, a person or an agent, finds the part it needs without reading the tree.  The map is held honest by a check: every file of lib/ is named in the map, and every .el name the map carries is a file of lib/.",
+  "touches": [
+    "docs/MODULES.md",
+    "tests/checks/check-the-module-map-covers-lib.el",
+    "spec.json",
+    "docs/PLAN.md",
+    "waves/wave-159.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-module-map-covers-lib.el"
+  ],
+  "claims": [
+    "the-module-map-covers-lib"
+  ],
+  "commitment": [],
+  "objection": "The first objection: a map written by hand drifts, exactly like the diagrams the current gate is red about.  The answer: the drift is exactly what the claim holds -- the check refuses a map that misses a module or names a phantom, so the next wave that adds a file must edit the map or the gate goes red; the price of the map is one line per new module.  The second objection: families are a reading order, not the require graph -- a reader may take the family for a module boundary.  The answer: the map says in its head that a family is navigation and not a rule, and the acyclicity of the require graph stays where it is checked (ELISP_BEST_PRACTICES §1.3).  The third objection: renames would remove the confusion at the root, and a map only describes it.  The answer: renames of loaded files churn every require and every claim scope for a reading gain a page gives at a twentieth of the price; renames stay open for the pairs the map cannot make readable.",
+  "refuted_by": "",
+  "note": "The check passes in about a fifth of a second.  Its control (the yeah-turn.el line deleted from the map) bit: the check named the module the map had lost and exited 1.  The first run of the check on the real tree failed honestly: the map's own head named the check file with its .el extension, and the phantom rule refused it -- the check reads names, and it read itself.  The head now names the check without the extension.  The generator of the first draft refused to lie about coverage: a missing yeah entry stopped the write before the file existed."
+}

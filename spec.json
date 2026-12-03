@@ -5983,6 +5983,29 @@
       "register": "fact",
       "control": "sed -i '/^;;;; /d' lib/yeah-turn.el",
       "waiver": null
+    },
+    {
+      "id": "the-module-map-covers-lib",
+      "text": "docs/MODULES.md names every file of lib/ exactly as a family map, and every .el name it carries is a file of lib/",
+      "scope": [
+        "docs/MODULES.md", "tests/checks/check-the-module-map-covers-lib.el",
+        "lib/"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-module-map-covers-lib.el"
+        }
+      ],
+      "falsifier": "the map misses a module of lib, or names a file lib does not hold",
+      "register": "fact",
+      "control": "sed -i '/^- `yeah-turn.el` — one turn/d' docs/MODULES.md",
+      "waiver": null
     }
   ]
 }
