@@ -100,6 +100,10 @@ optimistic.
   push of anything else, and any other change of the machine, is asked for
   as before.  The steps are in "The merge into main" below and in
   `docs/ENGINEERING.md`.
+- **The full gate is the pre-merge gate.**  Before the merge into `main`,
+  `./scripts/dev gate` runs and answers green; a red or unknown verdict
+  stops the merge (unknown is not pass).  Per-wave work answers
+  `gate-fast`; the full gate is not run per wave.
 
 The detailed rationale and additional rules are in `docs/ENGINEERING.md` and
 `ELISP_BEST_PRACTICES.md`. Update documentation whenever behavior changes;
@@ -139,6 +143,14 @@ The gate is one foreground runner.  `./scripts/dev gate` is `scripts/gate`; the
 gate waits for the run of the method instead of watching it.  No runner in this
 repository polls a log to find out whether a run is alive, and no runner holds a
 command that sleeps.
+
+The cadence of the two gates is fixed by the owner (2026-12-03): **the full
+gate runs only before a merge into `main`**.  Per-wave work answers
+`./scripts/dev gate-fast` (the claims the wave touched) plus the unit tests
+and the byte-compilation; the map verdict of the loop may stay unknown --
+unknown is not pass, and the pre-merge gate is what proves the merge.  Do not
+run the full gate per wave: on this host it costs 15--25 minutes and races
+with concurrent writes to the checkout.
 
 | Runner | What it owns |
 |---|---|
