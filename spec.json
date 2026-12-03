@@ -6209,6 +6209,72 @@
       "register": "fact",
       "control": "sed -i 's/(round (\\* 1000 (- (float-time) started)))/0/' lib/yeah-turn.el",
       "waiver": null
+    },
+    {
+      "id": "grep-takes-a-file-scope",
+      "text": "the grep tool searches one named file as well as a directory, and a file without matches answers no matches, not a refusal about a directory",
+      "scope": [
+        "lib/yeah-files.el", "tests/unit/test-yeah-files-grep-file-scope.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-files-grep-file-scope.el"
+        }
+      ],
+      "falsifier": "the file scope is routed to the directory search and the readable file is refused as an unreadable directory again",
+      "register": "fact",
+      "control": "sed -i 's/(yeah-files--grep-single-file pattern directory limit)/(yeah-files--grep-directory pattern directory limit)/' lib/yeah-files.el",
+      "waiver": null
+    },
+    {
+      "id": "the-exit-of-a-job-is-a-field",
+      "text": "the tool-end record of a bash call carries the exit of the job as the field exit_code, taken from the metadata of the settled job",
+      "scope": [
+        "lib/yeah-turn.el", "tests/unit/test-yeah-turn-bash-exit.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-turn-bash-exit.el"
+        }
+      ],
+      "falsifier": "the extraction of the exit is gone and the journal carries no exit_code",
+      "register": "fact",
+      "control": "sed -i 's/(plist-get (plist-get details :metadata) :exit)/nil/g' lib/yeah-turn.el",
+      "waiver": null
+    },
+    {
+      "id": "a-gone-job-names-its-cause",
+      "text": "the error of a job id that answers nothing says that the job is gone and that an id is only good in the run that started it",
+      "scope": [
+        "lib/yeah-process.el", "tests/unit/test-yeah-risk-session.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-risk-session.el"
+        }
+      ],
+      "falsifier": "the error says only unknown job and names no cause",
+      "register": "fact",
+      "control": "sed -i 's/the job %s is gone -- a job id is only good in the run that started it and while the job lives; the ids of the jobs of this run are in the answers of bash/unknown job: %s/' lib/yeah-process.el",
+      "waiver": null
     }
   ]
 }

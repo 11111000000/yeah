@@ -214,8 +214,57 @@ Skip large, unreadable, and likely binary files."
                     (forward-char 1)
                   (setq done t))))))))))
 
+(defun yeah-files--grep-single-file (pattern file limit)
+  "Search the single FILE for Emacs regexp PATTERN, at most LIMIT matches.
+The matches are relative to the directory of the file: the answer of a
+file scope reads like the answer of a directory scope."
+  (yeah-files--protect
+   "grep"
+   (lambda ()
+     (let* ((actual-limit (yeah-files--positive-integer limit 200 "limit"))
+            (directory (file-name-directory (expand-file-name file)))
+            (lines nil)
+            (count 0)
+            (truncated nil))
+       (yeah-files--validate-regexp pattern)
+       (condition-case nil
+           (yeah-files--grep-file
+            (expand-file-name file) pattern
+            (lambda (line-number text)
+              (setq count (1+ count))
+              (if (> count actual-limit)
+                  (setq truncated t)
+                (push (format "%s:%d:%s"
+                              (file-relative-name (expand-file-name file)
+                                                  directory)
+                              line-number text)
+                      lines))))
+         (error nil))
+       (let ((matches (nreverse lines)))
+         (yeah-result-ok
+          (if matches
+              (concat (mapconcat #'identity matches "\n")
+                      (when truncated
+                        (format "\n(%d more matches not shown here; raise the limit or narrow the pattern)"
+                                (1+ (- count actual-limit)))))
+            (format "No matches for %S in %s." pattern file))
+          nil
+          truncated))))))
+
 (defun yeah-files--grep (pattern &optional directory limit)
   "Search text files below DIRECTORY for Emacs regexp PATTERN.
+DIRECTORY may name a single file: the tool searches that file.  Return
+at most LIMIT path:line:text matches."
+  (let ((target (and (stringp directory)
+                     (not (file-directory-p
+                           (directory-file-name (expand-file-name directory))))
+                     (file-exists-p (expand-file-name directory)))))
+    (if target
+        (yeah-files--grep-single-file pattern directory limit)
+      (yeah-files--grep-directory pattern directory limit))))
+
+(defun yeah-files--grep-directory (pattern &optional directory limit)
+  "Search the text files below the DIRECTORY for PATTERN.
 Return at most LIMIT path:line:text matches."
   (yeah-files--protect
    "grep"
@@ -269,7 +318,7 @@ Return at most LIMIT path:line:text matches."
          :output-limit yeah-files--output-limit
          :handler #'yeah-files--glob)
    (list :name "grep"
-         :description "Search the text files below a directory for an Emacs regexp and return path:line:text matches; it returns the matches, not the whole file."
+         :description "Search the text files below a directory -- or one named file -- for an Emacs regexp and return path:line:text matches; it returns the matches, not the whole file."
          :input (list (list :name "pattern" :type 'string)
                       (list :name "directory" :type 'string :optional t)
                       (list :name "limit" :type 'integer :optional t))

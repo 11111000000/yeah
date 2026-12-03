@@ -1335,10 +1335,12 @@ the results of every batch together."
         (setq fields (append fields
                              (list :duration_ms
                                    (plist-get slot :duration-ms)))))
-      (when (and details (plist-get details :exit))
+      (when (and details
+                 (plist-get (plist-get details :metadata) :exit))
         (setq fields (append fields
                              (list :exit_code
-                                   (plist-get details :exit)))))
+                                   (plist-get (plist-get details :metadata)
+                                              :exit)))))
       (apply #'yeah-turn--write
              turn "tool-end"
              (yeah-turn--context

@@ -69,3 +69,13 @@
 
 (provide 'test-yeah-risk-session)
 ;;; test-yeah-risk-session.el ends here
+
+(ert-deftest yeah-process-gone-job-names-its-cause ()
+  "The error of a job that is gone says why the id does not answer."
+  (condition-case err
+      (yeah-process--lookup "46" "job-read")
+    (user-error
+     (let ((msg (cadr err)))
+       (should (stringp msg))
+       (should (string-match-p "is gone" msg))
+       (should (string-match-p "the run that started it" msg))))))
