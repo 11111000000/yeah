@@ -6027,6 +6027,26 @@
       "register": "fact",
       "control": "sed -i 's|  \"Return the resource of ARGS|  \"Returns the resource of ARGS|' lib/yeah-turn.el",
       "waiver": null
+    },
+    {
+      "id": "agents-md-is-compact",
+      "text": "AGENTS.md is under twenty thousand bytes and names docs/STATUS.md, docs/PLAN.md and docs/LIVE-EVIDENCE.md as the documents of the live state",
+      "scope": [ "AGENTS.md", "tests/checks/check-agents-md-is-compact.el" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-agents-md-is-compact.el"
+        }
+      ],
+      "falsifier": "AGENTS.md grows past the bound or stops naming the live state",
+      "register": "fact",
+      "control": "printf '%20000s' x >> AGENTS.md",
+      "waiver": null
     }
   ]
 }

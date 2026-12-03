@@ -1,0 +1,16 @@
+{
+  "id": "wave-170",
+  "title": "the entry point is compact, and the method runs one worker on this host",
+  "intent": "AGENTS.md carried two hundred nine kilobytes: the warnings narrative that duplicated the live state of STATUS, PLAN and LIVE-EVIDENCE, and every session of every agent paid the copy in tokens.  The wave rewrites the entry point to twelve kilobytes: the rules that bind every agent, the merge ritual with its three named steps, the commands, the math-coding block verbatim, and pointers to the documents that carry the live state and the history (the narrative itself lives in git history at AGENTS.md of 9445f4d and earlier).  The second half of the wave names what the red map of this session taught: two workers of the method copy the tree in parallel and the copies collided into unreadable trees, so scripts/dev runs the method with one worker on this host by default, overridable from the environment.",
+  "touches": ["AGENTS.md", "scripts/dev", "tests/checks/check-agents-md-is-compact.el", "spec.json", "docs/PLAN.md", "waves/wave-170.json"],
+  "checks": [
+    "./scripts/dev check tests/checks/check-agents-md-is-compact.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev ert tests/unit/*.el"
+  ],
+  "claims": ["agents-md-is-compact"],
+  "commitment": [],
+  "objection": "The first objection: a bound of twenty kilobytes is arbitrary and the next narrative will fight it.  The answer: the bound holds the entry point to the rules and the pointers; the narratives that deserve to grow live in the documents that are about growth (STATUS, PLAN, LIVE-EVIDENCE), and the check refuses only the size, not the content.  The second objection: one worker makes the run twice as slow.  The answer: two workers made runs unreadable on this host -- the copies collided and three claims were red on a tree that was clean; a run that answers is worth more than a run that is twice as fast and wrong.  The third objection: the warnings narrative carried constraints that no other document carries.  The answer: the narrative was read line by line before the rewrite; the constraints that bind moved into the rules section and into the documents that own them, and the rest was history that git already keeps.",
+  "refuted_by": "",
+  "note": "The check passes on the tree of the wave (12,838 bytes) and its control (twenty thousand filler bytes appended) bites: the check refuses the size and exits 1.  AGENTS.md keeps the math-coding block verbatim and a section named The merge into main with the three steps named, so the claims that read the entry point hold.  The byte-compile is clean and the unit tests pass."
+}
