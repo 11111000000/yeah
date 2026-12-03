@@ -344,7 +344,14 @@ the run ended and what it cost, without summing records by hand."
                         (max 1 (yeah-turn-turns turn)))
        :input (yeah-turn-input-tokens turn)
        :output (yeah-turn-output-tokens turn)
-       :model (yeah-model-current))))
+       ;; The model that answered is named: the routing answers for a
+       ;; session that changed its model, and the transport's model
+       ;; answers for a run that never did -- the child of the fixed
+       ;; point of 2026-12-03 carried `nil' where its model should be.
+       :model (or (yeah-model-current)
+                  (and (boundp 'gptel-model)
+                       (symbolp gptel-model)
+                       (symbol-name gptel-model))))))
   (when-let ((timer (yeah-turn-deadline-timer turn)))
     (cancel-timer timer)
     (setf (yeah-turn-deadline-timer turn) nil))
@@ -666,7 +673,9 @@ ANSWERER is whose answer the decision of the slot carries."
          (spec (yeah-tools-get name))
          (kind (yeah-tools-kind name))
          (named-args (yeah-tools-named-args name args))
-         (resource (yeah-turn--resource args))
+         (resource (if (equal name "finish")
+                       "the run"
+                     (yeah-turn--resource args)))
          (tool-call-id (format "%s-call-%d" (yeah-turn-id turn)
                                (+ (yeah-turn-calls turn) index 1)))
          (request-event-id

@@ -3294,7 +3294,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "archived": false,
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -3921,7 +3921,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "archived": false,
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -6342,6 +6342,50 @@
       "falsifier": "the hint is ignored and a declared look is unknown again",
       "register": "fact",
       "control": "sed -i 's/(when (eq read-only t) \"read\")/nil/' lib/yeah-mcp-client.el",
+      "waiver": null
+    },
+    {
+      "id": "the-finish-asks-for-the-run",
+      "text": "the permission request of the finish tool names the run as its resource, and the journal carries the summary of the run once and not three times",
+      "scope": [
+        "lib/yeah-turn.el", "tests/unit/test-yeah-turn-live-polish.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-turn-live-polish.el"
+        }
+      ],
+      "falsifier": "the finish tool is named by no other name and the resource is the summary again",
+      "register": "fact",
+      "control": "sed -i 's/(resource (if (equal name \"finish\")/(resource (if (equal name \"finishX\")/' lib/yeah-turn.el",
+      "waiver": null
+    },
+    {
+      "id": "the-usage-summary-names-the-model-of-the-transport",
+      "text": "the usage-summary of a run that never changed its model names the model of the transport, and a child that runs on the model of its preset is named",
+      "scope": [
+        "lib/yeah-turn.el", "tests/unit/test-yeah-turn-live-polish.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-turn-live-polish.el"
+        }
+      ],
+      "falsifier": "the fallback is gone and the summary carries nil where the model should be",
+      "register": "fact",
+      "control": "sed -i 's/(symbol-name gptel-model)/nil/' lib/yeah-turn.el",
       "waiver": null
     }
   ]
