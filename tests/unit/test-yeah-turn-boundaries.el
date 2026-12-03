@@ -16,6 +16,7 @@
 ;;; Code:
 
 (require 'cl-lib)
+(require 'json)
 (require 'yeah-session)
 (require 'yeah-turn)
 
@@ -56,12 +57,38 @@ one usage-summary whose numbers match the usage records of the run."
             (let ((turn-id (format "%s-turn-1" (yeah-turn-id turn))))
               (should (equal (plist-get (car starts) :turn_id) turn-id))
               (should (equal (plist-get (car ends) :turn_id) turn-id))
-              (should (equal (plist-get (car ends) :state) 'completed))
+              ;; the boundary carries the state as its name (wave 173:
+              ;; a symbol is not JSON, and the record now travels as text)
+              (should (equal (plist-get (car ends) :state) "completed"))
               (should (equal (plist-get (car summaries) :turn_id) turn-id)))
             (let ((sum-in (cl-reduce #'+ (mapcar (lambda (u) (or (plist-get u :input) 0)) usages)))
                   (sum-out (cl-reduce #'+ (mapcar (lambda (u) (or (plist-get u :output) 0)) usages))))
               (should (= (plist-get (car summaries) :input) sum-in))
               (should (= (plist-get (car summaries) :output) sum-out))))
+          ;; The FILE is the contract: the journal is read back from disk
+          ;; and every line must parse as JSON -- a stand-in record
+          ;; (unserializable) fails here, not in production.
+          (let* ((jfile (car (directory-files-recursively
+                              root "\\.jsonl\\'")))
+                 (raw (with-temp-buffer
+                        (insert-file-contents jfile)
+                        (buffer-string)))
+                 (json-lines (mapcar
+                              (lambda (l)
+                                (condition-case e
+                                    (json-parse-string l :object-type 'plist)
+                                  (error
+                                   (message "UNPARSABLE line: %S / err %S"
+                                            l e)
+                                   (list :type "unparsable"))))
+                              (split-string raw "\n" t)))
+                 (jends (cl-remove-if-not
+                         (lambda (r)
+                           (equal (plist-get r :type) "turn-end"))
+                         json-lines)))
+            (should (= (length json-lines) (length (split-string raw "\n" t))))
+            (should (= (length jends) 1))
+            (should (equal (plist-get (car jends) :state) "completed")))
           (let* ((records (yeah-session-records session))
                  (start-pos (cl-position "turn-start" records
                                          :key (lambda (r) (plist-get r :type))

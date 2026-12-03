@@ -321,7 +321,10 @@ the run ended and what it cost, without summing records by hand."
        (yeah-turn--context turn)
        :turn_id (format "%s-turn-%d" (yeah-turn-id turn)
                         (max 1 (yeah-turn-turns turn)))
-       :state (yeah-turn-state turn))
+       ;; The state travels as its name: a symbol is not JSON, and a
+       ;; record that JSON cannot write becomes a stand-in (wave 45).
+       :state (let ((state (yeah-turn-state turn)))
+                (if (symbolp state) (symbol-name state) state)))
       (yeah-turn--write
        turn "usage-summary"
        (yeah-turn--context turn)
@@ -1665,7 +1668,7 @@ ended by the noise of the provider."
       (yeah-turn--fail turn (format "the model answered with %S" answer))))))
 
 (defcustom yeah-turn-plan-regexp
-  "\\b\\(I'll\\|I will\\|Let me\\|Now I'll\\|Next I\\|I'm going to\\|I am going to\\)"
+  "\\b\\(?:I'll\\|I will\\|Let me\\|Now I'll\\|Next I\\|I'm going to\\|I am going to\\|Сейчас я\\|Теперь я\\|Далее я\\|Сначала я\\|Прочитаю\\|Изучу\\|Посмотрю\\|Проверю\\|Напишу\\|Исправлю\\|Запущу\\|Собираюсь\\)"
   "Regexp matching an answer that only announces the next step.
 A model that says `I'll read the file' has not done anything yet.  Such
 an answer is a plan, not a result: the run nudges it into the action.
