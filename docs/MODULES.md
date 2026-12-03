@@ -61,6 +61,7 @@ here, and every name here is a file of `lib/'.
 - `yeah-mask.el` — the masks of the secrets
 - `yeah-risk.el` — the risk a tool carries
 - `yeah-text.el` — the text of the harness is always valid UTF-8
+- `yeah-xref.el` — the definitions of the kernel, walked like code
 
 ## Permissions
 
@@ -122,4 +123,4 @@ here, and every name here is a file of `lib/'.
 - `yeah-subagent.el` is the child run itself (session, lineage, depth);
   `yeah-delegate.el` is the `delegate` tool a model calls, on agent presets.
 
-77 files, one feature each (ELISP_BEST_PRACTICES §1.2).
+78 files, one feature each (ELISP_BEST_PRACTICES §1.2).

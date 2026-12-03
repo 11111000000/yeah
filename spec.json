@@ -6275,6 +6275,74 @@
       "register": "fact",
       "control": "sed -i 's/the job %s is gone -- a job id is only good in the run that started it and while the job lives; the ids of the jobs of this run are in the answers of bash/unknown job: %s/' lib/yeah-process.el",
       "waiver": null
+    },
+    {
+      "id": "the-agent-walks-its-definitions",
+      "text": "the xref-definitions tool answers where a symbol of the kernel is defined as file:line: the index of the loaded code answers first, the lib of the project answers for a symbol that is not loaded, and a name defined nowhere is a failed result",
+      "scope": [
+        "lib/yeah-xref.el", "lib/yeah-builtins.el",
+        "tests/unit/test-yeah-xref.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-xref.el"
+        }
+      ],
+      "falsifier": "no definition is ever found and the tool fails every name",
+      "register": "fact",
+      "control": "sed -i 's/(let ((line (yeah-xref--definition-line file name)))/(let ((line nil))/' lib/yeah-xref.el",
+      "waiver": null
+    },
+    {
+      "id": "a-repeat-of-a-refusal-costs-a-word-not-a-budget",
+      "text": "the budget of the refusals counts the distinct tools: a repeat of a refused tool hears the same refusal with the word again, and the budget is not spent twice",
+      "scope": [
+        "lib/yeah-turn.el", "tests/unit/test-yeah-turn-repeat-refusal.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-turn-repeat-refusal.el"
+        }
+      ],
+      "falsifier": "the repeat detection is gone and the budget counts every refusal of the same tool again",
+      "register": "fact",
+      "control": "sed -i 's/(yeah-turn-refused-tools turn))))/(nil))))/' lib/yeah-turn.el",
+      "waiver": null
+    },
+    {
+      "id": "a-declared-look-travels-as-read",
+      "text": "a tool of a foreign MCP server that declares readOnlyHint declares the risk read and the plan profile allows it; a tool that declares nothing changes the world",
+      "scope": [
+        "lib/yeah-mcp-client.el",
+        "tests/unit/test-yeah-mcp-read-only-hint.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-mcp-read-only-hint.el"
+        }
+      ],
+      "falsifier": "the hint is ignored and a declared look is unknown again",
+      "register": "fact",
+      "control": "sed -i 's/(when (eq read-only t) \"read\")/nil/' lib/yeah-mcp-client.el",
+      "waiver": null
     }
   ]
 }

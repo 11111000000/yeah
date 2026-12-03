@@ -130,6 +130,10 @@ run twice."
   (refusals 0)
   (max-refusals 0)
   (last-refusal nil)
+  ;; REFUSED-TOOLS holds the tools the permission system refused in
+  ;; this run: the budget of the refusals counts the distinct tools,
+  ;; and a repeat hears the same refusal with a stronger word.
+  (refused-tools nil)
   ;; MAX-CALLS is the budget of the calls of the tools of the run, and
   ;; WRAP-UPS counts the demands for the report that the budget spent.  The
   ;; budgets of the kernel bound the context, the nudges, the refusals and
@@ -720,13 +724,23 @@ ANSWERER answers the question of the slot when it is asked."
       (plist-put slot :refused (and (equal "deny" effect) detail))
       (plist-put slot :deferred (and (equal "defer" effect) detail))
       (when (plist-get slot :refused)
-        ;; The call was refused.  The run counts the refusal: a model that
-        ;; calls the same refused tool again and again must not run for
-        ;; ever.
-        (cl-incf (yeah-turn-refusals turn))
-        (setf (yeah-turn-last-refusal turn)
-              (list :tool (plist-get slot :name)
-                    :reason (plist-get slot :refused))))
+        ;; The call was refused.  The budget of the refusals counts the
+        ;; distinct tools: a repeat of a refused tool costs the stronger
+        ;; word and not a second refusal -- the live session of
+        ;; 2026-12-03 spent three of its five refusals on todo_add in
+        ;; one batch, and none of them taught it anything new.
+        (let ((name (plist-get slot :name))
+              (repeated (member (plist-get slot :name)
+                                (yeah-turn-refused-tools turn))))
+          (if repeated
+              (plist-put slot :refused
+                         (format "the tool %s was refused again: %s"
+                                 name (plist-get slot :refused)))
+            (push name (yeah-turn-refused-tools turn))
+            (cl-incf (yeah-turn-refusals turn)))
+          (setf (yeah-turn-last-refusal turn)
+                (list :tool name
+                      :reason (plist-get slot :refused)))))
       slot)))
 
 ;;;; The calls of the model: identity and acceptance

@@ -332,11 +332,19 @@ time, and the calls of two servers do."
   (let* ((remote (plist-get tool :name))
          (schema (plist-get tool :inputSchema))
          (server (or prefix (yeah-mcp-client-name client) "unknown"))
-         (local (format "mcp--%s--%s" server remote)))
+         (local (format "mcp--%s--%s" server remote))
+         ;; A server may declare that its tool only looks: the annotation
+         ;; `readOnlyHint' of the tool listing says so, and a declared
+         ;; look travels as the risk `read'.  A tool that says nothing
+         ;; declares no risk, and a risk that is not known changes the
+         ;; world -- the profile `plan' denies it, which is the answer
+         ;; that cost the live session of 2026-12-03 its last refusal.
+         (read-only (plist-get (plist-get tool :annotations) :readOnlyHint)))
     (list :name local
           :description (format "Remote MCP tool %s: %s"
                                remote (or (plist-get tool :description) ""))
           :input (yeah-mcp-client--input schema)
+          :risk (when (eq read-only t) "read")
           :async t
           :concurrency 'shared
           :resource (format "mcp:%s" server)
