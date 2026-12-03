@@ -1,0 +1,24 @@
+{
+  "id": "wave-186",
+  "title": "the polish of the live evidence",
+  "intent": "The three live runs of 2026-12-03 on the merged code -- the coding task, the fixed point and the study task -- all passed, and their journals left three small defects.  The permission request of `finish' carried the whole summary of the run as its resource, so one text travelled in three records of one call; the permission record now names the run.  The usage-summary of a run that never changed its model carried `nil' where the model should be -- the child of the fixed point named no model at all; the summary now names the model of the transport when the routing is silent.  And the description of grep sends the hunt for a defun to xref-definitions, because the study run grepped for defuns with a broken pattern where the tool of the definitions was already registered.",
+  "touches": [
+    "lib/yeah-turn.el",
+    "lib/yeah-files.el",
+    "tests/unit/test-yeah-turn-live-polish.el",
+    "spec.json",
+    "waves/wave-186.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [
+    "the-finish-asks-for-the-run",
+    "the-usage-summary-names-the-model-of-the-transport"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the grep redirect is a description, not a claim.  The answer: yes -- the redirection of a habit is guidance, and its evidence is the next live session, not a test; the wave carries it and says so.  The second objection: the model fallback names the transport's model and not the model that answered, when the two differ mid-run.  The answer: true and narrow -- a session that changes its model over the wire names the change through the routing (`yeah-model-current'), which answers first; the fallback covers exactly the run that never changed anything.",
+  "refuted_by": "",
+  "note": "Measured on the branch feat/agent-reliability, 2026-12-03: both tests pass; each negative control bit and was proven by hand before the declaration -- the finish name replaced by finishX restores the summary as the resource, the symbol-name replaced by nil leaves the model unnamed.  The full gate runs before the merge, per the cadence of the owner."
+}

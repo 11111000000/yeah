@@ -1,0 +1,105 @@
+;;; test-yeah-turn-live-polish.el --- the polish of the live evidence -*- lexical-binding: t; no-byte-compile: t -*-
+;;
+;; Copyright (C) 2026  Petr Kosov
+
+;;; Commentary:
+;;
+;; The live runs of 2026-12-03 (the coding task, the fixed point and
+;; the study task) left three small defects in the journal.  The
+;; permission request of `finish' carried the whole summary of the run
+;; as its resource -- three copies of one text in three records.  The
+;; usage-summary of a run that never changed its model carried `nil'
+;; where the model should be -- the child of the fixed point named no
+;; model at all.  This file holds both to their new behavior.
+;;
+;; The transports here are FAKES.  No network is touched.
+
+;;; Code:
+
+(require 'ert)
+(require 'cl-lib)
+(require 'json)
+(require 'yeah-session)
+(require 'yeah-turn)
+(require 'yeah-tools)
+
+(defvar gptel-model nil
+  "The model variable of the transport, bound by the test.")
+
+(defun yeah-turn-polish-test--records (root name)
+  "Return the records of the log of session NAME under ROOT."
+  (with-temp-buffer
+    (insert-file-contents
+     (expand-file-name (format "sessions/%s.jsonl" name) root))
+    (mapcar (lambda (line) (json-parse-string line :object-type 'plist))
+            (split-string (buffer-string) "\n" t))))
+
+(defun yeah-turn-polish-test--seen (cell)
+  "Return an answerer that records the request of every call in CELL."
+  (lambda (request)
+    (push request (car cell))
+    (list :effect :allow :reply :once)))
+
+(ert-deftest yeah-turn-polish-finish-asks-for-the-run ()
+  "The permission request of `finish' names the run as its resource,
+not the summary of the run."
+  (let* ((root (make-temp-file "yeah-polish" t))
+         (session (yeah-session-open "polish-finish" root))
+         (seen (list nil))
+         (asks 0)
+         (transport
+          (lambda (_prompt callback)
+            (setq asks (1+ asks))
+            (if (= asks 1)
+                (funcall callback
+                         (list 'tool-call
+                               (list (list :name "finish")
+                                     (list "a long summary of the work")
+                                     (lambda (_v)
+                                       (funcall callback "done")))))
+              (funcall callback "done"))))
+         (answerer (yeah-turn-polish-test--seen seen))
+         (turn (yeah-turn-run session "the task" transport answerer)))
+    (cl-loop until (yeah-turn-done turn) do (sit-for 0.05))
+    ;; the kernel allows `finish' without asking: the request record of
+    ;; the journal is where the resource is claimed
+    (let* ((records (yeah-turn-polish-test--records root "polish-finish"))
+           (finish-request
+            (cl-find-if
+             (lambda (r)
+               (and (equal (plist-get r :type) "permission-request")
+                    (equal (plist-get r :action) "finish")))
+             records)))
+      (should finish-request)
+      (should (equal (plist-get finish-request :resource) "the run")))))
+
+(ert-deftest yeah-turn-polish-usage-summary-names-the-model ()
+  "A run that never changed its model names the model of the transport."
+  (let* ((root (make-temp-file "yeah-polish" t))
+         (session (yeah-session-open "polish-model" root))
+         (asks 0)
+         (transport
+          (lambda (_prompt callback)
+            (setq asks (1+ asks))
+            (if (= asks 1)
+                (funcall callback
+                         (list 'tool-call
+                               (list (list :name "finish")
+                                     (list "done")
+                                     (lambda (_v)
+                                       (funcall callback "the answer")))))
+              (funcall callback "done"))))
+         (answerer (lambda (_request) (list :effect :allow :reply :once))))
+    (let ((gptel-model 'fake-live-model))
+      (let ((turn (yeah-turn-run session "the task" transport answerer)))
+        (cl-loop until (yeah-turn-done turn) do (sit-for 0.05))
+        (let* ((records (yeah-turn-polish-test--records root "polish-model"))
+               (summary (cl-find-if
+                         (lambda (r)
+                           (equal (plist-get r :type) "usage-summary"))
+                         records)))
+          (should summary)
+          (should (equal (plist-get summary :model) "fake-live-model")))))))
+
+(provide 'test-yeah-turn-live-polish)
+;;; test-yeah-turn-live-polish.el ends here

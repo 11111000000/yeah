@@ -318,7 +318,7 @@ Return at most LIMIT path:line:text matches."
          :output-limit yeah-files--output-limit
          :handler #'yeah-files--glob)
    (list :name "grep"
-         :description "Search the text files below a directory -- or one named file -- for an Emacs regexp and return path:line:text matches; it returns the matches, not the whole file."
+         :description "Search the text files below a directory -- or one named file -- for an Emacs regexp and return path:line:text matches; it returns the matches, not the whole file. To find where a symbol of the code is defined, use xref-definitions instead of grepping for defuns."
          :input (list (list :name "pattern" :type 'string)
                       (list :name "directory" :type 'string :optional t)
                       (list :name "limit" :type 'integer :optional t))
