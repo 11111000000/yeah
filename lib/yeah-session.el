@@ -238,7 +238,8 @@ Returns a plist of shape:
                           :schema_version yeah-session-schema-version
                           :id 0
                           :timestamp (format-time-string "%Y-%m-%dT%H:%M:%S%z")
-                          :session_id session-id)
+                          :session_id session-id
+                          :journal_path path)
             records (list header)
             next-id 0
             pending-header (not yeah-session-journal-from-the-start))

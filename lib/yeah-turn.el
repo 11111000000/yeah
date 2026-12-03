@@ -936,7 +936,8 @@ asked again with the demand, which is what the model reads then."
         (aset results index (yeah-result-error refusal))
         (yeah-turn--write turn "tool-end"
                           (yeah-turn--context turn tool-call-id request-event-id)
-                          :tool name :ok :false :payload refusal)
+                          :tool name :ok :false :payload refusal
+                          :error t :exit_code 1)
         (setq index (1+ index))))
     ;; The calls of the batch settled: they are refused, and the keys of
     ;; them are free again, so that the model may ask for the same tool.

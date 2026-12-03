@@ -37,7 +37,8 @@
 
 (defconst yeah-events--vocabulary
   '((:type "header"
-     :required (:session_id :timestamp))
+     :required (:session_id :timestamp)
+     :optional (:journal_path))
     (:type "user-message"
      :required (:payload))
     (:type "assistant-message"
@@ -55,7 +56,7 @@
      :optional (:reply :reason :scope))
     (:type "tool-end"
      :required (:tool :ok :payload)
-     :optional (:details :kind))
+     :optional (:details :kind :exit_code :duration_ms :error))
     (:type "tool-dropped"
      :required (:tool :reason)
      :optional (:args))

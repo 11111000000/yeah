@@ -79,7 +79,7 @@ does not walk the text character by character in Lisp.")
   (yeah-context-estimate-tokens (format "%S" record)))
 
 (defconst yeah-context--fold-marker
-  "[... %d characters of %d are not shown here; the whole result has %d lines ...]"
+  "[... %d characters of %d are not shown here (%d lines total); read the middle with the `read` tool or `bash: sed -n` ...]"
   "The marker the fold puts between the beginning and the end of a result.
 The marker says how much of the result the model does not see: a fold that
 hid the size of the result would be a cut with a better name.")
