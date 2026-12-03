@@ -40,7 +40,7 @@
       (with-current-buffer diagnostics
         (let ((inhibit-read-only t))
           (erase-buffer)))
-      (setq checkdoc-diagnostic-buffer diagnostics)
+      (setq checkdoc-diagnostic-buffer (buffer-name diagnostics))
       (checkdoc-current-buffer t)
       (with-current-buffer diagnostics
         ;; checkdoc writes a banner of its own into the buffer of the
