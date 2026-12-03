@@ -177,6 +177,13 @@ run twice."
   ;; question had fallen out of the window and the summary of the last
   ;; compaction still carried the goal of the run before it.
   (original-prompt nil)
+  ;; GUIDANCE is the text the harness gives the model with the first
+  ;; prompt of the run: the rules of the mode, the tools of looking and
+  ;; the tool that ends the run.  A model that hears the rules only in a
+  ;; refusal hears them after it has broken them -- the live session of
+  ;; 2026-12-03 called bash, todo_add and a browser tool in plan mode
+  ;; and spent the budget of the refusals before it adapted.
+  (guidance nil)
   (model-fsm nil)
   (input nil)
   (deadline-timer nil)
@@ -1261,11 +1268,25 @@ bound of the work of the call in seconds, and `:output-limit' is the
 upper bound of its output in characters.  The call carries them, so that
 the scheduler closes a call that crossed its bound and the model reads
 the output that fits."
-  (let ((spec (plist-get slot :spec)))
+  (let* ((spec (plist-get slot :spec))
+         (async (or (plist-get slot :deferred) (plist-get spec :async)))
+         (handler (yeah-turn--handler turn slot)))
+    ;; A synchronous call is timed at the call itself: the duration of
+    ;; the work is a field of the journal, not a sum someone ran as a
+    ;; script.  An asynchronous call settles later, where its own job
+    ;; knows the time better than this wrapper does.
+    (plist-put slot :sync-call (not async))
     (list :name (plist-get slot :name)
           :args (plist-get slot :args)
-          :handler (yeah-turn--handler turn slot)
-          :async (or (plist-get slot :deferred) (plist-get spec :async))
+          :handler
+          (if async
+              handler
+            (lambda (&rest args)
+              (let ((started (float-time)))
+                (prog1 (apply handler args)
+                  (plist-put slot :duration-ms
+                             (round (* 1000 (- (float-time) started))))))))
+          :async async
           :mode (yeah-tools-concurrency spec)
           :tool-resource (yeah-tools-resource spec)
           :timeout (yeah-tools-timeout spec)
@@ -1306,6 +1327,18 @@ the results of every batch together."
            (details (yeah-result-details result)))
       (when details
         (setq fields (append fields (list :details details))))
+      ;; The duration of a synchronous call and the exit of a job are
+      ;; fields of the journal: a count taken from them is a count taken
+      ;; from the schema, and a count taken from the payload by words is
+      ;; a count that lies.
+      (when (plist-get slot :duration-ms)
+        (setq fields (append fields
+                             (list :duration_ms
+                                   (plist-get slot :duration-ms)))))
+      (when (and details (plist-get details :exit))
+        (setq fields (append fields
+                             (list :exit_code
+                                   (plist-get details :exit)))))
       (apply #'yeah-turn--write
              turn "tool-end"
              (yeah-turn--context
@@ -1939,23 +1972,31 @@ transcript and carries the prompt as it is."
     (cl-incf (yeah-turn-turns turn))
     (setf (yeah-turn-prompt turn) prompt)
     (let ((transcript (yeah-turn--transcript turn)))
-      (setf (yeah-turn-turn-event-id turn)
-            (yeah-turn--write turn "user-message" (yeah-turn--context turn)
-                              :payload prompt))
-      (yeah-turn--write
-       turn "turn-start"
-       (yeah-turn--context turn)
-       :turn_id (format "%s-turn-%d" (yeah-turn-id turn)
-                        (max 1 (yeah-turn-turns turn)))
-       :prompt prompt)
-      (setf (yeah-turn-model-fsm turn)
-            (yeah-tools-with-registry (yeah-turn-tools-registry turn)
-              (funcall transport
-                       (if (and transcript (stringp prompt))
-                           (concat transcript prompt)
-                         prompt)
-                       (lambda (answer &optional info)
-                         (yeah-turn--answer turn answer answerer transport info))))))))
+      ;; The guidance of the run rides with the first prompt: the first
+      ;; request has no transcript, and a model that hears the rules of
+      ;; its mode before it acts does not spend the budget of the
+      ;; refusals on the tools the mode forbids.
+      (let ((asked (if (and (null transcript) (yeah-turn-guidance turn)
+                            (stringp prompt))
+                       (concat prompt "\n\n" (yeah-turn-guidance turn))
+                     prompt)))
+        (setf (yeah-turn-turn-event-id turn)
+              (yeah-turn--write turn "user-message" (yeah-turn--context turn)
+                                :payload prompt))
+        (yeah-turn--write
+         turn "turn-start"
+         (yeah-turn--context turn)
+         :turn_id (format "%s-turn-%d" (yeah-turn-id turn)
+                          (max 1 (yeah-turn-turns turn)))
+         :prompt prompt)
+        (setf (yeah-turn-model-fsm turn)
+              (yeah-tools-with-registry (yeah-turn-tools-registry turn)
+                (funcall transport
+                         (if (and transcript (stringp prompt))
+                             (concat transcript prompt)
+                           asked)
+                         (lambda (answer &optional info)
+                           (yeah-turn--answer turn answer answerer transport info)))))))))
 
 ;;;###autoload
 (defun yeah-turn-cancel (turn &optional reason)
@@ -1995,7 +2036,8 @@ termination of process descendants."
 ;;;###autoload
 (defun yeah-turn-run (session prompt &optional transport answerer budget
                               max-nudges on-done steer-source input deadline
-                              registry max-retries max-refusals max-calls)
+                              registry max-retries max-refusals max-calls
+                              guidance)
   "Run the agent loop over SESSION with PROMPT and optional context BUDGET.
 TRANSPORT asks the model; when it is nil, the transport of SESSION answers.
 ANSWERER answers the requests of permission the tools raise.
@@ -2008,7 +2050,9 @@ nil uses the shared registry.  MAX-RETRIES bounds the tries of a request that
 the provider dropped.  MAX-REFUSALS bounds the calls that the permission
 system refused.  MAX-CALLS bounds the calls of the tools of the run: when
 the budget is spent the run asks the model for its report instead of another
-call."
+call.  GUIDANCE is the text the run gives the model with its first prompt:
+the rules of the mode and the tools of looking, so that the rules arrive
+before the first refusal and not after the last one."
   (let ((transport (or transport
                       (and (fboundp 'yeah-gptel-request) #'yeah-gptel-request)))
         (answerer (or answerer #'yeah-approval-policy-decision)))
@@ -2030,7 +2074,8 @@ transport was given")))
                  :max-retries (or max-retries yeah-turn-default-max-retries)
                  :max-calls (or max-calls yeah-turn-default-max-calls)
                  :started-at (float-time)
-                 :pending-permissions (make-hash-table :test 'equal))))
+                 :pending-permissions (make-hash-table :test 'equal)
+                 :guidance guidance)))
       (when deadline
         (unless (and (numberp deadline) (> deadline 0))
           (signal 'user-error

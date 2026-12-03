@@ -305,7 +305,7 @@ STATUS and TEXT are what change; at least one of them must be given."
          :description
          "Add a task to the task list of this run. Use it when the work takes more than one step: the list is part of the journal of the run, so it is still there after a restart. A new task starts as pending."
          :input (list (list :name "text" :type 'string))
-         :risk "write"
+         :risk "session"
          :resource "todo-list"
          :handler #'yeah-todo-add-tool)
    (list :name "todo_update"
@@ -314,7 +314,7 @@ STATUS and TEXT are what change; at least one of them must be given."
          :input (list (list :name "id" :type 'string)
                       (list :name "status" :type 'string :optional t)
                       (list :name "text" :type 'string :optional t))
-         :risk "write"
+         :risk "session"
          :resource "todo-list"
          :handler #'yeah-todo-update-tool)
    (list :name "todo_list"

@@ -79,7 +79,9 @@ person is not asked about them."
     (should (eq :allow (plist-get decision :effect)))))
 
 (ert-deftest yeah-approval-a-safe-read-needs-no-question ()
-  "A read that changes nothing is not asked about: the decision says why."
+  "A read that changes nothing is not asked about: the profile itself
+allows it, and the decision says why (wave 183: the profile decides,
+it does not leave the look to a side channel)."
   (let* ((asked nil)
          (answerer (yeah-approval-profile-answerer
                     "plan"
@@ -90,7 +92,8 @@ person is not asked about them."
                                              :resource "/tmp/x"))))
     (should-not asked)
     (should (eq :allow (plist-get decision :effect)))
-	   (should (string-match-p "safe read" (or (plist-get decision :reason) "")))))
+    (should (string-match-p "without a question"
+                            (or (plist-get decision :reason) "")))))
 
 (ert-deftest yeah-approval-git-reads-are-safe-reads ()
   "Review of the repository changes nothing: git status and git diff do
@@ -106,7 +109,7 @@ not ask, even in the plan profile."
                               (list :action action :resource "/tmp/x"))))
       (should-not asked)
       (should (eq :allow (plist-get decision :effect)))
-      (should (string-match-p "safe read"
+      (should (string-match-p "without a question"
                               (or (plist-get decision :reason) ""))))))
 
 (defun yeah-approval-test--request ()

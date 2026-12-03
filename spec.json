@@ -6095,6 +6095,120 @@
       "register": "fact",
       "control": "head -c 60000 /dev/zero | tr '\\0' 'x' >> docs/PLAN.md",
       "waiver": null
+    },
+    {
+      "id": "plan-mode-holds-a-plan",
+      "text": "a session in the plan profile holds its own plan: the todo tools carry the risk session, the profile allows the tools of looking, and the vertical slice plans, reads and finishes in plan mode",
+      "scope": [
+        "lib/yeah-risk.el", "lib/yeah-perm.el", "lib/yeah-todo.el",
+        "tests/checks/check-a-plan-mode-session-plans-and-finishes.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-plan-mode-session-plans-and-finishes.el"
+        }
+      ],
+      "falsifier": "the todo tools are world-changing again and the plan-mode loop cannot plan",
+      "register": "fact",
+      "control": "sed -i 's/:risk \"session\"/:risk \"write\"/' lib/yeah-todo.el",
+      "waiver": null
+    },
+    {
+      "id": "the-loop-runs-in-plan-mode",
+      "text": "the vertical slice of the self-development loop runs end to end in plan mode: todo_add, the read of the live plan, journal-query over the run's own journal and the finish tool, with the guidance of the mode in the first prompt",
+      "scope": [
+        "lib/yeah-builtins.el", "lib/yeah-journal-query.el",
+        "lib/yeah-turn.el",
+        "tests/checks/check-a-plan-mode-session-plans-and-finishes.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-plan-mode-session-plans-and-finishes.el"
+        }
+      ],
+      "falsifier": "the journal-query tool is not registered and the loop dies at its own journal",
+      "register": "fact",
+      "control": "sed -i \"s/(require 'yeah-journal-query)//\" lib/yeah-builtins.el",
+      "waiver": null
+    },
+    {
+      "id": "a-run-hears-its-mode-before-it-acts",
+      "text": "the guidance of the mode rides with the first prompt of a run: the rules, the tools of looking and the finish demand arrive before the first refusal",
+      "scope": [
+        "lib/yeah-turn.el", "lib/yeah-acp.el", "lib/yeah-control.el",
+        "tests/unit/test-yeah-turn-guidance.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-turn-guidance.el"
+        }
+      ],
+      "falsifier": "the guidance never reaches the prompt the model is asked with",
+      "register": "fact",
+      "control": "sed -i 's/(concat prompt \"\\\\n\\\\n\" (yeah-turn-guidance turn))/prompt/' lib/yeah-turn.el",
+      "waiver": null
+    },
+    {
+      "id": "the-journal-answers-questions-by-fields",
+      "text": "the journal-query tool answers counts, usage sums and denied decisions from the fields of the event schema, and the records of one type are bounded",
+      "scope": [
+        "lib/yeah-journal-query.el", "tests/unit/test-yeah-journal-query.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-journal-query.el"
+        }
+      ],
+      "falsifier": "the usage sums count records of a type that does not exist and the sums come out zero",
+      "register": "fact",
+      "control": "sed -i 's/(equal (plist-get record :type) \"usage\")/(equal (plist-get record :type) \"never\")/' lib/yeah-journal-query.el",
+      "waiver": null
+    },
+    {
+      "id": "the-journal-carries-the-duration-of-a-call",
+      "text": "the tool-end record of a synchronous call carries its duration as the field duration_ms, measured at the call and not reconstructed from timestamps",
+      "scope": [
+        "lib/yeah-turn.el", "tests/unit/test-yeah-turn-duration.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-turn-duration.el"
+        }
+      ],
+      "falsifier": "the measured duration is replaced by zero and the journal carries no duration",
+      "register": "fact",
+      "control": "sed -i 's/(round (\\* 1000 (- (float-time) started)))/0/' lib/yeah-turn.el",
+      "waiver": null
     }
   ]
 }

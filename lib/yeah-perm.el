@@ -313,8 +313,16 @@ The rule asks by the declaration of the tool and not by a list of names:
 the tools that change the world are the tools that declare a risk other
 than `read', and a tool that declares no risk is one of them."
   (pcase name
-    ("plan" (mapcar (lambda (tool) (yeah-perm-rule-make tool "*" 'deny))
-                    (yeah-perm--mutating-tools)))
+    ("plan" (append
+             (mapcar (lambda (tool) (yeah-perm-rule-make tool "*" 'deny))
+                     (yeah-perm--mutating-tools))
+             ;; The plan is a mode of work, and the mode decides: the
+             ;; tools of looking are allowed without a question, not left
+             ;; to a side channel of safe reads.  A plan mode in which
+             ;; `read' or `todo_add' asks is a plan mode that plans
+             ;; nothing -- the live session of 2026-12-03 died of that.
+             (mapcar (lambda (tool) (yeah-perm-rule-make tool "*" 'allow))
+                     (yeah-risk-analysis-tools))))
     ("workspace" (mapcar (lambda (tool) (yeah-perm-rule-make tool "*" 'ask))
                          (yeah-perm--mutating-tools)))
     ("build" (mapcar (lambda (tool) (yeah-perm-rule-make tool "*" 'ask))
