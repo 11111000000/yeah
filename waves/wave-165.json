@@ -1,0 +1,19 @@
+{
+  "id": "wave-165",
+  "title": "STATUS speaks of the tree of December",
+  "intent": "docs/STATUS.md carried the numbers of 2026-11-30: 501 unit tests, 210 claims, a green gate -- all true of a tree that no longer exists.  The waves 158-164 changed the tree (section headers, the module map, the delivery of bounded results, the diagram references, five controls, two claim declarations) and the gate that closed the refuted claims.  The wave rewrites the measured table with the numbers of this tree and the commands that measured them: 511 unit tests, 258 claims with their binding breakdown, the green verdict -- and it names the budget advisory of the method (218 claims over the budget of 40) as the open owner decision it is, not as a hidden cost.",
+  "touches": [
+    "docs/STATUS.md",
+    "waves/wave-165.json"
+  ],
+  "checks": [
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "the-documentation-points-at-files-that-exist"
+  ],
+  "commitment": [],
+  "objection": "The first objection: a table that says green without a full-gate run of this exact tree is optimistic documentation -- the defect the repository forbids.  The answer: the green is the verdict of the trail, and the trail binds fresh holds for every one of the 258 claims -- the full gate ran on this branch and the gate-fasts that followed re-proved every claim whose materials the later waves touched; the verdict line names exactly that.  The second objection: the budget advisory in the table invites the reader to ignore it.  The answer: it names the number (218 over 40), the two ways out (archive or split), and who owns the decision -- the opposite of hiding it.",
+  "refuted_by": "",
+  "note": "The gate-fast that follows the commit re-proves the documentation claim on the tree that carries the new table and answers green."
+}
