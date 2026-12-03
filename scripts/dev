@@ -8,6 +8,7 @@
 #   check FILE...         — run the checks; every check has a limit of time
 #   bench [--run]         — validate the benchmark task set, or run the benchmark
 #   pixel                 — photograph the real interface and compare two pictures
+#   check-all             — every check of tests/checks, sequentially (a pattern names a subset)
 #   diagrams              — render every diagram of site/diagrams in both themes
 #   state-diagram         — write site/diagrams/state-machine.puml out of the code
 #   map                   — the standing specification: claims, states, uncovered
@@ -160,112 +161,10 @@ generate_state_diagram() {
   echo "state-diagram: wrote $out"
 }
 
-case "$cmd" in
-  help|--help|-h)
-    cat <<'EOF'
-scripts/dev — Yeah development wrapper
-
-Subcommands:
-  smoke                 — print "yeah-dev ok" and exit 0
-  byte-compile-all      — byte-compile lib/*.el (including lib/yeah.el), no warnings
-  ert FILE...           — run ERT test files (tests/unit/*.el)
-  check FILE...         — run the checks; every check has a limit of time
-  bench [--run]         — validate the benchmark task set, or run the benchmark
-  pixel                 — photograph the real interface and compare two pictures
-  diagrams              — render every diagram of site/diagrams in both themes
-  state-diagram         — write site/diagrams/state-machine.puml out of the code
-  map                   — the standing specification: claims, states, uncovered
-  run                   — execute the checks, bind the evidence, write the trail
-  gate                  — the gate of the project (scripts/gate); the exit code is the verdict
-  gate-fast             — the gate of the development loop: only the changed
-                          claims, one attempt, five minutes, every line
-                          stamped with the time it arrived
-  help                  — this text
-
-Exit codes:
-  0 — pass       (Green)
-  1 — fail       (Red)
-  2 — blocked    (input error)
-  3 — unknown    (the method could not tell)
-
-Environment:
-  MATHC  — path to the math-coding binary (default: `mathc` on PATH)
-  EMACS  — path to the Emacs binary (default: `emacs` on PATH)
-  PLANTUML
-         — path to the PlantUML binary (default: `plantuml` on PATH, then
-           ~/.nix-profile/bin, then the store of nix).  PlantUML draws the
-           diagrams of the site; it is the instrument of the author and not
-           a part of the runtime.
-  NIX_STORE_DIR
-         — the store of nix where the tools are looked for last (default:
-           /nix/store)
-  YEAH_CHECK_TIMEOUT
-         — the limit of one check, in seconds (default: 120).  A check that
-           passed the limit is stopped, and the run answers with the third
-           answer (3, unknown): nothing was refuted, the method could not
-           tell.
-  YEAH_GATE_TIMEOUT
-         — the limit of one attempt of the run of the gate, in seconds
-           (default: 1800).  A run that passed the limit is stopped, and
-           the gate answers with the third answer (3, unknown).
-           In the changed gate the default is 300.
-  YEAH_GATE_ATTEMPTS
-         — the number of attempts of the gate (default: 3).  A run that
-           was killed is started again; a run that answered is not.
-           In the changed gate the default is 1.
-EOF
-    ;;
-
-  smoke)
-    echo "yeah-dev ok ($(date -u +%Y-%m-%dT%H:%M:%SZ))"
-    exit 0
-    ;;
-
-  byte-compile-all)
-    emacs_bin="$(find_emacs)" || {
-      echo "scripts/dev byte-compile-all: emacs is not on PATH and EMACS is not set" >&2
-      exit 3
-    }
-    if [ ! -d lib ]; then
-      echo "scripts/dev byte-compile-all: lib/ does not exist" >&2
-      exit 3
-    fi
-    out="$("$emacs_bin" -Q --batch -L lib -f batch-byte-compile lib/*.el 2>&1)"
-    rc=$?
-    clean_bytecode
-    printf '%s\n' "$out"
-    if [ $rc -ne 0 ]; then
-      echo "scripts/dev byte-compile-all: the compilation failed" >&2
-      exit 1
-    fi
-    if printf '%s\n' "$out" | grep -q "Warning:"; then
-      echo "scripts/dev byte-compile-all: the compilation produced warnings" >&2
-      exit 1
-    fi
-    ;;
-
-  ert)
-    if [ $# -lt 1 ]; then
-      echo "scripts/dev ert: needs at least one test file" >&2
-      exit 2
-    fi
-    emacs_bin="$(find_emacs)" || {
-      echo "scripts/dev ert: emacs is not on PATH and EMACS is not set" >&2
-      exit 3
-    }
-    clean_bytecode
-    load_args=()
-    for f in "$@"; do
-      load_args+=(-l "$f")
-    done
-    "$emacs_bin" -Q --batch -L lib -L . "${load_args[@]}" -f ert-run-tests-batch-and-exit
-    ;;
-
-  check)
-    if [ $# -lt 1 ]; then
-      echo "scripts/dev check: needs at least one check file" >&2
-      exit 2
-    fi
+# The runner of checks, shared by the single check and by check-all: one
+# copy of the mechanics, so the two doors cannot drift apart. The checks
+# run one after another - the memory of the run is one emacs at a time.
+run_checks() {
     emacs_bin="$(find_emacs)" || {
       echo "scripts/dev check: emacs is not on PATH and EMACS is not set" >&2
       exit 3
@@ -368,6 +267,142 @@ EOF
       exit 3
     fi
     exit 0
+}
+
+case "$cmd" in
+  help|--help|-h)
+    cat <<'EOF'
+scripts/dev — Yeah development wrapper
+
+Subcommands:
+  smoke                 — print "yeah-dev ok" and exit 0
+  byte-compile-all      — byte-compile lib/*.el (including lib/yeah.el), no warnings
+  ert FILE...           — run ERT test files (tests/unit/*.el)
+  check FILE...         — run the checks; every check has a limit of time
+  bench [--run]         — validate the benchmark task set, or run the benchmark
+  pixel                 — photograph the real interface and compare two pictures
+  diagrams              — render every diagram of site/diagrams in both themes
+  state-diagram         — write site/diagrams/state-machine.puml out of the code
+  map                   — the standing specification: claims, states, uncovered
+  run                   — execute the checks, bind the evidence, write the trail
+  gate                  — the gate of the project (scripts/gate); the exit code is the verdict
+  gate-fast             — the gate of the development loop: only the changed
+                          claims, one attempt, five minutes, every line
+                          stamped with the time it arrived
+  help                  — this text
+
+Exit codes:
+  0 — pass       (Green)
+  1 — fail       (Red)
+  2 — blocked    (input error)
+  3 — unknown    (the method could not tell)
+
+Environment:
+  MATHC  — path to the math-coding binary (default: `mathc` on PATH)
+  EMACS  — path to the Emacs binary (default: `emacs` on PATH)
+  PLANTUML
+         — path to the PlantUML binary (default: `plantuml` on PATH, then
+           ~/.nix-profile/bin, then the store of nix).  PlantUML draws the
+           diagrams of the site; it is the instrument of the author and not
+           a part of the runtime.
+  NIX_STORE_DIR
+         — the store of nix where the tools are looked for last (default:
+           /nix/store)
+  YEAH_CHECK_TIMEOUT
+         — the limit of one check, in seconds (default: 120).  A check that
+           passed the limit is stopped, and the run answers with the third
+           answer (3, unknown): nothing was refuted, the method could not
+           tell.
+  YEAH_GATE_TIMEOUT
+         — the limit of one attempt of the run of the gate, in seconds
+           (default: 1800).  A run that passed the limit is stopped, and
+           the gate answers with the third answer (3, unknown).
+           In the changed gate the default is 300.
+  YEAH_GATE_ATTEMPTS
+         — the number of attempts of the gate (default: 3).  A run that
+           was killed is started again; a run that answered is not.
+           In the changed gate the default is 1.
+EOF
+    ;;
+
+  smoke)
+    echo "yeah-dev ok ($(date -u +%Y-%m-%dT%H:%M:%SZ))"
+    exit 0
+    ;;
+
+  byte-compile-all)
+    emacs_bin="$(find_emacs)" || {
+      echo "scripts/dev byte-compile-all: emacs is not on PATH and EMACS is not set" >&2
+      exit 3
+    }
+    if [ ! -d lib ]; then
+      echo "scripts/dev byte-compile-all: lib/ does not exist" >&2
+      exit 3
+    fi
+    out="$("$emacs_bin" -Q --batch -L lib -f batch-byte-compile lib/*.el 2>&1)"
+    rc=$?
+    clean_bytecode
+    printf '%s\n' "$out"
+    if [ $rc -ne 0 ]; then
+      echo "scripts/dev byte-compile-all: the compilation failed" >&2
+      exit 1
+    fi
+    if printf '%s\n' "$out" | grep -q "Warning:"; then
+      echo "scripts/dev byte-compile-all: the compilation produced warnings" >&2
+      exit 1
+    fi
+    ;;
+
+  ert)
+    if [ $# -lt 1 ]; then
+      echo "scripts/dev ert: needs at least one test file" >&2
+      exit 2
+    fi
+    emacs_bin="$(find_emacs)" || {
+      echo "scripts/dev ert: emacs is not on PATH and EMACS is not set" >&2
+      exit 3
+    }
+    clean_bytecode
+    load_args=()
+    for f in "$@"; do
+      load_args+=(-l "$f")
+    done
+    "$emacs_bin" -Q --batch -L lib -L . "${load_args[@]}" -f ert-run-tests-batch-and-exit
+    ;;
+
+
+  check)
+    if [ $# -lt 1 ]; then
+      echo "scripts/dev check: needs at least one check file" >&2
+      exit 2
+    fi
+    run_checks "$@"
+    ;;
+
+  check-all)
+    # Every check of tests/checks, one after another: the runner of the
+    # whole check surface, independent of the method's map. A pattern
+    # names a subset: scripts/dev check-all wire.
+    files=()
+    for pattern in tests/checks/*.el tests/checks/*.sh; do
+      [ -e "$pattern" ] || continue
+      if [ $# -gt 0 ]; then
+        matched=0
+        for arg in "$@"; do
+          case "$pattern" in
+            *"$arg"*) matched=1; break ;;
+          esac
+        done
+        [ "$matched" -eq 1 ] || continue
+      fi
+      files+=("$pattern")
+    done
+    if [ "${#files[@]}" -eq 0 ]; then
+      echo "scripts/dev check-all: no check file matches: $*" >&2
+      exit 2
+    fi
+    echo "scripts/dev check-all: ${#files[@]} check file(s)"
+    run_checks "${files[@]}"
     ;;
 
   bench)
