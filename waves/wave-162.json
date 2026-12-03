@@ -1,0 +1,33 @@
+{
+  "id": "wave-162",
+  "title": "the diagrams point at the code again",
+  "intent": "The waves 151-161 moved the definitions the site diagrams name: one-turn.puml, emacs-layer.d2, placements.d2 and core-layers.d2 held references of the form file:line whose lines carry no definition any more -- the pictures pointed into the void, and five claims of the gate went red because of it.  The wave re-points every stale reference at the definition it means -- one turn at `yeah-turn-run', the refusal at `yeah-turn--refuse-calls', the dispatch at `yeah-tools-dispatch', the policy at `yeah-perm-effect', the ACP server at `yeah-acp-serve-socket' -- and renders the pictures again, so the assets of the site carry what the sources say.  The drift itself is the finding of the audit: nothing in the merge ritual forced a re-render, and five claims had to go red before anyone looked.",
+  "touches": [
+    "site/diagrams/one-turn.puml",
+    "site/diagrams/emacs-layer.d2",
+    "site/diagrams/placements.d2",
+    "site/diagrams/core-layers.d2",
+    "site/assets/diagrams/",
+    "docs/PLAN.md",
+    "waves/wave-162.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-every-diagram-points-at-files-that-exist.el",
+    "./scripts/dev check tests/checks/check-the-layer-diagram-points-at-files-that-exist.el",
+    "./scripts/dev check tests/checks/check-the-one-turn-diagram-shows-the-turn-of-the-agent.el",
+    "./scripts/dev check tests/checks/check-the-emacs-layer-diagram-shows-the-bridge-and-the-scopes.el",
+    "./scripts/dev check tests/checks/check-the-placements-diagram-shows-the-placements-and-the-protocols.el",
+    "./scripts/dev check tests/checks/check-site-diagrams-current.sh"
+  ],
+  "claims": [
+    "the-one-turn-diagram-shows-the-turn-of-the-agent",
+    "the-emacs-layer-diagram-shows-the-bridge-and-the-scopes",
+    "the-placements-diagram-shows-the-placements-and-the-protocols",
+    "every-diagram-points-at-files-that-exist",
+    "the-diagram-on-the-site-is-current"
+  ],
+  "commitment": [],
+  "objection": "The first objection: line references in pictures rot by design -- every wave above the referenced file shifts them, and this wave will rot the same way.  The answer: it will, and the claims that went red are the mechanism that says so; the open improvement is a rule of the loop -- a wave that moves definitions re-renders the diagrams -- recorded in docs/PLAN.md 16.177 as the obligation of the next waves, not silently trusted.  The second objection: eleven numbers were edited by hand from the labels, and a wrong number that still lands on some definition passes.  The answer: the labels named the function each reference means -- one turn, the refusal, the dispatch, the policy -- and the numbers were taken from `grep -n' of exactly those defuns; the checks that read the pictures for what they show passed unchanged after the re-render.",
+  "refuted_by": "",
+  "note": "All six checks ran on the branch and pass.  The check of the references followed 45 references and 122 places of 8 pictures.  The check of the site compared 16 pictures with the freshly rendered ones: the normalization reports noise in 0 lines -- the rendering of d2 is deterministic up to its random class name, and the checker knows it.  Eight assets changed, exactly the four sources' two themes each; the other eight stayed byte-identical."
+}

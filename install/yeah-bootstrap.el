@@ -25,6 +25,10 @@
 ;; current MELPA snapshot does not byte-compile cleanly on a clean Emacs,
 ;; and Yeah supports a specific gptel contract (see
 ;; `yeah-gptel--supported-versions' in lib/yeah-gptel.el).
+;;
+;; The minimum of the package header (0.9.9.5) and this pin (v0.9.9.6) are
+;; both in the supported versions: the header is the oldest contract, the
+;; pin is the revision this bootstrap installs and proves.
 (defconst yeah-bootstrap--gptel-revision "v0.9.9.6"
   "The gptel revision this bootstrap installs.")
 

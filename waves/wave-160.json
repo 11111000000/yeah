@@ -1,0 +1,22 @@
+{
+  "id": "wave-160",
+  "title": "hygiene: the shell smoke test, the resume question, the gptel pin",
+  "intent": "Three small debts of convention, named by the audit of 2026-12-03 and none worth its own claim.  The smoke test of scripts/dev lived in tests/unit/ under a .sh name, where ELISP_BEST_PRACTICES §6.1 keeps ERT files only -- it moved to tests/shell/.  The resume question of `yeah' used `yes-or-no-p' and made the person type three letters for a yes/no a single key answers -- it is `y-or-n-p' now, which is what the question is.  The bootstrap pins gptel v0.9.9.6 while the package header requires 0.9.9.5; both are in `yeah-gptel--supported-versions', and the bootstrap now says in one sentence what each of the two numbers is.",
+  "touches": [
+    "tests/shell/test-scripts-dev.sh",
+    "lib/yeah.el",
+    "install/yeah-bootstrap.el",
+    "docs/PLAN.md",
+    "waves/wave-160.json"
+  ],
+  "checks": [
+    "bash tests/shell/test-scripts-dev.sh",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: y-or-n-p is a behavior change on a question about resuming work -- a lost session is a lost session, and a mistyped key is not a no.  The answer: the question asks one thing, the default answers with one key, and `yes-or-no-p' remains where the answer can destroy something; this question only chooses between opening two buffers.  The second objection: a wave without a claim is a wave the map cannot see.  The answer: the claims of the wave are the ones the touches already carry -- the unit suite and the byte-compilation hold their existing claims on this tree, and the smoke test proves its own five assertions at its new path.",
+  "refuted_by": "",
+  "note": "The smoke test passes at its new path (five assertions, exit 0).  The unit tests of the tree of the wave pass; the byte-compile of lib/ is clean."
+}

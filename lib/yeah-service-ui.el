@@ -52,6 +52,8 @@ When nil, the service inherits the person's full init file."
   :type 'directory
   :group 'yeah-service-ui)
 
+;;;; Rules and approvals
+
 (defun yeah-service-ui--rules (profile)
   "Return the standing permissions of PROFILE as permission rule plists.
 `plan' denies the tools that change the world, `build' grants nothing —
@@ -130,6 +132,8 @@ session."
   "Return a fresh local id beginning with PREFIX."
   (setq yeah-service-ui--event-id (1+ yeah-service-ui--event-id))
   (format "%s-%d" prefix yeah-service-ui--event-id))
+
+;;;; The journal of the service buffer
 
 (defun yeah-service-ui--append-record (record)
   "Append RECORD to the local canonical projection."
@@ -293,6 +297,8 @@ UPDATE carries the event payload and PARAMS the notification envelope."
           (_ nil))
         (yeah-service-ui--update-journal)))))
 
+;;;; The requests of the core
+
 (defun yeah-service-ui--handle-request (buffer method params respond)
   "Answer the service's request METHOD with PARAMS through RESPOND.
 A permission request is rendered into BUFFER and asked of the person;
@@ -382,6 +388,8 @@ the difference, or the person reads a refusal as a success."
      (list :type "unfinished" :id (yeah-service-ui--next-id "unfinished")
            :payload "the run ended without the effect"
            :reason (format "the service answered %s" (or stop-reason "nothing"))))))
+
+;;;; Driving the session
 
 (defun yeah-service-ui--ask (prompt)
   "Send PROMPT to this buffer's service session."
@@ -508,6 +516,8 @@ Interactively, open the full steering composer."
   (define-key yeah-service-ui-mode-map (kbd "c") #'yeah-service-ui--cancel)
   (define-key yeah-service-ui-mode-map (kbd "r") #'yeah-service-ui-recover)
   (define-key yeah-service-ui-mode-map (kbd "w") #'yeah-service-ui-withdraw))
+
+;;;; The mode and the command
 
 (defun yeah-service-ui--driver (journal)
   "Return the service driver for JOURNAL."

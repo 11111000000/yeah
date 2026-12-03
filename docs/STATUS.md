@@ -206,13 +206,13 @@ working product.
    control can bite, and their green says nothing about the claims of the
    specification.
 
-What was measured on 2026-11-30, on the tree that carries this file:
+What was measured on 2026-12-03, on the tree that carries this file:
 
 | What | Measured | Command |
 |---|---|---|
-| The unit tests of the kernel | 501 tests, 501 results as expected, 0 unexpected, 12.3 s | `./scripts/dev ert tests/unit/*.el` |
-| The claims of the standing specification | 210 claims: 161 are bound to a canary of `tests/checks` (three of them also to a unit test), 42 to a unit test, one to the whole unit suite, one to the byte-compilation, one to the pixel check, one to the check of the plugin, two to the benchmark, and one is the judgment of the owner | `./scripts/dev map` |
-| The verdict of the method | green: every one of the 210 claims holds, and the control of every one of them was shown to bite | `./scripts/dev gate` |
+| The unit tests of the kernel | 511 tests, 511 results as expected, 0 unexpected, 12.3 s | `./scripts/dev ert tests/unit/*.el` |
+| The claims of the standing specification | 258 claims: 208 are bound to a canary of `tests/checks` (48 of them also to a unit test), 48 to a unit test, one to the whole unit suite, one to the byte-compilation, one to the pixel check, seven to the checks of the plugin, five to the benchmark, and one is the judgment of the owner | `./scripts/dev map` |
+| The verdict of the method | green: every one of the 258 claims holds, and the control of every one of them was shown to bite (the trail binds fresh holds for all 258; the budget advisory of the method names 218 claims over its budget of 40, and the owner carries the decision to archive or split) | `./scripts/dev gate` |
 | The transport to a live model | HTTP 200, the answer was a call of a tool; model MiniMax-M3.1-Flash, host api.minimax.io | `YEAH_TEST_KEY=$MINIMAX_API_KEY YEAH_TEST_HOST=api.minimax.io YEAH_TEST_MODEL=MiniMax-M3.1-Flash emacs -Q --batch -L lib -L . -L /home/az/.emacs.d/elpa/gptel-20261104.2111 -l tests/live/live-model-call.el` |
 | A live coding task | the file was repaired (`(+ a b)`), the test of the project passes, and the run ended in the state `completed`: the model called `finish` in the third turn.  The run of 2026-11-29 ended in the state `failed` with the work done, because the model described its next step three times instead of finishing | `emacs -Q --batch -L lib -L . -L .../gptel-20261104.2111 -l tests/live/live-coding-task.el` |
 | The check of the three placements | 11.4 s (it used to hang past the limit of 120 s: the boundary of the workspace refused the path of the scenario, and the fake model called the refused tool again) | `./scripts/dev check tests/checks/check-three-placements.el` |

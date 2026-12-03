@@ -91,6 +91,8 @@ The alias is written here, next to the dictionary, and nowhere else.")
   "The carrier of the rules a plain answer writes: the rules of the
 process.  The scope of that carrier is the scope of a plain answer.")
 
+;;;; The vocabulary of replies
+
 (defun yeah-approval-reply-kinds ()
   "Return the canonical answers a person may give."
   yeah-approval--reply-kinds)
@@ -187,6 +189,8 @@ spells the reply `always', which is the answer `session'."
      ((string-prefix-p "reject-" name) :reject)
      (t nil))))
 
+;;;; Scopes
+
 (defun yeah-approval-scope-of (kind carrier)
   "Return the scope the answer KIND has in CARRIER.
 KIND is an answer, spelled as it is given: the legacy name `always' is
@@ -241,6 +245,8 @@ never routed silently into the carrier of another path."
                                      carrier))))
      ((eq scope :once) (plist-put (copy-sequence decision) :scope :once))
      (t (plist-put (copy-sequence decision) :scope scope)))))
+
+;;;; Requests
 
 (defun yeah-approval-request (action resource &optional args tool-call-id)
   "Return a request for permission to run ACTION on RESOURCE.
@@ -310,6 +316,8 @@ first changes nothing, and the second changes the bookkeeping of the run and
 nothing else.  Every other request is asked about."
   (or (yeah-approval-safe-read-decision request)
       (yeah-approval-journal-write-decision request)))
+
+;;;; Remembered grants and policy
 
 (defun yeah-approval-remembers-p (decision)
   "Return non-nil when DECISION is an answer that is to be remembered.
@@ -447,6 +455,8 @@ optional positive number of seconds: a question that is not answered in
 time is refused."
   function
   timeout)
+
+;;;; The asynchronous question
 
 (defun yeah-approval-async (answerer &optional timeout)
   "Mark ANSWERER as an answerer that answers later, and return it.

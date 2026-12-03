@@ -50,6 +50,8 @@ updates."
 (defvar-local yeah-journal--current nil
   "The `yeah-journal' shown in the current buffer.")
 
+;;;; Rendering one record
+
 (defun yeah-journal--block-id (block index)
   "Return the stable id of BLOCK, falling back to INDEX."
   (or (plist-get block :id)
@@ -210,6 +212,8 @@ updates."
                       (and (plist-get block :record)
                            (format "%S" (plist-get block :record)))
                       ""))))))))
+
+;;;; The view of the buffer
 
 (defun yeah-journal--view-blocks (view)
   "Return the top-level blocks of VIEW."
@@ -382,6 +386,8 @@ FOLLOWING means output was at the end and should remain there."
     (yeah-journal--restore-window-state buffer state nil)
     journal))
 
+;;;; The driver of the buffer
+
 (defun yeah-journal--driver (journal)
   "Return JOURNAL's driver."
   (yeah-journal-driver journal))
@@ -454,6 +460,8 @@ Signal `user-error' when the capability is unavailable."
   (interactive)
   (yeah-journal-cancel (yeah-journal--current)))
 
+;;;; The life of a session in the buffer
+
 (defun yeah-journal--current ()
   "Return the journal in the current buffer, or signal an error."
   (unless (derived-mode-p 'yeah-journal-mode)
@@ -502,6 +510,8 @@ BUFFER-NAME names the transcript buffer.  Return the journal."
     (with-current-buffer buffer
       (setq buffer-read-only t))
     journal))
+
+;;;; Navigation and commands
 
 (defun yeah-journal--next-block (journal direction)
   "Move to the next block in DIRECTION."

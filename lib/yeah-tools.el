@@ -56,6 +56,8 @@ advertised to its model.")
 The value is a one-element vector holding the order list, so a run that
 adds a name updates the snapshot it shares with the run.")
 
+;;;; The registry
+
 (defun yeah-tools--active-registry ()
   "Return the registry of the current run, or the shared one."
   (or yeah-tools--registry-override yeah-tools--registry))
@@ -334,6 +336,8 @@ declares no risk has a risk that is not known, and a risk that is not
 known changes the world."
   (plist-get (yeah-tools-get name) :risk))
 
+;;;; Arguments of a call
+
 (defun yeah-tools-named-args (name args)
   "Return the arguments ARGS of the tool NAME under the names it declared.
 The result is a plist with keyword keys, so that the wire carries the
@@ -432,6 +436,8 @@ type mismatch."
   (yeah-tools--check-args name spec args)
   (apply (plist-get spec :handler) args))
 
+;;;; Dispatch
+
 (defun yeah-tools-dispatch (name args &optional done)
   "Run the tool NAME with ARGS and hand the result to DONE.
 
@@ -522,6 +528,8 @@ than the timeout the tool declares."
        (signal 'user-error
                (list (format "yeah-tools-call: %S raised: %S"
                              name err)))))))
+
+;;;; Built-ins and tests
 
 (defun yeah-tools--ensure-built-ins ()
   "Populate the registry with the built-in tools, idempotently."

@@ -3403,7 +3403,7 @@
       ],
       "falsifier": "the journal holds two records with the numbers of one request, or the request whose numbers grew is not written, or the record of the usage holds other tokens than the ones the provider reported, or the control of the claim does not make the check fail by its own assertion",
       "register": "fact",
-      "control": "sed -i 's|(not (equal numbers (yeah-turn-last-usage turn)))|t|' lib/yeah-turn.el",
+      "control": "sed -i 's|turn \"usage\"|turn \"usage-x\"|' lib/yeah-turn.el",
       "waiver": null
     },
     {
@@ -3739,7 +3739,7 @@
       ],
       "falsifier": "the diagram names a file, a line or a module that is not there, or it drops a module of `lib/' silently: a reference to a file that does not exist, a reference to a line the file does not have, a reference to a line that carries no definition, a reference to a path that leaves the repository, a module of `lib/' that the diagram neither names nor lists in its note, a module that the note names without a reason, a module that the note names and the diagram names as well, a block of the picture that names no file, or a package of the picture that is not there, or the control of the claim does not make the check fail by its own assertion",
       "register": "fact",
-      "control": "sed -i 's|lib/yeah-perm.el:213||' site/diagrams/core-layers.d2",
+      "control": "sed -E -i 's|lib/yeah-perm\\.el:[0-9]+||' site/diagrams/core-layers.d2",
       "waiver": null
     },
     {
@@ -4028,7 +4028,7 @@
       ],
       "falsifier": "the picture names a file, a line or a definition that is not there, it drops one of the seven steps of the turn or puts the steps in another order, it drops one of the six modules that hold the turn together, it has no line that names the five answers of the person, or the control of the claim does not make the check fail by its own assertion",
       "register": "fact",
-      "control": "sed -i 's|lib/yeah-perm.el:528||' site/diagrams/one-turn.puml",
+      "control": "sed -E -i 's|lib/yeah-perm\\.el:[0-9]+||' site/diagrams/one-turn.puml",
       "waiver": null
     },
     {
@@ -4177,7 +4177,7 @@
       ],
       "falsifier": "a picture of the site names a file, a line or a definition that is not there, or names a place that is not there, or it says nothing at all, or its name is not the name of its file, or it ends with no `@enduml', or it names no place of the repository and is not the machine of the states, or the generator of the machine of the states is not there, or a picture in a subdirectory of `site/diagrams/' is not measured, or the control of the claim does not make the check fail by its own assertion",
       "register": "fact",
-      "control": "sed -i 's|lib/yeah-tools.el:119|lib/yeah-tools.el:999999|' site/diagrams/core-layers.d2",
+      "control": "sed -E -i 's|lib/yeah-tools\\.el:[0-9]+|lib/yeah-tools.el:999999|' site/diagrams/core-layers.d2",
       "waiver": null
     },
     {
@@ -4815,7 +4815,7 @@
       ],
       "falsifier": "the transcript carries the beginning of a long result and not its end, or it does not say how much of the result is not shown, or a result that fits is not carried whole, or the fold is computed from a result that was cut before the fold",
       "register": "fact",
-      "control": "sed -i 's|(yeah-context-fold payload limit)|(yeah-turn--cut payload limit)|' lib/yeah-turn.el",
+      "control": "sed -i 's|(yeah-context-fold payload limit)|payload|g' lib/yeah-context.el",
       "waiver": null
     },
     {
@@ -4987,7 +4987,7 @@
     },
     {
       "id": "the-loop-hands-the-model-the-fold-of-a-result",
-      "text": "The loop of the tools hands the model the fold of a result and not the whole of it: the string that continues the conversation of the provider is the model text of the result folded with the limit of the kind of the call that made it -- the same fold and the same limit the transcript of the run already read -- so a result of any size reaches the model as its beginning, the marker that names what is not shown, and its end, and a result that fits the limit of its kind travels whole.",
+      "text": "The loop of the tools hands the model the fold of a result and not the whole of it: the string that continues the conversation of the provider is the model text of the result folded with the limit of the kind of the call that made it -- the same fold and the same limit the transcript of the run already read -- so a result of any size reaches the model as its beginning, the marker that names what is not shown, and its end, and a result that fits the limit of its kind travels whole.  One kind of result the fold does not touch: a result that its execution already bounded -- the registry cut it to the smaller of the declared limit and the global one, and the notice of the private artifact rides on the model text -- travels whole, because a second fold would cut the notice and the very tail the model is promised; this is the decision of the owner of 2026-12-03, and it settles the wave 156 claim against the claim a-tool-declares-its-own-limits in favor of the limits.",
       "scope": [
         "lib/yeah-turn.el",
         "tests/checks/check-the-loop-hands-the-model-the-fold-of-a-result.el"
@@ -5003,9 +5003,9 @@
           "spec": "./scripts/dev check tests/checks/check-the-loop-hands-the-model-the-fold-of-a-result.el"
         }
       ],
-      "falsifier": "a result that passes the limit of its kind reaches the model whole, or the fold of the loop is not the fold the transcript reads, or a short result arrives folded or cut, or the control of the claim does not make the check fail by its own assertion",
+      "falsifier": "a result that its execution already bounded arrives folded by the limit of its kind: the model reads a fold marker instead of the tail of its output and the notice of the artifact",
       "register": "fact",
-      "control": "sed -i 's|(concat (yeah-context-fold|(concat (prog1|' lib/yeah-turn.el",
+      "control": "sed -i 's|(plist-get result :truncated)|nil|' lib/yeah-turn.el",
       "waiver": null
     },
     {
@@ -5108,7 +5108,8 @@
       "text": "The model reads the memory of the run: the transcript of the run is the projection of the session -- the summary that the last compaction wrote and the records that came after it -- so the summary stays in the window of the model even after the run wrote more records than the transcript carries.",
       "scope": [
         "lib/yeah-turn.el", "lib/yeah-session.el",
-        "tests/checks/check-the-model-reads-the-memory-of-the-run.el"
+        "tests/checks/check-the-model-reads-the-memory-of-the-run.el",
+        "lib/yeah-context.el"
       ],
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
@@ -5123,7 +5124,7 @@
       ],
       "falsifier": "the prompt of the model does not carry the summary of the last compaction after the run wrote more records than the transcript of the run carries",
       "register": "fact",
-      "control": "sed -i 's#(dolist (record records)#(dolist (record (cl-remove-if (lambda (r) (equal \"compaction\" (plist-get r :type))) records))#' lib/yeah-turn.el",
+      "control": "sed -i 's#(dolist (record records)#(dolist (record (cl-remove-if (lambda (r) (equal \"compaction\" (plist-get r :type))) records))#g' lib/yeah-context.el",
       "waiver": null
     },
     {
@@ -5960,6 +5961,51 @@
       "falsifier": "the launch of two accounts builds one backend, or the launch writes no route for the models of the second account, or the form carries the key in its text",
       "register": "fact",
       "control": "sed -i 's|(concat \"glm/\" glm-name)|glm-name|' plugin/yeah-provider/server/launch.ts",
+      "waiver": null
+    },
+    {
+      "id": "big-lib-files-have-section-navigation",
+      "text": "A file of lib that grew past five hundred lines carries section headers (;;;;), so a person or an agent sees its parts without reading it whole",
+      "scope": [
+        "lib/", "tests/checks/check-big-lib-files-have-sections.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-big-lib-files-have-sections.el"
+        }
+      ],
+      "falsifier": "a lib file over five hundred lines carries no ;;;; section header",
+      "register": "fact",
+      "control": "sed -i '/^;;;; /d' lib/yeah-turn.el",
+      "waiver": null
+    },
+    {
+      "id": "the-module-map-covers-lib",
+      "text": "docs/MODULES.md names every file of lib/ exactly as a family map, and every .el name it carries is a file of lib/",
+      "scope": [
+        "docs/MODULES.md", "tests/checks/check-the-module-map-covers-lib.el",
+        "lib/"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-module-map-covers-lib.el"
+        }
+      ],
+      "falsifier": "the map misses a module of lib, or names a file lib does not hold",
+      "register": "fact",
+      "control": "sed -i '/^- `yeah-turn.el` — one turn/d' docs/MODULES.md",
       "waiver": null
     }
   ]
