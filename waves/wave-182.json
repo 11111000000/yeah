@@ -1,0 +1,26 @@
+{
+  "id": "wave-182",
+  "title": "the live plan is readable in one read",
+  "intent": "The live plan of the project is the file an agent reads first and whole.  It had grown to 1,071,782 bytes: the session review of 2026-12-03 counted 31 truncation markers in one session, and the analysis task of 2026-11-30 died of the context the file cost.  The wave splits the file by cut, not by rewrite: docs/PLAN.md keeps what is live -- the baseline, the stage map, the release gates, the owner decisions, the open work and the plan of the open waves (the approved order S1a-S4 toward the fixed point of goal E) -- and the closed stage details, the UX integration, the closed wave history and the Paseo integration plan move to docs/archive/plan-history.md with their original text and numbering.  The entry point AGENTS.md points at the new places.  A canary with a control that bites holds the bound: the live plan stays under 50,000 bytes, keeps its live sections, and names the archive.",
+  "touches": [
+    "docs/PLAN.md",
+    "docs/archive/plan-history.md",
+    "AGENTS.md",
+    "tests/checks/check-the-live-plan-is-readable-in-one-read.el",
+    "spec.json",
+    "waves/wave-182.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-live-plan-is-readable-in-one-read.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [
+    "the-live-plan-is-readable-in-one-read"
+  ],
+  "commitment": [],
+  "objection": "The first objection: a split of a document can silently make it more optimistic -- the rule of the entry point.  The answer: the split is a cut, not a rewrite; the archive holds the closed sections with their original text, and the canary asserts the archive still carries the sections by heading.  The second objection: the baseline of section 1 carries the numbers of 2026-11-15 (358 tests, 53 files) and the present holds 512.  The answer: the header of the live plan says the baseline is the snapshot of 2026-11-15 and names docs/STATUS.md as the live numbers -- the contradiction is declared, not hidden.  The third objection: the plan of the open waves (S1a-S4) is a promise without evidence.  The answer: it is a plan, and the file says so; each wave of it carries its own claim, control and canary, and this wave is the first of them.",
+  "refuted_by": "",
+  "note": "The canary passes: 36,752 bytes of live plan against the bound of 50,000.  The control bites: 60,000 appended bytes grew the file to 96,752 and the check exited 1.  The archive holds 186 closed wave sections including 16.49 and the stage and Paseo plans.  Byte-compile, unit tests and gate-fast run in the wave note of the gate.",
+  "gate": "pending"
+}

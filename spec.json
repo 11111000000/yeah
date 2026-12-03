@@ -6072,6 +6072,29 @@
       "register": "fact",
       "control": "python3 -c \"s=open('lib/yeah-turn.el').read(); old='       turn \\\"turn-end\\\"'; assert old in s; open('lib/yeah-turn.el','w').write(s.replace(old,'       turn \\\"turn-end-disabled\\\"',1))\"",
       "waiver": null
+    },
+    {
+      "id": "the-live-plan-is-readable-in-one-read",
+      "text": "the live plan docs/PLAN.md fits one read: under 50000 bytes, with the live sections present and the closed text in docs/archive/plan-history.md",
+      "scope": [
+        "docs/PLAN.md", "docs/archive/plan-history.md",
+        "tests/checks/check-the-live-plan-is-readable-in-one-read.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-live-plan-is-readable-in-one-read.el"
+        }
+      ],
+      "falsifier": "the live plan exceeds the bound of 50000 bytes, or loses a live section, or the archive loses the closed sections",
+      "register": "fact",
+      "control": "head -c 60000 /dev/zero | tr '\\0' 'x' >> docs/PLAN.md",
+      "waiver": null
     }
   ]
 }
