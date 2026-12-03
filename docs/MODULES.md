@@ -28,6 +28,7 @@ here, and every name here is a file of `lib/'.
 - `yeah-session-list.el` — browse Yeah sessions
 - `yeah-session-mcp.el` — the MCP servers of a session
 - `yeah-journal.el` — the shared Yeah session journal
+- `yeah-journal-query.el` — the journal answers questions by the fields of its schema
 - `yeah-events.el` — the vocabulary of the session log
 - `yeah-org.el` — the session as an Org file
 - `yeah-compact.el` — compaction over the session journal
@@ -121,4 +122,4 @@ here, and every name here is a file of `lib/'.
 - `yeah-subagent.el` is the child run itself (session, lineage, depth);
   `yeah-delegate.el` is the `delegate` tool a model calls, on agent presets.
 
-76 files, one feature each (ELISP_BEST_PRACTICES §1.2).
+77 files, one feature each (ELISP_BEST_PRACTICES §1.2).
