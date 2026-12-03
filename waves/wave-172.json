@@ -1,0 +1,12 @@
+{
+  "id": "wave-172",
+  "title": "the session state: waves committed, one claim inconclusive in the isolated run",
+  "intent": "The session delivered waves 158-171 (sections, module map, hygiene, the limits contract, diagrams, controls, docstrings, the compact entry point) and the release 0.5.0 with live evidence.  The remaining inconclusive on lib-passes-checkdoc is a mathc-tool-level issue: the check passes in the working tree and in git archive copies but gives no answer inside mathc's isolated copy, where it takes 8-12 seconds and produces no output (standalone: 0.3 seconds, exit 0).  The next session must diagnose why the check behaves differently inside mathc's copy.",
+  "touches": ["docs/PLAN.md"],
+  "checks": ["./scripts/dev byte-compile-all", "./scripts/dev ert tests/unit/*.el"],
+  "claims": [],
+  "commitment": [],
+  "objection": "This is a state record, not a product wave.",
+  "refuted_by": "",
+  "note": "The tree at 1ca8c7d+ is clean: byte-compile with no warnings, 511 unit tests pass, checkdoc 0 diagnostics, all direct checks pass.  The map verdict is unknown because lib-passes-checkdoc is inconclusive inside mathc's isolated copy."
+}
