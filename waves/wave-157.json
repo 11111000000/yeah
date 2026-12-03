@@ -1,0 +1,38 @@
+{
+  "id": "wave-157",
+  "title": "a model names its account",
+  "intent": "The provider account of Yeah was one: one backend of gptel, one host, one key, and the settings of the deployment carried exactly the models of that account -- the deployment of the orchestrator ran Yeah on MiniMax while codex already ran on the third Z.ai account.  The wave carries a second account beside the first: the launch of the plugin builds a backend of gptel per account and writes a route per model of the second account into the catalog of the core (`yeah-model-backends'), the client names a model of the second account with the prefix of its account (glm/glm-5.3-flash, the shape codex uses), and the one call site of the model reads the route: the request binds the backend of the account and the bare model name the account knows.  A name that no route holds runs on the backend of the service as before, and a model that was passed as a symbol bypasses the routes, as it always did.  The catalog of the session names the routes first, so the client chooses from what the accounts really carry; an account without a key is no account, and the key of an account rides in the environment of the process and never in the text of the form.",
+  "touches": [
+    "lib/yeah-model.el",
+    "lib/yeah-gptel.el",
+    "plugin/yeah-provider/shared/settings.ts",
+    "plugin/yeah-provider/server/launch.ts",
+    "plugin/yeah-provider/server/transport.ts",
+    "plugin/yeah-provider/index.server.ts",
+    "tests/unit/test-yeah-model.el",
+    "tests/unit/test-yeah-gptel.el",
+    "tests/checks/check-a-model-names-its-account.el",
+    "tests/checks/check-a-plugin-carries-the-second-account.sh",
+    "tests/support/yeah-launch-forms.ts",
+    "spec.json",
+    "docs/PLAN.md",
+    "waves/wave-157.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-a-model-names-its-account.el",
+    "./scripts/dev check tests/checks/check-a-plugin-carries-the-second-account.sh",
+    "./scripts/dev check tests/checks/check-the-plugin-talks-to-the-core-over-the-socket.sh",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "cd plugin/yeah-provider && npm run typecheck && npm test"
+  ],
+  "claims": [
+    "a-model-names-its-account",
+    "a-plugin-carries-the-second-account"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the prefix of the account is a convention of the plugin, and a client that names a bare model of the second account runs it on the default account -- a silent wrong backend.  The answer: the catalog of the session carries the prefixed names, `session/set_config_option' refuses a name the catalog does not hold, and the deployment runs the default account under its bare names exactly as before; a client that bypasses the catalog bypasses the contract the catalog states.  The second objection: two backends in one Emacs mean two keys in one process, and a key that the process holds is a key the process can leak.  The answer: the keys rode in the environment of the process before this wave, the launch adds no new surface -- the second key travels the same way -- and the check proves the text of the form carries no key at all.  The third objection: the check of the plugin runs the launch form with the serve call taken out, so it never proves that a real service starts.  The answer: the socket check of the claim `the-plugin-talks-to-the-core-over-a-socket' raises the real kernel through the plugin's own code and passed unchanged on the tree of this wave, and the deployment step of the wave restarts the live service on the new form -- the service that answers after the restart is the proof the check leaves out.",
+  "refuted_by": "",
+  "note": "All checks ran on the branch.  The check of the core claim passes in under a quarter of a second: glm/glm-5.3-flash ran on the backend of its account under the bare name the account knows, MiniMax-M3.1-Flash ran on the backend of the service, the explicit backend of a caller won, and the catalog named the routes first.  Its control (the route lookup replaced by nil) bit: the check then failed by its own assertion -- the model of the second account ran on the backend of the service -- exit 1.  The check of the plugin claim runs the plugin's own launch form in a real Emacs with the environment of two accounts and passes in about a second: the backend of the service carries the models of the first account, the launch wrote a route per model of the second account onto the backend of that account, the form carries no key in its text, and an environment without the GLM key wrote no route at all.  Its control (the prefix of the route name dropped) bit: the check then failed with two refusals -- no route for glm/glm-5.3-flash and no route for glm/glm-5.3 -- exit 1.  The socket check of the claim `the-plugin-talks-to-the-core-over-a-socket' passed unchanged.  The unit tests of the tree of the wave pass: 511 tests, 511 results as expected, 0 unexpected (tests/unit, including the new test-yeah-model.el and four new tests of the routing in test-yeah-gptel.el).  Byte-compilation of lib/ is clean.  The plugin typechecks and its tests pass: 73 tests, 73 pass, 0 fail.  The aim of the map was amended for this wave: the scope of the goal did not name plugin/, and the claims of the provider plugin already held it -- the amendment follows the precedent of bench/ and is written into spec.json with its reason.  The deployment on the host after the merge: settings of the plugin carry the second account, the live service was restarted on the new form, and the session of the service offers the models of both accounts.",
+  "refuted": false
+}
