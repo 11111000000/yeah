@@ -488,3 +488,63 @@ success, and a waived claim is never read as a passing one.
   not a dotted pair; `cons' with a dotted pair is for the cell of a list and
   not for a record that is read by index.
 
+### §11.20 — an automated docstring fixer that swaps a verb mid-sentence
+breaks the sentence, and a rewritten first line with a closing quote
+closes the docstring early
+
+- **Date:** 2026-12-03 (the checkdoc wave on the working tree)
+- **Symptom:** a script that made the docstrings of `lib/' follow the
+  conventions of checkdoc produced forty lines of broken grammar -- "the
+  session of STATE run on", "the option that offer ANSWER", "pending
+  questions for test" -- and several docstrings that ended before their
+  text did, so the prose below the closing quote became code and six
+  files stopped parsing ("End of file during parsing" in `yeah-life',
+  `yeah-model', `yeah-risk').
+- **Cause:** the fixer replaced a word of the first line with the
+  imperative that checkdoc suggests.  checkdoc flags any third-person
+  verb in the first line -- mid-sentence as well -- and the imperative of
+  a verb in the middle of a sentence is broken grammar.  The same script
+  ended some rewritten first lines with a closing quote where the
+  original line had none: the docstring of these lines continued on the
+  next lines, and the quote closed it at the end of the first line.
+- **Fix:** the broken lines are repaired and the tree is clean (the
+  checkdoc claim holds).  The convention, and the reason this entry is
+  here: a word-level replacement never fixes a docstring line -- the
+  line is rewritten whole, it ends where its sentence ends, and a line
+  whose docstring continues carries no closing quote.  A fixer that
+  cannot promise that is a generator of this trap.
+- **Convention:** the first line of a docstring is written by a person,
+  read whole, and ends with the period of its first sentence; every
+  argument the function takes is named in it in upper case or none is;
+  a script may find the lines that break the conventions, and a person
+  writes the lines that fix them.
+
+### §11.21 — a checker that dies in the middle answers green to a script
+that only counts its output
+
+- **Date:** 2026-12-03 (the checkdoc harness on the working tree)
+- **Symptom:** a batch harness that ran checkdoc over every file of
+  `lib/' answered "0 diagnostics" while half of the files of the same
+  directory did not parse at all: the harness died on the first file
+  whose read failed, its own abort was the only message on stderr, and
+  the script that counted the diagnostics counted zero and reported
+  green.  A per-file compile scan run without the load path stopped at
+  the first unresolvable `require' of every file and never read the
+  rest of any of them, so it answered clean while the real errors sat
+  below the first `require'.
+- **Cause:** the harness (and the scan) treated "the checker said
+  nothing" as "the checker found nothing".  A checker that dies before
+  it finishes produces no diagnostics, and zero diagnostics of a dead
+  checker are not a pass.  The compile scan had a second hole: without
+  the load path of the tree, batch-byte-compile stops at the first
+  `require' it cannot resolve and never reaches the rest of the file.
+- **Fix:** the harness wraps every file in a `condition-case' and
+  reports "CHECKER FAILED" as its own diagnostic, so a dead checker is
+  a visible failure and never a zero.  A scan that measures a tree
+  runs with the load path of the tree, or its answer names the files it
+  could not read.
+- **Convention:** a script that counts the findings of a checker must
+  distinguish "the checker found nothing" from "the checker did not
+  finish"; the second is a failure of the checker, and it is reported
+  as one.  A clean answer from a tool that was interrupted is a lie the
+  next wave builds on.

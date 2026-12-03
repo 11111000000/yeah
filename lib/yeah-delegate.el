@@ -248,7 +248,7 @@ Return the record of the child."
 (defun yeah-delegate--session-id-of (record)
   "Return the id of the session of the child RECORD.
 The record of a child that this Emacs delegated holds the session itself; the
-record that the journal holds holds the id of the session."
+record that the journal holds the id of the session."
   (or (plist-get record :child-session-id)
       (yeah-delegate--id record)))
 

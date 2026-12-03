@@ -282,7 +282,7 @@ through `yeah-emcp-publish-extra-tools'."
                  (list (format "yeah-emcp-handle-call: %S raised: %S" id err))))))))
 
 (defun yeah-emcp--reset-for-test ()
-  "Drop every registration for test."
+  "Drop every registration for tests."
   (clrhash yeah-emcp--registry)
   (setq yeah-emcp--order nil
         yeah-emcp--built-in-p nil))
