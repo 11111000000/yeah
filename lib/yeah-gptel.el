@@ -229,6 +229,12 @@ Responses retain gptel's text/reasoning/tool shapes; failures become
 `(error . REASON)'.  When usage is available, CALLBACK's info contains
 `:yeah-usage' with normalized input/output/cache/cached counts.
 
+A model name that a route of `yeah-model-backends' holds runs on the
+backend of its account: the request binds the backend and the model name
+the account knows.  A name that no route holds runs on the one backend of
+the service, as before, and a model that was passed as a symbol bypasses
+the routes, as it always did.
+
 The configuration is captured for this request only.  Global gptel settings
 are not modified and ambient gptel editor context is disabled.  The return
 value is gptel's request state machine, which can be inspected or aborted."
@@ -238,10 +244,26 @@ value is gptel's request state machine, which can be inspected or aborted."
                           callback))))
   (yeah-gptel-check-contract)
   (let* ((request-tools (yeah-gptel--request-tools tools))
-         (gptel-backend (or backend gptel-backend))
-         (gptel-model (or model
-                          (yeah-model-symbol (yeah-model-current))
-                          gptel-model))
+         ;; The name of the model in force: the model of the call first,
+         ;; and the model of the run next.  A name is a string; a model
+         ;; that was passed in another shape travels as it was given.
+         (asked (and (stringp model) (not (string-empty-p model)) model))
+         (name (or asked
+                   (and (not model)
+                        (let ((current (yeah-model-current)))
+                          (and (stringp current)
+                               (not (string-empty-p current))
+                               current)))))
+         (route (and name (yeah-model-route name)))
+         (gptel-backend (or backend
+                            (and route (plist-get route :backend))
+                            gptel-backend))
+         (gptel-model (cond ((and route (plist-get route :model)))
+                            (model (or (and (stringp model)
+                                            (yeah-model-symbol model))
+                                       model))
+                            (name (yeah-model-symbol name))
+                            (t gptel-model)))
          (gptel-tools request-tools)
          (gptel-use-tools (and request-tools t))
          (gptel-use-context nil)
