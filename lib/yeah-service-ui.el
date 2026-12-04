@@ -230,7 +230,7 @@ objects, as the wire of ACP carries them."
     (yeah-service-ui--plist-value option :currentValue)))
 
 (defun yeah-service-ui--record-model (model)
-  "Return the local record of a session that runs on MODEL."
+  "Return the local record that names MODEL the model of a session."
   (list :type "session-model"
         :id (yeah-service-ui--next-id "model")
         :model model))
