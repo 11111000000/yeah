@@ -121,6 +121,7 @@
             <li role="none"><a role="menuitem" href="#architecture">*architecture*</a></li>
             <li role="none"><a role="menuitem" href="#roadmap">*roadmap*</a></li>
             <li role="none"><a role="menuitem" href="#status">*Messages*</a></li>
+            <li role="none"><a role="menuitem" href="#screenshots">*screenshots*</a></li>
             <li role="none"><a role="menuitem" href="#install">*install*</a></li>
             <li role="none"><a role="menuitem" href="#development">*development*</a></li>
             <li role="none"><a role="menuitem" href="#non-goals">*non-goals*</a></li>
@@ -179,6 +180,7 @@
       <button type="button" class="tab" role="tab" data-target="#architecture" data-buffer="*architecture*" aria-selected="false"><span class="tab__name">*architecture*</span></button>
       <button type="button" class="tab" role="tab" data-target="#roadmap" data-buffer="*roadmap*" aria-selected="false"><span class="tab__name">*roadmap*</span></button>
       <button type="button" class="tab" role="tab" data-target="#status" data-buffer="*Messages*" aria-selected="false"><span class="tab__name">*Messages*</span></button>
+      <button type="button" class="tab" role="tab" data-target="#screenshots" data-buffer="*screenshots*" aria-selected="false"><span class="tab__name">*screenshots*</span></button>
       <button type="button" class="tab" role="tab" data-target="#install" data-buffer="*install*" aria-selected="false"><span class="tab__name">*install*</span></button>
       <button type="button" class="tab" role="tab" data-target="#development" data-buffer="*development*" aria-selected="false"><span class="tab__name">*development*</span></button>
       <button type="button" class="tab" role="tab" data-target="#non-goals" data-buffer="*non-goals*" aria-selected="false"><span class="tab__name">*non-goals*</span></button>
@@ -640,6 +642,98 @@
           <span class="mode-line__name">*Messages*</span>
           <span>All</span>
           <span>Messages</span>
+        </div>
+      </section>
+
+      <!-- ---------- *screenshots* (a real session on a virtual display) ---------- -->
+      <section class="window" id="screenshots" data-mode="Pictures" data-buffer="*screenshots*" aria-labelledby="screenshots-title">
+        <div class="window__body">
+          <p class="comment">;; One real session, captured on a virtual display.</p>
+          <h2 id="screenshots-title" class="headline">A session, from install to a working page.</h2>
+          <p class="lead lead--wide">
+            The pictures below are frames of a real Yeah session, driven by
+            <code>glm-5.3-flash</code> through the harness.  A person follows
+            the site instructions, installs Yeah into a clean Emacs, opens a
+            project, and asks the agent for a tiny landing page.  Emacs runs on
+            a virtual display, so the pictures are the editor as the person
+            sees it.  Every tool that changes the world goes through a
+            permission prompt; the person answers it, and the harness keeps the
+            answer as a rule.
+          </p>
+
+          <div class="shots">
+            <figure class="shot">
+              <a class="shot__open" href="assets/screenshots/01-clean-emacs.png" title="Open at full size">
+                <img class="shot__img" src="assets/screenshots/01-clean-emacs.png"
+                     alt="A clean Emacs 30.2 frame with the project README open, before the agent is started.">
+              </a>
+              <figcaption class="shot__caption"><span class="face-comment">;; 1</span> A clean Emacs with the project open. Nothing is configured yet beyond the site instructions.</figcaption>
+            </figure>
+
+            <figure class="shot">
+              <a class="shot__open" href="assets/screenshots/02-yeah-open.png" title="Open at full size">
+                <img class="shot__img" src="assets/screenshots/02-yeah-open.png"
+                     alt="The Yeah session buffer, idle, showing the project root and the model in the header line.">
+              </a>
+              <figcaption class="shot__caption"><span class="face-comment">;; 2</span> <code>M-x yeah-attached</code> opens the session. The header line names the placement, the profile and the model.</figcaption>
+            </figure>
+
+            <figure class="shot">
+              <a class="shot__open" href="assets/screenshots/03-yeah-prompt.png" title="Open at full size">
+                <img class="shot__img" src="assets/screenshots/03-yeah-prompt.png"
+                     alt="The Yeah buffer showing the user's prompt and the agent starting to work.">
+              </a>
+              <figcaption class="shot__caption"><span class="face-comment">;; 3</span> The prompt lands in the journal: the session records it before the model answers.</figcaption>
+            </figure>
+
+            <figure class="shot">
+              <a class="shot__open" href="assets/screenshots/04-yeah-approval.png" title="Open at full size">
+                <img class="shot__img" src="assets/screenshots/04-yeah-approval.png"
+                     alt="The Yeah approval buffer asking the person to allow a write to styles.css.">
+              </a>
+              <figcaption class="shot__caption"><span class="face-comment">;; 4</span> A write needs a person. The approval names the resource and shows what would land on disk.</figcaption>
+            </figure>
+
+            <figure class="shot">
+              <a class="shot__open" href="assets/screenshots/05-yeah-approved.png" title="Open at full size">
+                <img class="shot__img" src="assets/screenshots/05-yeah-approved.png"
+                     alt="The Yeah buffer showing the model's reasoning, the read of README.md and the plan of the two files.">
+              </a>
+              <figcaption class="shot__caption"><span class="face-comment">;; 5</span> The run after the approval: the read result, the reasoning, and the plan of the two files.</figcaption>
+            </figure>
+
+            <figure class="shot">
+              <a class="shot__open" href="assets/screenshots/06-yeah-work.png" title="Open at full size">
+                <img class="shot__img" src="assets/screenshots/06-yeah-work.png"
+                     alt="The Yeah buffer mid-run, showing todos, approvals and the next write awaiting approval.">
+              </a>
+              <figcaption class="shot__caption"><span class="face-comment">;; 6</span> Mid-run: the todo list, the approvals, and the next write waiting for a person.</figcaption>
+            </figure>
+
+            <figure class="shot">
+              <a class="shot__open" href="assets/screenshots/07-yeah-final.png" title="Open at full size">
+                <img class="shot__img" src="assets/screenshots/07-yeah-final.png"
+                     alt="The Yeah session completed next to the produced index.html.">
+              </a>
+              <figcaption class="shot__caption"><span class="face-comment">;; 7</span> The turn ends <em>completed</em>; the produced <code>index.html</code> sits in the other window.</figcaption>
+            </figure>
+
+            <figure class="shot shot--wide">
+              <a class="shot__open" href="assets/screenshots/08-site-preview.png" title="Open at full size">
+                <img class="shot__img" src="assets/screenshots/08-site-preview.png"
+                     alt="The produced landing page rendered in a browser: the hero, three tea cards and their prices.">
+              </a>
+              <figcaption class="shot__caption"><span class="face-comment">;; 8</span> The page the session wrote, rendered: a hero, three tea cards, prices.</figcaption>
+            </figure>
+          </div>
+
+          <p class="note"><span class="face-comment">;;</span> The harness records every step as an append-only event. The pictures above are frames of that journal as the editor shows it; the full run lives in the session log of the project.</p>
+        </div>
+
+        <div class="mode-line mode-line--inactive">
+          <span class="mode-line__name">*screenshots*</span>
+          <span>All</span>
+          <span>Pictures</span>
         </div>
       </section>
 
