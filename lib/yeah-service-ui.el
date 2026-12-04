@@ -43,6 +43,28 @@ When nil, the service inherits the person's full init file."
   :type '(choice (const nil) file)
   :group 'yeah-service-ui)
 
+(defvar yeah-service-ui--journals (make-hash-table :test 'equal)
+  "Map a service name to the journal of its transcript.")
+
+(defun yeah-service-ui--journal-for (name)
+  "Return the journal of the transcript of service NAME.
+A service that is opened again continues its own transcript: the
+second `yeah-service' of one name reuses the buffer of the first
+instead of multiplying journals and windows.  A buffer that is dead
+is replaced, and the name travels with the new buffer."
+  (let ((existing (gethash name yeah-service-ui--journals)))
+    (if (yeah-service-ui--journal-live-p name)
+        existing
+      (let ((created (yeah-journal-open
+                      nil nil (format "*Yeah service: %s*" name))))
+        (puthash name created yeah-service-ui--journals)
+        created))))
+
+(defun yeah-service-ui--journal-live-p (name)
+  "Answer t when the journal of service NAME sits on a live buffer."
+  (let ((existing (gethash name yeah-service-ui--journals)))
+    (and existing (buffer-live-p (yeah-journal-buffer existing)))))
+
 (defcustom yeah-service-ui-export-directory
   (expand-file-name
    "yeah/exports/"
@@ -599,6 +621,7 @@ the agent look but not touch, `build' asks the person for every effect
   (interactive)
   (let* ((name (or name "default"))
          (existing (gethash name yeah-service--processes))
+         (reused (yeah-service-ui--journal-live-p name))
          (buffer nil)
          (client nil)
          (journal nil))
@@ -608,7 +631,13 @@ the agent look but not touch, `build' asks the person for every effect
        (when yeah-service-init-file
          (format "(load %S)" (expand-file-name yeah-service-init-file)))
        nil nil
-       (null yeah-service-init-file)
+       ;; The service starts clean only when the person named an init
+       ;; file for it: then that file is the whole configuration.  A
+       ;; service without an init file inherits the person's init, so
+       ;; the model is the one the person uses.  The argument used to
+       ;; travel inverted, and a service without an init file started
+       ;; bare, with no gptel and no model.
+       (and yeah-service-init-file t)
        (yeah-service-ui--rules
         (completing-read
          "Yeah service permissions: "
@@ -635,11 +664,7 @@ the agent look but not touch, `build' asks the person for every effect
                   (list :type "error" :id (yeah-service-ui--next-id "error")
                         :payload "The service disconnected."))
                  (yeah-service-ui--update-journal))))))
-    (setq journal
-          (yeah-journal-open
-           nil
-           nil
-           (format "*Yeah service: %s*" name)))
+    (setq journal (yeah-service-ui--journal-for name))
     (setf (yeah-journal-driver journal) (yeah-service-ui--driver journal))
     (setq buffer (yeah-journal-buffer journal))
     (with-current-buffer buffer
@@ -649,8 +674,10 @@ the agent look but not touch, `build' asks the person for every effect
             yeah-service-ui--client client
             yeah-service-ui--session-id nil
             yeah-service-ui--busy nil
-            yeah-service-ui--records nil
-            yeah-service-ui--event-id 0)
+            ;; A reopened service continues its transcript: the records
+            ;; and their ids stay, only the connection is fresh.
+            yeah-service-ui--records (if reused yeah-service-ui--records nil)
+            yeah-service-ui--event-id (if reused yeah-service-ui--event-id 0))
       (yeah-service-ui--update-journal))
     ;; The editor is a client of Yeah: it announces the events that ACP
     ;; does not have, so that it sees the queue of the session.  A client
