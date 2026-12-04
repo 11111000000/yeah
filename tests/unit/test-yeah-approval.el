@@ -112,6 +112,47 @@ not ask, even in the plan profile."
       (should (string-match-p "without a question"
                               (or (plist-get decision :reason) ""))))))
 
+(ert-deftest yeah-approval-a-tool-that-declares-read-asks-nobody ()
+  "A custom tool that declares the risk `read' changes nothing, and
+the question follows the declaration of the tool and not the name of
+a built-in: a person who registers a read tool of their own is not
+asked about it.  A tool that declares no risk is a tool that changes
+the world, and the build profile asks the person about it."
+  (unwind-protect
+      (progn
+        (yeah-tools-register
+         (list :name "my_lookup"
+               :description "Read the person's own index."
+               :input (list (list :name "key" :type 'string))
+               :kind "read"
+               :risk "read"
+               :handler (lambda (key) key)))
+        (yeah-tools-register
+         (list :name "my_undecided"
+               :description "A tool of no declared risk."
+               :input (list (list :name "key" :type 'string))
+               :handler (lambda (key) key)))
+        (let* ((asked nil)
+               (answerer (yeah-approval-profile-answerer
+                          "build"
+                          (lambda (request)
+                            (setq asked request)
+                            (list :effect :allow :reply :once))))
+               (read-decision
+                (funcall answerer (list :action "my_lookup"
+                                         :resource "the-key")))
+               (asked-of-read asked))
+          (should-not asked-of-read)
+          (should (eq :allow (plist-get read-decision :effect)))
+          (setq asked nil)
+          (let ((undecided-decision
+                 (funcall answerer (list :action "my_undecided"
+                                         :resource "the-key"))))
+            (should asked)
+            (should (eq :allow (plist-get undecided-decision :effect))))))
+    (yeah-tools-unregister "my_lookup")
+    (yeah-tools-unregister "my_undecided")))
+
 (defun yeah-approval-test--request ()
   "Return a request for permission to edit a file."
   (yeah-approval-request "edit" "/tmp/x" nil "call-1"))

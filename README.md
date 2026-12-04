@@ -133,6 +133,65 @@ emacs -Q --batch -l install/yeah-bootstrap.el
 Then point gptel at a backend and a model through your own Emacs mechanism,
 run `M-x yeah-doctor`, and start with `M-x yeah`.
 
+## Your own tools
+
+The service Emacs is clean, and your extension point is the one file it
+loads: `yeah-service-init-file`. A tool is a plain Elisp function
+registered under a name and a declared input shape:
+
+```elisp
+;; ~/.config/yeah/service-init.el
+;;; -*- lexical-binding: t; -*-
+(require 'yeah-tools)
+
+;; A read-only tool: nobody is asked about it.
+(yeah-tools-register
+ (list :name "note_read"
+       :description "Read the note of the day. Say what the note says."
+       :input (list (list :name "topic" :type 'string))
+       :kind "read"
+       :risk "read"
+       :handler (lambda (topic)
+                  (format "the note says: %s" topic))))
+
+;; A world-changing tool: the permission system asks about it,
+;; and a standing rule can allow it for the session.
+(require 'yeah-perm)
+(yeah-tools-register
+ (list :name "note_write"
+       :description "Overwrite the note of the day."
+       :input (list (list :name "topic" :type 'string)
+                    (list :name "text" :type 'string))
+       :kind "edit"
+       :risk "write"
+       :resource "notes"
+       :handler (lambda (topic text) (my-write-note topic text))))
+(yeah-perm-rules-add
+ (list :carrier 'session :action "tool" :resource "note_write"
+       :effect 'allow))
+
+(setq yeah-service-init-file "~/.config/yeah/service-init.el")
+```
+
+Every run of the service sees the tools this file registered, the model
+calls them by name like any built-in tool, and the journal records the
+call with its result. The question of the permission follows the
+declared `:risk` and not the name of the tool: a tool that declares
+`"read"` changes nothing and is not asked about, and a tool that
+declares `"write"`, `"execute"`, `"destroy"` or nothing is asked
+about — a standing rule can allow it, as the second example shows.
+Registration is validated: a malformed spec, a
+kind outside the protocol vocabulary, a risk outside the kernel
+vocabulary, a bad resource or a timeout on a synchronous tool is
+refused by name with `user-error`, at the moment the file is loaded and
+not later, in the middle of a run. The full contract — the optional
+`:concurrency', `:async', `:timeout' and `:output-limit' fields, and
+what each of them promises — is the docstring of `yeah-tools-register`
+(`C-h f yeah-tools-register`). `yeah-tools-unregister` removes a tool
+by name. This is the API of the v0.7 kernel registry, and the road from
+the init file to a recorded call is checked end to end by
+`tests/checks/check-a-custom-tool-of-the-init-file-runs.el`.
+
 ## Status
 
 <picture>
