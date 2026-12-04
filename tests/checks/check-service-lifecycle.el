@@ -65,15 +65,16 @@
 (let ((failures nil)
       (name (format "check-%d" (random 1000000)))
       (data-home (make-temp-file "yeah-service-data" t))
-      (connection nil))
+      (connection nil)
+      (service nil))
   (unwind-protect
       (progn
         (setq yeah-check--buffer (generate-new-buffer "*yeah-service-client*"))
         (with-current-buffer yeah-check--buffer
           (setq-local yeah-check--position (point-min)))
         ;; start a service with a fake model
-        (yeah-service-start
-         name
+        (setq service (yeah-service-start
+                       name
          (concat "(defvar yeah-check--asked 0) "
                  "(defun yeah-check--transport (prompt callback) "
                  "(setq yeah-check--asked (1+ yeah-check--asked)) "
@@ -81,9 +82,9 @@
                  "(funcall callback \"the answer\") "
                  "(funcall callback (list 'tool-call "
                  "(list (list :name \"finish\") (list \"done\") "
-                 "(lambda (_value) nil)))))) ")
+                       "(lambda (_value) nil)))))) ")
          data-home
-         "#'yeah-check--transport")
+                       "#'yeah-check--transport"))
         (setq connection (yeah-service-connect name 6))
         (unless connection
           (push "the client could not connect to the service" failures))
@@ -142,6 +143,14 @@
     (when connection
       (ignore-errors (delete-process connection)))
     (yeah-service-stop name)
+    ;; the claim says the service stops: a stop that only forgets the
+    ;; process leaves a service Emacs behind, and the person would have
+    ;; no way to be rid of it short of restarting Emacs
+    (when (and service
+               (or (process-live-p service)
+                   (let ((pid (process-id service)))
+                     (and pid (file-exists-p (format "/proc/%s" pid))))))
+      (push "the service Emacs survived the stop" failures))
     (ignore-errors (delete-directory data-home t))
     (dolist (failure failures)
       (message "service: %s" failure))
