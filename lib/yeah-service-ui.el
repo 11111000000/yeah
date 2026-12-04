@@ -67,10 +67,10 @@ is replaced, and the name travels with the new buffer."
     (and existing (buffer-live-p (yeah-journal-buffer existing)))))
 
 (defun yeah-service-ui--note-no-model ()
-  "Return the record that says this service has no model.
+  "Return the record that names a service with no model.
 A clean service without `yeah-service-init-file' has no gptel and no
-model.  The buffer says so at the open, and it names the road to a
-model instead of leaving a red service nobody can read."
+model.  The buffer carries the record at the open, and it names the
+road to a model instead of leaving a red service nobody can read."
   (list :type "error"
         :id (yeah-service-ui--next-id "error")
         :payload "The service is clean and has no model: set yeah-service-init-file to the file that configures gptel."))
