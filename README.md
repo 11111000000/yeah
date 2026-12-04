@@ -116,7 +116,7 @@ All three write the same events for the same task.
 
 ## Install
 
-On Emacs 30.2 with `package-vc`:
+On Emacs 29.1 or newer with `package-vc`:
 
 ```elisp
 (require 'package-vc)
