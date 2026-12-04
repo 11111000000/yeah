@@ -215,8 +215,11 @@ is evaluated in the service before the server starts (to configure the
 model backend); DATA-HOME is the service's data directory; TRANSPORT is a
 form evaluating to the model transport of the service (nil uses the
 default).  A service with the same name is not started twice.
-CLEAN (the default) starts the service without the user's init; nil lets
-the service inherit the user's configuration, including the gptel backend.
+CLEAN (the default) starts the service with `-Q': no site file, no init.
+nil starts it without `-Q', and the person's init is still not loaded:
+a batch Emacs never reads it.  The model of a service therefore comes
+from EXTRA-EVAL, from the init file that EXTRA-EVAL loads, or from the
+environment of the owner that raised it -- never from inheritance.
 RULES is a list of permission rule plists: the standing permissions the
 person grants the service, which is how a headless service may edit at
 all.

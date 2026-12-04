@@ -1,0 +1,23 @@
+{
+ "id": "wave-193",
+ "title": "the service always starts clean, and a service with no model says so",
+ "intent": "The audit of 2026-12-04 refuted half of wave 192.  The claim a-service-starts-clean-only-with-an-init-file promised that a service without an init file inherits the person's init and runs on the person's model; the experiment -- a temporary HOME with an init.el that writes a marker, run through emacs --batch and emacs -Q --batch -- showed that a batch Emacs never reads the person's init at all (user-init-file nil, the marker never appeared in either mode).  The inheritance was prose that was never executable; wave 192 had resolved the code-versus-docstring contradiction toward the optimistic prose, which the rules of this repository forbid.  The canary of the init file and the architecture (a clean supported Emacs, one documented action) were normative all along.  The service of the editor now always starts clean: the argument of the start is t whatever the init file says, the command it runs carries -Q and --batch in both cases, the docstrings of the init file, of yeah-service and of the start itself say the truth -- a batch Emacs never reads the person's init, and the model comes from the init file that EXTRA-EVAL loads or from the environment of the owner -- and a service that opens without an init file says in its buffer that it is clean and has no model, naming yeah-service-init-file as the road to a model, instead of leaving a red service whose only explanation is a -32602 on the first prompt.  The verifier observes the consequence, not the argument: it drives the whole yeah-service entry with fakes, captures the command make-process actually received, and reads the buffer the person reads; the control removes -Q from the command of the kernel and the check falls by its own assertion.  The refuted claim is archived with the reason and the experiment; the corrected behavior carries the claim the-service-starts-clean-and-names-a-missing-model.  The budget of the active map, which the audit found exceeded by three, is back at forty: the three closed stage claims of S1a, S2 and S3 -- the live plan is readable, the journal answers by fields, the agent walks its definitions -- are archived by the decision of the owner of 2026-12-04.",
+ "touches": [
+  "lib/yeah-service-ui.el",
+  "lib/yeah-service.el",
+  "tests/unit/test-yeah-service-ui-journal.el",
+  "docs/STATUS.md",
+  "spec.json",
+  "waves/wave-193.json"
+ ],
+ "checks": [
+  "./scripts/dev ert tests/unit/test-yeah-service-ui-journal.el",
+  "./scripts/dev byte-compile-all",
+  "./scripts/dev gate-fast"
+ ],
+ "claims": [
+  "the-service-starts-clean-and-names-a-missing-model"
+ ],
+ "commitment": [],
+ "objection": "The first objection: always-clean takes away the model of a person who never sets an init file.  The answer: that model never existed -- the inheritance was a promise batch Emacs cannot keep, and the person was left with a red service and a -32602; the surface now says the truth and names the road, and the plugin of the orchestrator keeps building the model from the environment, which is how the live sessions of this host always ran.  The second objection: archiving three holding claims weakens the standing map.  The answer: an archived claim is a completed claim, not a deleted one -- it stays in spec.json with its history, leaves the active run, and the budget of forty is the owner's instrument for keeping the active map readable; the stages S1a, S2 and S3 are closed and their behavior is carried by the later waves that build on them.  The third objection: the note is an error record, and a red mark on an honest state may read as a failure.  The answer: it is a failure the person can act on -- the service cannot answer without a model -- and the record names the exact action; a silent buffer would be the dishonest surface."
+}

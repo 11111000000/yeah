@@ -6083,7 +6083,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "archived": false,
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -6175,7 +6175,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "archived": false,
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -6286,7 +6286,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "archived": false,
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -6669,7 +6669,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "archived": false,
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -6680,6 +6680,29 @@
       "falsifier": "a service without an init file starts bare with no gptel and no model while the documentation promises the model of the person, or a service with an init file inherits the person's full init, or the control of the claim does not make the check fail by its own assertion",
       "register": "fact",
       "control": "sed -i 's/(and yeah-service-init-file t)/(null yeah-service-init-file)/' lib/yeah-service-ui.el",
+      "waiver": null
+    },
+    {
+      "id": "the-service-starts-clean-and-names-a-missing-model",
+      "text": "The service of the editor always starts clean: the command it runs carries -Q and --batch whether or not yeah-service-init-file is set -- a batch Emacs never reads the person's init.  With the init file the service loads only that file; without it there is no model, and the buffer says so at the open, naming yeah-service-init-file as the road to a model.",
+      "scope": [
+        "lib/yeah-service-ui.el", "lib/yeah-service.el",
+        "tests/unit/test-yeah-service-ui-journal.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-service-ui-journal.el"
+        }
+      ],
+      "falsifier": "the command of the service lacks -Q when the init file is unset, or the buffer of a service without a model stays silent about the missing model, or a service with an init file is told it has no model, or the control of the claim does not make the check fail by its own assertion",
+      "register": "fact",
+      "control": "sed -i 's/(list \"-Q\" \"--batch\")/(list \"--batch\")/' lib/yeah-service.el",
       "waiver": null
     }
   ]

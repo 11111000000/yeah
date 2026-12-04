@@ -35,11 +35,12 @@
 
 (defcustom yeah-service-init-file nil
   "File a clean service Emacs loads to configure the model backend.
-The service is a separate Emacs; starting it with the person's full init
-pays for every package the editor loads.  With this set, `M-x
-yeah-service' starts the service clean and loads only this file, which
-typically configures gptel (or sets `yeah-acp-default-transport').
-When nil, the service inherits the person's full init file."
+The service is a separate Emacs, and it always starts clean: a batch
+Emacs never reads the person's init, whatever the flags say.  With this
+set, `M-x yeah-service' starts the service clean and loads only this
+file, which typically configures gptel (or sets
+`yeah-acp-default-transport').  When nil, the service has no model:
+the buffer says so at the open."
   :type '(choice (const nil) file)
   :group 'yeah-service-ui)
 
@@ -64,6 +65,15 @@ is replaced, and the name travels with the new buffer."
   "Answer t when the journal of service NAME sits on a live buffer."
   (let ((existing (gethash name yeah-service-ui--journals)))
     (and existing (buffer-live-p (yeah-journal-buffer existing)))))
+
+(defun yeah-service-ui--note-no-model ()
+  "Return the record that names a service with no model.
+A clean service without `yeah-service-init-file' has no gptel and no
+model.  The buffer carries the record at the open, and it names the
+road to a model instead of leaving a red service nobody can read."
+  (list :type "error"
+        :id (yeah-service-ui--next-id "error")
+        :payload "The service is clean and has no model: set yeah-service-init-file to the file that configures gptel."))
 
 (defcustom yeah-service-ui-export-directory
   (expand-file-name
@@ -611,10 +621,11 @@ rid of it."
 ;;;###autoload
 (defun yeah-service (&optional name)
   "Start or connect to a Yeah service Emacs and drive it from a buffer.
-With `yeah-service-init-file' set the service starts clean and loads only
-that file (the gptel configuration); otherwise it inherits the person's
-init, so the model is the one the person uses.  NAME names the service;
-the default is \"default\".
+The service always starts clean: with `yeah-service-init-file' set it
+loads only that file (the gptel configuration); without it there is no
+model, and the buffer says so, naming the init file as the road to one.
+A batch Emacs never reads the person's init, so inheritance was never
+a road at all.  NAME names the service; the default is \"default\".
 The person chooses the standing permissions of the service: `plan' lets
 the agent look but not touch, `build' asks the person for every effect
 \(this buffer answers over the wire) and `allow' lets the agent edit."
@@ -631,13 +642,11 @@ the agent look but not touch, `build' asks the person for every effect
        (when yeah-service-init-file
          (format "(load %S)" (expand-file-name yeah-service-init-file)))
        nil nil
-       ;; The service starts clean only when the person named an init
-       ;; file for it: then that file is the whole configuration.  A
-       ;; service without an init file inherits the person's init, so
-       ;; the model is the one the person uses.  The argument used to
-       ;; travel inverted, and a service without an init file started
-       ;; bare, with no gptel and no model.
-       (and yeah-service-init-file t)
+       ;; The service always starts clean: a batch Emacs never reads
+       ;; the person's init, so the only road to a model is the init
+       ;; file that EXTRA-EVAL below loads, or the environment of the
+       ;; plugin that raised the service.
+       t
        (yeah-service-ui--rules
         (completing-read
          "Yeah service permissions: "
@@ -678,6 +687,9 @@ the agent look but not touch, `build' asks the person for every effect
             ;; and their ids stay, only the connection is fresh.
             yeah-service-ui--records (if reused yeah-service-ui--records nil)
             yeah-service-ui--event-id (if reused yeah-service-ui--event-id 0))
+      (when (and (null yeah-service-init-file) (not reused))
+        (yeah-service-ui--append-record
+         (yeah-service-ui--note-no-model)))
       (yeah-service-ui--update-journal))
     ;; The editor is a client of Yeah: it announces the events that ACP
     ;; does not have, so that it sees the queue of the session.  A client

@@ -11,24 +11,20 @@
 
 ;; A service that is opened again continues its own transcript: the
 ;; second `yeah-service' of one name reuses the buffer of the first
-;; instead of multiplying journals and windows.  And the service
-;; starts clean only when the person named an init file for it --
-;; the argument used to travel inverted, and a service without an
-;; init file started bare, with no gptel and no model.
+;; instead of multiplying journals and windows.
+
+;; The service always starts clean, whatever the init file says, and
+;; the check observes the consequence -- the command the service
+;; actually runs -- and not the argument a caller passes: a batch
+;; Emacs never reads the person's init, so a service without an init
+;; file has no gptel and no model, and the buffer of such a service
+;; says so, naming the init file as the road to a model.
 
 ;;; Code:
 
 (require 'ert)
 (require 'cl-lib)
 (require 'yeah-service-ui)
-
-;; The stand of the fake start ends with this condition: `signal'
-;; wants a valid error symbol, one with `error-conditions', or the
-;; escape runs past every `condition-case'.
-(put 'yeah-service-ui--test-done 'error-conditions
-     '(yeah-service-ui--test-done error))
-(put 'yeah-service-ui--test-done 'error-message
-     "yeah-service-ui: the fake start decided")
 
 (defun yeah-test-journal--cleanup (name)
   "Forget the journal of NAME and kill the buffers it created."
@@ -57,23 +53,46 @@
                            "*Yeah service: reopened*")))))
     (yeah-test-journal--cleanup "reopened")))
 
-(ert-deftest yeah-service-ui-starts-clean-only-with-an-init-file ()
-  "The service inherits the person's init unless an init file is set."
-  (let (captured)
-    (cl-letf (((symbol-function 'completing-read) (lambda (&rest _) "build"))
-              ((symbol-function 'yeah-service-start)
-               (lambda (_name &optional _extra _data _home clean _rules)
-                 (setq captured clean)
-                 (signal 'yeah-service-ui--test-done nil))))
-      (let ((yeah-service-init-file "/tmp/yeah-fake-service-init.el"))
-        (condition-case nil
-            (yeah-service "clean-arg")
-          (yeah-service-ui--test-done t))
-        (should (eq captured t)))
-      (let ((yeah-service-init-file nil))
-        (condition-case nil
-            (yeah-service "clean-arg")
-          (yeah-service-ui--test-done t))
-        (should (eq captured nil))))))
+(ert-deftest yeah-service-ui-starts-clean-and-names-a-missing-model ()
+  "The command the service runs carries -Q and --batch whatever the
+init file says, and a service without a model says so in its buffer."
+  (dolist (init-file (list nil "/tmp/yeah-fake-service-init.el"))
+    (let* ((name "clean-note")
+           (captured nil)
+           (stand (make-process :name "yeah-clean-stand"
+                                :command '("cat") :noquery t)))
+      (cl-letf (((symbol-function 'completing-read) (lambda (&rest _) "build"))
+                ((symbol-function 'make-process)
+                 (lambda (&rest args)
+                   (setq captured (plist-get args :command))
+                   stand))
+                ((symbol-function 'yeah-client-connect)
+                 (lambda (&rest _)
+                   (yeah-client--make
+                    :connection stand
+                    :pending (make-hash-table :test 'equal))))
+                ((symbol-function 'yeah-client-request)
+                 (lambda (&rest _) nil))
+                ((symbol-function 'pop-to-buffer) (lambda (&rest _) nil)))
+        (unwind-protect
+            (let ((yeah-service-init-file init-file))
+              (yeah-service name)
+              ;; the journal renders on a debounce; let the timer run
+              (accept-process-output nil 0.2)
+              ;; the consequence: the command the service runs
+              (should (member "-Q" captured))
+              (should (member "--batch" captured))
+              ;; the surface: a service with no model says so
+              (let ((buffer (get-buffer (format "*Yeah service: %s*" name))))
+                (should (buffer-live-p buffer))
+                (with-current-buffer buffer
+                  (if init-file
+                      (should-not (string-match-p "has no model"
+                                                  (buffer-string)))
+                    (should (string-match-p "has no model" (buffer-string)))
+                    (should (string-match-p "yeah-service-init-file"
+                                            (buffer-string)))))))
+          (yeah-service-stop name)
+          (yeah-test-journal--cleanup name))))))
 
 ;;; test-yeah-service-ui-journal.el ends here
