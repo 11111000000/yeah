@@ -86,24 +86,21 @@ IPv4 service has not published its port yet."
         (list :family 'ipv4 :host "127.0.0.1" :service port)))))
 
 (defun yeah-client--open-connection (socket)
-  "Open one connection to SOCKET, or return nil when it is not ready."
+  "Open one connection to SOCKET, or return nil when it is not ready.
+A connection refused is a file of a socket that sits on disk with
+nobody behind it: a service that died hard left the file, and nobody
+serves it.  That is the same \"not ready\" as a file that is gone --
+the caller waits either way, and a filesystem accident is not a
+reason for the client to die."
   (let ((params (yeah-client-connection-params socket)))
     (when params
-      (if (eq (plist-get params :family) 'local)
-          (condition-case nil
-              (apply #'make-network-process
-                     :name (format "yeah-client-%s"
-                                    (file-name-nondirectory socket))
-                     :noquery t
-                     params)
-            (file-missing nil))
-        (condition-case nil
-            (apply #'make-network-process
-                   :name (format "yeah-client-%s"
-                                  (file-name-nondirectory socket))
-                   :noquery t
-                   params)
-          (file-error nil))))))
+      (condition-case nil
+          (apply #'make-network-process
+                 :name (format "yeah-client-%s"
+                                (file-name-nondirectory socket))
+                 :noquery t
+                 params)
+        (file-error nil)))))
 
 (cl-defstruct (yeah-client (:constructor yeah-client--make))
   "One connection to a service Emacs.
