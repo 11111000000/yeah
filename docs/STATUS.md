@@ -66,6 +66,19 @@ these words are named in §4.
   to a model.  Measured 2026-12-04:
   `./scripts/dev ert tests/unit/test-yeah-service-ui-journal.el`
   (2 tests), the control of the claim proven to bite its own test.
+- The extension API of the kernel registry is documented and checked:
+  the README names `yeah-service-init-file` as the extension point and
+  `yeah-tools-register` as the user-facing contract, and a tool the
+  init file registers runs in the sessions of the service -- the model
+  calls it by name, the result returns to the model and the journal
+  records the call with its result.  The safe-read decision now follows
+  the declared risk and not the hardcoded names of the built-in reads:
+  a custom tool that declares the risk `read` is not asked about,
+  whatever its name, and a tool that declares no risk is asked about.
+  Measured 2026-12-04:
+  `./scripts/dev check tests/checks/check-a-custom-tool-of-the-init-file-runs.el`
+  and `./scripts/dev ert tests/unit/test-yeah-approval.el` (16 tests);
+  each claim's control proven to bite its own check.
 - A budget of the refusals: a call that the permission system did not let run
   is counted, and a run that keeps calling a refused tool ends as failed with
   a record that names the tool and the reason of the refusal.

@@ -6464,7 +6464,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "archived": false,
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -6509,7 +6509,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "archived": false,
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -6703,6 +6703,49 @@
       "falsifier": "the command of the service lacks -Q when the init file is unset, or the buffer of a service without a model stays silent about the missing model, or a service with an init file is told it has no model, or the control of the claim does not make the check fail by its own assertion",
       "register": "fact",
       "control": "sed -i 's/(list \"-Q\" \"--batch\")/(list \"--batch\")/' lib/yeah-service.el",
+      "waiver": null
+    },
+    {
+      "id": "a-custom-tool-of-the-init-file-runs-and-is-recorded",
+      "text": "A tool the init file of a clean service registers through yeah-tools-register runs in the sessions of that service: the model calls it by name, the handler's result returns to the model, and the journal records the call with its result.  The extension point is one explicit file, not the person's whole init, and the README documents it as the API of the v0.7 kernel registry.",
+      "scope": [
+        "README.md", "lib/yeah-tools.el", "lib/yeah-turn.el",
+        "tests/checks/check-a-custom-tool-of-the-init-file-runs.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-custom-tool-of-the-init-file-runs.el"
+        }
+      ],
+      "falsifier": "the init file cannot register a tool, or the call of the tool the model made is refused, or the result of the handler never returns to the model, or the journal does not record the call with its result, or the control of the claim does not make the check fail by its own assertion",
+      "register": "fact",
+      "control": "sed -i 's/(yeah-tools-dispatch (plist-get slot :name)/(yeah-tools-dispatch \"never-registered\"/' lib/yeah-turn.el",
+      "waiver": null
+    },
+    {
+      "id": "a-tool-that-declares-the-risk-read-asks-nobody-whatever-its-name",
+      "text": "The safe-read decision follows the declared risk of the tool and not the hardcoded names of the built-in reads: a custom tool that declares the risk \"read\" changes nothing and is not asked about, whatever its name, and a tool that declares no risk is a tool that changes the world and is asked about.",
+      "scope": [ "lib/yeah-approval.el", "tests/unit/test-yeah-approval.el" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-approval.el"
+        }
+      ],
+      "falsifier": "a custom tool that declares the risk read is asked about although it changes nothing, or a tool that declares no risk is not asked about although it changes the world, or the control of the claim does not make the check fail by its own assertion",
+      "register": "fact",
+      "control": "sed -i 's/(equal \"read\" (yeah-tools-risk (plist-get request :action)))/nil/' lib/yeah-approval.el",
       "waiver": null
     }
   ]
