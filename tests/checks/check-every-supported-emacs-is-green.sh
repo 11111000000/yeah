@@ -14,7 +14,11 @@ set -u
 dir="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$dir" || exit 2
 
-stand="$(cd ~ && pwd)/emacs-stands"
+# The home of the stand is the home of the user, and the $HOME of the
+# process is not always it: the runner of the method runs this check in
+# a copy whose HOME is the copy.  The user of the passwd is the user.
+real_home="$(getent passwd "$(id -u)" | cut -d: -f6)"
+stand="$real_home/emacs-stands"
 versions=(29 30 31 32)
 
 bins=()
