@@ -67,6 +67,14 @@ these words are named in §4.
   or an integer; a string that names no number is refused by name, and a
   declared string keeps its string.  Measured 2026-12-04:
   `./scripts/dev ert tests/unit/test-yeah-tools-string-number.el`.
+- The identity of the run: the guidance of a run names its session by id
+  and by the path of its journal, and `journal-query` reads the journal of
+  the running session when the path is empty or not a string -- the model
+  of the morning of 2026-12-04 asked for its own journal with the path
+  `""`, was told no session was running, and spent a turn on a different
+  session whose path a leftover file named.  Measured 2026-12-04:
+  `./scripts/dev ert tests/unit/test-yeah-tools-string-number.el
+  tests/unit/test-yeah-turn-guidance-artifacts.el`.
 
 ### The tools
 

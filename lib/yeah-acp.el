@@ -177,6 +177,20 @@ seconds, because the rules arrived only after every refusal."
                  "The tools that change the world are allowed without a question."))
               (mapconcat #'identity (yeah-risk-analysis-tools) ", ")))))
 
+(defun yeah-acp--session-identity (session)
+  "Return the text that names SESSION to the model that lives in it.
+The model is never told which session it is: the session of the evening
+of 2026-12-03 tried to read its own journal, was refused, and adopted
+the journal a leftover file in the root of the repository pointed at --
+a whole turn of analysis went to a session the person did not ask
+about.  The identity is one sentence: the id of the session and the path
+of its journal, the two ends of every question about \"this session\"."
+  (when-let* ((session session)
+              (id (plist-get session :id))
+              (path (plist-get session :path)))
+    (format "This run is session %s; its journal is %s; journal-query without a path reads it."
+            id path)))
+
 (defun yeah-acp--session-mode (session-id)
   "Return the mode of SESSION-ID."
   (let ((state (yeah-acp--session-state session-id)))
@@ -562,8 +576,11 @@ never written into the log."
                           :mcp-servers (plist-get state :mcp-servers))
                     (plist-get state :mcp-tools)
                     (lambda ()
-                      (yeah-acp--mode-guidance
-                       (plist-get state :mode)))))
+                      (concat
+                       (yeah-acp--mode-guidance
+                        (plist-get state :mode))
+                       (yeah-acp--session-identity
+                        (plist-get state :session))))))
 
 (defun yeah-acp-version ()
   "Return the ACP protocol version spoken by Yeah."

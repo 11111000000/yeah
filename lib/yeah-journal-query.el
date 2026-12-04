@@ -137,8 +137,12 @@ as a JSON object and not as an array of printed conses."
 TYPE filters the records by their `type'.  MODE is `summary' by
 default, `count' for the number of the records TYPE names, or
 `records' for the last LAST records of TYPE, bounded.  The tool reads
-and never writes: the journal is append-only."
-  (let ((path (or path (yeah-journal-query--default-path))))
+and never writes: the journal is append-only.  A path that is empty or
+not a string is \"not given\": the model of the evening of 2026-12-03
+sent \"\" in the meaning of \"the session I live in\" and was told that
+no session was running, which was false."
+  (let* ((given (and (stringp path) (> (length path) 0) path))
+         (path (or given (yeah-journal-query--default-path))))
     (unless (and (stringp path) (> (length path) 0))
       (signal 'user-error
               (list "journal-query: no path was given and no session is running")))

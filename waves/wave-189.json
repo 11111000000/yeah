@@ -1,0 +1,27 @@
+{
+  "id": "wave-189",
+  "title": "the model knows which session it lives in",
+  "intent": "The live session of 2026-12-04 morning (the third run of the harness on the merged code) answered the person's question about \"this session\" by analyzing a different session -- and the journal shows the confusion was mechanical, not mental, with three links.  First: the model asked for its own journal the natural way, with the path empty in the meaning of \"the session I live in\"; the query treated the empty string as a path, fell off the end of its own validation, and answered \"no path was given and no session is running\" -- which was false, the session was running and had asked.  Second: the same batch read the leftovers of a finished session that the root of the repository still held -- and the leftovers open with the words \"journal: .../session-3-6425ad.jsonl\", so the model adopted the journal they pointed at and spent a seven-minute turn of analysis on a session the person did not ask about.  Third: nothing in the context of the run ever names the session the model lives in -- the guidance of the mode speaks of tools, the run-status speaks of calls and tokens, and a model that wants to check \"am I reading the right session\" has no anchor.  The wave cuts all three links: an empty or non-string path now means \"not given\", and the journal of the running session is read; the guidance of a run names its session by id and by the path of its journal; and the leftovers of the finished session leave the root of the repository.",
+  "touches": [
+    "lib/yeah-journal-query.el",
+    "lib/yeah-acp.el",
+    "tests/unit/test-yeah-tools-string-number.el",
+    "tests/unit/test-yeah-turn-guidance-artifacts.el",
+    "docs/STATUS.md",
+    "docs/PLAN.md",
+    "spec.json",
+    "waves/wave-189.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [
+    "an-empty-path-falls-back-to-the-running-session",
+    "the-guidance-names-the-session-it-lives-in"
+  ],
+  "commitment": [],
+  "objection": "The first objection: an empty string is a path -- the root directory -- and swallowing it loses the ability to ask about the root.  The answer: the tool reads a journal, not a directory; a path of the root never named a journal, and the model that sends \"\" means the session it lives in, which the fallback now answers.  The second objection: the identity line grows every first prompt of every run.  The answer: one sentence against a seven-minute turn of wrong-session analysis -- the live session paid 28 100 tokens of input for the roundtrip the identity would have prevented; and the sentence rides once, with the guidance, not with every request.",
+  "refuted_by": "",
+  "note": "Measured on the branch feat/wave-189-session-identity, 2026-12-04: 558 unit tests pass, 0 unexpected (556 before the wave, 2 added); the byte-compile is clean.  Each negative control bit and was proven by hand -- the fallback condition replaced by its argument fails the empty-path test by its own assertion, the identity sentence replaced inside its string fails the identity tests while the file still loads and the other tests of the file hold.  The leftovers of the finished session were removed from the root of the main checkout after the merge, where they lived untracked; the removal is a move to a backup directory, not a loss.  The full gate runs before the merge into main, per the cadence of the owner."
+}
