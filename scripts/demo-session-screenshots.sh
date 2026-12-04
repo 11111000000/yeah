@@ -17,6 +17,47 @@
 # script writes them into $DEMO/screens and a person copies the useful ones.
 set -euo pipefail
 
+# The tools the demo needs.  A missing tool must say which one, not die
+# with the silent 127 of a name the PATH of this shell does not carry.
+EMACS_BIN=${EMACS:-}
+if [ -z "$EMACS_BIN" ]; then
+  if command -v emacs >/dev/null 2>&1; then
+    EMACS_BIN=emacs
+  elif [ -x "$HOME/.nix-profile/bin/emacs" ]; then
+    # The same resolution lib/yeah-service.el does: a profile store keeps the
+    # editor out of the PATH of a plain shell, and the service still finds it.
+    EMACS_BIN=$HOME/.nix-profile/bin/emacs
+  else
+    EMACS_BIN=emacs
+  fi
+fi
+EMACSCLIENT=$(
+  if command -v emacsclient >/dev/null 2>&1; then
+    command -v emacsclient
+  else
+    # emacsclient usually ships beside emacs; a profile store keeps it there
+    # when PATH only carries the profile's bin of the editor itself.
+    for candidate in "$(command -v "$EMACS_BIN" 2>/dev/null || true)"/../emacsclient \
+                      "$HOME/.nix-profile/bin/emacsclient" \
+                      /run/current-system/sw/bin/emacsclient; do
+      if [ -n "$candidate" ] && [ -x "$candidate" ]; then
+        echo "$candidate"
+        break
+      fi
+    done
+  fi
+)
+need() {
+  command -v "$1" >/dev/null 2>&1 || { echo "missing tool: $1 (needed by the demo)"; exit 2; }
+}
+need Xvfb
+need import
+need chromium
+[ -x "$(command -v "$EMACS_BIN" 2>/dev/null || true)" ] \
+  || { echo "missing tool: emacs (looked in PATH, \$EMACS, ~/.nix-profile/bin)"; exit 2; }
+[ -n "$EMACSCLIENT" ] && [ -x "$EMACSCLIENT" ] \
+  || { echo "missing tool: emacsclient (looked beside $EMACS_BIN, ~/.nix-profile/bin, /run/current-system/sw/bin)"; exit 2; }
+
 DEMO=/tmp/yeah-demo
 HOME_DIR=$DEMO/home
 PROJECT=$DEMO/project
@@ -58,7 +99,7 @@ trap 'kill $XVFB_PID 2>/dev/null || true' EXIT
 
 # --- 2. Emacs on the virtual display ---
 HOME=$HOME_DIR DISPLAY=$DISPLAY_NUM \
-  emacs -Q -l "$HOME_DIR/init.el" \
+  "$EMACS_BIN" -Q -l "$HOME_DIR/init.el" \
         --eval "(progn (server-start) (setq default-directory \"$PROJECT\") (find-file \"$PROJECT/README.md\"))" \
   > "$DEMO/emacs.log" 2>&1 &
 EMACS_PID=$!
@@ -80,7 +121,7 @@ cat > "$DEMO/open-yeah.el" <<'EL'
                            (delete-other-windows)))))
   nil)
 EL
-HOME=$HOME_DIR emacsclient --no-wait --eval "$(cat "$DEMO/open-yeah.el")" >/dev/null 2>&1
+HOME=$HOME_DIR "$EMACSCLIENT" --no-wait --eval "$(cat "$DEMO/open-yeah.el")" >/dev/null 2>&1
 sleep 5
 shot "02-yeah-open"
 
@@ -97,13 +138,13 @@ cat > "$DEMO/ask-yeah.el" <<'EL'
         (goto-char (point-max)))))
   nil)
 EL
-HOME=$HOME_DIR emacsclient --no-wait --eval "$(cat "$DEMO/ask-yeah.el")" >/dev/null 2>&1
+HOME=$HOME_DIR "$EMACSCLIENT" --no-wait --eval "$(cat "$DEMO/ask-yeah.el")" >/dev/null 2>&1
 sleep 3
 shot "03-yeah-prompt"
 
 # --- 6. Wait for the first write approval and capture it ---
 sleep 20
-HOME=$HOME_DIR emacsclient --no-wait --eval "
+HOME=$HOME_DIR "$EMACSCLIENT" --no-wait --eval "
   (progn
     (let ((a (get-buffer \"*Yeah Approval*\")))
       (when a
@@ -114,7 +155,7 @@ sleep 2
 shot "04-yeah-approval"
 
 # Approve for the session (what a person does by pressing `s').
-HOME=$HOME_DIR emacsclient --no-wait --eval "
+HOME=$HOME_DIR "$EMACSCLIENT" --no-wait --eval "
   (let ((a (get-buffer \"*Yeah Approval*\")))
     (when a
       (with-current-buffer a
@@ -125,7 +166,7 @@ shot "05-yeah-approved"
 # --- 7. Snapshots while the turn keeps working ---
 for i in 06 07 08 09 10 11 12; do
   sleep 12
-  HOME=$HOME_DIR emacsclient --no-wait --eval "
+HOME=$HOME_DIR "$EMACSCLIENT" --no-wait --eval "
     (progn
       (let ((a (get-buffer \"*Yeah Approval*\")))
         (when a
@@ -157,7 +198,7 @@ cat > "$DEMO/final-view.el" <<'EL'
       (switch-to-buffer yeah)
       (goto-char (point-max)))))
 EL
-HOME=$HOME_DIR emacsclient --no-wait --eval "$(cat "$DEMO/final-view.el")" >/dev/null 2>&1
+HOME=$HOME_DIR "$EMACSCLIENT" --no-wait --eval "$(cat "$DEMO/final-view.el")" >/dev/null 2>&1
 sleep 3
 shot "13-final"
 
