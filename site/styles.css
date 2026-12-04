@@ -939,6 +939,39 @@ code {
   [data-theme="dark"] .diagram__img--dark { display: block; }
 }
 
+/* ------------------------------------------------------------------ *
+ * The screenshots of a real session — captured on a virtual display
+ * ------------------------------------------------------------------ */
+
+.shots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1.25rem;
+  margin-top: 2rem;
+}
+.shot {
+  border: 1px solid var(--face-divider);
+  background: var(--face-default-bg);
+  display: flex;
+  flex-direction: column;
+}
+.shot__img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.shot__open { display: block; }
+.shot__open:hover .shot__img { opacity: 0.88; }
+.shot__caption {
+  padding: 0.7rem 0.9rem;
+  border-top: 1px solid var(--face-divider);
+  color: var(--face-prose);
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+.shot__caption .face-comment { color: var(--fl-comment); font-family: var(--font-mono); }
+.shot--wide { grid-column: 1 / -1; }
+
 .doc-links {
   display: flex;
   flex-wrap: wrap;
