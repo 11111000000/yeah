@@ -1,0 +1,23 @@
+{
+ "id": "wave-192",
+ "title": "a reopened service continues its transcript; the service starts as documented",
+ "intent": "The report of 2026-12-04 from the machine of the person (GNU Emacs 32.0.50): after the stale socket of wave 191 was removed the service started, but the model was not there -- the service answered 'yeah-gptel: yeah-gptel-check-contract needs gptel, which is not loaded' -- and every open of the service multiplied a window.  The reading found two defects and one contradiction resolved in favor of the documentation.  First, the second `yeah-service' of one name opened a fresh journal every time: `yeah-journal-open' is `generate-new-buffer' by design, and the service-ui never reused its own transcript, so `pop-to-buffer' grew the window set by one for every open.  The journal of a name is now opened once and reused while its buffer lives, the records stay across the reopen, and a dead buffer is replaced under the same name.  Second, the clean argument of `yeah-service-start' traveled inverted against both docstrings since the first commit of the file: without `yeah-service-init-file' the service started bare, with no gptel and no model -- the red service and the -32602 of the report -- while the documentation promises that a service without an init file inherits the person's init and runs on the model the person uses.  The documentation and the canary of the init file (the primary path starts clean and loads only that file) are normative, so the argument now travels as the docs say it does: clean only with an init file, the person's init otherwise.  The claims a-service-reopens-its-own-transcript and a-service-starts-clean-only-with-an-init-file carry the behavior, and each control bites its own test.",
+ "touches": [
+  "lib/yeah-service-ui.el",
+  "tests/unit/test-yeah-service-ui-journal.el",
+  "docs/STATUS.md",
+  "spec.json",
+  "waves/wave-192.json"
+ ],
+ "checks": [
+  "./scripts/dev ert tests/unit/test-yeah-service-ui-journal.el",
+  "./scripts/dev byte-compile-all",
+  "./scripts/dev gate-fast"
+ ],
+ "claims": [
+  "a-service-reopens-its-own-transcript",
+  "a-service-starts-clean-only-with-an-init-file"
+ ],
+ "commitment": [],
+ "objection": "The first objection: a service without an init file that inherits the person's full init is heavy and can fail in batch on something interactive.  The answer: that is exactly what the documentation of the variable and of the command promise, word for word, since the first commit; the person who wants a small clean service sets `yeah-service-init-file' and gets one -- the init-file canary of the primary path keeps guarding that road.  The second objection: reusing the journal keeps the records of a dead connection, and a person who wanted a fresh transcript sees the old one.  The answer: the transcript is the history of the service of the name, and the fresh start is `M-x yeah-service-stop' followed by the open -- the stop of the service is the boundary the person names; an open that keeps a name keeps its history.  The third objection: the inverted argument was on main for weeks and the service of this host never missed a model.  The answer: the live sessions of this host go through the plugin of the orchestrator, which builds the backend from the environment and never passes through this argument -- the inversion bit only the interactive road of the editor, which is the road of the report."
+}

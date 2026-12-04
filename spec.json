@@ -6635,6 +6635,52 @@
       "register": "fact",
       "control": "sed -i 's|(yeah-service--sweep-stale-socket socket)|nil|' lib/yeah-service.el",
       "waiver": null
+    },
+    {
+      "id": "a-service-reopens-its-own-transcript",
+      "text": "The second yeah-service of one name continues the transcript of that name: the journal of the first open is reused, its buffer is not multiplied, the records stay, and a dead buffer is replaced under the same name.",
+      "scope": [
+        "lib/yeah-service-ui.el",
+        "tests/unit/test-yeah-service-ui-journal.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-service-ui-journal.el"
+        }
+      ],
+      "falsifier": "a reopened service opens a second journal for a name it already opened, or the buffer of the transcript changes on an open whose buffer is alive, or the control of the claim does not make the check fail by its own assertion",
+      "register": "fact",
+      "control": "sed -i 's/(yeah-service-ui--journal-live-p name)/nil/g' lib/yeah-service-ui.el",
+      "waiver": null
+    },
+    {
+      "id": "a-service-starts-clean-only-with-an-init-file",
+      "text": "yeah-service starts the service clean only when yeah-service-init-file names a file: that file is then the whole configuration of the model; without it the service inherits the person's init, and the model is the one the person uses.  The argument used to travel inverted, and a service without an init file started bare, with no gptel and no model.",
+      "scope": [
+        "lib/yeah-service-ui.el",
+        "tests/unit/test-yeah-service-ui-journal.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-service-ui-journal.el"
+        }
+      ],
+      "falsifier": "a service without an init file starts bare with no gptel and no model while the documentation promises the model of the person, or a service with an init file inherits the person's full init, or the control of the claim does not make the check fail by its own assertion",
+      "register": "fact",
+      "control": "sed -i 's/(and yeah-service-init-file t)/(null yeah-service-init-file)/' lib/yeah-service-ui.el",
+      "waiver": null
     }
   ]
 }

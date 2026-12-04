@@ -50,6 +50,16 @@ these words are named in §4.
   hand.  Measured 2026-12-04:
   `./scripts/dev check tests/checks/check-a-stale-socket-does-not-stop-a-service.el`
   and `./scripts/dev ert tests/unit/test-yeah-service-sweep.el` (6 tests).
+- The service of the editor starts as documented and reopens its own
+  transcript: without `yeah-service-init-file` the service inherits the
+  person's init, so the model is the one the person uses (the clean
+  argument used to travel inverted, and the service of 2026-12-04 started
+  with no gptel and answered `yeah-gptel-check-contract needs gptel`);
+  with the init file it starts clean and loads only that file; and the
+  second `yeah-service` of one name continues the transcript of the name
+  instead of multiplying journals and windows.  Measured 2026-12-04:
+  `./scripts/dev ert tests/unit/test-yeah-service-ui-journal.el` (2 tests),
+  each claim's control proven to bite its own test.
 - A budget of the refusals: a call that the permission system did not let run
   is counted, and a run that keeps calling a refused tool ends as failed with
   a record that names the tool and the reason of the refusal.
