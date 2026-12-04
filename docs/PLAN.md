@@ -612,3 +612,15 @@ report names the exact call of `finish` — the evening session spent a
 whole roundtrip of a 4 700-character report between the first and the
 second nudge.  The acceptance: the string tests of the registry, and the
 nudge tests, each with a control that bites.
+
+**S7 — the model knows which session it lives in.**  Taken by the owner
+on 2026-12-04.  The third run of the harness analyzed a different session
+than the person asked about, and the journal showed the confusion was
+mechanical: the empty path of the model's own journal was taken for a
+path and refused with a false answer, the leftovers of a finished session
+in the root of the repository pointed at the wrong journal, and nothing
+in the context of the run named the session it lived in.  An empty or
+non-string path now reads the journal of the running session; the
+guidance of a run names its session by id and by the path of its journal;
+the leftovers leave the root.  The acceptance: the empty-path test and
+the identity test, each with a control that bites.

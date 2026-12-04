@@ -6498,6 +6498,51 @@
       "register": "fact",
       "control": "sed -i 's/Make this call now: .finish., with the summary argument/not the demand/' lib/yeah-turn.el",
       "waiver": null
+    },
+    {
+      "id": "an-empty-path-falls-back-to-the-running-session",
+      "text": "a path that is empty or not a string is not given: journal-query reads the journal of the running session, and only a run without a session says so",
+      "scope": [
+        "lib/yeah-journal-query.el",
+        "tests/unit/test-yeah-tools-string-number.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-tools-string-number.el"
+        }
+      ],
+      "falsifier": "the empty string is taken as a path and the model of a running session is told that no session runs",
+      "register": "fact",
+      "control": "sed -i 's/(and (stringp path) (> (length path) 0) path)/path/' lib/yeah-journal-query.el",
+      "waiver": null
+    },
+    {
+      "id": "the-guidance-names-the-session-it-lives-in",
+      "text": "the guidance of a run names the id of its session and the path of its journal, so a model that asks about this session knows which journal is its own",
+      "scope": [
+        "lib/yeah-acp.el", "tests/unit/test-yeah-turn-guidance-artifacts.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-turn-guidance-artifacts.el"
+        }
+      ],
+      "falsifier": "the identity is gone and the model anchors on the journal a leftover file points at",
+      "register": "fact",
+      "control": "sed -i 's/This run is session %s; its journal is %s/nil/' lib/yeah-acp.el",
+      "waiver": null
     }
   ]
 }

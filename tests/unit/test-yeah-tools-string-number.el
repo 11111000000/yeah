@@ -88,5 +88,23 @@
                    (list path "user-message" "count" "5"))))
       (should (equal (plist-get (plist-get result :metadata) :count) 1)))))
 
+(ert-deftest yeah-journal-query-an-empty-path-falls-back-to-the-session ()
+  "The empty path of the model means the journal of the running session."
+  (yeah-tools-reset-for-test)
+  (let* ((root (make-temp-file "yeah-query-empty" t))
+         (path (expand-file-name "sessions/e.jsonl" root))
+         (session (yeah-session-open "e" root)))
+    (make-directory (file-name-directory path) t)
+    (with-temp-buffer
+      (insert "{\"type\":\"header\",\"id\":0}\n")
+      (insert "{\"type\":\"user-message\",\"id\":1,\"payload\":\"one\"}\n")
+      (write-region (point-min) (point-max) path nil 'silent))
+    ;; The dispatch of a run binds the session: the tool reads the
+    ;; journal of the session it lives in, exactly as the model meant.
+    (yeah-session-with session
+      (let ((result (yeah-tools-call
+                     "journal-query" (list "" "user-message" "count" "5"))))
+        (should (equal (plist-get (plist-get result :metadata) :count) 1))))))
+
 (provide 'test-yeah-tools-string-number)
 ;;; test-yeah-tools-string-number.el ends here

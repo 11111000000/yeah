@@ -43,5 +43,15 @@
     (let ((text (yeah-turn--nudge-result-text turn)))
       (should (string-match "Make this call now: `finish', with the summary" text)))))
 
+(ert-deftest yeah-acp-the-guidance-names-the-session-it-lives-in ()
+  "The identity of the run rides with the guidance: id and journal path."
+  (let ((session (list :id "session-x" :path "/tmp/yeah/x.jsonl")))
+    (let ((text (yeah-acp--session-identity session)))
+      (should (string-match "session-x" text))
+      (should (string-match "/tmp/yeah/x\\.jsonl" text))
+      (should (string-match "journal-query without a path reads it" text)))
+    ;; A run without a session says nothing about one.
+    (should (null (yeah-acp--session-identity nil)))))
+
 (provide 'test-yeah-turn-guidance-artifacts)
 ;;; test-yeah-turn-guidance-artifacts.el ends here
