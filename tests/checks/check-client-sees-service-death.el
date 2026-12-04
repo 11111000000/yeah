@@ -44,7 +44,7 @@
                  (yeah-client-connect (yeah-service-socket-path name)
                                       :on-close (lambda (_client)
                                                   (setq closed t)))))
-            (when-let ((process (gethash name yeah-service--processes)))
+            (when-let* ((process (gethash name yeah-service--processes)))
               (delete-process process))
             (let ((deadline (+ (float-time) 10)))
               (while (and (not closed) (< (float-time) deadline))

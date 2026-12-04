@@ -218,7 +218,7 @@ Waits up to TIMEOUT seconds (default 10) for the socket to appear."
 ;;;###autoload
 (defun yeah-service-stop (name)
   "Stop the service NAME and remove its socket."
-  (when-let ((process (gethash name yeah-service--processes)))
+  (when-let* ((process (gethash name yeah-service--processes)))
     (when (process-live-p process)
       (delete-process process))
     (remhash name yeah-service--processes))

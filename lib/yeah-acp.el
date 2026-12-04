@@ -818,14 +818,14 @@ The update names the input, its kind, the words the person wrote and, for a
 withdrawal, the reason the input left the queue.  A field the event does not
 carry is left out of the update."
   (let ((update (list :sessionUpdate kind)))
-    (when-let ((input-id (plist-get fields :input_id)))
+    (when-let* ((input-id (plist-get fields :input_id)))
       (plist-put update :inputId input-id))
-    (when-let ((input-kind (or (plist-get fields :input_kind)
+    (when-let* ((input-kind (or (plist-get fields :input_kind)
                                 (plist-get fields :kind))))
       (plist-put update :inputKind input-kind))
-    (when-let ((prompt (plist-get fields :prompt)))
+    (when-let* ((prompt (plist-get fields :prompt)))
       (plist-put update :content (vector (list :type "text" :text prompt))))
-    (when-let ((reason (plist-get fields :reason)))
+    (when-let* ((reason (plist-get fields :reason)))
       (plist-put update :reason reason))
     update))
 
@@ -1058,7 +1058,7 @@ its turn and its queue."
          (listener (lambda (observed-session type fields event-id)
                      (yeah-acp--observe-event state observed-session type fields event-id))))
     (when previous
-      (when-let ((old (plist-get previous :listener)))
+      (when-let* ((old (plist-get previous :listener)))
         (setq yeah-events-write-functions
               (delete old yeah-events-write-functions))))
     (plist-put state :listener listener)
@@ -1338,10 +1338,10 @@ server stops."
       (let ((control (plist-get state :control)))
         (when control
           (yeah-control-cancel control "closed by the ACP client")))
-      (when-let ((listener (plist-get state :listener)))
+      (when-let* ((listener (plist-get state :listener)))
         (setq yeah-events-write-functions
               (delete listener yeah-events-write-functions)))
-      (when-let ((clients (plist-get state :mcp-clients)))
+      (when-let* ((clients (plist-get state :mcp-clients)))
         (yeah-session-mcp-close clients))
       (remhash session-id yeah-acp--sessions)
       (when (= 0 (hash-table-count yeah-acp--sessions))
@@ -1504,7 +1504,7 @@ rules of the session."
                    (t
                     (list :action (plist-get question :action)
                           :resource (plist-get question :resource))))))
-    (when-let ((rule (yeah-approval-remember-rule
+    (when-let* ((rule (yeah-approval-remember-rule
                       request
                       scoped)))
       (let ((state (yeah-acp--session-state session-id)))
@@ -1524,7 +1524,7 @@ The permission it answers is found and the decision is remembered; return
 non-nil when it was a response."
   (let ((id (plist-get message :id)))
     (when (and id (null (plist-get message :method)))
-      (when-let ((question (gethash id yeah-acp--pending-permissions)))
+      (when-let* ((question (gethash id yeah-acp--pending-permissions)))
         (remhash id yeah-acp--pending-permissions)
         (let* ((decision (yeah-acp--permission-decision message))
                (scoped (yeah-approval-scope-decision
@@ -1535,7 +1535,7 @@ non-nil when it was a response."
 	  ;; wait: the person answers once, and the calls that wait for an
 	  ;; answer of their own run on the grant that has arrived.
 	  (yeah-acp--settle-covered (plist-get question :session-id))
-          (when-let ((turn (yeah-acp--turn-waiting-for
+          (when-let* ((turn (yeah-acp--turn-waiting-for
                             (plist-get question :session-id) id)))
             (yeah-turn-resume-permission turn id scoped)))
         t))))
@@ -1570,7 +1570,7 @@ Return the ids of the questions that were settled."
        (lambda (id question)
          (when (and (equal (plist-get question :session-id) session-id)
                     (yeah-acp--covered-p state question))
-           (when-let ((turn (yeah-acp--turn-waiting-for session-id id)))
+           (when-let* ((turn (yeah-acp--turn-waiting-for session-id id)))
              (yeah-turn-resume-permission
               turn id
               (list :effect :allow :reply :once
@@ -1673,7 +1673,7 @@ sessions through their controllers, so the controllers know what runs."
     (maphash
      (lambda (_id state)
        (let ((control (plist-get state :control)))
-         (when-let ((turn (and control (yeah-control-active-turn control))))
+         (when-let* ((turn (and control (yeah-control-active-turn control))))
            (unless (yeah-turn-done turn)
              (push turn turns)))))
      yeah-acp--sessions)
@@ -1759,7 +1759,7 @@ ended -- when its last session is closed."
   "Clear every ACP session, listener and pending question of a test."
   (maphash
    (lambda (_id state)
-     (when-let ((listener (plist-get state :listener)))
+     (when-let* ((listener (plist-get state :listener)))
        (setq yeah-events-write-functions
              (delete listener yeah-events-write-functions))))
    yeah-acp--sessions)

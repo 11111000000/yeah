@@ -444,7 +444,7 @@ A file that is broken is a refusal that names the file: a rule that
 cannot be read is never ignored."
   (let ((rules nil))
     (dolist (entry (reverse yeah-perm--carriers))
-      (when-let ((file (nth 3 entry)))
+      (when-let* ((file (nth 3 entry)))
         (setq rules (append rules (yeah-perm--read-rules-file (funcall file))))))
     rules))
 

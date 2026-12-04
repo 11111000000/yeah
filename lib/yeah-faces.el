@@ -204,8 +204,8 @@ OVERRIDE is a literal icon string, `never', or nil for the default icon."
             ((stringp override) override)
             (override nil)
             (t
-             (when-let ((name (plist-get (yeah-faces--kind-spec kind) :icon)))
-               (when-let ((provider (yeah-faces--icon-provider)))
+             (when-let* ((name (plist-get (yeah-faces--kind-spec kind) :icon)))
+               (when-let* ((provider (yeah-faces--icon-provider)))
                  (condition-case nil
                      (funcall provider name :face face :height 1.0 :v-adjust 0.0)
                    (error nil))))))))

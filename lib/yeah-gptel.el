@@ -171,7 +171,7 @@ is used as an explicit list of gptel tool objects."
 
 (defun yeah-gptel--usage (info)
   "Return normalized token usage from request INFO, or nil when unavailable."
-  (when-let ((tokens (plist-get info :tokens)))
+  (when-let* ((tokens (plist-get info :tokens)))
     (list :input (and (numberp (plist-get tokens :input))
                       (plist-get tokens :input))
           :output (and (numberp (plist-get tokens :output))
@@ -204,7 +204,7 @@ gptel's public shapes.  Failures and unknown shapes become `(error . REASON)'."
 (defun yeah-gptel--callback (callback response info)
   "Deliver normalized RESPONSE and INFO to CALLBACK."
   (let ((normalized-info (and (listp info) (copy-sequence info))))
-    (when-let ((usage (yeah-gptel--usage info)))
+    (when-let* ((usage (yeah-gptel--usage info)))
       (setq normalized-info (plist-put normalized-info :yeah-usage usage)))
     (funcall callback
              (yeah-gptel--normalize-response response info)

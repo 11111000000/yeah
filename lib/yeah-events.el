@@ -130,7 +130,7 @@
 `:required' and `:optional' describe event-specific writer fields.
 The compatibility `:fields' value also includes the required on-disk envelope,
 excluding `:id' and `:type', for readers that validate complete records."
-  (when-let ((entry (cl-find-if
+  (when-let* ((entry (cl-find-if
                      (lambda (candidate)
                        (equal (plist-get candidate :type) type))
                      yeah-events--vocabulary)))
@@ -174,11 +174,11 @@ excluding `:id' and `:type', for readers that validate complete records."
       (signal 'user-error
               (list (format "yeah-events: unknown context field %S" key)))))
   (dolist (key '(:run_id :turn_id :tool_call_id))
-    (when-let ((value (plist-get context key)))
+    (when-let* ((value (plist-get context key)))
       (unless (and (stringp value) (not (string-empty-p value)))
         (signal 'user-error
                 (list (format "yeah-events: %S must be a nonempty string" key))))))
-  (when-let ((parent (plist-get context :parent_event_id)))
+  (when-let* ((parent (plist-get context :parent_event_id)))
     (unless (and (integerp parent) (>= parent 0))
       (signal 'user-error
               (list "yeah-events: :parent_event_id must be a nonnegative integer"))))

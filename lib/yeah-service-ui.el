@@ -336,7 +336,7 @@ running while the person decides."
                              :resource (yeah-service-ui--permission-resource title)
                              :tool_call_id tool-call-id
                              :effect (yeah-service-ui--answer-effect answer))))
-                  (when-let ((scope (yeah-service-ui--answer-scope answer)))
+                  (when-let* ((scope (yeah-service-ui--answer-scope answer)))
                     (plist-put record :scope scope))
                   (yeah-service-ui--append-record record)
                   (yeah-service-ui--update-journal))))
@@ -613,7 +613,7 @@ the agent look but not touch, `build' asks the person for every effect
     (yeah-client-request
      client "session/new"
      (list :cwd (or (and (fboundp 'project-current)
-                         (when-let ((project (project-current)))
+                         (when-let* ((project (project-current)))
                            (project-root project)))
                       default-directory)
            :mcpServers nil)

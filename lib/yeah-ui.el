@@ -299,7 +299,7 @@ PROJECTION and NAME select the ambiguous candidates; INDEX locates RECORD."
     (when tool-id
       (push approval
             (gethash tool-id (yeah-ui--projection-approvals-by-tool projection)))
-      (when-let ((call (gethash tool-id (yeah-ui--projection-calls-by-id projection))))
+      (when-let* ((call (gethash tool-id (yeah-ui--projection-calls-by-id projection))))
         (when (eq (plist-get call :state) 'running)
           (setf (plist-get call :state) 'awaiting-approval))))
     (unless tool-id
@@ -325,12 +325,12 @@ PROJECTION and NAME select the ambiguous candidates; INDEX locates RECORD."
                        (gethash tool-id (yeah-ui--projection-approvals-by-tool projection))))
          (by-request
           (or (and request-id
-                   (when-let ((approval
+                   (when-let* ((approval
                                (gethash request-id
                                         (yeah-ui--projection-approvals-by-request projection))))
                      (list approval)))
               (and parent-id
-                   (when-let ((approval
+                   (when-let* ((approval
                                (gethash parent-id
                                         (yeah-ui--projection-approvals-by-request projection))))
                      (list approval))))))
@@ -388,7 +388,7 @@ key."
         (yeah-ui--forget-approval projection approval)
         (setf (plist-get approval :state) 'unknown
               (plist-get approval :correlation) 'ambiguous)
-        (when-let ((call (and (plist-get approval :tool-call-id)
+        (when-let* ((call (and (plist-get approval :tool-call-id)
                               (gethash (plist-get approval :tool-call-id)
                                        (yeah-ui--projection-calls-by-id projection)))))
           (setf (plist-get call :state) 'unknown
@@ -487,7 +487,7 @@ key."
 
 (defun yeah-ui--dequeue-input (projection record)
   "Remove the explicitly identified pending input of RECORD from PROJECTION."
-  (when-let ((id (yeah-ui--value record :input_id :input-id)))
+  (when-let* ((id (yeah-ui--value record :input_id :input-id)))
     (remhash id (yeah-ui--projection-inputs-by-id projection))))
 
 ;;;; Simple events and the projection
@@ -529,7 +529,7 @@ It also sets STATE."
                      (:placement :placement)
                      (:profile :profile)
                      (:model :model)))
-      (when-let ((value (apply #'yeah-ui--value record (cdr entry))))
+      (when-let* ((value (apply #'yeah-ui--value record (cdr entry))))
         (setf (plist-get session (car entry)) value)))
     (when (plist-member record :capabilities)
       (setf (yeah-ui--projection-capabilities projection)
@@ -543,7 +543,7 @@ It also sets STATE."
             (+ (yeah-ui--projection-estimated projection)
                (max 1 (ceiling (/ (length (format "%S" record)) 4.0))))))
     (unless (plist-get (yeah-ui--projection-session projection) :id)
-      (when-let ((id (yeah-ui--value record :session_id :session-id)))
+      (when-let* ((id (yeah-ui--value record :session_id :session-id)))
         (setf (plist-get (yeah-ui--projection-session projection) :id) id)))
     (pcase type
       ("header" (yeah-ui--header projection record))

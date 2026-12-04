@@ -130,10 +130,10 @@ server of a session often needs one of them to answer at all."
 
 (defun yeah-mcp-client-close (client)
   "Close CLIENT's server process."
-  (when-let ((process (yeah-mcp-client-process client)))
+  (when-let* ((process (yeah-mcp-client-process client)))
     (when (process-live-p process)
       (delete-process process)))
-  (when-let ((http (yeah-mcp-client-http client)))
+  (when-let* ((http (yeah-mcp-client-http client)))
     (yeah-mcp-http-close http))
   client)
 
@@ -144,9 +144,9 @@ the protocol come after them: a server that keeps a state asks for the
 session, and a server that knows the version wants to hear it."
   (let ((headers (copy-sequence (yeah-mcp-http-headers
                                  (yeah-mcp-client-http client)))))
-    (when-let ((session (yeah-mcp-client-session-id client)))
+    (when-let* ((session (yeah-mcp-client-session-id client)))
       (push (cons "Mcp-Session-Id" session) headers))
-    (when-let ((version (yeah-mcp-client-protocol-version client)))
+    (when-let* ((version (yeah-mcp-client-protocol-version client)))
       (push (cons "MCP-Protocol-Version" version) headers))
     headers))
 

@@ -262,8 +262,8 @@ handle of the job keeps that answer.  Return the job's result."
 
 (defun yeah-process--arm-idle-timer (job)
   "Restart JOB's idle timer after process activity, when configured."
-  (when-let ((seconds (yeah-process--job-idle job)))
-    (when-let ((timer (yeah-process--job-idle-timer job)))
+  (when-let* ((seconds (yeah-process--job-idle job)))
+    (when-let* ((timer (yeah-process--job-idle-timer job)))
       (cancel-timer timer))
     (setf (yeah-process--job-idle-timer job)
           (run-at-time seconds nil

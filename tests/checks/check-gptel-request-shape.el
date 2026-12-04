@@ -27,7 +27,7 @@
   "Record PROMPT and KEYS and answer through the supplied callback."
   (push (list :prompt prompt :keys keys :use-context gptel-use-context)
         yeah-check--gptel-calls)
-  (when-let ((callback (plist-get keys :callback)))
+  (when-let* ((callback (plist-get keys :callback)))
     (funcall callback "the answer" nil))
   nil)
 

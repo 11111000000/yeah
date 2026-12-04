@@ -71,7 +71,7 @@ that is not alive any more."
 Anyone who can connect to a life socket can end the life of a child, so
 the directory is never world-writable: it goes under XDG_RUNTIME_DIR when
 there is one, else under a directory of this user with mode 0700."
-  (let ((dir (if-let ((runtime (getenv "XDG_RUNTIME_DIR")))
+  (let ((dir (if-let* ((runtime (getenv "XDG_RUNTIME_DIR")))
                  (expand-file-name "yeah" runtime)
                (expand-file-name (format "yeah-%d" (user-uid))
                                  (or (getenv "TMPDIR") "/tmp")))))

@@ -143,17 +143,17 @@ request id."
              (method (plist-get message :method)))
         (cond
          ((and id (plist-member message :result))
-          (when-let ((answer (gethash id (yeah-client-pending client))))
+          (when-let* ((answer (gethash id (yeah-client-pending client))))
             (remhash id (yeah-client-pending client))
             (funcall answer (plist-get message :result) nil)))
          ((and id (plist-member message :error))
-          (when-let ((answer (gethash id (yeah-client-pending client))))
+          (when-let* ((answer (gethash id (yeah-client-pending client))))
             (remhash id (yeah-client-pending client))
             (funcall answer nil (plist-get message :error))))
          ((and method id)
           ;; a request of the service (session/request_permission): it
           ;; must be answered, not dropped
-          (if-let ((on-request (yeah-client-on-request client)))
+          (if-let* ((on-request (yeah-client-on-request client)))
               (funcall on-request method (plist-get message :params)
                        (lambda (result)
                          (yeah-client--send client
@@ -164,7 +164,7 @@ request id."
                                  :message (format "the client does not answer %s"
                                                   method))))))
          (method
-          (when-let ((on-notification (yeah-client-on-notification client)))
+          (when-let* ((on-notification (yeah-client-on-notification client)))
             (funcall on-notification message)))))
     (error nil)))
 
@@ -231,7 +231,7 @@ Waits up to TIMEOUT seconds (default 10) for the socket to appear."
   "Close the connection of CLIENT.
 A close the client asked for is not a death: the sentinel is removed
 before the process is deleted, so ON-CLOSE does not fire for it."
-  (when-let ((connection (yeah-client-connection client)))
+  (when-let* ((connection (yeah-client-connection client)))
     (setf (yeah-client-connection client) nil)
     (set-process-sentinel connection nil)
     (when (process-live-p connection)
