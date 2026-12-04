@@ -5,39 +5,43 @@ Emacs instead of beside it: the model is reached through
 [gptel](https://github.com/karthink/gptel), every effect is a permissioned
 Elisp function, and the history of a session is an append-only JSONL journal.
 
-> **Status: v0.6.0 — a kernel, not a finished product.** The tools work, the
+> **Status: v0.7.0 — a kernel, not a finished product.** The tools work, the
 > wire speaks ACP and MCP, and a live model completes a coding task through
 > the harness. What works and what is still open is written down in
 > [`docs/STATUS.md`](docs/STATUS.md). The machine-checked truth is
 > `spec.json`, read with `./scripts/dev map`.
 
-## What v0.6.0 carries
+## What v0.7.0 carries
 
-The version is a minor one: the kernel gained boundaries and cost in the
-journal, the docstrings follow the conventions of Emacs, and the person
-should see what changed for them.
+The version is the self-development release: the loop of the harness
+analyzing itself through its own journal became a working path, and the
+live sessions of December 3–4 drove every piece of it.
 
-- **The journal names the boundaries of a run.** turn-start when the run
-  began, turn-end with the final state where it ended, and one
-  usage-summary with the tokens the run spent: a reader of the log sees
-  the frame and the cost without summing records by hand. The state
-  travels as its name, because a symbol is not JSON (the live session of
-  December 3 caught twenty-six stand-in records of the boundary this fix
-  removed).
-- **The docstrings of lib follow the conventions of Emacs.** The debt of
-  three hundred fifty-four checkdoc diagnostics is paid (wave 167), and a
-  claim with a control keeps the debt from coming back: the check visits
-  the files and counts the diagnostics that checkdoc finds.
-- **The entry point is compact, and the gate runs one worker.** The
-  narrative of warnings moved to git history and the live documents; the
-  method of the release runs one worker, so the gate of this host stops
-  racing its own memory.
-- **The plan heuristic hears Russian.** A model that answers in Russian
-  announces its next step in Russian ("Сейчас изучу файл"), and the nudge
-  hears it: the heuristic of wave 167 was English-only, and the Russian
-  plans walked past it.
-- **The context limits are options, not constants.** The limits of the
-  fold (six hundred characters of a command, four thousand of a reading,
+- **The loop plans, reads, queries and finishes in plan mode.** The todo
+  tools are run-local state and are allowed where the plan is made; a
+  refusal names the mode, the allowed tools of looking and the finish
+  tool; `journal-query` answers questions about the session journal by
+  the fields of its schema; the guidance of the mode rides with the first
+  prompt (waves 183–185).
+- **The sensor deepens.** `grep` takes a file scope; the `tool-end` of a
+  bash call carries `exit_code` and `duration_ms` as fields; a gone job
+  says why; `xref-definitions` walks the kernel like a developer; a
+  repeated refusal costs a word, not a budget; a declared `readOnlyHint`
+  of an MCP tool travels as `read` (waves 183–185).
+- **The model knows which session it lives in.** The guidance names the
+  session and its journal; a path that is empty reads the journal of the
+  running session; a service that was restarted resumes the session from
+  its journal — the same id answers, the tools run where the session ran
+  (waves 189–190).
+- **The harness's hand finishes honestly.** A run that did the work,
+  reported its result in words, and spent its nudges is completed with
+  that report as its summary, and the finish record carries `assisted`;
+  a run that never reported a result still fails (wave 190, the decision
+  of the owner).
+- **The words of the model meet the types of the schema.** A string that
+  names a number enters a declared number as the number it names, and the
+  exact call of `finish` rides with the first nudge that answers a report
+  (wave 188).
   fifteen hundred of a search) are defcustoms: a user rebinds them, and
   every place that folds a result folds it the new way.
 - **The canonical projection collapses permission pairs.** A permission
