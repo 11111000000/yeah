@@ -83,6 +83,15 @@ there is one, else under a directory of this user with mode 0700."
 (defvar yeah-life--owned nil
   "The path of the life socket this process listens on, or nil.")
 
+(defvar yeah-life--owned-processes nil
+  "The server processes of the life sockets this process listens on.
+An alist of paths to the servers that listen on them.  The children of
+this process hold a connection to these servers: when a server goes,
+the connections to it go, and every child of that socket sees that its
+owner is gone.  A close that only removes the file of the socket leaves
+the connection of a child standing, and the child waits for an owner
+that meant to end it.  An owner may hold several sockets: one service
+Emacs runs under one name, and the checks of the life run several.")
 (defun yeah-life-adopt (path)
   "Listen on the life socket PATH and return PATH.
 The process becomes the owner of the socket: the children that connect
@@ -143,23 +152,41 @@ owner."
 (defun yeah-life-socket-create (path)
   "Listen on the life socket PATH and return the server process.
 The process accepts the connection of the child that watches this
-socket.  The child ends when the socket ends, and the socket ends when
-this process ends."
+socket, and remembers every watch it accepted: the close of the life
+ends the watches first, so a child sees the end of its owner.  The
+child ends when the socket ends, and the socket ends when this process
+ends."
   (when (file-exists-p path)
     ;; The name of the socket carries the pid of this process, so a file
     ;; at this path is a leftover of an earlier life of this process.
     (ignore-errors (delete-file path)))
-  (make-network-process
-   :name "yeah-life"
-   :server t
-   :family 'local
-   :service path
-   :noquery t
-   :filter (lambda (_connection _chunk) nil)
-   :sentinel
-   (lambda (connection _event)
-     (when (memq (process-status connection) '(closed failed exit))
-       (ignore-errors (delete-process connection))))))
+  (let* ((server nil)
+         (sentinel
+          (lambda (connection _event)
+            ;; A connection of a child is not the server: the server
+            ;; keeps the watches it accepted, so that a close can end
+            ;; every watch and not only the listening.
+            (unless (eq connection server)
+              (let ((known (process-get server 'yeah-life--watches)))
+                (if (eq (process-status connection) 'open)
+                    (process-put server 'yeah-life--watches
+                                 (cons connection (delete connection known)))
+                  (process-put server 'yeah-life--watches
+                               (delete connection known))))))))
+    (setq server
+          (make-network-process
+           :name "yeah-life"
+           :server t
+           :family 'local
+           :service path
+           :noquery t
+           :sentinel sentinel))
+    (process-put server 'yeah-life--watches nil)
+    (setq yeah-life--owned-processes
+          (append (cl-remove path yeah-life--owned-processes
+                             :key #'car :test #'equal)
+                  (list (cons path server))))
+    server))
 
 ;;;###autoload
 (defun yeah-life-socket-connect (path)
@@ -182,7 +209,27 @@ a child without an owner has nothing to serve."
 
 ;;;###autoload
 (defun yeah-life-socket-close (path)
-  "Remove the file of the life socket PATH."
+  "Close the life socket PATH and remove its file.
+A socket this process owns is shut down, not swept: the server goes
+first, so the children that watch it see the end of their connection
+and end; then the file goes.  A socket of another process keeps the
+file-only removal: the caller there is a child clearing the leftover
+of a dead owner, and the owner of that socket has nobody left to end."
+  (let ((server (cdr (assoc path yeah-life--owned-processes))))
+    (when server
+      ;; The watches go first: a child whose connection ended knows
+      ;; that its owner is gone, and ends by itself.  A listening
+      ;; socket that dies alone keeps the watches of the children
+      ;; standing, and a child then waits for an owner that meant to
+      ;; end it.
+      (dolist (watch (process-get server 'yeah-life--watches))
+        (when (process-live-p watch)
+          (ignore-errors (delete-process watch))))
+      (when (process-live-p server)
+        (ignore-errors (delete-process server)))
+      (setq yeah-life--owned-processes
+            (cl-remove path yeah-life--owned-processes
+                       :key #'car :test #'equal))))
   (when (and path (file-exists-p path))
     (ignore-errors (delete-file path)))
   nil)
