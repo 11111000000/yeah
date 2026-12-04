@@ -1,0 +1,27 @@
+{
+ "id": "wave-194",
+ "title": "the documented extension API: a tool of the init file runs and is recorded",
+ "intent": "The review of the launch picture of 2026-12-04 named the missing extension API: users who install Yeah as a package will extend it, and the kernel registry was a mechanism without a user-facing road -- nothing in the README said how a person registers a tool of their own, and no check proved that a tool registered by the init file actually runs.  The README now documents the road: the init file of a clean service is the extension point, a tool is a plain Elisp function registered under a name and a declared input shape, and the full contract is the docstring of yeah-tools-register.  The canary walks the whole road end to end: the init file registers a read-only tool and a fake model that calls it, the service starts clean with that file, the call runs, the result returns to the model -- the finish summary is built from what the handler answered -- and the journal records the call with its result.  The road needed one kernel repair to stay honest: the safe-read decision was a hardcoded list of built-in names, so a custom tool that declared the risk \"read\" was still asked about, although three documents of the kernel say the question follows the declaration and not the name of the tool.  The decision now reads the registry: a tool that declares the risk read asks nobody, whatever its name, and a tool that declares no risk is asked about.  The claims a-custom-tool-of-the-init-file-runs-and-is-recorded and a-tool-that-declares-the-risk-read-asks-nobody-whatever-its-name carry the behavior; each control bites its own check (the dispatch of the turn is redirected to a name that was never registered, and the risk lookup is removed from the safe-read decision).  The closed stage claims S6 and S7 are archived by the decision of the owner of 2026-12-04, and the active map stays within the budget of forty.",
+ "touches": [
+  "README.md",
+  "lib/yeah-approval.el",
+  "lib/yeah-turn.el",
+  "tests/unit/test-yeah-approval.el",
+  "tests/checks/check-a-custom-tool-of-the-init-file-runs.el",
+  "docs/STATUS.md",
+  "spec.json",
+  "waves/wave-194.json"
+ ],
+ "checks": [
+  "./scripts/dev check tests/checks/check-a-custom-tool-of-the-init-file-runs.el",
+  "./scripts/dev ert tests/unit/test-yeah-approval.el",
+  "./scripts/dev byte-compile-all",
+  "./scripts/dev gate-fast"
+ ],
+ "claims": [
+  "a-custom-tool-of-the-init-file-runs-and-is-recorded",
+  "a-tool-that-declares-the-risk-read-asks-nobody-whatever-its-name"
+ ],
+ "commitment": [],
+ "objjection": "The first objection: a documented extension API invites a plugin ecosystem, and the architecture names such an ecosystem as a non-goal.  The answer: this is not a second ecosystem -- it is the kernel's own registry, documented and checked, with no parallel dispatch and no duplicated schema; the non-goal is a plugin world that bypasses the registry, and the README says the contract is the registry's.  The second objection: the safe-read change makes a tool that declares risk \"read\" able to silence the permission question by declaration alone, and a tool that lies about its risk runs unasked.  The answer: the same was already true of every built-in read, and the declaration is the kernel's contract -- the tools docstring, the risk module and the permission module all say the question follows the declaration; the hardcoded list was the lie, and a person who writes a tool declares what it does.  The third objection: the canary drives the road with a fake model, not a live one.  The answer: the layer of this claim is the extension road -- registration, dispatch, permission, recording -- and the live model is the layer of the existing live checks; a fake model that calls the tool by name is exactly the stand this layer needs."
+}

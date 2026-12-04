@@ -34,7 +34,7 @@ lib/yeah-tools.el:464;
 (may this call run?)
 lib/yeah-perm.el:545;
 if (the rules ask the person) then (yes)
-  :the request goes to the person\nthe human answers: :once, :session, :project, :global or :reject\nlib/yeah-approval.el:59;
+  :the request goes to the person\nthe human answers: :once, :session, :project, :global or :reject\nlib/yeah-approval.el:60;
   if (the answer allows) then (yes)
     :the call may run;
   else (no)
