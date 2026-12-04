@@ -1,0 +1,25 @@
+{
+ "id": "wave-191",
+ "title": "a stale socket does not stop a service from starting",
+ "intent": "The session of 2026-12-04 stopped starting: the editor met the file of a socket whose service was already gone, and the answer was 'make client process failed: Connection refused'.  The chain was measured on a stand: a server that dies hard leaves the file of its socket on disk, a client that touches such a file dies with a connection refused -- the local branch of the client caught only a missing file -- and the server of the next start cannot bind a path that is still there, so the child died of an address already in use and the name stayed unreachable until a person removed the file by hand.  The stale file came from the service of the code before wave 55, which the install of the merged core killed without the sweep of its own exit.  The repair is two decisions.  The client reads a refused connection as \"not ready\" -- the answer it already gave for a file that is gone -- and waits instead of dying; the two identical branches of the open-connection collapse into one.  The start sweeps a file nobody serves before it raises the server, mirrors what the plugin of the orchestrator already does, answers nil for a name whose socket somebody serves -- the service of the name is not raised twice -- and never takes a file that is not a socket.  The claim a-stale-socket-does-not-stop-a-service carries the canary, and its control -- the sweep disabled in place -- makes the check fail by both of its own assertions: the client waits and says there is no service, and the start of a served name answers a process instead of nil.",
+ "touches": [
+  "lib/yeah-client.el",
+  "lib/yeah-service.el",
+  "tests/unit/test-yeah-service-sweep.el",
+  "tests/checks/check-a-stale-socket-does-not-stop-a-service.el",
+  "docs/STATUS.md",
+  "spec.json",
+  "waves/wave-191.json"
+ ],
+ "checks": [
+  "./scripts/dev ert tests/unit/test-yeah-service-sweep.el",
+  "./scripts/dev check tests/checks/check-a-stale-socket-does-not-stop-a-service.el",
+  "./scripts/dev byte-compile-all",
+  "./scripts/dev gate-fast"
+ ],
+ "claims": [
+  "a-stale-socket-does-not-stop-a-service"
+ ],
+ "commitment": [],
+ "objection": "The first objection: a client that swallows a connection refused hides a real service that died mid-session.  The answer: the client does not succeed -- it answers nil, and the caller of the editor says 'The service disconnected', which is the truth; what changed is only that a filesystem accident of a previous death is no longer a crash of the next start.  The second objection: the start that answers nil for a served name hides whose service it connects to.  The answer: the plugin of the orchestrator already reuses the service that listens (its ensureService answers the socket that is there), so the editor now agrees with the only other road to the same kernel; the person who wants a fresh service stops the name first, and the stop sweeps it.  The third objection: the sweep can take a file between the probe and the removal.  The answer: the race window is one deletion of a file nobody serves, the same window the plugin lives with, and the failure mode of losing the race is the old one -- an address already in use -- which the next start sweeps again."
+}

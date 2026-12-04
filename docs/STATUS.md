@@ -41,6 +41,15 @@ these words are named in §4.
 - Completion supervision: a run is supervised by default, a plan is not an
   answer, and a run that spends its budget without an effect ends as failed
   rather than as done.
+- The start of a service survives a stale socket: a service that died hard
+  leaves the file of its socket on disk, the start sweeps a file nobody
+  serves before it raises the server and answers nil for a name that is
+  already served, and the client that meets a refused connection waits
+  instead of dying with `make client process failed: Connection refused` --
+  the session of 2026-12-04 could not start until the file was removed by
+  hand.  Measured 2026-12-04:
+  `./scripts/dev check tests/checks/check-a-stale-socket-does-not-stop-a-service.el`
+  and `./scripts/dev ert tests/unit/test-yeah-service-sweep.el` (6 tests).
 - A budget of the refusals: a call that the permission system did not let run
   is counted, and a run that keeps calling a refused tool ends as failed with
   a record that names the tool and the reason of the refusal.
