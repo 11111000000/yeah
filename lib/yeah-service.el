@@ -182,8 +182,31 @@ line, and that is how its process is found."
               (setq found pid)))))
       found)))
 
+(defun yeah-service--socket-listens-p (socket)
+  "Answer t when someone listens behind the socket file SOCKET.
+A connection that opens names a live listener, and it is closed at
+once; a refused connection names a file of a socket nobody serves,
+and a file that is gone names a socket that is not there."
+  (when-let* ((connection (yeah-client--open-connection socket)))
+    (delete-process connection)
+    t))
+
+(defun yeah-service--sweep-stale-socket (socket)
+  "Remove the socket file SOCKET when nobody listens behind it.
+A service that died hard leaves its file on disk, and a server cannot
+bind a path that is still there: without the sweep the next start dies
+of an address already in use, and the person removes the file by hand.
+A file that is not a socket is never removed, and a socket someone
+listens on is not swept: the caller connects to the service that is
+already there instead of raising a second server on the same name."
+  (when (and (file-exists-p socket)
+             (not (file-regular-p socket))
+             (not (file-directory-p socket))
+             (not (yeah-service--socket-listens-p socket)))
+    (ignore-errors (delete-file socket))))
+
 ;;;###autoload
-(defun yeah-service-start (name &optional extra-eval data-home transport clean rules)
+(cl-defun yeah-service-start (name &optional extra-eval data-home transport clean rules)
   "Start a service Emacs named NAME and return its process.
 The service serves ACP on a Unix-domain socket, or on a loopback TCP port
 when `yeah-client-network-family' selects `ipv4'.  In the TCP case the port
@@ -197,6 +220,9 @@ the service inherit the user's configuration, including the gptel backend.
 RULES is a list of permission rule plists: the standing permissions the
 person grants the service, which is how a headless service may edit at
 all.
+When the socket of NAME is already served -- by an earlier Emacs or by
+the orchestrator -- nothing is started and nil is returned: the caller
+connects to the service that is there.
 
 The service watches a life socket of this process: when this process
 ends, the service ends with it.  A service that outlived its owner would
@@ -205,6 +231,20 @@ hold its socket and wait for a client that never comes."
     (when (and existing (process-live-p existing))
       (signal 'user-error
               (list (format "yeah-service-start: %S is already running" name)))))
+  (let* ((socket (yeah-service--socket-path name))
+         (family (yeah-client-effective-network-family))
+         (served (and (eq family 'local)
+                      (yeah-service--socket-listens-p socket))))
+    ;; A service of this name may already be served by an Emacs this
+    ;; process does not remember: it is the service of the name, and a
+    ;; second server cannot bind its path.
+    (when served
+      (cl-return-from yeah-service-start nil))
+    ;; A service that died hard left its file on disk: the stale file
+    ;; is swept before the start, or the server below dies of an
+    ;; address already in use and the name stays unreachable.
+    (when (eq family 'local)
+      (yeah-service--sweep-stale-socket socket)))
   (let* ((socket (yeah-service--socket-path name))
          (life-tag (format "service-%s" name))
          (life (yeah-life-socket-path (yeah-service--socket-directory) life-tag))

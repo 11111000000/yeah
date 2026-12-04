@@ -6612,6 +6612,29 @@
       "register": "fact",
       "control": "sed -i \"s/(provide .yeah)/&\\n(defun yeah--compat-canary () (char-to-name ?a))/\" lib/yeah.el",
       "waiver": null
+    },
+    {
+      "id": "a-stale-socket-does-not-stop-a-service",
+      "text": "The client that meets a socket whose file sits on disk with nobody behind it answers nil and waits instead of dying with a connection refused, the start of a service sweeps a file nobody serves before it raises the server, and a name whose socket somebody serves is answered with nil instead of being served twice.",
+      "scope": [
+        "lib/yeah-client.el", "lib/yeah-service.el",
+        "tests/checks/check-a-stale-socket-does-not-stop-a-service.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-stale-socket-does-not-stop-a-service.el"
+        }
+      ],
+      "falsifier": "the client dies on a refused connection where it promised to wait, or the server of a start dies of an address already in use while a stale file sits on the path, or the start raises a second server on a path somebody serves, or the control of the claim does not make the check fail by its own assertion",
+      "register": "fact",
+      "control": "sed -i 's|(yeah-service--sweep-stale-socket socket)|nil|' lib/yeah-service.el",
+      "waiver": null
     }
   ]
 }
