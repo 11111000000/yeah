@@ -547,6 +547,11 @@ It also sets STATE."
         (setf (plist-get (yeah-ui--projection-session projection) :id) id)))
     (pcase type
       ("header" (yeah-ui--header projection record))
+      ("session-model"
+       ;; The model of a session is its state, and the journal names it:
+       ;; a session that changed its model shows the model it runs on.
+       (setf (plist-get (yeah-ui--projection-session projection) :model)
+             (plist-get record :model)))
       ("user-message" (yeah-ui--message projection record index :user "user"))
       ("assistant-message"
        (yeah-ui--message projection record index :assistant "assistant"))

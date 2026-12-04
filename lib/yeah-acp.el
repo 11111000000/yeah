@@ -196,10 +196,9 @@ of its journal, the two ends of every question about \"this session\"."
   (let ((state (yeah-acp--session-state session-id)))
     (or (plist-get state :mode) yeah-acp--default-mode)))
 
-(defconst yeah-acp--model-option-id "model"
+(defconst yeah-acp--model-option-id yeah-acp-model-option-id
   "The id of the configuration option of the model.
-ACP names the option by its id, and the client of Paseo looks for the
-  option whose category is `model'.")
+The id lives in the vocabulary the ACP sides of Yeah share.")
 
 (defconst yeah-acp--workspace-option-id "workspaceTrust"
   "The id of the workspace-trust configuration option.
