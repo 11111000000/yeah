@@ -20,6 +20,7 @@
 (require 'cl-lib)
 (require 'json)
 (require 'yeah-service)
+(require 'yeah-proc)
 (load (expand-file-name "tests/support/yeah-journal-files.el") nil t)
 
 (defvar yeah-check--buffer nil
@@ -148,8 +149,8 @@
     ;; no way to be rid of it short of restarting Emacs
     (when (and service
                (or (process-live-p service)
-                   (let ((pid (process-id service)))
-                     (and pid (file-exists-p (format "/proc/%s" pid))))))
+                   (yeah-proc-alive-p (yeah-proc-state
+                                       (process-id service)))))
       (push "the service Emacs survived the stop" failures))
     (ignore-errors (delete-directory data-home t))
     (dolist (failure failures)

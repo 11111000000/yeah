@@ -25,6 +25,7 @@
 (require 'cl-lib)
 (require 'yeah-client)
 (require 'yeah-life)
+(require 'yeah-proc)
 (require 'yeah-wire-socket)
 
 (defgroup yeah-service nil
@@ -131,19 +132,13 @@ builds them; the service adds each of them to its own ruleset."
       ""
     (format "(dolist (rule '%S) (yeah-perm-rules-add rule))" rules)))
 
-(defun yeah-service--pid-alive-p (pid)
-  "Return non-nil when the OS process PID is alive.
-A zombie is dead: it holds nothing and serves nobody."
-  (and (integerp pid) (> pid 0)
-       (file-directory-p "/proc")
-       (file-exists-p (format "/proc/%d" pid))))
-
 (defun yeah-service--known-names ()
   "Return the names of the services this process remembers alive."
   (let ((names nil))
     (maphash (lambda (name process)
                (when (or (process-live-p process)
-                         (yeah-service--pid-alive-p (process-id process)))
+                         (yeah-proc-alive-p (yeah-proc-state
+                                             (process-id process))))
                  (push name names)))
              yeah-service--processes)
     (nreverse names)))
@@ -297,7 +292,7 @@ started service carries in its command line."
   (let* ((process (gethash name yeah-service--processes))
          (socket (yeah-service--socket-path name))
          (tracked (and process (process-id process)))
-         (pid (if (and tracked (yeah-service--pid-alive-p tracked))
+         (pid (if (and tracked (yeah-proc-alive-p (yeah-proc-state tracked)))
                   tracked
                 (yeah-service--pid-of-socket socket))))
     (when pid
@@ -306,10 +301,10 @@ started service carries in its command line."
                               (format "service-%s" name)))
       (ignore-errors (signal-process pid 15))
       (let ((deadline (+ (float-time) yeah-service-stop-timeout)))
-        (while (and (yeah-service--pid-alive-p pid)
+        (while (and (yeah-proc-alive-p (yeah-proc-state pid))
                     (< (float-time) deadline))
           (accept-process-output nil 0.05))
-        (when (yeah-service--pid-alive-p pid)
+        (when (yeah-proc-alive-p (yeah-proc-state pid))
           (ignore-errors (signal-process pid 9)))))
     (when process
       (when (process-live-p process)

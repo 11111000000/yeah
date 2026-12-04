@@ -14,13 +14,16 @@
 
 (require 'ert)
 (require 'yeah-service)
+(require 'yeah-proc)
 
-(ert-deftest yeah-service-pid-alive-p-knows-a-zombie-is-dead ()
-  (should (yeah-service--pid-alive-p (emacs-pid)))
-  (should-not (yeah-service--pid-alive-p nil))
-  (should-not (yeah-service--pid-alive-p 0))
+(ert-deftest yeah-service-stop-reads-the-life-of-a-process-through-the-kernel ()
+  "The rule of the life of a process is one function of the kernel:
+the stop asks it, and it does not read the tree of the processes."
+  (should (yeah-proc-alive-p (yeah-proc-state (emacs-pid))))
+  (should-not (yeah-proc-alive-p (yeah-proc-state nil)))
+  (should-not (yeah-proc-alive-p (yeah-proc-state 0)))
   ;; a pid nobody holds: no process on this machine owns it
-  (should-not (yeah-service--pid-alive-p 4000000)))
+  (should-not (yeah-proc-alive-p (yeah-proc-state 4000000))))
 
 (ert-deftest yeah-service-stop-ends-the-service-emacs-it-remembers ()
   (let* ((data-home (make-temp-file "yeah-stop-remembered" t))
@@ -34,7 +37,8 @@
           (should (yeah-service-connect name 6))
           (yeah-service-stop name)
           (should-not (process-live-p service))
-          (should-not (yeah-service--pid-alive-p (process-id service)))
+          (should-not (yeah-proc-alive-p (yeah-proc-state
+                                          (process-id service))))
           (should-not (file-exists-p (yeah-service-socket-path name))))
       (when (process-live-p service)
         (delete-process service))
@@ -53,7 +57,8 @@
           ;; not remember: the stop finds it through its command line
           (clrhash yeah-service--processes)
           (yeah-service-stop name)
-          (should-not (yeah-service--pid-alive-p (process-id service)))
+          (should-not (yeah-proc-alive-p (yeah-proc-state
+                                          (process-id service))))
           (should-not (file-exists-p (yeah-service-socket-path name))))
       (when (process-live-p service)
         (delete-process service))
