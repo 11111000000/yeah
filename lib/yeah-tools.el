@@ -89,11 +89,23 @@ the table or the order, so the run registers and removes its own tools."
 (defsubst yeah-tools--type-check (value type)
   "Non-nil if VALUE matches the declared TYPE symbol."
   (pcase type
-      ('string    (stringp value))
-      ('integer   (integerp value))
-      ('symbol    (symbolp value))
-      ('boolean   (booleanp value))
-      (_          nil)))
+     ('string    (stringp value))
+     ('integer   (integerp value))
+      ('number    (numberp value))
+     ('symbol    (symbolp value))
+     ('boolean   (booleanp value))
+     (_          nil)))
+
+(defsubst yeah-tools--string-number (value)
+  "Return the number that the string VALUE names, or nil.
+The model speaks strings: an argument that names a whole or decimal
+number enters the tool as the number it names -- the live run of
+2026-12-03 lost four of twelve calls to a string where the schema of
+its own sensor wanted a number.  A string that names no number is not
+coerced: the type check refuses it by name."
+  (when (and (stringp value)
+             (string-match-p "\\`-?[0-9]+\\(?:\\.[0-9]+\\)?\\'" value))
+    (string-to-number value)))
 
 (defconst yeah-tools--kinds
   '("read" "edit" "delete" "move" "search" "execute" "think" "fetch"
@@ -403,10 +415,14 @@ ask for, and the model does not lift that limit by asking for more."
 The count of the arguments, and the type of every one of them, must
 match what the tool declared.  This is the gate: a tool is never called
 with arguments it did not ask for.  A duration that is longer than the
-timeout of the tool is refused as well."
+timeout of the tool is refused as well.  Return the arguments the
+handler receives: a string that names a number enters as the number it
+names when the tool declared a number or an integer -- the words of the
+model and the types of the schema meet at this boundary."
   (let* ((params (plist-get spec :input))
          (req (yeah-tools--required-count params))
          (max (length params))
+          (coerced (copy-sequence args))
          (err nil))
     (unless (and (>= (length args) req)
                  (<= (length args) max))
@@ -419,22 +435,29 @@ timeout of the tool is refused as well."
         (let* ((p (nth idx params))
                (pname (plist-get p :name))
                (ptype (plist-get p :type))
-               (value (nth idx args)))
-          (when (and value (not (yeah-tools--type-check value ptype)))
+               (value (nth idx args))
+               (named (if (memq ptype '(number integer))
+                          (or (yeah-tools--string-number value) value)
+                        value)))
+          (when (not (eq value named))
+            (setcar (nthcdr idx coerced) named))
+          (when (and named (not (yeah-tools--type-check named ptype)))
             (setq err (format "arg %d (%s) expected %s, got %S"
-                              (1+ idx) pname ptype value))))
+                              (1+ idx) pname ptype named))))
         (setq idx (1+ idx))))
     (when err
       (signal 'user-error
               (list (format "yeah-tools-call: %S: %s" name err))))
-    (yeah-tools--check-durations name spec args)))
+    (yeah-tools--check-durations name spec coerced)
+    coerced))
 
 (defun yeah-tools--validate-and-apply (name spec args)
   "Validate ARGS against SPEC for tool NAME, then call the handler.
 Returns the handler's result.  Signals `user-error' on count or
-type mismatch."
-  (yeah-tools--check-args name spec args)
-  (apply (plist-get spec :handler) args))
+type mismatch.  The handler receives the checked arguments -- a string
+that names a number arrives as the number it names."
+  (apply (plist-get spec :handler)
+         (yeah-tools--check-args name spec args)))
 
 ;;;; Dispatch
 

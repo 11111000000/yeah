@@ -32,8 +32,9 @@
           (yeah-turn-work-state turn))
     (let ((text (yeah-turn--nudge-result-text turn)))
       (should (string-match "The run changed these files: lib/yeah-turn\\.el" text))
-      ;; A first nudge advises; it does not demand the exact call yet.
-      (should-not (string-match "Make this call now" text)))))
+      ;; The exact call rides with the first nudge: the session of
+      ;; 2026-12-03 evening lost a roundtrip between the nudges.
+      (should (string-match "Make this call now: `finish'" text)))))
 
 (ert-deftest yeah-turn-a-repeated-result-nudge-demands-the-finish-call ()
   "A repeated nudge says the exact call: finish, with the summary."

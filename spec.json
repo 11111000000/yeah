@@ -6153,7 +6153,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "archived": false,
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -6197,7 +6197,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "archived": false,
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -6453,6 +6453,50 @@
       "falsifier": "the guidance loses the rule and the nudge loses the artifacts and the demand",
       "register": "fact",
       "control": "sed -i 's/a report in words does not end it/nil/' lib/yeah-acp.el",
+      "waiver": null
+    },
+    {
+      "id": "a-string-that-names-a-number-enters-as-a-number",
+      "text": "a declared number is a type of the registry: a string argument that names a number enters the tool as the number it names, and a string that names no number is refused by name",
+      "scope": [
+        "lib/yeah-tools.el", "tests/unit/test-yeah-tools-string-number.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-tools-string-number.el"
+        }
+      ],
+      "falsifier": "the boundary passes the string through and a number the schema declares stays a type the registry does not know",
+      "register": "fact",
+      "control": "sed -i 's/(yeah-tools--string-number value)/value/' lib/yeah-tools.el",
+      "waiver": null
+    },
+    {
+      "id": "the-first-report-nudge-names-the-exit",
+      "text": "the first nudge that answers a report names the exact call of finish, as the repeated nudge already did",
+      "scope": [
+        "lib/yeah-turn.el", "tests/unit/test-yeah-turn-guidance-artifacts.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-turn-guidance-artifacts.el"
+        }
+      ],
+      "falsifier": "the demand goes back behind the repeat and the first report is answered with advice only",
+      "register": "fact",
+      "control": "sed -i 's/Make this call now: .finish., with the summary argument/not the demand/' lib/yeah-turn.el",
       "waiver": null
     }
   ]
