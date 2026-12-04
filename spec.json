@@ -6610,7 +6610,7 @@
       ],
       "falsifier": "an Emacs of the stand answers red: a byte-compile with a warning, or a unit test that fails, on any supported version; a stand that is incomplete answers unknown, and unknown is not pass",
       "register": "fact",
-      "control": "sed -i 's|(provide 'yeah)|(provide 'yeah)\\n(defun yeah--compat-canary () (char-to-name ?a))|' lib/yeah.el",
+      "control": "sed -i \"s/(provide .yeah)/&\\n(defun yeah--compat-canary () (char-to-name ?a))/\" lib/yeah.el",
       "waiver": null
     }
   ]
