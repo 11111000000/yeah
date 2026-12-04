@@ -268,9 +268,14 @@ before anything runs."
   "Return the binding list of the evaluator.
 The tools are reached through the single function `tool', whose value the
 rewritten forms call with
-`funcall'."
-  (list (list 'tool (lambda (name &rest args)
-                        (apply #'yeah-codes--tool-call name args)))))
+`funcall'.  The binding is source, and not a closure object: the
+closure of Emacs 29 is a list whose car is `closure', and an eval of
+the object would call `closure' as a function.  A `function' form of
+the source evals the same on every Emacs."
+  (list (list 'tool
+              ''(function
+                 (lambda (name &rest args)
+                   (apply #'yeah-codes--tool-call name args))))))
 
 (defun yeah-codes--eval-one (form inputs)
   "Evaluate one FORM.  Return `(:name ... :result ... :ok t)'.

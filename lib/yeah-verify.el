@@ -147,7 +147,12 @@ reader does not run."
         (error
          (yeah-verify--verdict
           'failed
-          (if (string-match-p "#\\." (error-message-string err))
+          ;; The message of the reader is not one message across the
+          ;; Emacses: Emacs 29 says "Invalid read syntax", a newer Emacs
+          ;; names the `#.' in its words.  The form itself is the same
+          ;; form in the text, and the text is what the refusal names.
+          (if (and (eq (car-safe err) 'invalid-read-syntax)
+                   (string-match-p "#\\." text))
               "the file uses the reader form #., which the harness does not evaluate"
             (format "the file cannot be read as Elisp: %s"
                     (error-message-string err)))))))))
