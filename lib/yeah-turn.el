@@ -1977,8 +1977,11 @@ model continues instead of starting the task over."
      (concat "If the work is done and verified, call `finish' with a summary of "
              "what you changed and how you checked it. If it is not done, "
              "continue with the tools you still need.\n\n")
-     (when repeated
-       "Make this call now: `finish', with the summary argument. Your next answer must be the call of `finish', not another report.\n\n"))))
+     ;; The exact call rides with the first nudge: the live session of
+     ;; 2026-12-03 evening lost a whole roundtrip between the first and
+     ;; the second nudge -- the model rewrote its report once more before
+     ;; the demand reached it.
+     "Make this call now: `finish', with the summary argument. Your next answer must be the call of `finish', not another report.\n\n")))
 
 (defun yeah-turn--nudge-text (turn &optional answer)
   "Return the nudge text for TURN after the model answered ANSWER.

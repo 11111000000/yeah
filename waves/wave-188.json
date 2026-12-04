@@ -1,0 +1,30 @@
+{
+  "id": "wave-188",
+  "title": "the words of the model meet the types of the schema; the exit is named at once",
+  "intent": "Two frictions the live evidence of 2026-12-03 measured, in one wave.  The first: the live run of wave 187 lost four of its twelve calls because the model gave `journal-query' its `last' as the string \"10\" where the schema wanted a number -- and the deeper reading of the code found the worse half: the vocabulary of the registry (string, integer, symbol, boolean) never declared `number' at all, so every value of that argument was refused, string or number.  The registry now knows the declared number, and at the boundary of the check a string that names a whole or decimal number enters the tool as the number it names; a string that names no number is refused by name; a field that declared a string keeps its string; a declared integer refuses the decimal a string names.  The second: the session of 2026-12-03 evening («Прогон2») answered with its report twice -- the exact call of `finish' reached the model only with the second nudge, and a whole roundtrip of a 4 700-character report was spent between the nudges.  The exact call now rides with the first nudge that answers a report.",
+  "touches": [
+    "lib/yeah-tools.el",
+    "lib/yeah-turn.el",
+    "tests/unit/test-yeah-tools-string-number.el",
+    "tests/unit/test-yeah-turn-guidance-artifacts.el",
+    "site/diagrams/one-turn.puml",
+    "site/diagrams/emacs-layer.d2",
+    "site/diagrams/core-layers.d2",
+    "docs/STATUS.md",
+    "docs/PLAN.md",
+    "spec.json",
+    "waves/wave-188.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [
+    "a-string-that-names-a-number-enters-as-a-number",
+    "the-first-report-nudge-names-the-exit"
+  ],
+  "commitment": [],
+  "objection": "The first objection: silent coercion lies about what the model sent.  The answer: the journal records what the model sent -- the string -- at the request, and the tool receives what the schema declared -- the number; the boundary says both truths, and a string that names no number is refused with its name on it.  The second objection: a declared integer refusing the decimal \"7.5\" is strictness the model will pay for.  The answer: an integer field that received 7.5 would fail deeper inside the tool, far from the argument that caused it; the refusal at the gate names the argument and the type, which is where a model can correct itself.  The third objection: the exact call on the first nudge overrules the model that is not done yet.  The answer: the nudge still says what to do if the work is not finished -- the demand names the call for the case the answer described, and the repeated nudge adds only the word that it was asked before.",
+  "refuted_by": "",
+  "note": "Measured on the branch feat/wave-188-sensor-args-finish-nudge, 2026-12-04: 556 unit tests pass, 0 unexpected (550 before the wave, 6 added); the byte-compile is clean.  Each negative control bit and was proven by hand -- the coercion call replaced by its argument fails the string test by its own assertions, the exact-call sentence replaced inside its string fails the nudge tests while the file still loads.  The first proof of the second control broke the parentheses of the concat and made the check crash instead of refute; the control was amended through `mathc amend' with the reason on the record, and the corrected proof loads the file and falls by assertion.  The insertions moved the definitions the diagrams name (yeah-turn.el:2098, yeah-tools.el:464, yeah-tools.el:133) and the pictures were re-pointed and rendered again; checkdoc refused the wave for an indented docstring line and was answered.  The claim budget settled: two narrow pins (the journal duration field, the wave-183 mode guidance) were archived with reasons, and the map holds 40 active claims, verdict green.  `./scripts/dev gate-fast` answers 0 after the settlement; the full gate runs before the merge into main, per the cadence of the owner."
+}

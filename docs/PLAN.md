@@ -600,3 +600,15 @@ a run; the nudge that answers a report carries the files the run changed,
 and a repeated nudge demands the exact call of `finish`.  The acceptance is
 the scripted-session pattern: a bash call whose journal record carries both
 fields, read back by `journal-query`.
+
+**S6 — the words of the model meet the types of the schema; the exit is
+named at once.**  Taken by the owner on 2026-12-04.  The registry of the
+tools knows the declared `number`, and at the boundary of the check a
+string that names a number enters the tool as the number it names — the
+live run of 2026-12-03 lost four of twelve calls to a string where its
+own sensor wanted a number, and the deeper reading found that `number`
+was not a type the registry knew at all.  The first nudge that answers a
+report names the exact call of `finish` — the evening session spent a
+whole roundtrip of a 4 700-character report between the first and the
+second nudge.  The acceptance: the string tests of the registry, and the
+nudge tests, each with a control that bites.

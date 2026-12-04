@@ -57,8 +57,16 @@ these words are named in §4.
   artifacts (edit and write for the files of the run) and says that a report
   in words does not end a run; the nudge that answers a report carries the
   files the run changed, and a repeated nudge names the exact call of
-  `finish`.  Measured 2026-12-03:
+  `finish` -- and the exact call rides with the first nudge already, since
+  the session of 2026-12-03 evening spent a whole roundtrip between the
+  first and the second (wave 188).  Measured 2026-12-04:
   `./scripts/dev ert tests/unit/test-yeah-turn-guidance-artifacts.el`.
+- The types of the registry: `number` is a declared type, and at the
+  boundary of the check a string that names a whole or decimal number
+  enters the tool as the number it names when the tool declared a number
+  or an integer; a string that names no number is refused by name, and a
+  declared string keeps its string.  Measured 2026-12-04:
+  `./scripts/dev ert tests/unit/test-yeah-tools-string-number.el`.
 
 ### The tools
 
