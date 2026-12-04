@@ -314,7 +314,7 @@ length: the events that came are read, and the last of them is delivered."
 
 (defun yeah-mcp-http-close (client)
   "Close the socket of CLIENT."
-  (when-let ((process (yeah-mcp-http-process client)))
+  (when-let* ((process (yeah-mcp-http-process client)))
     (when (process-live-p process)
       (delete-process process)))
   (setf (yeah-mcp-http-process client) nil)

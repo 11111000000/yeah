@@ -94,8 +94,8 @@ return the permission decisions the service recorded."
               (setq decision (yeah-check--drive client data-home))
               (yeah-client-close client))
             (unless client
-              (when-let ((process (gethash name yeah-service--processes)))
-                (when-let ((buffer (process-buffer process)))
+              (when-let* ((process (gethash name yeah-service--processes)))
+                (when-let* ((buffer (process-buffer process)))
                   (with-current-buffer buffer
                     (message "service-perm: the service said:\n%s"
                              (buffer-string))))))))

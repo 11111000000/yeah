@@ -276,7 +276,7 @@ Steering is delivered after the current tool batch, never between tools."
 
 (defun yeah-control-cancel (control &optional reason)
   "Cancel the active turn of CONTROL with REASON, leaving pending inputs."
-  (when-let ((active (yeah-control-active-turn control)))
+  (when-let* ((active (yeah-control-active-turn control)))
     (yeah-turn-cancel active reason)))
 
 (defun yeah-control-recover-next (control)
@@ -294,7 +294,7 @@ not by the automatic continuation of a run."
 The journal records the withdrawal with the id of the input: the pending
 list of the editor is a projection of the journal, and a withdrawn input
 must leave it."
-  (when-let ((input (yeah-input-withdraw (yeah-control-session control) id)))
+  (when-let* ((input (yeah-input-withdraw (yeah-control-session control) id)))
     (yeah-control--write-withdrawn control input "withdrawn by the person")
     (yeah-control--notify-completion control input nil 'cancelled)
     input))

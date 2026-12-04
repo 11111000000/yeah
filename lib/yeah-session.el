@@ -318,7 +318,7 @@ and a tool that needs one says so instead of guessing."
   (let ((allowed '(:run_id :turn_id :tool_call_id :parent_event_id))
         (normalized nil))
     (dolist (key allowed)
-      (when-let ((value (plist-get context key)))
+      (when-let* ((value (plist-get context key)))
         (setq normalized (append normalized (list key value)))))
     (let ((rest context))
       (while rest

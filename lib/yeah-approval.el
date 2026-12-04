@@ -544,7 +544,7 @@ ordinary answerer is answered before this function returns."
             (setq timer nil))))
       (cond
        ((yeah-approval-async-answerer-p answerer)
-        (when-let ((timeout (yeah-approval-async-answerer-timeout answerer)))
+        (when-let* ((timeout (yeah-approval-async-answerer-timeout answerer)))
           (setq timer
                 (run-at-time
                  timeout nil

@@ -23,7 +23,7 @@
 (let ((failures nil))
   (let ((path (yeah-service-socket-path "probe")))
     ;; the socket is under XDG_RUNTIME_DIR or a private directory
-    (if-let ((runtime (getenv "XDG_RUNTIME_DIR")))
+    (if-let* ((runtime (getenv "XDG_RUNTIME_DIR")))
         (unless (string-prefix-p (file-name-as-directory (expand-file-name runtime))
                                  path)
           (push (format "the socket is not under XDG_RUNTIME_DIR: %s" path)

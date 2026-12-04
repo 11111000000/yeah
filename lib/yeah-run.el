@@ -261,7 +261,7 @@ the rest."
                (yeah-run-context-budget context)
                (yeah-run-context-max-nudges context)
                (lambda (finished)
-                 (when-let ((done (yeah-run-context-on-done context)))
+                 (when-let* ((done (yeah-run-context-on-done context)))
                    (funcall done finished)))
                (yeah-run-context-steer-source context)
                (yeah-run-context-input context)
@@ -275,7 +275,7 @@ the rest."
 Return non-nil when a running turn was cancelled.  The context stays
 cancelled: a cancelled run is not restarted."
   (setf (yeah-run-context-cancelled context) t)
-  (if-let ((turn (yeah-run-context-turn context)))
+  (if-let* ((turn (yeah-run-context-turn context)))
       (yeah-turn-cancel turn reason)
     nil))
 

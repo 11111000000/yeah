@@ -58,6 +58,22 @@
     (should (eq 'completed (plist-get (plist-get view :status) :state)))
     (should (equal (plist-get view :capabilities) '(:ask :cancel)))))
 
+(ert-deftest yeah-ui-view-folds-a-session-model-record-into-the-session ()
+  "The model of a session is its state: the journal names it, and the
+view reads it, so the header of the journal can show the model."
+  (let ((view (yeah-ui-view
+               (list (list :type "header" :id 0 :session_id "s1"
+                           :timestamp "2026-12-04T00:00:00+0000")
+                     (list :type "session-model" :id 1
+                           :model "glm/glm-5.3-flash")))))
+    (should (equal "glm/glm-5.3-flash"
+                   (plist-get (plist-get view :session) :model))))
+  ;; a later record wins: the session runs on the model it changed to
+  (let ((view (yeah-ui-view
+               (list (list :type "session-model" :id 1 :model "first")
+                     (list :type "session-model" :id 2 :model "second")))))
+    (should (equal "second" (plist-get (plist-get view :session) :model)))))
+
 (ert-deftest yeah-ui-view-preserves-session-metadata-and-compatibility-fields ()
   (let* ((view (yeah-ui-view (yeah-ui-fixture-parallel)))
          (session (plist-get view :session)))

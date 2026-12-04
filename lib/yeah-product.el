@@ -236,7 +236,7 @@ PROFILE and ROOT enrich the session metadata without changing the journal."
 
 (defun yeah-product--kill-buffer ()
   "Stop the refresh timer of a dying session buffer."
-  (when-let ((timer yeah-product--refresh-timer))
+  (when-let* ((timer yeah-product--refresh-timer))
     (cancel-timer timer)
     (setq yeah-product--refresh-timer nil)))
 

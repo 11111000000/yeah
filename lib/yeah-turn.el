@@ -365,7 +365,7 @@ the run ended and what it cost, without summing records by hand."
                   (and (boundp 'gptel-model)
                        (symbolp gptel-model)
                        (symbol-name gptel-model))))))
-  (when-let ((timer (yeah-turn-deadline-timer turn)))
+  (when-let* ((timer (yeah-turn-deadline-timer turn)))
     (cancel-timer timer)
     (setf (yeah-turn-deadline-timer turn) nil))
   ;; A question that is still waiting for its answer ends with the run:
@@ -509,7 +509,7 @@ keeps records, not conversations."
 (defun yeah-turn-resume-permission (turn request-id decision)
   "Answer the deferred permission request REQUEST-ID of TURN with DECISION.
 The first answer wins; a cancelled turn ignores a late answer."
-  (when-let ((resume (gethash request-id (yeah-turn-pending-permissions turn))))
+  (when-let* ((resume (gethash request-id (yeah-turn-pending-permissions turn))))
     (remhash request-id (yeah-turn-pending-permissions turn))
     (unless (yeah-turn-done turn)
       ;; The run stops waiting for the person before the tool of the answer
@@ -637,7 +637,7 @@ ended is ignored, and an answer that is not a decision is a refusal."
      (plist-get decision :reason)
      (plist-get slot :decision-event-id)
      (plist-get decision :scope))
-    (when-let ((done (plist-get slot :continuation)))
+    (when-let* ((done (plist-get slot :continuation)))
       (yeah-turn--run-or-refuse turn slot done decision))))
 
 (defun yeah-turn--run-or-refuse (turn slot done decision)
@@ -2111,13 +2111,13 @@ termination of process descendants."
                       (yeah-turn--context
                        turn nil (yeah-turn-turn-event-id turn))
                       :payload (or reason "cancelled by user"))
-    (when-let ((pending (yeah-turn-pending-permissions turn)))
+    (when-let* ((pending (yeah-turn-pending-permissions turn)))
       (clrhash pending))
     ;; The cancel is a transition of the machine: a run that is not
     ;; finished can be cancelled in any state it lives in.
     (yeah-turn--tick turn 'interrupt)
     (yeah-turn--mark-done turn)
-    (when-let ((fsm (yeah-turn-model-fsm turn)))
+    (when-let* ((fsm (yeah-turn-model-fsm turn)))
       (when (and (fboundp 'gptel-fsm-info) (fboundp 'gptel-abort))
         (let ((buffer (plist-get (gptel-fsm-info fsm) :buffer)))
           (when (buffer-live-p buffer)

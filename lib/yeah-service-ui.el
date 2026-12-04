@@ -71,6 +71,9 @@ grants everything: there is nobody to ask."
 (defvar-local yeah-service-ui--client nil
   "The client of this buffer's service session.")
 
+(defvar-local yeah-service-ui--name nil
+  "The name of the service this buffer drives.")
+
 (defvar-local yeah-service-ui--session-id nil
   "The ACP session id of this buffer.")
 
@@ -211,6 +214,27 @@ absent key."
     ("input_withdrawn" "input-withdrawn")
     (_ nil)))
 
+(defun yeah-service-ui--option-value (options option-id)
+  "Return the currentValue of the option whose id is OPTION-ID.
+OPTIONS is the configOptions of a session: a vector or a list of option
+objects, as the wire of ACP carries them."
+  (let* ((entries (append (if (vectorp options)
+                              (append options nil)
+                            options)
+                          nil))
+         (option (cl-find-if
+                  (lambda (entry)
+                    (equal option-id
+                           (yeah-service-ui--plist-value entry :id)))
+                  entries)))
+    (yeah-service-ui--plist-value option :currentValue)))
+
+(defun yeah-service-ui--record-model (model)
+  "Return the local record that names MODEL the model of a session."
+  (list :type "session-model"
+        :id (yeah-service-ui--next-id "model")
+        :model model))
+
 (defun yeah-service-ui--queue-kind-p (kind)
   "Return non-nil when KIND is an ACP queue event kind."
   (and (stringp kind)
@@ -294,6 +318,16 @@ UPDATE carries the event payload and PARAMS the notification envelope."
            (let ((record (yeah-service-ui--queue-record kind update params)))
              (when record
                (yeah-service-ui--append-record record))))
+          ("config_option_update"
+           ;; The model of the session is its state, and the header of the
+           ;; journal is where the person reads it: an update that names the
+           ;; model becomes a record of the local projection.
+           (let ((model (yeah-service-ui--option-value
+                         (plist-get update :configOptions)
+                         yeah-acp-model-option-id)))
+             (when model
+               (yeah-service-ui--append-record
+                (yeah-service-ui--record-model model)))))
           (_ nil))
         (yeah-service-ui--update-journal)))))
 
@@ -336,7 +370,7 @@ running while the person decides."
                              :resource (yeah-service-ui--permission-resource title)
                              :tool_call_id tool-call-id
                              :effect (yeah-service-ui--answer-effect answer))))
-                  (when-let ((scope (yeah-service-ui--answer-scope answer)))
+                  (when-let* ((scope (yeah-service-ui--answer-scope answer)))
                     (plist-put record :scope scope))
                   (yeah-service-ui--append-record record)
                   (yeah-service-ui--update-journal))))
@@ -498,6 +532,19 @@ Interactively, open the full steering composer."
   (interactive)
   (yeah-service-ui--export))
 
+(defun yeah-service-ui-stop ()
+  "Stop the service this buffer drives and close the buffer.
+The service Emacs ends with it: a Yeah that only closed its buffer
+would keep running, and the person would have to restart Emacs to be
+rid of it."
+  (interactive)
+  (let ((name (or yeah-service-ui--name "default")))
+    (when (and yeah-service-ui--client
+               (yeah-client-connection yeah-service-ui--client))
+      (yeah-client-close yeah-service-ui--client))
+    (yeah-service-stop name)
+    (kill-buffer)))
+
 (defvar yeah-service-ui-mode-map
   (let ((map (make-sparse-keymap)))
     (define-key map (kbd "a") #'yeah-journal-ask-command)
@@ -505,6 +552,7 @@ Interactively, open the full steering composer."
     (define-key map (kbd "c") #'yeah-service-ui--cancel)
     (define-key map (kbd "r") #'yeah-service-ui-recover)
     (define-key map (kbd "w") #'yeah-service-ui-withdraw)
+    (define-key map (kbd "Q") #'yeah-service-ui-stop)
     map)
   "Keymap of the Yeah service buffer.")
 
@@ -515,7 +563,8 @@ Interactively, open the full steering composer."
   (define-key yeah-service-ui-mode-map (kbd "s") #'yeah-service-ui-steer)
   (define-key yeah-service-ui-mode-map (kbd "c") #'yeah-service-ui--cancel)
   (define-key yeah-service-ui-mode-map (kbd "r") #'yeah-service-ui-recover)
-  (define-key yeah-service-ui-mode-map (kbd "w") #'yeah-service-ui-withdraw))
+  (define-key yeah-service-ui-mode-map (kbd "w") #'yeah-service-ui-withdraw)
+  (define-key yeah-service-ui-mode-map (kbd "Q") #'yeah-service-ui-stop))
 
 ;;;; The mode and the command
 
@@ -596,6 +645,7 @@ the agent look but not touch, `build' asks the person for every effect
     (with-current-buffer buffer
       (yeah-service-ui-mode)
       (setq yeah-journal--current journal
+            yeah-service-ui--name name
             yeah-service-ui--client client
             yeah-service-ui--session-id nil
             yeah-service-ui--busy nil
@@ -613,7 +663,7 @@ the agent look but not touch, `build' asks the person for every effect
     (yeah-client-request
      client "session/new"
      (list :cwd (or (and (fboundp 'project-current)
-                         (when-let ((project (project-current)))
+                         (when-let* ((project (project-current)))
                            (project-root project)))
                       default-directory)
            :mcpServers nil)
@@ -628,6 +678,13 @@ the agent look but not touch, `build' asks the person for every effect
                  (yeah-service-ui--update-journal))
              (setq yeah-service-ui--session-id
                    (plist-get result :sessionId))
+             ;; The answer of session/new names the model the session runs
+             ;; on now: the header of the journal shows it from the start.
+             (when-let* ((model (yeah-service-ui--option-value
+                                 (plist-get result :configOptions)
+                                 yeah-acp-model-option-id)))
+               (yeah-service-ui--append-record
+                (yeah-service-ui--record-model model)))
              (yeah-service-ui--update-journal))))))
     (pop-to-buffer buffer)
     buffer))

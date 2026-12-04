@@ -25,6 +25,7 @@
 (require 'cl-lib)
 (require 'yeah-client)
 (require 'yeah-life)
+(require 'yeah-proc)
 (require 'yeah-wire-socket)
 
 (defgroup yeah-service nil
@@ -42,6 +43,14 @@
 
 (defvar yeah-service--processes (make-hash-table :test 'equal)
   "Map a service name to its process.")
+
+(defcustom yeah-service-stop-timeout 2.0
+  "Seconds a stop waits for the service Emacs to end by itself.
+The stop closes the life of the owner first, and a service that watches
+that life ends on its own; the stop only signals a service that ignored
+the end of its life."
+  :type 'number
+  :group 'yeah-service)
 
 (defun yeah-service--emacs-program ()
   "Return the program of the service Emacs.
@@ -122,6 +131,56 @@ builds them; the service adds each of them to its own ruleset."
   (if (null rules)
       ""
     (format "(dolist (rule '%S) (yeah-perm-rules-add rule))" rules)))
+
+(defun yeah-service--known-names ()
+  "Return the names of the services this process remembers alive."
+  (let ((names nil))
+    (maphash (lambda (name process)
+               (when (or (process-live-p process)
+                         (yeah-proc-alive-p (yeah-proc-state
+                                             (process-id process))))
+                 (push name names)))
+             yeah-service--processes)
+    (nreverse names)))
+
+(defun yeah-service--socket-names ()
+  "Return the names of the service sockets that sit on disk.
+A socket whose service is gone is a leftover, and the stop of such a
+name sweeps it; a socket of a living service names a service this
+process may not remember, one an earlier Emacs started."
+  (let ((names nil))
+    (dolist (file (ignore-errors
+                    (file-expand-wildcards
+                     (expand-file-name "yeah-service-*.sock"
+                                       (yeah-service--socket-directory)))))
+      (let ((name (substring (file-name-nondirectory file)
+                             (length "yeah-service-")
+                             (- (length (file-name-nondirectory file))
+                                (length ".sock")))))
+        (push name names)))
+    (nreverse names)))
+
+(defun yeah-service--pid-of-socket (socket)
+  "Return the pid of the process that serves SOCKET, or nil.
+A service this process does not remember -- one an earlier Emacs or the
+orchestrator started -- carries the path of its socket in its command
+line, and that is how its process is found."
+  (when (and socket (file-directory-p "/proc"))
+    (let ((path (expand-file-name socket))
+          (found nil))
+      (dolist (candidate (directory-files "/proc" t "\\`[0-9]+\\'"))
+        (when (null found)
+          (let* ((pid (string-to-number (file-name-nondirectory candidate)))
+                 (command (ignore-errors
+                            (with-temp-buffer
+                              (insert-file-contents-literally
+                               (expand-file-name "cmdline" candidate))
+                              (buffer-string)))))
+            (when (and (/= pid (emacs-pid))
+                       (stringp command)
+                       (string-search path command))
+              (setq found pid)))))
+      found)))
 
 ;;;###autoload
 (defun yeah-service-start (name &optional extra-eval data-home transport clean rules)
@@ -217,11 +276,40 @@ Waits up to TIMEOUT seconds (default 10) for the socket to appear."
 
 ;;;###autoload
 (defun yeah-service-stop (name)
-  "Stop the service NAME and remove its socket."
-  (when-let ((process (gethash name yeah-service--processes)))
-    (when (process-live-p process)
-      (delete-process process))
-    (remhash name yeah-service--processes))
+  "Stop the service NAME and remove its socket, and answer t.
+The life of the owner ends first, so a service that watches it ends by
+itself; a service that ignored the end of its life is signalled, and a
+signal that stayed unheard is escalated.  A NAME this process does not
+remember is stopped through the process that serves its socket, which a
+started service carries in its command line."
+  (interactive
+   (let ((names (delete-dups
+                 (append (yeah-service--known-names)
+                         (yeah-service--socket-names)))))
+     (unless names
+       (user-error "No Yeah service is running"))
+     (list (completing-read "Stop Yeah service: " names nil t))))
+  (let* ((process (gethash name yeah-service--processes))
+         (socket (yeah-service--socket-path name))
+         (tracked (and process (process-id process)))
+         (pid (if (and tracked (yeah-proc-alive-p (yeah-proc-state tracked)))
+                  tracked
+                (yeah-service--pid-of-socket socket))))
+    (when pid
+      (yeah-life-socket-close
+       (yeah-life-socket-path (yeah-service--socket-directory)
+                              (format "service-%s" name)))
+      (ignore-errors (signal-process pid 15))
+      (let ((deadline (+ (float-time) yeah-service-stop-timeout)))
+        (while (and (yeah-proc-alive-p (yeah-proc-state pid))
+                    (< (float-time) deadline))
+          (accept-process-output nil 0.05))
+        (when (yeah-proc-alive-p (yeah-proc-state pid))
+          (ignore-errors (signal-process pid 9)))))
+    (when process
+      (when (process-live-p process)
+        (delete-process process))
+      (remhash name yeah-service--processes)))
   (let ((socket (yeah-service--socket-path name)))
     (when (file-exists-p socket)
       (ignore-errors (delete-file socket)))

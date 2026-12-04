@@ -484,7 +484,7 @@ Signal `user-error' when the capability is unavailable."
     (cancel-timer (yeah-journal-timer journal))
     (setf (yeah-journal-timer journal) nil))
   (setf (yeah-journal-pending journal) nil)
-  (when-let ((callback (plist-get (yeah-journal--driver journal) :close)))
+  (when-let* ((callback (plist-get (yeah-journal--driver journal) :close)))
     (funcall callback))
   (when (buffer-live-p (yeah-journal-buffer journal))
     (with-current-buffer (yeah-journal-buffer journal)

@@ -15,6 +15,12 @@
 (defconst yeah-acp-protocol-version 1
   "Version of the ACP protocol Yeah speaks.")
 
+(defconst yeah-acp-model-option-id "model"
+  "The id of the configuration option of the model.
+ACP names the option by its id, and a client looks for the option whose
+category is `model': the session/new answer carries it, and a
+config_option_update carries the model the session runs on now.")
+
 (defconst yeah-acp-queue-events-key "yeah.queueEvents"
   "Key in the `_meta' of the client capabilities that asks for the queue events.
 The queue events are not part of ACP: a client that does not know
