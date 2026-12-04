@@ -6419,7 +6419,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "archived": false,
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -6588,6 +6588,29 @@
       "falsifier": "the memory is wiped and the session of the person is told unknown, dying with the process that served it",
       "register": "fact",
       "control": "sed -i 's/(yeah-acp--rehydrate-session session-id)/nil/' lib/yeah-acp.el",
+      "waiver": null
+    },
+    {
+      "id": "the-harness-runs-on-every-supported-emacs",
+      "text": "The harness runs on every supported Emacs: from 29.1, the floor of the package, to the master of Emacs 32, the lib byte-compiles clean and the unit tests answer green on the real Emacs of every supported version of the stand of this host (29.4, 30.2, 31.1, 32.0.50).",
+      "scope": [
+        "lib/yeah.el", "lib/yeah-codes.el", "lib/yeah-verify.el",
+        "tests/checks/check-every-supported-emacs-is-green.sh"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-every-supported-emacs-is-green.sh"
+        }
+      ],
+      "falsifier": "an Emacs of the stand answers red: a byte-compile with a warning, or a unit test that fails, on any supported version; a stand that is incomplete answers unknown, and unknown is not pass",
+      "register": "fact",
+      "control": "sed -i 's|(provide 'yeah)|(provide 'yeah)\\n(defun yeah--compat-canary () (char-to-name ?a))|' lib/yeah.el",
       "waiver": null
     }
   ]
