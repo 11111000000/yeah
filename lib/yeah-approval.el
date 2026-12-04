@@ -269,7 +269,7 @@ A safe read only looks: it changes nothing.  The rules still decide what
 they name, and an explicit refusal of a safe read stays a refusal.")
 
 (defun yeah-approval-safe-read-p (request)
-  "Return non-nil when REQUEST names a read that changes nothing.
+  "Return non-nil when REQUEST names a read with no effect.
 A tool that declares the risk `read' has no effect, whatever its
 name: the question follows the declaration of the tool and not the
 name of a built-in.  The names of the built-in reads stay as they
