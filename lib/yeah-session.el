@@ -234,7 +234,7 @@ Returns a plist of shape:
                                      :message message))
                 (display-warning 'yeah-session message :warning))))
           (setq records (nreverse records)))
-      (setq header (list :type "header"
+          (setq header (list :type "header"
                           :schema_version yeah-session-schema-version
                           :id 0
                           :timestamp (format-time-string "%Y-%m-%dT%H:%M:%S%z")
@@ -243,14 +243,22 @@ Returns a plist of shape:
             records (list header)
             next-id 0
             pending-header (not yeah-session-journal-from-the-start))
+      (when cwd
+        (setq header (append header (list :cwd cwd))))
       (unless pending-header
         (yeah-session--write-line path (yeah-session--serialize header))))
+    ;; The cwd of the session travels in its header: a service that was
+    ;; restarted opens the journal again, and the tools of the resumed
+    ;; session run where the session ran, not where the process lives.
+    (when (and (null header) records
+               (string= (plist-get (car records) :type) "header"))
+      (setq header (car records)))
     (append (list :id session-id :path path :records records
                   :next-id (1+ next-id)
                   :header header
                   :pending-header pending-header)
-            (when cwd
-              (list :cwd cwd))
+            (let ((effective (or cwd (plist-get header :cwd))))
+              (when effective (list :cwd effective)))
             (when recovery
               (list :recovery recovery)))))
 

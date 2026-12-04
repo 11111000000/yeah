@@ -239,6 +239,19 @@ journal names the tool that was refused and why it was refused."
   :type 'integer
   :group 'yeah)
 
+(defcustom yeah-turn-finish-assisted t
+  "Let the harness finish a run that reported its result and spent its nudges.
+A model that answered with a result report until the budget of the nudges
+was spent did the work and told about it -- the only thing missing is the
+call of `finish'.  When this is on, the harness ends such a run with the
+model's last report as its summary, and the journal says so: the finish
+record carries `assisted', and a reader of it knows the call was the
+harness's, not the model's.  A run that never reported a result -- only
+plans and silences -- still ends as a failed run: there is nothing honest
+to finish with."
+  :type 'boolean
+  :group 'yeah)
+
 (defcustom yeah-turn-default-max-calls 200
   "Default budget of the calls of the tools of a run.
 A budget of zero bounds no run.  The live run of 2026-12-01 made four
@@ -1542,6 +1555,22 @@ when the run called its tools is a false record."
               (string-join parts ", ")
               (yeah-turn--counted calls "tool")))))
 
+(defun yeah-turn--finish-assisted (turn answer)
+  "End TURN with the ANSWER the model reported as its summary.
+The run is completed, and the journal says the call was the harness's:
+the finish record carries `assisted'.  A run that ends this way did the
+work, reported it in words, and never called `finish' -- the live run of
+2026-12-04 morning of the third run made its analysis and spent every
+nudge; a failed verdict would have thrown the report away, and a plain
+finish would have claimed a call the model never made."
+  (yeah-turn--write turn "finish"
+                    (yeah-turn--context
+                     turn nil (yeah-turn-turn-event-id turn))
+                    :summary answer
+                    :assisted t)
+  (yeah-turn--tick turn 'no-tool-calls)
+  (yeah-turn--mark-done turn))
+
 (defun yeah-turn--refusal-payload (turn)
   "Return the payload that names the refusals of TURN.
 The payload says how many calls the permission system refused, which tool
@@ -1628,16 +1657,27 @@ ended by the noise of the provider."
         (yeah-turn--send-nudge turn answer transport answerer t))
        ((and (> (yeah-turn-max-nudges turn) 0) premature)
         ;; A supervised run that ends without the model finishing must
-        ;; say so: the nudge budget is spent and the model still
-        ;; describes its next step.  Ending as if it were done would be
-        ;; a false success, and the run that says so is a failed run.
-        (yeah-turn--write turn "unfinished"
-                          (yeah-turn--context
-                           turn nil (yeah-turn-turn-event-id turn))
-                          :payload (yeah-turn--unfinished-payload turn)
-                          :reason "the nudge budget was spent")
-        (yeah-turn--tick turn 'error)
-        (yeah-turn--mark-done turn))
+        ;; say what happened to it.  A model that reported a result in
+        ;; words gets the harness's hand: the report becomes the summary,
+        ;; the journal says the call was assisted, and the run is
+        ;; completed -- the live run of 2026-12-04 morning did the work
+        ;; and never called `finish'.  A model that only described its
+        ;; next step still ends as a failed run: there is no result to
+        ;; finish with, and ending as if there were would be a false
+        ;; success.
+        (if (and yeah-turn-finish-assisted
+                 (> (yeah-turn-result-nudges turn) 0)
+                 (yeah-turn-tools-used turn)
+                 (not (yeah-turn--silent-p answer))
+                 (not (yeah-turn--plan-p answer)))
+            (yeah-turn--finish-assisted turn answer)
+          (yeah-turn--write turn "unfinished"
+                            (yeah-turn--context
+                             turn nil (yeah-turn-turn-event-id turn))
+                            :payload (yeah-turn--unfinished-payload turn)
+                            :reason "the nudge budget was spent")
+          (yeah-turn--tick turn 'error)
+          (yeah-turn--mark-done turn)))
        (t
         (yeah-turn--tick turn 'no-tool-calls)
         (yeah-turn--mark-done turn))))))

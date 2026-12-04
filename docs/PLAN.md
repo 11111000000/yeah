@@ -613,6 +613,19 @@ whole roundtrip of a 4 700-character report between the first and the
 second nudge.  The acceptance: the string tests of the registry, and the
 nudge tests, each with a control that bites.
 
+**S8 — the harness's hand finishes honestly; a restarted service resumes
+the session.**  Decided by the owner on 2026-12-04.  A supervised run whose
+model did the work, reported its result in words, and spent its nudges is
+completed with that report as its summary — and the finish record carries
+`assisted`, so the journal tells the harness's call from the model's.  A
+run that never reported a result still fails.  A service that was
+restarted resumes a session from its journal when the person prompts it
+again: the same id answers, the cwd comes from the header.  The
+`finish-is-the-only-completion-path` claim was amended to name both honest
+completions, and its canary guards the assisted mark.  The acceptance: the
+assisted-finish tests, the resume test, and the rewritten canary, each
+with a control that bites.
+
 **S7 — the model knows which session it lives in.**  Taken by the owner
 on 2026-12-04.  The third run of the harness analyzed a different session
 than the person asked about, and the journal showed the confusion was

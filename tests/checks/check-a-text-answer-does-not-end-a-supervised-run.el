@@ -10,9 +10,14 @@
 ;;; Commentary:
 ;;
 ;; A supervised run ends through the `finish' tool.  A text answer that
-;; reports a result is not a completion: the run nudges the model into the
-;; call that ends it, and a model that never calls `finish' spends the budget
-;; of the nudges and ends as a failed run that says it did not finish.
+;; reports a result is not a completion by itself: the run nudges the model
+;; into the call that ends it, and a model that never calls `finish' spends
+;; the budget of the nudges.  Since the decision of the owner of 2026-12-04
+;; the harness ends such a run itself, with the model's report as its
+;; summary -- and says so: the finish record carries `assisted'.  The false
+;; success this check guards against is a completion that nobody honest
+;; recorded: a finish of a supervised run without the assisted mark, or a
+;; completion without the nudges that came before it.
 ;;
 ;; The defect this check guards against is the false success: a live run of the
 ;; harness (wave 42, 2026-11-18) called a tool 261 times, was in the middle of
@@ -24,7 +29,8 @@
 ;; turn and an unsupervised one, and asserts that the first does not end as
 ;; completed and the second does.
 ;;
-;; Exit codes: 0 — the words do not end a supervised run; 1 — they do.
+;; Exit codes: 0 — the assisted end is honest and the unsupervised one is
+;; plain; 1 — a completion nobody honest recorded.
 
 ;;; Code:
 
@@ -105,29 +111,30 @@ the failures of the run."
          (turn (nth 0 result))
          (records (nth 1 result)))
     (yeah-check--collect failures (nth 2 result))
-    (when (eq 'completed (yeah-turn-state turn))
-      (push (format "the supervised run ended in %S: a text answer is not a completion"
-                    (yeah-turn-state turn))
-            failures))
-    (unless (eq 'failed (yeah-turn-state turn))
-      (push (format "the supervised run ended in %S, not failed: it spent its budget without finishing"
+    (unless (eq 'completed (yeah-turn-state turn))
+      (push (format "the supervised run ended in %S: a reported result is finished assisted"
                     (yeah-turn-state turn))
             failures))
     (unless (yeah-check--some-record records "nudge")
       (push "the model was not nudged into the call of `finish'" failures))
-    (unless (yeah-check--some-record records "unfinished")
-      (push "the run that did not finish is not in the log" failures))
-    (when (yeah-check--some-record records "finish")
-      (push "the run has a record of `finish': the model never called it" failures)))
+    (let ((finish (yeah-check--some-record records "finish")))
+      (unless finish
+        (push "the run has no record of `finish': the assisted end is not in the log" failures))
+      (unless (and finish (eq (plist-get finish :assisted) t))
+        (push "the finish of a supervised run does not say the harness assisted it" failures))))
 
   ;; --- the unsupervised run ---
   (let* ((result (yeah-check--run "unsupervised" 0))
-         (turn (nth 0 result)))
+         (turn (nth 0 result))
+         (records (nth 1 result)))
     (yeah-check--collect failures (nth 2 result))
     (unless (eq 'completed (yeah-turn-state turn))
       (push (format "the unsupervised run ended in %S, not completed: nobody was there to nudge it"
                     (yeah-turn-state turn))
-            failures)))
+            failures))
+    (let ((finish (yeah-check--some-record records "finish")))
+      (when (and finish (eq (plist-get finish :assisted) t))
+        (push "the unsupervised run says it was assisted: nobody was there to assist" failures))))
 
   (dolist (failure failures)
     (message "text-end: %s" failure))

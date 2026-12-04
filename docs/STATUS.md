@@ -75,6 +75,17 @@ these words are named in §4.
   session whose path a leftover file named.  Measured 2026-12-04:
   `./scripts/dev ert tests/unit/test-yeah-tools-string-number.el
   tests/unit/test-yeah-turn-guidance-artifacts.el`.
+- The assisted finish: a supervised run whose model did the work, reported
+  its result in words, and spent its nudges is completed with that report as
+  its summary, and the finish record carries `assisted` -- the decision of
+  the owner of 2026-12-04.  A run that never reported a result still fails.
+  Measured 2026-12-04:
+  `./scripts/dev ert tests/unit/test-yeah-turn-assisted.el`.
+- The resume of a session: the cwd of a session travels in the header of
+  its journal, and a prompt for a session the restarted service lost in its
+  memory continues from that journal -- the same id answers, and the tools
+  run where the session ran.  Measured 2026-12-04:
+  `./scripts/dev ert tests/unit/test-yeah-acp-resume.el`.
 
 ### The tools
 
