@@ -369,7 +369,7 @@
     },
     {
       "id": "finish-is-the-only-completion-path",
-      "text": "with supervision, the model ends the run by calling the finish tool; a text answer alone is not a completion.  A run that answers in words after its tools have run is nudged into the call of `finish', and a run that spends its budget without that call ends as a failed run that says it did not finish.",
+      "text": "with supervision, the honest completions are two: the model calls the finish tool, or the harness ends the run with the model's reported result as its summary and marks the record assisted.  A text answer alone is nudged into the call; a run that spends its nudges on a result report is completed assisted; a run that never reported a result still fails",
       "scope": [
         "lib/yeah-turn.el", "lib/yeah-builtins.el", "lib/yeah-events.el",
         "tests/unit/test-yeah-control.el",
@@ -392,7 +392,7 @@
       ],
       "falsifier": "a run completes on a text answer alone when supervision is on, or a run that spent its budget ends without saying that it did not finish",
       "register": "fact",
-      "control": "sed -i 's|(yeah-turn--supervised-p turn)|nil|' lib/yeah-turn.el",
+      "control": "sed -i 's/(defcustom yeah-turn-finish-assisted t/(defcustom yeah-turn-finish-assisted nil/' lib/yeah-turn.el",
       "waiver": null
     },
     {
@@ -6060,7 +6060,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "archived": false,
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -6397,7 +6397,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "archived": false,
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -6542,6 +6542,52 @@
       "falsifier": "the identity is gone and the model anchors on the journal a leftover file points at",
       "register": "fact",
       "control": "sed -i 's/This run is session %s; its journal is %s/nil/' lib/yeah-acp.el",
+      "waiver": null
+    },
+    {
+      "id": "a-run-that-reported-its-result-finishes-assisted",
+      "text": "a run that did the work, reported its result in words until the nudges were spent, and used its tools is completed with that report as its summary, and the finish record carries assisted; a run that never reported a result still fails",
+      "scope": [
+        "lib/yeah-turn.el", "lib/yeah-events.el",
+        "tests/unit/test-yeah-turn-assisted.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-turn-assisted.el"
+        }
+      ],
+      "falsifier": "the assistance is off and the run of a finished report dies as failed with its work uncounted",
+      "register": "fact",
+      "control": "sed -i 's/(defcustom yeah-turn-finish-assisted t/(defcustom yeah-turn-finish-assisted nil/' lib/yeah-turn.el",
+      "waiver": null
+    },
+    {
+      "id": "a-restarted-service-resumes-the-session-by-its-journal",
+      "text": "a prompt for a session the restarted service lost in its memory continues from the journal of that session: the same id answers, the cwd comes from the header, the run completes",
+      "scope": [
+        "lib/yeah-acp.el", "lib/yeah-session.el",
+        "tests/unit/test-yeah-acp-resume.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-acp-resume.el"
+        }
+      ],
+      "falsifier": "the memory is wiped and the session of the person is told unknown, dying with the process that served it",
+      "register": "fact",
+      "control": "sed -i 's/(yeah-acp--rehydrate-session session-id)/nil/' lib/yeah-acp.el",
       "waiver": null
     }
   ]

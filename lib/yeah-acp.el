@@ -621,6 +621,42 @@ they are: `yeah-wire-print-line' knows how."
               (list (format "unknown ACP session: %s" session-id))))
     state))
 
+(defun yeah-acp--find-session-journal (session-id)
+  "Return the path of the journal of SESSION-ID, or nil.
+A service that was restarted holds no sessions in memory, and the person
+still asks about the session they had: the journal of the project catalog
+is where the session lives on.  The id of a session is unique across the
+catalogs of the data home, so the first journal that carries it is the
+session."
+  (let* ((pattern (expand-file-name
+                   (format "projects/*/sessions/%s.jsonl" session-id)
+                   yeah-data-home))
+         (journals (ignore-errors (file-expand-wildcards pattern))))
+    (car journals)))
+
+(defun yeah-acp--rehydrate-session (session-id)
+  "Return the state of SESSION-ID, rehydrated from its journal, or nil.
+A service that was restarted holds no sessions in memory: the journals of
+the project remain, and the session the person still asks about continues
+from its journal instead of dying with the process that served it -- the
+thread of the session of 2026-12-03 evening was marked errored because
+the service that served it had been stopped, although its run had been
+completed for seven minutes.  The cwd of the session travels in its
+header, so the tools of the resumed session run where the session ran.
+The MCP servers of the client are not reconnected here: a resumed session
+starts without them until the client opens the session again."
+  (when-let* ((journal (yeah-acp--find-session-journal session-id))
+              (sessions-dir (file-name-directory journal))
+              (root (file-name-as-directory
+                     (expand-file-name ".." (directory-file-name sessions-dir))))
+              (session (yeah-session-open session-id root))
+              (cwd (plist-get session :cwd))
+              (state (yeah-acp--register-session session cwd)))
+    (plist-put state :mode
+               (or (yeah-acp--journal-mode session) yeah-acp--default-mode))
+    (plist-put state :model (yeah-acp--journal-model session))
+    state))
+
 ;;;; Initialize and capabilities
 
 (defun yeah-acp-initialize (handshake)
@@ -1192,7 +1228,9 @@ does not know the field ignores it."
   (unless (listp request)
     (signal 'user-error (list "session/prompt params must be an object")))
   (let* ((session-id (plist-get request :sessionId))
-         (state (yeah-acp--session-state session-id t))
+         (state (or (yeah-acp--session-state session-id)
+                    (yeah-acp--rehydrate-session session-id)
+                    (yeah-acp--session-state session-id t)))
          (output (yeah-acp--output-for state))
          (control (plist-get state :control))
          (prompt (yeah-acp--prompt-text (plist-get request :prompt))))

@@ -218,7 +218,9 @@ fake model that means to finish the run calls it."
   "A supervised run ends through the `finish' tool: a text answer that reports
 a result is not a completion, and the run nudges the model into the call that
 ends it.  A model that never calls `finish' spends the budget of the nudges,
-and the run ends as a failed run that says it did not finish."
+and the harness ends the run with the report as its summary -- completed, and
+the journal says the call was assisted (the decision of the owner of
+2026-12-04); a run that never reported a result still fails."
   (let* ((root (make-temp-file "yeah-text-end" t))
          (session (yeah-session-open "text-end" root))
          (calls 0))
@@ -245,16 +247,20 @@ and the run ends as a failed run that says it did not finish."
                                                "I fixed the bug; the test passes.")))))
                         nil 60000 2)))
             (should (yeah-turn-done turn))
-            (should (eq 'failed (yeah-turn-state turn)))
+            (should (eq 'completed (yeah-turn-state turn)))
             (should (> calls 1))
             (should (= 2 (yeah-turn-nudges turn)))
-            (should (cl-find-if
-                     (lambda (record)
-                       (equal "unfinished" (plist-get record :type)))
-                     (yeah-session-records session)))
+            (let ((finish (cl-find-if
+                           (lambda (record)
+                             (equal "finish" (plist-get record :type)))
+                           (yeah-session-records session))))
+              (should finish)
+              (should (eq (plist-get finish :assisted) t))
+              (should (equal (plist-get finish :summary)
+                             "I fixed the bug; the test passes.")))
             (should-not (cl-find-if
                           (lambda (record)
-                            (equal "finish" (plist-get record :type)))
+                            (equal "unfinished" (plist-get record :type)))
                           (yeah-session-records session))))
       (yeah-tools-unregister "probe")
       (ignore-errors (delete-directory root t t))))))

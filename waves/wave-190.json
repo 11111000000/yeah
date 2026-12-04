@@ -1,0 +1,35 @@
+{
+  "id": "wave-190",
+  "title": "the harness's hand finishes honestly; a restarted service resumes the session",
+  "intent": "Two decisions the owner took on 2026-12-04, in one wave.  The first: finish-assisted.  A model that did the work, reported its result in words, and spent every nudge without calling `finish' -- the third run of the harness did exactly this -- died as a failed run with its report uncounted.  The harness now ends such a run itself: the last report becomes the summary, the run is completed, and the finish record carries `assisted', so the reader of the journal knows the call was the harness's and not the model's.  A run that never reported a result -- only plans and silences -- still fails: there is nothing honest to finish with.  The standing claim `finish-is-the-only-completion-path' was amended with the reason on the record, and its canary now guards the assisted mark instead of forbidding it.  The second: session resume.  A service that was restarted holds no sessions in memory, and the person still asks about the session they had -- the thread of the evening session was marked errored although its run had been completed for seven minutes.  The cwd of a session now travels in the header of its journal, and a prompt for a session the memory lost rehydrates it from the journal of the project catalog: the same id answers, the tools run where the session ran, and the run continues.  The plugin needed no change: it already raises the service lazily, and the next prompt of the person is the resume.",
+  "touches": [
+    "lib/yeah-turn.el",
+    "lib/yeah-events.el",
+    "lib/yeah-session.el",
+    "lib/yeah-acp.el",
+    "tests/unit/test-yeah-turn-assisted.el",
+    "tests/unit/test-yeah-acp-resume.el",
+    "tests/unit/test-yeah-control.el",
+    "tests/checks/check-a-text-answer-does-not-end-a-supervised-run.el",
+    "site/diagrams/one-turn.puml",
+    "site/diagrams/emacs-layer.d2",
+    "site/diagrams/placements.d2",
+    "site/diagrams/core-layers.d2",
+    "docs/STATUS.md",
+    "docs/PLAN.md",
+    "spec.json",
+    "waves/wave-190.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [
+    "a-run-that-reported-its-result-finishes-assisted",
+    "a-restarted-service-resumes-the-session-by-its-journal"
+  ],
+  "commitment": [],
+  "objection": "The first objection: an assisted finish is a false success by construction.  The answer: the false success of wave 42 was a completion nobody honest recorded -- the run was in the middle of the work and the log said done; the assisted finish records the whole truth, that the model reported a result, that the nudges were spent, and that the harness made the call -- and a run without a result, without effects, or with assistance turned off still fails exactly as before.  The second objection: resuming a session can restore a stale world -- the files the session touched have moved.  The answer: the session resumes where it lived, with its history, and its next run sees the world as it is now; a resume is not a time machine, it is the memory of the conversation.  The third objection: the MCP tools of a resumed session are gone until the client opens the session again.  The answer: yes -- and that is recorded here, in the wave, not hidden in the code; the core tools of the loop -- read, grep, journal-query, todo -- are the session's own, and the outer world returns with the next session/new.",
+  "refuted_by": "",
+  "note": "Measured on the branch feat/wave-190-assisted-and-reattach, 2026-12-04: 561 unit tests pass, 0 unexpected; the byte-compile is clean.  Each negative control bit and was proven by hand -- the defcustom turned off fails the assisted test by its own assertion (the run ends failed), and the rehydration call replaced by nil fails the resume test with the honest `unknown ACP session'.  The amended claim of the standing spec was re-run by the changed gate; its canary was rewritten with the contract and guards the assisted mark instead of forbidding it.  The insertions moved the definitions the diagrams name (yeah-turn.el:2138, yeah-turn.el:1692, yeah-turn.el:935, yeah-acp.el:1718, yeah-session.el:345) and the pictures were re-pointed and rendered again.  The claim budget settled: two narrow pins (the process-level duration, the turn boundaries of wave 173) were archived with reasons, and the map holds 40 active claims, verdict green.  `./scripts/dev gate-fast` answers 0 after the settlement; the full gate runs before the merge into main, per the cadence of the owner."
+}

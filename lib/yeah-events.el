@@ -38,7 +38,7 @@
 (defconst yeah-events--vocabulary
   '((:type "header"
      :required (:session_id :timestamp)
-     :optional (:journal_path))
+     :optional (:journal_path :cwd))
     (:type "user-message"
      :required (:payload))
     (:type "turn-start"
@@ -113,7 +113,8 @@
     (:type "unfinished"
      :required (:payload :reason))
     (:type "finish"
-     :required (:summary))
+     :required (:summary)
+     :optional (:assisted))
     (:type "session-mode"
      :required (:mode))
     (:type "session-model"
