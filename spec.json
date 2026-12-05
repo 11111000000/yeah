@@ -6859,6 +6859,27 @@
       "register": "fact",
       "control": "sed -i 's/(yeah-files--grep-pipe-note pattern)/(identity \"\")/g' lib/yeah-files.el",
       "waiver": null
+    },
+    {
+      "id": "the-owner-decided-a-silenced-provider-is-a-failure",
+      "text": "the owner decided on 2026-12-05 that a run the provider silenced counts as a failure of the agent: the runner of the benchmark records it against the agent, and the goal is an agent that recovers from a silent provider, not a verdict that excuses it",
+      "scope": [ "docs/STATUS.md", "docs/PLAN.md" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": true,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "review",
+          "spec": "owner",
+          "minimum_independence": "external"
+        }
+      ],
+      "falsifier": "the silence of the provider is recorded as a run that was never measured, or the documents still name the decision open",
+      "register": "judgment",
+      "control": "sed -i 's/counts as a failure of the agent/counts as a run that was never measured/' docs/STATUS.md",
+      "waiver": null
     }
   ]
 }

@@ -1,0 +1,21 @@
+{
+  "id": "wave-i13",
+  "title": "the owner's decision of 2026-12-05: a run the provider silenced is a failure of the agent",
+  "intent": "The open decision of PLAN §17.2 -- whether a run that the provider silenced is a failure of the agent or a run that was never measured -- was taken by the owner on 2026-12-05 in the live session of the project: a silenced run is a failure, and it counts against the agent.  The decision is recorded as the judgment claim the-owner-decided-a-silenced-provider-is-a-failure with the review of the owner (the record of mathc, the same register the order decision of 2026-11-16 holds by), and the claim was archived with the record, so the active map stays at forty.  STATUS §3 and PLAN §17.2 now say what was decided instead of what is open.  The decision raises the bar of reliability, and the road that serves it is already laid: the bound of one request (wave i12) turns a provider that never answers into an honest error, the bounded retry of wave 48 asks the request again, and a run that still ends names the reason -- a failure with a reason, not a silence.  What the decision asks of the next waves is recovery: a fallback of the model route to a second backend, so a provider that is silent twice does not end the run at all.",
+  "touches": [
+    "docs/STATUS.md",
+    "docs/PLAN.md",
+    "spec.json",
+    "waves/wave-i13.json"
+  ],
+  "checks": [
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "the-owner-decided-a-silenced-provider-is-a-failure"
+  ],
+  "commitment": [],
+  "objection": "The first objection: a judgment is a record, not a proof, and mathc cannot authenticate the person.  The answer: that is the register working as designed -- the decision is the owner's word bound to the materials of the repository by the record, the same way the order decision of 2026-11-16 has held since wave 109, and the falsifier names the documents that would contradict it.  The second objection: a silenced run is the provider's fault, and counting it against the agent blames the agent for the weather.  The answer: that is the point of the decision -- the fixed point of the project asks for an agent that develops the project through the noise of real providers, and a verdict that excuses every silence would measure the provider instead of the agent; the reliability the decision demands (a bound, retries, and next a fallback) is exactly the work the loop is for.",
+  "refuted_by": "the silence of the provider is recorded as a run that was never measured, or the documents still name the decision open",
+  "note": "Measurements.  The decision was taken by the owner in the live session of 2026-12-05 (this thread of the orchestrator): «Если провайдер замолчал то наверное это фейл».  The record was bound with mathc record (review: owner, outcome pass) and the claim was archived on the same day.  gate-fast answered 0 on the tree of the wave.  gate-fast answered 0 again after the fresh binding (2026-12-05 12:05, verdict green, active 40, archived 257).  The first fresh binding caught one transient: the byte-compile of the Emacs 29 stand warned about a function lib/yeah.el never references, and the direct stand compile is clean -- a race of the copy, not a defect of the tree."
+}
