@@ -6990,6 +6990,23 @@
       "register": "fact",
       "control": "sed -i 's/(defcustom yeah-turn-retry-delays (5 30)/(defcustom yeah-turn-retry-delays nil/' lib/yeah-turn.el",
       "waiver": null
+    },
+    {
+      "id": "the-share-of-waves-made-through-the-agent-is-measured",
+      "text": "every wave from wave-i12 on names its maker in the field made_by of its JSON, and the script of the repository answers the share of the marked waves that were made through Yeah",
+      "scope": [ "scripts/fixed-point-share" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": true,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "sh scripts/fixed-point-share" }
+      ],
+      "falsifier": "a wave from wave-i12 on carries no marker of its maker, or no script answers the share of the waves that were made through the kernel",
+      "register": "fact",
+      "control": "sed -i '/\"made_by\"/d' waves/wave-i16.json",
+      "waiver": null
     }
   ]
 }

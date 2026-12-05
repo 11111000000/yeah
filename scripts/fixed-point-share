@@ -1,0 +1,51 @@
+#!/usr/bin/env sh
+# fixed-point-share — the share of the waves that were made through Yeah.
+#
+# The fixed point of the project is the goal E of docs/GOALS-2026-11.md:
+# a session of Yeah develops Yeah, and the loop measures itself with its
+# own journal.  The share is the measure: of the waves that name their
+# maker, how many were made through the kernel of Yeah and not by a
+# person or by another agent.
+#
+# Every wave from wave-i12 on names its maker in its JSON, in the field
+# made_by ("yeah" for a wave the kernel of Yeah made, "codex", "human"
+# or any other name for the rest).  The waves before the epoch are not
+# marked and are not counted: a number without a marker is a guess, and
+# a guess is not a measurement.  A wave of the epoch without a marker is
+# an error: the metric is broken, and the script says so instead of
+# silently counting less.
+
+set -u
+
+epoch=12
+total=0
+through=0
+missing=''
+
+for path in waves/wave-i*.json; do
+  [ -f "$path" ] || continue
+  number=$(basename "$path" | sed 's/^wave-i\([0-9]*\)\.json$/\1/')
+  case "$number" in
+    ''|*[!0-9]*) continue ;;
+  esac
+  [ "$number" -lt "$epoch" ] && continue
+  total=$((total + 1))
+  if ! grep -q '"made_by"[[:space:]]*:' "$path"; then
+    missing="$missing $(basename "$path")"
+  elif grep -q '"made_by"[[:space:]]*:[[:space:]]*"yeah"' "$path"; then
+    through=$((through + 1))
+  fi
+done
+
+if [ -n "$missing" ]; then
+  echo "fixed-point: no marker of the maker in:$missing" >&2
+  exit 1
+fi
+
+if [ "$total" -eq 0 ]; then
+  echo "fixed-point: no marked waves yet, the share has nothing to divide" >&2
+  exit 1
+fi
+
+share=$(awk -v a="$through" -v b="$total" 'BEGIN { printf "%.1f", 100 * a / b }')
+echo "waves since i$epoch: $total; through yeah: $through; share: $share%"
