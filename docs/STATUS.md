@@ -278,9 +278,16 @@ list:
   The plan of the repair of the mixed message is
   `docs/PLAN-USABLE-2026-11.md` §1.1, and the verdict of a research-only
   run that never changes a file is a decision of the owner.
-- **The provider.** A provider that is overloaded or that drops a request
-  ends a run in ways the runner of the benchmark does not tell apart: a run
-  the provider stopped is blocked, and not a failure of the agent.
+- **The provider.** Decided by the owner on 2026-12-05 (az, recorded as
+  the judgment claim `the-owner-decided-a-silenced-provider-is-a-failure`):
+  a run the provider silenced counts as a failure of the agent, and the
+  runner of the benchmark records it against the agent.  The goal is an
+  agent that recovers from a silent provider -- the bound of one request
+  (2026-12-05) turns the six-minute silence into an honest error that the
+  bounded retry asks again -- and not a verdict that excuses the silence.
+  A provider that is overloaded and answers with an HTTP status of the
+  wire is a wait of its own: the run moves into `blocked-on-rate` and the
+  answer of the provider moves it back.
 - **The delegation.** A live turn of a parent with two children of a live
   provider was measured on 2026-11-23, and a child of a live provider ran
   on a model other than the model of its parent on 2026-11-24. A child that

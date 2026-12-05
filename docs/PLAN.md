@@ -473,7 +473,12 @@ wave of that plan takes them, and no agent may take them either.
   provider is not an error record, so such a run counts against the agent
   today.  The decision changes the number of every pilot, and the pilot of
   wave 36 measured a task of Yeah in that shape (docs/LIVE-EVIDENCE.md, "The
-  live checks and the pilot after wave 36").  **Open** (§18.5).
+  live checks and the pilot after wave 36").  **Decided on 2026-12-05
+  (az): such a run counts against the agent.**  Recorded as the judgment
+  claim `the-owner-decided-a-silenced-provider-is-a-failure`; the road
+  that serves the decision is an agent that recovers -- the bound of one
+  request (2026-12-05) and the bounded retry of wave 48 make the silence
+  an honest failure with a reason.
 - The second harness of the comparison, if it is not `pi`.
 - The placement of the frame server for the pixel check.  The check is outside
   the map of the method: without a frame server it is blocked, and not a pass.
