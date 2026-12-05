@@ -67,6 +67,32 @@
     ;; the last usage record is id 4
     (should (string-match-p "\\\"id\\\":4" text))))
 
+(ert-deftest yeah-journal-query-records-mode-keeps-non-ascii-words ()
+  "The records mode returns the words of the journal as they were written,
+and the bound of the record cuts characters and not bytes.
+The live session of 2026-12-04 read its own journal and saw U+FFFD where
+its Russian words were: `json-serialize' answers with the bytes of UTF-8,
+and a bound that cut bytes cut the characters of those words in half."
+  (let* ((path (make-temp-file "yeah-journal-query-cyr" nil ".jsonl"))
+         (replacement (char-to-string #xfffd))
+         (payload (concat "Изучи себя " (make-string 700 ?а)))
+         (result nil)
+         (text nil))
+    (with-temp-buffer
+      (insert (format
+               "{\"type\":\"user-message\",\"payload\":\"%s\",\"id\":1,\"schema_version\":1,\"session_id\":\"s\"}\n"
+               payload))
+      (write-region (point-min) (point-max) path))
+    (setq result (yeah-journal-query-tool path "user-message" "records" 1)
+          text (yeah-result-model-text result))
+    (should (string-match-p "Изучи себя" text))
+    ;; The bound of one record is characters: a record of multibyte words
+    ;; answers 500 characters and not 500 bytes.
+    (should (equal (+ (length "1 records of type user-message:\n")
+                      yeah-journal-query--record-chars)
+                   (length text)))
+    (should-not (string-match-p (regexp-quote replacement) text))))
+
 (ert-deftest yeah-journal-query-skips-a-foreign-line ()
   "A line that is not a record does not end the answer."
   (let ((path (make-temp-file "yeah-journal-query" nil ".jsonl")))

@@ -22,8 +22,9 @@
 (require 'gptel nil t)
 
 (declare-function gptel-request "gptel"
-  (&optional prompt &key callback buffer position context dry-run
-                    stream in-place system schema transforms fsm))
+                  (&optional prompt &key callback buffer position context dry-run
+                            stream in-place system schema transforms fsm))
+(declare-function gptel-abort "gptel-request" (buffer))
 (declare-function gptel-make-tool "gptel" (&rest slots))
 (defvar gptel-backend nil)
 (defvar gptel-model nil)
@@ -87,6 +88,21 @@ reasoning in the conversation by default; set this to nil to hide it.
 The value is bound per request, never mutated globally."
   :type '(choice (const :tag "Keep the reasoning" t)
                  (const :tag "Hide it" nil))
+  :group 'yeah-gptel)
+
+(defcustom yeah-gptel-request-timeout 240
+  "Seconds one model request may wait for the provider, or zero for none.
+A provider that never answers holds the run and the service with it: the
+live turns of 2026-12-05 at 10:09 and 10:15 waited six minutes and more
+with no record, no update and no bound of their own, and only the cancel
+of the person stopped them.  This bound belongs to one request.  When it
+fires, the request is aborted, the callback answers with an error that
+names the bound, and the retry budget of the run treats that error like a
+request the provider dropped.  The whole-run deadline of ACP stays the
+backstop of the run; this timeout is the bound of the wait the client
+can see.  The bound follows the activity of the provider: a request that
+keeps answering reasoning does not spend it."
+  :type 'integer
   :group 'yeah-gptel)
 
 (defun yeah-gptel--require-gptel (what)
@@ -201,14 +217,29 @@ gptel's public shapes.  Failures and unknown shapes become `(error . REASON)'."
    ((null response) (cons 'error (yeah-gptel--failure-reason info)))
    (t (cons 'error (format "unsupported gptel response shape: %S" response)))))
 
-(defun yeah-gptel--callback (callback response info)
-  "Deliver normalized RESPONSE and INFO to CALLBACK."
+(defun yeah-gptel--callback (callback response info &optional model)
+  "Deliver normalized RESPONSE and INFO to CALLBACK.
+MODEL, when non-nil, is the name of the model the request ran on; it
+travels with the info so a run can name the model of its request without
+reading the global state of the service."
   (let ((normalized-info (and (listp info) (copy-sequence info))))
     (when-let* ((usage (yeah-gptel--usage info)))
       (setq normalized-info (plist-put normalized-info :yeah-usage usage)))
+    (when (and (stringp model) (not (string-empty-p model)))
+      (setq normalized-info (plist-put normalized-info :yeah-model model)))
     (funcall callback
              (yeah-gptel--normalize-response response info)
              normalized-info)))
+
+(defun yeah-gptel--request-model-name (name model)
+  "Return the model name of a request.
+NAME is the name the caller gave, or nil; MODEL is the model the request
+is bound to.  The name the caller gave is the name a reader of the
+journal already knows, and the bound model answers for a request that
+was given a symbol."
+  (or (and (stringp name) (not (string-empty-p name)) name)
+      (and (symbolp model) (symbol-name model))
+      (and (stringp model) model)))
 
 ;;;###autoload
 (cl-defun yeah-gptel-request
@@ -227,7 +258,9 @@ DRY-RUN have the meanings documented by `gptel-request'.
 
 Responses retain gptel's text/reasoning/tool shapes; failures become
 `(error . REASON)'.  When usage is available, CALLBACK's info contains
-`:yeah-usage' with normalized input/output/cache/cached counts.
+`:yeah-usage' with normalized input/output/cache/cached counts, and the
+info of every answer carries `:yeah-model' with the name of the model the
+request ran on, so a run that names its cost names the model that cost it.
 
 A model name that a route of `yeah-model-backends' holds runs on the
 backend of its account: the request binds the backend and the model name
@@ -237,7 +270,11 @@ the routes, as it always did.
 
 The configuration is captured for this request only.  Global gptel settings
 are not modified and ambient gptel editor context is disabled.  The return
-value is gptel's request state machine, which can be inspected or aborted."
+value is gptel's request state machine, which can be inspected or aborted.
+A request that sees no answer of the provider within
+`yeah-gptel-request-timeout' seconds is aborted here and answered with an
+error that names the bound; the reasoning of the model re-arms the bound,
+because a provider that is still answering is not silent."
   (unless (functionp callback)
     (signal 'user-error
             (list (format "yeah-gptel-request: callback is not a function: %S"
@@ -267,14 +304,67 @@ value is gptel's request state machine, which can be inspected or aborted."
          (gptel-tools request-tools)
          (gptel-use-tools (and request-tools t))
          (gptel-use-context nil)
-         (gptel-include-reasoning yeah-gptel-include-reasoning))
-    (gptel-request prompt
-                   :callback (lambda (response info)
-                               (yeah-gptel--callback callback response info))
-                   :system system
-                   :stream stream
-                   :context context
-                   :dry-run dry-run)))
+         (gptel-include-reasoning yeah-gptel-include-reasoning)
+         (model-name (yeah-gptel--request-model-name name gptel-model)))
+    ;; The bound of one request.  The deadline of the whole run bounds the
+    ;; run; this timer bounds the wait of one request, and a provider that
+    ;; never answers is a dropped request and not a run that hangs.  The
+    ;; first terminal answer wins: a late callback of an aborted request is
+    ;; ignored, and an answer that arrived is never answered again by the
+    ;; timer.
+    (let ((buffer (current-buffer))
+          (settled nil)
+          (timer nil)
+          (bound (and (numberp yeah-gptel-request-timeout)
+                      (> yeah-gptel-request-timeout 0)
+                      yeah-gptel-request-timeout))
+          (reason (and (numberp yeah-gptel-request-timeout)
+                       (> yeah-gptel-request-timeout 0)
+                       (format "the provider did not answer within %s seconds"
+                               yeah-gptel-request-timeout))))
+      (let* ((arm
+             (lambda ()
+               (when bound
+                 (when timer (cancel-timer timer))
+                 (setq timer
+                       (run-at-time
+                        bound nil
+                        (lambda ()
+                          (unless settled
+                            (setq settled t)
+                            (when timer (cancel-timer timer))
+                            (funcall callback
+                                     (cons 'error reason)
+                                     (list :error reason))
+                            (ignore-errors
+                              (when (and (fboundp 'gptel-abort)
+                                         (buffer-live-p buffer))
+                                (gptel-abort buffer))))))))))
+            (deliver
+             (lambda (response info)
+               (unless settled
+                 (if (and (consp response)
+                          (memq (car response) '(reasoning tool-result)))
+                     (progn
+                       (when timer (cancel-timer timer))
+                       (funcall arm)
+                       (yeah-gptel--callback callback response info model-name))
+                   (setq settled t)
+                   (when timer (cancel-timer timer))
+                   (yeah-gptel--callback callback response info model-name))))))
+        (funcall arm)
+        (condition-case err
+            (gptel-request prompt
+                           :callback (lambda (response info)
+                                       (funcall deliver response info))
+                           :system system
+                           :stream stream
+                           :context context
+                           :dry-run dry-run)
+          (error
+           (setq settled t)
+           (when timer (cancel-timer timer))
+           (signal (car err) (cdr err))))))))
 
 (defun yeah-gptel-bind-tools (&optional buffer)
   "Advertise Yeah's registry as buffer-local gptel tools in BUFFER.

@@ -6747,6 +6747,118 @@
       "register": "fact",
       "control": "sed -i 's/(equal \"read\" (yeah-tools-risk (plist-get request :action)))/nil/' lib/yeah-approval.el",
       "waiver": null
+    },
+    {
+      "id": "the-model-request-ends-at-its-timeout",
+      "text": "a model request that sees no answer of the provider within its own bound is aborted and answered with an error that names the bound, and the retry budget of the run treats that error like a request the provider dropped",
+      "scope": [ "lib/yeah-gptel.el", "tests/unit/test-yeah-gptel.el" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": true,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-gptel.el"
+        }
+      ],
+      "falsifier": "the request waits for the deadline of the whole run, or the callback answers with an error that names no bound",
+      "register": "fact",
+      "control": "sed -i 's/(run-at-time/(ignore/' lib/yeah-gptel.el",
+      "waiver": null
+    },
+    {
+      "id": "the-client-sees-the-request-of-the-model",
+      "text": "every request of the model writes a request-started record, the ACP update of that record tells the client the provider is being asked, and the replay of a session rebuilds the transcript without the waits",
+      "scope": [
+        "lib/yeah-turn.el", "lib/yeah-acp.el",
+        "tests/unit/test-yeah-turn-live-polish.el",
+        "tests/unit/test-yeah-acp.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": true,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-turn-live-polish.el tests/unit/test-yeah-acp.el"
+        }
+      ],
+      "falsifier": "a request of the model writes no record, or a client that watches a run sees no event between the prompt and the answer of the provider",
+      "register": "fact",
+      "control": "sed -i '/request-started/d' lib/yeah-turn.el",
+      "waiver": null
+    },
+    {
+      "id": "journal-query-returns-the-words-of-the-journal",
+      "text": "the records mode of journal-query returns the non-ASCII words of the journal as they were written and bounds them by characters",
+      "scope": [
+        "lib/yeah-journal-query.el", "tests/unit/test-yeah-journal-query.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": true,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-journal-query.el"
+        }
+      ],
+      "falsifier": "a non-ASCII payload reaches the model as U+FFFD, or the bound of the record cuts a character in half",
+      "register": "fact",
+      "control": "sed -i 's/(decode-coding-string/(prog1/' lib/yeah-journal-query.el",
+      "waiver": null
+    },
+    {
+      "id": "the-usage-summary-names-the-model-of-the-request",
+      "text": "the usage-summary of a run names the model its request ran on, and a session whose model travels a route does not inherit the name of the service default",
+      "scope": [
+        "lib/yeah-turn.el", "lib/yeah-gptel.el",
+        "tests/unit/test-yeah-turn-live-polish.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": true,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-turn-live-polish.el"
+        }
+      ],
+      "falsifier": "the summary names the global model of the service where the model of the request should be",
+      "register": "fact",
+      "control": "sed -i 's/(or (yeah-turn-request-model turn)/(or/' lib/yeah-turn.el",
+      "waiver": null
+    },
+    {
+      "id": "an-empty-grep-names-the-literal-pipe",
+      "text": "a grep that answers with no matches names a plain pipe of the pattern, so a shell alternation does not read as the absence of both words",
+      "scope": [
+        "lib/yeah-files.el", "tests/unit/test-yeah-files-grep-file-scope.el",
+        "tests/unit/test-yeah-files.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": true,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-files-grep-file-scope.el tests/unit/test-yeah-files.el"
+        }
+      ],
+      "falsifier": "an empty grep answer says nothing about the literal pipe, and the model reads a pattern of a shell as a pattern of Emacs",
+      "register": "fact",
+      "control": "sed -i 's/(yeah-files--grep-pipe-note pattern)/(identity \"\")/g' lib/yeah-files.el",
+      "waiver": null
     }
   ]
 }

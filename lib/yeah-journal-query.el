@@ -168,14 +168,24 @@ no session was running, which was false."
                            (if (and (numberp n) (> n 0))
                                (min n yeah-journal-query--records-limit)
                              yeah-journal-query--records-limit)))
-                (picked (last records (min (length records) bounded)))
-                (text (mapconcat
-                       (lambda (record)
-                         (let ((line (json-serialize
-                                      (yeah-result-json-safe record))))
-                           (substring line 0 (min (length line)
-                                                  yeah-journal-query--record-chars))))
-                       picked "\n")))
+               (picked (last records (min (length records) bounded)))
+               (text (mapconcat
+                      (lambda (record)
+                        ;; `json-serialize' answers with the bytes of
+                        ;; UTF-8 in a unibyte string.  The live session of
+                        ;; 2026-12-04 read its own journal and saw U+FFFD
+                        ;; where its Russian words were: the bytes went to
+                        ;; the model as if they were characters, and the
+                        ;; bound of the record cut them as bytes.  The
+                        ;; words are decoded here, and the bound cuts
+                        ;; characters.
+                        (let ((line (decode-coding-string
+                                     (json-serialize
+                                      (yeah-result-json-safe record))
+                                     'utf-8)))
+                          (substring line 0 (min (length line)
+                                                 yeah-journal-query--record-chars))))
+                      picked "\n")))
            (yeah-result-ok
             (if (> (length records) (length picked))
                 (format "%d of %d records of type %s (the last ones):\n%s"

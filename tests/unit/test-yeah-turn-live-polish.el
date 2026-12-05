@@ -101,5 +101,49 @@ not the summary of the run."
           (should summary)
           (should (equal (plist-get summary :model) "fake-live-model")))))))
 
+(ert-deftest yeah-turn-polish-usage-summary-names-the-model-of-the-request ()
+  "A run whose model travels a route names that model, not the default.
+The sessions of 2026-12-05 ran on glm/glm-5.3 and their summaries said
+MiniMax-M3.1-Flash: the binding of the route was gone when the run ended."
+  (let* ((root (make-temp-file "yeah-polish" t))
+         (session (yeah-session-open "polish-route" root))
+         (transport
+          (lambda (_prompt callback)
+            (funcall callback "the answer"
+                     (list :yeah-model "glm/glm-5.3"))))
+         (answerer (lambda (_request) (list :effect :allow :reply :once))))
+    (let ((gptel-model 'MiniMax-M3.1-Flash))
+      (let ((turn (yeah-turn-run session "the task" transport answerer nil 0)))
+        (cl-loop until (yeah-turn-done turn) do (sit-for 0.05))
+        (let* ((records (yeah-turn-polish-test--records root "polish-route"))
+               (summary (cl-find-if
+                         (lambda (r)
+                           (equal (plist-get r :type) "usage-summary"))
+                         records)))
+          (should summary)
+          (should (equal (plist-get summary :model) "glm/glm-5.3")))))))
+
+(ert-deftest yeah-turn-polish-request-started-is-written-before-the-answer ()
+  "Every request of the model is an event the client can see.
+The live turns of 2026-12-05 at 10:09 and 10:15 were silent from the
+prompt to the cancel: nothing in the journal said the provider was being
+asked, and silence was the only thing the wire said."
+  (let* ((root (make-temp-file "yeah-polish" t))
+         (session (yeah-session-open "polish-request" root))
+         (transport (lambda (_prompt callback) (funcall callback "done")))
+         (answerer (lambda (_request) (list :effect :allow :reply :once))))
+    (let ((turn (yeah-turn-run session "the task" transport answerer nil 0)))
+      (cl-loop until (yeah-turn-done turn) do (sit-for 0.05))
+      (let* ((records (yeah-turn-polish-test--records root "polish-request"))
+             (types (mapcar (lambda (r) (plist-get r :type)) records))
+             (request (cl-find-if
+                       (lambda (r)
+                         (equal (plist-get r :type) "request-started"))
+                       records)))
+        (should request)
+        (should (string-match-p "-turn-1\\'" (plist-get request :turn_id)))
+        (should (< (cl-position "request-started" types :test #'equal)
+                   (cl-position "assistant-message" types :test #'equal)))))))
+
 (provide 'test-yeah-turn-live-polish)
 ;;; test-yeah-turn-live-polish.el ends here

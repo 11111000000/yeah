@@ -847,7 +847,15 @@ editor learns the queue from the journal and keeps no state of its own."
      ;; The road to the answer is visible too: ACP has a thought chunk, and
      ;; Paseo renders it as Thinking. The journal keeps the same bounded text.
      (yeah-acp--content-chunk "agent_thought_chunk"
-                              (plist-get fields :payload)))
+                             (plist-get fields :payload)))
+    ("request-started"
+     ;; The wait of the provider is part of the visible run: a client that
+     ;; sees no event between the prompt and the answer cannot tell a
+     ;; model that thinks from a provider that never answers.  The live
+     ;; turns of 2026-12-05 were silent for six minutes, and the person
+     ;; cancelled them because silence was the only thing the wire said.
+     (yeah-acp--content-chunk "agent_thought_chunk"
+                              "waiting for the provider"))
     ("finish"
      ;; The summary of a finished run is the answer of the agent: the model
      ;; writes it for the human, and the editor shows it as the answer of the
@@ -998,14 +1006,17 @@ the session, in the order the journal holds them."
         (queue-events (yeah-acp--queue-events-p state))
         (count 0))
     (dolist (record (yeah-session-records session))
-      (let ((update (yeah-acp--update-for
-                     (plist-get record :type)
-                     (yeah-session-record-fields record)
-                     (plist-get record :id)
-                     queue-events)))
-        (when update
-          (yeah-acp--send-update (plist-get state :id) update output)
-          (setq count (1+ count)))))
+      ;; A status event is not a transcript: the replay rebuilds what was
+      ;; said, and the request that was being waited for is not part of it.
+      (unless (equal "request-started" (plist-get record :type))
+        (let ((update (yeah-acp--update-for
+                       (plist-get record :type)
+                       (yeah-session-record-fields record)
+                       (plist-get record :id)
+                       queue-events)))
+          (when update
+            (yeah-acp--send-update (plist-get state :id) update output)
+            (setq count (1+ count))))))
     count))
 
 (defcustom yeah-acp-default-deadline-seconds 1800

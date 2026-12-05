@@ -43,6 +43,8 @@
      :required (:payload))
     (:type "turn-start"
      :required (:turn_id :prompt))
+    (:type "request-started"
+     :required (:turn_id))
     (:type "turn-end"
      :required (:turn_id :state)
      :optional (:reason))

@@ -1,0 +1,48 @@
+{
+  "id": "wave-i12",
+  "title": "the live session findings: the provider answers within a bound, the client sees the wait, the journal keeps its words",
+  "intent": "The two live sessions named «Изучи себя» (2026-12-04 16:35 and 2026-12-05 08:57, the journals session-2-5d0da1 and session-2-b32934) worked well for three tasks and then died in silence: the request «Проверь выводы и составь план работы» was sent twice (10:09:12 and 10:15:31), saw no answer of the provider, wrote no record, sent no update, and both runs were cancelled by the person at 6m13s and 1m15s -- the only bound in force was the 30-minute deadline of the whole run, and the only thing the wire said was nothing.  The same sessions left three smaller defects behind: journal-query answered the model with U+FFFD where the Russian words of the journal were (json-serialize answers with the bytes of UTF-8 and the bound of the record cut them as bytes), the usage-summary named MiniMax-M3.1-Flash for runs that rode the route glm/glm-5.3 (the summary read the global model of the service after the binding of the route was gone), and the empty answers of greps whose patterns held a plain pipe were read as the absence of both words, because in an Emacs regexp a plain pipe is a literal character.  The wave repairs the five: a request of the model now has a bound of its own (240 seconds by default, re-armed by the activity of the provider, aborted and answered with an error that names the bound when it fires), every request writes a request-started record whose ACP update tells the client the provider is being asked (the replay of a session skips the status, so the transcript stays the model's), the records mode of journal-query decodes the words of the journal before it bounds them by characters, the usage-summary names the model the request ran on as the transport reported it, and an empty grep names the literal pipe of the pattern.  STATUS §3 was brought back to the code it describes: the verdict of a run that only talked is no longer a flat failure since the assisted finish of wave 190, and the item now names what is open -- the price of a nudge restart and the mixed message of a result with an announced next step.  One repair was of the measure itself: the vendored ACP subset did not name agent_thought_chunk, although the wire of the kernel already speaks it for the reasoning of the model and the official schema of the protocol declares it; the subset now names it, and the check of the wire measures the protocol the code actually speaks.  The line anchor of the placements diagram followed the code it names.",
+  "touches": [
+    "lib/yeah-gptel.el",
+    "lib/yeah-turn.el",
+    "lib/yeah-events.el",
+    "lib/yeah-acp.el",
+    "lib/yeah-journal-query.el",
+    "lib/yeah-files.el",
+    "schemas/acp-v1.json",
+    "tests/unit/test-yeah-gptel.el",
+    "tests/unit/test-yeah-turn-live-polish.el",
+    "tests/unit/test-yeah-acp.el",
+    "tests/unit/test-yeah-journal-query.el",
+    "tests/unit/test-yeah-files.el",
+    "tests/unit/test-yeah-files-grep-file-scope.el",
+    "tests/unit/test-yeah-run.el",
+    "tests/unit/test-yeah-placement.el",
+    "docs/STATUS.md",
+    "spec.json",
+    "waves/wave-i12.json",
+    "site/diagrams/placements.d2",
+    "site/diagrams/one-turn.puml",
+    "site/diagrams/emacs-layer.d2"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-gptel.el",
+    "./scripts/dev ert tests/unit/test-yeah-turn-live-polish.el tests/unit/test-yeah-acp.el",
+    "./scripts/dev ert tests/unit/test-yeah-journal-query.el",
+    "./scripts/dev ert tests/unit/test-yeah-files-grep-file-scope.el tests/unit/test-yeah-files.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "the-model-request-ends-at-its-timeout",
+    "the-client-sees-the-request-of-the-model",
+    "journal-query-returns-the-words-of-the-journal",
+    "the-usage-summary-names-the-model-of-the-request",
+    "an-empty-grep-names-the-literal-pipe"
+  ],
+  "commitment": [],
+  "objection": "The first objection: a timeout of 240 seconds is a number nobody measured.  The answer: the number is a defcustom the owner may change, the run deadline of ACP stays the backstop of the whole run, and the sessions that found the defect waited six minutes with no bound at all -- a bound that names itself is worth more than a perfect number that is silent.  The second objection: a timed-out request is asked again, and a provider that is down is asked three times before the run fails.  The answer: that is the existing bounded retry of a dropped request (wave 48), and the run that ends after it says why it ended; the alternative -- a first timeout that fails the run -- would spend one bound on a provider that answers slowly once.  The third objection: the thought chunk that says \"waiting for the provider\" is not the thought of the model.  The answer: it is the harness's own status on the only live channel ACP gives, the journal keeps it as a record of its own type, and the replay of a session skips it, so the transcript a client rebuilds stays the model's.  The fourth objection: the verdict of a run the provider stopped is still `failed', and STATUS says such a run is blocked.  The answer: the form of that verdict is the decision of the owner (PLAN §17.2), and this wave does not take it; what the wave takes is the silence, so the verdict that exists is reached in minutes and names its reason.  The fifth objection: the schema of the wire was edited to let the new update through.  The answer: the official schema of the Agent Client Protocol declares agent_thought_chunk, the kernel already sent it for the reasoning of the model, and the vendored subset was the stale measure -- the check passed only because its models never reasoned; the subset now measures the protocol both the code and the clients speak.",
+  "refuted_by": "a request of the model waits past its bound, or a client that watches a run sees no event between the prompt and the answer, or the records mode of journal-query answers with U+FFFD, or a usage-summary names the global model of the service for a run that rode a route, or an empty grep says nothing about a literal pipe",
+  "note": "Measurements.  The two hung turns: session-2-b32934 records 868-879 -- turn-start at 10:09:12, cancel at 10:15:25, turn-start at 10:15:31, cancel at 10:16:46, zero tool calls and zero tokens between them; the plugin log says \"Stopped gptel request\" on both cancels, which is the proof the request was in flight.  The U+FFFD was reproduced before the repair by calling the records mode on a Cyrillic user-message of the live journal.  The model mismatch was read from the journals (session-model glm/glm-5.3, usage-summary MiniMax-M3.1-Flash) and from the environment of the service (YEAH_ACP_MODEL=MiniMax-M3.1-Flash, YEAH_ACP_GLM_MODELS=glm-5.3,glm-5.3-flash).  The checks of the wave: the unit suite of the tree runs 595 tests with 0 unexpected (2026-12-05, ./scripts/dev ert tests/unit/*.el, 14.2 s), the byte-compilation is clean, and each claim's control bites its own verifier.  The check of the wire of ACP found the stale measure first: the vendored subset did not name agent_thought_chunk, although the kernel already speaks it for the reasoning of the model; the subset now names it, and the diagram anchors followed the lines they name.  The controls of two claims were amended after the first run showed they did not bite (the default of the timeout does not reach a test that binds its own bound, and the undecided coding system decodes the bytes too); the amended controls break the timer of the request and remove the decoding, and the verifiers then fail by their own assertions.  gate-fast answered 0 on the tree of the wave (2026-12-05 11:26), and the five claims were archived with the wave, so the active map stays at forty."
+}
