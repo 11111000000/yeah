@@ -173,7 +173,8 @@ failure of the agent: the agent that switches backends does not fall."
     (let ((yeah-model-backends
            (list (list :name "backup/model" :backend 'backup
                        :model 'backup)))
-          (gptel-model 'MiniMax-M3.1-Flash))
+          (gptel-model 'MiniMax-M3.1-Flash)
+          (yeah-turn-retry-delays nil))
       (let ((turn (yeah-turn-run session "the task" transport answerer)))
         (cl-loop until (yeah-turn-done turn) do (sit-for 0.05))
         (should (eq 'completed (yeah-turn-state turn)))
@@ -209,7 +210,8 @@ decision the owner did not give it."
     (let ((yeah-model-backends
            (list (list :name "backup/model" :backend 'backup
                        :model 'backup)))
-          (gptel-model 'MiniMax-M3.1-Flash))
+          (gptel-model 'MiniMax-M3.1-Flash)
+          (yeah-turn-retry-delays nil))
       (let ((turn (yeah-turn-run session "the task" transport answerer)))
         (cl-loop until (yeah-turn-done turn) do (sit-for 0.05))
         (should (eq 'failed (yeah-turn-state turn)))
@@ -217,6 +219,67 @@ decision the owner did not give it."
         ;; three attempts on the fallback, and then the run ends with
         ;; its reason
         (should (= 6 calls))))))
+
+(ert-deftest yeah-turn-polish-a-retry-waits-before-it-asks-again ()
+  "A dropped request is not asked again at once: the wait of the retry
+gives a silent provider the time to come back, and the run does not spin
+while it waits."
+  (let* ((root (make-temp-file "yeah-polish" t))
+         (session (yeah-session-open "polish-wait" root))
+         (calls 0)
+         (transport
+          (lambda (_prompt callback)
+            (setq calls (1+ calls))
+            (if (= calls 1)
+                (funcall callback
+                         (cons 'error "the provider dropped the request")
+                         (list :error "the provider dropped the request"))
+              (funcall callback
+                       (list 'tool-call
+                             (list (list :name "finish")
+                                   (list "the answer")
+                                   (lambda (_value) nil)))))))
+         (answerer (lambda (_request) (list :effect :allow :reply :once))))
+    (let ((yeah-turn-retry-delays '(0.02)))
+      (let ((turn (yeah-turn-run session "the task" transport answerer)))
+        ;; The first call answered with the error, and the retry waits:
+        ;; nothing was asked while the transport returned.
+        (should (= 1 calls))
+        (cl-loop until (yeah-turn-done turn) do (sit-for 0.05))
+        (should (eq 'completed (yeah-turn-state turn)))
+        (should (= 2 calls))
+        (let ((records (yeah-turn-polish-test--records root "polish-wait")))
+          (should (cl-find-if
+                   (lambda (r)
+                     (and (equal "retry" (plist-get r :type))
+                          (string-match-p "dropped"
+                                          (plist-get r :payload))))
+                   records)))))))
+
+(ert-deftest yeah-turn-polish-nil-delays-ask-again-at-once ()
+  "Nil delays keep the old behaviour: the retry fires in the same breath."
+  (let* ((root (make-temp-file "yeah-polish" t))
+         (session (yeah-session-open "polish-at-once" root))
+         (calls 0)
+         (transport
+          (lambda (_prompt callback)
+            (setq calls (1+ calls))
+            (if (= calls 1)
+                (funcall callback
+                         (cons 'error "dropped")
+                         (list :error "dropped"))
+              (funcall callback
+                       (list 'tool-call
+                             (list (list :name "finish")
+                                   (list "the answer")
+                                   (lambda (_value) nil)))))))
+         (answerer (lambda (_request) (list :effect :allow :reply :once))))
+    (let ((yeah-turn-retry-delays nil))
+      (let ((turn (yeah-turn-run session "the task" transport answerer)))
+        ;; The retry was asked before the run returned.
+        (should (= 2 calls))
+        (cl-loop until (yeah-turn-done turn) do (sit-for 0.05))
+        (should (eq 'completed (yeah-turn-state turn)))))))
 
 (provide 'test-yeah-turn-live-polish)
 ;;; test-yeah-turn-live-polish.el ends here

@@ -6968,6 +6968,28 @@
       "register": "fact",
       "control": "sed -i 's/(- yeah-context-window-budget/(- 24000/' lib/yeah-context.el",
       "waiver": null
+    },
+    {
+      "id": "a-retry-waits-before-it-asks-again",
+      "text": "a retry of a dropped request waits yeah-turn-retry-delays seconds before it asks again, the last delay waits for every later ask and for the fallback, and nil delays keep the ask at once",
+      "scope": [
+        "lib/yeah-turn.el", "tests/unit/test-yeah-turn-live-polish.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": true,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-turn-live-polish.el"
+        }
+      ],
+      "falsifier": "the retry fires at once on the same silence, and the budget of the run is spent before the provider had a chance to come back",
+      "register": "fact",
+      "control": "sed -i 's/(defcustom yeah-turn-retry-delays (5 30)/(defcustom yeah-turn-retry-delays nil/' lib/yeah-turn.el",
+      "waiver": null
     }
   ]
 }

@@ -297,6 +297,18 @@ refusal of the model) is not asked again: the run fails and says why."
   :type 'integer
   :group 'yeah)
 
+(defcustom yeah-turn-retry-delays '(5 30)
+  "Seconds a retry of a dropped request waits before it asks again.
+The first entry waits before the first retry, the last entry waits before
+every later ask, and the fallback of a silent provider waits the last entry
+too.  A provider that was silent needs the time to come back, and a retry
+that fires at once spends the budget of the run on the same silence: the
+owner decided on 2026-12-05 that such a run is a failure of the agent, and
+the wait is the cheaper half of the recovery.  Nil or an empty list asks
+again at once, as the kernel always did before the wave i15."
+  :type '(repeat number)
+  :group 'yeah)
+
 (defconst yeah-turn--busy-statuses '(429 500 502 503 504 529)
   "The HTTP statuses of a provider that is busy or unwell.
 The request that met one of them may be asked again: the provider did not
@@ -326,6 +338,32 @@ retryable: the run says why it stopped."
              (null status))
         (and status (memq status yeah-turn--busy-statuses)))))
 
+(defun yeah-turn--retry-delay (turn)
+  "Return the seconds before the next ask of TURN, or nil for at once.
+The retries already spent name the entry: the first retry waits the first
+entry of `yeah-turn-retry-delays', and the last entry waits for every later
+ask.  A list shorter than the retries spends its last entry on the rest."
+  (when (and (listp yeah-turn-retry-delays)
+             yeah-turn-retry-delays
+             (> (yeah-turn-retries turn) 0))
+    (nth (1- (min (yeah-turn-retries turn)
+                  (length yeah-turn-retry-delays)))
+         yeah-turn-retry-delays)))
+
+(defun yeah-turn--ask-after (turn seconds transport answerer)
+  "Ask TURN's model again, on TRANSPORT with ANSWERER, after SECONDS.
+SECONDS nil asks at once.  The run does not spin while it waits: a timer
+carries the ask, and a run that ended while the timer waited -- it was
+cancelled, it met its deadline -- does not ask again."
+  (if (and (numberp seconds) (> seconds 0))
+      (run-at-time
+       seconds nil
+       (lambda ()
+         (unless (yeah-turn-done turn)
+           (yeah-turn--ask turn (or (yeah-turn-prompt turn) "")
+                           transport answerer))))
+    (yeah-turn--ask turn (or (yeah-turn-prompt turn) "") transport answerer)))
+
 (defun yeah-turn--retry (turn reason transport answerer &optional status)
   "Ask TURN's model, on TRANSPORT with ANSWERER, to try the request again.
 The provider dropped it, and it is written into the journal: REASON says
@@ -333,16 +371,18 @@ why the request was dropped, and the model is told what happened, and the
 question is asked again.
 
 STATUS is the HTTP status of the failure, or nil when the provider never
-answered.  A request that the provider dropped is asked again at once and the
-machine does not move: it was waiting for the model, and it waits again.  A
-provider that is busy is a wait of its own: the run moves into
-`blocked-on-rate', and the answer of the provider moves it back."
+answered.  A request that the provider dropped is asked again after the
+wait of `yeah-turn-retry-delays' and the machine does not move: it was
+waiting for the model, and it waits again.  A provider that is busy is a
+wait of its own: the run moves into `blocked-on-rate', and the answer of
+the provider moves it back."
   (setf (yeah-turn-retries turn) (1+ (yeah-turn-retries turn)))
   (yeah-turn--write turn "retry" (yeah-turn--context turn)
                     :payload (yeah-turn--reason-text reason))
   (when (and status (memq status yeah-turn--busy-statuses))
     (yeah-turn--tick turn 'rate-blocked))
-  (yeah-turn--ask turn (or (yeah-turn-prompt turn) "") transport answerer))
+  (yeah-turn--ask-after turn (yeah-turn--retry-delay turn)
+                         transport answerer))
 
 (defun yeah-turn--fallback-model (turn)
   "Return the model TURN falls back to when its backend stays silent, or nil.
@@ -369,7 +409,8 @@ runs that come after this one."
                       (yeah-turn--context turn)
                       :from from :to to
                       :reason (yeah-turn--reason-text reason))
-    (yeah-turn--ask turn (or (yeah-turn-prompt turn) "") transport answerer)))
+    (yeah-turn--ask-after turn (car (last yeah-turn-retry-delays))
+                          transport answerer)))
 
 ;;;; The state of the turn and its journal
 
