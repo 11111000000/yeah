@@ -79,6 +79,7 @@ here, and every name here is a file of `lib/'.
 - `yeah-compose.el` — compose a prompt for Yeah
 - `yeah-digest.el` — a digest of the project for the model
 - `yeah-agent.el` — declarative agent presets
+- `yeah-skill.el` — declarative agent skills and read-only resources
 - `yeah-delegate.el` — delegate a task to a child agent
 - `yeah-subagent.el` — sub-agent delegation
 
@@ -123,4 +124,4 @@ here, and every name here is a file of `lib/'.
 - `yeah-subagent.el` is the child run itself (session, lineage, depth);
   `yeah-delegate.el` is the `delegate` tool a model calls, on agent presets.
 
-78 files, one feature each (ELISP_BEST_PRACTICES §1.2).
+79 files, one feature each (ELISP_BEST_PRACTICES §1.2).

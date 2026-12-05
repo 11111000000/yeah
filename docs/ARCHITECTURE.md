@@ -429,6 +429,11 @@ Agent presets live in Markdown or Org files with metadata: name, description,
 model, allowed tools and system prompt. Skills use the agentskills.io layout
 and compatible well-known directories where practical.
 
+Implemented on 2026-12-05: skills are declarative and read-only.  A session
+discovers agentskills.io-compatible folders, the model sees a compact
+catalog, activation reads `SKILL.md`, and references and assets are read
+as files.  Bundled scripts are not executed.
+
 A sub-agent has a child run context, an explicit parent event, a restricted
 tool set, a depth limit and a budget. Its intermediate events remain
 inspectable; a summary alone is not an audit trail.
