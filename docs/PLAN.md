@@ -238,6 +238,17 @@ in 10 seconds, the bound is 0.100» (exit 1).  Байт-компиляция `li
   are the tools of the kernel, and the delegation is a tool of the product),
   so a reader of that list does not see them.
 
+**S9 — the skills of the agent.** Decided by the owner on 2026-12-05:
+the MVP is declarative skills with read-only resources.  A session
+discovers agentskills.io-compatible folders, the model sees a compact
+catalog, activation reads `SKILL.md`, and references and assets are read
+as files.  A skill that is not used costs only its catalog entry; its
+instructions and resources are not loaded.  Bundled scripts are not
+executed.  The acceptance is a scripted session on the pattern of
+`check-a-skill-loads-progressively-and-is-recorded.el`: the first prompt
+carries the catalog and not the body, the model activates the skill,
+reads a resource, and the journal records both calls.
+
 **The turn, and what the provider and the model do.**
 
 - A model can end its turn with a message that announces an action and call no
