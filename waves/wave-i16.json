@@ -1,0 +1,27 @@
+{
+  "id": "wave-i16",
+  "title": "the share of the waves made through Yeah is measured",
+  "intent": "The goal E of docs/GOALS-2026-11.md says the fixed point is measured by the share of the waves of the project that were made through Yeah, and until this wave nothing measured it: the waves carry no marker of their maker, and a share without a marker is a guess.  The wave gives the metric its two halves.  (1) The marker: every wave from wave-i12 on names its maker in the field made_by of its JSON -- \"yeah\" for a wave the kernel of Yeah made, \"codex\" for a wave another agent made, \"human\" or any other name for the rest; the waves i12, i13 and i14 were marked back with the truth (codex), because marking them yeah would be the first lie of the metric.  (2) The script: scripts/fixed-point-share counts the marked waves, counts the waves made through yeah, refuses a wave of the epoch that carries no marker (a broken metric says it is broken), and answers the share.  The first honest number is 0.0% -- 0 of 5 marked waves -- and the number is the point: the fixed point is not claimed, it is measured, and the road to a rising share is the work of the waves that follow.",
+  "touches": [
+    "scripts/fixed-point-share",
+    "waves/wave-i12.json",
+    "waves/wave-i13.json",
+    "waves/wave-i14.json",
+    "docs/STATUS.md",
+    "spec.json",
+    "VERSION",
+    "waves/wave-i16.json"
+  ],
+  "checks": [
+    "sh scripts/fixed-point-share",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "the-share-of-waves-made-through-the-agent-is-measured"
+  ],
+  "commitment": [],
+  "objjection": "The first objection: the marker is a word a wave writes about itself, and a wave that wants the share to rise writes \"yeah\" whether it is true or not.  The answer: the marker is the claim of the wave, and the journal of the run that made it is the evidence -- the live checks and the journals of the kernel are what a reader audits, exactly as the pilot is not a verdict until its runs are read; the metric starts at zero and the first yeah-marked wave will have to show its journal.  The second objection: the waves before i12 are not counted, so the share speaks of a late epoch and not of the project.  The answer: a number without a marker is a guess, and the epoch is where the measurement began -- the waves before it made the loop that now measures, and the share says so by starting where the truth became writable.  The third objection: 0 of 5 is not a metric, it is a zero.  The answer: it is the honest zero -- the goal E says the share is measured AND grows, and the zero is the first half of that sentence, written down on the day it became measurable.",
+  "refuted_by": "a wave from wave-i12 on carries no marker of its maker, or the script answers no share, or the share of a set with no yeah-marked wave is not zero",
+  "note": "Measurements.  The script on the tree of the wave (with the wave itself marked): waves since i12: 5; through yeah: 0; share: 0.0% (2026-12-05, sh scripts/fixed-point-share).  The backfill marked i12, i13 and i14 as codex -- they were made by the agent Codex through the orchestrator Paseo, not through the kernel of Yeah, and the metric that began by lying would be worthless.  The control of the claim removes the marker of this wave and the script answers 1 with the names of the unmarked waves.",
+  "made_by": "codex"
+}
