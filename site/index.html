@@ -123,6 +123,8 @@
             <li role="none"><a role="menuitem" href="#status">*Messages*</a></li>
             <li role="none"><a role="menuitem" href="#screenshots">*screenshots*</a></li>
             <li role="none"><a role="menuitem" href="#install">*install*</a></li>
+            <li role="none"><a role="menuitem" href="#connect">*connect*</a></li>
+            <li role="none"><a role="menuitem" href="#settings">*settings*</a></li>
             <li role="none"><a role="menuitem" href="#development">*development*</a></li>
             <li role="none"><a role="menuitem" href="#non-goals">*non-goals*</a></li>
             <li role="none"><a role="menuitem" href="#keys">*keybindings*</a></li>
@@ -138,6 +140,7 @@
           <button type="button" class="menu__title" aria-haspopup="true" aria-expanded="false"><span class="mnemonic">T</span>ools</button>
           <ul class="menu__list" role="menu" aria-label="Tools">
             <li role="none"><a role="menuitem" href="#status">Run the doctor</a></li>
+            <li role="none"><a role="menuitem" href="#connect">Connect an agent</a></li>
             <li role="none"><a role="menuitem" href="#development">Byte-compile the kernel</a></li>
             <li role="none"><a role="menuitem" href="#architecture">Inspect the run controller</a></li>
             <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/docs/PLAN.md" rel="noopener">Read the plan</a></li>
@@ -182,6 +185,8 @@
       <button type="button" class="tab" role="tab" data-target="#status" data-buffer="*Messages*" aria-selected="false"><span class="tab__name">*Messages*</span></button>
       <button type="button" class="tab" role="tab" data-target="#screenshots" data-buffer="*screenshots*" aria-selected="false"><span class="tab__name">*screenshots*</span></button>
       <button type="button" class="tab" role="tab" data-target="#install" data-buffer="*install*" aria-selected="false"><span class="tab__name">*install*</span></button>
+      <button type="button" class="tab" role="tab" data-target="#connect" data-buffer="*connect*" aria-selected="false"><span class="tab__name">*connect*</span></button>
+      <button type="button" class="tab" role="tab" data-target="#settings" data-buffer="*settings*" aria-selected="false"><span class="tab__name">*settings*</span></button>
       <button type="button" class="tab" role="tab" data-target="#development" data-buffer="*development*" aria-selected="false"><span class="tab__name">*development*</span></button>
       <button type="button" class="tab" role="tab" data-target="#non-goals" data-buffer="*non-goals*" aria-selected="false"><span class="tab__name">*non-goals*</span></button>
       <button type="button" class="tab" role="tab" data-target="#keys" data-buffer="*keybindings*" aria-selected="false"><span class="tab__name">*keybindings*</span></button>
@@ -793,6 +798,388 @@
           <span class="mode-line__name">*install*</span>
           <span>All</span>
           <span>Shell</span>
+        </div>
+      </section>
+
+      <!-- ---------- *connect* (Shell) ---------- -->
+      <section class="window window--shell" id="connect" data-mode="Shell" data-buffer="*connect*" aria-labelledby="connect-title">
+        <div class="window__body">
+          <p class="comment">;; One harness, one journal. The placement decides where the model runs and who asks it.</p>
+          <h2 id="connect-title" class="headline">Turn the agent on where it suits you.</h2>
+          <p class="lead lead--wide">
+            Every way below runs the same kernel and writes the same events to the same
+            append-only journal. What differs is the process that holds the model and the
+            client that speaks to it. Pick by the work, not by the fashion; the honest
+            limits travel with each way.
+          </p>
+
+          <div class="ref-table-wrap">
+            <table class="ref-table">
+              <caption class="visually-hidden">The ways to turn the Yeah agent on, and who talks to it</caption>
+              <thead>
+                <tr><th scope="col">Way</th><th scope="col">The model runs</th><th scope="col">You reach it with</th><th scope="col">Good for</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row"><code>M-x yeah-attached</code></th><td>in your own Emacs</td><td>your session itself</td><td>demos, development, light tasks</td></tr>
+                <tr><th scope="row"><code>M-x yeah</code></th><td>in a dedicated service Emacs</td><td>your session, over the bridge</td><td>everyday work: long turns must not block your editing</td></tr>
+                <tr><th scope="row">ACP on stdio</th><td>in an external Emacs, one per connection</td><td>agent-shell or any ACP client</td><td>driving Yeah from another editor or a script</td></tr>
+                <tr><th scope="row"><code>M-x yeah-service</code></th><td>in one service Emacs</td><td>orchestrators (Paseo) over a local socket</td><td>long-lived sessions; a cancel preempts a running prompt</td></tr>
+                <tr><th scope="row">Batch</th><td>in one headless Emacs</td><td><code>emacs --batch</code>, one task</td><td>scripted checks and measurements</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="way">
+            <h3>In your own Emacs: attached.</h3>
+            <p>
+              The model runs in the Emacs you are editing in: no second process, no bridge.
+              The trade is Emacs itself — your editor is single-threaded, so a long turn
+              blocks editing until it ends. The attached path is the development path, the
+              demo path, and the fallback when a service cannot start. The model backend is
+              the gptel configuration of your init.
+            </p>
+            <div class="snippet">
+              <div class="snippet__head">
+                <span class="snippet__prompt" aria-hidden="true">$</span>
+                <span>;; attached — the agent lives in this Emacs</span>
+                <button class="copy" type="button" data-copy-target="connect-attached" hidden>copy</button>
+              </div>
+              <pre class="code"><code id="connect-attached">M-x yeah-attached</code></pre>
+            </div>
+          </div>
+
+          <div class="way">
+            <h3>A service and your Emacs: the default.</h3>
+            <p>
+              <code>M-x yeah</code> starts a dedicated service Emacs and turns your buffer
+              into the window that answers it. The service starts clean — a batch Emacs
+              never reads your init — so you name the one file it loads, and that file
+              configures gptel. The harness reaches your buffers only through the
+              emacsclient bridge, the bridge asks before it touches, and
+              <code>yeah-bridge-server</code> names the one Emacs it may reach. When the
+              service cannot start, <code>M-x yeah</code> opens the attached placement and
+              says so.
+            </p>
+            <div class="snippet">
+              <div class="snippet__head">
+                <span class="snippet__prompt" aria-hidden="true">$</span>
+                <span>;; your init — the service reads exactly one file</span>
+                <button class="copy" type="button" data-copy-target="connect-service-init" hidden>copy</button>
+              </div>
+              <pre class="code"><code id="connect-service-init">(setq yeah-service-init-file "~/.config/yeah/service-init.el")</code></pre>
+            </div>
+            <div class="snippet">
+              <div class="snippet__head">
+                <span class="snippet__prompt" aria-hidden="true">$</span>
+                <span>;; ~/.config/yeah/service-init.el — the file the service Emacs loads</span>
+                <button class="copy" type="button" data-copy-target="connect-service-file" hidden>copy</button>
+              </div>
+              <pre class="code"><code id="connect-service-file">(require 'gptel-openai)
+(setq gptel-backend
+      (gptel-make-openai "my-provider"
+        :host "api.z.ai"
+        :endpoint "/api/v1/responses"
+        :key (lambda () (auth-source-pick-first-password :host "api.z.ai"))
+        :models '(glm-5.3-flash))
+      gptel-model 'glm-5.3-flash)</code></pre>
+            </div>
+            <div class="snippet">
+              <div class="snippet__head">
+                <span class="snippet__prompt" aria-hidden="true">$</span>
+                <span>;; then, in your editing Emacs</span>
+                <button class="copy" type="button" data-copy-target="connect-service-run" hidden>copy</button>
+              </div>
+              <pre class="code"><code id="connect-service-run">M-x yeah-doctor    ;; local diagnostics, no credentials printed
+M-x yeah           ;; service placement; attached opens if the service cannot</code></pre>
+            </div>
+          </div>
+
+          <div class="way">
+            <h3>agent-shell or any ACP client: an external process on stdio.</h3>
+            <p>
+              Yeah speaks ACP over stdio, so a client that launches an agent command can
+              drive it: agent-shell points at the command below and talks to one Emacs
+              process per connection. The backend comes from the files the process loads.
+              The limit of the wire is honest: on stdio a cancel cannot interrupt a
+              running prompt — the next request is read after the current one reaches a
+              terminal state. The socket transport does not have this limit.
+            </p>
+            <div class="snippet">
+              <div class="snippet__head">
+                <span class="snippet__prompt" aria-hidden="true">$</span>
+                <span>;; the agent command an ACP client launches</span>
+                <button class="copy" type="button" data-copy-target="connect-acp" hidden>copy</button>
+              </div>
+              <pre class="code"><code id="connect-acp">emacs -Q --batch \
+  -L ~/.emacs.d/elpa/yeah/lib \
+  --eval "(progn (require 'package) (package-initialize))" \
+  -l yeah-acp \
+  -l ~/.config/yeah/service-init.el \
+  --eval "(yeah-acp-serve)"</code></pre>
+            </div>
+          </div>
+
+          <div class="way">
+            <h3>A service on a socket: orchestrators.</h3>
+            <p>
+              <code>M-x yeah-service</code> starts — or connects to — the dedicated
+              service Emacs and gives you a buffer that drives it. The service listens
+              on a local socket, and an orchestrator — the Paseo plugin, or any ACP
+              client that speaks sockets — connects to the same one.
+              The life of the service is a socket of your session: when your Emacs ends,
+              the service ends with it. Over the socket a cancel preempts a running
+              prompt, and the same service can publish its tools to external agents over
+              MCP — read-only by default, more only by name.
+            </p>
+            <div class="snippet">
+              <div class="snippet__head">
+                <span class="snippet__prompt" aria-hidden="true">$</span>
+                <span>;; the service Emacs, listening on a socket</span>
+                <button class="copy" type="button" data-copy-target="connect-socket" hidden>copy</button>
+              </div>
+              <pre class="code"><code id="connect-socket">M-x yeah-service</code></pre>
+            </div>
+          </div>
+
+          <p class="note"><span class="face-comment">;;</span> What is verified today: the service path runs against a live provider, and the ACP surface answers a third-party client driven with a fake model. A real agent-shell against a live provider is still open work, and the bridge has not met day-to-day use yet. The ledger, with the commands that measured it, lives in <code>docs/STATUS.md</code>.</p>
+        </div>
+
+        <div class="mode-line mode-line--inactive">
+          <span class="mode-line__name">*connect*</span>
+          <span>All</span>
+          <span>Shell</span>
+        </div>
+      </section>
+
+      <!-- ---------- *settings* (Org) ---------- -->
+      <section class="window window--org" id="settings" data-mode="Org" data-buffer="*settings*" aria-labelledby="settings-title">
+        <div class="window__body">
+          <p class="comment">;; Every knob is a standard Emacs user option: C-h v names it, M-x customize-option sets it.</p>
+          <h2 id="settings-title" class="headline">Every setting, named.</h2>
+          <p class="lead lead--wide">
+            Yeah keeps its configuration in the Emacs way: user options with defaults and
+            docstrings, no hidden files and no second format. The defaults below are the
+            ones of the checkout this page is published from; <code>C-h v</code> is the
+            authority. What you set where follows the placement: the attached path reads
+            your init, the service reads <code>yeah-service-init-file</code>.
+          </p>
+
+          <div class="snippet">
+            <div class="snippet__head">
+              <span class="snippet__prompt" aria-hidden="true">$</span>
+              <span>;; two ways to set one option</span>
+              <button class="copy" type="button" data-copy-target="settings-setq" hidden>copy</button>
+            </div>
+            <pre class="code"><code id="settings-setq">;; in the init file the placement reads:
+(setq yeah-context-default-budget 80000)
+
+;; or the Emacs way, with the docstring beside the value:
+;; M-x customize-option RET yeah-context-default-budget</code></pre>
+          </div>
+
+          <div class="settings-group">
+            <h3>;; The one setting you choose per session: the permission profile</h3>
+            <p class="prose">
+              <code>M-x yeah</code> asks once, and the answer defaults to Build. Over the
+              wire, the profile is named with <code>YEAH_ACP_PROFILE</code>. The
+              interactive chooser offers <code>plan</code>, <code>build</code> and
+              <code>auto</code>; <code>workspace</code> is the wire's own name.
+            </p>
+            <div class="ref-table-wrap">
+              <table class="ref-table">
+                <thead>
+                  <tr><th scope="col">Profile</th><th scope="col">What it decides</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row"><code>plan</code></th><td>Read only: the tools that change the world are denied. The agent may look, not touch.</td></tr>
+                  <tr><th scope="row"><code>workspace</code></th><td>Asks for them, but the route that carries the profile may turn one affirmative answer into a workspace-wide grant.</td></tr>
+                  <tr><th scope="row"><code>build</code></th><td>Asks for every one of them: the person decides each effect. The default.</td></tr>
+                  <tr><th scope="row"><code>auto</code></th><td>Allows everything: for a session that runs with nobody at the keyboard, nothing is asked because nobody would answer.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <h3>;; Model and prompt</h3>
+            <div class="ref-table-wrap">
+              <table class="ref-table">
+                <thead>
+                  <tr><th scope="col">Option</th><th scope="col">Default</th><th scope="col">What it does</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row"><code>yeah-gptel-prelude</code></th><td>the Yeah system prompt</td><td>The text above every conversation: the tools, the discipline, the workspace boundary. Override to change what the model believes it is.</td></tr>
+                  <tr><th scope="row"><code>yeah-gptel-include-reasoning</code></th><td><code>t</code></td><td>Keep the model's reasoning in the conversation. Dropping it makes a model start the task over on every turn.</td></tr>
+                  <tr><th scope="row"><code>yeah-gptel-request-timeout</code></th><td><code>240</code> s</td><td>The bound of one model request; <code>0</code> gives none. A provider that never answers no longer holds the run for ever.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <h3>;; Where files live</h3>
+            <div class="ref-table-wrap">
+              <table class="ref-table">
+                <thead>
+                  <tr><th scope="col">Option</th><th scope="col">Default</th><th scope="col">What it does</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row"><code>yeah-data-home</code></th><td><code>~/.local/share/yeah/</code></td><td>The durable data directory; it follows <code>XDG_DATA_HOME</code>.</td></tr>
+                  <tr><th scope="row"><code>yeah-session--root</code></th><td><code>nil</code></td><td>Where <code>sessions/&lt;id&gt;.jsonl</code> is stored; <code>nil</code> means below the project's <code>default-directory</code>.</td></tr>
+                  <tr><th scope="row"><code>yeah-input-directory</code></th><td><code>~/.emacs.d/yeah/pending/</code></td><td>Per-session pending input queues.</td></tr>
+                  <tr><th scope="row"><code>yeah-result-artifact-directory</code></th><td><code>~/.emacs.d/yeah/tool-output/</code></td><td>Full tool output that did not fit inline.</td></tr>
+                  <tr><th scope="row"><code>yeah-service-ui-export-directory</code></th><td><code>~/.local/share/yeah/exports/</code></td><td>Where service journal exports are written.</td></tr>
+                  <tr><th scope="row"><code>yeah-agent-directories</code></th><td><code>~/.config/yeah/agents</code>, <code>.yeah/agents</code></td><td>Where agent presets are looked up; a relative directory is against the project root.</td></tr>
+                  <tr><th scope="row"><code>yeah-skill-directories</code></th><td><code>.agents/skills</code>, <code>~/.config/yeah/skills</code>, <code>~/.agents/skills</code></td><td>Where skills are looked up; the first directory that holds a skill wins, so a project skill shadows a user skill.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <h3>;; Service and bridge</h3>
+            <div class="ref-table-wrap">
+              <table class="ref-table">
+                <thead>
+                  <tr><th scope="col">Option</th><th scope="col">Default</th><th scope="col">What it does</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row"><code>yeah-service-emacs</code></th><td><code>emacs</code> on <code>exec-path</code></td><td>The Emacs program that runs the service; falls back to <code>~/.nix-profile/bin/emacs</code>, then the running binary.</td></tr>
+                  <tr><th scope="row"><code>yeah-service-init-file</code></th><td><code>nil</code></td><td>The one file the clean service Emacs loads — typically the gptel configuration. Without it the service has no model and says so.</td></tr>
+                  <tr><th scope="row"><code>yeah-service-stop-timeout</code></th><td><code>2.0</code> s</td><td>How long a stop waits for the service to end by itself before it is signalled.</td></tr>
+                  <tr><th scope="row"><code>yeah-bridge-program</code></th><td><code>"emacsclient"</code></td><td>The program that reaches the attached Emacs; run directly, without a shell.</td></tr>
+                  <tr><th scope="row"><code>yeah-bridge-server</code></th><td><code>nil</code></td><td>The name of the Emacs server the bridge may connect to — a capability: you name the one Emacs it can touch.</td></tr>
+                  <tr><th scope="row"><code>yeah-client-network-family</code></th><td><code>nil</code> (auto)</td><td><code>local</code> is a Unix-domain socket, <code>ipv4</code> a loopback TCP port; <code>nil</code> picks by system.</td></tr>
+                  <tr><th scope="row"><code>yeah-placement-timeout</code></th><td><code>120</code> s</td><td>How long a placement waits for a run to reach a terminal state.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <h3>;; Budgets of a run</h3>
+            <div class="ref-table-wrap">
+              <table class="ref-table">
+                <thead>
+                  <tr><th scope="col">Option</th><th scope="col">Default</th><th scope="col">What it does</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row"><code>yeah-turn-default-max-calls</code></th><td><code>200</code></td><td>The budget of tool calls of a run; <code>0</code> bounds nothing.</td></tr>
+                  <tr><th scope="row"><code>yeah-turn-default-max-nudges</code></th><td><code>3</code></td><td>How often a run is nudged when it narrates a step instead of taking it.</td></tr>
+                  <tr><th scope="row"><code>yeah-turn-nudge-message</code></th><td>the nudge prompt</td><td>The visible text of the nudge: continue, do not start over, say what you did.</td></tr>
+                  <tr><th scope="row"><code>yeah-turn-default-max-refusals</code></th><td><code>5</code></td><td>How many refused calls a run may burn before it ends instead of asking for ever.</td></tr>
+                  <tr><th scope="row"><code>yeah-turn-default-max-wrap-ups</code></th><td><code>2</code></td><td>How many times a run is asked for its report before it ends.</td></tr>
+                  <tr><th scope="row"><code>yeah-turn-default-max-retries</code></th><td><code>2</code></td><td>How many times a request the provider dropped is asked again. A refusal of the provider is not retried.</td></tr>
+                  <tr><th scope="row"><code>yeah-turn-retry-delays</code></th><td><code>'(5 30)</code></td><td>Seconds before the first, then every later retry of a dropped request.</td></tr>
+                  <tr><th scope="row"><code>yeah-turn-finish-assisted</code></th><td><code>t</code></td><td>Let the harness finish a run that did the work and said so but never called <code>finish</code>; the journal records the assist.</td></tr>
+                  <tr><th scope="row"><code>yeah-subagent-max-nudges</code></th><td><code>0</code></td><td>Completion nudges a delegation child gets by default: a child that narrates stops after one answer.</td></tr>
+                  <tr><th scope="row"><code>yeah-delegate-child-timeout</code></th><td><code>900</code> s</td><td>The time a delegation child may take; a preset's <code>timeout</code> header names its own.</td></tr>
+                  <tr><th scope="row"><code>yeah-acp-default-deadline-seconds</code></th><td><code>1800</code> s</td><td>The whole-run timeout of a prompt over ACP; <code>0</code> gives none. The journal says when the deadline ended a run.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <h3>;; What the model reads</h3>
+            <div class="ref-table-wrap">
+              <table class="ref-table">
+                <thead>
+                  <tr><th scope="col">Option</th><th scope="col">Default</th><th scope="col">What it does</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row"><code>yeah-context-default-budget</code></th><td><code>60000</code> tok</td><td>The estimated token budget before a run compacts its context.</td></tr>
+                  <tr><th scope="row"><code>yeah-context-window-budget</code></th><td><code>48000</code> ch</td><td>The characters of the run's work the window of the model carries — the number the context measure reads.</td></tr>
+                  <tr><th scope="row"><code>yeah-context-result-limit</code></th><td><code>600</code> ch</td><td>How much of one tool result a fold keeps; every fold folds it the same way.</td></tr>
+                  <tr><th scope="row"><code>yeah-context-read-result-limit</code></th><td><code>4000</code> ch</td><td>The width of a reading's fold; it keeps the beginning and the end and says what it does not show.</td></tr>
+                  <tr><th scope="row"><code>yeah-context-search-result-limit</code></th><td><code>1500</code> ch</td><td>How much of a search's result the model reads — wider than a command's, narrower than a reading's.</td></tr>
+                  <tr><th scope="row"><code>yeah-result-output-limit</code></th><td><code>32768</code> ch</td><td>The largest tool result returned inline; the rest goes to the artifact directory.</td></tr>
+                  <tr><th scope="row"><code>yeah-acp-conventions-limit</code></th><td><code>8192</code> ch</td><td>How much of the workspace's <code>AGENTS.md</code> the model reads at the start of a session.</td></tr>
+                  <tr><th scope="row"><code>yeah-skill-catalog-limit</code></th><td><code>4096</code> ch</td><td>The size of the skill catalog the model sees; a cut catalog still answers a skill by name.</td></tr>
+                  <tr><th scope="row"><code>yeah-skill-catalog-max-skills</code></th><td><code>32</code></td><td>How many skills the catalog of a session names.</td></tr>
+                  <tr><th scope="row"><code>yeah-skill-resource-limit</code></th><td><code>64</code></td><td>How many files of one skill the activation lists; the model reads only what the skill names.</td></tr>
+                  <tr><th scope="row"><code>yeah-refactor-max-files</code></th><td><code>2000</code></td><td>The largest scope a rename scans whole; beyond it the result says what was scanned.</td></tr>
+                  <tr><th scope="row"><code>yeah-refactor-max-file-size</code></th><td><code>1048576</code> B</td><td>The largest file a rename reads.</td></tr>
+                  <tr><th scope="row"><code>yeah-verify-max-bytes</code></th><td><code>1048576</code> B</td><td>The largest text that is verified at all; a bigger file is reported, not checked.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <h3>;; Wires: ACP, MCP and the experimental evaluator</h3>
+            <div class="ref-table-wrap">
+              <table class="ref-table">
+                <thead>
+                  <tr><th scope="col">Option</th><th scope="col">Default</th><th scope="col">What it does</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row"><code>yeah-acp-stream-answers</code></th><td><code>t</code></td><td>Stream the model's answer to the client as it is written; <code>nil</code> delivers it whole.</td></tr>
+                  <tr><th scope="row"><code>yeah-emcp-publish-extra-tools</code></th><td><code>nil</code></td><td>Tool ids published to external agents beyond the read-only set; each id must exist in the registry.</td></tr>
+                  <tr><th scope="row"><code>yeah-session-mcp-timeout</code></th><td><code>10</code> s</td><td>How long a session waits for its MCP servers; a late server is refused, not skipped.</td></tr>
+                  <tr><th scope="row"><code>yeah-mcp-http-timeout</code></th><td><code>30</code> s</td><td>The same bound for an MCP server over HTTP.</td></tr>
+                  <tr><th scope="row"><code>yeah-codes-enable-ptc</code></th><td><code>nil</code></td><td>The experimental evaluator of model code. Not a security boundary; <code>nil</code> refuses every request before reading a form.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <h3>;; Interface</h3>
+            <div class="ref-table-wrap">
+              <table class="ref-table">
+                <thead>
+                  <tr><th scope="col">Option</th><th scope="col">Default</th><th scope="col">What it does</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row"><code>yeah-icons</code></th><td><code>auto</code></td><td><code>nerd-icons</code> when available and displayable; <code>never</code> keeps text alone.</td></tr>
+                  <tr><th scope="row"><code>yeah-journal-default-view</code></th><td><code>chat</code></td><td>What a journal buffer opens as: the conversation with the machinery folded, or every block. <code>v</code> flips a buffer.</td></tr>
+                  <tr><th scope="row"><code>yeah-journal-bookkeeping</code></th><td><code>dim</code></td><td>Run bookkeeping in the chat view: quiet grey lines, or hidden until the journal view.</td></tr>
+                  <tr><th scope="row"><code>yeah-product-refresh-interval</code></th><td><code>0.5</code> s</td><td>How often a session buffer refreshes from the journal.</td></tr>
+                  <tr><th scope="row"><code>yeah-product-compose-on-open</code></th><td><code>t</code></td><td>A fresh session opens the prompt composer; a resumed one opens the transcript.</td></tr>
+                  <tr><th scope="row"><code>yeah-edit-save-after-edit</code></th><td><code>t</code></td><td><code>edit</code> saves after a guarded edit; <code>nil</code> leaves the buffer for you to save. The undo boundary is recorded either way.</td></tr>
+                  <tr><th scope="row"><code>yeah-session-journal-from-the-start</code></th><td><code>nil</code></td><td>Write the session file when the session opens, not when it first writes; <code>t</code> shows untouched sessions in the list.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <h3>;; Environment of the wire: the Paseo plugin and the service</h3>
+            <p class="prose">
+              The plugin builds the same commands from the environment. A key lives in the
+              environment of the process, never in the command line.
+            </p>
+            <div class="ref-table-wrap">
+              <table class="ref-table">
+                <thead>
+                  <tr><th scope="col">Variable</th><th scope="col">What it names</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row"><code>YEAH_ACP_LIB</code></th><td>The <code>lib/</code> of Yeah the process adds to its <code>load-path</code> — the route runs the checkout, not an installed copy.</td></tr>
+                  <tr><th scope="row"><code>YEAH_ACP_GPTEL</code></th><td>The gptel build directory, when gptel is not on the default <code>load-path</code>.</td></tr>
+                  <tr><th scope="row"><code>YEAH_ACP_MODEL</code></th><td>The model a session starts on.</td></tr>
+                  <tr><th scope="row"><code>YEAH_ACP_MODELS</code></th><td>Every model the server may lead a session on, comma-separated; the client can change it mid-session.</td></tr>
+                  <tr><th scope="row"><code>YEAH_ACP_HOST</code>, <code>YEAH_ACP_ENDPOINT</code></th><td>The host and the path of the provider.</td></tr>
+                  <tr><th scope="row"><code>YEAH_ACP_KEY</code></th><td>The provider key: read from the environment, never printed into a command.</td></tr>
+                  <tr><th scope="row"><code>YEAH_ACP_GLM_*</code></th><td>The second account: <code>YEAH_ACP_GLM_HOST</code>, <code>YEAH_ACP_GLM_ENDPOINT</code>, <code>YEAH_ACP_GLM_MODELS</code>, <code>YEAH_ACP_GLM_KEY</code> — its own backend, and the models routed to it as <code>glm/&lt;model&gt;</code>.</td></tr>
+                  <tr><th scope="row"><code>YEAH_ACP_PROFILE</code></th><td>The permission profile of the wire: <code>plan</code>, <code>workspace</code>, <code>build</code> or <code>auto</code>.</td></tr>
+                  <tr><th scope="row"><code>YEAH_ACP_DATA_HOME</code></th><td>The durable data directory of that process.</td></tr>
+                  <tr><th scope="row"><code>YEAH_ACP_SOCKET</code></th><td>The socket the service listens on; the plugin knows the name before the service rises.</td></tr>
+                  <tr><th scope="row"><code>YEAH_LIFE_SOCKET</code></th><td>The life socket of the owner: a server that watches it ends when the owner ends.</td></tr>
+                  <tr><th scope="row"><code>EMACS</code></th><td>The Emacs program the service starts, when it is executable.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <p class="note"><span class="face-comment">;;</span> Options that name directories accept <code>~</code>; a relative directory resolves against the project root. A setting is read where the placement reads its init: attached reads yours, the service reads <code>yeah-service-init-file</code>.</p>
+        </div>
+
+        <div class="mode-line mode-line--inactive">
+          <span class="mode-line__name">*settings*</span>
+          <span>All</span>
+          <span>Org</span>
         </div>
       </section>
 
