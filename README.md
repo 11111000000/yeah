@@ -5,54 +5,46 @@ Emacs instead of beside it: the model is reached through
 [gptel](https://github.com/karthink/gptel), every effect is a permissioned
 Elisp function, and the history of a session is an append-only JSONL journal.
 
-> **Status: v0.7.0 — a kernel, not a finished product.** The tools work, the
+> **Status: v0.10.0 — a kernel, not a finished product.** The tools work, the
 > wire speaks ACP and MCP, and a live model completes a coding task through
 > the harness. What works and what is still open is written down in
 > [`docs/STATUS.md`](docs/STATUS.md). The machine-checked truth is
 > `spec.json`, read with `./scripts/dev map`.
 
-## What v0.7.0 carries
+## What v0.10.0 carries
 
-The version is the self-development release: the loop of the harness
-analyzing itself through its own journal became a working path, and the
-live sessions of December 3–4 drove every piece of it.
+Releases 0.8.0 and 0.9.0 shipped as the `VERSION` file alone, so this
+version carries their work in the README too and makes every copy of
+the number agree: the package now names its floor honestly.
 
-- **The loop plans, reads, queries and finishes in plan mode.** The todo
-  tools are run-local state and are allowed where the plan is made; a
-  refusal names the mode, the allowed tools of looking and the finish
-  tool; `journal-query` answers questions about the session journal by
-  the fields of its schema; the guidance of the mode rides with the first
-  prompt (waves 183–185).
-- **The sensor deepens.** `grep` takes a file scope; the `tool-end` of a
-  bash call carries `exit_code` and `duration_ms` as fields; a gone job
-  says why; `xref-definitions` walks the kernel like a developer; a
-  repeated refusal costs a word, not a budget; a declared `readOnlyHint`
-  of an MCP tool travels as `read` (waves 183–185).
-- **The model knows which session it lives in.** The guidance names the
-  session and its journal; a path that is empty reads the journal of the
-  running session; a service that was restarted resumes the session from
-  its journal — the same id answers, the tools run where the session ran
-  (waves 189–190).
-- **The harness's hand finishes honestly.** A run that did the work,
-  reported its result in words, and spent its nudges is completed with
-  that report as its summary, and the finish record carries `assisted`;
-  a run that never reported a result still fails (wave 190, the decision
-  of the owner).
-- **The words of the model meet the types of the schema.** A string that
-  names a number enters a declared number as the number it names, and the
-  exact call of `finish` rides with the first nudge that answers a report
-  (wave 188).
-  fifteen hundred of a search) are defcustoms: a user rebinds them, and
-  every place that folds a result folds it the new way.
-- **The canonical projection collapses permission pairs.** A permission
-  pair that the rules decided without a person is one canonical record:
-  the reader of the projection sees the decision, not the ceremony of the
-  question nobody was asked.
-- **The wire reports the model of every turn.** The usage-summary names
-  the model of the run, and the usage records carry it on the wire.
-- **The tool-end carries the structured fields.** The exit code, the
-  duration and the error of every tool call travel as fields, not as
-  prose (wave 172 and the H1 wave of the orchestrator integration).
+- **The service survives a dead sibling.** A socket whose service died
+  is swept before the next start, a refused connection reads as "not
+  ready" and waits, a reopened service continues its transcript instead
+  of multiplying journals and windows, and a service without a model
+  says so and names `yeah-service-init-file` as the road to one (waves
+  191–193).
+- **The extension API is real.** A tool registered by
+  `yeah-tools-register` in the init file of a clean service runs: the
+  model calls it by name, the result returns, the journal records the
+  call, and the permission question follows the declared risk, not the
+  built-in names (wave 194).
+- **The interface opens as a chat.** The conversation sits on top, the
+  bookkeeping of a run folds into quiet lines, no record renders as a
+  raw plist, and a fresh session opens with the composer.
+- **The recovery release (0.8.0).** A request of the model has a bound
+  of its own (240 s, re-armed by provider activity); the bounded retry
+  waits before it asks again (wave i15); a run the provider silenced
+  counts as a failure of the agent (wave i13, the decision of the
+  owner); a run whose backend is spent continues on the model of
+  another backend, with the fallback written into the journal (wave
+  i14).
+- **The parity wave (i14).** A session reads `AGENTS.md` of the
+  workspace into its system prompt, the answer streams to the client as
+  it is written, the window of the model is a defcustom (48000
+  characters), and the benchmark grew from ten tasks to twenty.
+- **The measurement release (0.9.0).** Every wave from i12 on names its
+  maker, and `scripts/fixed-point-share` counts the share of the waves
+  made through Yeah: 0 of 5 — the fixed point is measured, not claimed.
 
 ## Why Emacs
 
