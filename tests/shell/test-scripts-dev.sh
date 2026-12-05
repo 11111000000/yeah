@@ -37,3 +37,17 @@ if ./scripts/dev definitely-not-a-subcommand 2>/dev/null; then
   exit 1
 fi
 echo "scripts/dev: rejects unknown subcommands ok"
+
+# A plain shell without the user's HOME: the /sh of the orchestrator and
+# the copy of the method's runner both carry a HOME that is not the home
+# of the user, and a PATH that stops before the profile.  The editor is
+# still found — through the user of passwd — and the byte-compilation
+# answers green.  Without the passwd step of the resolver this run dies
+# with "emacs is not on PATH and EMACS is not set".
+if env -i PATH=/usr/bin:/bin:/run/current-system/sw/bin HOME=/nonexistent-yeah-shell-test \
+     bash ./scripts/dev byte-compile-all >/dev/null 2>&1; then
+  echo "scripts/dev: finds the editor without the user's HOME ok"
+else
+  echo "scripts/dev: byte-compile failed in a plain shell without the user's HOME" >&2
+  exit 1
+fi
