@@ -150,6 +150,35 @@ these words are named in §4.
   not inherit the name of the service default.  Measured 2026-12-05:
   `./scripts/dev ert tests/unit/test-yeah-gptel.el
   tests/unit/test-yeah-turn-live-polish.el tests/unit/test-yeah-acp.el`.
+- The fallback of a silent provider: a run whose retry budget one
+  backend spent asks the rest of its question on the model of another
+  backend, the journal writes a `model-fallback` record with the from,
+  the to and the reason, and the fallback holds for the rest of the run
+  (the transport of the session binds the model of the run over the
+  model of the session).  One fallback is the whole road the kernel
+  owns: a third backend is a decision the owner did not give it, and a
+  run that cannot fall back again ends failed with its reason.  Measured
+  2026-12-05: `./scripts/dev ert tests/unit/test-yeah-model.el
+  tests/unit/test-yeah-turn-live-polish.el tests/unit/test-yeah-acp.el`.
+- The answer as it is written and the conventions of the project: a
+  session passes `:stream t` to the transport and the chunks of the
+  answer reach the client as `agent_message_chunk` while the model
+  writes them (`yeah-acp-stream-answers`, t by default), the adapter
+  keeps the chunks and answers the run once, whole, when the stream
+  ends, and the record of an answer the stream carried does not repeat
+  it to the client.  A session that works in a workspace reads AGENTS.md
+  of the root into the system prompt of the model, bounded by
+  `yeah-acp-conventions-limit` (8192 characters by default), so the
+  rules of the project travel with the project.  Measured 2026-12-05:
+  `./scripts/dev ert tests/unit/test-yeah-gptel.el
+  tests/unit/test-yeah-acp.el`.
+- The room of the window: `yeah-context-window-budget` is a defcustom
+  (48000 characters by default, doubled from 24000 on 2026-12-05), and
+  the transcript and the measure of the context read the same number, as
+  they always did.  The doubling is a hypothesis the benchmark measures:
+  the task `recall-the-early-code` asks a model to hold a code it read
+  before a long reading.  Measured 2026-12-05:
+  `./scripts/dev ert tests/unit/test-yeah-context.el`.
 
 ### The tools
 
@@ -326,11 +355,12 @@ What was measured on 2026-12-03, on the tree that carries this file (the numbers
 
 | What | Measured | Command |
 |---|---|---|
-| The unit tests of the kernel | 595 tests, 595 results as expected, 0 unexpected, 14.2 s (2026-12-05) | `./scripts/dev ert tests/unit/*.el` |
-| The claims of the standing specification | 40 active claims (2026-12-05): 26 are bound to a canary of `tests/checks`, 13 to a unit test, and one to the byte-compilation; the five claims of wave i12 were verified with controls shown to bite and archived with the wave, and the active map stays within the budget of 40 | `./scripts/dev map` |
-| The verdict of the method | green on 2026-12-05: every one of the 40 active claims holds, and the control of every one of them was shown to bite (the five claims of wave i12 were verified and archived with the wave, so the active map stays within the budget of 40) | `./scripts/dev gate` |
+| The unit tests of the kernel | 606 tests, 606 results as expected, 0 unexpected, 15.3 s (2026-12-05) | `./scripts/dev ert tests/unit/*.el` |
+| The claims of the standing specification | 40 active claims (2026-12-05): 26 are bound to a canary of `tests/checks`, 13 to a unit test, and one to the byte-compilation; the claims of waves i12 and i14 were verified with controls shown to bite and archived with their waves, and the active map stays within the budget of 40 | `./scripts/dev map` |
+| The verdict of the method | green on 2026-12-05 (after waves i12, i13 and i14): every one of the 40 active claims holds, and the control of every one of them was shown to bite (the claims of waves i12 and i14 were verified and archived with their waves, so the active map stays within the budget of 40) | `./scripts/dev gate` |
 | The transport to a live model | HTTP 200, the answer was a call of a tool; model MiniMax-M3.1-Flash, host api.minimax.io | `YEAH_TEST_KEY=$MINIMAX_API_KEY YEAH_TEST_HOST=api.minimax.io YEAH_TEST_MODEL=MiniMax-M3.1-Flash emacs -Q --batch -L lib -L . -L /home/az/.emacs.d/elpa/gptel-20261104.2111 -l tests/live/live-model-call.el` |
 | A live coding task | the file was repaired (`(+ a b)`), the test of the project passes, and the run ended in the state `completed`: the model called `finish` in the third turn.  The run of 2026-11-29 ended in the state `failed` with the work done, because the model described its next step three times instead of finishing | `emacs -Q --batch -L lib -L . -L .../gptel-20261104.2111 -l tests/live/live-coding-task.el` |
+| The task set of the benchmark | 20 tasks in 10 kinds, every check fails on an untouched workspace, the filter selects exactly what it is asked for (2026-12-05) | `./scripts/dev bench` |
 | The check of the three placements | 11.4 s (it used to hang past the limit of 120 s: the boundary of the workspace refused the path of the scenario, and the fake model called the refused tool again) | `./scripts/dev check tests/checks/check-three-placements.el` |
 
 One of the claims is a judgment and not a fact:

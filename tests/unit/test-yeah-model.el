@@ -52,5 +52,22 @@
     (should (yeah-model-known-p "glm/glm-5.3"))
     (should-not (yeah-model-known-p "glm-5.3"))))
 
+(ert-deftest yeah-model-fallback-names-the-other-backend ()
+  "A name of one backend falls back to a model of the other backend.
+The owner decided on 2026-12-05 that a run the provider silenced is a
+failure of the agent: the fallback is the road that serves it."
+  (let ((yeah-model-backends yeah-model-test--routes)
+        (yeah-model-catalog '("MiniMax-M3.1-Flash")))
+    (should (equal "MiniMax-M3.1-Flash"
+                   (yeah-model-fallback-for "glm/glm-5.3")))
+    (should (equal "glm/glm-5.3-flash"
+                   (yeah-model-fallback-for "MiniMax-M3.1-Flash")))))
+
+(ert-deftest yeah-model-fallback-refuses-the-world-of-one-account ()
+  "With no second backend there is no fallback, and nil says so."
+  (let ((yeah-model-backends nil)
+        (yeah-model-catalog '("only-model")))
+    (should-not (yeah-model-fallback-for "only-model"))))
+
 (provide 'test-yeah-model)
 ;;; test-yeah-model.el ends here

@@ -223,7 +223,7 @@ of the same text."
   "Return the model's estimated token count of RECORD."
   (yeah-context-estimate-tokens (yeah-context-record-text record)))
 
-(defconst yeah-context-window-budget 24000
+(defcustom yeah-context-window-budget 48000
   "How many characters of the work of the run the window of the model carries.
 The transcript of the model and the measure of the context read this one
 number: the measure of the context is the window the model sees, and a
@@ -238,7 +238,19 @@ characters of work beside the thirteen thousand tokens of the system of the
 harness, and a model that works in such a window asks again for what it
 read before: the live run of 2026-11-30 read the same file eight times and
 never finished the task (docs/PLAN-AGENT-2026-11.md, the memory of the
-run).")
+run).
+
+The window is the room the model has to remember its own work, and the
+agents of the market give their models much more of it.  The default was
+doubled on 2026-12-05 (24000 to 48000 characters): the budget of the
+context (60000 tokens) still bounds what the window may hold, and the
+sessions of 2026-12-05 paid for a small window in repeated readings of
+their own journals.  The number is a defcustom, because the right window
+for a model that reads little is not the right window for a model that
+reads much: a deployment may raise or lower it without a wave, and the
+benchmark measures what the choice costs."
+  :type 'integer
+  :group 'yeah-context)
 
 (defconst yeah-context-summary-limit 4000
   "How many characters of the summary of a compaction the window carries.

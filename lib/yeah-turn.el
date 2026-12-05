@@ -195,6 +195,13 @@ run twice."
   ;; model that never answered, and the sessions of 2026-12-05 paid for
   ;; that confusion in their own analysis.
   (request-model nil)
+  ;; MODEL-OVERRIDE is the model the run fell back to: a provider that
+  ;; never answered spent the retry budget of its backend, and the run
+  ;; asks the rest of its question on the backend of another account.  The
+  ;; owner decided on 2026-12-05 that a run the provider silenced is a
+  ;; failure of the agent, and the fallback is the road that serves the
+  ;; decision: an agent that switches does not fall.
+  (model-override nil)
   (model-fsm nil)
   (input nil)
   (deadline-timer nil)
@@ -336,6 +343,33 @@ provider that is busy is a wait of its own: the run moves into
   (when (and status (memq status yeah-turn--busy-statuses))
     (yeah-turn--tick turn 'rate-blocked))
   (yeah-turn--ask turn (or (yeah-turn-prompt turn) "") transport answerer))
+
+(defun yeah-turn--fallback-model (turn)
+  "Return the model TURN falls back to when its backend stays silent, or nil.
+The fallback is asked once: a run that has already fallen back answers nil,
+because a third backend is a decision the owner did not give the kernel.
+The model of the last request names the backend that failed, and the model
+nobody gave the run answers for a run that has not asked yet."
+  (unless (yeah-turn-model-override turn)
+    (yeah-model-fallback-for
+     (or (yeah-turn-request-model turn) (yeah-model-default)))))
+
+(defun yeah-turn--fall-back (turn reason transport answerer)
+  "Ask the rest of TURN on the model of another backend, after REASON.
+TRANSPORT and ANSWERER carry the run.  The budget of the retries of the
+backend that failed is spent; the run writes what it did into the journal,
+asks the rest of its question on the fallback, and the fallback holds for
+the rest of the run -- the model of the session answers again only for the
+runs that come after this one."
+  (let* ((from (or (yeah-turn-request-model turn) (yeah-model-default)))
+         (to (yeah-turn--fallback-model turn)))
+    (setf (yeah-turn-model-override turn) to
+          (yeah-turn-retries turn) 0)
+    (yeah-turn--write turn "model-fallback"
+                      (yeah-turn--context turn)
+                      :from from :to to
+                      :reason (yeah-turn--reason-text reason))
+    (yeah-turn--ask turn (or (yeah-turn-prompt turn) "") transport answerer)))
 
 ;;;; The state of the turn and its journal
 
@@ -1791,7 +1825,14 @@ ended by the noise of the provider."
           ;; continues the work instead of starting it over.
           (yeah-turn--retry turn (cdr answer) transport answerer
                              (yeah-turn--status-code info))
-        (yeah-turn--fail turn (format "%s" (cdr answer)))))
+        (if (and (yeah-turn--retryable-p info)
+                 (yeah-turn--fallback-model turn))
+            ;; The budget of the retries of this backend is spent, and the
+            ;; run has a model of another backend to ask: the owner decided
+            ;; that a run the provider silenced is a failure of the agent,
+            ;; and the agent that switches backends does not fall.
+            (yeah-turn--fall-back turn (cdr answer) transport answerer)
+          (yeah-turn--fail turn (format "%s" (cdr answer))))))
      (t
       (yeah-turn--fail turn (format "the model answered with %S" answer))))))
 
@@ -2122,12 +2163,13 @@ transcript and carries the prompt as it is."
                           (max 1 (yeah-turn-turns turn))))
         (setf (yeah-turn-model-fsm turn)
               (yeah-tools-with-registry (yeah-turn-tools-registry turn)
-                (funcall transport
-                         (if (and transcript (stringp prompt))
-                             (concat transcript prompt)
-                           asked)
-                         (lambda (answer &optional info)
-                           (yeah-turn--answer turn answer answerer transport info)))))))))
+                (let ((yeah-model--override (yeah-turn-model-override turn)))
+                  (funcall transport
+                           (if (and transcript (stringp prompt))
+                               (concat transcript prompt)
+                             asked)
+                           (lambda (answer &optional info)
+                             (yeah-turn--answer turn answer answerer transport info))))))))))
 
 ;;;###autoload
 (defun yeah-turn-cancel (turn &optional reason)

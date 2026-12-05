@@ -56,6 +56,15 @@ It is bound around the call of the model transport: the transport of the
 service is one for every session, and the model of a session is a property
 of that session.")
 
+(defvar yeah-model--override nil
+  "The model a run fell back to, in force around one call of the transport.
+A provider that never answered decides the run, and the owner decided on
+2026-12-05 that such a run is a failure of the agent: the fallback is the
+road that serves the decision.  The run binds this variable around the
+call of the transport when it has fallen back, and the transport of the
+session reads it before the model of the session, so the fallback holds
+for the rest of the run.  Nil means the run never fell back.")
+
 (defun yeah-model-route (name)
   "Return the route of the model NAME, or nil when no route names it.
 The route is the plist the launch wrote into `yeah-model-backends': it
@@ -111,6 +120,26 @@ backend: the symbol of such a name is the symbol the backend knows."
 (defun yeah-model-current ()
   "Return the name of the model of the run in force, or nil."
   yeah-model--current)
+
+(defun yeah-model-fallback-for (name)
+  "Return the name of the model to fall back to after NAME failed, or nil.
+The fallback is a model of another backend: a name with a route falls back
+to a model of the backend of the service, and a name of the backend of the
+service falls back to the first name a route holds.  Nil names the world
+with one account, where no fallback exists and a provider that never
+answers ends the run with its reason."
+  (when (stringp name)
+    (let ((route (yeah-model-route name)))
+      (cl-find-if
+       (lambda (candidate)
+         (and (stringp candidate)
+              (not (equal candidate name))
+              ;; The fallback is a model of another backend: a name with
+              ;; a route answers for an account, and a name no route holds
+              ;; answers for the backend of the service.
+              (not (eq (and (yeah-model-route candidate) t)
+                       (and route t)))))
+       (yeah-model-names)))))
 
 (provide 'yeah-model)
 ;;; yeah-model.el ends here
