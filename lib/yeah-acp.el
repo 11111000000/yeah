@@ -521,6 +521,16 @@ user.  A safe read inside the workspace needs no question."
 
 ;;;; Session facts and wire plumbing
 
+(defcustom yeah-acp-stream-answers t
+  "Whether the answers of the model reach the client as they are written.
+A streamed answer arrives in chunks, and the client sees the words of the
+model while it writes them; the run still hears one answer, when the
+stream ends, and its journal keeps one record.  Set this to nil when a
+provider answers its streams in shapes the adapter of gptel does not
+promise: the answer then arrives as it always did, whole."
+  :type 'boolean
+  :group 'yeah-acp)
+
 (defun yeah-acp--session-transport (state)
   "Return the transport of the session of STATE.
 The transport of the service is the transport of every session, and the
@@ -532,12 +542,75 @@ takes a prompt and a callback."
                     (and (fboundp 'yeah-gptel-request) #'yeah-gptel-request))))
 	  (if base
 	        (lambda (prompt callback)
-	          (let ((yeah-model--current (yeah-acp--session-model state)))
+	          (let ((yeah-model--current
+	                 ;; A run that fell back binds its own model: the owner
+	                 ;; decided that a run the provider silenced is a failure
+	                 ;; of the agent, and the fallback is the road that
+	                 ;; serves the decision -- it holds for the rest of the
+	                 ;; run, and the model of the session answers again only
+	                 ;; for the runs that come after it.
+	                 (or yeah-model--override
+	                     (yeah-acp--session-model state)))
+	                (streamed nil))
 	            (if (eq base #'yeah-gptel-request)
 	                (funcall base prompt callback
-	                         :system (yeah-acp--session-system-prompt state))
+	                         :system (yeah-acp--session-system-prompt state)
+	                         :stream (and yeah-acp-stream-answers t)
+	                         :on-chunk
+	                         (when yeah-acp-stream-answers
+	                           (lambda (text)
+	                             ;; The client sees the answer as the model
+	                             ;; writes it.  The whole answer is also the
+	                             ;; record the journal keeps, and the observer
+	                             ;; does not repeat what the stream carried.
+	                             (setq streamed (concat streamed text))
+	                             (plist-put state :streamed-answer streamed)
+	                             (yeah-acp--send-update
+	                              (plist-get state :id)
+	                              (yeah-acp--content-chunk
+	                               "agent_message_chunk" text)
+	                              (yeah-acp--output-for state)))))
 	              (funcall base prompt callback))))
 	  base)))
+
+(defcustom yeah-acp-conventions-limit 8192
+  "How many characters of the conventions of a project the model reads.
+The file AGENTS.md of the workspace root is the conventions of the project,
+the way CLAUDE.md and .cursorrules are the conventions of the projects of
+the other agents: a model that does not know the rules of the repository
+breaks them and learns them only from refusals.  The limit is a guard, not
+a measure of respect: a project may write more than a model should read
+before its first word, and the text says it was cut."
+  :type 'integer
+  :group 'yeah-acp)
+
+(defun yeah-acp--project-conventions (root)
+  "Return the conventions of the project at ROOT, or nil when there are none.
+The conventions live in AGENTS.md at the root of the workspace, and the
+first `yeah-acp-conventions-limit' characters of the file are the part the
+model reads.  The file is read as UTF-8 and bounded by bytes before the
+decode, so the cut of a huge file does not load the file whole; a byte that
+the cut leaves half a character wide becomes the replacement character and
+is dropped, and the answer says the text was cut.  The file is content of
+the project and not a command: it is given to the model as text, and the
+permission system judges what the model does with what it reads."
+  (let ((path (expand-file-name "AGENTS.md" root)))
+    (when (and (file-regular-p path) (file-readable-p path))
+      (with-temp-buffer
+        (let ((coding-system-for-read 'utf-8))
+          (insert-file-contents path nil 0 yeah-acp-conventions-limit))
+        (let* ((text (buffer-substring-no-properties
+                      (point-min) (point-max)))
+               (cut (< (point-max) (file-attribute-size
+                                    (file-attributes path))))
+               (replacement (char-to-string #xfffd))
+               (clean (if (string-suffix-p replacement text)
+                          (substring text 0 (- (length text)
+                                               (length replacement)))
+                        text)))
+          (concat clean
+                  (when cut
+                    "\n[The conventions were cut at the limit of the harness; read the rest with the `read' tool.]")))))))
 
 (defun yeah-acp--session-system-prompt (state)
   "Return the model system prompt for the session STATE.
@@ -547,6 +620,17 @@ under the parent directory."
   (concat yeah-gptel-prelude
           (format "\nYou are working in the directory %s.\nStay inside this directory unless the person explicitly asks for another place.\n"
                   (yeah-acp--workspace-root state))
+          ;; The conventions of the project are the rules of the person who
+          ;; owns it: a model that has them follows them from its first word,
+          ;; and a model that does not have them breaks them and learns them
+          ;; from refusals.  The agents of the market read the conventions
+          ;; file of the project, and this is the file of this one.
+          (let ((conventions (yeah-acp--project-conventions
+                              (yeah-acp--workspace-root state))))
+            (if (stringp conventions)
+                (format "\nThe conventions of the project (AGENTS.md):\n%s\n"
+                        conventions)
+              ""))
           ;; The tree of the project is the map of the project: a model that
           ;; has it does not walk the project to find out what is in it.
           (let ((tree (yeah-digest-tree-text (yeah-acp--workspace-root state))))
@@ -983,6 +1067,14 @@ translates it into the number of tokens the orchestrator shows."
   (when (eq session (plist-get state :session))
     (let ((update (yeah-acp--update-for type fields id
                                          (yeah-acp--queue-events-p state))))
+      ;; The stream already carried this answer to the client, chunk by
+      ;; chunk: the record of the whole answer does not repeat it, and a
+      ;; client that replays the journal still sees it once, whole.
+      (when (and (equal type "assistant-message")
+                 (equal (plist-get fields :payload)
+                        (plist-get state :streamed-answer)))
+        (plist-put state :streamed-answer nil)
+        (setq update nil))
       (when update
         (yeah-acp--send-update (plist-get state :id) update
                                (yeah-acp--output-for state))))

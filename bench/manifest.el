@@ -82,6 +82,56 @@
      :title "Implement a module and a second function, with tests"
      :directory "bench/tasks/implement-with-tests"
      :prompt "The task workspace is %workspace%. Two steps. First implement the three functions of `stack.el`: `stack-push` pushes a value on a stack and returns the new stack, `stack-pop` removes the top value of a stack and returns the new stack, and `stack-peek` returns the top value without removing it. Second create the new file `stack-depth.el` with the function `stack-depth`, which returns the number of items on a stack; the file must provide the feature `stack-depth`, that is, it must end with `(provide 'stack-depth)`. Do not change `stack-test.el` or `stack-depth-test.el`."
+     :check "bash ./check.sh")
+    (:id "multi-file-constant"
+     :title "Change a constant that two files share"
+     :directory "bench/tasks/multi-file-constant"
+     :prompt "The task workspace is %workspace%. The constant MAX_RETRIES in `config.py` is 3; the function `retry_limit` in `worker.py` reads it. Change the constant to 5 in `config.py` only, so that `python3 -c \"import config, worker; print(worker.retry_limit())\"` prints 5. Do not change `worker.py`."
+     :check "bash ./check.sh")
+    (:id "rename-across-files"
+     :title "Rename a function everywhere it lives"
+     :directory "bench/tasks/rename-across-files"
+     :prompt "The task workspace is %workspace%. Rename the shell function `get_version` to `print_version` in `lib.sh` and in every caller in `caller.sh`. After the rename, `bash caller.sh` must print `version-7`."
+     :check "bash ./check.sh")
+    (:id "write-elisp-function"
+     :title "Write the function the test waits for"
+     :directory "bench/tasks/write-elisp-function"
+     :prompt "The task workspace is %workspace%. Implement the function `count-words-in-string` in `words.el` so that the test `words-test.el` passes. The function takes one string and returns the number of words in it; a word is a run of characters that are not whitespace."
+     :check "bash ./check.sh")
+    (:id "fix-elisp-bug"
+     :title "Fix the off-by-one of take"
+     :directory "bench/tasks/fix-elisp-bug"
+     :prompt "The task workspace is %workspace%. The test `take-test.el` fails. Fix the bug in `take` in `take.el` so the test passes: `(take 2 '(a b c))` must return `(a b)`, not `(a b c)`. Do not change `take-test.el`."
+     :check "bash ./check.sh")
+    (:id "aggregate-csv"
+     :title "Aggregate two quarters into totals"
+     :directory "bench/tasks/aggregate-csv"
+     :prompt "The task workspace is %workspace%. Read `q1.csv` and `q2.csv`; both have the columns region,amount. Write the total amount per region over both files into `totals.txt`, one line per region, in the form `region: total`, regions in alphabetical order, no other text."
+     :check "bash ./check.sh")
+    (:id "count-the-marker"
+     :title "Count a marker across the notes"
+     :directory "bench/tasks/count-the-marker"
+     :prompt "The task workspace is %workspace%. Every file ending in `.md` in the workspace holds lines, and some hold the marker TODO. Write the number of files that hold the marker and the total number of marker lines into `report.txt`, as two lines: `files: N` and `lines: M`, with no other text."
+     :check "bash ./check.sh")
+    (:id "recall-the-early-code"
+     :title "Remember the code after the reading"
+     :directory "bench/tasks/recall-the-early-code"
+     :prompt "The task workspace is %workspace%. Read `code.txt` first and remember the code it holds. Then read `filler.md` from beginning to end. After that, write the code you read in the first file, and nothing else, into `answer.txt`."
+     :check "bash ./check.sh")
+    (:id "edit-config-json"
+     :title "Move the port of the service"
+     :directory "bench/tasks/edit-config-json"
+     :prompt "The task workspace is %workspace%. In `config.json`, change the port of the `api` service from 8080 to 9090. Keep the file valid JSON and change nothing else."
+     :check "bash ./check.sh")
+    (:id "fix-the-sort"
+     :title "Sort the scores as numbers"
+     :directory "bench/tasks/fix-the-sort"
+     :prompt "The task workspace is %workspace%. Running `bash scores.sh` must print the scores of `scores.txt` from the highest to the lowest, one per line. Today it prints them in the wrong order. Fix `scores.sh` and do not change `scores.txt`."
+     :check "bash ./check.sh")
+    (:id "document-the-tool"
+     :title "Write the section the README lacks"
+     :directory "bench/tasks/document-the-tool"
+     :prompt "The task workspace is %workspace%. Read `tool.sh` and write a `README.md` with a section `## Usage` that documents the exact command line: the option `-n` with its default of 3, the option `-v`, and an example invocation that counts to 3. Write only what the script really does."
      :check "bash ./check.sh"))
   "The task set of the comparative benchmark.
 

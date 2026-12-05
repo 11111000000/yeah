@@ -863,6 +863,45 @@ tell a model that thinks from a provider that never answers."
     (should (equal (list :type "text" :text "waiting for the provider")
                    (plist-get update :content)))))
 
+(ert-deftest yeah-acp-session-transport-prefers-the-model-of-a-fallback ()
+  "A run that fell back binds its own model, and the transport of the
+session carries it instead of the model of the session."
+  (let* ((seen nil)
+         (state (list :id "fallback-transport"
+                      :model "glm/glm-5.3"
+                      :session 'fake-session
+                      :output (lambda (json) (push json seen))))
+         (base (lambda (_prompt _callback)
+                 (push yeah-model--current seen))))
+    (let ((yeah-acp--transport base))
+      (let ((transport (yeah-acp--session-transport state)))
+        (funcall transport "question" #'ignore))
+      (should (equal '("glm/glm-5.3") (nreverse seen)))
+      (let ((transport (yeah-acp--session-transport state)))
+        (let ((yeah-model--override "MiniMax-M3.1-Flash"))
+          (funcall transport "question" #'ignore)))
+      (should (equal '("glm/glm-5.3" "MiniMax-M3.1-Flash")
+                     (nreverse seen))))))
+
+(ert-deftest yeah-acp-observe-event-does-not-repeat-a-streamed-answer ()
+  "The stream carried the answer chunk by chunk; the record of the whole
+answer does not repeat it, and the marker is cleared."
+  (let* ((sent nil)
+         (session (list :id "streamed"))
+         (state (list :id "streamed"
+                      :session session
+                      :streamed-answer "hello"
+                      :output (lambda (json) (push json sent)))))
+    (yeah-acp--observe-event state session "assistant-message"
+                             (list :payload "hello") 7)
+    (should-not sent)
+    (should-not (plist-get state :streamed-answer))
+    ;; an answer the stream did not carry still reaches the client
+    (yeah-acp--observe-event state session "assistant-message"
+                             (list :payload "hello") 8)
+    (should (= 1 (length sent)))
+    (should (string-match-p "agent_message_chunk" (car sent)))))
+
 (ert-deftest yeah-acp-replay-skips-the-request-started-status ()
   "The replay rebuilds the transcript, not the waits of the provider."
   (let* ((root (make-temp-file "yeah-acp-replay" t))
@@ -895,6 +934,45 @@ tell a model that thinks from a provider that never answers."
         (progn
           (should (string-match-p (regexp-quote root) prompt))
           (should (string-match-p "Stay inside this directory" prompt)))
+      (ignore-errors (delete-directory root t)))))
+
+(ert-deftest yeah-acp-the-session-system-prompt-carries-the-conventions ()
+  "The model reads AGENTS.md of the workspace with its first word.
+The agents of the market read the conventions file of the project, and a
+model that does not know the rules of a repository breaks them and learns
+them only from refusals."
+  (let* ((root (make-temp-file "yeah-conventions" t))
+         (prompt nil))
+    (unwind-protect
+        (progn
+          (with-temp-buffer
+            (insert "# Rules\n\nNever edit the generated file.\n")
+            (write-region (point-min) (point-max)
+                          (expand-file-name "AGENTS.md" root)))
+          (setq prompt (yeah-acp--session-system-prompt
+                        (list :cwd root :mode "workspace")))
+          (should (string-match-p "AGENTS.md" prompt))
+          (should (string-match-p "Never edit the generated file" prompt)))
+      (ignore-errors (delete-directory root t)))))
+
+(ert-deftest yeah-acp-the-conventions-are-bounded-and-say-they-were-cut ()
+  "A conventions file larger than the limit is cut at the limit, and the
+text the model reads says so."
+  (let* ((root (make-temp-file "yeah-conventions" t))
+         (text nil))
+    (unwind-protect
+        (progn
+          (with-temp-buffer
+            (insert "# Rules\n\n")
+            (insert (make-string 20000 ?r))
+            (write-region (point-min) (point-max)
+                          (expand-file-name "AGENTS.md" root)))
+          (let ((yeah-acp-conventions-limit 8192))
+            (setq text (yeah-acp--project-conventions root)))
+          (should (<= (length text)
+                      (+ yeah-acp-conventions-limit
+                         (length "\n[The conventions were cut at the limit of the harness; read the rest with the `read' tool.]"))))
+          (should (string-match-p "were cut at the limit" text)))
       (ignore-errors (delete-directory root t)))))
 
 (provide 'test-yeah-acp)

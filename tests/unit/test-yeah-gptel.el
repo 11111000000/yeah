@@ -305,5 +305,41 @@ summaries said MiniMax."
         (should (equal "glm/glm-5.3"
                        (plist-get (car answers) :yeah-model)))))))
 
+(ert-deftest yeah-gptel-request-answers-once-with-the-whole-stream ()
+  "A streamed answer reaches the caller once, whole; the chunks reach the
+caller that shows the answer as the model writes it."
+  (yeah-gptel-test--with-contract
+    (let ((answers nil)
+          (chunks nil))
+      (cl-letf (((symbol-function 'gptel-request)
+                 (lambda (_prompt &rest keys)
+                   (let ((callback (plist-get keys :callback)))
+                     (funcall callback "Hello" nil)
+                     (funcall callback " world" nil)
+                     (funcall callback t nil)))))
+        (let ((yeah-gptel-request-timeout 0.5))
+          (yeah-gptel-request
+           "question"
+           (lambda (answer &optional _info)
+             (push answer answers))
+           :stream t
+           :on-chunk (lambda (text) (push text chunks)))))
+      (should (equal '("Hello world") answers))
+      (should (equal '("Hello" " world") (nreverse chunks))))))
+
+(ert-deftest yeah-gptel-request-keeps-a-whole-answer-whole-without-a-stream ()
+  "Without a stream a string is the answer, as it always was."
+  (yeah-gptel-test--with-contract
+    (let ((answers nil))
+      (cl-letf (((symbol-function 'gptel-request)
+                 (lambda (_prompt &rest keys)
+                   (funcall (plist-get keys :callback) "the answer" nil))))
+        (let ((yeah-gptel-request-timeout 0.5))
+          (yeah-gptel-request
+           "question"
+           (lambda (answer &optional _info)
+             (push answer answers)))))
+      (should (equal '("the answer") answers)))))
+
 (provide 'test-yeah-gptel)
 ;;; test-yeah-gptel.el ends here

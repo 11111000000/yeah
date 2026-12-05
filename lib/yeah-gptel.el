@@ -244,7 +244,8 @@ was given a symbol."
 ;;;###autoload
 (cl-defun yeah-gptel-request
     (prompt callback &key backend model (tools 'registry)
-                    (system yeah-gptel-prelude) stream context dry-run)
+                    (system yeah-gptel-prelude) stream context dry-run
+                    on-chunk)
   "Ask the model PROMPT and call CALLBACK with its response and request info.
 
 This is the only place in Yeah that calls `gptel-request'.  BACKEND and MODEL
@@ -274,7 +275,14 @@ value is gptel's request state machine, which can be inspected or aborted.
 A request that sees no answer of the provider within
 `yeah-gptel-request-timeout' seconds is aborted here and answered with an
 error that names the bound; the reasoning of the model re-arms the bound,
-because a provider that is still answering is not silent."
+because a provider that is still answering is not silent.
+
+When STREAM is non-nil, the chunks of the streamed answer are not the
+answer: the adapter keeps them, calls ON-CHUNK with every chunk as it
+arrives (a chunk is a string, and a caller that shows the answer as it
+writes itself passes its own function here), and answers CALLBACK once,
+with the whole answer, when the stream ends.  The reasoning of a streamed
+answer travels as it arrives: it is the road, not the answer."
   (unless (functionp callback)
     (signal 'user-error
             (list (format "yeah-gptel-request: callback is not a function: %S"
@@ -315,6 +323,7 @@ because a provider that is still answering is not silent."
     (let ((buffer (current-buffer))
           (settled nil)
           (timer nil)
+          (chunks nil)
           (bound (and (numberp yeah-gptel-request-timeout)
                       (> yeah-gptel-request-timeout 0)
                       yeah-gptel-request-timeout))
@@ -343,15 +352,33 @@ because a provider that is still answering is not silent."
             (deliver
              (lambda (response info)
                (unless settled
-                 (if (and (consp response)
-                          (memq (car response) '(reasoning tool-result)))
-                     (progn
-                       (when timer (cancel-timer timer))
-                       (funcall arm)
-                       (yeah-gptel--callback callback response info model-name))
+                 (cond
+                  ((and stream (stringp response))
+                   ;; A chunk of a streamed answer is not the answer: it is
+                   ;; the answer on its way.  The chunk is kept here, the
+                   ;; caller that wants to show the answer as it writes
+                   ;; itself hears it through ON-CHUNK, and the bound of
+                   ;; the request follows the activity of the provider.
+                   (push response chunks)
+                   (when on-chunk
+                     (funcall on-chunk response))
+                   (when timer (cancel-timer timer))
+                   (funcall arm))
+                  ((and (consp response)
+                        (memq (car response) '(reasoning tool-result)))
+                   (when timer (cancel-timer timer))
+                   (funcall arm)
+                   (yeah-gptel--callback callback response info model-name))
+                  (t
                    (setq settled t)
                    (when timer (cancel-timer timer))
-                   (yeah-gptel--callback callback response info model-name))))))
+                   (when (and stream (eq response t))
+                     ;; The stream ended: the answer is the chunks it
+                     ;; carried, and the callback hears it once, as one
+                     ;; answer, so the machine of the run needs no new
+                     ;; shape for a stream.
+                     (setq response (apply #'concat (nreverse chunks))))
+                   (yeah-gptel--callback callback response info model-name)))))))
         (funcall arm)
         (condition-case err
             (gptel-request prompt

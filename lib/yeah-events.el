@@ -120,7 +120,9 @@
     (:type "session-mode"
      :required (:mode))
     (:type "session-model"
-     :required (:model)))
+     :required (:model))
+    (:type "model-fallback"
+     :required (:from :to :reason)))
   "The event vocabulary, with required and optional payload fields.")
 
 (defun yeah-events-types ()

@@ -6880,6 +6880,94 @@
       "register": "judgment",
       "control": "sed -i 's/counts as a failure of the agent/counts as a run that was never measured/' docs/STATUS.md",
       "waiver": null
+    },
+    {
+      "id": "the-session-reads-the-conventions-of-the-project",
+      "text": "a session that works in a workspace reads AGENTS.md of the root into the system prompt of the model, bounded by a defcustom, so the rules of the project travel with the project and not with the memory of a person",
+      "scope": [ "lib/yeah-acp.el", "tests/unit/test-yeah-acp.el" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": true,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-acp.el"
+        }
+      ],
+      "falsifier": "a session in a workspace with AGENTS.md never mentions the conventions of that file to the model",
+      "register": "fact",
+      "control": "sed -i 's/yeah-acp--project-conventions/ignore/' lib/yeah-acp.el",
+      "waiver": null
+    },
+    {
+      "id": "a-silent-provider-falls-back-to-another-backend",
+      "text": "a run whose retry budget one backend spent asks the rest of its question on the model of another backend, the journal writes the fallback with its reason, and the fallback holds for the rest of the run",
+      "scope": [
+        "lib/yeah-model.el", "lib/yeah-turn.el", "lib/yeah-acp.el",
+        "tests/unit/test-yeah-model.el",
+        "tests/unit/test-yeah-turn-live-polish.el",
+        "tests/unit/test-yeah-acp.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": true,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-model.el tests/unit/test-yeah-turn-live-polish.el tests/unit/test-yeah-acp.el"
+        }
+      ],
+      "falsifier": "a run whose provider never answered ends with its reason although another backend could answer it",
+      "register": "fact",
+      "control": "sed -i 's/(yeah-turn--fallback-model turn)/nil/' lib/yeah-turn.el",
+      "waiver": null
+    },
+    {
+      "id": "a-streamed-answer-reaches-the-client-as-it-is-written",
+      "text": "a streamed answer reaches the client chunk by chunk while the model writes it, and the run hears one answer, whole, when the stream ends",
+      "scope": [
+        "lib/yeah-gptel.el", "lib/yeah-acp.el",
+        "tests/unit/test-yeah-gptel.el", "tests/unit/test-yeah-acp.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": true,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-gptel.el tests/unit/test-yeah-acp.el"
+        }
+      ],
+      "falsifier": "the client sees no word of the answer before the whole answer exists, or the run hears a chunk as the answer",
+      "register": "fact",
+      "control": "sed -i 's/(push response chunks)/(ignore)/' lib/yeah-gptel.el",
+      "waiver": null
+    },
+    {
+      "id": "the-window-of-the-model-follows-its-defcustom",
+      "text": "the transcript of the model follows yeah-context-window-budget, and a deployment may give the model more room to remember its work without a wave",
+      "scope": [ "lib/yeah-context.el", "tests/unit/test-yeah-context.el" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": true,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-context.el"
+        }
+      ],
+      "falsifier": "the transcript keeps the window of a constant the deployment cannot change",
+      "register": "fact",
+      "control": "sed -i 's/(- yeah-context-window-budget/(- 24000/' lib/yeah-context.el",
+      "waiver": null
     }
   ]
 }

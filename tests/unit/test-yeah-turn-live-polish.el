@@ -145,5 +145,78 @@ asked, and silence was the only thing the wire said."
         (should (< (cl-position "request-started" types :test #'equal)
                    (cl-position "assistant-message" types :test #'equal)))))))
 
+(ert-deftest yeah-turn-polish-falls-back-after-the-retry-budget-is-spent ()
+  "A provider that never answered spends the budget of its backend; the run
+asks the rest of its question on the model of another backend.
+The owner decided on 2026-12-05 that a run the provider silenced is a
+failure of the agent: the agent that switches backends does not fall."
+  (let* ((root (make-temp-file "yeah-polish" t))
+         (session (yeah-session-open "polish-fallback" root))
+         (calls 0)
+         (overrides nil)
+         (transport
+          (lambda (_prompt callback)
+            (setq calls (1+ calls))
+            (push yeah-model--override overrides)
+            (if (<= calls 3)
+                (funcall callback
+                         (cons 'error
+                               "the provider did not answer within 0.02 seconds")
+                         (list :error "the provider did not answer"))
+              (funcall callback
+                       (list 'tool-call
+                             (list (list :name "finish")
+                                   (list "the answer")
+                                   (lambda (_value) nil)))
+                       (list :yeah-model "backup/model")))))
+         (answerer (lambda (_request) (list :effect :allow :reply :once))))
+    (let ((yeah-model-backends
+           (list (list :name "backup/model" :backend 'backup
+                       :model 'backup)))
+          (gptel-model 'MiniMax-M3.1-Flash))
+      (let ((turn (yeah-turn-run session "the task" transport answerer)))
+        (cl-loop until (yeah-turn-done turn) do (sit-for 0.05))
+        (should (eq 'completed (yeah-turn-state turn)))
+        (let* ((records (yeah-turn-polish-test--records root "polish-fallback"))
+               (fallback (cl-find-if
+                          (lambda (r)
+                            (equal (plist-get r :type) "model-fallback"))
+                          records)))
+          (should fallback)
+          (should (equal "MiniMax-M3.1-Flash" (plist-get fallback :from)))
+          (should (equal "backup/model" (plist-get fallback :to)))
+          (should (string-match-p "provider did not answer"
+                                  (plist-get fallback :reason)))
+          ;; Three attempts rode the model of the session; the answer came
+          ;; from the fallback, and the fallback held for the run.
+          (should (equal '(nil nil nil "backup/model")
+                         (nreverse overrides)))
+          (should (= 4 calls)))))))
+
+(ert-deftest yeah-turn-polish-does-not-fall-back-twice ()
+  "One fallback is the whole road the kernel owns: a third backend is a
+decision the owner did not give it."
+  (let* ((root (make-temp-file "yeah-polish" t))
+         (session (yeah-session-open "polish-once" root))
+         (calls 0)
+         (transport
+          (lambda (_prompt callback)
+            (setq calls (1+ calls))
+            (funcall callback
+                     (cons 'error "the provider did not answer")
+                     (list :error "the provider did not answer"))))
+         (answerer (lambda (_request) (list :effect :allow :reply :once))))
+    (let ((yeah-model-backends
+           (list (list :name "backup/model" :backend 'backup
+                       :model 'backup)))
+          (gptel-model 'MiniMax-M3.1-Flash))
+      (let ((turn (yeah-turn-run session "the task" transport answerer)))
+        (cl-loop until (yeah-turn-done turn) do (sit-for 0.05))
+        (should (eq 'failed (yeah-turn-state turn)))
+        ;; three attempts on the model of the session, one fallback,
+        ;; three attempts on the fallback, and then the run ends with
+        ;; its reason
+        (should (= 6 calls))))))
+
 (provide 'test-yeah-turn-live-polish)
 ;;; test-yeah-turn-live-polish.el ends here

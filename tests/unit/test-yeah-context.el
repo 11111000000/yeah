@@ -63,6 +63,35 @@
             (should (< size 80200))))
       (delete-directory root t))))
 
+(ert-deftest yeah-context-window-budget-is-the-room-of-the-model ()
+  "The window of the transcript follows the defcustom: a deployment may
+give the model more room to remember its work without a wave."
+  (let* ((root (make-temp-file "yeah-context-window" t))
+         (session (yeah-session-open "window" root)))
+    (unwind-protect
+        (progn
+          (dotimes (_i 6)
+            (yeah-events-write session "tool-end" :tool "read" :ok t
+                               :payload (make-string 2000 ?a)))
+          (let ((entries (yeah-context-transcript-entries
+                          (yeah-context-project session))))
+            (should (= 6 (length entries))))
+          (let ((narrow
+                 (let ((yeah-context-window-budget 700))
+                   (length (yeah-context-transcript-entries
+                            (yeah-context-project session)))))
+                (wide
+                 (let ((yeah-context-window-budget 2500))
+                   (length (yeah-context-transcript-entries
+                            (yeah-context-project session))))))
+            ;; The entries of this session are folds of about six hundred
+            ;; characters: a narrow window keeps one or two of them, a wide
+            ;; window keeps more, and the default keeps the work whole.
+            (should (<= narrow 2))
+            (should (< narrow wide))
+            (should (< wide 6))))
+      (delete-directory root t))))
+
 (ert-deftest yeah-context-prune-session-appends-event ()
   (let* ((root (make-temp-file "yeah-prune" t))
          (session (yeah-session-open "prune" root)))

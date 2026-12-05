@@ -1,0 +1,7 @@
+{
+  "name": "sample",
+  "services": {
+    "api": {"port": 8080, "workers": 4},
+    "web": {"port": 3000}
+  }
+}
