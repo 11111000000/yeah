@@ -201,3 +201,68 @@
 
 (provide 'test-yeah-journal)
 ;;; test-yeah-journal.el ends here
+
+(defun yeah-journal-test--machinery-view ()
+  "Return a VIEW that carries the bookkeeping of a run and one exchange."
+  (yeah-ui-view
+   (list (list :type "header" :id 0 :session_id "s" :project "/tmp/p"
+               :placement "attached" :profile "build" :model "m")
+         (list :type "input-queued" :id 1)
+         (list :type "input-taken" :id 2)
+         (list :type "turn-start" :id 3)
+         (list :type "user-message" :id 4 :payload "hello")
+         (list :type "assistant-message" :id 5 :payload "done")
+         (list :type "turn-end" :id 6 :state "completed")
+         (list :type "usage-summary" :id 7 :input 10 :output 2 :model "m")
+         (list :type "todo" :id 8 :items
+               (list (list :text "a" :status "done")))
+         (list :type "frobnicate" :id 9 :mystery (list :deep (list :data))))))
+
+(ert-deftest yeah-journal-chat-view-renders-bookkeeping-as-dim-lines ()
+  "No raw record reaches the buffer; the machinery reads as quiet lines."
+  (let ((journal (yeah-journal-open (yeah-journal-test--driver nil)
+                                     (yeah-journal-test--machinery-view)
+                                     "*Yeah machinery chat*")))
+    (unwind-protect
+        (with-current-buffer (yeah-journal-buffer journal)
+          (let ((text (buffer-string)))
+            (should (string-match-p "· prompt queued" text))
+            (should (string-match-p "· turn started" text))
+            (should (string-match-p "· turn completed" text))
+            (should (string-match-p "· 10 in / 2 out total · m" text))
+            (should (string-match-p "· todo: 1 of 1 done" text))
+            (should (string-match-p "· frobnicate event" text))
+            ;; the raw record never reaches the person
+            (should-not (string-match-p "(:type" text))
+            (should-not (string-match-p "mystery" text))
+            ;; the conversation is still the conversation
+            (should (string-match-p "\\* User" text))
+            (should (string-match-p "\\* Yeah" text)))
+          ;; the header names the view and the keys of the input
+          (let ((header (format "%s" header-line-format)))
+            (should (string-match-p "chat" header))
+            (should (string-match-p "a ask" header))
+            (should (string-match-p "v view" header))))
+      (yeah-journal-close journal))))
+
+(ert-deftest yeah-journal-bookkeeping-can-hide-in-chat-and-return-in-journal ()
+  "`yeah-journal-bookkeeping' moves the machinery out of the chat view,
+and `v' brings it back in the journal view."
+  (let ((journal (yeah-journal-open (yeah-journal-test--driver nil)
+                                     (yeah-journal-test--machinery-view)
+                                     "*Yeah machinery hide*")))
+    (unwind-protect
+        (with-current-buffer (yeah-journal-buffer journal)
+          (let ((yeah-journal-bookkeeping 'hide))
+            (yeah-journal-full-render journal)
+            (should-not (string-match-p "· prompt queued" (buffer-string)))
+            (should (string-match-p "\\* User" (buffer-string))))
+          ;; `v': the journal view always shows the machinery
+          (yeah-journal-toggle-view)
+          (should (eq yeah-journal--view-level 'journal))
+          (should (string-match-p "· prompt queued" (buffer-string)))
+          ;; and `v' again returns to the chat view
+          (yeah-journal-toggle-view)
+          (should (eq yeah-journal--view-level 'chat))
+          (should (string-match-p "· prompt queued" (buffer-string))))
+      (yeah-journal-close journal))))

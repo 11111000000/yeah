@@ -310,3 +310,34 @@ shows the run as finished."
 
 (provide 'test-yeah-ui)
 ;;; test-yeah-ui.el ends here
+
+(ert-deftest yeah-ui-bookkeeping-records-become-quiet-blocks ()
+  "The machinery of a run becomes one quiet line per record, never a plist."
+  (let* ((view (yeah-ui-view
+                (list (list :type "input-queued" :id 1)
+                      (list :type "input-taken" :id 2)
+                      (list :type "turn-start" :id 3)
+                      (list :type "turn-end" :id 4 :state "completed")
+                      (list :type "usage-summary" :id 5 :input 100 :output 20
+                            :model "glm-5.3-flash")
+                      (list :type "todo" :id 6 :items
+                            (list (list :text "a" :status "done")
+                                  (list :text "b" :status "pending"))))))
+         (blocks (plist-get view :blocks)))
+    (should (cl-every (lambda (block) (eq :bookkeeping (plist-get block :kind)))
+                      blocks))
+    (should (equal (mapcar (lambda (block) (plist-get block :text)) blocks)
+                   '("prompt queued" "prompt taken" "turn started"
+                     "turn completed" "100 in / 20 out total · glm-5.3-flash"
+                     "todo: 1 of 2 done")))
+    (should (equal (plist-get (nth 4 blocks) :event-type) "usage-summary"))))
+
+(ert-deftest yeah-ui-unknown-record-carries-a-quiet-line-not-a-plist ()
+  "A record the projection cannot interpret still names itself in words."
+  (let* ((view (yeah-ui-view
+                (list (list :type "frobnicate" :id 1
+                            :mystery (list :deep (list :data))))))
+         (block (car (plist-get view :blocks))))
+    (should (eq :event (plist-get block :kind)))
+    (should (equal (plist-get block :text) "frobnicate event"))
+    (should-not (string-match-p "mystery" (plist-get block :text)))))
