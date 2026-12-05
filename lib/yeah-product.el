@@ -22,6 +22,7 @@
 (require 'yeah-events)
 (require 'yeah-input)
 (require 'yeah-journal)
+(require 'yeah-skill)
 (require 'yeah-org)
 (require 'yeah-result)
 (require 'yeah-session-list)
@@ -274,6 +275,10 @@ that the tree answers."
           (format "
 You are working in the directory %s.
 " root)
+          (let ((catalog (yeah-skill-catalog root)))
+            (if (and (stringp catalog) (> (length catalog) 0))
+                (format "%s\n" catalog)
+              ""))
           (let ((tree (yeah-digest-tree-text root)))
             (if (stringp tree)
                 (format "
