@@ -67,6 +67,14 @@ DISPLAY_NUM=:99
 mkdir -p "$HOME_DIR" "$PROJECT" "$SHOTS"
 find "$SHOTS" -name "*.png" -delete 2>/dev/null || true
 
+# A run starts where a person starts: the project holds only the seed
+# files, and Yeah keeps no sessions of earlier runs.  Without this the
+# agent finds last run's files on disk, verifies them and finishes
+# without ever writing -- and the approval frame never happens.
+find "$PROJECT" -type f -not -name README.md -delete 2>/dev/null || true
+find "$HOME_DIR/.local/share/yeah" -type f -delete 2>/dev/null || true
+find "$HOME_DIR/.emacs.d/server" -type f -delete 2>/dev/null || true
+
 export ZAI_API_KEY
 
 # A small project tree the agent can build on.
@@ -109,16 +117,13 @@ sleep 5
 shot "01-clean-emacs"
 
 # --- 4. Open Yeah (attached placement, "build" profile) ---
+# A fresh session opens the composer first (yeah-product-compose-on-open):
+# frame 02 is the input affordance, not an empty transcript.
 cat > "$DEMO/open-yeah.el" <<'EL'
 (progn
   (let ((default-directory "/tmp/yeah-demo/project"))
     (yeah-product-open "/tmp/yeah-demo/project"
                        nil nil nil nil nil "build" nil))
-  (run-at-time 2 nil (lambda ()
-                       (let ((buffer (get-buffer "*Yeah: project*")))
-                         (when buffer
-                           (switch-to-buffer buffer)
-                           (delete-other-windows)))))
   nil)
 EL
 HOME=$HOME_DIR "$EMACSCLIENT" --no-wait --eval "$(cat "$DEMO/open-yeah.el")" >/dev/null 2>&1
@@ -126,6 +131,20 @@ sleep 5
 shot "02-yeah-open"
 
 # --- 5. Ask for a website ---
+# The person would type this into the composer; the demo queues it
+# through the same path the composer's send uses.
+cat > "$DEMO/ask-switch.el" <<'EL'
+(progn
+  (let ((buffer (get-buffer "*Yeah: project*")))
+    (when buffer
+      (delete-other-windows)
+      (switch-to-buffer buffer)))
+  (let ((compose (get-buffer "*Yeah Compose*")))
+    (when compose (kill-buffer compose)))
+  nil)
+EL
+HOME=$HOME_DIR "$EMACSCLIENT" --no-wait --eval "$(cat "$DEMO/ask-switch.el")" >/dev/null 2>&1
+sleep 1
 cat > "$DEMO/ask-yeah.el" <<'EL'
 (progn
   (let ((buffer (get-buffer "*Yeah: project*"))
@@ -143,16 +162,47 @@ sleep 3
 shot "03-yeah-prompt"
 
 # --- 6. Wait for the first write approval and capture it ---
-sleep 20
+# The turn of a fast model can reach the write in 10 s or in 60 s; the
+# frame waits for a request the person has not answered yet -- an
+# approval buffer whose `yeah-approval--decided' is still nil -- instead
+# of guessing a moment.
+# The state goes through a file: an eval result is echoed in the echo
+# area of the frame, and a poll that answers every two seconds would
+# paint "nonono..." across the picture.
+cat > "$DEMO/pending.el" <<'EL'
+(let ((a (get-buffer "*Yeah Approval*")))
+  (with-temp-file "/tmp/yeah-demo/pending-state"
+    (insert (if (and a (boundp 'yeah-approval--decided)
+                     (not (buffer-local-value 'yeah-approval--decided a)))
+                "pending"
+              "no"))))
+EL
+approval_pending=false
+for _ in $(seq 1 150); do
+  sleep 2
+  HOME=$HOME_DIR "$EMACSCLIENT" --no-wait --eval "$(cat "$DEMO/pending.el")" >/dev/null 2>&1 || true
+  state=$(cat "$DEMO/pending-state" 2>/dev/null || echo no)
+  if [ "$state" = "pending" ]; then approval_pending=true; break; fi
+done
+cat > "$DEMO/approval-view.el" <<'EL'
+(progn
+  ;; One window with the session, then the approval beside it: the layout
+  ;; a person sees when the harness asks for permission.
+  (let ((b (get-buffer "*Yeah: project*")))
+    (when b
+      (delete-other-windows)
+      (switch-to-buffer b)
+      (goto-char (point-max))))
+  (let ((a (get-buffer "*Yeah Approval*")))
+    (when a
+      (switch-to-buffer-other-window a)
+      (goto-char (point-min)))))
+EL
 HOME=$HOME_DIR "$EMACSCLIENT" --no-wait --eval "
-  (progn
-    (let ((a (get-buffer \"*Yeah Approval*\")))
-      (when a
-        (switch-to-buffer-other-window a)
-        (goto-char (point-min)))))
-  nil" >/dev/null 2>&1
+$(cat "$DEMO/approval-view.el")" >/dev/null 2>&1
 sleep 2
 shot "04-yeah-approval"
+$approval_pending || echo "warning: no pending approval appeared; frame 04 shows the session as it is"
 
 # Approve for the session (what a person does by pressing `s').
 HOME=$HOME_DIR "$EMACSCLIENT" --no-wait --eval "
@@ -164,18 +214,23 @@ sleep 2
 shot "05-yeah-approved"
 
 # --- 7. Snapshots while the turn keeps working ---
+# One window only: the session buffer, at the end.  A second window left
+# behind by the approval would duplicate the same buffer in both windows.
+cat > "$DEMO/work-view.el" <<'EL'
+(progn
+  (let ((a (get-buffer "*Yeah Approval*")))
+    (when a
+      (with-current-buffer a
+        (yeah-approval-allow-session))))
+  (let ((b (get-buffer "*Yeah: project*")))
+    (when b
+      (delete-other-windows)
+      (with-current-buffer b (goto-char (point-max)))
+      (switch-to-buffer b))))
+EL
 for i in 06 07 08 09 10 11 12; do
   sleep 12
-HOME=$HOME_DIR "$EMACSCLIENT" --no-wait --eval "
-    (progn
-      (let ((a (get-buffer \"*Yeah Approval*\")))
-        (when a
-          (with-current-buffer a
-            (yeah-approval-allow-session))))
-      (let ((b (get-buffer \"*Yeah: project*\")))
-        (when b
-          (with-current-buffer b (goto-char (point-max)))
-          (switch-to-buffer b))))" >/dev/null 2>&1
+  HOME=$HOME_DIR "$EMACSCLIENT" --no-wait --eval "$(cat "$DEMO/work-view.el")" >/dev/null 2>&1
   sleep 1
   shot "$i-yeah-work"
 done
