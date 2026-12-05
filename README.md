@@ -28,6 +28,10 @@ the number agree: the package now names its floor honestly.
   model calls it by name, the result returns, the journal records the
   call, and the permission question follows the declared risk, not the
   built-in names (wave 194).
+- **Skills are declarative and read-only.** A session discovers
+  agentskills.io-compatible folders, the model sees only a compact
+  catalog until it activates a skill, and references and assets are read
+  as files; bundled scripts are not executed.
 - **The interface opens as a chat.** The conversation sits on top, the
   bookkeeping of a run folds into quiet lines, no record renders as a
   raw plist, and a fresh session opens with the composer.

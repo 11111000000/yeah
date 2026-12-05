@@ -4307,7 +4307,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "archived": false,
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -7052,6 +7052,29 @@
       "falsifier": "the journal holds no request-started between the tool-end and the next answer of the model, and a silent continuation is indistinguishable from a model that thinks",
       "register": "fact",
       "control": "sed -i \"s/turn \\\"request-started\\\"/turn \\\"request-started-broken\\\"/\" lib/yeah-turn.el",
+      "waiver": null
+    },
+    {
+      "id": "skills-are-declarative-and-read-only",
+      "text": "A session discovers agentskills.io-compatible skills, the model sees only a compact catalog, activation reads SKILL.md, references and assets are read as files, and bundled scripts are not executed",
+      "scope": [
+        "lib/yeah-skill.el", "tests/unit/test-yeah-skill.el",
+        "tests/checks/check-a-skill-loads-progressively-and-is-recorded.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-skill.el && ./scripts/dev check tests/checks/check-a-skill-loads-progressively-and-is-recorded.el"
+        }
+      ],
+      "falsifier": "the catalog carries the body, activation does not read the body, a resource is executed, or the journal holds no call",
+      "register": "fact",
+      "control": "sed -i 's/(yeah-skill-load name)/(yeah-skill-find name)/' lib/yeah-skill.el",
       "waiver": null
     }
   ]

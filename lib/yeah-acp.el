@@ -47,6 +47,7 @@
 (require 'yeah-model)
 (require 'yeah-perm)
 (require 'yeah-product)
+(require 'yeah-skill)
 (require 'yeah-digest)
 (require 'yeah-result)
 (require 'yeah-session-mcp)
@@ -620,6 +621,10 @@ under the parent directory."
   (concat yeah-gptel-prelude
           (format "\nYou are working in the directory %s.\nStay inside this directory unless the person explicitly asks for another place.\n"
                   (yeah-acp--workspace-root state))
+          (let ((catalog (yeah-skill-catalog (yeah-acp--workspace-root state))))
+            (if (and (stringp catalog) (> (length catalog) 0))
+                (format "\n%s\n" catalog)
+              ""))
           ;; The conventions of the project are the rules of the person who
           ;; owns it: a model that has them follows them from its first word,
           ;; and a model that does not have them breaks them and learns them

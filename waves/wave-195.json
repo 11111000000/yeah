@@ -1,0 +1,39 @@
+{
+  "id": "wave-195",
+  "title": "the skills of the agent: declarative and read-only",
+  "intent": "The owner chose the MVP plus read-only resources on 2026-12-05.  A session now discovers agentskills.io-compatible folders, the model sees a compact catalog, activation reads SKILL.md, and references and assets are read as files.  A skill that is not used costs only its catalog entry; its instructions and resources are not loaded.  Bundled scripts are listed but not executed.",
+  "touches": [
+    "lib/yeah-skill.el",
+    "lib/yeah-acp.el",
+    "lib/yeah-product.el",
+    "tests/unit/test-yeah-skill.el",
+    "tests/checks/check-a-skill-loads-progressively-and-is-recorded.el",
+    "README.md",
+    "AGENTS.md",
+    "site/diagrams/core-layers.d2",
+    "site/diagrams/placements.d2",
+    "site/assets/diagrams/core-layers-dark.svg",
+    "site/assets/diagrams/core-layers-light.svg",
+    "site/assets/diagrams/placements-dark.svg",
+    "site/assets/diagrams/placements-light.svg",
+    "docs/MODULES.md",
+    "docs/STATUS.md",
+    "docs/PLAN.md",
+    "docs/ARCHITECTURE.md",
+    "spec.json",
+    "waves/wave-195.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-skill.el",
+    "./scripts/dev check tests/checks/check-a-skill-loads-progressively-and-is-recorded.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "skills-are-declarative-and-read-only"
+  ],
+  "commitment": [
+    "Archive one accepted claim to keep the active map within the budget of forty."
+  ],
+  "objection": "The first objection: a skill is a prompt-injection surface, because its body becomes instructions the model follows.  The answer: the body is read only when the model or the person asks for the skill, the catalog says only what the skill is for, and the permission system still judges every effect the model attempts afterwards.  The second objection: the standard allows bundled scripts, and this wave does not run them.  The answer: that is the decision of the owner for this wave; the MVP is declarative and read-only, and a script runner needs its own threat model, permission profile and process boundary.  The third objection: a large catalog costs context even when no skill is used.  The answer: the catalog is bounded by both a character limit and a skill count, and the check proves that the body and resources of an unused skill do not enter the first prompt."
+}
