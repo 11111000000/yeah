@@ -7007,6 +7007,52 @@
       "register": "fact",
       "control": "sed -i '/\"made_by\"/d' waves/wave-i16.json",
       "waiver": null
+    },
+    {
+      "id": "the-continuation-leg-of-a-tool-call-is-bounded",
+      "text": "a model request that carries the results of tools back to the provider is bounded like the first ask: the tool-call answer settles nothing, the bound re-arms when the kernel delivers a result, and a provider that never answers that leg answers with the error of the bound and the retry budget of the run",
+      "scope": [
+        "lib/yeah-gptel.el",
+        "tests/unit/test-yeah-gptel-continuation-bound.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": true,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-gptel-continuation-bound.el"
+        }
+      ],
+      "falsifier": "the tool-call answer settles the request, the timer is cancelled, and the continuation runs without a bound, a retry or a record -- the live runs of 2026-12-05 stalled on that leg eight times",
+      "register": "fact",
+      "control": "sed -i \"s/(eq (car response) 'tool-call)/(eq (car response) 'never-matches)/\" lib/yeah-gptel.el",
+      "waiver": null
+    },
+    {
+      "id": "the-continuation-of-a-run-is-visible-in-the-journal",
+      "text": "the leg that carries the results of the tools back to the model writes a request-started record, so a run the provider silenced on the continuation is silence a reader of the journal and the wire can see",
+      "scope": [
+        "lib/yeah-turn.el",
+        "tests/unit/test-yeah-turn-continuation-visible.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": true,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-turn-continuation-visible.el"
+        }
+      ],
+      "falsifier": "the journal holds no request-started between the tool-end and the next answer of the model, and a silent continuation is indistinguishable from a model that thinks",
+      "register": "fact",
+      "control": "sed -i \"s/turn \\\"request-started\\\"/turn \\\"request-started-broken\\\"/\" lib/yeah-turn.el",
+      "waiver": null
     }
   ]
 }

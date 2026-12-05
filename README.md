@@ -5,13 +5,13 @@ Emacs instead of beside it: the model is reached through
 [gptel](https://github.com/karthink/gptel), every effect is a permissioned
 Elisp function, and the history of a session is an append-only JSONL journal.
 
-> **Status: v0.10.0 — a kernel, not a finished product.** The tools work, the
+> **Status: v0.10.1 — a kernel, not a finished product.** The tools work, the
 > wire speaks ACP and MCP, and a live model completes a coding task through
 > the harness. What works and what is still open is written down in
 > [`docs/STATUS.md`](docs/STATUS.md). The machine-checked truth is
 > `spec.json`, read with `./scripts/dev map`.
 
-## What v0.10.0 carries
+## What v0.10.1 carries
 
 Releases 0.8.0 and 0.9.0 shipped as the `VERSION` file alone, so this
 version carries their work in the README too and makes every copy of
@@ -38,6 +38,12 @@ the number agree: the package now names its floor honestly.
   owner); a run whose backend is spent continues on the model of
   another backend, with the fallback written into the journal (wave
   i14).
+- **The continuation is bounded and visible (0.10.1).** The leg that
+  carries the results of the tools back to the model was the one leg
+  without a bound: a tool-call answer settled the request, and the
+  eight stalled turns of 2026-12-05 hung on it.  Now the answer settles
+  nothing, the bound re-arms when a result is delivered, and the
+  continuation writes its own `request-started` record (wave i17).
 - **The parity wave (i14).** A session reads `AGENTS.md` of the
   workspace into its system prompt, the answer streams to the client as
   it is written, the window of the model is a defcustom (48000
