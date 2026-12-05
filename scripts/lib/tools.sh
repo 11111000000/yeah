@@ -11,7 +11,10 @@
 #   1. the variable of the environment (EMACS, PLANTUML) — the answer of the
 #      person who runs the script;
 #   2. the command on PATH;
-#   3. the binary of the user in ~/.nix-profile/bin;
+#   3. the binary of the user in ~/.nix-profile/bin — the home of the user
+#      is the home of the passwd when $HOME names something else (the /sh
+#      of the orchestrator and the copy of the runner both carry a HOME
+#      that is not the home of the user);
 #   4. the store of nix — only when the caller names the glob.  The store is
 #      the last step: a path in it is host-specific, and the store holds many
 #      versions of the same tool.  The first match of the shell is taken, so
@@ -33,6 +36,12 @@ find_tool() {
   fi
   if [ -x "$HOME/.nix-profile/bin/$cmd" ]; then
     printf '%s' "$HOME/.nix-profile/bin/$cmd"
+    return 0
+  fi
+  local real_home
+  real_home="$(getent passwd "$(id -u)" 2>/dev/null | cut -d: -f6)"
+  if [ -n "$real_home" ] && [ -x "$real_home/.nix-profile/bin/$cmd" ]; then
+    printf '%s' "$real_home/.nix-profile/bin/$cmd"
     return 0
   fi
   if [ -n "$glob" ]; then
