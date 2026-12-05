@@ -172,6 +172,12 @@ these words are named in §4.
   rules of the project travel with the project.  Measured 2026-12-05:
   `./scripts/dev ert tests/unit/test-yeah-gptel.el
   tests/unit/test-yeah-acp.el`.
+- The wait of the retry: a dropped request is asked again after
+  `yeah-turn-retry-delays` seconds (5 before the first retry, 30 before
+  every later ask and before the fallback, nil for at once), the timer
+  carries the ask without spinning, and a run that ended while the timer
+  waited does not ask again.  Measured 2026-12-05:
+  `./scripts/dev ert tests/unit/test-yeah-turn-live-polish.el`.
 - The room of the window: `yeah-context-window-budget` is a defcustom
   (48000 characters by default, doubled from 24000 on 2026-12-05), and
   the transcript and the measure of the context read the same number, as
@@ -355,7 +361,7 @@ What was measured on 2026-12-03, on the tree that carries this file (the numbers
 
 | What | Measured | Command |
 |---|---|---|
-| The unit tests of the kernel | 606 tests, 606 results as expected, 0 unexpected, 15.3 s (2026-12-05) | `./scripts/dev ert tests/unit/*.el` |
+| The unit tests of the kernel | 608 tests, 608 results as expected, 0 unexpected, 27.0 s (2026-12-05) | `./scripts/dev ert tests/unit/*.el` |
 | The claims of the standing specification | 40 active claims (2026-12-05): 26 are bound to a canary of `tests/checks`, 13 to a unit test, and one to the byte-compilation; the claims of waves i12 and i14 were verified with controls shown to bite and archived with their waves, and the active map stays within the budget of 40 | `./scripts/dev map` |
 | The verdict of the method | green on 2026-12-05 (after waves i12, i13 and i14): every one of the 40 active claims holds, and the control of every one of them was shown to bite (the claims of waves i12 and i14 were verified and archived with their waves, so the active map stays within the budget of 40) | `./scripts/dev gate` |
 | The transport to a live model | HTTP 200, the answer was a call of a tool; model MiniMax-M3.1-Flash, host api.minimax.io | `YEAH_TEST_KEY=$MINIMAX_API_KEY YEAH_TEST_HOST=api.minimax.io YEAH_TEST_MODEL=MiniMax-M3.1-Flash emacs -Q --batch -L lib -L . -L /home/az/.emacs.d/elpa/gptel-20261104.2111 -l tests/live/live-model-call.el` |

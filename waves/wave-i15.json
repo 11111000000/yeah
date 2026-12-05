@@ -1,0 +1,29 @@
+{
+  "id": "wave-i15",
+  "title": "the wait of the retry: a dropped request is not asked again at once",
+  "intent": "The plan of 2026-12-05 named the backoff of the retries as the cheaper half of the recovery from a silent provider: wave 48 asks a dropped request again, and it asks at once, so a provider that was silent for the whole of the request-bound spends the retry budget of the run on the same silence in the same minute.  The owner decided that such a run is a failure of the agent, and the wait serves the decision twice: it gives the provider the time to come back, and it keeps the budget of the run from burning on the instant.  The wave adds `yeah-turn-retry-delays' (5 seconds before the first retry, 30 before every later ask and before the fallback of wave i14, nil for the old behaviour of at once): the retry is carried by a timer, the run does not spin while it waits, and a run that ended while the timer waited -- cancelled, or past its deadline -- does not ask again.",
+  "touches": [
+    "lib/yeah-turn.el",
+    "tests/unit/test-yeah-turn-live-polish.el",
+    "docs/STATUS.md",
+    "spec.json",
+    "VERSION",
+    "waves/wave-i15.json",
+    "site/diagrams/one-turn.puml",
+    "site/diagrams/emacs-layer.d2"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-turn-live-polish.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "a-retry-waits-before-it-asks-again"
+  ],
+  "commitment": [],
+  "objjection": "The first objection: the wait holds the run for thirty seconds the person cannot shorten.  The answer: the delay is a defcustom, nil restores the old behaviour at once, and the deadline of the run and the bound of one request still bound the whole wait -- the person who wants no wait sets nil.  The second objection: a provider that answers 529 (busy) is already a wait of its own (blocked-on-rate), and the delay adds a second wait on top of it.  The answer: the busy path moves the machine and keeps its own semantics; the delay rides the dropped-request path, and the two waits are named in the journal by different records.  The third objection: the timer can fire after the run ended.  The answer: the timer asks only when the run is not done, and a cancelled or deadline-met run answers nothing to a late timer.",
+  "refuted_by": "the retry asks again in the same breath as the error that answered it, or the fallback fires at once, or nil delays no longer ask at once",
+  "note": "Measurements.  A fake transport that answers the first call with a dropped request: with the delays (0.02) the run returned after one call, the retry had not been asked yet, and the second call came after the timer -- the journal holds the retry record with the reason.  With nil delays the retry was asked before the run returned: the old behaviour is kept and tested.  The unit suite of the wave: 608 tests, 608 results as expected, 0 unexpected (2026-12-05, ./scripts/dev ert tests/unit/*.el, 27.0 s -- the suite grew 2 seconds per retry-waiting test, the delays are real in the tests that do not bind them).  The byte-compilation is clean.",
+  "made_by": "codex"
+}
