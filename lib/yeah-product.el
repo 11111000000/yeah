@@ -54,6 +54,14 @@
   :type 'number
   :group 'yeah-product)
 
+(defcustom yeah-product-compose-on-open t
+  "Open the prompt composer when a fresh session opens.
+A session with no person message yet has nothing to read: the composer
+is the first thing the person needs, not something to guess at.  A
+resumed session opens the transcript instead."
+  :type 'boolean
+  :group 'yeah-product)
+
 (defconst yeah-product--safe-tools
   (append yeah-approval-safe-read-actions yeah-approval-journal-actions)
   "Tools that do not need an interactive approval prompt.
@@ -319,12 +327,29 @@ resumes an existing session of the project instead of starting a new one."
             yeah-product--refresh-timer
             (run-at-time yeah-product-refresh-interval
                          yeah-product-refresh-interval
-                         (lambda ()
-                           (when (buffer-live-p (yeah-journal-buffer journal))
-                             (with-current-buffer (yeah-journal-buffer journal)
-                               (yeah-product--refresh)))))))
+                       (lambda ()
+                         (when (buffer-live-p (yeah-journal-buffer journal))
+                           (with-current-buffer (yeah-journal-buffer journal)
+                             (yeah-product--refresh)))))))
+    ;; A fresh session has nothing to read yet: the composer is the first
+    ;; screen.  A resumed session opens the transcript the person left.
     (pop-to-buffer (yeah-journal-buffer journal))
+    (when (yeah-product--compose-on-open-p session)
+      (with-current-buffer (yeah-journal-buffer journal)
+        (yeah-journal-ask-command)))
     (yeah-journal-buffer journal)))
+
+(defun yeah-product--fresh-session-p (session)
+  "Return non-nil when SESSION has no person message yet."
+  (not (cl-find "user-message" (yeah-session-records session)
+                :key (lambda (record) (plist-get record :type))
+                :test #'equal)))
+
+(defun yeah-product--compose-on-open-p (session)
+  "Return non-nil when opening SESSION should start in the composer."
+  (and yeah-product-compose-on-open
+       (not noninteractive)
+       (yeah-product--fresh-session-p session)))
 
 (defun yeah-product--current-control ()
   "Return the controller of the current `yeah-mode' buffer."

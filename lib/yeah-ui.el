@@ -87,7 +87,53 @@ PROJECTION is the projection the block joins."
    (yeah-ui--block record index :event (yeah-ui--event-block-id record index)
                    :event-type (plist-get record :type)
                    :record record
+                   :text (if reason
+                             (format "%s event (%s)"
+                                     (or (plist-get record :type) "unknown")
+                                     reason)
+                           (format "%s event"
+                                   (or (plist-get record :type) "unknown")))
                    :fallback-reason reason)))
+
+(defun yeah-ui--bookkeeping-text (record)
+  "Return the quiet one-line summary of a bookkeeping RECORD."
+  (let ((type (plist-get record :type)))
+    (pcase type
+      ("input-queued" "prompt queued")
+      ("input-taken" "prompt taken")
+      ("input-recovered" "prompt recovered")
+      ("turn-start" "turn started")
+      ("turn-end" (format "turn %s" (or (plist-get record :state) "ended")))
+      ("usage-summary"
+       (format "%s in / %s out total%s"
+               (or (plist-get record :input) "?")
+               (or (plist-get record :output) "?")
+               (if (plist-get record :model)
+                   (format " · %s" (plist-get record :model))
+                 "")))
+      ("todo"
+       (let ((items (append (plist-get record :items) nil)))
+         (if items
+             (format "todo: %d of %d done"
+                     (cl-count-if
+                      (lambda (item)
+                        (member (plist-get item :status) '("done" :done)))
+                      items)
+                     (length items))
+           "todo list updated")))
+      (_ (format "%s event" type)))))
+
+(defun yeah-ui--bookkeeping (projection record index)
+  "Add a quiet bookkeeping block for RECORD at INDEX to PROJECTION.
+Bookkeeping is the machinery of a run: its boundaries, its token use and
+its todo list.  The block carries a one-line summary and never the raw
+record, so no renderer downstream can print Lisp at the person."
+  (yeah-ui--add-block
+   projection
+   (yeah-ui--block record index :bookkeeping
+                   (yeah-ui--event-block-id record index)
+                   :event-type (plist-get record :type)
+                   :text (yeah-ui--bookkeeping-text record))))
 
 (defun yeah-ui--true-p (value)
   "Return non-nil when journal VALUE represents true."
@@ -635,11 +681,23 @@ It also sets STATE."
       ("child-end" (yeah-ui--child-end projection record index))
       ("input-queued"
        (yeah-ui--queue-input projection record)
-       (yeah-ui--generic projection record index)
+       (yeah-ui--bookkeeping projection record index)
        (yeah-ui--close-activity projection))
       ((or "input-taken" "input-recovered")
        (yeah-ui--dequeue-input projection record)
-       (yeah-ui--generic projection record index)
+       (yeah-ui--bookkeeping projection record index)
+       (yeah-ui--close-activity projection))
+      ("turn-start"
+       (yeah-ui--bookkeeping projection record index)
+       (yeah-ui--close-activity projection))
+      ("turn-end"
+       (yeah-ui--bookkeeping projection record index)
+       (yeah-ui--close-activity projection))
+      ("usage-summary"
+       (yeah-ui--bookkeeping projection record index)
+       (yeah-ui--close-activity projection))
+      ("todo"
+       (yeah-ui--bookkeeping projection record index)
        (yeah-ui--close-activity projection))
       ("input-withdrawn"
        (yeah-ui--dequeue-input projection record)
@@ -693,6 +751,12 @@ pruning, steering, nudge, retry, cancel, finish, error, spawn, child-end and
 input-withdrawn have their own kinds.  Unknown or uncorrelatable records become
 explicit :event blocks carrying the original :record and, when applicable,
 :fallback-reason.
+
+The bookkeeping of a run -- input-queued, input-taken, input-recovered,
+turn-start, turn-end, usage-summary and todo -- becomes :bookkeeping blocks
+that carry a one-line :text summary and the :event-type, never the raw record.
+An :event block also carries a quiet :text line, so a renderer can name an
+unknown event without printing its plist.
 
 Stable tool_call_id correlation is used whenever available.  Without metadata,
 only a unique tool name or action/resource candidate is matched.  Multiple

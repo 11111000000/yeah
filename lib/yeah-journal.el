@@ -33,6 +33,27 @@
 (defconst yeah-journal--update-delay 0.05
   "Seconds used to coalesce consecutive journal updates.")
 
+(defcustom yeah-journal-default-view 'chat
+  "The view a journal buffer opens in.
+`chat' keeps the conversation and folds the machinery of the run into
+quiet lines; `journal' shows every block the projection holds.  `v'
+flips a buffer between the views; see `docs/UI-VIEWS.md'."
+  :type '(choice (const :tag "Chat - the conversation" chat)
+                 (const :tag "Journal - every block" journal))
+  :group 'yeah-journal)
+
+(defcustom yeah-journal-bookkeeping 'dim
+  "How the bookkeeping of a run shows in the chat view.
+`dim' keeps it as quiet grey lines (`· turn started'); `hide' shows the
+bookkeeping only in the journal view.  The journal view always shows it."
+  :type '(choice (const :tag "Dim lines" dim)
+                 (const :tag "Hide in chat" hide))
+  :group 'yeah-journal)
+
+(defvar-local yeah-journal--view-level nil
+  "The view of this journal buffer: `chat' or `journal'.
+Nil means `yeah-journal-default-view' applies.")
+
 (cl-defstruct (yeah-journal (:constructor yeah-journal--make))
   "One rendered journal.
 
@@ -202,22 +223,52 @@ updates."
        (concat
         (propertize "* Input withdrawn" 'face 'yeah-faces-warning)
         (format "\n%s" (or (plist-get block :text) (plist-get block :reason) ""))))
+      (:bookkeeping
+       (propertize
+        (concat "· " (or (plist-get block :text) ""))
+        'face 'yeah-faces-metadata))
       (_
-       (let ((type (or (plist-get block :event-type) "event")))
-         (concat
-          (propertize (format "* %s" (capitalize (format "%s" type)))
-                      'face 'yeah-faces-metadata)
-          (format "\n%s"
-                  (or (plist-get block :text)
-                      (and (plist-get block :record)
-                           (format "%S" (plist-get block :record)))
-                      ""))))))))
+       ;; Unknown and uncorrelatable records stay visible, but no renderer
+       ;; prints a raw record at the person: the quiet line names the event,
+       ;; and `v' (the journal view) keeps the same honesty in words.
+       (propertize
+        (concat "· "
+                (or (plist-get block :text)
+                    (format "%s event"
+                            (capitalize (or (plist-get block :event-type)
+                                            "unknown")))))
+        'face 'yeah-faces-metadata)))))
 
 ;;;; The view of the buffer
 
 (defun yeah-journal--view-blocks (view)
   "Return the top-level blocks of VIEW."
   (plist-get view :blocks))
+
+(defun yeah-journal--view-level ()
+  "Return the view level of the current buffer."
+  (or yeah-journal--view-level yeah-journal-default-view))
+
+(defun yeah-journal--block-visible-p (block)
+  "Return non-nil when BLOCK is visible at the view level."
+  (or (not (eq (yeah-journal--view-level) 'chat))
+      (not (eq (plist-get block :kind) :bookkeeping))
+      (eq yeah-journal-bookkeeping 'dim)))
+
+(defun yeah-journal--visible-blocks (view)
+  "Return the blocks of VIEW visible at the current view level."
+  (cl-remove-if-not #'yeah-journal--block-visible-p
+                    (yeah-journal--view-blocks view)))
+
+(defun yeah-journal-toggle-view ()
+  "Switch this journal between the chat and the journal view.
+Both views render the same journal; the chat view folds the bookkeeping
+of the run into quiet lines, the journal view shows every block."
+  (interactive)
+  (setq yeah-journal--view-level
+        (if (eq (yeah-journal--view-level) 'chat) 'journal 'chat))
+  (yeah-journal-full-render (yeah-journal--current))
+  (message "Yeah view: %s" (yeah-journal--view-level)))
 
 (defun yeah-journal--compact (text width face)
   "Return TEXT shortened to WIDTH columns with FACE and the full help text."
@@ -259,7 +310,13 @@ updates."
      (when (not (string-empty-p profile))
        (list "  " (yeah-journal--compact profile 16 'font-lock-type-face)))
      (when (not (string-empty-p model))
-       (list "  " (yeah-journal--compact model 24 'font-lock-string-face))))))
+       (list "  " (yeah-journal--compact model 24 'font-lock-string-face)))
+     (list "  " (propertize
+                 (symbol-name (yeah-journal--view-level))
+                 'face 'mode-line-emphasis))
+     (list "  " (yeah-journal--compact
+                 "a ask · s steer · c stop · v view · ? menu"
+                 42 'shadow)))))
 
 (defun yeah-journal--save-window-state (buffer)
   "Return a saved point/window state for BUFFER."
@@ -329,7 +386,7 @@ FOLLOWING means output was at the end and should remain there."
 
 (defun yeah-journal--apply-view (journal view)
   "Apply VIEW to JOURNAL immediately."
-  (let ((blocks (yeah-journal--view-blocks view)))
+  (let ((blocks (yeah-journal--visible-blocks view)))
     (cl-labels ((apply-block (block index)
                   (let* ((id (yeah-journal--block-id block index))
                          (text (yeah-journal--render-block block index))
@@ -503,6 +560,7 @@ BUFFER-NAME names the transcript buffer.  Return the journal."
     (with-current-buffer buffer
       (yeah-journal-mode)
       (setq yeah-journal--current journal)
+      (setq yeah-journal--view-level yeah-journal-default-view)
       (setq buffer-read-only nil))
     (when view
       (setf (yeah-journal-view journal) view)
@@ -584,6 +642,7 @@ BUFFER-NAME names the transcript buffer.  Return the journal."
    ("Next" yeah-journal-goto-next :transient t)
    ("Previous" yeah-journal-goto-previous :transient t)
    ("Refresh" yeah-journal-refresh :transient t)
+   ("Toggle view" yeah-journal-toggle-view :transient t)
    ("Export" yeah-journal-export :transient t)]
   [["Other"]
    ("Diff" yeah-journal-diff :transient t)
@@ -598,6 +657,7 @@ BUFFER-NAME names the transcript buffer.  Return the journal."
     (define-key map (kbd "e") #'yeah-journal-export)
     (define-key map (kbd "g") #'yeah-journal-refresh)
     (define-key map (kbd "q") #'yeah-journal-bury)
+    (define-key map (kbd "v") #'yeah-journal-toggle-view)
     (define-key map (kbd "n") #'yeah-journal-goto-next)
     (define-key map (kbd "p") #'yeah-journal-goto-previous)
     (define-key map (kbd "TAB") #'yeah-journal-toggle-fold)
@@ -616,6 +676,7 @@ BUFFER-NAME names the transcript buffer.  Return the journal."
     ["Next block" yeah-journal-goto-next]
     ["Previous block" yeah-journal-goto-previous]
     ["Refresh" yeah-journal-refresh]
+    ["Toggle chat/journal view" yeah-journal-toggle-view]
     ["Export" yeah-journal-export]
     "-"
     ["Diff" yeah-journal-diff]
