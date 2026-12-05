@@ -1256,6 +1256,16 @@ delivered only after the entire batch has settled."
           (yeah-turn--tick turn 'tool-call)
           (yeah-turn--dispatch-next turn (yeah-turn-transport turn)))
          (t
+          ;; The results of the tools go back to the model over the wire:
+          ;; the continuation is a request of the model like the first
+          ;; ask, and the journal says it started.  A run the provider
+          ;; silenced on that leg is silence a reader can see, the same
+          ;; rule that made the first ask visible.
+          (yeah-turn--write
+           turn "request-started"
+           (yeah-turn--context turn)
+           :turn_id (format "%s-turn-%d" (yeah-turn-id turn)
+                            (max 1 (yeah-turn-turns turn))))
           (yeah-turn--deliver-results (yeah-turn--take-results turn) steering)))))))
 
 ;;;; Compaction

@@ -1,0 +1,35 @@
+{
+  "id": "wave-i17",
+  "title": "the continuation of a tool call is bounded and visible",
+  "intent": "The stand of the comparison (agent-bench) caught what the live turns of 2026-12-05 had been saying all day: eight runs of Yeah stalled mid-turn, their journals ended at the first tool-end, and only the limit of an external runner stopped them.  The cause was in the wrapper of the model request: a tool-call answer -- the model asking for a tool -- was treated as a terminal answer, the timer of the request bound was cancelled and the request was settled, and the leg that carries the tool result back to the provider ran without a bound, without a retry and without a record.  A direct curl with the same tool-result messages answered HTTP 200 in four seconds, so the provider was not the cause; the kernel held the door open for a silence of its own.  The wave closes the door twice.  (1) The bound: a tool-call answer settles nothing, the timer is cancelled while the tools run -- a tool that takes its time is not a provider that went silent -- and the continuation closures the answer carries are wrapped so the bound re-arms when the kernel delivers a result; a provider that never answers that leg answers with the error of the bound, and the retry budget of the run treats it like a dropped request.  (2) The visibility: the continuation writes its own request-started record, so a run a provider silenced after a tool call is silence a reader of the journal and the wire can see, the same rule that made the first ask visible.",
+  "touches": [
+    "lib/yeah-gptel.el",
+    "lib/yeah-turn.el",
+    "tests/unit/test-yeah-gptel-continuation-bound.el",
+    "tests/unit/test-yeah-turn-continuation-visible.el",
+    "site/diagrams/one-turn.puml",
+    "site/diagrams/emacs-layer.d2",
+    "docs/STATUS.md",
+    "spec.json",
+    "VERSION",
+    "README.md",
+    "waves/wave-i17.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-gptel-continuation-bound.el",
+    "./scripts/dev ert tests/unit/test-yeah-turn-continuation-visible.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev check tests/checks/check-every-diagram-points-at-files-that-exist.el",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "the-continuation-leg-of-a-tool-call-is-bounded",
+    "the-continuation-of-a-run-is-visible-in-the-journal"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the timer runs while the tools run, and a tool that takes minutes is blamed on the provider.  The answer: the tool-call answer cancels the timer, and the wrapper re-arms it only when a result is delivered -- the bound names the provider, and only the leg that asks the provider is bounded.  The second objection: the wrapper changes the closures the provider's answer carries, and a kernel that inspects them sees a stranger.  The answer: the wrapper applies the original closure with the arguments the kernel gave and returns what it returns; the shape of the answer is the shape gptel documented, and the second tool call of the test reaches the kernel as a new answer.  The third objection: a request-started record for a continuation is not a new request, and a reader counts requests that never were.  The answer: the leg is a request of the model -- it crosses the wire, it can hang, and the record says the provider is being asked; the replay skips the status, exactly as it skips the record of the first ask.",
+  "refuted_by": "a tool-call answer settles the request and the continuation runs without a bound, a retry or a record, or the journal holds no request-started between a tool-end and the next answer of the model",
+  "note": "Measurements.  The repro without a provider: a fake gptel that answers with a tool call and never answers the continuation -- three tests, red on the tree before the fix (the second answer never came, the second tool call was dropped, the journal held one request-started) and green after (the bound answers with the error that names it, the second tool call arrives, the journal holds two request-started records, 2026-12-05, ./scripts/dev ert tests/unit/test-yeah-gptel-continuation-bound.el tests/unit/test-yeah-turn-continuation-visible.el).  The unit suite: 611 tests, 611 results as expected, 0 unexpected (2026-12-05, ./scripts/dev ert tests/unit/*.el, 15.0 s).  The byte-compilation is clean.  The negative controls bite: the sed that turns the tool-call branch off makes the bound test fail, and the sed that renames the record makes the visibility test fail (mathc run, MATHC_WORKERS=1 -- the parallel run of the controls raced the compat check of another claim, and the serial run holds).  The diagram check caught the line shift of the patch itself: the references of one-turn.puml and emacs-layer.d2 moved with the definitions they name (2251 -> 2261, 1779 -> 1789).  The live evidence of the defect: eight stalled turns in results/runs of agent-bench (2026-12-05, 12:03-15:58 UTC), each journal ending at the first tool-end, and the direct curl control answering the same tool-result request with HTTP 200 in four seconds.",
+  "made_by": "codex"
+}

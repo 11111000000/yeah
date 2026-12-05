@@ -365,6 +365,33 @@ answer travels as it arrives: it is the road, not the answer."
                    (when timer (cancel-timer timer))
                    (funcall arm))
                   ((and (consp response)
+                        (eq (car response) 'tool-call))
+                   ;; The model asked for tools: the conversation is not
+                   ;; settled, and the results of the tools go back over
+                   ;; the wire.  The bound does not run while the tools
+                   ;; run -- a tool that takes its time is not a provider
+                   ;; that went silent -- and it re-arms when the kernel
+                   ;; delivers a result, so the leg that carries it is
+                   ;; bounded like the first ask.  The live runs of
+                   ;; 2026-12-05 stalled on that leg eight times: the
+                   ;; tool-call answer settled the request, the timer was
+                   ;; cancelled, and nothing bounded, retried or recorded
+                   ;; the continuation.
+                   (when timer (cancel-timer timer))
+                   (let ((continued
+                          (mapcar
+                           (lambda (call)
+                             (if (functionp (nth 2 call))
+                                 (list (nth 0 call) (nth 1 call)
+                                       (lambda (&rest args)
+                                         (funcall arm)
+                                         (apply (nth 2 call) args)))
+                               call))
+                           (cdr response))))
+                     (yeah-gptel--callback
+                      callback (cons 'tool-call continued)
+                      info model-name)))
+                  ((and (consp response)
                         (memq (car response) '(reasoning tool-result)))
                    (when timer (cancel-timer timer))
                    (funcall arm)

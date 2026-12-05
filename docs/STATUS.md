@@ -141,7 +141,14 @@ these words are named in §4.
   is aborted and answered with an error that names the bound, and the
   retry budget of the run treats that error like a request the provider
   dropped; the reasoning of the model re-arms the bound, so a provider
-  that is still answering does not spend it.  Every request writes a
+  that is still answering does not spend it.  The leg that carries the
+  results of the tools back to the model is bounded the same way: a
+  tool-call answer settles nothing, the bound re-arms when the kernel
+  delivers a result, and the continuation writes its own
+  `request-started` record -- a run a provider silenced after a tool
+  call is silence the journal and the wire can see, and the live runs of
+  2026-12-05 stalled eight times on that leg before the wave.  Every
+  request writes a
   `request-started` record, and the ACP update of that record tells the
   client the provider is being asked -- the replay of a session skips the
   status, so the transcript a client rebuilds stays the model's.  The
@@ -149,7 +156,10 @@ these words are named in §4.
   transport reported it, so a session whose model travels a route does
   not inherit the name of the service default.  Measured 2026-12-05:
   `./scripts/dev ert tests/unit/test-yeah-gptel.el
-  tests/unit/test-yeah-turn-live-polish.el tests/unit/test-yeah-acp.el`.
+  tests/unit/test-yeah-gptel-continuation-bound.el
+  tests/unit/test-yeah-turn-live-polish.el
+  tests/unit/test-yeah-turn-continuation-visible.el
+  tests/unit/test-yeah-acp.el`.
 - The fallback of a silent provider: a run whose retry budget one
   backend spent asks the rest of its question on the model of another
   backend, the journal writes a `model-fallback` record with the from,
