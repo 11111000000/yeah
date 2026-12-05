@@ -188,6 +188,13 @@ run twice."
   ;; 2026-12-03 called bash, todo_add and a browser tool in plan mode
   ;; and spent the budget of the refusals before it adapted.
   (guidance nil)
+  ;; REQUEST-MODEL is the name of the model the last request of the run
+  ;; ran on, as the transport reported it.  The model of a session is
+  ;; bound around the call of the transport and is gone when the run
+  ;; ends; a summary that names the model of the service instead names a
+  ;; model that never answered, and the sessions of 2026-12-05 paid for
+  ;; that confusion in their own analysis.
+  (request-model nil)
   (model-fsm nil)
   (input nil)
   (deadline-timer nil)
@@ -357,11 +364,16 @@ the run ended and what it cost, without summing records by hand."
                         (max 1 (yeah-turn-turns turn)))
        :input (yeah-turn-input-tokens turn)
        :output (yeah-turn-output-tokens turn)
-       ;; The model that answered is named: the routing answers for a
-       ;; session that changed its model, and the transport's model
-       ;; answers for a run that never did -- the child of the fixed
+       ;; The model that answered is named.  The transport reports the
+       ;; model of the request, and that name answers for a session whose
+       ;; model travels a route: the global model of the service is the
+       ;; last resort, not the first -- the sessions of 2026-12-05 ran on
+       ;; glm/glm-5.3 and their summaries said MiniMax, a model that never
+       ;; answered them.  A run without a transport that reports a model
+       ;; falls back to the model in force, and the child of the fixed
        ;; point of 2026-12-03 carried `nil' where its model should be.
-       :model (or (yeah-model-current)
+       :model (or (yeah-turn-request-model turn)
+                  (yeah-model-current)
                   (and (boundp 'gptel-model)
                        (symbolp gptel-model)
                        (symbol-name gptel-model))))))
@@ -1697,6 +1709,13 @@ ended by the noise of the provider."
     ;; in which it asks the model.
     (when (eq (yeah-turn-state turn) 'blocked-on-rate)
       (yeah-turn--tick turn 'rate-relief))
+    ;; The model of the request is named once, when the transport that
+    ;; ran on it reports it: the binding of the session's model is gone by
+    ;; the time the run ends, and a summary that falls back to the global
+    ;; model of the service names a model that never answered.
+    (when (and (listp info) (stringp (plist-get info :yeah-model)))
+      (setf (yeah-turn-request-model turn)
+            (plist-get info :yeah-model)))
     ;; The usage of the request is written once.  The transport hands the
     ;; info of the request to every shape of it: the reasoning of the
     ;; model, the answer that follows it, the text it writes, the tool it
@@ -2090,6 +2109,17 @@ transcript and carries the prompt as it is."
          :turn_id (format "%s-turn-%d" (yeah-turn-id turn)
                           (max 1 (yeah-turn-turns turn)))
          :prompt prompt)
+        ;; The request of the model is part of the visible run: a client
+        ;; that sees no event between the prompt and the answer cannot
+        ;; tell a model that thinks from a provider that never answers.
+        ;; The live turns of 2026-12-05 at 10:09 and 10:15 were silent
+        ;; for six minutes, and the person cancelled them because silence
+        ;; was the only thing the wire said.
+        (yeah-turn--write
+         turn "request-started"
+         (yeah-turn--context turn)
+         :turn_id (format "%s-turn-%d" (yeah-turn-id turn)
+                          (max 1 (yeah-turn-turns turn))))
         (setf (yeah-turn-model-fsm turn)
               (yeah-tools-with-registry (yeah-turn-tools-registry turn)
                 (funcall transport

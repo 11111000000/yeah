@@ -173,7 +173,7 @@
               "properties": {
                 "sessionUpdate": {
                   "type": "string",
-                  "enum": ["user_message_chunk", "agent_message_chunk"]
+                  "enum": ["user_message_chunk", "agent_message_chunk", "agent_thought_chunk"]
                 },
                 "content": { "$ref": "#/definitions/ContentBlock" }
               }
@@ -230,6 +230,7 @@
               "type": "string",
               "enum": [
                 "user_message_chunk", "agent_message_chunk",
+                "agent_thought_chunk",
                 "tool_call", "tool_call_update",
                 "current_mode_update", "config_option_update",
                 "usage_update"

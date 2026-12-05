@@ -64,6 +64,30 @@ of paths, and the registry says how much of it may reach the model.")
      (user-error "Invalid regexp %S: %s"
                  pattern (error-message-string err)))))
 
+(defun yeah-files--grep-literal-pipe-p (pattern)
+  "Return non-nil when PATTERN has an unescaped pipe.
+In an Emacs regexp the alternation is written `\\|' and a plain `|' is a
+literal character, but a model that also speaks to shells writes `a|b' and
+reads the empty answer as the absence of both words."
+  (and (stringp pattern)
+       (let ((index 0)
+             (found nil))
+         (while (and (not found) (< index (length pattern)))
+           (when (and (eq (aref pattern index) ?|)
+                      (or (zerop index)
+                          (not (eq (aref pattern (1- index)) ?\\))))
+             (setq found t))
+           (setq index (1+ index)))
+         found)))
+
+(defun yeah-files--grep-pipe-note (pattern)
+  "Return the note PATTERN earns when its pipe is a literal character.
+The sessions of 2026-12-05 grepped for `a|b' and read the empty answer as
+absence: the words were there and the alternation was not.  The note
+names the Emacs form at the moment the answer could lie."
+  (when (yeah-files--grep-literal-pipe-p pattern)
+    "  Note: a plain | is a literal character in an Emacs regexp; alternation is written \\|."))
+
 (defun yeah-files--inside-p (root path)
   "Return non-nil when PATH names a place below ROOT.
 
@@ -242,14 +266,15 @@ file scope reads like the answer of a directory scope."
          (error nil))
        (let ((matches (nreverse lines)))
          (yeah-result-ok
-          (if matches
-              (concat (mapconcat #'identity matches "\n")
-                      (when truncated
-                        (format "\n(%d more matches not shown here; raise the limit or narrow the pattern)"
-                                (1+ (- count actual-limit)))))
-            (format "No matches for %S in %s." pattern file))
-          nil
-          truncated))))))
+         (if matches
+             (concat (mapconcat #'identity matches "\n")
+                     (when truncated
+                       (format "\n(%d more matches not shown here; raise the limit or narrow the pattern)"
+                               (1+ (- count actual-limit)))))
+           (concat (format "No matches for %S in %s." pattern file)
+                   (yeah-files--grep-pipe-note pattern)))
+         nil
+         truncated))))))
 
 (defun yeah-files--grep (pattern &optional directory limit)
   "Search text files below DIRECTORY for Emacs regexp PATTERN.
@@ -291,10 +316,15 @@ Return at most LIMIT path:line:text matches."
                         (push (format "%s:%d:%s\n" relative line-number text)
                               lines))))
                  (file-error nil)))))
-         (yeah-result-from-output
-          (mapconcat #'identity (nreverse lines) "")
-          nil
-          (list :count count :truncated truncated)))))))
+         (if (and (= count 0) (null lines))
+             (yeah-result-ok
+              (concat (format "No matches for %S below %s." pattern root)
+                      (yeah-files--grep-pipe-note pattern))
+              (list :count count :truncated truncated))
+           (yeah-result-from-output
+            (mapconcat #'identity (nreverse lines) "")
+            nil
+            (list :count count :truncated truncated))))))))
 
 (defun yeah-files-tools ()
   "Return read, glob, and grep tool specifications for Yeah's registry."

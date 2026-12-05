@@ -223,12 +223,87 @@ reserves the shell for work that no purpose-built tool covers."
     (should (equal '(:input 120 :output 7 :cache 3 :cached nil)
                    (plist-get received-info :yeah-usage)))))
 
+(ert-deftest yeah-gptel-callback-carries-the-model-of-the-request ()
+  "The info of an answer names the model the request ran on."
+  (let (received-info)
+    (yeah-gptel--callback (lambda (_response info) (setq received-info info))
+                           "text" nil "glm/glm-5.3")
+    (should (equal "glm/glm-5.3" (plist-get received-info :yeah-model)))))
+
+(defun yeah-gptel-test--pump (predicate)
+  "Wait until PREDICATE holds, serving the timers of the request."
+  (let ((waited 0))
+    (while (and (not (funcall predicate)) (< waited 1))
+      (accept-process-output nil 0.02)
+      (setq waited (+ waited 0.02)))
+    (funcall predicate)))
+
 (ert-deftest yeah-gptel-callback-preserves-public-response-shapes ()
   (dolist (response '("text" t (reasoning . "thinking") (tool-call)))
     (let (answer)
       (yeah-gptel--callback (lambda (value _info) (setq answer value))
                             response nil)
       (should (equal response answer)))))
+
+(ert-deftest yeah-gptel-request-ends-at-its-timeout ()
+  "A request that sees no answer ends at its own bound.
+The live turns of 2026-12-05 at 10:09 and 10:15 waited six minutes and
+more, and only the cancel of the person stopped them."
+  (yeah-gptel-test--with-contract
+    (let ((answers nil)
+          (returned nil))
+      (cl-letf (((symbol-function 'gptel-request)
+                 (lambda (&rest _args) (list 'fake-fsm))))
+        (setq returned
+              (let ((yeah-gptel-request-timeout 0.02))
+                (yeah-gptel-request
+                 "question"
+                 (lambda (answer &optional info)
+                   (push (list answer info) answers)))))
+        (should (equal '(fake-fsm) returned))
+        (should (yeah-gptel-test--pump (lambda () answers)))
+        (should (equal 1 (length answers)))
+        (should (equal '(error . "the provider did not answer within 0.02 seconds")
+                       (car (car answers))))
+        (should (equal "the provider did not answer within 0.02 seconds"
+                       (plist-get (nth 1 (car answers)) :error)))
+        ;; The first terminal answer wins: no second answer arrives.
+        (accept-process-output nil 0.05)
+        (should (equal 1 (length answers)))))))
+
+(ert-deftest yeah-gptel-request-cancels-the-timer-when-the-provider-answers ()
+  "A request that is answered does not answer again from its timer."
+  (yeah-gptel-test--with-contract
+    (let ((answers nil))
+      (cl-letf (((symbol-function 'gptel-request)
+                 (lambda (_prompt &rest keys)
+                   (funcall (plist-get keys :callback) "the answer" nil))))
+        (let ((yeah-gptel-request-timeout 0.02))
+          (yeah-gptel-request
+           "question"
+           (lambda (answer &optional _info)
+             (push answer answers))))
+        (should (equal '("the answer") answers))
+        (accept-process-output nil 0.05)
+        (should (equal '("the answer") answers))))))
+
+(ert-deftest yeah-gptel-request-names-the-model-of-the-request ()
+  "The model in force at the call reaches the info of the answer.
+A session whose model travels a route does not inherit the name of the
+service default: the sessions of 2026-12-05 ran on glm/glm-5.3 and their
+summaries said MiniMax."
+  (yeah-gptel-test--with-contract
+    (let ((answers nil))
+      (cl-letf (((symbol-function 'gptel-request)
+                 (lambda (_prompt &rest keys)
+                   (funcall (plist-get keys :callback) "the answer" nil))))
+        (let ((yeah-model--current "glm/glm-5.3"))
+          (yeah-gptel-request
+           "question"
+           (lambda (_answer &optional info)
+             (push info answers))))
+        (should (equal "glm/glm-5.3"
+                       (plist-get (car answers) :yeah-model)))))))
 
 (provide 'test-yeah-gptel)
 ;;; test-yeah-gptel.el ends here

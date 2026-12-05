@@ -182,8 +182,25 @@ changed file is another one."
       (should (plist-get metadata :truncated)))
     (let ((empty (yeah-files-test--call "grep" "absent" root)))
       (should (plist-get empty :ok))
-      (should (equal (plist-get empty :content) ""))
+      (should (string-match-p "No matches"
+                              (plist-get empty :content)))
       (should (= (plist-get (plist-get empty :metadata) :count) 0)))))
+
+(ert-deftest yeah-files-grep-names-the-literal-pipe-of-an-empty-answer ()
+  "An empty grep names a plain pipe, so shell alternation does not lie.
+The sessions of 2026-12-05 grepped for `a|b' and read the empty answer as
+the absence of both words: in an Emacs regexp a plain pipe is a literal
+character."
+  (yeah-files-test--with-directory root
+    (yeah-files-test--write root "a.txt" "alpha\n")
+    (yeah-files-test--write root "b.txt" "beta\n")
+    (let* ((wrong (yeah-files-test--call "grep" "alpha|beta" root))
+           (right (yeah-files-test--call "grep" "alpha\\|beta" root)))
+      (should (plist-get wrong :ok))
+      (should (string-match-p "plain | is a literal character"
+                              (plist-get wrong :content)))
+      (should (string-match-p "a.txt:1:alpha" (plist-get right :content)))
+      (should (string-match-p "b.txt:1:beta" (plist-get right :content))))))
 
 (ert-deftest yeah-files-grep-skips-large-files ()
   "Grep does not load files above its size bound."

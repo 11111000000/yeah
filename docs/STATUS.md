@@ -113,6 +113,17 @@ these words are named in §4.
   session whose path a leftover file named.  Measured 2026-12-04:
   `./scripts/dev ert tests/unit/test-yeah-tools-string-number.el
   tests/unit/test-yeah-turn-guidance-artifacts.el`.
+- The words of the journal and the words of an empty grep: the records
+  mode of `journal-query` decodes the non-ASCII words of the journal
+  before it bounds them by characters (`json-serialize` answers with the
+  bytes of UTF-8, and the live session of 2026-12-04 read U+FFFD where
+  its Russian words were), and a grep that answers with no matches names
+  a plain pipe of the pattern, because in an Emacs regexp a plain pipe is
+  a literal character and a model that wrote shell alternation read the
+  empty answer as the absence of both words.  Measured 2026-12-05:
+  `./scripts/dev ert tests/unit/test-yeah-journal-query.el
+  tests/unit/test-yeah-files-grep-file-scope.el
+  tests/unit/test-yeah-files.el`.
 - The assisted finish: a supervised run whose model did the work, reported
   its result in words, and spent its nudges is completed with that report as
   its summary, and the finish record carries `assisted` -- the decision of
@@ -124,6 +135,21 @@ these words are named in §4.
   memory continues from that journal -- the same id answers, and the tools
   run where the session ran.  Measured 2026-12-04:
   `./scripts/dev ert tests/unit/test-yeah-acp-resume.el`.
+- The bound of one request of the model and the wait a client can see: a
+  request that sees no answer of the provider within
+  `yeah-gptel-request-timeout` seconds (240 by default, zero disables it)
+  is aborted and answered with an error that names the bound, and the
+  retry budget of the run treats that error like a request the provider
+  dropped; the reasoning of the model re-arms the bound, so a provider
+  that is still answering does not spend it.  Every request writes a
+  `request-started` record, and the ACP update of that record tells the
+  client the provider is being asked -- the replay of a session skips the
+  status, so the transcript a client rebuilds stays the model's.  The
+  usage-summary of a run names the model its request ran on as the
+  transport reported it, so a session whose model travels a route does
+  not inherit the name of the service default.  Measured 2026-12-05:
+  `./scripts/dev ert tests/unit/test-yeah-gptel.el
+  tests/unit/test-yeah-turn-live-polish.el tests/unit/test-yeah-acp.el`.
 
 ### The tools
 
@@ -237,18 +263,21 @@ list:
 
 - **The turn.** A message that reports a finished work and announces the
   next step reads as a result, and the harness does not see the plan in it.
-  A run that ends on a text answer is a completed run even when the task
-  asked for the tool `finish`; the check of the task is the arbiter.  Measured
-  on 2026-11-29 with a live model: the work was done and the test of the
-  project passed, and the run ended in the state `failed` because the model
-  described its next step three times and the budget of the nudges was spent.
-  Measured again on 2026-11-30 with a live model: the same task, the same
-  model, and the run ended in the state `completed` — the model called
-  `finish` in the third turn.  The defect is not repaired by that: the
-  implementation is stricter than the claim, and a model that talks instead of
-  finishing still ends as a failed run.  The plan of the repair is
-  `docs/PLAN-USABLE-2026-11.md` §1.1, and the form of the verdict is a
-  decision of the owner.
+  The verdict of a run that only talked is no longer a flat failure: since
+  the decision of the owner of 2026-12-04 (wave 190) a supervised run whose
+  model did the work, reported its result in words and spent its nudges is
+  completed with that report as its summary, and the finish record carries
+  `assisted`; a run that never reported a result still fails.  What is open
+  is the price and the mixed message: the live sessions of 2026-12-04 and
+  2026-12-05 (the journals `session-2-5d0da1` and `session-2-b32934`,
+  measured 2026-12-05 from the records of their runs) paid a full
+  roundtrip of the context for every text answer a nudge had to correct —
+  three restarts in two sessions — and a message that mixes a result with
+  an announced next step still reads as a result, because
+  `yeah-turn-plan-regexp` matches the announcement only in its pure forms.
+  The plan of the repair of the mixed message is
+  `docs/PLAN-USABLE-2026-11.md` §1.1, and the verdict of a research-only
+  run that never changes a file is a decision of the owner.
 - **The provider.** A provider that is overloaded or that drops a request
   ends a run in ways the runner of the benchmark does not tell apart: a run
   the provider stopped is blocked, and not a failure of the agent.
@@ -290,8 +319,8 @@ What was measured on 2026-12-03, on the tree that carries this file (the numbers
 
 | What | Measured | Command |
 |---|---|---|
-| The unit tests of the kernel | 512 tests, 512 results as expected, 0 unexpected, 12.5 s | `./scripts/dev ert tests/unit/*.el` |
-| The claims of the standing specification | 259 claims: 208 are bound to a canary of `tests/checks` (48 of them also to a unit test), 48 to a unit test, one to the whole unit suite, one to the byte-compilation, one to the pixel check, seven to the checks of the plugin, five to the benchmark, and one is the judgment of the owner | `./scripts/dev map` |
+| The unit tests of the kernel | 595 tests, 595 results as expected, 0 unexpected, 14.2 s (2026-12-05) | `./scripts/dev ert tests/unit/*.el` |
+| The claims of the standing specification | 40 active claims (2026-12-05): 26 are bound to a canary of `tests/checks`, 13 to a unit test, and one to the byte-compilation; the five claims of wave i12 were verified with controls shown to bite and archived with the wave, and the active map stays within the budget of 40 | `./scripts/dev map` |
 | The verdict of the method | green: every one of the 258 claims holds, and the control of every one of them was shown to bite (the trail binds fresh holds for all 258; the budget advisory of the method names 218 claims over its budget of 40, and the owner carries the decision to archive or split) | `./scripts/dev gate` |
 | The transport to a live model | HTTP 200, the answer was a call of a tool; model MiniMax-M3.1-Flash, host api.minimax.io | `YEAH_TEST_KEY=$MINIMAX_API_KEY YEAH_TEST_HOST=api.minimax.io YEAH_TEST_MODEL=MiniMax-M3.1-Flash emacs -Q --batch -L lib -L . -L /home/az/.emacs.d/elpa/gptel-20261104.2111 -l tests/live/live-model-call.el` |
 | A live coding task | the file was repaired (`(+ a b)`), the test of the project passes, and the run ended in the state `completed`: the model called `finish` in the third turn.  The run of 2026-11-29 ended in the state `failed` with the work done, because the model described its next step three times instead of finishing | `emacs -Q --batch -L lib -L . -L .../gptel-20261104.2111 -l tests/live/live-coding-task.el` |

@@ -850,7 +850,41 @@ another root still reach the client."
     (should (equal "agent_thought_chunk"
                    (plist-get update :sessionUpdate)))
     (should (equal (list :type "text" :text "the road to the answer")
+                  (plist-get update :content)))))
+
+(ert-deftest yeah-acp-request-started-is-a-thought-chunk ()
+  "A request of the model reaches the client as a thought chunk.
+A client that sees no event between the prompt and the answer cannot
+tell a model that thinks from a provider that never answers."
+  (let ((update (yeah-acp--update-for
+                 "request-started" (list :turn_id "run-1-turn-1") 12 nil)))
+    (should (equal "agent_thought_chunk"
+                   (plist-get update :sessionUpdate)))
+    (should (equal (list :type "text" :text "waiting for the provider")
                    (plist-get update :content)))))
+
+(ert-deftest yeah-acp-replay-skips-the-request-started-status ()
+  "The replay rebuilds the transcript, not the waits of the provider."
+  (let* ((root (make-temp-file "yeah-acp-replay" t))
+         (session (yeah-session-open "replay-request" root))
+         (sent nil)
+         (state (list :id "replay-request"
+                      :session session
+                      :output (lambda (json) (push json sent))))
+         (count 0))
+    (unwind-protect
+        (progn
+          (yeah-events-write session "user-message" :payload "hello")
+          (yeah-events-write-with-context
+           session "request-started"
+           (list :run_id "run-1" :turn_id "run-1-turn-1")
+           :turn_id "run-1-turn-1")
+          (setq count (yeah-acp--replay state session))
+          (should (equal 1 count))
+          (should (equal 1 (length sent)))
+          (should (string-match-p "user_message_chunk" (car sent)))
+          (should-not (string-match-p "waiting for the provider" (car sent))))
+      (ignore-errors (delete-directory root t)))))
 
 (ert-deftest yeah-acp-the-session-system-prompt-names-its-directory ()
   "The model is told the session directory and the default boundary."

@@ -39,6 +39,27 @@
       (should (yeah-result-success-p result))
       (should (string-match-p "No matches" (yeah-result-model-text result))))))
 
+(ert-deftest yeah-files-grep-names-the-literal-pipe-of-a-file-with-no-matches ()
+  "A file scope names a plain pipe in its empty answer too."
+  (let* ((path (make-temp-file "yeah-grep" nil ".txt")))
+    (with-temp-buffer
+      (insert "alpha\nbeta\n")
+      (write-region (point-min) (point-max) path))
+    (unwind-protect
+        (progn
+          (let ((result (yeah-files--grep "alpha|beta" path 10)))
+            (should (yeah-result-success-p result))
+            (should (string-match-p "No matches"
+                                    (yeah-result-model-text result)))
+            (should (string-match-p "alternation is written"
+                                    (yeah-result-model-text result))))
+          (let ((result (yeah-files--grep "alpha\\|beta" path 10)))
+            (should (string-match-p "alpha"
+                                    (yeah-result-model-text result)))
+            (should-not (string-match-p "plain | is a literal"
+                                        (yeah-result-model-text result)))))
+      (ignore-errors (delete-file path)))))
+
 (ert-deftest yeah-files-grep-file-scope-honors-the-limit ()
   "The limit of a file scope bounds the matches and says it did."
   (let* ((path (make-temp-file "yeah-grep" nil ".txt")))
