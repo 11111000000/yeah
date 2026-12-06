@@ -94,8 +94,9 @@ rounded pills or gradients. The architecture, the loop of a run and the
 placements are diagrams; the roadmap uses Org status markers; status is
 presented through the language of `yeah-doctor`.
 
-The session on the first screen is explicitly labelled **illustrative**. It is
-not represented as a live connection or a browser-based Emacs.
+The first screen stages no session at all: a staged transcript would be a
+picture of a thing the page cannot prove. The only sessions the page shows
+are the real ones, in the screenshots section.
 
 ### The keys the frame answers
 
