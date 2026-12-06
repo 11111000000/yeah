@@ -1,0 +1,12 @@
+shipment,status,weight
+s-01,shipped,12
+s-02,pending,7
+s-03,shipped,4
+s-04,cancelled,9
+s-05,shipped,18
+s-06,pending,3
+s-07,delivered,11
+s-08,shipped,6
+s-09,shipped,15
+s-10,cancelled,2
+s-11,shipped,8
