@@ -1272,12 +1272,33 @@ body.chrome-off { background: var(--face-default-bg); }
 .way .snippet { margin-top: 0.9rem; }
 
 .settings-group { margin-top: 2.2rem; border-top: 1px solid var(--face-divider); padding-top: 1.6rem; }
-.settings-group h3 {
+
+.settings-group h3,
+details.settings-group > summary {
   font-family: var(--font-mono);
   font-size: 0.88rem;
   font-weight: 400;
   color: var(--fl-comment);
 }
+
+/* A collapsed group reads as a line of a table of contents: the plus
+   marks it foldable, the minus names it open, and the count says how
+   much a click buys.  The disclosure works with JavaScript off. */
+details.settings-group { margin-top: 1.4rem; padding-top: 1.1rem; }
+details.settings-group > summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+}
+details.settings-group > summary::-webkit-details-marker { display: none; }
+details.settings-group > summary::before { content: "+"; color: var(--fl-keyword); flex: 0 0 1ch; }
+details.settings-group[open] > summary::before { content: "−"; }
+details.settings-group > summary:hover { color: var(--face-default-fg); }
+details.settings-group[open] > summary { margin-bottom: 1.1rem; }
+.settings-group__count { color: var(--face-prose); font-size: 0.78rem; }
+
 .settings-group .snippet { margin-top: 1rem; }
 
 @media (max-width: 720px) {
