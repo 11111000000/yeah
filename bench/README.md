@@ -1,9 +1,8 @@
 # The benchmark of Yeah
 
 This directory holds the measurement apparatus of `docs/PLAN.md` §16.7: a task
-set of ten tasks of the kind a person actually asks an agent for, and a runner
-that gives the same tasks to Yeah and to any other harness, and writes down
-what happened.
+set of work a person actually asks an agent for, and a runner that gives the
+same tasks to Yeah and to any other harness, and writes down what happened.
 
 It is development-only infrastructure.  Nothing under `lib/` requires it, the
 package does not ship it, and no existing test depends on it.  It never
@@ -21,11 +20,10 @@ changes the behaviour of Yeah.
 | `tasks/<id>/check.sh` | the command that judges the task, run in the workspace |
 | `results/` | the result files of the runs (not in git) |
 
-The task set covers ten kinds of work: reading a file and answering, fixing a
-failing test, writing a new file, changing existing behaviour, running a
-command and reporting it, refactoring with callers, diagnosing a failure,
-writing documentation, using Emacs introspection, and a multi-step
-implementation with tests.
+The task set covers reading and aggregation, code changes and tests, commands
+and failures, documentation and context recall, Emacs introspection, and
+skills.  The `use-a-skill` task checks that the agent activates the matching
+Agent Skill and follows the read-only reference that defines the report.
 
 ## How to run it
 

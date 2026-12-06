@@ -52,7 +52,7 @@ the number agree: the package now names its floor honestly.
 - **The parity wave (i14).** A session reads `AGENTS.md` of the
   workspace into its system prompt, the answer streams to the client as
   it is written, the window of the model is a defcustom (48000
-  characters), and the benchmark grew from ten tasks to twenty.
+  characters), and the benchmark grew from ten tasks to twenty-one.
 - **The measurement release (0.9.0).** Every wave from i12 on names its
   maker, and `scripts/fixed-point-share` counts the share of the waves
   made through Yeah: 0 of 5 — the fixed point is measured, not claimed.
