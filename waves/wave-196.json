@@ -1,0 +1,27 @@
+{
+  "id": "wave-196",
+  "title": "the skills of the agent: frontmatter and session root",
+  "intent": "The follow-up closes the six open findings of the skills wave: the frontmatter parser now reads the metadata map and turns allowed-tools into a list, the tool description and the architecture say that allowed-tools is advisory and never expands permissions, activation resolves skills from the directory of the running session instead of relying only on the process directory, and the tests cover the metadata map, the allowed-tools list, the catalog and resource bounds, and the session root.",
+  "touches": [
+    "lib/yeah-skill.el",
+    "tests/unit/test-yeah-skill.el",
+    "README.md",
+    "docs/ARCHITECTURE.md",
+    "docs/STATUS.md",
+    "spec.json",
+    "waves/wave-196.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-skill.el",
+    "./scripts/dev check tests/checks/check-a-skill-loads-progressively-and-is-recorded.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "skills-are-declarative-and-read-only"
+  ],
+  "commitment": [
+    "Amend the control of the skills claim so it bites the new activation path."
+  ],
+  "objjection": "The first objection: the Agent Skills specification allows more YAML than a line reader can parse.  The answer: this wave implements the subset the MVP needs — scalar fields, the metadata map, and the space-separated allowed-tools list — and refuses what it does not understand instead of guessing.  The second objection: allowed-tools names tools, and a reader may think it grants them.  The answer: the field is parsed as data and documented as advisory; the risk of the skill tool stays read, and the permission system remains the only authority.  The third objection: the session root is already the default directory inside a run.  The answer: the tool now names the root it uses, so the behavior does not depend on an implicit binding, and the test says which directory wins."
+}

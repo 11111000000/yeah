@@ -7074,7 +7074,7 @@
       ],
       "falsifier": "the catalog carries the body, activation does not read the body, a resource is executed, or the journal holds no call",
       "register": "fact",
-      "control": "sed -i 's/(yeah-skill-load name)/(yeah-skill-find name)/' lib/yeah-skill.el",
+      "control": "sed -i 's/(yeah-skill-load name (yeah-skill--session-root))/(yeah-skill-find name (yeah-skill--session-root))/' lib/yeah-skill.el",
       "waiver": null
     }
   ]
