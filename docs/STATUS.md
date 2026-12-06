@@ -213,7 +213,8 @@ these words are named in §4.
   names and descriptions, activation reads `SKILL.md`, and references and
   assets are read as files.  A skill that is not used costs only the
   catalog entry; its instructions and resources are not loaded.  Bundled
-  scripts are listed but not executed.
+  scripts are listed but not executed.  The optional `allowed-tools`
+  field is advisory only and does not expand permissions.
 - The bridge reads the live buffers of the attached Emacs and edits them:
   `bridge__buffer_edit` changes the buffer of the person, not the file
   behind it, so the person keeps the decision to save.
@@ -379,10 +380,10 @@ What was measured on 2026-12-03, on the tree that carries this file (the numbers
 
 | What | Measured | Command |
 |---|---|---|
-| The unit tests of the kernel | 621 tests, 621 results as expected, 0 unexpected, 14.3 s (2026-12-05) | `./scripts/dev ert tests/unit/*.el` |
-| The skills | 10 unit tests and 1 canary pass: discovery reads only the catalog, the product and ACP system prompts carry it, activation reads `SKILL.md`, a resource is read as a file, and both calls are journaled (2026-12-05) | `./scripts/dev ert tests/unit/test-yeah-skill.el && ./scripts/dev check tests/checks/check-a-skill-loads-progressively-and-is-recorded.el` |
+| The unit tests of the kernel | 624 tests, 624 results as expected, 0 unexpected, 15.2 s (2026-12-05) | `./scripts/dev ert tests/unit/*.el` |
+| The skills | 13 unit tests and 1 canary pass: discovery reads only the catalog, the product and ACP system prompts carry it, activation reads `SKILL.md`, a resource is read as a file, the metadata map and allowed-tools list are parsed, and both calls are journaled (2026-12-05) | `./scripts/dev ert tests/unit/test-yeah-skill.el && ./scripts/dev check tests/checks/check-a-skill-loads-progressively-and-is-recorded.el` |
 | The claims of the standing specification | 40 active claims (2026-12-05): 26 are bound to a canary of `tests/checks`, 13 to a unit test, and one to the byte-compilation; the skills claim is active, and the site-current diagram claim was archived to keep the active map within the budget of 40 | `./scripts/dev map` |
-| The verdict of the method | green on 2026-12-05 (after waves i12, i13 and i14 and the skills wave): every one of the 40 active claims holds, and the control of every one of them was shown to bite | `./scripts/dev gate` |
+| The verdict of the method | green on 2026-12-06 (after waves i12, i13, i14 and the skills waves 195–196): every one of the 40 active claims holds, and the control of every one of them was shown to bite | `./scripts/dev gate` |
 | The transport to a live model | HTTP 200, the answer was a call of a tool; model MiniMax-M3.1-Flash, host api.minimax.io | `YEAH_TEST_KEY=$MINIMAX_API_KEY YEAH_TEST_HOST=api.minimax.io YEAH_TEST_MODEL=MiniMax-M3.1-Flash emacs -Q --batch -L lib -L . -L /home/az/.emacs.d/elpa/gptel-20261104.2111 -l tests/live/live-model-call.el` |
 | A live coding task | the file was repaired (`(+ a b)`), the test of the project passes, and the run ended in the state `completed`: the model called `finish` in the third turn.  The run of 2026-11-29 ended in the state `failed` with the work done, because the model described its next step three times instead of finishing | `emacs -Q --batch -L lib -L . -L .../gptel-20261104.2111 -l tests/live/live-coding-task.el` |
 | The task set of the benchmark | 20 tasks in 10 kinds, every check fails on an untouched workspace, the filter selects exactly what it is asked for (2026-12-05) | `./scripts/dev bench` |

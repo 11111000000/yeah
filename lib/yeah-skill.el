@@ -18,7 +18,9 @@
 ;; The format follows the open Agent Skills layout: a directory with a
 ;; SKILL.md file, frontmatter metadata, and a Markdown body.  This module
 ;; implements the declarative and read-only part of that format; it does
-;; not execute bundled scripts.
+;; not execute bundled scripts.  The frontmatter reader understands the
+;; scalar fields, the metadata map, and the space-separated allowed-tools
+;; list; it is not a general YAML parser.
 
 ;;; Code:
 
@@ -65,8 +67,9 @@ first ones in the order of their names."
   :group 'yeah-skill)
 
 (defconst yeah-skill--frontmatter-keys
-  '("name" "description" "license" "compatibility" "allowed-tools")
-  "The scalar keys the frontmatter of a skill may carry.")
+  '("name" "description" "license" "compatibility" "allowed-tools"
+    "metadata")
+  "The keys the frontmatter of a skill may carry.")
 
 (defconst yeah-skill--name-regexp
   "\\`[a-z0-9]+\\(?:-[a-z0-9]+\\)*\\'"
@@ -99,17 +102,60 @@ Zero when the text has no frontmatter."
       (substring value 1 -1)
     value))
 
+(defun yeah-skill--tool-list (value)
+  "Return the tool names in the frontmatter VALUE.
+The Agent Skills format writes them as a space-separated string; Yeah
+keeps them as a list so a caller does not parse the same string twice."
+  (if (and (stringp value) (not (string-empty-p value)))
+      (seq-remove (lambda (tool) (string-empty-p tool))
+                  (mapcar #'string-trim (split-string value "[ \t\n]+" t)))
+    nil))
+
+(defun yeah-skill--metadata-line-p (line)
+  "Return non-nil when LINE is a line of a metadata block."
+  (and (stringp line)
+       (string-match-p "\\`[ \t]+[A-Za-z_-]+[ \t]*:" line)
+       t))
+
+(defun yeah-skill--parse-metadata-line (line)
+  "Return the (KEY . VALUE) pair of the metadata line LINE, or nil."
+  (when (string-match
+         "\\`[ \t]+\\([A-Za-z_-]+\\)[ \t]*:[ \t]*\\(.*\\)\\'" line)
+    (cons (intern (format ":%s" (downcase (match-string 1 line))))
+          (yeah-skill--unquote (string-trim (match-string 2 line))))))
+
 (defun yeah-skill--parse-frontmatter (text)
   "Return the plist of the frontmatter of TEXT."
   (let* ((end (yeah-skill--frontmatter-end text))
-         (pairs nil))
+         (pairs nil)
+         (metadata nil)
+         (in-metadata nil))
     (when end
       (dolist (line (split-string (substring text 0 end) "\n" t))
-        (let ((pair (yeah-skill--parse-line line)))
-          (when (and pair (member (car pair) yeah-skill--frontmatter-keys))
-            (push (cons (intern (format ":%s" (car pair)))
-                        (yeah-skill--unquote (cdr pair)))
-                  pairs)))))
+        (cond
+         ((and (stringp line)
+               (string-match-p "\\`metadata:[ \t]*\\'" line))
+          (setq in-metadata t))
+         ((and in-metadata (yeah-skill--metadata-line-p line))
+          (let ((pair (yeah-skill--parse-metadata-line line)))
+            (when pair (push pair metadata))))
+         (t
+          (setq in-metadata nil)
+          (let ((pair (yeah-skill--parse-line line)))
+            (when (and pair (member (car pair) yeah-skill--frontmatter-keys))
+              (push (cons (intern (format ":%s" (car pair)))
+                          (cond
+                           ((string= (car pair) "allowed-tools")
+                            (yeah-skill--tool-list (cdr pair)))
+                           (t (yeah-skill--unquote (cdr pair)))))
+                    pairs)))))))
+    (when metadata
+      (push (cons :metadata
+                  (apply #'append
+                         (mapcar (lambda (pair)
+                                   (list (car pair) (cdr pair)))
+                                 (nreverse metadata))))
+            pairs))
     (apply #'append
            (mapcar (lambda (pair) (list (car pair) (cdr pair)))
                    (nreverse pairs)))))
@@ -253,9 +299,20 @@ DIRECTORIES the directories to search."
                             (length skills) (length all-skills)))))
     text))
 
+(defun yeah-skill--session-root ()
+  "Return the root for the skill tool.
+Inside a run this is the directory of the session; outside a run it is
+the directory of the process.  The tool never guesses a project: it
+reads the root the session already carries."
+  (let ((session (yeah-session-current)))
+    (or (and session
+             (stringp (plist-get session :cwd))
+             (file-name-as-directory (plist-get session :cwd)))
+        (file-name-as-directory default-directory))))
+
 (defun yeah-skill--activate (name)
   "Return the instructions and resources of the skill NAME."
-  (let ((skill (yeah-skill-load name)))
+  (let ((skill (yeah-skill-load name (yeah-skill--session-root))))
     (unless skill
       (signal 'user-error
               (list (format "skill: no skill named %S" name))))
@@ -289,7 +346,7 @@ DIRECTORIES the directories to search."
   "Return the specification of the skill tool."
   (list :name "skill"
         :description
-        "Load the instructions of a skill. The system prompt names the skills that are available. This tool reads the skill's SKILL.md and lists its files; it does not execute scripts."
+        "Load the instructions of a skill. The system prompt names the skills that are available. This tool reads the skill's SKILL.md and lists its files; it does not execute scripts. The optional allowed-tools field is advisory only and never expands permissions."
         :input (list (list :name "name" :type 'string))
         :kind "read"
         :risk "read"

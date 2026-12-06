@@ -432,7 +432,10 @@ and compatible well-known directories where practical.
 Implemented on 2026-12-05: skills are declarative and read-only.  A session
 discovers agentskills.io-compatible folders, the model sees a compact
 catalog, activation reads `SKILL.md`, and references and assets are read
-as files.  Bundled scripts are not executed.
+as files.  Bundled scripts are not executed.  The optional
+`allowed-tools` field of a skill is advisory only: it never expands the
+permissions of the session, and the tool registry and the permission
+system remain the only authorities.
 
 A sub-agent has a child run context, an explicit parent event, a restricted
 tool set, a depth limit and a budget. Its intermediate events remain

@@ -18,7 +18,7 @@
 (require 'yeah-skill)
 
 (defconst yeah-skill-test--frontmatter
-  "---\nname: test-skill\ndescription: Use this skill when the test asks for the note.\nlicense: Apache-2.0\n---\n"
+  "---\nname: test-skill\ndescription: Use this skill when the test asks for the note.\nlicense: Apache-2.0\nallowed-tools: read grep\nmetadata:\n  author: yeah\n  version: \"1.0\"\n---\n"
   "The frontmatter of the test skill.")
 
 (defconst yeah-skill-test--body
@@ -65,6 +65,10 @@
          (should (equal (plist-get skill :description)
                         "Use this skill when the test asks for the note."))
          (should (equal (plist-get skill :license) "Apache-2.0"))
+         (should (equal (plist-get skill :allowed-tools)
+                        '("read" "grep")))
+         (should (equal (plist-get skill :metadata)
+                        '(:author "yeah" :version "1.0")))
          (should-not (plist-get skill :body)))))))
 
 (ert-deftest yeah-skill-load-reads-the-body ()
@@ -119,6 +123,38 @@
                 "The skill catalog was cut"
                 (yeah-skill-catalog root directories)))))))
 
+(ert-deftest yeah-skill-catalog-names-at-most-the-configured-number-of-skills ()
+  "A catalog that names fewer skills than there are says so."
+  (yeah-skill-test--with-root
+   (lambda (root)
+     (let ((directories (list (expand-file-name ".agents/skills" root)))
+           (yeah-skill-catalog-max-skills 0))
+       (let ((catalog (yeah-skill-catalog root directories)))
+         (should (string-match-p "0 of 1 skills" catalog))
+         (should-not (string-match-p "test-skill" catalog)))))))
+
+(ert-deftest yeah-skill-resource-list-is-bounded ()
+  "A resource list that grows past its bound says that it was cut."
+  (yeah-skill-test--with-root
+   (lambda (root)
+     (let* ((directories (list (expand-file-name ".agents/skills" root)))
+            (yeah-skill-directories directories)
+            (yeah-skill-resource-limit 0)
+            (result (yeah-skill--activate "test-skill")))
+       (should (string-match-p
+                "The resource list was cut at 0 files."
+                (plist-get result :content)))
+       (should (equal (plist-get (plist-get result :metadata) :resources)
+                      nil))))))
+
+(ert-deftest yeah-skill-session-root-follows-the-session ()
+  "The skill tool looks in the directory of the session."
+  (yeah-skill-test--with-root
+   (lambda (root)
+     (let ((yeah-session--current (list :cwd root)))
+       (should (equal (yeah-skill--session-root)
+                      (file-name-as-directory root)))))))
+
 (ert-deftest yeah-skill-refuses-an-unknown-skill ()
   "A skill that does not exist is not a skill."
   (yeah-skill-test--with-root
@@ -134,6 +170,8 @@
     (should (equal (plist-get spec :kind) "read"))
     (should (equal (plist-get spec :risk) "read"))
     (should (string-match-p "does not execute scripts"
+                            (plist-get spec :description)))
+    (should (string-match-p "never expands permissions"
                             (plist-get spec :description)))))
 
 (ert-deftest yeah-skill-project-shadows-user ()

@@ -31,7 +31,8 @@ the number agree: the package now names its floor honestly.
 - **Skills are declarative and read-only.** A session discovers
   agentskills.io-compatible folders, the model sees only a compact
   catalog until it activates a skill, and references and assets are read
-  as files; bundled scripts are not executed.
+  as files; bundled scripts are not executed, and the optional
+  `allowed-tools` field is advisory only.
 - **The interface opens as a chat.** The conversation sits on top, the
   bookkeeping of a run folds into quiet lines, no record renders as a
   raw plist, and a fresh session opens with the composer.
