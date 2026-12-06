@@ -132,6 +132,11 @@
      :title "Write the section the README lacks"
      :directory "bench/tasks/document-the-tool"
      :prompt "The task workspace is %workspace%. Read `tool.sh` and write a `README.md` with a section `## Usage` that documents the exact command line: the option `-n` with its default of 3, the option `-v`, and an example invocation that counts to 3. Write only what the script really does."
+     :check "bash ./check.sh")
+    (:id "use-a-skill"
+     :title "Use the skill that defines the report"
+     :directory "bench/tasks/use-a-skill"
+     :prompt "The task workspace is %workspace%. Prepare the shipment report for `shipments.csv`. One of the available skills tells you how to prepare it; use that skill and follow its instructions exactly. Write the report where the skill says to write it."
      :check "bash ./check.sh"))
   "The task set of the comparative benchmark.
 
