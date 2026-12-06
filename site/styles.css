@@ -582,7 +582,7 @@ code {
 
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: clamp(1.5rem, 4vw, 3.5rem);
   padding-block: clamp(1.6rem, 3vw, 2.4rem) clamp(1.8rem, 3.5vw, 2.8rem);
 }
@@ -665,41 +665,6 @@ code {
   line-height: 1.7;
 }
 
-/* The session window */
-.hero__session { min-width: 0; display: flex; }
-
-.session {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  border: 1px solid var(--face-divider);
-  background: var(--face-default-bg);
-  font-family: var(--font-mono);
-}
-
-.event-log { padding: 0.35rem 0.9rem; flex: 1 1 auto; }
-
-.event {
-  display: grid;
-  grid-template-columns: 3.4rem minmax(0, 1fr);
-  gap: 0.75rem;
-  padding: 0.75rem 0;
-  border-bottom: 1px dashed var(--face-divider);
-}
-.event:last-child { border-bottom: 0; }
-
-.event__kind { padding-top: 0.15rem; font-size: 0.74rem; font-weight: 700; }
-.event p { font-size: 0.76rem; line-height: 1.6; overflow-wrap: anywhere; }
-.event--input p { color: var(--fl-type); }
-.event__meta {
-  display: block;
-  margin-top: 0.2rem;
-  color: var(--face-prose);
-  font-size: 0.68rem;
-  line-height: 1.5;
-}
-.event__choices { display: block; margin-top: 0.2rem; color: var(--face-warning); font-size: 0.68rem; }
-
 /* ------------------------------------------------------------------ *
  * The mode line
  * ------------------------------------------------------------------ */
@@ -735,8 +700,6 @@ code {
 .mode-line--inactive .mode-line__name { font-weight: 700; opacity: 0.85; }
 .mode-line__right { margin-left: auto; }
 .mode-line__position { font-variant-numeric: tabular-nums; }
-
-.mode-line--inset { border-top: 1px solid var(--face-divider); }
 
 /* ------------------------------------------------------------------ *
  * The echo area and the minibuffer
@@ -1272,12 +1235,33 @@ body.chrome-off { background: var(--face-default-bg); }
 .way .snippet { margin-top: 0.9rem; }
 
 .settings-group { margin-top: 2.2rem; border-top: 1px solid var(--face-divider); padding-top: 1.6rem; }
-.settings-group h3 {
+
+.settings-group h3,
+details.settings-group > summary {
   font-family: var(--font-mono);
   font-size: 0.88rem;
   font-weight: 400;
   color: var(--fl-comment);
 }
+
+/* A collapsed group reads as a line of a table of contents: the plus
+   marks it foldable, the minus names it open, and the count says how
+   much a click buys.  The disclosure works with JavaScript off. */
+details.settings-group { margin-top: 1.4rem; padding-top: 1.1rem; }
+details.settings-group > summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+}
+details.settings-group > summary::-webkit-details-marker { display: none; }
+details.settings-group > summary::before { content: "+"; color: var(--fl-keyword); flex: 0 0 1ch; }
+details.settings-group[open] > summary::before { content: "−"; }
+details.settings-group > summary:hover { color: var(--face-default-fg); }
+details.settings-group[open] > summary { margin-bottom: 1.1rem; }
+.settings-group__count { color: var(--face-prose); font-size: 0.78rem; }
+
 .settings-group .snippet { margin-top: 1rem; }
 
 @media (max-width: 720px) {
@@ -1311,7 +1295,6 @@ body.chrome-off { background: var(--face-default-bg); }
   .footer__grid { grid-template-columns: 1fr; gap: 1.5rem; }
   .footer__meta { grid-column: auto; }
   .diagram__img { padding: 0.5rem; }
-  .event { grid-template-columns: 2.7rem minmax(0, 1fr); }
   .hero h1 { font-size: clamp(2.2rem, 10vw, 3rem); }
 }
 
