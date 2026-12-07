@@ -78,6 +78,7 @@ failure of the agent.")
 (defconst yeah-bench--provider-markers
   '("overloaded_error" "rate_limit" "rate limit" "server_error"
     "insufficient capacity" "service unavailable" "no available channel"
+    "insufficient_balance_error" "insufficient balance"
     ":http_code \"5" "http_code 5" "http 5"
     "curl failed" "exit code 28" "connection timed out"
     "could not resolve host" "connection refused" "network is unreachable"
@@ -439,11 +440,11 @@ number would be a guess."
 Only the error records count: a tool output that quotes a provider message
 is not a failure of the provider, and a run the provider stopped is a run
 that was never measured."
-  (cl-find-if
+  (cl-some
    (lambda (record)
-     (and (equal (alist-get 'type record) "error")
-          (yeah-bench--provider-error
-           (format "%s" (alist-get 'payload record)))))
+     (when (equal (alist-get 'type record) "error")
+       (yeah-bench--provider-error
+        (format "%s" (alist-get 'payload record)))))
    (yeah-bench--journal-records path)))
 
 (defun yeah-bench--journal-unfinished (path)
@@ -874,17 +875,18 @@ recorded as a failure."
     (when task
       (let* ((root (make-temp-file "yeah-bench-provider-" t))
              (journal (expand-file-name "bench.jsonl" root)))
-        (unwind-protect
-            (progn
-              (dolist (payload '("(:type \"overloaded_error\" :http_code \"529\")"
-                                  "Curl failed with exit code 28. See Curl manpage for details."))
+      (unwind-protect
+          (progn
+            (dolist (payload '("(:type \"overloaded_error\" :http_code \"529\")"
+                              "Curl failed with exit code 28. See Curl manpage for details."
+                              "(:type \"insufficient_balance_error\" :message \"insufficient balance (1008)\" :http_code \"402\")"))
                 (with-temp-file journal
                   (insert (json-encode
                            (list (cons "type" "error")
                                  (cons "payload" payload)))
                           "\n"))
-                (unless (yeah-bench--journal-provider-error journal)
-                  (push (format "the journal of the failure %S was not read as a failure of the provider"
+                (unless (stringp (yeah-bench--journal-provider-error journal))
+                  (push (format "the journal of the failure %S was not read as a failure of the provider named by a marker"
                                 payload)
                         problems)))
               (let* ((workspace (yeah-bench--workspace task))

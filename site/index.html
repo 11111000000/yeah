@@ -1165,6 +1165,7 @@ M-x yeah           ;; service placement; attached opens if the service cannot</c
               <tbody>
                 <tr><th scope="row"><code>passed</code></th><td>The harness ran, and the check of the task exited 0.</td></tr>
                 <tr><th scope="row"><code>failed</code></th><td>The harness ran, and the check of the task exited non-zero.</td></tr>
+                <tr><th scope="row"><code>blocked</code></th><td>The harness ran, but the provider stopped the run — overload, the network, or the balance of the account — so the agent was never measured. Never a pass, never a failure of the agent.</td></tr>
                 <tr><th scope="row"><code>skipped</code></th><td>The harness could not run for a reason that is not the task's fault — no provider, for example. Never a pass, never a failure of the agent.</td></tr>
                 <tr><th scope="row"><code>not-available</code></th><td>The harness or the check is not installed and cannot run.</td></tr>
               </tbody>
