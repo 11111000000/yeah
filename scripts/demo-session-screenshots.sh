@@ -1,21 +1,31 @@
 #!/usr/bin/env bash
 # Demonstration: a "typical user" following the site instructions, opening
-# Yeah inside a fresh project, and asking it to build a simple website.
-# Every stage is captured as a screenshot from Xvfb.
+# Yeah inside a fresh project, and asking it to build an interactive page --
+# a Conway's Game of Life in a single file.  Every stage is captured as a
+# screenshot from Xvfb.
 #
 # What it needs on the host:
 #   Xvfb, ImageMagick `import`, chromium (headless, for the last frame),
-#   emacs 30.2 with gptel and yeah on the load path, an API key the
-#   backend of gptel can use (read from the environment).
+#   emacs 30.2 with gptel on the load path (the nix profile of the host
+#   carries a compatible set), and ZAI_API_KEY in the environment.
 #
 # What it writes into $DEMO:
 #   home/    a throwaway HOME with the init.el of a "typical user"
-#   project/ the project the agent builds the site in
+#   project/ the project the agent builds the page in
 #   screens/ the captured frames
 #
 # The frames that land on the site live in site/assets/screenshots/; this
 # script writes them into $DEMO/screens and a person copies the useful ones.
+#
+# The rule of the set: a frame shows two windows only when the two windows
+# are two different things a person looks at together -- the composer and
+# the session, the session and the approval, the journal and the produced
+# file.  No frame splits one buffer into two windows.
 set -euo pipefail
+
+# The checkout under demonstration: the lib this script ships with, so the
+# frames always show the code of the tree they were shot from.
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 # The tools the demo needs.  A missing tool must say which one, not die
 # with the silent 127 of a name the PATH of this shell does not carry.
@@ -63,12 +73,21 @@ HOME_DIR=$DEMO/home
 PROJECT=$DEMO/project
 SHOTS=$DEMO/screens
 DISPLAY_NUM=:99
+ELPA_DIR=$HOME/.nix-profile/share/emacs/site-lisp/elpa
+# The gptel the service itself runs on: the newest gptel of the editor's
+# elpa directory, the one that names its `gptel-version'.  Its directory
+# alone goes on the load-path -- never the whole elpa tree, whose newest
+# transient is compiled for Emacs 31 and dies on this editor.
+GPTEL_DIR=$(ls -d "$HOME"/.emacs.d/elpa/gptel-* 2>/dev/null | sort | tail -1)
+if [ -z "$GPTEL_DIR" ]; then
+  echo "missing package: gptel (looked in ~/.emacs.d/elpa/gptel-*)"; exit 2
+fi
 
 mkdir -p "$HOME_DIR" "$PROJECT" "$SHOTS"
 find "$SHOTS" -name "*.png" -delete 2>/dev/null || true
 
 # A run starts where a person starts: the project holds only the seed
-# files, and Yeah keeps no sessions of earlier runs.  Without this the
+# file, and Yeah keeps no sessions of earlier runs.  Without this the
 # agent finds last run's files on disk, verifies them and finishes
 # without ever writing -- and the approval frame never happens.
 find "$PROJECT" -type f -not -name README.md -delete 2>/dev/null || true
@@ -81,10 +100,54 @@ export ZAI_API_KEY
 cat > "$PROJECT/README.md" <<'EOF'
 # Tiny site
 
-A tiny landing page for the demo of the Yeah Emacs agent harness.
+A playground for the demo of the Yeah Emacs agent harness.
 EOF
 
+# The task a person types into the composer: interesting enough to fill a
+# journal (a plan, a write, a verification) and visual enough for the
+# rendered frame to be worth looking at.
+cat > "$DEMO/prompt.txt" <<'EOF'
+Build an interactive Conway's Game of Life as a single index.html file in
+this project. Dark background, a canvas grid of cells; click or drag on
+the grid to toggle cells; buttons for Step, Run, Pause, Clear and Random;
+a generation counter. Seed the grid with a glider so the page is alive on
+load. No external libraries, no build step; keep the file small and
+readable.
+EOF
+
+# The init of a "typical user": the packages (the compatible transient and
+# friends of the profile of the editor, the newest gptel of the elpa
+# directory -- -Q skips the site-start that would put them on the
+# load-path, so the demo names the directories itself), then the checkout
+# under demonstration, the model backend and a dark theme, nothing else.
+# The key travels through the environment, never into the file.
+cat > "$HOME_DIR/init.el" <<EL
+(dolist (dir (directory-files "$ELPA_DIR" t "^[^.]+"))
+  (when (file-directory-p dir)
+    (add-to-list 'load-path dir)))
+(add-to-list 'load-path "$GPTEL_DIR")
+(add-to-list 'load-path "$REPO_ROOT/lib")
+(require 'gptel)
+(require 'gptel-openai)
+(require 'yeah)
+(load-theme 'modus-vivendi t)
+(tool-bar-mode -1)
+(push '(fullscreen . fullboth) default-frame-alist)
+(setq gptel-backend
+      (gptel-make-openai "Zai"
+        :host "api.z.ai"
+        :endpoint "/api/coding/paas/v4/chat/completions"
+        :key (getenv "ZAI_API_KEY")
+        :models '(glm-5.3-flash)))
+(setq gptel-model 'glm-5.3-flash)
+EL
+
 shot() {
+  # A moment before the frame: clear the echo area of the demo driver's
+  # own noise (a person's next keystroke would do the same), then take
+  # the whole screen.
+  HOME=$HOME_DIR "$EMACSCLIENT" --no-wait --eval '(message "")' >/dev/null 2>&1 || true
+  sleep 1
   import -display $DISPLAY_NUM -window root "$SHOTS/$1.png"
   echo "shot: $1"
 }
@@ -128,36 +191,60 @@ cat > "$DEMO/open-yeah.el" <<'EL'
 EL
 HOME=$HOME_DIR "$EMACSCLIENT" --no-wait --eval "$(cat "$DEMO/open-yeah.el")" >/dev/null 2>&1
 sleep 5
-shot "02-yeah-open"
 
-# --- 5. Ask for a website ---
-# The person would type this into the composer; the demo queues it
-# through the same path the composer's send uses.
-cat > "$DEMO/ask-switch.el" <<'EL'
+# The person types into the composer: the text of the task, at the end of
+# the empty draft, the way typed text lands.  The state goes through a
+# file: an eval result is echoed in the echo area of the frame.
+cat > "$DEMO/type.el" <<'EL'
 (progn
+  (let ((c (get-buffer "*Yeah Compose*")))
+    (if (not c)
+        (with-temp-file "/tmp/yeah-demo/composer-state" (insert "none"))
+      (with-current-buffer c
+        (goto-char (point-max))
+        (insert (with-temp-buffer
+                  (insert-file-contents "/tmp/yeah-demo/prompt.txt")
+                  (buffer-string)))
+        (goto-char (point-max)))
+      (with-temp-file "/tmp/yeah-demo/composer-state" (insert "open"))))
+  nil)
+EL
+HOME=$HOME_DIR "$EMACSCLIENT" --no-wait --eval "$(cat "$DEMO/type.el")" >/dev/null 2>&1
+composer_state=$(cat "$DEMO/composer-state" 2>/dev/null || echo none)
+if [ "$composer_state" = "open" ]; then
+  # The composer beside the session: two different things on one screen.
+  sleep 1
+  shot "02-yeah-open"
+else
+  echo "warning: no composer appeared; frame 02 skipped"
+fi
+
+# --- 5. Send (what a person does with C-c C-c in the composer) ---
+cat > "$DEMO/send.el" <<'EL'
+(progn
+  (let ((buffer (get-buffer "*Yeah: project*"))
+        (compose (get-buffer "*Yeah Compose*")))
+    (if compose
+        (with-current-buffer compose (yeah-compose-send))
+      ;; A composer that never opened: the ask command of the journal is
+      ;; the path a person falls back to.
+      (when buffer
+        (with-current-buffer buffer
+          (yeah-product-ask
+           (with-temp-buffer
+             (insert-file-contents "/tmp/yeah-demo/prompt.txt")
+             (buffer-string)))
+          (goto-char (point-max))))))
+  ;; One window after the send: the composer is gone, and a window left
+  ;; behind would only repeat the session buffer.
   (let ((buffer (get-buffer "*Yeah: project*")))
     (when buffer
       (delete-other-windows)
-      (switch-to-buffer buffer)))
-  (let ((compose (get-buffer "*Yeah Compose*")))
-    (when compose (kill-buffer compose)))
+      (switch-to-buffer buffer)
+      (goto-char (point-max))))
   nil)
 EL
-HOME=$HOME_DIR "$EMACSCLIENT" --no-wait --eval "$(cat "$DEMO/ask-switch.el")" >/dev/null 2>&1
-sleep 1
-cat > "$DEMO/ask-yeah.el" <<'EL'
-(progn
-  (let ((buffer (get-buffer "*Yeah: project*"))
-        (prompt (with-temp-buffer
-                  (insert-file-contents "/tmp/yeah-demo/prompt.txt")
-                  (buffer-string))))
-    (when buffer
-      (with-current-buffer buffer
-        (yeah-product-ask prompt)
-        (goto-char (point-max)))))
-  nil)
-EL
-HOME=$HOME_DIR "$EMACSCLIENT" --no-wait --eval "$(cat "$DEMO/ask-yeah.el")" >/dev/null 2>&1
+HOME=$HOME_DIR "$EMACSCLIENT" --no-wait --eval "$(cat "$DEMO/send.el")" >/dev/null 2>&1
 sleep 3
 shot "03-yeah-prompt"
 
@@ -166,9 +253,6 @@ shot "03-yeah-prompt"
 # frame waits for a request the person has not answered yet -- an
 # approval buffer whose `yeah-approval--decided' is still nil -- instead
 # of guessing a moment.
-# The state goes through a file: an eval result is echoed in the echo
-# area of the frame, and a poll that answers every two seconds would
-# paint "nonono..." across the picture.
 cat > "$DEMO/pending.el" <<'EL'
 (let ((a (get-buffer "*Yeah Approval*")))
   (with-temp-file "/tmp/yeah-demo/pending-state"
@@ -178,7 +262,7 @@ cat > "$DEMO/pending.el" <<'EL'
               "no"))))
 EL
 approval_pending=false
-for _ in $(seq 1 150); do
+for _ in $(seq 1 270); do
   sleep 2
   HOME=$HOME_DIR "$EMACSCLIENT" --no-wait --eval "$(cat "$DEMO/pending.el")" >/dev/null 2>&1 || true
   state=$(cat "$DEMO/pending-state" 2>/dev/null || echo no)
@@ -202,7 +286,10 @@ HOME=$HOME_DIR "$EMACSCLIENT" --no-wait --eval "
 $(cat "$DEMO/approval-view.el")" >/dev/null 2>&1
 sleep 2
 shot "04-yeah-approval"
-$approval_pending || echo "warning: no pending approval appeared; frame 04 shows the session as it is"
+if ! $approval_pending; then
+  echo "no pending approval appeared in nine minutes; the frames would lie -- stopping"
+  exit 3
+fi
 
 # Approve for the session (what a person does by pressing `s').
 HOME=$HOME_DIR "$EMACSCLIENT" --no-wait --eval "
@@ -210,32 +297,104 @@ HOME=$HOME_DIR "$EMACSCLIENT" --no-wait --eval "
     (when a
       (with-current-buffer a
         (yeah-approval-allow-session))))" >/dev/null 2>&1
-sleep 2
-shot "05-yeah-approved"
 
-# --- 7. Snapshots while the turn keeps working ---
-# One window only: the session buffer, at the end.  A second window left
-# behind by the approval would duplicate the same buffer in both windows.
-cat > "$DEMO/work-view.el" <<'EL'
+# The phase of the run travels through a file: the marker lives in the
+# header line of the journal, and a poll that echoes its answer would
+# paint itself into the picture.  The same eval also keeps one window:
+# a window a tool leaves behind would split the frame for nothing.
+cat > "$DEMO/poll.el" <<'EL'
 (progn
-  (let ((a (get-buffer "*Yeah Approval*")))
-    (when a
-      (with-current-buffer a
-        (yeah-approval-allow-session))))
-  (let ((b (get-buffer "*Yeah: project*")))
-    (when b
+  (let ((buffer (get-buffer "*Yeah: project*")))
+    (when buffer
       (delete-other-windows)
-      (with-current-buffer b (goto-char (point-max)))
-      (switch-to-buffer b))))
+      (switch-to-buffer buffer)
+      (goto-char (point-max))))
+  (let ((b (get-buffer "*Yeah: project*"))
+        (a (get-buffer "*Yeah Approval*")))
+    (with-temp-file "/tmp/yeah-demo/run-state"
+      (insert (if (and a (boundp 'yeah-approval--decided)
+                       (not (buffer-local-value 'yeah-approval--decided a)))
+                  "pending-approval"
+                (if (not b)
+                    "no-session"
+                  (let* ((h (with-current-buffer b header-line-format))
+                         (text (if (stringp h) h (format "%s" h))))
+                    (cond
+                   ((string-match-p "awaiting-approval" text) "awaiting-approval")
+                   ((string-match-p "\\<completed\\_>" text) "completed")
+                   ((string-match-p "\\<failed\\_>" text) "failed")
+                   ((string-match-p "\\<running\\_>" text) "running")
+                     (t "unknown"))))))))
+  nil)
 EL
-for i in 06 07 08 09 10 11 12; do
-  sleep 12
-  HOME=$HOME_DIR "$EMACSCLIENT" --no-wait --eval "$(cat "$DEMO/work-view.el")" >/dev/null 2>&1
-  sleep 1
-  shot "$i-yeah-work"
+
+# The person sits at the keyboard: every approval the harness asks for
+# while the frames are being made, the person answers with `s' -- allow
+# for the session -- the way frame 04 was answered.
+answer_approval() {
+  HOME=$HOME_DIR "$EMACSCLIENT" --no-wait --eval "
+    (let ((a (get-buffer \"*Yeah Approval*\")))
+      (when (and a (boundp 'yeah-approval--decided)
+                 (not (buffer-local-value 'yeah-approval--decided a)))
+        (with-current-buffer a
+          (yeah-approval-allow-session))))" >/dev/null 2>&1 || true
+}
+
+# --- 7. After the approval: the run goes back to work ---
+# The person answered frame 04, but the very next approval may already be
+# waiting (a bash command right after the write): the person answers it
+# the same way.  Frame 05 is the first moment the header says running
+# again -- one window, the session only.
+after_approval=false
+for i in $(seq 1 90); do
+  sleep 2
+  HOME=$HOME_DIR "$EMACSCLIENT" --no-wait --eval "$(cat "$DEMO/poll.el")" >/dev/null 2>&1 || true
+  state=$(cat "$DEMO/run-state" 2>/dev/null || echo unknown)
+  if [ "$state" = "pending-approval" ]; then answer_approval; fi
+  if [ "$state" = "running" ] && [ "$i" -ge 3 ]; then
+    sleep 1
+    shot "05-yeah-approved"
+    after_approval=true
+    break
+  fi
+  if [ "$state" = "completed" ] || [ "$state" = "failed" ]; then
+    break
+  fi
+done
+$after_approval || echo "warning: no running moment after the approval; frame 05 skipped"
+
+# --- 8. The turn ends: wait for it, not guess it ---
+for _ in $(seq 1 300); do
+  HOME=$HOME_DIR "$EMACSCLIENT" --no-wait --eval "$(cat "$DEMO/poll.el")" >/dev/null 2>&1 || true
+  state=$(cat "$DEMO/run-state" 2>/dev/null || echo unknown)
+  if [ "$state" = "pending-approval" ]; then answer_approval; fi
+  if [ "$state" = "completed" ] || [ "$state" = "failed" ]; then
+    break
+  fi
+  sleep 2
 done
 
-# --- 8. Side-by-side: Yeah buffer + the produced index.html ---
+# --- 9. The journal view: the same session, every block ---
+# The `v' key flips the journal between the chat view (the bookkeeping of
+# the run folded into quiet lines) and the journal view (every block).
+# The frame shows the full journal of the finished run, then flips the
+# view back for the frame that follows.
+cat > "$DEMO/journal-view.el" <<'EL'
+(progn
+  (let ((buffer (get-buffer "*Yeah: project*")))
+    (when buffer
+      (delete-other-windows)
+      (switch-to-buffer buffer)
+      (goto-char (point-max))
+      (yeah-journal-toggle-view)))
+  nil)
+EL
+HOME=$HOME_DIR "$EMACSCLIENT" --no-wait --eval "$(cat "$DEMO/journal-view.el")" >/dev/null 2>&1
+sleep 3
+shot "06-yeah-work"
+HOME=$HOME_DIR "$EMACSCLIENT" --no-wait --eval "$(cat "$DEMO/journal-view.el")" >/dev/null 2>&1
+sleep 2
+
 cat > "$DEMO/final-view.el" <<'EL'
 (progn
   (let ((yeah (get-buffer "*Yeah: project*"))
@@ -255,13 +414,13 @@ cat > "$DEMO/final-view.el" <<'EL'
 EL
 HOME=$HOME_DIR "$EMACSCLIENT" --no-wait --eval "$(cat "$DEMO/final-view.el")" >/dev/null 2>&1
 sleep 3
-shot "13-final"
+shot "07-yeah-final"
 
-# --- 9. The rendered site (Chromium, headless) ---
-chromium --headless --disable-gpu --no-sandbox --window-size=1280,900 \
-  --screenshot="$SHOTS/14-site-preview.png" \
+# --- 10. The rendered page (Chromium, headless) ---
+chromium --headless --disable-gpu --no-sandbox --hide-scrollbars --window-size=1440,900 \
+  --screenshot="$SHOTS/08-site-preview.png" \
   "file://$PROJECT/index.html" >/dev/null 2>&1
-echo "shot: 14-site-preview"
+echo "shot: 08-site-preview"
 
 kill $EMACS_PID 2>/dev/null || true
 echo "done"

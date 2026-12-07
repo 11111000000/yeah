@@ -615,7 +615,8 @@
             The pictures below are frames of a real Yeah session, driven by
             <code>glm-5.3-flash</code> through the harness.  A person follows
             the site instructions, installs Yeah into a clean Emacs, opens a
-            project, and asks the agent for a tiny landing page.  Emacs runs on
+            project, and asks the agent for an interactive Conway's Game of
+            Life -- a single file, no libraries, no build step.  Emacs runs on
             a virtual display, so the pictures are the editor as the person
             sees it.  Every tool that changes the world goes through a
             permission prompt; the person answers it, and the harness keeps the
@@ -634,9 +635,9 @@
             <figure class="shot">
               <a class="shot__open" href="assets/screenshots/02-yeah-open.png" title="Open at full size">
                 <img class="shot__img" src="assets/screenshots/02-yeah-open.png"
-                     alt="A fresh Yeah session opens the composer first: the header names the send keys, and the session sits behind it.">
+                     alt="A fresh Yeah session opens the composer first: the task is typed in, and the session sits beside it.">
               </a>
-              <figcaption class="shot__caption"><span class="face-comment">;; 2</span> <code>M-x yeah-attached</code> opens the session — and a fresh one starts in the composer: the input is the first thing on the screen. The header line names the placement, the profile and the model.</figcaption>
+              <figcaption class="shot__caption"><span class="face-comment">;; 2</span> <code>M-x yeah-attached</code> opens the session — and a fresh one starts in the composer: the input is the first thing on the screen, the task typed in. The header line names the placement, the profile and the model.</figcaption>
             </figure>
 
             <figure class="shot">
@@ -658,17 +659,17 @@
             <figure class="shot">
               <a class="shot__open" href="assets/screenshots/05-yeah-approved.png" title="Open at full size">
                 <img class="shot__img" src="assets/screenshots/05-yeah-approved.png"
-                     alt="The Yeah buffer showing the model's reasoning, the read of README.md and the plan of the two files.">
+                     alt="The run after the approval: the write landed, the reasoning streams by, and a model that reports instead of acting gets a nudge.">
               </a>
-              <figcaption class="shot__caption"><span class="face-comment">;; 5</span> The run after the approval: the read result, the reasoning, and the plan of the two files.</figcaption>
+              <figcaption class="shot__caption"><span class="face-comment">;; 5</span> The run after the approval: the write landed, the reasoning streams by — and a model that reports instead of acting gets a nudge back to the tools.</figcaption>
             </figure>
 
             <figure class="shot">
               <a class="shot__open" href="assets/screenshots/06-yeah-work.png" title="Open at full size">
                 <img class="shot__img" src="assets/screenshots/06-yeah-work.png"
-                     alt="The Yeah buffer mid-run, showing todos, approvals and the next write awaiting approval.">
+                     alt="The journal view of the same session: every request, every tool result, append-only.">
               </a>
-              <figcaption class="shot__caption"><span class="face-comment">;; 6</span> Mid-run: the todo list, the approvals, and the next write waiting for a person.</figcaption>
+              <figcaption class="shot__caption"><span class="face-comment">;; 6</span> The journal view, <code>v</code>: every request, every tool result of the run, append-only — the verification reads as data, not prose.</figcaption>
             </figure>
 
             <figure class="shot">
@@ -682,9 +683,9 @@
             <figure class="shot shot--wide">
               <a class="shot__open" href="assets/screenshots/08-site-preview.png" title="Open at full size">
                 <img class="shot__img" src="assets/screenshots/08-site-preview.png"
-                     alt="The produced landing page rendered in a browser: the hero, three tea cards and their prices.">
+                     alt="The produced page rendered in a browser: a dark canvas Game of Life, the Step, Run, Pause, Clear and Random buttons, and the generation counter.">
               </a>
-              <figcaption class="shot__caption"><span class="face-comment">;; 8</span> The page the session wrote, rendered: a hero, three tea cards, prices.</figcaption>
+              <figcaption class="shot__caption"><span class="face-comment">;; 8</span> The page the session wrote, rendered: a canvas Game of Life, a glider alive on load, the controls and the generation counter.</figcaption>
             </figure>
           </div>
 
