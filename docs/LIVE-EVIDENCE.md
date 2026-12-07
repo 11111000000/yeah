@@ -4099,3 +4099,72 @@ provider.  The comparison of the standing set stays
 **invalid-for-parity** — no task actually ran on either side — and no
 number of this day may be quoted as a verdict about parity.  The
 measurement will answer when the provider has balance again.
+
+## The first comparison on parity-set-v1 — three runs on glm-4.5-air of the third account (2026-12-07)
+
+The MiniMax account of the morning had no balance (the section above), so
+the stand moved to the cheap junior model of the third Z.ai account:
+**glm-4.5-air**, the cheapest model of the catalog of the account
+(0.2 in, 1.1 out per million tokens), on the account that is named
+`zai_coding_3` in pi and `$ZAI3_API_KEY` in the environment.  Both sides
+ran on the same account and the same host: Yeah through
+`api.z.ai/api/paas/v4/chat/completions` (the OpenAI-compatible endpoint
+the bench names with `YEAH_TEST_ENDPOINT`), pi through its provider
+`zai_coding_3` (the same host and key, the anthropic-messages dialect).
+The smoke test passed on both sides first: one task, `write-new-file`,
+both harnesses green (`bench/results/20261207T075838Z.jsonl`).
+
+Three independent full runs followed, the twenty-one tasks of
+`parity-set-v1`, the same model, account and host on both sides:
+
+| Run (UTC) | Yeah | pi | Yeah tokens in / out | Yeah wall | pi wall |
+|---|---|---|---|---|---|
+| 07:59 | 21 of 21 | 21 of 21 | 349 001 / 32 997 | 641 s | 323 s |
+| 08:16 | 21 of 21 | 21 of 21 | 342 393 / 24 286 | 551 s | 347 s |
+| 08:31 | 21 of 21 | 21 of 21 | 399 810 / 44 205 | 773 s | 333 s |
+
+The rule of `docs/PLAN.md` §13, applied to the published comparison:
+
+- **validity** — the same model (glm-4.5-air), the same account (the
+  third, ZAI3) and the same host (api.z.ai) on both sides, and every one
+  of the twenty-one tasks actually ran on each side (the rule asks for
+  fourteen);
+- **the noise rule** — the raw difference of every run is 0, two tasks
+  or fewer, so one run does not decide: the comparison repeated to three
+  independent runs;
+- **the aggregate** — Yeah passed 63 of 63 and pi 63 of 63: the floor of
+  51 of 63 is met, and the aggregate is within three tasks of the
+  comparator's (the difference is 0).
+
+**Parity holds on `parity-set-v1` with glm-4.5-air of the third
+account.**  The costs: Yeah spent 1 091 204 input and 101 488 output
+tokens over the three runs — about $0.33 at the price of the catalog —
+and the median wall clock per passed task is 26.1 s for Yeah against
+14.5 s for pi, under the 2× bar of the `cost-flag`; the tokens of pi are
+not readable by the runner (pi writes no journal the runner reads), so
+the token half of the cost rule could not be computed and no number is
+invented for it.
+
+Two limits travel with the verdict, and neither is hidden:
+
+1. **The ceiling.**  Both sides passed 21 of 21 in all three runs: the
+   rule is met, and the margin is not measured — the set does not
+   discriminate between the harnesses at this model.  A comparison that
+   would show a margin needs either a harder set or a weaker model, and
+   the set is the standing one.
+2. **The dialect of the endpoint.**  Yeah speaks the OpenAI-compatible
+   endpoint of api.z.ai and pi the anthropic-messages endpoint of the
+   same host, with the same key and the same model — the same difference
+   of shape the pilot of 2026-11-24 had (Yeah on the chat endpoint of
+   MiniMax, pi on the anthropic endpoint of the same provider).  If the
+   owner reads «the same endpoint» as the literal same path, this
+   comparison does not satisfy that reading; the pilot precedent reads
+   it as the same provider, account and model.
+
+The verdict is of this model and this account, not of
+MiniMax-M3.1-Flash: the MiniMax comparison waits for the balance of that
+account.  The evidence of the runs is
+`bench/results/20261207T075937Z.jsonl`,
+`bench/results/20261207T081606Z.jsonl` and
+`bench/results/20261207T083119Z.jsonl`, with the journals of the Yeah
+runs next to them; the per-run records stay out of git by convention.
