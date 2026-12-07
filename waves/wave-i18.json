@@ -1,0 +1,31 @@
+{
+  "id": "wave-i18",
+  "title": "the balance of the provider is not the failure of the agent",
+  "intent": "The first attempt to measure the standing set parity-set-v1 (2026-12-07) was stopped by the provider on both sides with HTTP 402 insufficient balance: the journals of Yeah hold the error record of it, and pi answers the same words in its own output.  The runner of that day wrote every row as failed, for two reasons that the runs measured.  (1) The markers of the provider knew the overload and the network and did not know the balance.  (2) The reader of the journal returned the record it found and not the marker inside it, and the classification of blocked asks for a string -- so the Yeah side could not have been blocked even for a 529: the self-check tested the two halves apart (a fake harness that hands the marker as a string, and a journal reader asked only for non-nil), and the two halves never met on the real road.  A measurement that blames the agent for the wallet of the provider measures nothing.  The wave adds the balance to the markers, makes the reader of the journal return the marker it found, teaches the self-check the payload of the day (and asks the journal reader for a string, not for a record), and adds the canary that drives the whole road: the payload, the journal, the tool-output negative, and the measurement that answers blocked whatever its check said.",
+  "touches": [
+    "bench/run-bench.el",
+    "bench/README.md",
+    "tests/checks/check-a-run-the-providers-balance-stops-is-blocked.el",
+    "site/index.html",
+    "docs/STATUS.md",
+    "docs/LIVE-EVIDENCE.md",
+    "spec.json",
+    "AGENTS.md",
+    "waves/wave-i18.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-a-run-the-providers-balance-stops-is-blocked.el",
+    "./scripts/dev bench",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "a-run-the-providers-balance-stops-is-blocked"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the balance is a state of the account and not a failure of the provider, and an account without money is a reason to fix the account, not the runner.  The answer: the row does not say the provider is broken; it says the agent was never measured -- a number that counts a run the provider stopped as a failure of the agent is a lie about the agent, whatever the cause of the stop.  The second objection: a tool output that quotes the words of the balance would let a failed check hide behind the marker.  The answer: only the error records count, the canary writes the same payload into a tool-end record and demands nil, and the blocked row does not erase the exit of the check -- the reason names the provider and the check together.  The third objection: the self-check already claimed the rule, so the wave proves what was already green.  The answer: the self-check tested the halves apart and the halves never met -- the canary drives the journal, the marker, the classification and the row in one road, and it is the canary that caught the record-versus-marker defect of the journal reader, a defect the old self-check could not see.  The fourth objection: the active map grows to 41, one claim over the budget of 40.  The answer: the budget is the advisory of the method that wave 165 named an open decision of the owner, the map itself says so in its next line, and trimming the map is the owner's decision -- the wave does not make it silently.",
+  "refuted_by": "a journal whose error record carries insufficient_balance_error is read as no failure of the provider, or a measurement of such a run is recorded as failed",
+  "note": "Measurements.  The canary passes in 196 ms (2026-12-07, ./scripts/dev check tests/checks/check-a-run-the-providers-balance-stops-is-blocked.el), and it is the canary that found the older half of the defect: on the tree before the fix it answered that the journal was not read as a failure of the provider, that the runner recorded failed, and that the row did not name the provider -- three failures out of a payload the markers already knew, because the journal reader returned the record and not the marker.  The control bites with the words of the check: the sed that takes the markers of the balance out of the list makes the canary fall with four real assertions (the payload, the journal, the measurement, the row), and mathc proves it in its own copy: negative control proven, subject changed, verifier exited 1 (2026-12-07, ./scripts/dev gate-fast, MATHC_WORKERS=1, the claim holds, 1.7 s).  The self-check: 21 tasks, every check fails before the work, a harness without a key is skipped, a run the provider stopped is blocked, the filter selects what it is asked for (2026-12-07, ./scripts/dev bench, 2.4 s).  The unit suite: 624 tests, 624 results as expected, 0 unexpected (2026-12-07, ./scripts/dev ert tests/unit/*.el, 14.8 s).  The byte-compilation is clean.  The live answer of the day: after the wave, the same provider and the same 402 answer 42 rows blocked -- 21 of Yeah and 21 of pi -- and every reason names insufficient_balance_error (2026-12-07, bench/results/20261207T074040Z.jsonl, the journals of the Yeah runs next to it); the comparison is invalid-for-parity, no task actually ran, and the three runs of the day (07:32, 07:34, 07:40) are written down in docs/LIVE-EVIDENCE.md with the operator error of the first attempt named.  The map of the method: the claim holds, and the map says in its own words that one active claim exceeds the budget of 40 -- the trimming is the decision of the owner.",
+  "made_by": "codex"
+}

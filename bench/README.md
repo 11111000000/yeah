@@ -127,13 +127,16 @@ agent.
 |---|---|
 | `passed` | the harness ran and the check of the task exited 0 |
 | `failed` | the harness ran and the check of the task exited non-zero |
+| `blocked` | the harness ran, but the provider stopped the run — overload, the network, or the balance of the account — so the agent was never measured; it is neither a pass nor a failure of the agent |
 | `skipped` | the harness could not run for a reason that is not the task's fault, for example `no provider` |
 | `not-available` | the harness or the check is not installed or cannot run |
 
 The runner never invents a pass.  A harness that could not run is `skipped` or
-`not-available`, with the reason in the record.  The self-check enforces
-this rule: it runs the Yeah harness without credentials and fails when a
-record says `passed`.
+`not-available`, with the reason in the record; a harness whose run the
+provider stopped is `blocked`, whatever its check said.  The self-check
+enforces both rules: it runs the Yeah harness without credentials and fails
+when a record says `passed`, and it reads a journal whose provider failed
+and fails when the row does not answer `blocked`.
 
 ## The results
 

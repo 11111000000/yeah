@@ -4054,3 +4054,48 @@ calls succeeded — but the string-versus-number typing of the sensor's
 own arguments is the next friction of the loop, and it cost four calls
 in a twelve-call run.  The journal of the run lives in the temporary
 directory of the session; it is evidence, not part of the repository.
+
+## The live runs of 2026-12-07 — the provider without balance, and the row that answers it
+
+The first attempt to measure the standing set `parity-set-v1` (the
+twenty-one tasks of `bench/manifest.el`, the thresholds of
+`docs/PLAN.md` §13) met a provider that answered both sides with
+HTTP 402:
+
+```json
+{"type":"error","payload":"(:type \"insufficient_balance_error\" :message \"insufficient balance (1008)\" :http_code \"402\")"}
+```
+
+Three runs were taken, and none of them is a comparison.
+
+| When | What ran | What the rows said | What was true |
+|---|---|---|---|
+| 07:32 | both harnesses, the gptel path not named | Yeah `not-available` (cannot open load file: gptel), pi `failed` | invalid twice: the Yeah side never started (an operator error), and pi answered 402 in its own output |
+| 07:34 | Yeah only, the gptel path named | 21 rows `failed`, each journal holds the error record above | the provider stopped every run before the model was measured; the runner blamed the agent |
+| 07:40 | both harnesses, after wave i18 | 42 rows `blocked`, every reason names `insufficient_balance_error` | the same provider, the same 402 — and the rows now say who stopped the run |
+
+The manual control on the side of pi names the cause outside the harness:
+
+```sh
+pi auth check --model 'minimax_coding_plan/MiniMax-M3.1-Flash' --json
+# {"status":"ready","provider":"minimax_coding_plan","authType":"api_key"}
+pi -p --provider minimax_coding_plan --model MiniMax-M3.1-Flash 'Reply with exactly one word: pong'
+# 402 {"type":"error","error":{"type":"insufficient_balance_error","message":"insufficient balance (1008)"},...}
+```
+
+The configuration is ready; the account has no balance.  The evidence of
+the runs is `bench/results/20261207T073238Z.jsonl`,
+`bench/results/20261207T073441Z.jsonl` and
+`bench/results/20261207T074040Z.jsonl` with the journals of the Yeah runs
+next to them; the per-run records stay out of git by convention.
+
+What the day measured is the runner, not the agents: the markers of the
+provider knew the overload and the network and did not know the balance,
+and the reader of the journal returned the record instead of the marker,
+so the Yeah side could not have been `blocked` even for a 529.  Wave i18
+repairs both halves, and the canary of the claim drives the whole road:
+the journal, the marker, the measurement, and the row that names the
+provider.  The comparison of the standing set stays
+**invalid-for-parity** — no task actually ran on either side — and no
+number of this day may be quoted as a verdict about parity.  The
+measurement will answer when the provider has balance again.

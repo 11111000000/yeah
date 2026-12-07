@@ -7100,6 +7100,29 @@
       "register": "judgment",
       "control": "sed -i 's/at least 17 of 21 tasks and at least/at least 21 of 21 tasks and at least/' bench/README.md",
       "waiver": null
+    },
+    {
+      "id": "a-run-the-providers-balance-stops-is-blocked",
+      "text": "The runner of the benchmark records a run whose provider answered insufficient balance as blocked and not as a failure of the agent. The runs of 2026-12-07 met the shape on both sides -- HTTP 402, the error record in the journal of Yeah, the same words in the output of pi -- and the runner of that day wrote every row as failed; a measurement that blames the agent for the wallet of the provider measures nothing.",
+      "scope": [
+        "bench/run-bench.el",
+        "tests/checks/check-a-run-the-providers-balance-stops-is-blocked.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-run-the-providers-balance-stops-is-blocked.el"
+        }
+      ],
+      "falsifier": "a journal whose error record carries insufficient_balance_error is read as no failure of the provider, or a measurement of such a run is recorded as failed",
+      "register": "fact",
+      "control": "sed -i '/\"insufficient_balance_error\" \"insufficient balance\"/d' bench/run-bench.el",
+      "waiver": null
     }
   ]
 }
