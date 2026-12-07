@@ -1,24 +1,37 @@
 {
   "id": "wave-i10",
-  "title": "the nudge names a tool that cannot change the world",
-  "intent": "The live run of 2026-12-01 was nudged at 03:30:05 with the words `Make this call now: edit, with the path argument.'  The run was a task of reading -- the model had read every file it wanted to read, and the next tool of the registry that takes a path was the tool that writes.  The model spent the next eight minutes on the defect it had found and edited the repository of the person, and the run ended with a verdict that said that the work was never finished.  The nudge named the tool because the nudge names the first tool of the registry that the run has not called yet and that takes a path, and the docstring of that rule called such a tool the cheapest safe way to touch the project for real.  It is not safe: it writes.  The wave makes the nudge name only a tool that cannot change the world -- a tool of the kind read, of the kind search or of the kind fetch -- and it says in the specification why: a nudge that asks the model to write is a write.  The check of the wave plays two runs: a run whose registry holds a tool that writes and a tool that reads, where the nudge names the tool that reads and does not name the tool that writes, and a run whose registry holds a tool that writes and nothing else, where the nudge names no tool at all.",
+  "title": "the defects the live session of 2026-12-07 proved: the unusable type, the unbounded MCP call, the invisible mode",
+  "intent": "The session session-2-89f9e9 of 2026-12-07 (the task 'го билдмод', 13:52:44-14:22:44 UTC) died of three kernel defects that the journal of the session holds.  The model called the imported tool mcp--paseo--list_agents eight times between 13:56:33 and 13:57:07 and every call was refused with 'arg 5 (statuses) expected t' -- the schema of the server names an array, the mapping of the client names the unknown type t, and the type check of the registry rejected every value of it.  The ninth call passed nil through the check at 13:57:37 and the HTTP transport never delivered an answer: the client asks for application/json and text/event-stream, but its reader reads only the data: lines of a stream, so a plain-JSON body, a non-2xx status and a socket that died before the head are all silence, and no timer bounded the wait -- the run sat from 13:57:37 to 14:22:44 and ended with 'deadline exceeded'.  Before the calls, the model had already spent the first fifteen minutes of the turn discovering that the client had switched the session to the build mode at 13:52:11 -- a fact the journal holds and the conversation does not.  The wave repairs all three: the type t accepts any value (the mapping of the client documents the promise), every imported tool declares a timeout the scheduler applies, the HTTP transport delivers plain JSON and reports bad statuses and dead sockets and ends itself at its bound, and the system prompt names the mode of the session.",
   "touches": [
-    "lib/yeah-turn.el",
-    "tests/checks/check-the-nudge-names-a-tool-that-cannot-change-the-world.el",
+    "lib/yeah-tools.el",
+    "lib/yeah-mcp-client.el",
+    "lib/yeah-mcp-http.el",
+    "lib/yeah-acp.el",
+    "tests/unit/test-yeah-tools-type-check.el",
+    "tests/unit/test-yeah-mcp-http-answer-shapes.el",
+    "tests/unit/test-yeah-mcp-tool-timeout.el",
+    "tests/unit/test-yeah-acp-mode-prompt.el",
     "spec.json",
     "docs/PLAN.md",
+    "docs/STATUS.md",
+    "docs/LIVE-EVIDENCE.md",
+    "docs/SESSION-REVIEW-2026-12-07.md",
     "waves/wave-i10.json"
   ],
   "checks": [
-    "./scripts/dev check tests/checks/check-the-nudge-names-a-tool-that-cannot-change-the-world.el",
-    "./scripts/dev ert tests/unit/test-yeah-control.el",
-    "./scripts/dev byte-compile-all"
+    "./scripts/dev ert tests/unit/test-yeah-tools-type-check.el",
+    "./scripts/dev ert tests/unit/test-yeah-mcp-http-answer-shapes.el",
+    "./scripts/dev ert tests/unit/test-yeah-mcp-tool-timeout.el",
+    "./scripts/dev ert tests/unit/test-yeah-acp-mode-prompt.el"
   ],
   "claims": [
-    "the-nudge-names-a-tool-that-cannot-change-the-world"
+    "the-unknown-type-of-a-tool-argument-takes-any-value",
+    "the-answer-of-a-mcp-server-over-http-is-always-delivered",
+    "the-call-of-a-mcp-tool-is-bounded",
+    "the-model-is-told-the-mode-of-its-session"
   ],
   "commitment": [],
-  "objection": "The wave filters by the kind that the tool declares, and a tool that declares the kind read and writes is named by the nudge.  The kinds are the declaration of the tool and the checks of the surface of the tools hold every tool to the kind it declares, but nothing holds a tool to the truth of its own declaration: the trust of the registry is the trust of the kernel.  The wave does not change the budget of the nudges and does not end a run that only plans: the run of a model that never acts is ended by the budget of the nudges, and that budget is the decision of the owner.  The wave does not forbid the model to write: the permission system and the profile of the run decide that, and a run in the profile of the build may write as much as it is allowed to.  The wave says one thing: the advice of the harness does not ask for a write, because the advice of the harness is not the decision of the model.",
-  "refuted_by": "the nudge names a tool that can change the world, or the nudge names no tool where the registry of the run holds a tool that cannot change the world, or the nudge names a tool where the registry holds none that cannot",
-  "note": "Measurements.  The nudge of the live run of 2026-12-01 at 03:30:05 named the tool of the edit; the model answered it with eight minutes of diagnosis and a call of the edit that landed in the working tree of main.  The check of the wave runs in 258 ms and passes on the tree of the wave; the control of the claim widens the kinds that the nudge may name (the command is in spec.json), and the check then fails by its own assertion with three failures (exit 1): the nudge names the tool that writes, the nudge does not name the tool that reads, and the nudge names a tool where none may be named.  The unit tests of the control of the run pass unchanged (29 tests, 29 results as expected), including the two that name the tool of the read in the nudge."
+  "objection": "The timeout is a bound, not a fix of the server: a call that ends at its bound still costs the bound in seconds, and the answer the server would have sent after the bound is lost.  The wave accepts that price on purpose -- a run that waits for ever is not a run that waits longer -- and the live cost of the bound is the thirty seconds the plan already pays for the handshake.  The mode in the prompt is a fact, not a control: the client may still change the mode mid-run, and the prompt of the running turn does not change with it; the guidance of the mode at turn-start that S1b plans remains the fuller answer.  The type t accepts any value, which moves the judgement of an array or an object argument to the server -- the server that named the schema judges what fits it, and the registry stays honest about what it does not know.",
+  "refuted_by": "the type check still refuses a value of the type t, or an answer of a shape the reader drops still ends in silence, or an imported tool declares no timeout and an unanswered call still holds the run until the deadline of the run, or the prompt still does not name the mode",
+  "note": "Measurements.  The journal of the session session-2-89f9e9 (1228 events): 8 tool-request/tool-end pairs of mcp--paseo--list_agents with ok:false between 13:56:33 and 13:57:07 UTC, all ending 'arg 5 (statuses) expected t'; the 9th tool-request at 13:57:37 with statuses nil has no tool-end -- the next event of the session is the cancel at 14:22:44 with 'deadline exceeded' (67 tool-requests against 66 tool-ends in the turn).  The mode of the session changed at 13:52:11 ('session-mode' mode build) and the turn of го билдмод began at 13:52:44; the reasoning records of 13:53:11-13:55:09 show the model reading the mode system from the source code to learn what had already happened.  On the tree of the wave: byte-compile-all exit 0; the whole unit suite 640 tests, 0 unexpected (16.3 s); the four new files hold 12 tests, 12 pass (1.2 s).  Every control bites: the control of the type replaces ('t t) with ('t nil) and the type file falls (exit 1); the control of the shapes takes the plain-JSON branch out and the shapes file falls (exit 1); the control of the bound replaces the declared timeout with nil and the timeout file falls (exit 1); the control of the mode binds the mode to the string 'ignored' and the prompt file falls (exit 1)."
 }

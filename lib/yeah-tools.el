@@ -89,12 +89,17 @@ the table or the order, so the run registers and removes its own tools."
 (defsubst yeah-tools--type-check (value type)
   "Non-nil if VALUE matches the declared TYPE symbol."
   (pcase type
-     ('string    (stringp value))
-     ('integer   (integerp value))
-      ('number    (numberp value))
-     ('symbol    (symbolp value))
-     ('boolean   (booleanp value))
-     (_          nil)))
+    ('string    (stringp value))
+    ('integer   (integerp value))
+    ('number    (numberp value))
+    ('symbol    (symbolp value))
+    ('boolean   (booleanp value))
+    ;; The type `t' is what a tool of an MCP server declares for a
+    ;; parameter whose JSON schema names a type the registry does not
+    ;; know (an array, an object): any value the model sends is the
+    ;; value the server receives, and the server judges it.
+    ('t         t)
+    (_          nil)))
 
 (defsubst yeah-tools--string-number (value)
   "Return the number that the string VALUE names, or nil.

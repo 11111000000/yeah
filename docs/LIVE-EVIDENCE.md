@@ -4302,3 +4302,39 @@ The evidence of the runs is `bench/results/20261207T112621Z.jsonl`,
 `bench/results/20261207T114233Z.jsonl` and
 `bench/results/20261207T115702Z.jsonl`, with the journals of the Yeah
 runs next to them; the per-run records stay out of git by convention.
+
+## The live session of 2026-12-07: three kernel defects on one wire
+
+**What happened.** The session `session-2-89f9e9` of the project
+`/home/az/Projects/yeah` (Paseo, provider `yeah`, glm-5.3-flash) held four
+turns between 12:50:13 and 14:22:44 UTC. The turn «го билдмод»
+(13:52:44-14:22:44) ended with `cancel: deadline exceeded` and no `finish`.
+The review of the journal is `docs/SESSION-REVIEW-2026-12-07.md`; the wave
+that repairs what it found is `waves/wave-i10.json`.
+
+**The commands.**
+
+```sh
+J=~/.local/share/yeah/projects/2fc80a2bfeda56cd771c563359c5b8ca5c54883bf93f275c9f6d5ac09e99171c/sessions/session-2-89f9e9.jsonl
+python3 -c "import json,collections as c;L=[json.loads(l) for l in open('$J')];print(collections.Counter(e['type'] for e in L))"
+# 1228 events: tool-request 220, tool-end 219, finish 2, cancel 2
+python3 -c "
+import json
+L=[json.loads(l) for l in open('$J')]
+for e in L:
+    if e.get('type')=='tool-request' and 'list_agents' in str(e.get('tool')):
+        print(e['timestamp'], e.get('args'))"
+# 9 calls 13:56:33-13:57:37; the first 8 end ok:false 'arg 5 (statuses) expected t'
+# the 9th (statuses nil) has no tool-end; the next event is the 14:22:44 cancel
+```
+
+**What it proves.** The wire of a live Paseo session reached the code
+paths the map had held green: the session imported the tools of its MCP
+servers, the scheduler ran them, the journal held every call. What the map
+did not hold was the shape of the world at the edges: an unknown schema
+type arrived and the type check refused every value of it; the server
+answered in a shape the reader dropped and nothing bounded the wait; the
+mode the client switched was written into the journal but never into the
+conversation. Limits: one session, one model, one server; the wave's
+claims hold the repaired behaviour with controls that bite, not the
+server's behaviour.

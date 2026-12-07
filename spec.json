@@ -7128,8 +7128,7 @@
       "id": "the-times-of-the-sessions-are-time-values",
       "text": "The modification time of a session journal is an Emacs time value, not a number: the attached placement finds the latest session by comparing time values and breaking a tie by the name of the file, and the session list renders the time of a journal instead of an empty column.",
       "scope": [
-        "lib/yeah-product.el",
-        "lib/yeah-session-list.el",
+        "lib/yeah-product.el", "lib/yeah-session-list.el",
         "tests/unit/test-yeah-product.el",
         "tests/unit/test-yeah-session-list.el"
       ],
@@ -7147,6 +7146,86 @@
       "falsifier": "the sort of the sessions compares a time value with = or > and dies with wrong-type-argument number-or-marker-p, the tie-break asks car of a string and dies with wrong-type-argument listp, or the Updated column of the session list is empty while the journal has a modification time",
       "register": "fact",
       "control": "sed -i \"s/(time-equal-p left-time right-time)/(= left-time right-time)/\" lib/yeah-product.el",
+      "waiver": null
+    },
+    {
+      "id": "the-unknown-type-of-a-tool-argument-takes-any-value",
+      "text": "a parameter of a tool whose declared type is t, the type that a schema of an MCP server names when the registry does not know it, accepts the value the model sent; a known type still refuses the value it does not name",
+      "scope": [ "lib/yeah-tools.el", "lib/yeah-mcp-client.el" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-tools-type-check.el"
+        }
+      ],
+      "falsifier": "the call of a tool with an argument of the type t is refused with the error about the type of the argument, the way the live call of mcp--paseo--list_agents was refused eight times on 2026-12-07",
+      "register": "fact",
+      "control": "sed -i \"s/('t         t)/('t         nil)/\" lib/yeah-tools.el",
+      "waiver": null
+    },
+    {
+      "id": "the-answer-of-a-mcp-server-over-http-is-always-delivered",
+      "text": "an answer of an MCP server over HTTP reaches the callback of the request whatever shape it came in: a body of application/json, a status that is not a success, a socket that died before the head, and a server that never answers all end the request instead of holding it",
+      "scope": [ "lib/yeah-mcp-http.el", "lib/yeah-mcp-client.el" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-mcp-http-answer-shapes.el"
+        }
+      ],
+      "falsifier": "an answer that arrived in a shape the reader drops is silence: the request never ends and the run waits until its deadline, the way the run of 2026-12-07 waited 25 minutes",
+      "register": "fact",
+      "control": "sed -i 's/(string-prefix-p \"{\"/(string-prefix-p \"ZZZ\"/' lib/yeah-mcp-http.el",
+      "waiver": null
+    },
+    {
+      "id": "the-call-of-a-mcp-tool-is-bounded",
+      "text": "every tool of an MCP server declares a timeout, and a call that the server never answers is closed by the scheduler at that bound with a failure that names the limit",
+      "scope": [ "lib/yeah-mcp-client.el", "lib/yeah-scheduler.el" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-mcp-tool-timeout.el"
+        }
+      ],
+      "falsifier": "an imported tool declares no timeout, and a call that never answers holds the run until the run dies of its deadline",
+      "register": "fact",
+      "control": "sed -i 's/:timeout yeah-mcp-client-call-timeout/:timeout nil/' lib/yeah-mcp-client.el",
+      "waiver": null
+    },
+    {
+      "id": "the-model-is-told-the-mode-of-its-session",
+      "text": "the system prompt of a session names the mode the session is in and what the mode allows, so a mode the client changed mid-session is a fact the model reads and not a refusal it guesses about",
+      "scope": [ "lib/yeah-acp.el" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-acp-mode-prompt.el"
+        }
+      ],
+      "falsifier": "the prompt does not name the mode, and the model learns its mode from refusals or not at all, the way the run of го билдмод on 2026-12-07 spent its turn discovering a change that had already happened",
+      "register": "fact",
+      "control": "sed -i 's/(let ((mode (or (plist-get state :mode) yeah-acp--default-mode)))/(let ((mode \"ignored\"))/' lib/yeah-acp.el",
       "waiver": null
     }
   ]
