@@ -587,124 +587,41 @@ Re-opened when a person says so: the math-coding aim block in AGENTS.md is
 written by `mathc install` and is not edited by hand.
 
 
-## 18. The plan of the open waves — the self-development loop
+## 18. The plan of the open waves — the truth of 2026-12-07
 
-The order below was approved by the owner on 2026-12-03. The goal of the
-sequence is the fixed point of the project (docs/GOALS-2026-11.md, goal E):
-a session of Yeah develops Yeah, and the loop measures itself with its own
-journal. Every wave is a math-coding unit with a control that bites; the
-per-wave gate answers `./scripts/dev gate-fast`, and the full gate runs
-before a merge into `main` (AGENTS.md). The tools of the loop are the
-Emacs-native tools: grep, glob, read, edit, ERT, byte-compile, calc, git —
-the process tool (`make-process`) is the bridge to the operating system
-and the escape hatch, not the working instrument.
+The sequence below replaced the letters S1a-S4 on 2026-12-07 (wave i11):
+the audit of the wave found every letter implemented and closed - S1a in
+the split of 2026-12-03 (wave 182), S1b in the plan-mode loop whose
+acceptance runs as
+`tests/checks/check-a-plan-mode-session-plans-and-finishes.el`, S2 in the
+file scope of `grep`, the `exit_code` and `duration_ms` fields of
+`tool-end` (waves 184 and 187) and the reason a gone job names, S3 in the
+tool `xref-definitions` of `lib/yeah-xref.el`, S4 in the guidance of a
+repeated refusal, the read-only hint of the tools of an MCP server and
+the assisted finish. The closed narrative, with the claims that close
+every letter, lives in `docs/archive/plan-history.md` (section 20). The
+claim `the-plan-of-open-waves-names-what-is-open` keeps this section
+honest: this section names no archived claim, and a wave that closes its
+work moves its letter here and its narrative to the archive.
 
-**S1a — the live plan is readable in one read.** This wave. `docs/PLAN.md`
-keeps only what is live: the baseline, the stage map, the release gates,
-the owner decisions (§13), the open work (§17) and the open waves (this
-section). Everything closed lives in `docs/archive/plan-history.md`. The
-claim: an agent reads the whole plan without truncation; the control
-grows the file past the bound and the check falls by its own assertion.
+**T1 - the uncovered surface of the map.** This is a standing sequence,
+not one wave. The map names the files the claims do not touch
+(`mathc next` walks them one at a time; the first is
+`ELISP_BEST_PRACTICES.md`), and every wave may close a file by giving
+the code it describes a claim with a control that bites. A file that
+stays uncovered is not a defect; a file whose subject changes while its
+claims hold nothing about it is.
 
-**S1b — the vertical slice "Yeah edits Yeah".** The minimal depth of every
-layer the loop needs, in one wave:
+**T2 - the loop measures its own waves.** The practice the letters left
+behind: a wave that runs inside Yeah measures its share of bash calls
+and its refusals through `journal-query`, and the numbers land in the
+note of the wave. Wave i10 ran outside Yeah (a Codex session in Paseo
+that analyzed a Yeah session), so its note carries the journal numbers
+of the session it analyzed instead - the practice bows to the honest
+source of the numbers.
 
-- the risk "session" for run-local tools (`todo`, `run-status`,
-  `job-read`), so plan mode can hold a plan: a profile denies the tools
-  that change the world, and the plan of a run is not the world;
-- a refusal that names the mode, the allowed alternatives and the finish
-  tool, so a refusal leads instead of repeating;
-- the `journal-query` tool on `json-parse-string` over the typed
-  vocabulary of `lib/yeah-events.el` — the sensor of self-analysis, built
-  where the data already has a schema;
-- the `tool-end` fields `exit_code` and `duration_ms` filled on the
-  normal path of completion (wave 184 filled the exit from the metadata
-  of the settled job; wave 187 filled the duration from the time the
-  job started — the session of 2026-12-03 morning had 88 of 88 records
-  without the fields, and the sensor now reads them as fields);
-- the guidance of the mode at turn-start and the nudge that demands the
-  call of `finish`.
-
-The acceptance is a scripted session on the pattern of
-`check-a-run-that-calls-a-refused-tool-ends.el`: a todo in plan mode, the
-live plan read whole, the journal queried, finish through the tool. Any
-refusal or truncation on that path is a red check.
-
-**S2 — the sensor of self-analysis deepens.** `grep` takes a file scope
-and names it; `job-read` says why a job is gone; bash and the process
-tool write `exit_code` and duration into `tool-end` as fields. The
-control reads fields, not substrings.
-
-**S3 — Emacs navigation for self-development.** An xref tool for the
-Elisp kernel: the agent walks the definitions of Yeah like a developer;
-file discovery through project.el.
-
-**S4 — plan mode for the outer world.** The MCP `readOnlyHint` maps to
-the risk `read` (unknown stays denied); a repeated refusal of the same
-tool costs guidance, not budget; the decision of `finish-assisted` stays
-with the owner (§17.2).
-
-From S1b on, the loop eats its own food: every wave measures its share of
-bash calls and its refusals through `journal-query`, and the numbers land
-in the note of the wave.
-
-**S1b-hot — the defects the live session of 2026-12-07 proved.** Done on
-the same day (wave i10). The session `session-2-89f9e9` died of three
-kernel defects, not of the plan's gaps: a tool argument whose MCP schema
-names an array arrived with the type `t` and the type check rejected
-every value of it; an HTTP answer in a shape the reader drops was
-silence, and no timer bounded the wait, so the run sat 25 minutes and
-died of its deadline; the mode the client had switched mid-session was a
-fact of the journal and not of the conversation, and the model spent its
-turn discovering it. Four claims with controls that bite (waves
-`wave-i10.json`); the review of the session is
-`docs/SESSION-REVIEW-2026-12-07.md`. The guidance of the mode at
-turn-start stays with S1b: the prompt names the mode, the change
-mid-run does not rewrite a running turn.
-
-**S5 — the duration of the jobs and the guidance that carries the work.**
-Taken by the owner on 2026-12-03.  A settled job names the milliseconds it
-ran: `duration_ms` next to `exit_code` in the `tool-end` of the journal,
-and `in 0.2 s` in the note the model reads.  The guidance of a mode names
-the tools of the artifacts and the rule that a report in words does not end
-a run; the nudge that answers a report carries the files the run changed,
-and a repeated nudge demands the exact call of `finish`.  The acceptance is
-the scripted-session pattern: a bash call whose journal record carries both
-fields, read back by `journal-query`.
-
-**S6 — the words of the model meet the types of the schema; the exit is
-named at once.**  Taken by the owner on 2026-12-04.  The registry of the
-tools knows the declared `number`, and at the boundary of the check a
-string that names a number enters the tool as the number it names — the
-live run of 2026-12-03 lost four of twelve calls to a string where its
-own sensor wanted a number, and the deeper reading found that `number`
-was not a type the registry knew at all.  The first nudge that answers a
-report names the exact call of `finish` — the evening session spent a
-whole roundtrip of a 4 700-character report between the first and the
-second nudge.  The acceptance: the string tests of the registry, and the
-nudge tests, each with a control that bites.
-
-**S8 — the harness's hand finishes honestly; a restarted service resumes
-the session.**  Decided by the owner on 2026-12-04.  A supervised run whose
-model did the work, reported its result in words, and spent its nudges is
-completed with that report as its summary — and the finish record carries
-`assisted`, so the journal tells the harness's call from the model's.  A
-run that never reported a result still fails.  A service that was
-restarted resumes a session from its journal when the person prompts it
-again: the same id answers, the cwd comes from the header.  The
-`finish-is-the-only-completion-path` claim was amended to name both honest
-completions, and its canary guards the assisted mark.  The acceptance: the
-assisted-finish tests, the resume test, and the rewritten canary, each
-with a control that bites.
-
-**S7 — the model knows which session it lives in.**  Taken by the owner
-on 2026-12-04.  The third run of the harness analyzed a different session
-than the person asked about, and the journal showed the confusion was
-mechanical: the empty path of the model's own journal was taken for a
-path and refused with a false answer, the leftovers of a finished session
-in the root of the repository pointed at the wrong journal, and nothing
-in the context of the run named the session it lived in.  An empty or
-non-string path now reads the journal of the running session; the
-guidance of a run names its session by id and by the path of its journal;
-the leftovers leave the root.  The acceptance: the empty-path test and
-the identity test, each with a control that bites.
+**T3 - the decisions of the owner stay open in section 17.** The
+integration with Paseo waits on the adapter of the orchestrator and on
+the operating model of the service placement (section 17.2 and
+`docs/PASEO-INTEGRATION-PLAN.md` section 5); `finish-assisted` waits in
+section 17.2. No agent decides them silently.

@@ -10466,3 +10466,52 @@ docstring'а переписаны, и каждое определение за �
 `the-journal-carries-turn-boundaries`; полный гейт пропущен решением
 владельца от 2026-12-03 — свежий полный гейт докажет волну вместе с
 остальными.
+
+## 20. The self-development loop of section 18 — closed on 2026-12-07
+
+The live plan carried the letters S1a-S4 as the open sequence of the
+self-development loop from 2026-12-03. The audit of wave i11
+(`waves/wave-i11.json`, 2026-12-07) found every letter implemented and
+closed, while the plan still called the section "this wave" - the
+contradiction the entry point warns about, reported and resolved here by
+moving the narrative to the archive. What closed each letter:
+
+- **S1a - the live plan is readable in one read.** Closed by the split
+  of 2026-12-03 (wave 182): the closed waves moved to this archive, the
+  live plan holds the baseline, the stage map, the release gates, the
+  owner decisions (section 13), the open work (section 17) and the open
+  waves (section 18 of `docs/PLAN.md`).
+- **S1b - the vertical slice "Yeah edits Yeah".** Closed by the claims
+  `plan-mode-holds-a-plan` and `the-loop-runs-in-plan-mode`
+  (archived), whose verifier is the scripted session
+  `tests/checks/check-a-plan-mode-session-plans-and-finishes.el`: a todo
+  in plan mode, the live plan read whole, the journal queried by the
+  fields of its schema, finish through the tool. The pieces: the risk
+  "session" of `lib/yeah-risk.el` holds the todo tools out of the
+  mutating set; the refusal names the mode, the tools of looking that
+  remain and the `finish` tool (`yeah-approval-refusal-reason`);
+  `journal-query` reads the journal by the typed vocabulary of
+  `lib/yeah-events.el`; `tool-end` carries `exit_code` and `duration_ms`
+  (waves 184 and 187); the guidance of the mode rides with the run and
+  the nudge demands the call of `finish`. The live session of
+  2026-12-07 exercised the path: bash refused by name in plan mode,
+  todo and journal-query allowed, finish through the tool.
+- **S2 - the sensor of self-analysis deepens.** Closed: `grep` takes a
+  file scope and names it (`tests/unit/test-yeah-files-grep-file-scope.el`);
+  the reason a gone job names itself ("a job id is only good in the run
+  that started it", `lib/yeah-process.el`); bash and the process tool
+  write `exit_code` and `duration_ms` into `tool-end` as fields, and the
+  sensor reads fields, not substrings.
+- **S3 - Emacs navigation for self-development.** Closed by the tool
+  `xref-definitions` of `lib/yeah-xref.el`: the backend of `xref` names
+  the file of a loaded symbol, the fallback reads the lib of the
+  project, the answer is file:line and the tool only reads.
+- **S4 - plan mode for the outer world.** Closed by the claims
+  `a-repeat-of-a-refusal-costs-a-word-not-a-budget`,
+  `a-declared-look-travels-as-read` and
+  `a-run-that-reported-its-result-finishes-assisted` (all holding).
+
+What the letters left open is the practice, not a wave: the loop eats
+its own food (T2 of the new section 18), and the uncovered surface is
+walked one file at a time (T1). The decisions of the owner stay in
+section 17 (T3).
