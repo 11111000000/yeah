@@ -172,8 +172,29 @@ registered under a name and a declared input shape:
 (yeah-perm-rules-add
  (list :carrier 'session :action "tool" :resource "note_write"
        :effect 'allow))
+```
 
+The variable that names this file is read by the Emacs of the person,
+not by the service: set it in your own init file, before any service
+exists.  A file that is loaded only when the variable already names it
+cannot name itself -- the setq does not belong inside
+`service-init.el`, or the service never learns the file is there:
+
+```elisp
+;; in your init.el, not in service-init.el
 (setq yeah-service-init-file "~/.config/yeah/service-init.el")
+```
+
+And the service Emacs is clean: it starts with `-Q`, and the only
+directory on its load path is the `lib` of Yeah.  A service init file
+that configures gptel puts gptel on its own load path first -- a plain
+`(require 'gptel)` kills the service before its socket exists, and the
+client answers that there is no service while the reason sits in the
+buffer ` *yeah service default*`:
+
+```elisp
+(add-to-list 'load-path "~/.emacs.d/elpa/gptel-<version>")
+(require 'gptel)
 ```
 
 Every run of the service sees the tools this file registered, the model

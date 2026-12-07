@@ -548,3 +548,29 @@ that only counts its output
   finish"; the second is a failure of the checker, and it is reported
   as one.  A clean answer from a tool that was interrupted is a lie the
   next wave builds on.
+
+### §11.22 — an Emacs time value is not a number, and a file name is not a
+list
+
+- **Date:** 2026-12-07 (the attached fallback of `M-x yeah')
+- **Symptom:** a service that did not start fell back to the attached
+  placement, and the fallback died with `wrong-type-argument
+  number-or-marker-p' on a pair like `(1796466506701291292 . 1000000000)':
+  the person got neither placement.
+- **Cause:** `file-attribute-modification-time' returns an Emacs time
+  value -- on this Emacs a cons of nanosecond ticks and the divisor -- and
+  the sort of the sessions compared it with `=' and `>', predicates that
+  take numbers.  The same comparator held a second defect under the first:
+  its tie-break asked `car' of a file name, a string, so two journals that
+  share a second would have died with `wrong-type-argument listp' had the
+  first crash not hidden them.  And the same belief emptied the Updated
+  column of the session list, whose renderer accepted only a number while
+  the index supplies the time value.
+- **Fix:** the sort compares the times with `time-equal-p' and
+  `time-less-p', breaks a tie by the name of the file, and the list
+  renders the time value it is given.
+- **Convention:** a value of `file-attributes' and `current-time' is a
+  time value, not a number: compare it with `time-less-p' and
+  `time-equal-p', and render it with `format-time-string'.  `=' on it is a
+  crash, and `numberp' on it is a silent loss; and `car' is for conses,
+  never for the strings `directory-files' returns.

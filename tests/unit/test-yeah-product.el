@@ -32,6 +32,32 @@
       (should (string-prefix-p (file-name-as-directory yeah-data-home) first))
       (should (= #o700 (logand #o777 (file-modes first)))))))
 
+(ert-deftest yeah-product-latest-session-id-finds-the-newest-journal ()
+  (yeah-product-test--with-project
+    (let* ((sessions (expand-file-name "sessions"
+                                       (yeah-product-session-root project))))
+      (make-directory sessions t)
+      (let ((older (expand-file-name "older.jsonl" sessions))
+            (newer (expand-file-name "newer.jsonl" sessions)))
+        (write-region "" nil older)
+        (write-region "" nil newer)
+        (set-file-times older 1796460000)
+        (set-file-times newer 1796466506)
+        (should (equal "newer" (yeah-product-latest-session-id project)))))))
+
+(ert-deftest yeah-product-latest-session-id-breaks-a-time-tie-by-name ()
+  (yeah-product-test--with-project
+    (let* ((sessions (expand-file-name "sessions"
+                                       (yeah-product-session-root project))))
+      (make-directory sessions t)
+      (let ((first (expand-file-name "a.jsonl" sessions))
+            (second (expand-file-name "b.jsonl" sessions)))
+        (write-region "" nil first)
+        (write-region "" nil second)
+        (set-file-times first 1796466506)
+        (set-file-times second 1796466506)
+        (should (equal "a" (yeah-product-latest-session-id project)))))))
+
 (ert-deftest yeah-product-renders-ask-answer-from-events ()
   (yeah-product-test--with-project
     (setq buffer

@@ -1,0 +1,30 @@
+{
+  "id": "wave-i19",
+  "title": "the start of Yeah: an init file that kills the service, and a fallback that dies of a time",
+  "intent": "The report of the person of 2026-12-07: the latest Yeah does not start -- the service did not come up, and the attached placement that should open instead died with `sort: Wrong type argument: number-or-marker-p, (1796466506701291292 . 1000000000)'. The wave follows both halves. The number first: the pair is an Emacs time value -- nanosecond ticks and the divisor -- and the place that compared it with `=' and `>' is the sort of the journals of `yeah-product-latest-session-id', standing since 2026-11-14: two or more sessions in a project make the fallback of a failed service crash, and `M-x yeah-attached' crashes outright. The same comparator held a second defect under the first: the tie-break asked `car' of a file name, a string, so two journals that share a second would have died with `wrong-type-argument listp' had the first crash not hidden them. And the same belief emptied the Updated column of the session list, whose renderer accepted only a number while the index supplies the time value of `file-attributes'. The service half the person then explained: the README told them to set `yeah-service-init-file' inside the service init file itself -- a file that is loaded only when the variable already names it cannot name itself -- and the service Emacs is clean, so a service init that configures gptel must put gptel on its own load path; without that, `(require 'gptel)' kills the child before the socket exists and the client answers only that there is no service. The wave compares the times as time values, breaks a tie by the name, renders the value the list is given, and rewrites the README so the setq lives in the init of the person and the load path of gptel is named.",
+  "touches": [
+    "lib/yeah-product.el",
+    "lib/yeah-session-list.el",
+    "tests/unit/test-yeah-product.el",
+    "tests/unit/test-yeah-session-list.el",
+    "README.md",
+    "ELISP_BEST_PRACTICES.md",
+    "docs/STATUS.md",
+    "spec.json",
+    "waves/wave-i19.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-product.el tests/unit/test-yeah-session-list.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "the-times-of-the-sessions-are-time-values"
+  ],
+  "commitment": [],
+  "objection": "The first objection: `time-equal-p' and `time-less-p' are another pair of names for `=' and `>', and the fix only renames the crash.  The answer: the time of Emacs is a value of many shapes -- a number of seconds, a list, a cons of ticks and a divisor -- and the arithmetic predicates take numbers only; `time-equal-p' and `time-less-p' take the value, whatever shape it is.  The second objection: the tie-break by name is a new rule the old code never ran.  The answer: the old tie-break asked `car' of a string and could only die; the name of the file is the order the old code intended, and the test pins it.  The third objection: the service half is fixed with words, not code -- the service still dies of a broken init file and says only that there is no service.  The answer: the death is now reproduced and named (the child exits 255 with `Cannot open load file: gptel', and the reason sits in the buffer ` *yeah service default*'), the README names both ends of the road -- where the variable is set, and what the init file must carry for gptel -- and the fallback it used to kill now opens, so the next broken init file is a service question the person can see apart.  Surfacing the output of the child in the message of the failure is the next friction, recorded here rather than built half-named.  The fourth objection: the active map grows to 42, two claims over the advisory budget of 40.  The answer: the budget is the advisory that wave 165 named an open decision of the owner, and trimming the map is the owner's; the wave does not make it silently.",
+  "refuted_by": "the fallback of `M-x yeah' signals wrong-type-argument on the time of a journal, a tie of two journals signals wrong-type-argument listp, the Updated column of the session list is empty while the journal has a modification time, or the README tells the person to set `yeah-service-init-file' inside the service init file itself",
+  "note": "Measurements.  The tests were written first and run on the tree before the fix: 3 of 8 failed -- the newest-journal test and the tie test with wrong-type-argument, the session-list test with an empty string -- and the verifier exited 1 (2026-12-07, ./scripts/dev ert tests/unit/test-yeah-product.el tests/unit/test-yeah-session-list.el).  After the fix: 8 tests, 8 results as expected, 0 unexpected, 0.24 s (same command).  The tie test is the one that found the second defect: with the times made equal, the old tie-break answered `wrong-type-argument listp' on the file name.  The service half, reproduced after the person explained their road: `yeah-service-start' with an extra-eval that loads a service init file whose whole body is `(require (quote gptel))' -- the child exited 255 with `Cannot open load file: No such file or directory, gptel', and the socket never appeared (2026-12-07, emacs -Q --batch -L lib -l yeah-service, a temporary data home, the output read from the buffer of the process).  Without an init file the same start reaches its socket in 0.26 s (2026-12-07, same command from the installed copy at ~/.emacs.d/elpa/yeah, whose sources are newer than its byte-code).  The person's own evidence of the road: the model ran once the gptel section of their init rode inside the service init file and the setq lived in the init of the person (the report of 2026-12-07).  The README now shows both ends and names the buffer that holds the reason of a child that died.",
+  "made_by": "codex"
+}

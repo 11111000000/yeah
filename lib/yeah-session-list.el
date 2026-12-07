@@ -27,9 +27,12 @@
   "Function called with a selected session id.")
 
 (defun yeah-session-list--time (mtime)
-  "Return a readable representation of MTIME."
-  (if (numberp mtime)
-      (format-time-string "%Y-%m-%d %H:%M" (seconds-to-time mtime) t)
+  "Return a readable representation of MTIME.
+MTIME is the modification time of a journal as `file-attributes'
+reports it: an Emacs time value, not a number.  A number is still
+accepted and names seconds since the epoch."
+  (if (and mtime (or (numberp mtime) (consp mtime)))
+      (format-time-string "%Y-%m-%d %H:%M" mtime t)
     ""))
 
 (defun yeah-session-list--entry (session)
