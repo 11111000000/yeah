@@ -4168,3 +4168,59 @@ account.  The evidence of the runs is
 `bench/results/20261207T081606Z.jsonl` and
 `bench/results/20261207T083119Z.jsonl`, with the journals of the Yeah
 runs next to them; the per-run records stay out of git by convention.
+
+## The first wave made through Yeah — wave i20, the live check names the endpoint (2026-12-07)
+
+The fixed point of the project had a number and no wave: 0 of 8 marked
+waves through the kernel (`sh scripts/fixed-point-share`, the morning
+of 2026-12-07).  Wave i20 is the first step, and the check that carries
+it is `tests/live/live-first-through-yeah.el`: it opens a live session
+of the kernel **in the repository of Yeah itself**, gives it a real
+task found by the runs of the day — the live check of the model call
+hardcoded `/v1/chat/completions`, so on api.z.ai it answered HTTP 404 —
+and asks the session to make the check read `YEAH_TEST_ENDPOINT` from
+the environment and verify the change by running the check.
+
+The model was glm-5.3-flash of the third Z.ai account over api.z.ai,
+`/api/paas/v4/chat/completions`.  The session ran twice in one journal
+(the session was opened under the id `wave-i19` before the number was
+taken by the concurrent wave of the session-list repair; the journal
+keeps the id it was opened with):
+`~/.local/share/yeah/projects/3815da5dda370c5dabef04ce9756d83498869a576ec539bd057b61b886e94b08/sessions/wave-i19.jsonl`.
+
+| | Records | Tool requests | Tokens in / out | The end |
+|---|---|---|---|---|
+| run 1 | 117 | 17 (project-digest, read ×2, edit ×3, bash ×4, job ×5, git_diff, git_status) | 12 438 / 1 662 | `failed`: the work was done and verified, then `git_status` was refused 6 times — the driver had not allowed the review tools — and the budget of the refusals ended the run before `finish` |
+| run 2 | 115 | 14 (read ×3, glob, edit ×3, bash ×3, git_status, git_diff, job-read, finish) | 36 072 / 3 787 | `completed` through `finish`, the summary names the three edits and the verification |
+
+What the journal holds, and none of it is read out of the summary:
+
+- **the kernel made the change**: three edits of
+  `tests/live/live-model-call.el` — the commentary line of
+  `YEAH_TEST_ENDPOINT`, the `(endpoint (or (getenv "YEAH_TEST_ENDPOINT") "/v1/chat/completions"))`
+  binding, and `:endpoint endpoint` in the call of `gptel-make-openai`;
+- **the kernel verified the change itself**: its own bash job answered
+  `live: status="HTTP/2 200" shape=text calls=1 answer="OK" ... exit=0`
+  (run 1) and `calls=2 answer="OK" exit=0` (run 2);
+- **the kernel reviewed its own work**: `git_status` and `git_diff` ran
+  in run 2 (the driver had learned), and the model saw the diff it had
+  made before it called `finish`;
+- **the finish is the model's**: the summary names the three edits and
+  the command of the verification, and the turn ended `completed`.
+
+The operator's part is not hidden: the task, the driver and the wave
+record were prepared by the operator, and two bugs of the driver itself
+were found and fixed by the runs — the allow list without the git
+review tools (which killed run 1), and a quoted `~` in the shell
+command of the independent check (the tools of the kernel expand an
+abbreviated name themselves; a quoted shell does not).  The change of
+the repository and its verification were made by the kernel.
+
+The control bites, twice: with the change of the kernel reverted, the
+live check of the model call answers `(HTTP/2 404) Malformed JSON in
+response` and exits 1; with the change restored it answers `HTTP/2 200,
+shape text, answer OK` and exits 0 (2026-12-07, measured twice).
+
+The share after the wave: **waves since i12: 9; through yeah: 1; share:
+11.1%** — the first wave made through the kernel, and the journal named
+above is the evidence.

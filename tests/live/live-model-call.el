@@ -23,6 +23,7 @@
 ;;
 ;;   YEAH_TEST_KEY    the API key; without it the check skips
 ;;   YEAH_TEST_HOST   the API host, for example api.minimax.io
+;;   YEAH_TEST_ENDPOINT the API endpoint path, default /v1/chat/completions
 ;;   YEAH_TEST_MODEL  the model, for example MiniMax-M3.1-Flash
 ;;
 ;; The gptel on the load path must be a version Yeah supports: see
@@ -51,6 +52,7 @@
 
 (let* ((key (getenv "YEAH_TEST_KEY"))
        (host (or (getenv "YEAH_TEST_HOST") "api.minimax.io"))
+       (endpoint (or (getenv "YEAH_TEST_ENDPOINT") "/v1/chat/completions"))
        (model (or (getenv "YEAH_TEST_MODEL") "MiniMax-M3.1-Flash"))
        (answer nil)
        (shape nil)
@@ -66,7 +68,7 @@
   (setq gptel-backend
         (gptel-make-openai "yeah-live"
           :host host
-          :endpoint "/v1/chat/completions"
+          :endpoint endpoint
           :key key
           :models (list (intern model))))
   (setq gptel-model (intern model))

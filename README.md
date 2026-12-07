@@ -55,7 +55,9 @@ the number agree: the package now names its floor honestly.
   characters), and the benchmark grew from ten tasks to twenty-one.
 - **The measurement release (0.9.0).** Every wave from i12 on names its
   maker, and `scripts/fixed-point-share` counts the share of the waves
-  made through Yeah: 0 of 5 — the fixed point is measured, not claimed.
+  made through Yeah: 1 of 9 — the first wave made through the kernel
+  (wave i20, a live session that edited, verified and finished), and
+  the journal of the session is the evidence.
 
 ## Why Emacs
 
