@@ -553,6 +553,7 @@ html { scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track); scrollbar
 .face-comment { color: var(--fl-comment); }
 .face-warning { color: var(--face-warning); font-weight: 700; }
 .face-success { color: var(--face-success); font-weight: 700; }
+.face-error { color: var(--face-error); font-weight: 700; }
 
 .label {
   display: inline-block;
