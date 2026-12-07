@@ -617,10 +617,23 @@ permission system judges what the model does with what it reads."
   "Return the model system prompt for the session STATE.
 The model is told where the session lives, because a model that does not
 know its directory guesses -- and a guess may walk through every project
-under the parent directory."
+under the parent directory.  The model is told the mode of its session
+too: a mode that the client changed mid-session is a fact the model
+cannot learn from refusals alone, and a model that guesses its mode
+loses a turn to the guess."
   (concat yeah-gptel-prelude
           (format "\nYou are working in the directory %s.\nStay inside this directory unless the person explicitly asks for another place.\n"
                   (yeah-acp--workspace-root state))
+          (let ((mode (or (plist-get state :mode) yeah-acp--default-mode)))
+            (format "\nThe session is in %s mode. %s\n"
+                    mode
+                    (pcase mode
+                      ("plan"
+                       "The plan mode refuses every tool that changes the world: look and reason, then finish with a plan. Do not probe mutating tools and do not look for a way to switch the mode -- the client of the session owns the mode.")
+                      ("build"
+                       "The build mode allows edits and commands inside the session directory: make the change and verify it.")
+                      (_
+                       "The auto mode allows every tool without a question: work and verify."))))
           (let ((catalog (yeah-skill-catalog (yeah-acp--workspace-root state))))
             (if (and (stringp catalog) (> (length catalog) 0))
                 (format "\n%s\n" catalog)

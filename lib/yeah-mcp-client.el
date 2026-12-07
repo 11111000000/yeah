@@ -25,6 +25,15 @@
   "Yeah MCP client."
   :group 'yeah)
 
+(defcustom yeah-mcp-client-call-timeout 30
+  "How long one call of an imported MCP tool may take, in seconds.
+A remote tool is asynchronous: the run waits for the answer of the
+server.  A server that never answers must not hold the run forever --
+the scheduler closes the call at this bound with a failure that names
+the limit, and the run goes on."
+  :type 'integer
+  :group 'yeah-mcp-client)
+
 (cl-defstruct (yeah-mcp-client (:constructor yeah-mcp-client--make))
   "One connection to a foreign MCP server.
 PROCESS is the server process.  PENDING maps request ids to callbacks.
@@ -173,10 +182,14 @@ message of JSON-RPC that the server carried."
                         (yeah-mcp-http-response-headers http) "mcp-session-id")))
          (when (and session (not (string-empty-p session)))
            (setf (yeah-mcp-client-session-id client) session))
-         (let ((version (plist-get (plist-get object :result) :protocolVersion)))
-           (when (stringp version)
-             (setf (yeah-mcp-client-protocol-version client) version))))
-       (yeah-mcp-client--dispatch client object)))))
+       (let ((version (plist-get (plist-get object :result) :protocolVersion)))
+          (when (stringp version)
+            (setf (yeah-mcp-client-protocol-version client) version))))
+       (yeah-mcp-client--dispatch client object))
+     ;; The id travels with the request: a failure of the transport is
+     ;; reported as the error of this request, and the client stops
+     ;; waiting for an answer the wire will never carry.
+     id)))
 
 (defun yeah-mcp-client-request (client method params callback)
   "Send METHOD with PARAMS to CLIENT and deliver the answer to CALLBACK.
@@ -346,6 +359,7 @@ time, and the calls of two servers do."
           :input (yeah-mcp-client--input schema)
           :risk (when (eq read-only t) "read")
           :async t
+          :timeout yeah-mcp-client-call-timeout
           :concurrency 'shared
           :resource (format "mcp:%s" server)
           :handler
@@ -354,9 +368,19 @@ time, and the calls of two servers do."
              client remote
              (yeah-mcp-client--arguments-object schema args)
              (lambda (object)
-               (funcall done
-                        (yeah-mcp-client--result-text
-                         (plist-get object :result)))))))))
+               ;; An error object of JSON-RPC is the failure of the
+               ;; call: it reaches the model as the error it is, not as
+               ;; an empty answer that looks like a success.
+               (if (plist-get object :error)
+                   (funcall done
+                            (list :yeah-error
+                                  (format "Error: %s"
+                                          (or (plist-get (plist-get object :error)
+                                                         :message)
+                                              "the MCP server answered an error"))))
+                 (funcall done
+                          (yeah-mcp-client--result-text
+                           (plist-get object :result))))))))))
 
 (defun yeah-mcp-client-tool-specs (client &optional prefix)
   "Return the specifications of the tools of CLIENT with PREFIX.

@@ -40,9 +40,10 @@
 
 (defcustom yeah-mcp-http-timeout 30
   "The seconds the kernel waits for the answer of an MCP server over HTTP.
-A server that does not answer in this time is a server the session
-cannot use: the session is refused rather than opened without the tools the
-client asked for."
+A server that does not answer in this time ends the request with a
+failure that says so: a socket that is answered never is a call that
+never ends, and a call that never ends holds the run of a session
+hostage until the run dies of its deadline."
   :type 'number
   :group 'yeah-mcp-http)
 
@@ -57,10 +58,14 @@ that was read.  LENGTH is the length the head promised, or nil when the head
 promised none.  EVENTS holds the text of the body that was not split into
 events yet.  CHUNKED says that the body comes in pieces.  LEFT holds how many
 characters of the piece are still to come.  FINISHED says that the body is
-whole.  CALLBACK receives every JSON-RPC message the answer carried."
+whole.  CALLBACK receives every JSON-RPC message the answer carried.
+REQUEST-ID is the id of the JSON-RPC request that went out: a failure of
+the transport that carries no answer of its own is reported as the error
+of the request the client is waiting for.  TIMER holds the timer of the
+bound of the answer."
   address host port target headers
   process pending phase status response-headers body length events
-  chunked left finished callback)
+  chunked left finished callback request-id timer)
 
 (defun yeah-mcp-http--host (authority)
   "Return the host and the port of the authority AUTHORITY.
@@ -191,7 +196,14 @@ answer in the wrong place."
                 (yeah-mcp-http-chunked client)
                 (equal (yeah-mcp-http--header headers "transfer-encoding") "chunked")
                 (yeah-mcp-http-length client)
-                (and length (string-to-number length)))))))
+                (and length (string-to-number length))))
+          ;; A status that is not a success is the answer of the server:
+          ;; the body may name the reason, and the request still ends --
+          ;; with the error the server sent, not with silence.
+          (let ((status (yeah-mcp-http-status client)))
+            (when (or (< status 200) (>= status 300))
+              (yeah-mcp-http--finish-error
+               client (format "the server answered %s" status)))))))
   (when (eq (yeah-mcp-http-phase client) :body)
     (yeah-mcp-http--body client))
   client)
@@ -201,7 +213,46 @@ answer in the wrong place."
   (if (yeah-mcp-http-chunked client)
       (yeah-mcp-http--chunks client)
     (yeah-mcp-http--plain client))
-  (yeah-mcp-http--events client))
+  (if (and (yeah-mcp-http-finished client)
+           (string-prefix-p "{"
+                            (string-trim
+                             (or (yeah-mcp-http-body client) ""))))
+      ;; An answer of `application/json' is one JSON-RPC message and no
+      ;; stream of events: the client of the transport speaks both,
+      ;; because the server chooses the shape of the answer, and a
+      ;; message that is dropped is a call that never ends.
+      (let ((body (string-trim (yeah-mcp-http-body client))))
+        (yeah-mcp-http--deliver
+         client
+         (condition-case nil
+             (json-parse-string body :object-type 'plist :array-type 'list)
+           (error
+            (list :jsonrpc "2.0"
+                  :id (yeah-mcp-http-request-id client)
+                  :error (list :code -32700
+                               :message
+                               "the body of the answer is not valid JSON"))))))
+    (yeah-mcp-http--events client))
+  client)
+
+(defun yeah-mcp-http--finish-error (client message)
+  "End the request of CLIENT with the error MESSAGE.
+The failure of the wire is the failure of the request: a call that
+answers with an error is a call that ended, and a call that ends is a
+call the run does not wait for forever."
+  (unless (yeah-mcp-http-finished client)
+    (setf (yeah-mcp-http-finished client) t)
+    (setf (yeah-mcp-http-phase client) :done)
+    (when-let* ((timer (yeah-mcp-http-timer client)))
+      (cancel-timer timer)
+      (setf (yeah-mcp-http-timer client) nil))
+    (let ((callback (yeah-mcp-http-callback client)))
+      (when callback
+        (funcall callback
+                 (list :jsonrpc "2.0"
+                       :id (yeah-mcp-http-request-id client)
+                       :error (list :code -32000 :message message)))))
+    (yeah-mcp-http-close client)))
 
 (defun yeah-mcp-http--plain (client)
   "Read the body of an answer that CLIENT received whole."
@@ -294,6 +345,9 @@ A message that carries an id is the answer of the request: the socket is
 closed as soon as it arrived, because the stream of a server that keeps no
 state does not end by itself."
   (let ((callback (yeah-mcp-http-callback client)))
+    (when-let* ((timer (yeah-mcp-http-timer client)))
+      (cancel-timer timer)
+      (setf (yeah-mcp-http-timer client) nil))
     (when callback
       (funcall callback object))
     (when (plist-get object :id)
@@ -303,27 +357,40 @@ state does not end by itself."
   "Read what is left of the answer of CLIENT when its socket ended with EVENT.
 The end of the socket is the end of the body of an answer that named no
 length: the events that came are read, and the last of them is delivered."
-  (when (and (eq (yeah-mcp-http-phase client) :body)
-             (not (yeah-mcp-http-finished client)))
-    (setf (yeah-mcp-http-finished client) t)
-    (yeah-mcp-http--events client))
-  (unless (equal event "exit")
-    (message "yeah-mcp-http: %s ended (%s)"
-             (yeah-mcp-http-host client) event))
-  (setf (yeah-mcp-http-process client) nil))
+  (if (eq (yeah-mcp-http-phase client) :head)
+      ;; The socket ended before the server said anything: the answer
+      ;; never comes, and the request ends with the error of the wire.
+      (yeah-mcp-http--finish-error
+       client
+       (format "the server closed the connection before an answer (%s)"
+               (string-trim event)))
+    (when (not (yeah-mcp-http-finished client))
+      (setf (yeah-mcp-http-finished client) t)
+      (yeah-mcp-http--events client))
+    (unless (equal event "exit")
+      (message "yeah-mcp-http: %s ended (%s)"
+               (yeah-mcp-http-host client) event))
+    (setf (yeah-mcp-http-process client) nil)))
 
 (defun yeah-mcp-http-close (client)
   "Close the socket of CLIENT."
+  (when-let* ((timer (yeah-mcp-http-timer client)))
+    (cancel-timer timer)
+    (setf (yeah-mcp-http-timer client) nil))
   (when-let* ((process (yeah-mcp-http-process client)))
     (when (process-live-p process)
       (delete-process process)))
   (setf (yeah-mcp-http-process client) nil)
   client)
 
-(defun yeah-mcp-http-post (client body headers callback)
+(defun yeah-mcp-http-post (client body headers callback &optional request-id)
   "Send BODY to the server of CLIENT and deliver the answer to CALLBACK.
 HEADERS are the headers the request carries.  CALLBACK receives every message
-of JSON-RPC that the answer carried."
+of JSON-RPC that the answer carried.  REQUEST-ID is the id of the JSON-RPC
+request BODY carries: a failure of the transport is reported as the error
+of that request."
+  (when-let* ((old-timer (yeah-mcp-http-timer client)))
+    (cancel-timer old-timer))
   (setf (yeah-mcp-http-callback client) callback
         (yeah-mcp-http-headers client) headers
         (yeah-mcp-http-pending client) ""
@@ -331,7 +398,16 @@ of JSON-RPC that the answer carried."
         (yeah-mcp-http-events client) ""
         (yeah-mcp-http-left client) 0
         (yeah-mcp-http-finished client) nil
-        (yeah-mcp-http-phase client) :head)
+        (yeah-mcp-http-phase client) :head
+        (yeah-mcp-http-timer client)
+        (run-at-time yeah-mcp-http-timeout nil
+                     (lambda ()
+                       (yeah-mcp-http--finish-error
+                        client
+                        (format
+                         "the server did not answer in %s seconds"
+                         yeah-mcp-http-timeout)))))
+  (setf (yeah-mcp-http-request-id client) request-id)
   (yeah-mcp-http--start client body)
   client)
 
