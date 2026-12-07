@@ -19,6 +19,7 @@
 ;; Environment (never committed):
 ;;   YEAH_TEST_KEY    the provider key (read by the service, not by us)
 ;;   YEAH_TEST_HOST   the API host, for example api.minimax.io
+;;   YEAH_TEST_ENDPOINT the API endpoint, default /v1/chat/completions
 ;;   YEAH_TEST_MODEL  the model, for example MiniMax-M3.1-Flash
 ;;   EMACS            the Emacs binary (optional)
 ;;
@@ -47,13 +48,14 @@ from the service's own environment, never from a command line."
             (setq gptel-backend
                   (gptel-make-openai \"yeah-live-service\"
                     :host %S
-                    :endpoint \"/v1/chat/completions\"
+                    :endpoint %S
                     :key (getenv \"YEAH_TEST_KEY\")
                     :models (list (intern (or (getenv \"YEAH_TEST_MODEL\")
                                               \"MiniMax-M3.1-Flash\")))))
             (setq gptel-model (intern (or (getenv \"YEAH_TEST_MODEL\")
-                                          \"MiniMax-M3.1-Flash\"))))"
-          (or (getenv "YEAH_TEST_HOST") "api.minimax.io")))
+                                         \"MiniMax-M3.1-Flash\"))))"
+          (or (getenv "YEAH_TEST_HOST") "api.minimax.io")
+          (or (getenv "YEAH_TEST_ENDPOINT") "/v1/chat/completions")))
 
 (defun yeah-live-service--await (probe &optional timeout)
   "Wait until (funcall PROBE) is non-nil, up to TIMEOUT seconds."
