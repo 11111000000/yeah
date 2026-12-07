@@ -330,8 +330,25 @@ The three steps, and why each of them is here:
    git -C "$INSTALL" remote set-url origin https://github.com/11111000000/yeah.git
    git -C "$INSTALL" fetch /home/az/Projects/yeah main
    git -C "$INSTALL" checkout -B master FETCH_HEAD
+   find "$INSTALL/lib" -name '*.elc' -delete
+   (cd "$INSTALL" && ./scripts/dev byte-compile-all)
    emacs -Q --batch --eval "(progn (require 'loaddefs) (loaddefs-generate \"$INSTALL/lib\" \"$INSTALL/lib/yeah-autoloads.el\"))"
    ```
+
+   The checkout updates the sources but not the byte-code of the last
+   install: the `.elc` of yesterday stays on disk, `load-prefer-newer` is
+   nil by default, and a fresh `.el` loses to a stale `.elc` -- the copy
+   keeps serving the kernel of the day before and says so only in a
+   warning that reads like a note.  The install therefore removes the old
+   byte-code and compiles the fresh sources clean before the autoloads
+   are written again; the compile answers for the tree the copy is about
+   to serve:
+
+   Measured on 2026-12-07: without the removal the compile of the merged
+   sources answered warnings the checkout never produces and the loaded
+   copy answered a defect the merge had already fixed; with the removal
+   the same compile is clean and the copy finds the newest session the
+   merge taught it to find.
 
    The fetch is from the checkout and not from the network: the merge is
    local, and the installation follows it whatever the network does.  The
