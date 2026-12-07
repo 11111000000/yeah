@@ -7227,6 +7227,26 @@
       "register": "fact",
       "control": "sed -i 's/(let ((mode (or (plist-get state :mode) yeah-acp--default-mode)))/(let ((mode \"ignored\"))/' lib/yeah-acp.el",
       "waiver": null
+    },
+    {
+      "id": "the-plan-of-open-waves-names-what-is-open",
+      "text": "the section of the open waves of the live plan names no archived claim as open work and holds at least one open item; a wave that closes its letter moves its narrative to the archive of the plan history",
+      "scope": [ "docs/PLAN.md", "docs/archive/plan-history.md" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-plan-names-what-is-open.el"
+        }
+      ],
+      "falsifier": "the plan carries letters as open after their claims are archived: section 18 named S1a-S4 open from 2026-12-03 to 2026-12-07 while every letter was implemented and its claims archived, and the entry point of the repository warns exactly against this contradiction",
+      "register": "fact",
+      "control": "printf '\\n**S-stale - the claim the-loop-runs-in-plan-mode is open.**\\n' >> docs/PLAN.md",
+      "waiver": null
     }
   ]
 }
