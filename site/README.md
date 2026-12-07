@@ -98,10 +98,10 @@ The first screen stages no session at all: a staged transcript would be a
 picture of a thing the page cannot prove. The only sessions the page shows
 are the real ones, in the screenshots section.
 
-The benchmark section presents the apparatus and the task set, never a
-verdict. The thresholds are declared (2026-12-07), the results of the runs
-stay out of git by convention, and a published table of numbers waits on a
-published comparative run on the standing set.
+The benchmark section presents the apparatus, the declared thresholds and
+the summaries of the runs that were measured — with their dates, their sets
+and their losses. The per-run records stay out of git by convention, and a
+published verdict waits on a full comparative run on the standing set.
 
 ### The keys the frame answers
 

@@ -1187,6 +1187,56 @@ M-x yeah           ;; service placement; attached opens if the service cannot</c
             </table>
           </div>
 
+          <div class="ref-table-wrap">
+            <table class="ref-table">
+              <caption class="visually-hidden">The runs that have been measured and published</caption>
+              <thead>
+                <tr><th scope="col">When</th><th scope="col">What ran</th><th scope="col">The numbers</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">2026-11-24</th>
+                  <td>The parity pilot: Yeah against <code>pi</code> on the ten-task set of its day, MiniMax-M3.1-Flash on both sides.</td>
+                  <td>Yeah passed <strong>9 of 10</strong>; <code>pi</code> passed 10 of 10. The loss is named: <code>refactor-with-callers</code>.</td>
+                </tr>
+                <tr>
+                  <th scope="row">2026-12-02</th>
+                  <td>Two spot runs of task 3 of the standing set, <code>write-new-file</code> — Yeah only, a live provider.</td>
+                  <td>Both <strong>passed</strong>: 30.6&nbsp;s and 38.8&nbsp;s of wall clock, 10 and 16 calls of the tools, 31&nbsp;310 and 40&nbsp;077 tokens in total.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <details class="fold-group">
+            <summary>;; Every task of the pilot, both harnesses <span class="fold-group__count">10 tasks</span></summary>
+            <div class="ref-table-wrap">
+              <table class="ref-table">
+                <thead>
+                  <tr><th scope="col">Task</th><th scope="col">Yeah</th><th scope="col"><code>pi</code></th></tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">read-answer</th><td>passed</td><td>passed</td></tr>
+                  <tr><th scope="row">fix-failing-test</th><td>passed</td><td>passed</td></tr>
+                  <tr><th scope="row">write-new-file</th><td>passed</td><td>passed</td></tr>
+                  <tr><th scope="row">change-existing-behaviour</th><td>passed</td><td>passed</td></tr>
+                  <tr><th scope="row">run-command-and-report</th><td>passed</td><td>passed</td></tr>
+                  <tr><th scope="row">refactor-with-callers</th><td><span class="face-error">failed</span></td><td>passed</td></tr>
+                  <tr><th scope="row">diagnose-a-failure</th><td>passed</td><td>passed</td></tr>
+                  <tr><th scope="row">write-documentation</th><td>passed</td><td>passed</td></tr>
+                  <tr><th scope="row">emacs-introspection</th><td>passed</td><td>passed</td></tr>
+                  <tr><th scope="row">implement-with-tests</th><td>passed</td><td>passed</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="prose">
+              The pilot predates <code>parity-set-v1</code>: it stays a measurement, and no
+              verdict is claimed for it. Two runs of one task already show the noise that
+              the noise rule exists for. The next number this page waits for is a full
+              twenty-one-task comparative run on the standing set.
+            </p>
+          </details>
+
           <details class="fold-group">
             <summary>;; The twenty-one tasks <span class="fold-group__count">21 tasks</span></summary>
             <p class="prose">
@@ -1281,7 +1331,7 @@ YEAH_BENCH_EXTERNAL_NAME=opencode ./scripts/dev bench --run</code></pre>
             </div>
           </details>
 
-          <p class="note"><span class="face-comment">;;</span> The honest limits: the results of the runs are kept out of git by convention, the live measurements are not published yet, and a published table with methodology — including the losses — is a gate of 1.0. The thresholds are declared (<code>docs/PLAN.md</code> §13); what is missing is a published comparative run on <code>parity-set-v1</code>. The green verdict of the claim map says nothing about the benchmark, and a benchmark result says nothing about the map. The methodology, whole: <a href="https://github.com/11111000000/yeah/blob/main/bench/README.md" rel="noopener">bench/README.md</a>.</p>
+          <p class="note"><span class="face-comment">;;</span> The honest limits: the numbers above are summaries of the runner's records of 2026-11-24 and 2026-12-02 — the per-run records stay out of git by convention — and the losses are published with them, as the gate of 1.0 asks. The thresholds are declared (<code>docs/PLAN.md</code> §13); what is missing is a full comparative run on <code>parity-set-v1</code>. The green verdict of the claim map says nothing about the benchmark, and a benchmark result says nothing about the map. The methodology, whole: <a href="https://github.com/11111000000/yeah/blob/main/bench/README.md" rel="noopener">bench/README.md</a>.</p>
         </div>
 
         <div class="mode-line mode-line--inactive">
