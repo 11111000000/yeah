@@ -19,6 +19,7 @@
 ;;
 ;;   YEAH_TEST_KEY    the API key; without it the check skips
 ;;   YEAH_TEST_HOST   the API host, for example api.minimax.io
+;;   YEAH_TEST_ENDPOINT the API endpoint, default /v1/chat/completions
 ;;   YEAH_TEST_MODEL  the model, for example MiniMax-M2.7
 ;;
 ;; Exit codes: 0 — the path works; 1 — it does not.
@@ -63,6 +64,7 @@
   "Drive the interactive path and return a failure message, or nil."
   (let* ((key (getenv "YEAH_TEST_KEY"))
          (host (or (getenv "YEAH_TEST_HOST") "api.minimax.io"))
+         (endpoint (or (getenv "YEAH_TEST_ENDPOINT") "/v1/chat/completions"))
          (model (or (getenv "YEAH_TEST_MODEL") "MiniMax-M2.7"))
          (directory (yeah-live--task-directory))
          (failure nil))
@@ -72,7 +74,7 @@
     (setq gptel-backend
           (gptel-make-openai "yeah-live-ui"
             :host host
-            :endpoint "/v1/chat/completions"
+            :endpoint endpoint
             :key key
             :models (list (intern model))))
     (setq gptel-model (intern model))
