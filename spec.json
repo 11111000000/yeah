@@ -7123,6 +7123,31 @@
       "register": "fact",
       "control": "sed -i '/\"insufficient_balance_error\" \"insufficient balance\"/d' bench/run-bench.el",
       "waiver": null
+    },
+    {
+      "id": "the-times-of-the-sessions-are-time-values",
+      "text": "The modification time of a session journal is an Emacs time value, not a number: the attached placement finds the latest session by comparing time values and breaking a tie by the name of the file, and the session list renders the time of a journal instead of an empty column.",
+      "scope": [
+        "lib/yeah-product.el",
+        "lib/yeah-session-list.el",
+        "tests/unit/test-yeah-product.el",
+        "tests/unit/test-yeah-session-list.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "low",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-product.el tests/unit/test-yeah-session-list.el"
+        }
+      ],
+      "falsifier": "the sort of the sessions compares a time value with = or > and dies with wrong-type-argument number-or-marker-p, the tie-break asks car of a string and dies with wrong-type-argument listp, or the Updated column of the session list is empty while the journal has a modification time",
+      "register": "fact",
+      "control": "sed -i \"s/(time-equal-p left-time right-time)/(= left-time right-time)/\" lib/yeah-product.el",
+      "waiver": null
     }
   ]
 }

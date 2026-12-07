@@ -120,9 +120,9 @@ A session is resumed by its file, so a person can quit and come back."
                                (right-time
                                 (file-attribute-modification-time
                                  (file-attributes right))))
-                           (if (= left-time right-time)
-                               (string< (car left) (car right))
-                             (> left-time right-time))))))))))))
+                           (if (time-equal-p left-time right-time)
+                               (string< left right)
+                             (time-less-p right-time left-time))))))))))))
 
 (defun yeah-product--session-id (root)
   "Return a readable unique session id for project ROOT."

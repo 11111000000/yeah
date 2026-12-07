@@ -68,8 +68,11 @@ these words are named in §4.
   (2 tests), the control of the claim proven to bite its own test.
 - The extension API of the kernel registry is documented and checked:
   the README names `yeah-service-init-file` as the extension point and
-  `yeah-tools-register` as the user-facing contract, and a tool the
-  init file registers runs in the sessions of the service -- the model
+  `yeah-tools-register` as the user-facing contract, says the variable
+  is set in the init of the person (a service init file cannot name
+  itself) and that gptel goes on the load path the service init file
+  builds itself, and a tool the init file registers runs in the
+  sessions of the service -- the model
   calls it by name, the result returns to the model and the journal
   records the call with its result.  The safe-read decision now follows
   the declared risk and not the hardcoded names of the built-in reads:
@@ -135,6 +138,15 @@ these words are named in §4.
   memory continues from that journal -- the same id answers, and the tools
   run where the session ran.  Measured 2026-12-04:
   `./scripts/dev ert tests/unit/test-yeah-acp-resume.el`.
+- The times of the sessions: the modification time of a journal is an
+  Emacs time value, and the fallback that resumes the latest session
+  compares it with `time-equal-p' and `time-less-p' instead of `=' and
+  `>', breaks a tie by the name of the file instead of `car' of a string,
+  and the session list renders the time value it is given -- before the
+  wave, the fallback of a service that did not start died on the pair
+  `(1796466506701291292 . 1000000000)' and opened nothing.  Measured
+  2026-12-07: `./scripts/dev ert tests/unit/test-yeah-product.el
+  tests/unit/test-yeah-session-list.el`.
 - The bound of one request of the model and the wait a client can see: a
   request that sees no answer of the provider within
   `yeah-gptel-request-timeout` seconds (240 by default, zero disables it)
@@ -382,7 +394,7 @@ What was measured on 2026-12-03, on the tree that carries this file (the numbers
 |---|---|---|
 | The unit tests of the kernel | 624 tests, 624 results as expected, 0 unexpected, 15.2 s (2026-12-05) | `./scripts/dev ert tests/unit/*.el` |
 | The skills | 13 unit tests and 1 canary pass: discovery reads only the catalog, the product and ACP system prompts carry it, activation reads `SKILL.md`, a resource is read as a file, the metadata map and allowed-tools list are parsed, and both calls are journaled (2026-12-05) | `./scripts/dev ert tests/unit/test-yeah-skill.el && ./scripts/dev check tests/checks/check-a-skill-loads-progressively-and-is-recorded.el` |
-| The claims of the standing specification | 41 active claims (2026-12-07): 27 are bound to a canary of `tests/checks`, 13 to a unit test, and one to the byte-compilation; the balance-blocked claim of wave i18 is active, and the map is one claim over the advisory budget of 40 that wave 165 named an open decision of the owner — trimming it is the owner's, not the agent's | `./scripts/dev map` |
+| The claims of the standing specification | 42 active claims (2026-12-07): 27 are bound to a canary of `tests/checks`, 14 to a unit test, and one to the byte-compilation; the time-values claim of wave i19 is active, and the map is two claims over the advisory budget of 40 that wave 165 named an open decision of the owner — trimming it is the owner's, not the agent's | `./scripts/dev map` |
 | The verdict of the method | green on 2026-12-07 (after wave i18): every one of the 41 active claims holds, and the control of every one of them was shown to bite; the map itself names the one active claim that exceeds the advisory budget of 40 | `./scripts/dev gate` |
 | The transport to a live model | HTTP 200, the answer was a call of a tool; model MiniMax-M3.1-Flash, host api.minimax.io | `YEAH_TEST_KEY=$MINIMAX_API_KEY YEAH_TEST_HOST=api.minimax.io YEAH_TEST_MODEL=MiniMax-M3.1-Flash emacs -Q --batch -L lib -L . -L /home/az/.emacs.d/elpa/gptel-20261104.2111 -l tests/live/live-model-call.el` |
 | A live coding task | the file was repaired (`(+ a b)`), the test of the project passes, and the run ended in the state `completed`: the model called `finish` in the third turn.  The run of 2026-11-29 ended in the state `failed` with the work done, because the model described its next step three times instead of finishing | `emacs -Q --batch -L lib -L . -L .../gptel-20261104.2111 -l tests/live/live-coding-task.el` |
