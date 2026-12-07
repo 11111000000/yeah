@@ -648,6 +648,20 @@ From S1b on, the loop eats its own food: every wave measures its share of
 bash calls and its refusals through `journal-query`, and the numbers land
 in the note of the wave.
 
+**S1b-hot — the defects the live session of 2026-12-07 proved.** Done on
+the same day (wave i10). The session `session-2-89f9e9` died of three
+kernel defects, not of the plan's gaps: a tool argument whose MCP schema
+names an array arrived with the type `t` and the type check rejected
+every value of it; an HTTP answer in a shape the reader drops was
+silence, and no timer bounded the wait, so the run sat 25 minutes and
+died of its deadline; the mode the client had switched mid-session was a
+fact of the journal and not of the conversation, and the model spent its
+turn discovering it. Four claims with controls that bite (waves
+`wave-i10.json`); the review of the session is
+`docs/SESSION-REVIEW-2026-12-07.md`. The guidance of the mode at
+turn-start stays with S1b: the prompt names the mode, the change
+mid-run does not rewrite a running turn.
+
 **S5 — the duration of the jobs and the guidance that carries the work.**
 Taken by the owner on 2026-12-03.  A settled job names the milliseconds it
 ran: `duration_ms` next to `exit_code` in the `tool-end` of the journal,

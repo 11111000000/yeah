@@ -262,6 +262,11 @@ these words are named in §4.
   the journal events and not a second state.
 - An MCP server that publishes the read-only `emacs__*` surface, and an MCP
   client that imports the tools of a foreign server under a namespaced name.
+  An imported tool declares a timeout, and a call that the server never
+  answers is closed by the scheduler at that bound with a failure that
+  names the limit (2026-12-07, wave i10). The HTTP transport delivers a
+  plain-JSON answer as well as a stream of events, reports a status that
+  is not a success, and ends a dead or silent socket at its bound.
 
 ### The placements and the bridge
 
@@ -367,9 +372,11 @@ list:
   scripts a skill may bundle are not executed.
 - **The wire as an orchestrator sees it.** The `cwd` of a session does not
   reach the tools, the model and the permission profile cannot be changed
-  over the wire, the `mcpServers` of a session are ignored, and the outcome of
-  a run does not travel in `session/update`. The gaps are written down in
-  `docs/PASEO-INTEGRATION-PLAN.md`.
+  over the wire, and the outcome of a run does not travel in
+  `session/update`. The `mcpServers` of a session are imported since the
+  waves 42, 43 and 66, and the live session of 2026-12-07 used them; the
+  older text of this line said they are ignored, and it was wrong. The
+  gaps are written down in `docs/PASEO-INTEGRATION-PLAN.md`.
 - **The life of the process.** A client that keeps the pipe of the server
   open leaves an Emacs process alive, and some of those processes spin. The
   spin is not localized yet.
