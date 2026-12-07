@@ -1205,6 +1205,11 @@ M-x yeah           ;; service placement; attached opens if the service cannot</c
                   <td>Two spot runs of task 3 of the standing set, <code>write-new-file</code> — Yeah only, a live provider.</td>
                   <td>Both <strong>passed</strong>: 30.6&nbsp;s and 38.8&nbsp;s of wall clock, 10 and 16 calls of the tools, 31&nbsp;310 and 40&nbsp;077 tokens in total.</td>
                 </tr>
+                <tr>
+                  <th scope="row">2026-12-07</th>
+                  <td>The first comparison on <code>parity-set-v1</code>: three independent runs, <code>glm-4.5-air</code> of the third Z.ai account on both sides, Yeah against <code>pi</code>.</td>
+                  <td>Yeah passed <strong>63 of 63</strong>; <code>pi</code> passed 63 of 63. The floor of 51 of 63 is met and the difference is 0: <strong>parity holds by the declared rule</strong> — with both sides at the ceiling of the set and the dialect of the endpoints named in the live evidence.</td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -1332,7 +1337,7 @@ YEAH_BENCH_EXTERNAL_NAME=opencode ./scripts/dev bench --run</code></pre>
             </div>
           </details>
 
-          <p class="note"><span class="face-comment">;;</span> The honest limits: the numbers above are summaries of the runner's records of 2026-11-24 and 2026-12-02 — the per-run records stay out of git by convention — and the losses are published with them, as the gate of 1.0 asks. The thresholds are declared (<code>docs/PLAN.md</code> §13); what is missing is a full comparative run on <code>parity-set-v1</code>. The green verdict of the claim map says nothing about the benchmark, and a benchmark result says nothing about the map. The methodology, whole: <a href="https://github.com/11111000000/yeah/blob/main/bench/README.md" rel="noopener">bench/README.md</a>.</p>
+          <p class="note"><span class="face-comment">;;</span> The honest limits: the numbers above are summaries of the runner's records of 2026-11-24, 2026-12-02 and 2026-12-07 — the per-run records stay out of git by convention — and the losses are published with them, as the gate of 1.0 asks. The thresholds are declared (<code>docs/PLAN.md</code> §13); the first comparison on <code>parity-set-v1</code> (2026-12-07, <code>glm-4.5-air</code> of the third account) holds by that rule, with the ceiling and the endpoint dialect named in the live evidence. The green verdict of the claim map says nothing about the benchmark, and a benchmark result says nothing about the map. The methodology, whole: <a href="https://github.com/11111000000/yeah/blob/main/bench/README.md" rel="noopener">bench/README.md</a>.</p>
         </div>
 
         <div class="mode-line mode-line--inactive">

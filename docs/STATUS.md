@@ -420,6 +420,19 @@ to three runs when the difference is two tasks or fewer. The pilots above
 ran the ten-task set of their day, not `parity-set-v1`, so nobody may quote
 them as a verdict about parity.
 
+The first comparison on `parity-set-v1` is published (2026-12-07,
+`docs/LIVE-EVIDENCE.md`, the last section): three independent runs on
+**glm-4.5-air of the third Z.ai account**, the same model, account and
+host on both sides — Yeah passed **63 of 63** and `pi` 63 of 63, the
+aggregate floor of 51 of 63 is met, and the difference is 0, so **parity
+holds by the declared rule**.  Two limits travel with the number: both
+sides sat at the ceiling of the set (the margin is not measured), and the
+harnesses speak different dialects of one endpoint — OpenAI-compatible
+for Yeah, anthropic-messages for pi — the same shape of difference as
+the pilot.  The verdict is of this model and this account, not of
+MiniMax-M3.1-Flash; the MiniMax comparison waits for the balance of that
+account.
+
 ## 5. How to refresh this file
 
 ```sh
