@@ -5,13 +5,13 @@ Emacs instead of beside it: the model is reached through
 [gptel](https://github.com/karthink/gptel), every effect is a permissioned
 Elisp function, and the history of a session is an append-only JSONL journal.
 
-> **Status: v0.10.1 — a kernel, not a finished product.** The tools work, the
+> **Status: v0.10.2 — a kernel, not a finished product.** The tools work, the
 > wire speaks ACP and MCP, and a live model completes a coding task through
 > the harness. What works and what is still open is written down in
 > [`docs/STATUS.md`](docs/STATUS.md). The machine-checked truth is
 > `spec.json`, read with `./scripts/dev map`.
 
-## What v0.10.1 carries
+## What v0.10.2 carries
 
 Releases 0.8.0 and 0.9.0 shipped as the `VERSION` file alone, so this
 version carries their work in the README too and makes every copy of
@@ -23,6 +23,22 @@ the number agree: the package now names its floor honestly.
   of multiplying journals and windows, and a service without a model
   says so and names `yeah-service-init-file` as the road to one (waves
   191–193).
+- **The start of Yeah is whole (0.10.2).** A service that cannot start
+  falls back to the attached placement instead of dying on the time of a
+  journal: the sort of the sessions compared Emacs time values with `=`
+  and `>` — the pair `(1796466506701291292 . 1000000000)` of the report
+  of 2026-12-07 — and its tie-break asked `car` of a file name; the times
+  answer to `time-equal-p' and `time-less-p' now, and the Updated column
+  of the session list renders the time it is given (wave i19).  This
+  README names where `yeah-service-init-file` is set — in the init of the
+  person, for a service init file cannot name itself — and what a service
+  init that configures gptel must carry: the load path of gptel, because
+  the service Emacs is clean and a plain `(require 'gptel)' kills it
+  before its socket exists.  And the install of the attached placement
+  removes the stale byte-code of the last install before anything loads
+  from the copy: `load-prefer-newer' is nil by default, a fresh `.el` was
+  losing to a stale `.elc`, and the machine kept serving the kernel of
+  the day before.
 - **The extension API is real.** A tool registered by
   `yeah-tools-register` in the init file of a clean service runs: the
   model calls it by name, the result returns, the journal records the
