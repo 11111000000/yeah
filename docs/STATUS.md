@@ -445,6 +445,23 @@ the pilot.  The verdict is of this model and this account, not of
 MiniMax-M3.1-Flash; the MiniMax comparison waits for the balance of that
 account.
 
+The second comparison on `parity-set-v1` is published the same day
+(2026-12-07, `docs/LIVE-EVIDENCE.md`, the last section): three
+independent runs on **glm-5.3-flash of the first Z.ai account**, the
+same model, account and host on both sides — Yeah passed **61 of 63**
+and `pi` 63 of 63.  The aggregate floor of 51 of 63 is met, the
+difference of 2 is within the tolerance of three, so **parity holds by
+the declared rule** — this time with the margin measured, not at the
+ceiling.  Both losses are `change-existing-behaviour` and both are the
+finish coin of the cheap model: one run ended in a `finish` against the
+model's own verification of a broken edit (the check's Emacs exited 255
+on the broken file), one in the report-in-words shape.  The median wall
+clock per passed task is 22.9 s for Yeah against 11.5 s for `pi`,
+under the 2× bar of the `cost-flag`.  The dialect of the endpoint is
+the same named limit as in the first comparison.  The lane of the
+stands is the owner's (2026-12-07): bench runs on the cheap GLM of the
+first account; the waves of the kernel are made on senior models.
+
 ## 5. How to refresh this file
 
 ```sh

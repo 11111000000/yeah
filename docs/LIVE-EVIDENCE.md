@@ -4224,3 +4224,81 @@ shape text, answer OK` and exits 0 (2026-12-07, measured twice).
 The share after the wave: **waves since i12: 9; through yeah: 1; share:
 11.1%** — the first wave made through the kernel, and the journal named
 above is the evidence.
+
+## The second comparison on parity-set-v1 — three runs on glm-5.3-flash of the first account (2026-12-07)
+
+The owner set the lane of the stands (2026-12-07): the runs of the bench
+go on the cheap GLM models of the first Z.ai account, and on the third
+only if the first does not answer.  The first answered: the smoke test
+of the transport on **glm-5.3-flash** through
+`api.z.ai/api/paas/v4/chat/completions` returned HTTP 200 (`live:
+status="HTTP/2 200" ... answer="OK"`), and `pi auth check` answered
+`ready` for its provider `zai_coding` of the same account — the
+anthropic-messages dialect of the same host and key.  Both sides ran on
+the first account, the same model and the same host.
+
+Three independent full runs followed, the twenty-one tasks of
+`parity-set-v1`, the check of the task as the only judge:
+
+| Run (UTC) | Yeah | pi | Yeah median wall | pi median wall |
+|---|---|---|---|---|
+| 11:26 | 21 of 21 | 21 of 21 | 22.5 s | 12.5 s |
+| 11:42 | 20 of 21 | 21 of 21 | 22.2 s | 11.4 s |
+| 11:57 | 20 of 21 | 21 of 21 | 31.3 s | 10.1 s |
+
+The rule of `docs/PLAN.md` §13, applied to the published comparison:
+
+- **validity** — the same model (glm-5.3-flash), the same account (the
+  first, ZAI) and the same host (api.z.ai) on both sides, and every one
+  of the twenty-one tasks actually ran on each side (the rule asks for
+  fourteen);
+- **the noise rule** — the raw difference of run 1 is 0 and of runs 2
+  and 3 is 1: two tasks or fewer every time, so the comparison repeated
+  to three independent runs;
+- **the aggregate** — Yeah passed 61 of 63 and pi 63 of 63: the floor of
+  51 of 63 is met, and the aggregate is within three tasks of the
+  comparator's (the difference is 2).
+
+**Parity holds on `parity-set-v1` with glm-5.3-flash of the first
+account.**  The costs: Yeah spent 499 638 input and 93 326 output
+tokens over the three runs, and the median wall clock per passed task
+is 22.9 s for Yeah against 11.5 s for pi — a ratio of 1.99, under the
+2× bar of the `cost-flag`; the tokens of pi are not readable by the
+runner, so the token half of the cost rule could not be computed.  An
+observation travels with the medians: run 3 alone had a median wall of
+31.3 s against 10.1 s (a ratio of 3.1), so the margin to the bar is
+thin and belongs in the next comparison's report too.
+
+The losses are published, and both are the same measured disease at
+`change-existing-behaviour`:
+
+1. **Run 2 — a finish against the model's own verification.**  The
+   journal holds the edit verification naming the broken syntax, the
+   reasoning «The last edit left the file with unbalanced parens. I
+   need to read the file and fix it», and then a `finish` anyway.  The
+   workspace stayed broken, and the ERT check of the task died on the
+   broken file — `normal-top-level` backtrace, exit 255.  The row says
+   the truth twice: the check failed, and the process exited abnormally.
+2. **Run 3 — the finish coin.**  «the model reported a result without
+   calling `finish' 1 time, the model described its next step 5 times,
+   called 8 tools, and the run never finished».  The shape the pilot of
+   2026-11-24 knew by name.
+
+Two limits travel with the verdict:
+
+1. **The dialect of the endpoint.**  Yeah speaks the OpenAI-compatible
+   endpoint of api.z.ai and pi the anthropic-messages endpoint of the
+   same host, with the same key and the same model — the same difference
+   the first comparison of this day named, and the pilot before it.  If
+   the owner reads «the same endpoint» as the literal same path, this
+   comparison does not satisfy that reading either.
+2. **The model.**  The verdict is of glm-5.3-flash of the first
+   account.  It does not transfer to glm-4.5-air (the first comparison),
+   to MiniMax-M3.1-Flash (waits for the balance), or to any senior model
+   — and per the lane of the owner, the waves of the kernel are made on
+   senior models, not on this one.
+
+The evidence of the runs is `bench/results/20261207T112621Z.jsonl`,
+`bench/results/20261207T114233Z.jsonl` and
+`bench/results/20261207T115702Z.jsonl`, with the journals of the Yeah
+runs next to them; the per-run records stay out of git by convention.

@@ -28,6 +28,7 @@
 ;;
 ;;   YEAH_TEST_KEY    the API key; without it the check skips
 ;;   YEAH_TEST_HOST   the API host, for example api.minimax.io
+;;   YEAH_TEST_ENDPOINT the API endpoint path, default /v1/chat/completions
 ;;   YEAH_TEST_MODEL  the model, for example MiniMax-M2.7
 ;;
 ;; This check lives OUTSIDE the map of the method: it needs a provider, and a
@@ -90,6 +91,7 @@ that cannot end is a run that works for ever.")
   "Run the parent turn and return a failure message, or nil."
   (let* ((key (getenv "YEAH_TEST_KEY"))
          (host (or (getenv "YEAH_TEST_HOST") "api.minimax.io"))
+         (endpoint (or (getenv "YEAH_TEST_ENDPOINT") "/v1/chat/completions"))
          (model (or (getenv "YEAH_TEST_MODEL") "MiniMax-M2.7"))
          (directory nil)
          (failure nil))
@@ -100,7 +102,7 @@ that cannot end is a run that works for ever.")
     (setq gptel-backend
           (gptel-make-openai "yeah-live-two"
             :host host
-            :endpoint "/v1/chat/completions"
+            :endpoint endpoint
             :key key
             :models (list (intern model))))
     (setq gptel-model (intern model))
