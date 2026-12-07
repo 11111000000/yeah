@@ -29,6 +29,10 @@
 ;; resolved against the directory of the task, every other word is passed on
 ;; as it is; the command runs with the task workspace as its working
 ;; directory.
+;;
+;; This set is `parity-set-v1', the standing set of the parity benchmark
+;; (declared 2026-12-07, docs/PLAN.md §13).  A changed set is a new version,
+;; and no comparison ever mixes versions.
 
 ;;; Code:
 

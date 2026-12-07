@@ -1151,9 +1151,9 @@ M-x yeah           ;; service placement; attached opens if the service cannot</c
             <code>check.sh</code>, run in a fresh workspace: the check decides the outcome,
             and the runner only writes down what happened — the tokens, the calls of the
             tools, the requests to the model, the share of the results the model actually
-            read, and the wall clock. <strong>No acceptance threshold is declared yet</strong>,
-            so the apparatus reports measurements and no verdict, and this page publishes
-            none either.
+            read, and the wall clock. <strong>The thresholds are declared</strong>, and
+            until a comparative run is published on the standing set, this page publishes
+            no verdict.
           </p>
 
           <div class="ref-table-wrap">
@@ -1167,6 +1167,22 @@ M-x yeah           ;; service placement; attached opens if the service cannot</c
                 <tr><th scope="row"><code>failed</code></th><td>The harness ran, and the check of the task exited non-zero.</td></tr>
                 <tr><th scope="row"><code>skipped</code></th><td>The harness could not run for a reason that is not the task's fault — no provider, for example. Never a pass, never a failure of the agent.</td></tr>
                 <tr><th scope="row"><code>not-available</code></th><td>The harness or the check is not installed and cannot run.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="ref-table-wrap">
+            <table class="ref-table">
+              <caption class="visually-hidden">The declared parity thresholds (2026-12-07)</caption>
+              <thead>
+                <tr><th scope="col">Threshold</th><th scope="col">The rule</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">The standing set</th><td>The twenty-one tasks of this page, <code>parity-set-v1</code> (2026-12-07). A changed set is a new version, and no comparison ever mixes versions.</td></tr>
+                <tr><th scope="row">Validity</th><td>Same model and endpoint on both sides; at least fourteen of the twenty-one tasks actually run (<code>passed</code> or <code>failed</code>) on each side. Anything else is invalid-for-parity.</td></tr>
+                <tr><th scope="row">Parity</th><td>Yeah passes at least 17 of 21 tasks and at least one task fewer than the comparator. Parity with a weak harness is not success.</td></tr>
+                <tr><th scope="row">Noise</th><td>A raw difference of two tasks or fewer does not decide: three independent runs, and the aggregate keeps the floor — 51 of 63, within three tasks of the comparator.</td></tr>
+                <tr><th scope="row">Cost</th><td>A separate verdict: a median wall clock or median tokens per passed task above twice the comparator's median is a <code>cost-flag</code>, never a parity failure.</td></tr>
               </tbody>
             </table>
           </div>
@@ -1265,7 +1281,7 @@ YEAH_BENCH_EXTERNAL_NAME=opencode ./scripts/dev bench --run</code></pre>
             </div>
           </details>
 
-          <p class="note"><span class="face-comment">;;</span> The honest limits: the results of the runs are kept out of git by convention, the live measurements are not published yet, and a published table with methodology — including the losses — is a gate of 1.0, waiting on the owner's threshold decision (<code>docs/PLAN.md</code> §13). The green verdict of the claim map says nothing about the benchmark, and a benchmark result says nothing about the map. The methodology, whole: <a href="https://github.com/11111000000/yeah/blob/main/bench/README.md" rel="noopener">bench/README.md</a>.</p>
+          <p class="note"><span class="face-comment">;;</span> The honest limits: the results of the runs are kept out of git by convention, the live measurements are not published yet, and a published table with methodology — including the losses — is a gate of 1.0. The thresholds are declared (<code>docs/PLAN.md</code> §13); what is missing is a published comparative run on <code>parity-set-v1</code>. The green verdict of the claim map says nothing about the benchmark, and a benchmark result says nothing about the map. The methodology, whole: <a href="https://github.com/11111000000/yeah/blob/main/bench/README.md" rel="noopener">bench/README.md</a>.</p>
         </div>
 
         <div class="mode-line mode-line--inactive">

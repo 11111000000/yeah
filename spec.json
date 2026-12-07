@@ -7076,6 +7076,30 @@
       "register": "fact",
       "control": "sed -i 's/(yeah-skill-load name (yeah-skill--session-root))/(yeah-skill-find name (yeah-skill--session-root))/' lib/yeah-skill.el",
       "waiver": null
+    },
+    {
+      "id": "the-owner-set-the-parity-threshold",
+      "text": "the owner delegated the choice of the parity thresholds to the agent of the session on 2026-12-07, and the agent declared them: the standing set parity-set-v1 (the twenty-one tasks of bench/manifest.el of 2026-12-07), validity on the same model and endpoint with at least fourteen of twenty-one tasks run per side, parity as at least 17 of 21 passed and at least one task fewer than the comparator, a repetition to three independent runs when the raw difference is two tasks or fewer, cost as a separate flag at twice the comparator's median, and result_share measured with no threshold",
+      "scope": [
+        "docs/PLAN.md", "docs/STATUS.md", "bench/README.md",
+        "site/index.html"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": true,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "review",
+          "spec": "owner",
+          "minimum_independence": "external"
+        }
+      ],
+      "falsifier": "the documents name no threshold or a different one, or a published comparison claims parity for a set that is not parity-set-v1 or outside the declared rule",
+      "register": "judgment",
+      "control": "sed -i 's/at least 17 of 21 tasks and at least/at least 21 of 21 tasks and at least/' bench/README.md",
+      "waiver": null
     }
   ]
 }
