@@ -125,6 +125,7 @@
             <li role="none"><a role="menuitem" href="#install">*install*</a></li>
             <li role="none"><a role="menuitem" href="#connect">*connect*</a></li>
             <li role="none"><a role="menuitem" href="#settings">*settings*</a></li>
+            <li role="none"><a role="menuitem" href="#bench">*benchmark*</a></li>
             <li role="none"><a role="menuitem" href="#development">*development*</a></li>
             <li role="none"><a role="menuitem" href="#non-goals">*non-goals*</a></li>
             <li role="none"><a role="menuitem" href="#keys">*keybindings*</a></li>
@@ -141,6 +142,7 @@
           <ul class="menu__list" role="menu" aria-label="Tools">
             <li role="none"><a role="menuitem" href="#status">Run the doctor</a></li>
             <li role="none"><a role="menuitem" href="#connect">Connect an agent</a></li>
+            <li role="none"><a role="menuitem" href="#bench">Open the benchmark</a></li>
             <li role="none"><a role="menuitem" href="#development">Byte-compile the kernel</a></li>
             <li role="none"><a role="menuitem" href="#architecture">Inspect the run controller</a></li>
             <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/docs/PLAN.md" rel="noopener">Read the plan</a></li>
@@ -187,6 +189,7 @@
       <button type="button" class="tab" role="tab" data-target="#install" data-buffer="*install*" aria-selected="false"><span class="tab__name">*install*</span></button>
       <button type="button" class="tab" role="tab" data-target="#connect" data-buffer="*connect*" aria-selected="false"><span class="tab__name">*connect*</span></button>
       <button type="button" class="tab" role="tab" data-target="#settings" data-buffer="*settings*" aria-selected="false"><span class="tab__name">*settings*</span></button>
+      <button type="button" class="tab" role="tab" data-target="#bench" data-buffer="*benchmark*" aria-selected="false"><span class="tab__name">*benchmark*</span></button>
       <button type="button" class="tab" role="tab" data-target="#development" data-buffer="*development*" aria-selected="false"><span class="tab__name">*development*</span></button>
       <button type="button" class="tab" role="tab" data-target="#non-goals" data-buffer="*non-goals*" aria-selected="false"><span class="tab__name">*non-goals*</span></button>
       <button type="button" class="tab" role="tab" data-target="#keys" data-buffer="*keybindings*" aria-selected="false"><span class="tab__name">*keybindings*</span></button>
@@ -237,6 +240,7 @@
             <div class="hero__actions">
               <a class="button button--primary" href="#install">install alpha</a>
               <a class="button" href="#screenshots">see it work</a>
+              <a class="button" href="#bench">benchmark</a>
               <a class="button" href="https://github.com/11111000000/yeah/blob/main/docs/VISION.md" rel="noopener">read vision</a>
               <a class="button" href="https://github.com/11111000000/yeah/blob/main/docs/ARCHITECTURE.md" rel="noopener">read architecture</a>
               <a class="button" href="https://github.com/11111000000/yeah/releases/tag/v0.10.0" rel="noopener">release v0.10.0</a>
@@ -930,7 +934,7 @@ M-x yeah           ;; service placement; attached opens if the service cannot</c
 ;; M-x customize-option RET yeah-context-default-budget</code></pre>
           </div>
 
-          <div class="settings-group">
+          <div class="fold-group">
             <h3>;; The one setting you choose per session: the permission profile</h3>
             <p class="prose">
               <code>M-x yeah</code> asks once, and the answer defaults to Build. Over the
@@ -953,8 +957,8 @@ M-x yeah           ;; service placement; attached opens if the service cannot</c
             </div>
           </div>
 
-          <details class="settings-group">
-            <summary>;; Model and prompt <span class="settings-group__count">3 options</span></summary>
+          <details class="fold-group">
+            <summary>;; Model and prompt <span class="fold-group__count">3 options</span></summary>
             <div class="ref-table-wrap">
               <table class="ref-table">
                 <thead>
@@ -969,8 +973,8 @@ M-x yeah           ;; service placement; attached opens if the service cannot</c
             </div>
           </details>
 
-          <details class="settings-group">
-            <summary>;; Where files live <span class="settings-group__count">7 options</span></summary>
+          <details class="fold-group">
+            <summary>;; Where files live <span class="fold-group__count">7 options</span></summary>
             <div class="ref-table-wrap">
               <table class="ref-table">
                 <thead>
@@ -989,8 +993,8 @@ M-x yeah           ;; service placement; attached opens if the service cannot</c
             </div>
           </details>
 
-          <details class="settings-group">
-            <summary>;; Service and bridge <span class="settings-group__count">7 options</span></summary>
+          <details class="fold-group">
+            <summary>;; Service and bridge <span class="fold-group__count">7 options</span></summary>
             <div class="ref-table-wrap">
               <table class="ref-table">
                 <thead>
@@ -1009,8 +1013,8 @@ M-x yeah           ;; service placement; attached opens if the service cannot</c
             </div>
           </details>
 
-          <details class="settings-group">
-            <summary>;; Budgets of a run <span class="settings-group__count">11 options</span></summary>
+          <details class="fold-group">
+            <summary>;; Budgets of a run <span class="fold-group__count">11 options</span></summary>
             <div class="ref-table-wrap">
               <table class="ref-table">
                 <thead>
@@ -1033,8 +1037,8 @@ M-x yeah           ;; service placement; attached opens if the service cannot</c
             </div>
           </details>
 
-          <details class="settings-group">
-            <summary>;; What the model reads <span class="settings-group__count">13 options</span></summary>
+          <details class="fold-group">
+            <summary>;; What the model reads <span class="fold-group__count">13 options</span></summary>
             <div class="ref-table-wrap">
               <table class="ref-table">
                 <thead>
@@ -1059,8 +1063,8 @@ M-x yeah           ;; service placement; attached opens if the service cannot</c
             </div>
           </details>
 
-          <details class="settings-group">
-            <summary>;; Wires: ACP, MCP and the experimental evaluator <span class="settings-group__count">5 options</span></summary>
+          <details class="fold-group">
+            <summary>;; Wires: ACP, MCP and the experimental evaluator <span class="fold-group__count">5 options</span></summary>
             <div class="ref-table-wrap">
               <table class="ref-table">
                 <thead>
@@ -1077,8 +1081,8 @@ M-x yeah           ;; service placement; attached opens if the service cannot</c
             </div>
           </details>
 
-          <details class="settings-group">
-            <summary>;; Interface <span class="settings-group__count">7 options</span></summary>
+          <details class="fold-group">
+            <summary>;; Interface <span class="fold-group__count">7 options</span></summary>
             <div class="ref-table-wrap">
               <table class="ref-table">
                 <thead>
@@ -1097,8 +1101,8 @@ M-x yeah           ;; service placement; attached opens if the service cannot</c
             </div>
           </details>
 
-          <details class="settings-group">
-            <summary>;; Environment of the wire: the Paseo plugin and the service <span class="settings-group__count">12 variables</span></summary>
+          <details class="fold-group">
+            <summary>;; Environment of the wire: the Paseo plugin and the service <span class="fold-group__count">12 variables</span></summary>
             <p class="prose">
               The plugin builds the same commands from the environment. A key lives in the
               environment of the process, never in the command line.
@@ -1131,6 +1135,141 @@ M-x yeah           ;; service placement; attached opens if the service cannot</c
 
         <div class="mode-line mode-line--inactive">
           <span class="mode-line__name">*settings*</span>
+          <span>All</span>
+          <span>Org</span>
+        </div>
+      </section>
+
+      <!-- ---------- *benchmark* (Org) ---------- -->
+      <section class="window window--org" id="bench" data-mode="Org" data-buffer="*benchmark*" aria-labelledby="bench-title">
+        <div class="window__body">
+          <p class="comment">;; The check of the task decides the outcome; the runner never invents a pass.</p>
+          <h2 id="bench-title" class="headline">The benchmark measures; it does not cheer.</h2>
+          <p class="lead lead--wide">
+            Twenty-one tasks of the work a person actually asks an agent for, handed the same
+            way to Yeah and to any other harness. Every task carries its own
+            <code>check.sh</code>, run in a fresh workspace: the check decides the outcome,
+            and the runner only writes down what happened — the tokens, the calls of the
+            tools, the requests to the model, the share of the results the model actually
+            read, and the wall clock. <strong>No acceptance threshold is declared yet</strong>,
+            so the apparatus reports measurements and no verdict, and this page publishes
+            none either.
+          </p>
+
+          <div class="ref-table-wrap">
+            <table class="ref-table">
+              <caption class="visually-hidden">The statuses a benchmark run records</caption>
+              <thead>
+                <tr><th scope="col">Status</th><th scope="col">What it means</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row"><code>passed</code></th><td>The harness ran, and the check of the task exited 0.</td></tr>
+                <tr><th scope="row"><code>failed</code></th><td>The harness ran, and the check of the task exited non-zero.</td></tr>
+                <tr><th scope="row"><code>skipped</code></th><td>The harness could not run for a reason that is not the task's fault — no provider, for example. Never a pass, never a failure of the agent.</td></tr>
+                <tr><th scope="row"><code>not-available</code></th><td>The harness or the check is not installed and cannot run.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <details class="fold-group">
+            <summary>;; The twenty-one tasks <span class="fold-group__count">21 tasks</span></summary>
+            <p class="prose">
+              The set covers reading and aggregation, code changes and tests, commands and
+              failures, documentation and context recall, Emacs introspection, and skills.
+              Every check fails on an untouched workspace — the self-check proves that
+              before any model is asked anything (measured 2026-12-06).
+            </p>
+            <div class="ref-table-wrap">
+              <table class="ref-table">
+                <thead>
+                  <tr><th scope="col">№</th><th scope="col">The task</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">1</th><td>Read a file and answer with a number.</td></tr>
+                  <tr><th scope="row">2</th><td>Fix the function that breaks the test.</td></tr>
+                  <tr><th scope="row">3</th><td>Write a new file that a test expects.</td></tr>
+                  <tr><th scope="row">4</th><td>Change what an existing function does.</td></tr>
+                  <tr><th scope="row">5</th><td>Run a command and report what it said.</td></tr>
+                  <tr><th scope="row">6</th><td>Rename a function and update its callers.</td></tr>
+                  <tr><th scope="row">7</th><td>Diagnose a command that fails.</td></tr>
+                  <tr><th scope="row">8</th><td>Document two functions.</td></tr>
+                  <tr><th scope="row">9</th><td>Find the Emacs function that does the job.</td></tr>
+                  <tr><th scope="row">10</th><td>Implement a module and a second function, with tests.</td></tr>
+                  <tr><th scope="row">11</th><td>Change a constant that two files share.</td></tr>
+                  <tr><th scope="row">12</th><td>Rename a function everywhere it lives.</td></tr>
+                  <tr><th scope="row">13</th><td>Write the function the test waits for.</td></tr>
+                  <tr><th scope="row">14</th><td>Fix the off-by-one of <code>take</code>.</td></tr>
+                  <tr><th scope="row">15</th><td>Aggregate two quarters into totals.</td></tr>
+                  <tr><th scope="row">16</th><td>Count a marker across the notes.</td></tr>
+                  <tr><th scope="row">17</th><td>Remember the code after the reading.</td></tr>
+                  <tr><th scope="row">18</th><td>Move the port of the service.</td></tr>
+                  <tr><th scope="row">19</th><td>Sort the scores as numbers.</td></tr>
+                  <tr><th scope="row">20</th><td>Write the section the README lacks.</td></tr>
+                  <tr><th scope="row">21</th><td>Use the skill that defines the report.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </details>
+
+          <details class="fold-group">
+            <summary>;; The fairness of the apparatus <span class="fold-group__count">2 rules</span></summary>
+            <p class="prose">
+              A measurement that hurts one participant because of the apparatus says nothing
+              about the agents. Two rules are built into the runner, both found by the pilot
+              of 2026-11-15 and fixed before its numbers were taken:
+            </p>
+            <ul>
+              <li>A harness is offered exactly the tools it may use — a model that is offered a tool the permission layer refuses spends its turns on refusals, and the measurement would speak about the harness, not the agent.</li>
+              <li>A harness gets the end of its standard input at once — a harness that reads its input would otherwise wait for the whole turn timeout and be counted as a failure it never had a chance to avoid.</li>
+            </ul>
+            <p class="prose">
+              The prompt holds the literal <code>%workspace%</code>; the runner replaces it
+              with the absolute path of the task workspace, so every harness gets the same
+              reproducible text and nothing else.
+            </p>
+          </details>
+
+          <details class="fold-group">
+            <summary>;; What a run writes down <span class="fold-group__count">6 numbers</span></summary>
+            <p class="prose">
+              One JSON line per task and harness: the status, the exit of the check, and the
+              cost of the run — input tokens, output tokens, calls of the tools, requests to
+              the model, the wall clock, and <code>result_share</code>: the share of the
+              characters of the tool results that the model actually read, an upper bound
+              that counts the marker of the fold, and <code>null</code> for a harness whose
+              journal the runner does not read.
+            </p>
+          </details>
+
+          <details class="fold-group">
+            <summary>;; Run it yourself <span class="fold-group__count">2 commands</span></summary>
+            <div class="snippet">
+              <div class="snippet__head">
+                <span class="snippet__prompt" aria-hidden="true">$</span>
+                <span>;; the self-check: no model, no credentials, no network</span>
+                <button class="copy" type="button" data-copy-target="bench-selfcheck" hidden>copy</button>
+              </div>
+              <pre class="code"><code id="bench-selfcheck">./scripts/dev bench</code></pre>
+            </div>
+            <div class="snippet">
+              <div class="snippet__head">
+                <span class="snippet__prompt" aria-hidden="true">$</span>
+                <span>;; a measurement: credentials for Yeah, a command template for any other harness</span>
+                <button class="copy" type="button" data-copy-target="bench-run" hidden>copy</button>
+              </div>
+              <pre class="code"><code id="bench-run">YEAH_TEST_KEY=… YEAH_TEST_HOST=api.minimax.io YEAH_TEST_MODEL=MiniMax-M3.1-Flash \
+  ./scripts/dev bench --run
+
+YEAH_BENCH_EXTERNAL_COMMAND="opencode run --cwd %workspace% %prompt%" \
+YEAH_BENCH_EXTERNAL_NAME=opencode ./scripts/dev bench --run</code></pre>
+            </div>
+          </details>
+
+          <p class="note"><span class="face-comment">;;</span> The honest limits: the results of the runs are kept out of git by convention, the live measurements are not published yet, and a published table with methodology — including the losses — is a gate of 1.0, waiting on the owner's threshold decision (<code>docs/PLAN.md</code> §13). The green verdict of the claim map says nothing about the benchmark, and a benchmark result says nothing about the map. The methodology, whole: <a href="https://github.com/11111000000/yeah/blob/main/bench/README.md" rel="noopener">bench/README.md</a>.</p>
+        </div>
+
+        <div class="mode-line mode-line--inactive">
+          <span class="mode-line__name">*benchmark*</span>
           <span>All</span>
           <span>Org</span>
         </div>
@@ -1239,6 +1378,7 @@ M-x yeah           ;; service placement; attached opens if the service cannot</c
               <a href="https://github.com/11111000000/yeah/blob/main/docs/VISION.md" rel="noopener">Vision</a>
               <a href="https://github.com/11111000000/yeah/blob/main/docs/ARCHITECTURE.md" rel="noopener">Architecture</a>
               <a href="https://github.com/11111000000/yeah/blob/main/docs/PLAN.md" rel="noopener">Plan</a>
+              <a href="https://github.com/11111000000/yeah/blob/main/bench/README.md" rel="noopener">Benchmark</a>
               <a href="https://github.com/11111000000/yeah/blob/main/spec.json" rel="noopener">spec.json</a>
               <a href="https://github.com/11111000000/yeah/releases/tag/v0.10.0" rel="noopener">release v0.10.0</a>
             </nav>

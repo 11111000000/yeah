@@ -98,6 +98,11 @@ The first screen stages no session at all: a staged transcript would be a
 picture of a thing the page cannot prove. The only sessions the page shows
 are the real ones, in the screenshots section.
 
+The benchmark section presents the apparatus and the task set, never a
+verdict: no acceptance threshold is declared yet, the results of the runs
+stay out of git by convention, and a published table of numbers waits on
+the owner's threshold decision.
+
 ### The keys the frame answers
 
 - `M-x` — the minibuffer, with the prompt `M-x `. It knows `yeah`,
