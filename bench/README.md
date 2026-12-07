@@ -160,14 +160,34 @@ upper bound of the share of the result itself, and it is `null` for a harness
 whose journal the runner does not read.  The
 table is the same information, for the eye.
 
-## There is no threshold
+## The thresholds
 
-**No acceptance threshold is declared yet.**  The final benchmark task set and
-the acceptable parity threshold are a decision of the owner, recorded in
-`docs/PLAN.md` §13.  Until that decision is made, the runner reports
-measurements and no verdict: it never says that Yeah is as good as another
-harness, and the exit code of a run says that the apparatus did its work, not
-that parity holds.
+The owner delegated the choice on 2026-12-07, and the thresholds are declared
+(recorded as the judgment claim `the-owner-set-the-parity-threshold`, the
+whole rule in `docs/PLAN.md` §13):
+
+- **The standing set** is the twenty-one-task `manifest.el` of 2026-12-07,
+  `parity-set-v1`.  A changed set is a new version, and no comparison ever
+  mixes versions.
+- **A comparison is valid** only on the same model and endpoint on both
+  sides, with at least fourteen of the twenty-one tasks actually run on
+  each side.  An invalid comparison is reported as invalid-for-parity.
+- **Parity holds** when Yeah passes at least 17 of 21 tasks and at least
+  one task fewer than the comparator.
+- **The noise rule:** a raw difference of two tasks or fewer in either
+  direction does not decide.  The comparison repeats to three independent
+  runs; the aggregate floor is fifty-one of sixty-three, within three tasks
+  of the comparator's aggregate.
+- **Cost is a separate verdict:** a median wall clock or median tokens per
+  passed task above twice the comparator's median is recorded as a
+  `cost-flag`, never as a parity failure.
+- `result_share` is measured and reported with no threshold.
+
+The runner itself still reports measurements and computes no verdict: the
+procedure above is applied to a published comparison, and the exit code of a
+run says that the apparatus did its work, not that parity holds.  Until a
+comparative run is published on `parity-set-v1`, parity is not claimed
+anywhere.
 
 The green verdict of the math-coding map says nothing about these
 measurements.  The benchmark is outside the claim map, like the live tests:

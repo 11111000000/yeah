@@ -411,9 +411,14 @@ The parity with other harnesses was piloted against `pi` on ten tasks with a
 live provider and the same model on both sides (`MiniMax-M3.1-Flash`): the
 pilot of 2026-11-24 03:06 measured 10 of 10 for Yeah and 10 of 10 for `pi`,
 and the pilot of 02:17 the same day measured 9 of 10 for Yeah and 10 of 10
-for `pi`. The sample is small, the numbers differ between runs with the noise
-of the provider, and the threshold of the parity is a decision of the owner
-(`docs/PLAN.md` §13). Nobody may quote the pilot as a verdict about parity.
+for `pi`. The sample is small, and the numbers differ between runs with the
+noise of the provider — the same agent measured nine and then ten of ten.
+The thresholds of the parity are now declared (2026-12-07, the judgment
+claim `the-owner-set-the-parity-threshold`, `docs/PLAN.md` §13): at least
+17 of 21 and at least one task fewer than the comparator, with a repetition
+to three runs when the difference is two tasks or fewer. The pilots above
+ran the ten-task set of their day, not `parity-set-v1`, so nobody may quote
+them as a verdict about parity.
 
 ## 5. How to refresh this file
 

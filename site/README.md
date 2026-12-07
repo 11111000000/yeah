@@ -99,9 +99,9 @@ picture of a thing the page cannot prove. The only sessions the page shows
 are the real ones, in the screenshots section.
 
 The benchmark section presents the apparatus and the task set, never a
-verdict: no acceptance threshold is declared yet, the results of the runs
-stay out of git by convention, and a published table of numbers waits on
-the owner's threshold decision.
+verdict. The thresholds are declared (2026-12-07), the results of the runs
+stay out of git by convention, and a published table of numbers waits on a
+published comparative run on the standing set.
 
 ### The keys the frame answers
 

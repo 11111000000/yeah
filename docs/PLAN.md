@@ -159,7 +159,6 @@ These are not implementation details for an agent to decide silently:
 - whether restricted evaluation deserves a separate process design at all;
 - service-mode access to personal buffers;
 - package distribution channels (MELPA/ELPA/bootstrap) and signing;
-- final benchmark task set and acceptable parity threshold;
 - whether Apache-2.0 remains compatible with every optional integration.
 
 Decided on 2026-11-12:
@@ -175,6 +174,41 @@ Decided on 2026-11-12:
   gptel); MELPA comes later, when the API settles.
 - PTC stays an **experimental, off-by-default** restricted evaluator with
   no new investment; no separate-process sandbox is designed now.
+
+Decided on 2026-12-07 — **the thresholds of the parity benchmark**. The
+owner delegated the choice to the agent of the session (az: «Пороги выбери
+сам рационально»), and the agent set them; the owner retains the override.
+Recorded as the judgment claim
+`the-owner-set-the-parity-threshold`:
+
+- **The standing set** is the twenty-one-task `bench/manifest.el` of
+  2026-12-07, named `parity-set-v1`. A changed set is a new version, and
+  no comparison ever mixes versions.
+- **A comparison is valid** only on the same model and endpoint on both
+  sides, with at least fourteen of the twenty-one tasks actually run
+  (`passed` or `failed`) on each side; an invalid comparison is reported
+  as invalid-for-parity and claims nothing.
+- **Parity holds** when Yeah passes at least 17 of the 21 tasks and at
+  least one task fewer than the comparator. The floor keeps parity with a
+  weak harness from counting as success; the one-task tolerance is within
+  the noise the pilot measured (the same agent differed by one task
+  between two runs).
+- **The noise rule:** when the raw difference is two tasks or fewer in
+  either direction, one run does not decide. The comparison repeats to
+  three independent runs; the aggregate floor is fifty-one of sixty-three,
+  within three tasks of the comparator's aggregate.
+- **Cost is a separate verdict.** A median wall clock or median tokens per
+  passed task above twice the comparator's median is recorded as a
+  `cost-flag` in the report, never as a parity failure. Yeah folds results
+  and spends tokens on supervision; the thresholds judge the work, and the
+  cost carries its own flag until the owner declares a cost threshold.
+- `result_share` is measured and reported with no threshold: it has no
+  comparator equivalent while the comparator writes no journal.
+
+The runner still reports measurements and computes no verdict; the rule
+above is applied to a published comparison. Teaching the runner to compute
+it is open wave work. Until a comparative run is published on
+`parity-set-v1`, parity is not claimed anywhere.
 
 ## 17. What is left, and who decides it
 
@@ -475,9 +509,16 @@ the materials of this repository by `mathc record` — and the plan that the
 decision refers to is §18.  The decisions that §18.5 names stay open: no
 wave of that plan takes them, and no agent may take them either.
 
-- The threshold of the parity, and the final set of the tasks of the benchmark
-  (`docs/PLAN.md` §13).  Until the threshold is decided, the parity is not
-  claimed anywhere, and the pilot stays a measurement.  **Open** (§18.5).
+- ~~The threshold of the parity, and the final set of the tasks of the
+  benchmark (`docs/PLAN.md` §13).~~  **Decided on 2026-12-07 (az delegated
+  the choice to the agent of the session): the standing set is
+  `parity-set-v1`, the twenty-one tasks of `bench/manifest.el`, and the
+  parity rule is the one §13 states — at least 17 of 21 and at least one
+  task fewer than the comparator, with the repetition rule for differences
+  of two tasks or fewer and cost as a separate flag.**  Recorded as the
+  judgment claim `the-owner-set-the-parity-threshold`.  The rule does not
+  make the pilot a verdict: until a comparative run is published on
+  `parity-set-v1`, parity is still not claimed anywhere.
 - Whether a run that the provider silenced is a failure of the agent or a run
   that was never measured.  The runner of the benchmark knows a run that the
   provider failed from the error records of the journal; the silence of the
