@@ -33,6 +33,7 @@
 ;;
 ;;   YEAH_TEST_KEY          the API key; without it the check skips
 ;;   YEAH_TEST_HOST         the API host, for example api.minimax.io
+;;   YEAH_TEST_ENDPOINT     the API endpoint path, default /v1/chat/completions
 ;;   YEAH_TEST_MODEL        the model of the parent, for example MiniMax-M2.7
 ;;   YEAH_TEST_CHILD_MODEL  the model of the preset of the child; it must be
 ;;                          another model than the model of the parent, or
@@ -121,6 +122,7 @@ model than the model of the parent, and the check reads the journals of the
 two runs."
   (let* ((key (getenv "YEAH_TEST_KEY"))
          (host (or (getenv "YEAH_TEST_HOST") "api.minimax.io"))
+         (endpoint (or (getenv "YEAH_TEST_ENDPOINT") "/v1/chat/completions"))
          (model (or (getenv "YEAH_TEST_MODEL") "MiniMax-M3.1-Flash"))
          (child-model (or (getenv "YEAH_TEST_CHILD_MODEL") "MiniMax-M2.7"))
          (directory nil)
@@ -136,7 +138,7 @@ two runs."
     (setq gptel-backend
           (gptel-make-openai "yeah-live-model"
             :host host
-            :endpoint "/v1/chat/completions"
+            :endpoint endpoint
             :key key
             :models (list (intern model) (intern child-model))))
     (setq gptel-model (intern model))
