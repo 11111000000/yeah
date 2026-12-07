@@ -129,6 +129,8 @@ INSTALL="$HOME/.emacs.d/elpa/yeah"
 git -C "$INSTALL" remote set-url origin https://github.com/11111000000/yeah.git
 git -C "$INSTALL" fetch /home/az/Projects/yeah main
 git -C "$INSTALL" checkout -B master FETCH_HEAD
+find "$INSTALL/lib" -name '*.elc' -delete
+(cd "$INSTALL" && ./scripts/dev byte-compile-all)
 emacs -Q --batch --eval "(progn (require 'loaddefs) (loaddefs-generate \"$INSTALL/lib\" \"$INSTALL/lib/yeah-autoloads.el\"))"
 
 # 3. the core of the orchestrator starts again with the merged code:
@@ -140,6 +142,17 @@ The core of the route of Paseo runs from the checkout of the repository
 (`YEAH_ACP_LIB`), so it reads the merged code when it starts; the copy in
 `~/.emacs.d/elpa/yeah` is the installation of the attached placement, and
 the Emacs that loads it reads the merged code when it starts.
+
+The `find` and the byte-compilation inside step 2 are not decoration: the
+checkout updates the sources but leaves the `.elc` of the last install in
+place, `load-prefer-newer` is nil by default, and a fresh `.el` loses to
+a stale `.elc` -- the copy keeps serving the kernel of the day before and
+says so only in a warning that reads like a note.  The install removes
+the old byte-code and compiles the fresh sources clean before the
+autoloads are written again.  Measured on 2026-12-07: without the
+removal the copy answered a defect the merge had already fixed, and with
+the removal the compile of the same sources is clean and the copy finds
+the newest session the merge taught it to find.
 
 
 

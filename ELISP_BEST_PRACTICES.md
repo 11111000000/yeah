@@ -574,3 +574,27 @@ list
   `time-equal-p', and render it with `format-time-string'.  `=' on it is a
   crash, and `numberp' on it is a silent loss; and `car' is for conses,
   never for the strings `directory-files' returns.
+
+### §11.23 — a stale byte-code file wins over a fresh source
+
+- **Date:** 2026-12-07 (the install of wave i19)
+- **Symptom:** the machine kept serving the kernel of the day before the
+  merge: the installed copy answered with a defect the merged source had
+  already fixed, and the message the person saw named no cause.  Every
+  load said `Source file ... newer than byte-compiled file; using older
+  file' -- a line that reads like a note and was the failure itself.
+- **Cause:** the install updated the sources with `git checkout -B' and
+  left the `.elc' of the last install in place.  `load-prefer-newer' is
+  nil by default, so Emacs loaded the older byte-compiled file, not the
+  newer source.  The stale files also sat in the way of the next compile:
+  `byte-compile-all' over them answered arity and free-variable warnings
+  the same sources never produce in the checkout, and after they were
+  removed the same command answered clean.
+- **Fix:** the install removes the `.elc' of the last install before
+  anything loads from the copy, compiles the fresh sources clean with
+  `byte-compile-all', and only then regenerates the autoloads (the steps
+  of the merge in AGENTS.md).
+- **Convention:** an install that updates sources but not their
+  byte-code updates nothing.  A warning that says "using older file" is
+  not a note about freshness -- it is the report of which code will run,
+  and it is read before the verdict, not after.
