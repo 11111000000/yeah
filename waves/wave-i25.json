@@ -1,0 +1,29 @@
+{
+  "id": "wave-i25",
+  "title": "the quiet stretch is named: the model is told that a quiet command may still be working",
+  "intent": "The trap of 11.25 of ELISP_BEST_PRACTICES.md bit the fixed-point session itself: the first live run of wave i24 gave `mathc run' an idle bound of 120 seconds, and the method was stopped in its quietest check (the compatibility check of every supported Emacs is quiet for 141 seconds while it works). A model that is not told that a quiet command may still be working buys the trap with its own argument. The wave puts the telling into the three places the model reads: the description of the bash tool (which travels with every call), the system prompt of the interactive path, and the prompt of the path of ACP (which carries the description of the tool). The claim the-model-is-told-a-quiet-command-may-be-working holds the telling, and its control deletes every line that carries the word quiet from the prelude, so the check loses the telling and fails.",
+  "touches": [
+    "lib/yeah-process.el",
+    "lib/yeah-gptel.el",
+    "ELISP_BEST_PRACTICES.md",
+    "tests/checks/check-the-model-is-told-a-quiet-command-may-be-working.el",
+    "spec.json",
+    "docs/STATUS.md",
+    "waves/wave-i25.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-model-is-told-a-quiet-command-may-be-working.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast",
+    "sh scripts/fixed-point-share"
+  ],
+  "claims": [
+    "the-model-is-told-a-quiet-command-may-be-working"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the kernel still allows the idle bound, so a model can still stop its own quiet run. The answer: the idle bound is the model's own bound and the existing unit test holds its contract; what was missing is the telling, and the telling is now checked in the three places the model reads -- the habit itself is measured by the next live wave, not forced by the kernel. The second objection: the control of the claim needed an amendment after its first run -- the first pattern replaced one sentence while the word quiet appears twice in the prelude, so the telling survived the mutation and the run answered inconclusive. The answer: the amendment is recorded with its reason, the new control deletes every line that carries the word, and the failure is the second occurrence of the class that wave i28 turns into a standing check. The third objection: the trap log entry is prose. The answer: it closes the loop of the trap that bit twice -- the entry now names the claim that holds the telling, so the convention and the check point at each other.",
+  "refuted_by": "a prompt of either path or the description of bash stops naming the quiet stretch and the idle bound, or the control stops biting, or the trap log entry of 11.25 does not name the claim that holds the telling",
+  "note": "Measurements. The telling: the canary checks the three places in 303 ms (the system prompt of the interactive path, the prompt of the path of ACP, and the description of the bash tool -- each must name the quiet stretch and the idle bound). The claim: gate-fast runs it in 1.5 s, the verifier passes, and the negative control is proven -- subject changed, verifier failed -- after the recorded amendment (the first control left the word quiet in the second line of the prelude and answered inconclusive; the new control deletes every line that carries the word). The standing numbers after the wave: 50 active claims -- 31 bound to a canary, 18 to a unit test, one to the byte-compilation (./scripts/dev map, 2026-12-08); the unit tests pass with no unexpected results; the byte-compilation is clean; the fixed-point share 2 of 14 marked waves, 14.3% (sh scripts/fixed-point-share, 2026-12-08).",
+  "made_by": "codex"
+}
