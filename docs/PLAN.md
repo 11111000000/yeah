@@ -413,6 +413,17 @@ reads a resource, and the journal records both calls.
   trap is §11.25 of `ELISP_BEST_PRACTICES.md`) — what changed is that
   the right road exists, is checked, and is named before the first
   refusal.
+  **Measured live on 2026-12-08 (wave i24).**  A live session of the
+  kernel ran the method of the repository through `bash`, waited for
+  its end with `job-wait`, and read the exit code and the verdict of
+  the run from the answer of the wait (exit 0, `verdict: green`,
+  287.1 s, the tool-end of the wait carrying the exit code); the
+  finish of the session names both.  The journal of the session keeps
+  the failed first run too: its idle bound of 120 seconds stopped the
+  method in the quietest check, the trap of §11.25 biting the
+  fixed-point session itself, and its model then waited on a pid that
+  was not its job — the driver learned, the second run walked the
+  road.  The fixed-point share is 2 of 13 marked waves, 15.4%.
 - The thinking of the model is the road to the answer, and the wire does
   not show it.  The journal keeps bounded excerpts (~2 KiB) written at
   the end of a request, and the projection of `lib/yeah-acp.el` sends
