@@ -47,9 +47,10 @@ content lives in `docs/STATUS.md`, `docs/PLAN.md` and
 8. `ELISP_BEST_PRACTICES.md` — kernel Elisp conventions; §11 is the trap log.
 9. `lib/yeah-*.el` — the implementation, one feature per file.
 10. `docs/SITE-STYLE.md` — the voice of the site and of the journal
-    (`site/journal/`): the mock-scientific, ironic, deadpan style, binding
-    for every page and every paper. `docs/SITE-DESIGN.md` owns the frame;
-    `docs/SITE-STYLE.md` owns the prose.
+    (`site/journal/`): the style of a humorous article in a scientific
+    journal — ironic, deadpan, binding for every page and every paper.
+    `docs/SITE-DESIGN.md` owns the frame; `docs/SITE-STYLE.md` owns
+    the prose.
 11. `docs/PASEO-INTEGRATION-PLAN.md` — the state of the integration with the
    orchestrator Paseo, the gaps of the ACP surface and the order of the work;
    the plugin of Paseo lives in `plugin/yeah-provider/` (TypeScript, outside
