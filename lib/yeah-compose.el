@@ -16,7 +16,10 @@
 
 (require 'cl-lib)
 (require 'ring)
+(require 'subr-x)
 (require 'text-mode)
+(require 'project)
+(require 'yeah-faces)
 
 (defgroup yeah-compose nil
   "Prompt composition for Yeah."
@@ -66,13 +69,58 @@
     (list
      (propertize (format "Yeah %s" kind) 'face 'mode-line-emphasis)
      (when file
-       (concat "  " (propertize (format "file: %s" file)
-                                 'face 'font-lock-string-face)))
+       (concat "  " (yeah-compose--pill 'file "file" file)))
      (when buffer
-       (concat "  " (propertize (format "buffer: %s" buffer)
-                                 'face 'font-lock-variable-name-face)))
+       (concat "  " (yeah-compose--pill 'buffer "buffer" buffer)))
      (concat "  " (propertize "C-c C-c send · C-c C-k cancel"
                                'face 'help-key-binding)))))
+
+(defun yeah-compose--pill (kind label value)
+  "Return one context pill: the semantic KIND label and the VALUE.
+The full value travels in the tooltip; the pill truncates itself so a
+long path cannot take the header line over."
+  (concat (yeah-faces-label kind label)
+          " "
+          (propertize (truncate-string-to-width value 32 nil nil "…")
+                      'face 'yeah-faces-metadata
+                      'help-echo value)))
+
+(defun yeah-compose--mentions ()
+  "Return the candidates an @-mention may complete to.
+The files of the project the composer writes in, and the live buffer
+names; the union is bounded, because a candidate set of tens of
+thousands of paths is a completion that completes nothing."
+  (let ((files
+         (when-let* ((project (project-current nil default-directory)))
+           (seq-take (project-files project) 200))))
+    (append (or files
+                (directory-files default-directory nil "^[^.]"))
+            (mapcar #'buffer-name (buffer-list)))))
+
+(defun yeah-compose--completion-at-point ()
+  "Complete an @-mention of a file or a buffer in the composer."
+  (when-let* ((token (yeah-compose--mention-token)))
+    (list (cdr token) (point)
+          (yeah-compose--mentions)
+          :exclusive t)))
+
+(defun yeah-compose--mention-token ()
+  "Return the @-mention before point as (TEXT . START), or nil.
+START is the position right after the `@', so the completion replaces
+only what follows it and the mention keeps its marker."
+  (when (>= (point) (point-min))
+    (save-excursion
+      (let ((line-start (line-beginning-position))
+            (from (point))
+            at)
+        (goto-char from)
+        (skip-chars-backward "[:alnum:]._/-" line-start)
+        (setq at (1- (point)))
+        (when (and (>= at line-start)
+                   (eq (char-after at) ?@)
+                   (< at from))
+          (cons (buffer-substring-no-properties (point) from)
+                (point)))))))
 
 (defun yeah-compose--refresh-header ()
   "Refresh the current composer's header."
@@ -195,6 +243,7 @@
     (define-key map (kbd "C-c C-f") #'yeah-compose-add-file)
     (define-key map (kbd "C-c C-b") #'yeah-compose-add-buffer)
     (define-key map (kbd "C-c C-l") #'yeah-compose-clear-context)
+    (define-key map (kbd "C-M-i") #'completion-at-point)
     (define-key map (kbd "M-p") #'yeah-compose-history-previous)
     (define-key map (kbd "M-n") #'yeah-compose-history-next)
     map)
@@ -205,6 +254,8 @@
   (setq-local comment-start nil)
   (setq-local comment-end nil)
   (visual-line-mode 1)
+  (add-hook 'completion-at-point-functions
+            #'yeah-compose--completion-at-point nil t)
   (set (make-local-variable 'buffer-read-only) nil)
   (add-hook 'kill-buffer-hook
             (lambda ()
