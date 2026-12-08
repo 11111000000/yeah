@@ -6442,7 +6442,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "archived": false,
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -6531,7 +6531,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "archived": false,
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -7362,6 +7362,52 @@
       "falsifier": "a control of an active claim changes nothing in the files it names, or names no file that exists, or the check loses the floor of the claims and answers vacuously",
       "register": "fact",
       "control": "sed -i 's/len(controls) < 30/len(controls) < 3000/' tests/checks/check-every-control-reaches-its-subject.sh",
+      "waiver": null
+    },
+    {
+      "id": "stall-delivery-continues-the-answer",
+      "text": "a request that delivered text before the provider went silent is asked again as a continuation: the journal keeps the delivered text with its exact byte count, and the re-ask carries it in front of the model",
+      "scope": [
+        "lib/yeah-turn.el", "lib/yeah-context.el", "lib/yeah-events.el",
+        "tests/checks/check-a-stall-that-delivered-text-continues-the-answer.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-stall-that-delivered-text-continues-the-answer.el"
+        }
+      ],
+      "falsifier": "a stall that delivered text is retried as a plain drop: no partial-answer record and a re-ask that does not carry the delivered text",
+      "register": "fact",
+      "control": "sed -i 's/(yeah-turn--partial-answer-info info)/nil/' lib/yeah-turn.el",
+      "waiver": null
+    },
+    {
+      "id": "stall-names-what-was-delivered",
+      "text": "the silence bound of a request reports what the provider had delivered: the info of the error carries the character count, the byte count and the text of the delivered answer",
+      "scope": [
+        "lib/yeah-gptel.el",
+        "tests/checks/check-the-silence-bound-names-what-was-delivered.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-silence-bound-names-what-was-delivered.el"
+        }
+      ],
+      "falsifier": "the error of a stalled request carries only the reason and loses the delivered text",
+      "register": "fact",
+      "control": "sed -i 's/(yeah-gptel--stall-info reason chunks)/(list :error reason)/' lib/yeah-gptel.el",
       "waiver": null
     }
   ]

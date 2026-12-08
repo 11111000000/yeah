@@ -420,6 +420,33 @@ reads a resource, and the journal records both calls.
   `fix-failing-test` ended in "failed" because the provider failed after the
   edit, while the check of the task passed.  The check of the benchmark is the
   arbiter.
+- A provider can go silent *after* it has delivered the answer: the live turn
+  of 2026-12-08 12:29 (the session-2-8a3604 self-portrait) streamed its whole
+  text, never settled, and the bound of the request (360 seconds of silence)
+  stopped the wait at 12:35:43.  The retry then asked the same question as if
+  nothing had been written, and the second turn burned 51,871 input and
+  26,102 output tokens on work it had already done, while the client kept its
+  preloader over an answer that had already arrived.  Since wave i34 the
+  stall is a shape of its own: the error of the bound carries what was
+  delivered (the text and its exact counts, `yeah-gptel--stall-info`), the
+  journal keeps it in a `partial-answer` record, and the transcript of the
+  re-ask tells the model its answer was cut and carries the text back, so the
+  retry — and the fallback, which journals the same way — continues the
+  answer instead of starting it over.  A stall that delivered nothing stays
+  a plain drop.
+- The road a text answer takes, verified in the runtime on 2026-12-08 (the
+  clarification this list asked for): a supervised run never ends on a text
+  answer — the answer is nudged into the action (`yeah-turn--answer-text`);
+  when the budget of the nudges is spent and the answer reported a result,
+  the harness may end the run with an assisted `finish` (the record carries
+  `assisted`), and a model that only planned ends as a failed run; an
+  unsupervised run (a budget of zero) ends on the word of the model; and the
+  run always ends through the `finish` tool when the model calls it.  The
+  cell `post-decide no-tool-calls → completed` is reached by the `finish`
+  tool, by the assisted finish and by the unsupervised answer — the
+  instruction the model hears ("the run ends through the finish tool") is the
+  rule for the supervised run while its budget lasts, not the whole table.
+  The standing proof is `check-a-text-answer-does-not-end-a-supervised-run.el`.
 
 **The loop, and the run it starts.**
 
