@@ -87,5 +87,35 @@
      nil (list :reasoning "text" :callback (lambda (&rest _) (setq called t))))
     (should-not called)))
 
+(ert-deftest yeah-gptel-reasoning-advice-survives-a-shrunk-accumulator ()
+  ;; The live run of 2026-12-08 17:21 died with "Args out of range": the
+  ;; parser replaced the accumulated road with a shorter text (gptel
+  ;; resets `:reasoning' after its own dispatch, and a done reasoning
+  ;; item replaces the text), and the advice sliced the new text by the
+  ;; offset of the old one.  A shrunken accumulator is a new road: the
+  ;; advice starts over from zero instead of signaling.
+  (let* ((sent nil)
+         (callback (lambda (response _info)
+                     (when (and (consp response) (eq (car response) 'reasoning))
+                       (push (cdr response) sent))))
+         (info (list :reasoning " and commands inside the session"
+                     :callback callback
+                     :yeah-reasoning-sent 48
+                     :reasoning-block nil)))
+    (yeah-gptel--reasoning-delta-advice nil info)
+    (should (equal (nreverse sent)
+                   (list " and commands inside the session")))
+    (should (= (plist-get info :yeah-reasoning-sent)
+               (length " and commands inside the session")))
+    ;; A longer accumulator that follows still slices from where the
+    ;; new road was sent: the tail is long enough to pass the carve.
+    (plist-put info :reasoning
+               (concat (plist-get info :reasoning)
+                       " directory that reaches the carve bound"))
+    (yeah-gptel--reasoning-delta-advice nil info)
+    (should (equal (nreverse sent)
+                   (list " and commands inside the session"
+                         " directory that reaches the carve bound")))))
+
 (provide 'test-yeah-gptel-reasoning-stream)
 ;;; test-yeah-gptel-reasoning-stream.el ends here
