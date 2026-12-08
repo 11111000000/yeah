@@ -101,8 +101,15 @@ that work on them; `lisp/menu-bar.el` names them:
     ("List All Buffers" list-buffers)))
 ```
 
-The site has the same shape: the twelve buffers of the frame, a separator, and
-then `Next Buffer`, `Previous Buffer` and `Select Named Buffer…`.
+The site has the same shape: the nineteen buffers of the frame (the
+windows of the page: `*scratch*`, `*diff*`, `*vision*`, `*readme*`,
+`*why-emacs*`, `*extend*`, `*security*`, `*architecture*`, `*roadmap*`,
+`*Messages*`, `*screenshots*`, `*install*`, `*connect*`, `*settings*`,
+`*benchmark*`, `*development*`, `*non-goals*`, `*keybindings*` and
+`*about*`), a separator, and then `Next Buffer`, `Previous Buffer` and
+`Select Named Buffer…`. The voice of the prose that fills this frame is
+`docs/SITE-STYLE.md`; the journal of the site (`site/journal/`) is the
+frame's science section and follows the same style.
 
 ### The tab bar is a mode, and a tab is a window configuration
 

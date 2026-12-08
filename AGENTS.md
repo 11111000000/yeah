@@ -46,15 +46,19 @@ content lives in `docs/STATUS.md`, `docs/PLAN.md` and
    and objection.
 8. `ELISP_BEST_PRACTICES.md` — kernel Elisp conventions; §11 is the trap log.
 9. `lib/yeah-*.el` — the implementation, one feature per file.
-10. `docs/PASEO-INTEGRATION-PLAN.md` — the state of the integration with the
+10. `docs/SITE-STYLE.md` — the voice of the site and of the journal
+    (`site/journal/`): the mock-scientific, ironic, deadpan style, binding
+    for every page and every paper. `docs/SITE-DESIGN.md` owns the frame;
+    `docs/SITE-STYLE.md` owns the prose.
+11. `docs/PASEO-INTEGRATION-PLAN.md` — the state of the integration with the
    orchestrator Paseo, the gaps of the ACP surface and the order of the work;
    the plugin of Paseo lives in `plugin/yeah-provider/` (TypeScript, outside
    `lib/`, which stays Elisp only).
-11. `docs/archive/plan-history.md` §19 — the order of the work on the
+12. `docs/archive/plan-history.md` §19 — the order of the work on the
     integration: the waves, the four points outside the plan of the owner,
     and the decisions that only the owner may make (moved out of
     `docs/PLAN.md` by the split of 2026-12-03).
-12. `docs/ARCHITECTURE-CATCHUP-PLAN.md` — the order of the waves that bring
+13. `docs/ARCHITECTURE-CATCHUP-PLAN.md` — the order of the waves that bring
     the code up to the architecture: the tracks A, B and C of the code, the
     waves of the diagrams (D) and of the documentation (E), and the decision
     of the owner of 2026-11-20 that named that order.

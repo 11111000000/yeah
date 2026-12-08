@@ -650,6 +650,36 @@ code {
   color: var(--face-link);
 }
 
+/* The six tags of the first screen. Each badge wears a font-lock face —
+   the same colours Emacs gives keywords, strings and functions — so the
+   tags look like syntax, not like marketing chips. The proof of each
+   tag rides in its tooltip; the joke rides in the tag itself. */
+.hero__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  max-width: 58ch;
+  margin-top: 1.1rem;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.16rem 0.55rem;
+  border: 1px solid currentColor;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  line-height: 1.5;
+  white-space: nowrap;
+  cursor: help;
+}
+
+.badge--keyword   { color: var(--fl-keyword);   background: color-mix(in srgb, var(--fl-keyword) 8%, transparent); }
+.badge--type      { color: var(--fl-type);      background: color-mix(in srgb, var(--fl-type) 10%, transparent); }
+.badge--function  { color: var(--fl-function);  background: color-mix(in srgb, var(--fl-function) 8%, transparent); }
+.badge--string    { color: var(--fl-string);    background: color-mix(in srgb, var(--fl-string) 9%, transparent); }
+.badge--builtin   { color: var(--fl-builtin);   background: color-mix(in srgb, var(--fl-builtin) 10%, transparent); }
+.badge--constant  { color: var(--fl-constant);  background: color-mix(in srgb, var(--fl-constant) 10%, transparent); }
+
 /* A button in Emacs is a link; the primary one wears the mode line. */
 .button {
   display: inline-block;
@@ -1029,6 +1059,153 @@ code {
 }
 .status-block--limits li::before { content: "!"; color: var(--face-warning); }
 .status-block strong { color: var(--face-default-fg); }
+
+/* The five differences: an ordered list with the emphasis of a paper's
+   findings — the bold lead is the finding, the plain text is the proof. */
+.diff-list {
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: diff;
+}
+.diff-list li {
+  counter-increment: diff;
+  display: grid;
+  grid-template-columns: 2.2rem 1fr;
+  margin-bottom: 0.9rem;
+  color: var(--face-prose);
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+.diff-list li::before {
+  content: counter(diff) ".";
+  color: var(--fl-comment);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  padding-top: 0.15rem;
+}
+.diff-list strong { color: var(--face-default-fg); }
+
+/* The FAQ of the security section: native <details>, no JavaScript —
+   a question that can collapse is still a question that was answered. */
+.faq {
+  margin-top: 1.6rem;
+}
+.faq h3 {
+  color: var(--face-prose);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+.faq details {
+  border-top: 1px solid var(--face-divider);
+}
+.faq details:last-of-type {
+  border-bottom: 1px solid var(--face-divider);
+}
+.faq summary {
+  padding: 0.6rem 0;
+  color: var(--face-link);
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+.faq summary:hover {
+  color: var(--face-link-visited);
+}
+.faq details p {
+  margin: 0 0 0.7rem;
+  color: var(--face-prose);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+/* ------------------------------------------------------------------ *
+ * The journal: a paper inside the frame
+ * ------------------------------------------------------------------ */
+
+.paper__meta {
+  margin: 1.2rem 0;
+  color: var(--face-prose);
+  font-size: 0.82rem;
+  line-height: 1.7;
+}
+.paper__meta strong { color: var(--face-default-fg); }
+
+.paper__abstract {
+  margin: 1.4rem 0;
+  padding: 1rem 1.2rem;
+  border-left: 3px solid var(--fl-keyword);
+  background: color-mix(in srgb, var(--fl-keyword) 5%, transparent);
+}
+.paper__abstract h2 {
+  margin: 0 0 0.5rem;
+  color: var(--fl-keyword);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.paper__abstract p {
+  margin: 0;
+  color: var(--face-prose);
+  font-size: 0.88rem;
+  line-height: 1.66;
+}
+
+.paper__prose {
+  margin: 0.9rem 0;
+  color: var(--face-prose);
+  font-size: 0.92rem;
+  line-height: 1.72;
+  max-width: 72ch;
+}
+.paper__prose strong { color: var(--face-default-fg); }
+
+.paper__quote {
+  margin: 1.1rem 0;
+  padding: 0.7rem 1rem;
+  border-left: 3px solid var(--fl-comment);
+  color: var(--fl-string);
+}
+.paper__quote p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+.paper__quote footer {
+  margin-top: 0.35rem;
+  color: var(--fl-comment);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+
+.paper__list {
+  margin: 1rem 0 0;
+  padding-left: 1.4rem;
+  color: var(--face-prose);
+  font-size: 0.9rem;
+  line-height: 1.7;
+}
+.paper__list a { color: var(--face-link); }
+
+.paper__refs {
+  margin: 1rem 0 0;
+  padding-left: 1.4rem;
+  color: var(--face-prose);
+  font-size: 0.85rem;
+  line-height: 1.7;
+}
+
+/* The paper's section headings read like a journal, not like a landing. */
+#paper-1 h2 {
+  margin-top: 2.1rem;
+  color: var(--face-default-fg);
+  font-size: 1.05rem;
+}
+#paper-1 h3 {
+  margin-top: 1.6rem;
+  color: var(--fl-function);
+  font-size: 0.95rem;
+}
 
 /* ------------------------------------------------------------------ *
  * *install* — shell mode

@@ -14,14 +14,14 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://11111000000.github.io/yeah/">
 <meta property="og:title" content="Yeah, Emacs Agent Harness">
-<meta property="og:description" content="The Y is the Y-combinator: the agent runs inside Emacs. Emacs is not a client to an agent — it is the agent's runtime.">
+<meta property="og:description" content="A coding agent that lives in Emacs: live buffers (even unsaved), permissioned tools, an append-only journal. Not a shell wrapper. Kernel v0.10.2.">
 <meta property="og:image" content="https://11111000000.github.io/yeah/assets/og.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A GNU Emacs 30.2 frame in its default light theme: the menu bar of 30.2, a tab bar of window configurations, a buffer with the words The agent is Emacs and the name Yeah, Emacs Agent Harness, and the mode line with the echo area.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Yeah, Emacs Agent Harness">
-<meta name="twitter:description" content="The Y is the Y-combinator: the agent runs inside Emacs. Emacs is not a client to an agent — it is the agent's runtime.">
+<meta name="twitter:description" content="A coding agent that lives in Emacs: live buffers (even unsaved), permissioned tools, an append-only journal. Not a shell wrapper. Kernel v0.10.2.">
 <meta name="twitter:image" content="https://11111000000.github.io/yeah/assets/og.png?v=3">
 
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -77,6 +77,7 @@
           <button type="button" class="menu__title" aria-haspopup="true" aria-expanded="false"><span class="mnemonic">F</span>ile</button>
           <ul class="menu__list" role="menu" aria-label="File">
             <li role="none"><a role="menuitem" href="#install">Install package…</a></li>
+            <li role="none"><a role="menuitem" href="journal/">Open Journal…</a></li>
             <li role="separator" class="menu__sep"></li>
             <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/README.md" rel="noopener">Open File (README)</a></li>
             <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/LICENSE" rel="noopener">Open File (LICENSE)</a></li>
@@ -115,9 +116,12 @@
           <button type="button" class="menu__title" aria-haspopup="true" aria-expanded="false"><span class="mnemonic">B</span>uffers</button>
           <ul class="menu__list" role="menu" aria-label="Buffers">
             <li role="none"><a role="menuitem" href="#scratch">*scratch*</a></li>
+            <li role="none"><a role="menuitem" href="#diff">*diff*</a></li>
             <li role="none"><a role="menuitem" href="#vision">*vision*</a></li>
             <li role="none"><a role="menuitem" href="#what">*readme*</a></li>
             <li role="none"><a role="menuitem" href="#why">*why-emacs*</a></li>
+            <li role="none"><a role="menuitem" href="#extend">*extend*</a></li>
+            <li role="none"><a role="menuitem" href="#security">*security*</a></li>
             <li role="none"><a role="menuitem" href="#architecture">*architecture*</a></li>
             <li role="none"><a role="menuitem" href="#roadmap">*roadmap*</a></li>
             <li role="none"><a role="menuitem" href="#status">*Messages*</a></li>
@@ -179,9 +183,12 @@
   <div class="tab-bar" role="tablist" aria-label="Open buffers">
     <div class="tab-bar__tabs">
       <button type="button" class="tab" role="tab" data-target="#top" data-buffer="*scratch*" aria-selected="true"><span class="tab__name">*scratch*</span></button>
+      <button type="button" class="tab" role="tab" data-target="#diff" data-buffer="*diff*" aria-selected="false"><span class="tab__name">*diff*</span></button>
       <button type="button" class="tab" role="tab" data-target="#vision" data-buffer="*vision*" aria-selected="false"><span class="tab__name">*vision*</span></button>
       <button type="button" class="tab" role="tab" data-target="#what" data-buffer="*readme*" aria-selected="false"><span class="tab__name">*readme*</span></button>
       <button type="button" class="tab" role="tab" data-target="#why" data-buffer="*why-emacs*" aria-selected="false"><span class="tab__name">*why-emacs*</span></button>
+      <button type="button" class="tab" role="tab" data-target="#extend" data-buffer="*extend*" aria-selected="false"><span class="tab__name">*extend*</span></button>
+      <button type="button" class="tab" role="tab" data-target="#security" data-buffer="*security*" aria-selected="false"><span class="tab__name">*security*</span></button>
       <button type="button" class="tab" role="tab" data-target="#architecture" data-buffer="*architecture*" aria-selected="false"><span class="tab__name">*architecture*</span></button>
       <button type="button" class="tab" role="tab" data-target="#roadmap" data-buffer="*roadmap*" aria-selected="false"><span class="tab__name">*roadmap*</span></button>
       <button type="button" class="tab" role="tab" data-target="#status" data-buffer="*Messages*" aria-selected="false"><span class="tab__name">*Messages*</span></button>
@@ -238,18 +245,29 @@
             </p>
 
             <div class="hero__answer">
-              <p><strong>Is:</strong> a typed tool registry, a permission policy and an
-              append-only journal in a dedicated Emacs — live buffers, including unsaved
-              text, are the working surface.</p>
+              <p><strong>Is:</strong> a coding agent that works on live buffers in a
+              dedicated Emacs — every tool call passes your permission, and every result
+              lands in an append-only journal.</p>
               <p><strong>Is not:</strong> a shell wrapper (Bash is one grant, not the
               substrate), an evaluator (no Elisp eval in the harness context), a sandbox
               (the boundary is the account —
               <a href="https://github.com/11111000000/yeah/blob/main/docs/AGENT-SAFETY.md" rel="noopener">AGENT-SAFETY</a>).</p>
             </div>
 
+            <div class="hero__badges" role="list" aria-label="What Yeah is, in six tags">
+              <span class="badge badge--type" role="listitem" title="Unsaved text is context: the agent reads the live buffer, checks the modification tick, and the edit becomes one native undo step.">buffers &gt; files</span>
+              <span class="badge badge--function" role="listitem" title="The service Emacs is a separate clean process (-Q --batch, wave 192); your editor reaches its live buffers only through the bridge you approve.">two emacses, one door</span>
+              <span class="badge badge--keyword" role="listitem" title="The model calls named tools with validated arguments; every effect passes your permission policy. A read that changes nothing answers itself.">asks first</span>
+              <span class="badge badge--string" role="listitem" title="The journal is append-only JSONL: context, approvals and cost are projections of events. Compaction adds; it never erases.">append-only</span>
+              <span class="badge badge--builtin" role="listitem" title="The kernel is Emacs Lisp; there is no second implementation of the agent in another language.">100% elisp</span>
+              <span class="badge badge--constant" role="listitem" title="5 of 21 waves were made through Yeah itself — measured 2026-12-08, sh scripts/fixed-point-share. Made with real Yeah.">23.8% self-made</span>
+            </div>
+
             <div class="hero__actions">
               <a class="button button--primary" href="#install">install alpha</a>
               <a class="button" href="#screenshots">see it work</a>
+              <a class="button" href="#extend">extend it</a>
+              <a class="button" href="journal/">the journal</a>
               <a class="button" href="#bench">benchmark</a>
               <a class="button" href="https://github.com/11111000000/yeah/blob/main/docs/VISION.md" rel="noopener">read vision</a>
               <a class="button" href="https://github.com/11111000000/yeah/blob/main/docs/ARCHITECTURE.md" rel="noopener">read architecture</a>
@@ -269,6 +287,50 @@
              selected shows the inactive variant, grey on grey, as in Emacs. -->
         <div class="mode-line mode-line--inactive">
           <span class="mode-line__name">*scratch*</span>
+          <span>All</span>
+          <span>Fundamental</span>
+        </div>
+      </section>
+
+      <!-- ---------- *diff* (Fundamental) ---------- -->
+      <section class="window window--fundamental" id="diff" data-mode="Fundamental" data-buffer="*diff*" aria-labelledby="diff-title">
+        <div class="window__body">
+          <p class="comment">;; The question every thread asks first.</p>
+          <h2 id="diff-title" class="headline">Why not just another harness?</h2>
+
+          <ol class="diff-list">
+            <li>
+              <strong>The agent reads live buffers, not files scraped from disk.</strong>
+              Unsaved text is context; an edit checks the modification tick and becomes
+              one native undo step.
+            </li>
+            <li>
+              <strong>It runs in its own Emacs.</strong>
+              A separate clean process (<code>-Q --batch</code>, wave 192); your editor
+              never waits, and the bridge to its live buffers is off until you approve it.
+            </li>
+            <li>
+              <strong>The model can only call registered tools.</strong>
+              Named tools, validated arguments, a permission policy per effect — Bash is
+              one grant, not the substrate.
+            </li>
+            <li>
+              <strong>The journal is append-only JSONL.</strong>
+              Context, approvals and cost are projections of events; compaction adds,
+              it never erases.
+            </li>
+            <li>
+              <strong>Yeah develops Yeah.</strong>
+              5 of 21 waves were made through the kernel itself — 23.8%, measured
+              2026-12-08 (<code>sh scripts/fixed-point-share</code>), not claimed.
+            </li>
+          </ol>
+
+          <p class="note"><span class="face-comment">;;</span> A check that cannot fail is a comment; a difference that is not measured is a slogan.</p>
+        </div>
+
+        <div class="mode-line mode-line--inactive">
+          <span class="mode-line__name">*diff*</span>
           <span>All</span>
           <span>Fundamental</span>
         </div>
@@ -546,9 +608,38 @@
               <ul>
                 <li>Not a sandbox: the shell guard is a list of forms, not a sandbox; the honest boundary of the agent is the account it runs as.</li>
                 <li>Not an evaluator: there is no general Elisp evaluation in the harness context; the experimental PTC path is off by default and is not a security boundary.</li>
+                <li>Not a promise of portability through shell: where Emacs runs, the kernel runs; a Bash grant trades portability — the trade is said, not hidden.</li>
                 <li>Not a claim of absolute safety: the map of what is and is not protected is <a href="https://github.com/11111000000/yeah/blob/main/docs/AGENT-SAFETY.md" rel="noopener">docs/AGENT-SAFETY.md</a>.</li>
               </ul>
             </section>
+          </div>
+
+          <div class="faq">
+            <h3>Frequently unanswered</h3>
+            <details>
+              <summary>Is this just a shell wrapper?</summary>
+              <p>No. The model calls named tools with validated arguments through a permission policy; Bash is a separate workspace-shell grant (architecture D9), not the path every effect takes.</p>
+            </details>
+            <details>
+              <summary>Can the model evaluate Elisp in the harness context?</summary>
+              <p>No. Evaluation is an explicit, separately permissioned option; the experimental PTC path is off by default and not a security boundary (architecture D4).</p>
+            </details>
+            <details>
+              <summary>Does the agent live in my Emacs?</summary>
+              <p>No. The service Emacs is a separate clean process (<code>-Q --batch</code>, wave 192); your editor reaches live buffers only through the bridge — off by default, approved on purpose.</p>
+            </details>
+            <details>
+              <summary>How do I add a tool?</summary>
+              <p><code>yeah-tools-register</code> in the service init file: the model calls it by name, the permission question follows the declared risk, the journal records the call (wave 194). <code>C-h f yeah-tools-register</code> is the contract.</p>
+            </details>
+            <details>
+              <summary>Is it a sandbox?</summary>
+              <p>No. The shell guard is a list of forms, not a sandbox; the honest boundary of the agent is the account it runs as. The full map is <a href="https://github.com/11111000000/yeah/blob/main/docs/AGENT-SAFETY.md" rel="noopener">docs/AGENT-SAFETY.md</a>.</p>
+            </details>
+            <details>
+              <summary>Where does it run?</summary>
+              <p>Where Emacs runs — the kernel is Elisp, with no C, Rust or shell inside. A Bash grant is an honest trade of portability, said out loud.</p>
+            </details>
           </div>
 
           <p class="note"><span class="face-comment">;;</span> The honest limit is the answer, not marketing. <a href="https://github.com/11111000000/yeah/blob/main/docs/AGENT-SAFETY.md" rel="noopener">Read the full map of the boundary.</a></p>
@@ -1544,6 +1635,7 @@ YEAH_BENCH_EXTERNAL_NAME=opencode ./scripts/dev bench --run</code></pre>
               <a href="https://github.com/11111000000/yeah/blob/main/docs/VISION.md" rel="noopener">Vision</a>
               <a href="https://github.com/11111000000/yeah/blob/main/docs/ARCHITECTURE.md" rel="noopener">Architecture</a>
               <a href="https://github.com/11111000000/yeah/blob/main/docs/PLAN.md" rel="noopener">Plan</a>
+              <a href="journal/">Journal</a>
               <a href="https://github.com/11111000000/yeah/blob/main/bench/README.md" rel="noopener">Benchmark</a>
               <a href="https://github.com/11111000000/yeah/blob/main/spec.json" rel="noopener">spec.json</a>
               <a href="https://github.com/11111000000/yeah/releases/tag/v0.10.2" rel="noopener">release v0.10.2</a>
