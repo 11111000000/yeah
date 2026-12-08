@@ -218,7 +218,12 @@ these words are named in §4.
   `job-wait` waits for the settlement of the job and is answered by it —
   the state, the exit code and the output of a run that was quiet on its
   pipe reach the model through the tool (wave i22, 2026-12-08), and no
-  command of the model sleeps and no log is watched.
+  command of the model sleeps and no log is watched.  The quiet stretch
+  is named too: the prompts of both paths and the description of `bash`
+  say that a command that stays quiet may still be working, and that the
+  idle bound stops a quiet command (wave i25, 2026-12-08) — the trap of
+  §11.25 that the first live run of wave i24 bought with its own
+  argument.
 - An edit never lands on a file with unsaved changes of the person, and it
   never runs the local variables of the project.
 - The platform knowledge tools: `now` returns the current time in UTC and
@@ -375,7 +380,7 @@ list:
   2026-12-08 (wave i24): a live session ran the method, waited for its
   end with `job-wait`, read the exit code and the verdict of the run
   from the answer of the wait, and finished — the second wave made
-  through the kernel. The habit is one lesson deep: the first live run
+  through the kernel. The telling is checked since wave i25 (the prompts of both paths and the description of `bash` name the quiet stretch and the idle bound). The habit is one lesson deep: the first live run
   of the same session passed an idle bound of 120 seconds and lost the
   method in its quietest check, exactly as §11.25 of
   `ELISP_BEST_PRACTICES.md` says; the second run passed no idle bound
@@ -448,12 +453,12 @@ What was measured on 2026-12-03, on the tree that carries this file (the numbers
 |---|---|---|
 | The unit tests of the kernel | 624 tests, 624 results as expected, 0 unexpected, 15.2 s (2026-12-05) | `./scripts/dev ert tests/unit/*.el` |
 | The skills | 13 unit tests and 1 canary pass: discovery reads only the catalog, the product and ACP system prompts carry it, activation reads `SKILL.md`, a resource is read as a file, the metadata map and allowed-tools list are parsed, and both calls are journaled (2026-12-05) | `./scripts/dev ert tests/unit/test-yeah-skill.el && ./scripts/dev check tests/checks/check-a-skill-loads-progressively-and-is-recorded.el` |
-| The claims of the standing specification | 49 active claims (2026-12-08): 30 are bound to a canary of `tests/checks`, 18 to a unit test, and one to the byte-compilation; the map is nine claims over the advisory budget of 40 that wave 165 named an open decision of the owner — trimming it is the owner's, not the agent's | `./scripts/dev map` |
+| The claims of the standing specification | 50 active claims (2026-12-08): 31 are bound to a canary of `tests/checks`, 18 to a unit test, and one to the byte-compilation; the map is nine claims over the advisory budget of 40 that wave 165 named an open decision of the owner — trimming it is the owner's, not the agent's | `./scripts/dev map` |
 | The verdict of the method | green on 2026-12-08: every one of the 47 active claims holds, and the control of every one of them was shown to bite. The evidence was bound by the run of the method that the live session `session-2-8cbebf` started detached (47 of 47 claims, wall 262 s, `docs/SESSION-REVIEW-2026-12-08.md`) and read back with the map on the same tree; the map itself names the claims that exceed the advisory budget of 40 | `./scripts/dev map` |
 | The transport to a live model | HTTP 200, the answer was a call of a tool; model MiniMax-M3.1-Flash, host api.minimax.io | `YEAH_TEST_KEY=$MINIMAX_API_KEY YEAH_TEST_HOST=api.minimax.io YEAH_TEST_MODEL=MiniMax-M3.1-Flash emacs -Q --batch -L lib -L . -L /home/az/.emacs.d/elpa/gptel-20261104.2111 -l tests/live/live-model-call.el` |
 | A live coding task | the file was repaired (`(+ a b)`), the test of the project passes, and the run ended in the state `completed`: the model called `finish` in the third turn.  The run of 2026-11-29 ended in the state `failed` with the work done, because the model described its next step three times instead of finishing | `emacs -Q --batch -L lib -L . -L .../gptel-20261104.2111 -l tests/live/live-coding-task.el` |
 | The task set of the benchmark | 21 tasks, including one skill task; every check fails on an untouched workspace, the filter selects exactly what it is asked for, and a run the provider stopped for its balance is recorded as `blocked`, not as a failure of the agent (2026-12-07) | `./scripts/dev bench` |
-| The fixed point | the share of the waves made through Yeah: 2 of 13 marked waves, 15.4% (2026-12-08, after wave i24; wave i20 was the first — a live session edited `tests/live/live-model-call.el`, verified the change with its own bash and finished; wave i24 is the second — a live session wrote the three bullets of the waves i21-i23 into the README, ran `mathc run` through bash, waited for its end with `job-wait`, read the exit code and the verdict of the run from the answer of the wait, and finished; the journal is `~/.local/share/yeah/projects/d2b16a7a…/sessions/fixed-point-road.jsonl`, 358 records, four inputs — the failed first live run is kept in it with the idle trap that stopped its method, and so are the two load tests of the driver that failed on the balance of the default provider) | `sh scripts/fixed-point-share` |
+| The fixed point | the share of the waves made through Yeah: 2 of 14 marked waves, 14.3% (2026-12-08, after wave i25; wave i20 was the first — a live session edited `tests/live/live-model-call.el`, verified the change with its own bash and finished; wave i24 is the second — a live session wrote the three bullets of the waves i21-i23 into the README, ran `mathc run` through bash, waited for its end with `job-wait`, read the exit code and the verdict of the run from the answer of the wait, and finished; the journal is `~/.local/share/yeah/projects/d2b16a7a…/sessions/fixed-point-road.jsonl`, 358 records, four inputs — the failed first live run is kept in it with the idle trap that stopped its method, and so are the two load tests of the driver that failed on the balance of the default provider) | `sh scripts/fixed-point-share` |
 | The check of the three placements | 11.4 s (it used to hang past the limit of 120 s: the boundary of the workspace refused the path of the scenario, and the fake model called the refused tool again) | `./scripts/dev check tests/checks/check-three-placements.el` |
 
 One of the claims is a judgment and not a fact:

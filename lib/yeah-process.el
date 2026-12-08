@@ -543,7 +543,7 @@ without changing its status."
   (list
    (list :name "bash"
          :description (format
-                       "Run a command asynchronously with sh -c and bounded output. The command may run for at most %d seconds; the call waits for the job for at most %d seconds, and a command that is still running then answers with the id of its job. Every answer names the job and its state: read the job with `job-status' and `job-read', and wait for its end with `job-wait', instead of waiting for it with `sleep'."
+                       "Run a command asynchronously with sh -c and bounded output. The command may run for at most %d seconds; the call waits for the job for at most %d seconds, and a command that is still running then answers with the id of its job. Every answer names the job and its state: read the job with `job-status' and `job-read', and wait for its end with `job-wait', instead of waiting for it with `sleep'. A command that stays quiet may still be working — a check that compiles prints nothing for minutes — so give a long check no idle bound: the idle bound stops a quiet command."
                        yeah-process--job-timeout-limit yeah-process--call-wait)
          :input (list (list :name "command" :type 'string)
                       (list :name "timeout" :type 'integer :duration t :optional t)

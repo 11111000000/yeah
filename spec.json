@@ -7296,6 +7296,30 @@
       "register": "fact",
       "control": "sed -i 's/(defcustom yeah-turn-reasoning-limit 8192/(defcustom yeah-turn-reasoning-limit 100/' lib/yeah-turn.el",
       "waiver": null
+    },
+    {
+      "id": "the-model-is-told-a-quiet-command-may-be-working",
+      "text": "The model is told that a command that stays quiet may still be working: the prompts of both paths and the description of the bash tool name the quiet stretch and the idle bound, so a model does not buy the trap of the quiet check with its own argument.",
+      "scope": [
+        "lib/yeah-process.el", "lib/yeah-gptel.el",
+        "tests/checks/check-the-model-is-told-a-quiet-command-may-be-working.el",
+        "ELISP_BEST_PRACTICES.md"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-model-is-told-a-quiet-command-may-be-working.el"
+        }
+      ],
+      "falsifier": "a prompt of either path or the description of bash stops naming the quiet stretch and the idle bound, so a live model passes an idle bound that is shorter than the quietest check and loses a working run",
+      "register": "fact",
+      "control": "sed -i '/quiet/d' lib/yeah-gptel.el",
+      "waiver": null
     }
   ]
 }

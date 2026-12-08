@@ -650,6 +650,14 @@ list
   watches, and the rule of the repository names it as a defect before it
   names it as a habit.
 
+  *Closed further on 2026-12-08 (wave i25): the telling is checked.*  The
+  trap bit the fixed-point session itself -- the first live run of wave
+  i24 gave `mathc run' an idle bound of 120 seconds and lost the method
+  in its quietest check.  Since the wave, the prompts of both paths and
+  the description of `bash' name the quiet stretch and the idle bound,
+  and the claim `the-model-is-told-a-quiet-command-may-be-working' holds
+  the telling with a control that takes it away.
+
 ### §11.26 — a detached process carries its answer away from the run
 
 - **Date:** 2026-12-08 (the same session)
