@@ -1,0 +1,24 @@
+{
+  "id": "wave-i30",
+  "title": "the third wave made through Yeah: the README brought to the road, the method run and waited for with job-wait",
+  "intent": "The fixed point is a habit now, and the habit is measured for the third time. A live session of the kernel, on the road that waves i22 and i25 fenced (job-wait, the quiet stretch named), brought the README of the project up to date with the waves i24-i29 -- a bullet naming the second wave made through Yeah and the fence that the waves i25-i29 built around that road -- then ran the method of the repository through bash, waited for its end with job-wait, read the exit code and the verdict from the answer of the wait, and finished. The journal of the session is the evidence: the bash call that started the method, the handover of the call, the job-wait call, the exit code 0 in the tool-end of the wait, the finish that names the road, and no command of the model that sleeps.",
+  "touches": [
+    "README.md",
+    "tests/live/live-third-wave.el",
+    "docs/STATUS.md",
+    "waves/wave-i30.json"
+  ],
+  "checks": [
+    "YEAH_TEST_KEY=$ZAI3_API_KEY YEAH_TEST_HOST=api.z.ai YEAH_TEST_ENDPOINT=/api/paas/v4/chat/completions YEAH_TEST_MODEL=glm-5.3-flash emacs -Q --batch -L lib -L . -L /home/az/.emacs.d/elpa/gptel-20261104.2111 -l tests/live/live-third-wave.el",
+    "sh scripts/fixed-point-share",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: the first turn of the session failed on the provider's balance (HTTP 402) and the second turn did the whole work, so the session did not run cleanly. The answer: the journal keeps both turns, the failure is named (insufficient_balance_error, 1008, at 04:24:53), and the shape is the shape of wave i20 -- the second turn walked the whole road and finished; a session that measures itself keeps its failed turns. The second objection: the bullet the model wrote is a document, and the wave checks no code. The answer: the README bullet is the task's deliverable and the wave's check is the journal of the road -- the bash call that started the method, the job-wait call that waited for its end, the exit code 0 in the tool-end of the wait, the README that carries the bullet after the run -- each checked by the driver and re-checked by the operator's reading of the journal.",
+  "refuted_by": "the journal of the session holds no bash call that started the method, or no answer of job-wait with the exit code 0, or a bash command that sleeps, or the README does not carry the waves i24-i29 after the run",
+  "note": "Measurements. The journal: ~/.local/share/yeah/projects/1ff0ef41…/sessions/third-wave.jsonl, 153 records, two turns -- the first failed in one second on the provider's balance (HTTP 402, insufficient_balance_error 1008), the second completed. The tools: 17 calls -- read 9, bash 2, grep 2, glob 1, edit 1, job-wait 1, finish 1; 125 198 input and 9 423 output tokens. The road: the bash call at 04:26:50 ('mathc run' 900 <root> 600 -- no idle bound that could bite in the quietest check), the handover, job-wait at 04:28:53, the settlement at 04:31:39 with exit_code 0 in the tool-end of the wait (the method ran 287 s), the finish at 04:31:50 naming job-wait instead of watching a frozen log. The README bullet: the waves i24-i29 in the style of the list. The share: 3 of 20 marked waves, 15.0% (sh scripts/fixed-point-share, 2026-12-08) -- the third wave made through the kernel.",
+  "made_by": "yeah"
+}
