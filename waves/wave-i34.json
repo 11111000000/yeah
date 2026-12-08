@@ -1,0 +1,33 @@
+{
+  "id": "wave-i34",
+  "title": "the answer the provider cut is continued, not repeated",
+  "intent": "The live turn of 2026-12-08 12:29 (session-2-8a3604, the Paseo agent e04d2335 'Yeah, познай себя') streamed its whole self-portrait and never settled: the provider went silent after the text, the silence bound of the request (360 seconds) stopped the wait at 12:35:43, and the retry asked the same question again as if nothing had been written. The second turn repeated the whole task and burned 51,871 input and 26,102 output tokens (the usage-summary of turn-2) on work it had already done, and the client kept its preloader over an answer that had already arrived. The wave makes a stall that delivered text a shape of its own: the error of the bound carries what was delivered (yeah-gptel--stall-info: the text and its exact character and byte counts), the journal keeps it in a partial-answer record (a new entry of the event vocabulary), and the transcript of the re-ask tells the model its answer was cut and carries the text back, so the retry -- and the fallback, which journals the same way -- continues the answer instead of starting it over. A stall that delivered nothing stays a plain drop, with the old behavior. The wave also writes down the verified roads of a text answer (supervised: nudge, then assisted finish or failure; unsupervised: completed; always completed through the finish tool), the clarification §17.1 asked for, and the measured numbers of the live episode in the session review.",
+  "touches": [
+    "lib/yeah-gptel.el",
+    "lib/yeah-turn.el",
+    "lib/yeah-context.el",
+    "lib/yeah-events.el",
+    "tests/checks/check-a-stall-that-delivered-text-continues-the-answer.el",
+    "tests/checks/check-the-silence-bound-names-what-was-delivered.el",
+    "spec.json",
+    "docs/SESSION-REVIEW-2026-12-08.md",
+    "docs/PLAN.md",
+    "waves/wave-i34.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-a-stall-that-delivered-text-continues-the-answer.el",
+    "./scripts/dev check tests/checks/check-the-silence-bound-names-what-was-delivered.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "stall-delivery-continues-the-answer",
+    "stall-names-what-was-delivered"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the continuation asks the model to finish a text it may have finished already -- the provider went silent after a complete answer, and the continuation wastes a request. The answer: the harness cannot know the text was complete, and pretending it was would be the settled-as-delivered shortcut nobody chose; the continuation is one cheap request against 77,973 tokens of repetition, and the instruction names finish as the honest exit. The second objection: the partial-answer record bloats the journal with the model's own text. The answer: the record is bounded (8,192 characters by the tail, the exact byte count beside it), and the journal already keeps bounded payloads of reasoning and tool results -- an answer the provider cut is exactly the evidence a reader of the incident needs. The third objection: the transcript line changes what every retrying model sees. The answer: the line appears only when a stall delivered text; a plain drop renders as before, and the check pins both shapes.",
+  "refuted_by": "a stall that delivered text retried as a plain drop (no partial-answer record, a re-ask without the delivered text), or an error of the bound that loses the delivered text, or a byte count in the record that the delivered text does not have",
+  "note": "Measurements. The live episode: request 168 started 2026-12-08 12:29:28 UTC, retry recorded 12:35:43 (the provider did not answer within 360 seconds), turn-2 usage-summary 51,871 in / 26,102 out, finish at 12:40:15, the agent idle at 12:40:15.910 (paseo inspect e04d2335). Turn-1 usage records: 12 settled requests, 29,435 in / 3,747 out. The checks: the continuation check green in 10.3 s, the delivery-report check green in 0.43 s; each control (the sed that drops the delivered info) turns its check red with the partial-answer and byte-count assertions failing. Byte-compilation of lib/ clean; the unit tests green. A pre-existing orphan is recorded, not fixed here: check-a-dropped-request-is-asked-again.el is bound to no active claim and has been red since the retry delays of wave i15 outgrew its ten-second wait.",
+  "made_by": "codex"
+}

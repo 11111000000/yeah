@@ -343,6 +343,15 @@ again at once, as the kernel always did before the wave i15."
   :type '(repeat number)
   :group 'yeah)
 
+(defcustom yeah-turn-partial-answer-limit 8192
+  "How many characters of a delivered answer a stall keeps in the journal.
+A provider that went silent after delivering text leaves the run that
+text: the record keeps its tail, because the model continues from where
+it stopped, and a cut that kept the beginning alone would hide the place.
+The exact character and byte counts travel beside the text either way."
+  :type 'integer
+  :group 'yeah)
+
 (defconst yeah-turn--busy-statuses '(429 500 502 503 504 529)
   "The HTTP statuses of a provider that is busy or unwell.
 The request that met one of them may be asked again: the provider did not
@@ -398,19 +407,56 @@ cancelled, it met its deadline -- does not ask again."
                            transport answerer))))
     (yeah-turn--ask turn (or (yeah-turn-prompt turn) "") transport answerer)))
 
-(defun yeah-turn--retry (turn reason transport answerer &optional status)
+(defun yeah-turn--fold-tail (text limit)
+  "Return TEXT keeping its tail when it is longer than LIMIT.
+The head is cut, not the tail: the model continues from where it
+stopped, and the fold says what the record does not keep."
+  (if (and (stringp text) (> (length text) limit))
+      (format "…[%d characters cut] %s"
+              (- (length text) limit)
+              (substring text (- (length text) limit)))
+    text))
+
+(defun yeah-turn--partial-answer-info (info)
+  "Return the answer INFO reports as delivered, or nil.
+The counts travel beside the text: the characters and the bytes the
+provider wrote before it went silent, counted exactly, whether the text
+is kept whole or by its tail.  A request that delivered nothing returns
+nil, and the retry of it is the retry of a drop, as before."
+  (let ((text (and (listp info) (plist-get info :delivered-text))))
+    (when (and (stringp text) (> (length text) 0))
+      (list :text (yeah-turn--fold-tail text yeah-turn-partial-answer-limit)
+            :chars (or (plist-get info :delivered-chars) (length text))
+            :bytes (or (plist-get info :delivered-bytes)
+                       (string-bytes text))))))
+
+(defun yeah-turn--retry (turn reason transport answerer &optional status info)
   "Ask TURN's model, on TRANSPORT with ANSWERER, to try the request again.
 The provider dropped it, and it is written into the journal: REASON says
 why the request was dropped, and the model is told what happened, and the
 question is asked again.
 
 STATUS is the HTTP status of the failure, or nil when the provider never
-answered.  A request that the provider dropped is asked again after the
-wait of `yeah-turn-retry-delays' and the machine does not move: it was
-waiting for the model, and it waits again.  A provider that is busy is a
-wait of its own: the run moves into `blocked-on-rate', and the answer of
-the provider moves it back."
+answered.  INFO carries what the transport reported about the request: a
+stall that delivered text before it went silent writes that text into the
+journal first, and the transcript of the re-ask carries it in front of the
+model, so the retry continues the answer instead of starting it over --
+the live turn of 2026-12-08 12:29 wrote its whole self-portrait, went
+silent, and the retry repeated the work for 77,973 tokens.
+
+A request that the provider dropped is asked again after the wait of
+`yeah-turn-retry-delays' and the machine does not move: it was waiting
+for the model, and it waits again.  A provider that is busy is a wait of
+its own: the run moves into `blocked-on-rate', and the answer of the
+provider moves it back."
   (setf (yeah-turn-retries turn) (1+ (yeah-turn-retries turn)))
+  (when-let* ((partial (yeah-turn--partial-answer-info info)))
+    (yeah-turn--write turn "partial-answer"
+                      (yeah-turn--context
+                       turn nil (yeah-turn-turn-event-id turn))
+                      :payload (plist-get partial :text)
+                      :chars (plist-get partial :chars)
+                      :bytes (plist-get partial :bytes)))
   (yeah-turn--write turn "retry" (yeah-turn--context turn)
                     :payload (yeah-turn--reason-text reason))
   (when (and status (memq status yeah-turn--busy-statuses))
@@ -428,17 +474,26 @@ nobody gave the run answers for a run that has not asked yet."
     (yeah-model-fallback-for
      (or (yeah-turn-request-model turn) (yeah-model-default)))))
 
-(defun yeah-turn--fall-back (turn reason transport answerer)
+(defun yeah-turn--fall-back (turn reason transport answerer &optional info)
   "Ask the rest of TURN on the model of another backend, after REASON.
 TRANSPORT and ANSWERER carry the run.  The budget of the retries of the
 backend that failed is spent; the run writes what it did into the journal,
 asks the rest of its question on the fallback, and the fallback holds for
 the rest of the run -- the model of the session answers again only for the
-runs that come after this one."
+runs that come after this one.  INFO is the report of the failed request:
+an answer it delivered is journaled as the retry journals it, so the
+fallback continues the answer too."
   (let* ((from (or (yeah-turn-request-model turn) (yeah-model-default)))
          (to (yeah-turn--fallback-model turn)))
     (setf (yeah-turn-model-override turn) to
           (yeah-turn-retries turn) 0)
+    (when-let* ((partial (yeah-turn--partial-answer-info info)))
+      (yeah-turn--write turn "partial-answer"
+                        (yeah-turn--context
+                         turn nil (yeah-turn-turn-event-id turn))
+                        :payload (plist-get partial :text)
+                        :chars (plist-get partial :chars)
+                        :bytes (plist-get partial :bytes)))
     (yeah-turn--write turn "model-fallback"
                       (yeah-turn--context turn)
                       :from from :to to
@@ -2033,14 +2088,14 @@ renders Thinking see the same bounded text."
           ;; model is told what the run has done (wave 47), so the retry
           ;; continues the work instead of starting it over.
           (yeah-turn--retry turn (cdr answer) transport answerer
-                             (yeah-turn--status-code info))
+                             (yeah-turn--status-code info) info)
         (if (and (yeah-turn--retryable-p info)
                  (yeah-turn--fallback-model turn))
             ;; The budget of the retries of this backend is spent, and the
             ;; run has a model of another backend to ask: the owner decided
             ;; that a run the provider silenced is a failure of the agent,
             ;; and the agent that switches backends does not fall.
-            (yeah-turn--fall-back turn (cdr answer) transport answerer)
+            (yeah-turn--fall-back turn (cdr answer) transport answerer info)
           (yeah-turn--fail turn (format "%s" (cdr answer))))))
      (t
       (yeah-turn--fail turn (format "the model answered with %S" answer))))))

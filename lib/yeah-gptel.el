@@ -323,6 +323,21 @@ was given a symbol."
       (and (symbolp model) (symbol-name model))
       (and (stringp model) model)))
 
+(defun yeah-gptel--stall-info (reason chunks)
+  "Return the info of a request the silence bound stopped.
+REASON is the text of the bound, and CHUNKS are the answer chunks the
+provider delivered before it went silent, the newest first.  The info
+carries what was delivered: the character and the byte counts always,
+and the text itself, whole, because the run that continues the answer
+bounds its own journal and the transport does not decide for it.  A
+stall that delivered nothing carries zero counts, and a reader that
+wants the old shape reads only :error."
+  (let ((text (and chunks (apply #'concat (nreverse (copy-sequence chunks))))))
+    (list :error reason
+          :delivered-chars (if text (length text) 0)
+          :delivered-bytes (if text (string-bytes text) 0)
+          :delivered-text text)))
+
 ;;;###autoload
 (cl-defun yeah-gptel-request
     (prompt callback &key backend model (tools 'registry)
@@ -356,7 +371,9 @@ are not modified and ambient gptel editor context is disabled.  The return
 value is gptel's request state machine, which can be inspected or aborted.
 A request that sees no answer of the provider within
 `yeah-gptel-request-timeout' seconds is aborted here and answered with an
-error that names the bound; the reasoning of the model re-arms the bound,
+error that names the bound and carries what the provider had delivered --
+the text of it and its counts -- so a run that continues the answer knows
+where the provider stopped; the reasoning of the model re-arms the bound,
 because a provider that is still answering is not silent.
 
 When STREAM is non-nil, the chunks of the streamed answer are not the
@@ -423,7 +440,7 @@ answer travels as it arrives: it is the road, not the answer."
                             (when timer (cancel-timer timer))
                             (funcall callback
                                      (cons 'error reason)
-                                     (list :error reason))
+                                     (yeah-gptel--stall-info reason chunks))
                             (ignore-errors
                               (when (and (fboundp 'gptel-abort)
                                          (buffer-live-p buffer))
