@@ -26,6 +26,7 @@
 (require 'yeah-approval)
 (require 'yeah-diff)
 (require 'yeah-faces)
+(require 'yeah-risk)
 
 (defgroup yeah-approval-ui nil
   "Interactive approval of Yeah tool calls."
@@ -71,6 +72,70 @@ module writes none of them again."
           (or (plist-get offer :key) " ")
           (plist-get offer :label)))
 
+(defconst yeah-approval--answer-commands
+  '((:once . yeah-approval-allow-once)
+    (:session . yeah-approval-allow-session)
+    (:project . yeah-approval-allow-project)
+    (:global . yeah-approval-allow-always)
+    (:reject . yeah-approval-reject))
+  "The command each answer of the kernel runs from a button of the view.")
+
+(defun yeah-approval--risk-line (action)
+  "Return the risk the tool ACTION declares, as a semantic label.
+A tool that declares no risk is a risk that changes the world, so the
+unknown declaration shows as a warning and never as a pass."
+  (let ((risk (yeah-risk-of action)))
+    (concat
+     "risk: "
+     (pcase risk
+       ((or "read" "session") (yeah-faces-label 'metadata risk))
+       ("write" (yeah-faces-label 'warning "write"))
+       ("execute" (yeah-faces-label 'warning "execute"))
+       ("destroy" (yeah-faces-label 'error "destroy"))
+       (_ (yeah-faces-label 'warning "unknown"))))))
+
+(defun yeah-approval--one-line (value)
+  "Return VALUE as one display line, its full text kept in help-echo."
+  (let* ((text (if (stringp value) value (format "%S" value)))
+         (flat (replace-regexp-in-string "[\n\r]+" " " text)))
+    (propertize (truncate-string-to-width flat 160 nil nil "…")
+                'help-echo text)))
+
+(defun yeah-approval--argument-lines (arguments)
+  "Return the ARGUMENTS of a request as readable lines.
+A plist becomes one `key: value' line per pair; a string is kept as it
+is; anything else prints as it reads."
+  (cond
+   ((not arguments) nil)
+   ((stringp arguments) (list arguments))
+   ((listp arguments)
+    (let ((lines nil) (rest arguments))
+      (while (keywordp (car rest))
+        (push (format "%s: %s"
+                      (string-trim-left (symbol-name (car rest)) ":")
+                      (yeah-approval--one-line (cadr rest)))
+              lines)
+        (setq rest (cddr rest)))
+      (when rest
+        (push (yeah-approval--one-line rest) lines))
+      (nreverse lines)))
+   (t (list (yeah-approval--one-line arguments)))))
+
+(defun yeah-approval--choice-line ()
+  "Return the line of clickable choices of the current offers.
+An answer without a command of its own stays a plain line, never a
+button that does nothing."
+  (mapconcat
+   (lambda (offer)
+     (let ((command
+            (cdr (assq (plist-get offer :answer)
+                       yeah-approval--answer-commands))))
+       (if (and command (fboundp command))
+           (yeah-faces-button (plist-get offer :label) command)
+         (yeah-approval--offer-line offer))))
+   (yeah-approval--offers)
+   "  "))
+
 (defun yeah-approval--preview (request)
   "Return the diff preview plist for REQUEST, or nil."
   (let ((action (plist-get request :action))
@@ -84,12 +149,21 @@ module writes none of them again."
          (resource (or (plist-get request :resource) ""))
          (arguments (plist-get request :arguments))
          (preview (yeah-approval--preview request))
+         (argument-lines (yeah-approval--argument-lines arguments))
          (text
           (concat
-           (propertize "Yeah needs permission\n\n" 'face 'yeah-faces-user-heading)
-           (format "Action: %s\n" action)
+           (yeah-faces-label 'pending "Yeah needs permission")
+           "  "
+           (yeah-approval--risk-line action)
+           "\n\n"
+           (concat "Action: " (yeah-faces-label 'tool action) "\n")
            (format "Resource: %s\n" resource)
-           (when arguments (format "Arguments: %S\n" arguments))
+           (if argument-lines
+               (concat "Arguments:\n"
+                       (mapconcat (lambda (line)
+                                    (concat "  " line "\n"))
+                                  argument-lines ""))
+             "")
            "\nWhat this allows\n"
            (mapconcat (lambda (offer)
                         (concat "  " (yeah-approval--offer-line offer) "\n"))
@@ -100,8 +174,11 @@ module writes none of them again."
              (concat "\n"
                      (format "No read-only preview is available: %s\n"
                              (or (plist-get preview :error)
-                                 "this tool has no diff preview")))))))
-    (propertize text 'face 'default)))
+                                 "this tool has no diff preview"))))
+           "\n"
+           (yeah-approval--choice-line)
+           "\n")))
+    text))
 
 (defun yeah-approval--decide (reply)
   "Decide the current approval with REPLY.
