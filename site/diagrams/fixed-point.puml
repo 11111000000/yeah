@@ -30,15 +30,15 @@ start
 |Agent|
 :read the environment;
 :call the tools of the kernel\n(read, edit, bash,\ngit_status, todo_list);
-:change the environment\n(the live state of Emacs\nis read and written here)\nlib/yeah-emacs.el:62\nlib/yeah-emacs.el:120;
+:change the environment\n(the live state of Emacs\nis read and written here)\nlib/yeah-emacs.el:yeah-emacs-introspect\nlib/yeah-emacs.el:yeah-emacs-buffer-read;
 
 |Environment|
 :the change is\nthe new environment;
 
 |Agent|
 if (does the task\nneed a child?) then (yes)
-  :delegate names an agent preset\n(the preset is a file:\na name, a model,\nthe tools, the depth)\nlib/yeah-agent.el:131\nlib/yeah-delegate.el:219;
-  :the child runs in a session of\nits own, with a journal of its\nown, its own tools and its own\ndepth (the tree depth, the time\nand the budget of a child are\nbounded)\nlib/yeah-subagent.el:137\nlib/yeah-subagent.el:303\n(the picture does not show the\ncancellation: a child that runs\nout of its time is cancelled, and\nthe parent is told why);
+  :delegate names an agent preset\n(the preset is a file:\na name, a model,\nthe tools, the depth)\nlib/yeah-agent.el:yeah-agent--header\nlib/yeah-delegate.el:yeah-delegate--start;
+  :the child runs in a session of\nits own, with a journal of its\nown, its own tools and its own\ndepth (the tree depth, the time\nand the budget of a child are\nbounded)\nlib/yeah-subagent.el:yeah-subagent--finish\nlib/yeah-subagent.el:yeah-subagent-fork-summary\n(the picture does not show the\ncancellation: a child that runs\nout of its time is cancelled, and\nthe parent is told why);
   :the child changes\nthe environment too;
 else (no)
   :the agent keeps\nthe tools of its own;

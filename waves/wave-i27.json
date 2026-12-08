@@ -1,0 +1,32 @@
+{
+  "id": "wave-i27",
+  "title": "the anchors of the diagrams name the definitions: a file that grows moves no name",
+  "intent": "The lines of lib/yeah-turn.el moved twice in one day, and the check of the diagrams answered red both times for anchors that named definitions the code still holds: a file:line anchor is a place that drifts with every line above it. The wave lets an anchor name the definition itself -- file:name -- and moves every anchor of the site to the name of the definition it points at: 45 anchors of 8 pictures, resolved by the first line that defines the name. The line form keeps its old contract, and the claim every-diagram-points-at-files-that-exist is amended with the reason of the drift; its control now renames the anchor of core-layers.d2 to a definition that is not there, and the check fails.",
+  "touches": [
+    "tests/support/yeah-diagram-files.el",
+    "tests/unit/test-yeah-diagram-files.el",
+    "tests/checks/check-every-diagram-points-at-files-that-exist.el",
+    "site/diagrams/one-turn.puml",
+    "site/diagrams/emacs-layer.d2",
+    "site/diagrams/core-layers.d2",
+    "site/diagrams/fixed-point.puml",
+    "site/diagrams/placements.d2",
+    "spec.json",
+    "docs/STATUS.md",
+    "waves/wave-i27.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-every-diagram-points-at-files-that-exist.el",
+    "./scripts/dev ert tests/unit/test-yeah-diagram-files.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast",
+    "sh scripts/fixed-point-share"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: a name anchor is weaker than a line anchor -- a reader lands on the definition, but not on the line the author meant. The answer: the anchor of a diagram names a definition and not a place inside it, and that is what the drift proved the anchors always meant: both red answers of the day were anchors that named the definition the code still held. The second objection: the definition-of-name search takes the first line that defines the name, and a file that defines a name twice answers with the first. The answer: the repository defines its names once -- the naming convention of the kernel is one definition per name -- and the reader that follows the anchor lands on a definition of the name either way. The third objection: the conversion of the anchors was a script, not a hand. The answer: the script resolved every line anchor to the definition its line carried, the check of the diagrams then walked all 45 anchors and answered green, and the negative control of the claim bites on the name form as it bit on the line form.",
+  "refuted_by": "an anchor of a picture names a file that is not there, or a line that carries no definition, or a name that the file does not define, or the anchors drift again when a file of the kernel grows",
+  "note": "Measurements. The conversion: 45 anchors of 5 pictures (one-turn.puml 9, core-layers.d2 12, emacs-layer.d2 10, fixed-point.puml 6, placements.d2 8) moved from file:line to file:name, each resolved to the definition its line carried; no line anchor of Elisp remains. The check: 8 picture(s) measured, 45 reference(s) and 122 place(s) followed, in 383 ms. The unit tests: 3 new tests of the support (the parse of both forms, the name that is there, the name that is not, the line that keeps its contract), 0.004 s. The claim: amended with the reason of the drift; gate-fast runs it in 1.6 s, the verifier passes, and the negative control is proven -- the anchor of core-layers.d2 renamed to a definition that is not there fails the check. The standing numbers after the wave: 51 active claims (the wave amends one and adds none); the fixed-point share 2 of 16 marked waves, 12.5% (sh scripts/fixed-point-share, 2026-12-08).",
+  "made_by": "codex"
+}

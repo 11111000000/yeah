@@ -33,12 +33,13 @@
 ;;      part of the picture, and a line that holds nothing but the
 ;;      `@startuml' or the `@enduml' says that the picture begins and
 ;;      ends;
-;;   3. every reference of the form `file:line' points at a file of this
-;;      repository, at a line of that file and -- for a file of Elisp --
-;;      at a line that carries a definition: an empty line names no
-;;      code, a line that holds nothing but a comment names no code
-;;      either, and a line that holds code that is not a definition names
-;;      no definition;
+;;   3. every reference points at a file of this repository and at the
+;;      place of a definition of it: a reference of the form `file:line'
+;;      points at a line of that file and -- for a file of Elisp -- at
+;;      a line that carries a definition, and a reference of the form
+;;      `file:name' points at the definition of that name in a file of
+;;      Elisp -- a file that grows moves its lines, and a name that the
+;;      code still defines moves nowhere (wave i27);
 ;;   4. the picture names at least one place of the repository, so that
 ;;      there is a name to follow, and every place it names is there in
 ;;      the tree.  A place is named with a line or without one: a picture

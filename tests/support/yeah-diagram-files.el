@@ -66,11 +66,14 @@
 (require 'cl-lib)
 
 (defconst yeah-diagram--reference-pattern
-  "[A-Za-z0-9._][A-Za-z0-9._/-]*\\.[A-Za-z0-9]+:[0-9]+"
-  "The pattern of a name of the form `file:line' in a diagram.")
+  "[A-Za-z0-9._][A-Za-z0-9._/-]*\\.[A-Za-z0-9]+:[0-9A-Za-z_-]+"
+  "The pattern of a name of the form `file:line' or `file:name' in a diagram.
+A reference with a line points at the number of a line, and a reference
+with a name points at the definition of that name: a file that grows
+moves its lines, and a name that the code still defines moves nowhere.")
 
 (defconst yeah-diagram--path-pattern
-  "[A-Za-z0-9._-][A-Za-z0-9._/-]*\\.[A-Za-z0-9]+\\(:[0-9]+\\)?"
+  "[A-Za-z0-9._-][A-Za-z0-9._/-]*\\.[A-Za-z0-9]+\\(:[0-9A-Za-z_-]+\\)?"
   "The pattern of a name of a file in a diagram, with a line or without.
 The number of the line is a shy group: in the regexp of Emacs a parenthesis
 without a backslash in front of it is a literal character and not a group,
@@ -109,6 +112,23 @@ holds nothing but a comment carries no code either."
     (and (not (string-empty-p trimmed))
          (string-match yeah-diagram--definition-pattern trimmed))))
 
+(defun yeah-diagram--definition-of-name (lines name)
+  "Return the number of the line of LINES that defines NAME, or nil.
+The name is the word that follows the keyword of the definition, and the
+search stops at the first line that defines it: a reader that follows the
+anchor lands on the first definition of the name."
+  (let ((number nil)
+        (index 1)
+        (word (concat "[ \t(]" (regexp-quote name)
+                      "\\([ \t(]\\|\\'\\)")))
+    (while (and (null number) (consp lines))
+      (when (and (yeah-diagram--definition-p (car lines))
+                 (string-match word (car lines)))
+        (setq number index))
+      (setq lines (cdr lines)
+            index (1+ index)))
+    number))
+
 (defun yeah-diagram--comment-p (line &optional engine)
   "Return non-nil when LINE is a comment of the picture.
 A comment of PlantUML begins with an apostrophe and a comment of D2
@@ -137,31 +157,42 @@ break; a line that holds nothing is no line of the picture."
         (push (string-trim fragment) lines)))
     (nreverse lines)))
 
-(defun yeah-diagram--reference-defect (root file line)
-  "Return the defect of the reference FILE:LINE in the tree at ROOT, or nil.
-A reference of a `.el' file must point at a line that carries a
-definition: a name of the picture is a name of the code, and a line
-that carries no definition names no code.  A reference of any other
-file must point at a line that is there.
+(defun yeah-diagram--reference-defect (root file anchor)
+  "Return the defect of the reference FILE:ANCHOR in the tree at ROOT, or nil.
+ANCHOR is the number of a line or the name of a definition.  A reference
+of a `.el' file with a line must point at a line that carries a
+definition, and a reference with a name must point at the definition of
+that name: a name of the picture is a name of the code, and an anchor
+that names no definition names no code.  A reference of any other file
+with a line must point at a line that is there, and a reference of any
+other file with a name names no code of Elisp.
 
 A reference never begins with a slash: the pattern of a reference begins
 with a letter, a digit, a dot or a dash, and a name that begins
 elsewhere is not a name of a file of this repository."
   (cond
    ((not (file-exists-p (expand-file-name file root)))
-    (format "the diagram names %s:%d, and there is no such file" file line))
+    (format "the diagram names %s:%s, and there is no such file" file anchor))
    ((not (file-readable-p (expand-file-name file root)))
-    (format "the diagram names %s:%d, and the file cannot be read" file line))
+    (format "the diagram names %s:%s, and the file cannot be read" file anchor))
    (t
     (let* ((content (yeah-diagram--lines-of (expand-file-name file root)))
            (count (car content))
            (lines (cdr content)))
       (cond
-       ((or (< line 1) (> line count))
-        (format "the diagram names %s:%d, and the file has %d line(s)" file line count))
+       ((stringp anchor)
+        (if (not (string-suffix-p ".el" file))
+            (format "the diagram names %s:%s, and a name is a name of Elisp code" file anchor)
+          (let ((line (yeah-diagram--definition-of-name lines anchor)))
+            (if line
+                nil
+              (format "the diagram names %s:%s, and that file defines no %s"
+                      file anchor anchor)))))
+       ((or (< anchor 1) (> anchor count))
+        (format "the diagram names %s:%d, and the file has %d line(s)" file anchor count))
        ((and (string-suffix-p ".el" file)
-             (not (yeah-diagram--definition-p (nth (1- line) lines))))
-        (format "the diagram names %s:%d, and that line carries no definition" file line))
+             (not (yeah-diagram--definition-p (nth (1- anchor) lines))))
+        (format "the diagram names %s:%d, and that line carries no definition" file anchor))
        (t nil))))))
 
 (defun yeah-diagram--broken-references (root references)
@@ -465,9 +496,12 @@ word `\\n'."
       ;; again and again.
       (let* ((reference (match-string 0 text))
              (end (match-end 0))
-             (colon (string-match ":[0-9]+$" reference)))
+             (colon (string-match ":[0-9A-Za-z_-]+$" reference))
+             (anchor (substring reference (1+ colon))))
         (push (list (substring reference 0 colon)
-                    (string-to-number (substring reference (1+ colon))))
+                    (if (string-match-p "\\`[0-9]+\\'" anchor)
+                        (string-to-number anchor)
+                      anchor))
               references)
         (setq text (substring text end))))
     (nreverse references)))
