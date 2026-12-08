@@ -1,0 +1,21 @@
+{
+  "id": "wave-i29",
+  "title": "the correction of the road: gptel delivers the reasoning per round of the stream",
+  "intent": "The boundary that wave i23 recorded was wrong in its mechanism, and the wave corrects the record. The earlier text said the backend of gptel accumulates the reasoning deltas and hands the reasoning to the callback as one assembled block, so the per-delta stream of the thinking needs a change in gptel. The reading of the source of the installed gptel (gptel-request.el of gptel 20261104.2111, the filter of the stream of curl) says otherwise: the buffer of the reasoning of one round is delivered to the callback per round and reset for the next -- the pieces arrive live, and their size belongs to the cadence of the rounds of the provider and of the network. The wave corrects the plan and the status where the wrong mechanism was recorded, and keeps what the road already holds: the bound of a reasoning record is the operator's (wave i23), the wire carries what the transport delivers, and the placeholder of the wait stays by the decision of 2026-12-05.",
+  "touches": [
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "waves/wave-i29.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-wire-carries-the-road-to-the-answer.el",
+    "./scripts/dev gate-fast",
+    "sh scripts/fixed-point-share"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: the correction makes the record less wrong, not the product more capable. The answer: the observation of the owner stands either way -- the live client saw the placeholder and not the words of the thinking -- and the honest record now says what the mechanism is: the pieces arrive per round of the stream, live, and were cut at two thousand characters by the old bound that wave i23 raised and gave to the operator. A record that names a wrong mechanism sends the next wave to change gptel for nothing. The second objection: the wave corrects a record of wave i23, rewriting the past. The answer: the record of wave i23 stays as it was written -- the journal of a session that measures itself keeps its failed runs, and a wave record is a document of the past -- the correction lives in the plan and the status, which are live documents, and in this wave, which names the wrong text and the reading that corrects it.",
+  "refuted_by": "the source of the installed gptel delivers the reasoning as one assembled block at the end of the request (the reading of wave i23 was right and the correction is wrong), or the plan and the status stop saying what the mechanism of the delivery is",
+  "note": "Measurements. The reading: gptel-request.el of the installed gptel (20261104.2111), the filter of the stream of curl -- the buffer :reasoning of one round is delivered to the callback as (cons 'reasoning piece) and reset for the next round; the backend of the responses accumulates the deltas within one round only; the shape upstream (gptel 0.9.9.6) is the same. The journal of the live session of wave i24: the pieces of the reasoning were bounded at 2000 characters by the old limit (the marker of the cut), which wave i23 raised to 8192 and gave to the operator. The share: 2 of 19 marked waves, 10.5% (sh scripts/fixed-point-share, 2026-12-08).",
+  "made_by": "codex"
+}
