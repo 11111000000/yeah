@@ -7247,6 +7247,31 @@
       "register": "fact",
       "control": "printf '\\n**S-stale - the claim the-loop-runs-in-plan-mode is open.**\\n' >> docs/PLAN.md",
       "waiver": null
+    },
+    {
+      "id": "the-verdict-of-a-run-reaches-the-session",
+      "text": "A session that starts a long command learns how it ended: the call of the command hands the job over with its handle, the tool job-wait is answered by the settlement of the job itself, and the state, the exit code and the output of the run reach the model without a command that sleeps and without a log that is watched; the journal records the exit code in the tool-end of the wait.",
+      "scope": [
+        "lib/yeah-process.el", "lib/yeah-gptel.el", "lib/yeah-approval.el",
+        "tests/unit/test-yeah-process.el",
+        "tests/checks/check-a-session-waits-for-its-run-and-learns-its-verdict.el",
+        "tests/checks/check-the-model-is-told-what-to-do-with-a-job-id.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-session-waits-for-its-run-and-learns-its-verdict.el"
+        }
+      ],
+      "falsifier": "the wait answers before the job settles and without its verdict, or the settlement of the job does not answer the wait, or the journal holds no exit code in the tool-end of the wait, or the model is not told that job-wait exists",
+      "register": "fact",
+      "control": "sed -i 's/(dolist (waiter waiters)/(dolist (waiter (list))/' lib/yeah-process.el",
+      "waiver": null
     }
   ]
 }

@@ -23,6 +23,10 @@
 ;;
 ;; 1. The system prompt of the interactive path names the tools of the job.
 ;; 2. The system prompt of the path of ACP names them too.
+;; 3. Both name the tool that waits for the end of a job: a model that is
+;;    told how to read a job but not how to wait for it reads the job with
+;;    `sleep', and the live session of 2026-12-08 slept 940 seconds over a
+;;    run that had finished green.
 ;;
 ;; No network is touched and no model is asked.
 ;;
@@ -46,11 +50,17 @@
     (unless (string-match-p "job-read" product)
       (push "the system prompt of the interactive path does not name the tool that reads a job"
             failures))
+    (unless (string-match-p "job-wait" product)
+      (push "the system prompt of the interactive path does not name the tool that waits for a job"
+            failures))
     (unless (string-match-p "job-status" acp)
       (push "the system prompt of the path of ACP does not name the tool of the status of a job"
             failures))
     (unless (string-match-p "job-read" acp)
       (push "the system prompt of the path of ACP does not name the tool that reads a job"
+            failures))
+    (unless (string-match-p "job-wait" acp)
+      (push "the system prompt of the path of ACP does not name the tool that waits for a job"
             failures))
     (ignore-errors (delete-directory root t t))
     failures))

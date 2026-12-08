@@ -400,6 +400,19 @@ reads a resource, and the journal records both calls.
   `docs/SESSION-REVIEW-2026-12-08.md`.  The repair is a wave of the
   loop: a run the session starts is waited for inside the turn, and its
   verdict reaches the model through a tool.
+  **Localized and repaired on 2026-12-08 (wave i22).**  The tool
+  `job-wait` waits for the settlement of a job and is answered by it: the
+  call hands a quiet command over with its handle, the model waits with
+  `job-wait`, and the exit code, the state and the output of the run
+  reach the model through the tool.  The claim
+  `the-verdict-of-a-run-reaches-the-session` holds with a control that
+  empties the waiters of the settlement and fails the check; the unit
+  tests hold the verdict, the settled answer and the expiry of the wait;
+  the prompts of both paths name the tool.  The idle rule is unchanged:
+  a model that asks for the stop of a quiet command still gets it (the
+  trap is §11.25 of `ELISP_BEST_PRACTICES.md`) — what changed is that
+  the right road exists, is checked, and is named before the first
+  refusal.
 - The thinking of the model is the road to the answer, and the wire does
   not show it.  The journal keeps bounded excerpts (~2 KiB) written at
   the end of a request, and the projection of `lib/yeah-acp.el` sends

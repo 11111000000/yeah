@@ -36,9 +36,9 @@
         yeah-process--jobs))))
 
 (ert-deftest yeah-process-tools-specs ()
-  "The four process tools have registry-compatible specifications."
+  "The five process tools have registry-compatible specifications."
   (let ((specs (yeah-process-tools)))
-    (should (equal '("bash" "job-status" "job-read" "job-cancel")
+    (should (equal '("bash" "job-status" "job-read" "job-wait" "job-cancel")
                    (mapcar (lambda (spec) (plist-get spec :name)) specs)))
     (dolist (spec specs)
       (should (stringp (plist-get spec :description)))
@@ -49,8 +49,17 @@
       (should (equal '("command" "timeout" "directory" "idle")
                      (mapcar (lambda (input) (plist-get input :name))
                              (plist-get bash :input)))))
+    (let ((wait (cl-find "job-wait" specs
+                          :key (lambda (spec) (plist-get spec :name))
+                          :test #'equal)))
+      (should (eq t (plist-get wait :async)))
+      (should (equal "read" (plist-get wait :risk)))
+      (should (equal '("id" "timeout")
+                     (mapcar (lambda (input) (plist-get input :name))
+                             (plist-get wait :input)))))
     (dolist (spec (cdr specs))
-      (should-not (plist-get spec :async)))))
+      (unless (equal "job-wait" (plist-get spec :name))
+        (should-not (plist-get spec :async))))))
 
 (ert-deftest yeah-process-bash-success-combines-output ()
   "A successful command returns combined output and its working directory."
@@ -213,6 +222,89 @@
           (yeah-process--sentinel job process)
           (should (eq cancelled (yeah-process-job-cancel id)))
           (should (= 1 calls)))))))
+
+(ert-deftest yeah-process-job-wait-answers-the-verdict ()
+  "A wait standing on a handed-over job is answered by its settlement."
+  (yeah-process-test--with-registry
+    (let ((yeah-process--call-wait 0)
+          (bash-calls 0)
+          (wait-calls 0)
+          bash-result
+          wait-result)
+      (let ((id (funcall (yeah-process-test--handler "bash")
+                         '("sleep 1; printf 'verdict green\\n'; exit 7" 10)
+                         (lambda (value)
+                           (setq bash-calls (1+ bash-calls)
+                                 bash-result value)))))
+        (should (stringp id))
+        (yeah-process-test--wait (lambda () bash-result))
+        (should (= 1 bash-calls))
+        (should (string-match-p "still running"
+                                (or (plist-get bash-result :note) "")))
+        (funcall (yeah-process-test--handler "job-wait")
+                 (list id 10)
+                 (lambda (value)
+                   (setq wait-calls (1+ wait-calls)
+                         wait-result value)))
+        (yeah-process-test--wait (lambda () wait-result))
+        (should (= 1 wait-calls))
+        (should (plist-get wait-result :ok))
+        (should (string-match-p "verdict green"
+                                (or (plist-get wait-result :content) "")))
+        (let ((metadata (plist-get wait-result :metadata)))
+          (should (equal "exited" (plist-get metadata :status)))
+          (should (= 7 (plist-get metadata :exit))))
+        (should (string-match-p "exited with the code 7"
+                                (or (plist-get wait-result :note) """)))))))
+
+(ert-deftest yeah-process-job-wait-answers-a-settled-job ()
+  "A wait on a settled job returns its result without a timer."
+  (yeah-process-test--with-registry
+    (let ((bash-result nil)
+          (wait-calls 0)
+          wait-result)
+      (let ((id (funcall (yeah-process-test--handler "bash")
+                         '("printf 'done\\n'" 2)
+                         (lambda (value) (setq bash-result value)))))
+        (yeah-process-test--wait (lambda () bash-result))
+        (funcall (yeah-process-test--handler "job-wait")
+                 (list id 5)
+                 (lambda (value)
+                   (setq wait-calls (1+ wait-calls)
+                         wait-result value)))
+        (should (= 1 wait-calls))
+        (should (plist-get wait-result :ok))
+        (should (string-match-p "done"
+                                (or (plist-get wait-result :content) "")))
+        (should (string-match-p "exited with the code 0"
+                                (or (plist-get wait-result :note) """)))))))
+
+(ert-deftest yeah-process-job-wait-expires-with-the-handle ()
+  "A wait that ends before the job answers with the handle of the job."
+  (yeah-process-test--with-registry
+    (let ((yeah-process--call-wait 0)
+          (wait-calls 0)
+          wait-result)
+      (let ((id (funcall (yeah-process-test--handler "bash")
+                         '("exec sleep 30" 60)
+                         (lambda (_value)
+                           (ignore)))))
+        (yeah-process-test--wait
+         (lambda ()
+           (and (gethash id yeah-process--jobs)
+                t)))
+        (funcall (yeah-process-test--handler "job-wait")
+                 (list id 1)
+                 (lambda (value)
+                   (setq wait-calls (1+ wait-calls)
+                         wait-result value)))
+        (yeah-process-test--wait (lambda () wait-result))
+        (should (= 1 wait-calls))
+        (should (string-match-p "still running; call job-wait again"
+                                (or (plist-get wait-result :note) "")))
+        (let ((job (gethash id yeah-process--jobs)))
+          (should-not (yeah-process--job-settled job))
+          (should-not (yeah-process--job-waiters job)))))))
 
 (provide 'test-yeah-process)
 ;;; test-yeah-process.el ends here
