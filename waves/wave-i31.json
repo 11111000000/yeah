@@ -1,0 +1,25 @@
+{
+  "id": "wave-i31",
+  "title": "the register of the live evidence carries the waves of 2026-12-08: written by a live session of Yeah",
+  "intent": "The register of the live evidence (docs/LIVE-EVIDENCE.md) carried no row for the live checks of 2026-12-08: the drivers of the waves i20, i24 and i30 (live-first-through-yeah.el, live-fixed-point-road.el, live-third-wave.el) were missing from the table that is the register of every live check of tests/live/. A live session of the kernel, with its own tools, read the three drivers and the register, wrote the three rows in the style of the table (the five columns: what the check proves, the needs, the command, the date and the outcome of the last recorded run), ran the method of the repository, and finished. The journal of the session is the evidence of the work and of the road.",
+  "touches": [
+    "docs/LIVE-EVIDENCE.md",
+    "tests/live/live-evidence-register.el",
+    "spec.json",
+    "docs/STATUS.md",
+    "waves/wave-i31.json"
+  ],
+  "checks": [
+    "YEAH_TEST_KEY=$ZAI3_API_KEY YEAH_TEST_HOST=api.z.ai YEAH_TEST_ENDPOINT=/api/paas/v4/chat/completions YEAH_TEST_MODEL=glm-5.3-flash emacs -Q --batch -L lib -L . -L /home/az/.emacs.d/elpa/gptel-20261104.2111 -l tests/live/live-evidence-register.el",
+    "sh scripts/fixed-point-share",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: the completed turn verified the verdict of the method through `mathc map' and not through `job-wait' -- the road of wave i22 was not walked by the completed turn. The answer: the road WAS walked -- the session started the method, handed the job over, and called `job-wait' -- but it passed the id `1' where the job is `job-1', the kernel refused the id without naming the live jobs of the run, and the model then verified the verdict through `mathc map' (exit 0 = green), which is honest verification of the work the method had already bound. The deviation is recorded here and the id ergonomics of the kernel is the finding it produced. The second objection: the first turn of the session failed in one second on the balance of the provider (HTTP 402). The answer: the journal keeps it -- a session that measures itself keeps its failed turns.",
+  "refuted_by": "the register of docs/LIVE-EVIDENCE.md does not carry the three drivers of 2026-12-08, or the rows are not in the style of the table, or the journal of the session holds no evidence of the work of the model",
+  "note": "Measurements. The journal: ~/.local/share/yeah/projects/27ac680e…/sessions/evidence-register.jsonl, 509 records across four inputs of two driver launches. The deliverable: three rows at lines 27-29 of docs/LIVE-EVIDENCE.md, in the style of the table, each naming the driver, the proof, the needs, the command and the recorded run of 2026-12-08. The road of the model: bash ('mathc run' 900 <root> 600) at 05:27:47, the handover, job-wait ('1' 600) at 05:30:02 -- refused: the model passed the numeric suffix where the job is job-1 -- the model then read the process tree, found the mathc child alive, and finished with the honest mixed summary at 05:30:44; the run ended and the method was killed with it. The kernel finding: the error of job-wait for an unknown id names the id but not the live jobs of the run -- the model could have self-corrected if the error carried them. The share: 4 of 20 marked waves, 20.0% (sh scripts/fixed-point-share, 2026-12-08).",
+  "made_by": "yeah"
+}
