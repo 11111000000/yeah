@@ -16,7 +16,7 @@
 start
 :one turn of the agent
 (the model is asked, the tools are dispatched)
-lib/yeah-turn.el:2282
+lib/yeah-turn.el:yeah-turn-run
 (the picture does not show the machinery
 of the run: the supervision that nudges
 a model that announces and does not act,
@@ -26,21 +26,21 @@ of the states of a run is the picture
 beside this one);
 :the model proposes a tool call
 (read, edit, bash, git_status, todo_list)
-lib/yeah-turn.el:1810;
+lib/yeah-turn.el:yeah-turn--answer;
 :the registry checks the call
 (type, name, arguments)
-lib/yeah-tools.el:469;
+lib/yeah-tools.el:yeah-tools-dispatch;
 :the policy decides
 (may this call run?)
-lib/yeah-perm.el:545;
+lib/yeah-perm.el:yeah-perm-effect;
 if (the rules ask the person) then (yes)
-  :the request goes to the person\nthe human answers: :once, :session, :project, :global or :reject\nlib/yeah-approval.el:60;
+  :the request goes to the person\nthe human answers: :once, :session, :project, :global or :reject\nlib/yeah-approval.el:yeah-approval--reply-kinds;
   if (the answer allows) then (yes)
     :the call may run;
   else (no)
     :the call is refused
     (the refusal is the result of the call)
-    lib/yeah-turn.el:1032;
+    lib/yeah-turn.el:yeah-turn--refuse-calls;
   endif
 else (no)
   if (the rules allow it) then (yes)
@@ -48,15 +48,15 @@ else (no)
   else (no)
     :the call is refused
     (the refusal is the result of the call)
-    lib/yeah-turn.el:1032;
+    lib/yeah-turn.el:yeah-turn--refuse-calls;
   endif
 endif
 :the scheduler runs what may run
 (once-only, bounded, shared/exclusive)
-lib/yeah-scheduler.el:294;
+lib/yeah-scheduler.el:yeah-scheduler-run;
 :the journal keeps what happened
 (the only place the history lives)
-lib/yeah-session.el:345;
+lib/yeah-session.el:yeah-session-append;
 :the result goes back to the model
 (the turn goes on);
 stop

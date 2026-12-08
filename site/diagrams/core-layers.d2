@@ -23,29 +23,29 @@ vars: {
 }
 
 ask: "what asks" {
-  human: "The person\nlib/yeah.el:37"
-  clients: "The ACP and MCP clients\nlib/yeah-acp.el:616"
-  batch: "A batch run\nlib/yeah-placement.el:45"
+  human: "The person\nlib/yeah.el:yeah"
+  clients: "The ACP and MCP clients\nlib/yeah-acp.el:yeah-acp--session-system-prompt"
+  batch: "A batch run\nlib/yeah-placement.el:yeah-placement--placements"
 }
 
 decide: "what decides" {
-  run: "The run\none turn at a time\nlib/yeah-run.el:42"
-  model: "The model\nthe one door out\nlib/yeah-model.el:59"
-  registry: "The registry\nof the tools\nlib/yeah-tools.el:138"
-  policy: "The policy\nand the approvals\nlib/yeah-perm.el:216"
-  scheduler: "The scheduler\nlib/yeah-runtime.el:74"
+  run: "The run\none turn at a time\nlib/yeah-run.el:yeah-run-context"
+  model: "The model\nthe one door out\nlib/yeah-model.el:yeah-model--override"
+  registry: "The registry\nof the tools\nlib/yeah-tools.el:yeah-tools-register"
+  policy: "The policy\nand the approvals\nlib/yeah-perm.el:yeah-perm-rule-make"
+  scheduler: "The scheduler\nlib/yeah-runtime.el:yeah-runtime--attempt"
 }
 
 memory: "what is remembered" {
-  journal: "The journal\nappend only\nlib/yeah-session.el:167" {
+  journal: "The journal\nappend only\nlib/yeah-session.el:yeah-session-open" {
     class: subject
   }
 }
 
 seen: "what is seen" {
-  context: "The context of the model\nlib/yeah-context.el:62"
-  views: "The views of the person\nlib/yeah-ui.el:725"
-  cost: "The sessions and the cost\nlib/yeah-sessions.el:51"
+  context: "The context of the model\nlib/yeah-context.el:yeah-context-estimate-tokens"
+  views: "The views of the person\nlib/yeah-ui.el:yeah-ui-view"
+  cost: "The sessions and the cost\nlib/yeah-sessions.el:yeah-sessions-cost"
 }
 
 ask -> decide: {

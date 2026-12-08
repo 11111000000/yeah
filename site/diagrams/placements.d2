@@ -15,18 +15,18 @@
 direction: down
 
 machine: "your machine" {
-  attached: "The editing Emacs\nattached placement: the agent\nshares the process of the person\nlib/yeah-product.el:291"
-  service: "The service Emacs\nservice placement: the primary\none, a dedicated process\nlib/yeah-service.el:127" {
+  attached: "The editing Emacs\nattached placement: the agent\nshares the process of the person\nlib/yeah-product.el:yeah-product-open"
+  service: "The service Emacs\nservice placement: the primary\none, a dedicated process\nlib/yeah-service.el:yeah-service--rules-eval" {
     class: subject
-    acp: "The ACP server\nlib/yeah-acp.el:1838"
-    mcp: "The MCP server\nlib/yeah-mcp.el:208"
+    acp: "The ACP server\nlib/yeah-acp.el:yeah-acp-serve-socket"
+    mcp: "The MCP server\nlib/yeah-mcp.el:yeah-mcp-serve"
     transports: "the two transports" {
-      stdio: "The stdio transport\none request\nat a time\nlib/yeah-wire.el:23"
-      socket: "The local socket transport\na connection\nis a process\nlib/yeah-wire-socket.el:57"
+      stdio: "The stdio transport\none request\nat a time\nlib/yeah-wire.el:yeah-wire-read-line"
+      socket: "The local socket transport\na connection\nis a process\nlib/yeah-wire-socket.el:yeah-wire-socket-server"
     }
   }
-  batch: "The batch process\nbatch placement: one process,\none task\nlib/yeah-placement.el:45"
-  bridge: "The emacsclient bridge\nan approved capability,\nnot a default\nlib/yeah-bridge.el:177"
+  batch: "The batch process\nbatch placement: one process,\none task\nlib/yeah-placement.el:yeah-placement--placements"
+  bridge: "The emacsclient bridge\nan approved capability,\nnot a default\nlib/yeah-bridge.el:yeah-bridge-eval"
 }
 
 acp_clients: "The ACP clients\norchestrators and editors"
