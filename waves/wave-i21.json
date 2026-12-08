@@ -1,0 +1,26 @@
+{
+  "id": "wave-i21",
+  "title": "the session that did not see its own answer: the review of 2026-12-08 records the traps of the self-development loop",
+  "intent": "The plan of the fixed point (approved by the owner on 2026-12-08) begins with the truth about the first live attempt at the self-development cycle. The session 'Yeah, познай себя!' (the Paseo agent 63796474, the journal session-2-8cbebf) had two turns: the first delivered a verified self-portrait in 7 min 35 s, read-only, and honestly named the map unknown; the second -- 'the self-improvement cycle' -- planned four todos and started the method to refresh the evidence. The bash tool stopped its first three attempts for being quiet on the pipe; the fourth was detached with setsid, finished green in 262 s (47 of 47 claims), and the session never learned it: it polled a frozen log with a liveness check that matched its own command line until the owner interrupted it, eight minutes after the answer had arrived. The wave writes the reading (docs/SESSION-REVIEW-2026-12-08.md), three traps of the loop into the trap log (a check that cannot fail, a log that is watched instead of a process that is waited for, a process detached from the run that needs its answer), the two open items into the plan and the status, the correction of the stale mcpServers line of the plan, and the refreshed numbers of the status (47 active claims, the verdict green of 2026-12-08).",
+  "touches": [
+    "docs/SESSION-REVIEW-2026-12-08.md",
+    "ELISP_BEST_PRACTICES.md",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "waves/wave-i21.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-plan-names-what-is-open.el",
+    "./scripts/dev map",
+    "sh scripts/fixed-point-share",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: a wave of prose claims no claim of the method, so nothing is machine-checked. The answer: the wave changes no code, and the precedent is wave i20 -- the check of the wave is the standing map on the tree that carries it, the claim of the plan whose materials the wave touches (the plan now names two open items more, and the check still holds), and the numbers of the reading, each of which carries the command that measured it. A claim that reads prose would freeze a convention; the convention this wave records is the design input of the next wave, which is the one that gives it a check that bites. The second objection: the verdict row of the status cites a run that was started detached by a session that violated the rules of the repository. The answer: the wave does not hide it -- the violation is the subject of the review, the run itself finished 47 of 47 with its controls shown to bite, and the row names the run and its reading instead of laundering the number through silence.",
+  "refuted_by": "the reading misstates a number of the journal (every number carries its command), or section 18 of the plan names an archived claim as open work, or the map is not green on the tree of the wave, or the traps of the loop are recorded without the open work that repairs them",
+  "note": "Measurements. The wave ran outside Yeah, so by the practice T2 it carries the numbers of the session it analyzed: turn 1 -- 31 request-started, 69 tool-request, 15 reasoning, 0 denials of permissions, 90 278 input and 21 121 output tokens, finish in 7 min 35 s; turn 2 -- 35 request-started, 46 tool-request, 5 reasoning, 42 305 input and 9 085 output tokens, interrupted by the owner after 19 min 35 s, with 10 sleep-and-tail polls (940 s of sleeping) over a run that had finished green at 01:13:09 UTC (47 of 47 claims, wall 261.96 s, .math/v7/runs.jsonl) and a liveness check that answered RUNNING four times over a log frozen at 2 756 lines. The standing numbers after the wave: 47 active claims -- 28 bound to a canary, 18 to a unit test, one to the byte-compilation (./scripts/dev map, 2026-12-08); the verdict of the method green on 2026-12-08 (the detached run of the live session, read back with the map on the same tree); the fixed-point share 1 of 10 marked waves, 10.0% -- the wave itself is a wave of the epoch, so it is counted in the denominator and lowers the share it reports (sh scripts/fixed-point-share, 2026-12-08).",
+  "made_by": "codex"
+}

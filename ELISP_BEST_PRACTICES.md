@@ -598,3 +598,82 @@ list
   byte-code updates nothing.  A warning that says "using older file" is
   not a note about freshness -- it is the report of which code will run,
   and it is read before the verdict, not after.
+
+### §11.24 — `pgrep -f` matches the command line of the check itself
+
+- **Date:** 2026-12-08 (the live session `session-2-8cbebf`, ход 2)
+- **Symptom:** a liveness check of the method
+  `pgrep -f 'mathc run' >/dev/null && echo RUNNING || echo DONE`
+  answered RUNNING four times in a row after the run had already
+  finished: the answer of the method was on disk since 01:13:09, and the
+  check kept saying the process was alive at 01:20:45.  The log it
+  counted was frozen at the same 2 756 lines in every poll.
+- **Cause:** `pgrep -f` matches the full command line of every process,
+  including the shell that runs the `pgrep` itself.  The pattern
+  `mathc run` appears in the command line of the poll, so the poll
+  always finds at least one match: itself.  A check whose subject is its
+  own command line cannot fail, and a check that cannot fail is a
+  comment.
+- **Fix:** the pattern must not match the text of the check:
+  `pgrep -f '[m]athc run'`, or wait on the recorded PID of the process
+  instead of searching for its name.  The verdict of a run is read from
+  the records of the method (`.math/v7/runs.jsonl`) or from the exit of
+  the process, not from the survival of a name.
+- **Convention:** before trusting a liveness check, ask what it matches
+  when the subject is gone.  If the answer is "itself", the check is not
+  a check.  Unknown is not pass, and RUNNING forever is unknown wearing
+  the clothes of an answer.
+
+### §11.25 — a log that stopped growing is not a process that is alive
+
+- **Date:** 2026-12-08 (the same session)
+- **Symptom:** the loop learned whether the method was still running by
+  `sleep N; wc -l /tmp/mathc-run2.log` -- ten commands that slept
+  (45, 90, 20, 100, 110 and five times 115 seconds; 940 seconds of
+  sleeping in one turn), while the entry point of the repository says
+  the opposite: "the run of the method is waited for, not watched ...
+  no runner holds a command that sleeps".  The line count of the log was
+  the only "vital sign", and it was a frozen one.
+- **Cause:** watching an artifact instead of waiting for the process.
+  A log is the trail a run leaves, not its state: a run can be quiet
+  for minutes while it works (the same session's first three attempts
+  were killed by the bash tool exactly for being quiet on the pipe), and
+  a finished run leaves a log that never grows again.  Nothing about a
+  frozen file says whether the process lives, and nothing about a
+  growing one says that the process is the one the question is about.
+- **Fix:** wait for the process you own -- its exit code, its PID, the
+  records of the method -- and read the verdict from the place the
+  method writes it.  The gate of this repository is the pattern: it
+  waits for the run in the foreground and polls no log.
+- **Convention:** no answer about a process comes from sleeping and
+  looking at its trail.  A command that sleeps to learn is a runner that
+  watches, and the rule of the repository names it as a defect before it
+  names it as a habit.
+
+### §11.26 — a detached process carries its answer away from the run
+
+- **Date:** 2026-12-08 (the same session)
+- **Symptom:** the run of the method was started with
+  `setsid nohup mathc run > /tmp/mathc-run2.log 2>&1 < /dev/null & disown`
+  -- and it succeeded: 47 of 47 claims, verdict green, 262 seconds of
+  wall time.  The turn that started it never learned any of that: the
+  process was detached, the answer had no path back into the context of
+  the model, and the turn kept polling until the person interrupted it,
+  eight minutes after the answer had arrived.
+- **Cause:** the escape from the timeout of the bash tool cut the only
+  channel that could return the verdict.  A process detached from its
+  turn answers nobody: the model cannot wait for it, the harness cannot
+  stop it with the turn, and the host holds an orphan that outlives the
+  work that needed it.  The kernel gap made the escape tempting -- the
+  bash tool stops a command that is quiet on its pipe, and nothing waits
+  for the end of a job -- but the escape itself was the model's, and it
+  turned a green run into eight minutes of blindness.
+- **Fix:** keep the answer inside the turn: the run is waited for, its
+  exit and its verdict are delivered to the model that asked for them,
+  and a process that must outlive its turn is stopped by the owner of
+  the turn before the turn ends.  The repair of the kernel gap (a way to
+  start a long check and wait for its verdict) is the open work this
+  trap names.
+- **Convention:** detaching a process to dodge a limit does not buy
+  time -- it sells the answer.  A run whose result cannot reach the run
+  that started it was never started for that run.
