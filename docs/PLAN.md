@@ -616,6 +616,25 @@ before that, and the two facts are recorded in the revision 4 of
   here, and nobody may quote it as established on the strength of the runs
   where the race happened.
 
+**The red canary of an archived claim (found 2026-12-08).**
+
+- The canary `tests/checks/check-the-diagram-pipeline-renders-both-themes.sh`
+  of the archived claim `the-diagram-pipeline-renders-both-themes` answers red
+  on `main` (measured 2026-12-08 on the tree of `b04e6b1`; the claim is
+  archived, so the gate does not run it).  Two probes fail.  The textual
+  probe names `scripts/demo-session-screenshots.sh`, which since 2026-12-07
+  (9172291) resolves its own Emacs beside the one chain of the search
+  (`scripts/lib/tools.sh`).  The missing-instrument probe sees the pipeline
+  answer 0 where PlantUML is not there: the probe strips `HOME`, the
+  directories of the `PATH` and the store of nix, and the chain still
+  resolves the instrument through the real home of the user (`getent
+  passwd`, the step of `scripts/lib/tools.sh`) -- on this host
+  `~/.nix-profile/bin/plantuml` is there, and no environment of the probe
+  can strip it.  What is open, and it is a wave of its own: either the demo
+  script reads its tools from the one chain, or the owner decides how the
+  missing-instrument promise is measured on a host whose real home carries
+  the instrument -- the probe cannot prove absence on it today.
+
 ### 17.2 The decisions of the owner
 
 None of these may be decided by an agent.  Each of them is recorded with

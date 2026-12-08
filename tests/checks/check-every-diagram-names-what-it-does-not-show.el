@@ -27,8 +27,10 @@
 ;;   meets a busy provider never takes blocked-on-rate -- the machine is
 ;;   the declared table, and the cells are measured as places of a tick,
 ;;   not as runs;
-;;   the picture of the packages does not show the edges between the
-;;   packages: the degrees name how many, not which;
+;;   the picture of the packages draws the edges between the packages --
+;;   the real requires the code holds -- and does not show the requires
+;;   inside a package: the requires within one package are the code of
+;;   the package, and not an edge of the graph;
 ;;   the picture of the Emacs layer does not show the paths the bridge
 ;;   does not take: the harness never reaches the buffers of the editor
 ;;   without the approval of the person;
@@ -73,7 +75,7 @@
     ("site/diagrams/state-machine.puml" "plantuml"
      . "never takes blocked-on-rate")
     ("site/diagrams/code-packages.d2" "d2"
-     . "does not show the edges between the packages")
+     . "does not show the requires inside a package")
     ("site/diagrams/emacs-layer.d2" "d2"
      . "The paths the bridge does not take are not in this picture")
     ("site/diagrams/core-layers.d2" "d2"

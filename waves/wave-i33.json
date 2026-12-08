@@ -1,0 +1,30 @@
+{
+  "id": "wave-i33",
+  "title": "the packages picture draws the requires it claimed it did not",
+  "intent": "The picture of the nine packages drew a star -- the kernel in the middle and nine cards around it -- while its own caption said the packages are one knot and not nine layers: a hub with spokes is a hierarchy, and the reader saw the shape the caption denied. The wave redraws the picture as the graph the code actually holds: the 36 directed edges of require between the packages, aggregated from the requires of lib/ by the package of the module that asks and the package of the module that is asked for. Thirty-one of the thirty-six pairs of packages are joined by a direct require, five of them in both directions, and every package reaches every other one -- the hairball was the claim all along. The boundary of the picture moves with it: the claim every-picture-of-the-site-names-what-it-does-not-show is amended, and the picture now names the requires inside a package as the thing it does not show. The numbers the cards carry (the modules, the needs, the needed-by) are unchanged and still measured against the code by the check of the packages.",
+  "touches": [
+    "site/diagrams/code-packages.d2",
+    "site/index.html",
+    "tests/checks/check-every-diagram-names-what-it-does-not-show.el",
+    "spec.json",
+    "docs/STATUS.md",
+    "waves/wave-i33.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-code-packages-diagram-names-every-module-of-the-kernel.el",
+    "./scripts/dev check tests/checks/check-every-diagram-names-what-it-does-not-show.el",
+    "./scripts/dev check tests/checks/check-every-diagram-points-at-files-that-exist.el",
+    "./scripts/dev check tests/checks/check-the-pictures-are-readable-in-the-column.el",
+    "./scripts/dev check tests/checks/check-the-site-shows-the-diagrams.el",
+    "./scripts/dev diagrams",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: a hairball tells the reader nothing. The answer: this hairball is the finding -- the previous picture drew a hub and spokes, a shape that says layers, while the degrees said no layers; the honest shape of the requires is the argument for keeping the kernel one knot instead of carving it into levels. The second objection: the degrees on the cards are redundant now that the edges are drawn. The answer: the check measures those numbers against the code, so they are the cheapest canary the picture carries; an edge the code loses shows in the count before it shows in the drawing. The third objection: the boundary of a picture is a claim of the specification and the wave moved it. The answer: the claim still says the truth -- the picture names what it does not show -- and the wave amended the one clause that the redraw made false; the control of the claim still bites on the turn picture, and the amended text was measured by the same verifier.",
+  "refuted_by": "an edge of the picture that the requires of lib/ do not hold, or a pair of packages the graph joins that the code does not join, or a picture that names no boundary, or the numbers of the cards drifting from the code",
+  "note": "Measurements. The graph: 36 directed edges between the 9 packages, read from the requires of lib/yeah-*.el (2026-12-08); 31 of the 36 unordered pairs joined, 5 pairs in both directions (interface-journal, interface-placements, protocols-placements, rights-tools, journal-tools), 5 pairs absent (delegation-placements, delegation-protocols, model-placements, model-rights, placements-tools); a reachability walk answers 0 unreachable pairs -- every package reaches every other one. The check of the packages: green after the redraw (the module counts and the degrees of the cards still match the code). The boundary check: green with the amended clause. The rendered picture: 1579 x 2791 in the light theme, drawn by the pipeline of the diagrams in both themes.",
+  "made_by": "codex"
+}

@@ -1,12 +1,14 @@
-# The nine packages of the kernel of Yeah.
+# The nine packages of the kernel of Yeah, drawn as the code holds them.
 #
-# The packages are one knot, not nine layers: every package reaches every
-# other one, and the graph of the requires has no level to speak of.  This
-# picture says the size of each package and how many other packages it needs
-# and is needed by; the count is the number of the packages, not the number
-# of the modules.
+# The packages are one knot, not nine layers: this picture draws the real
+# graph of the requires between the packages -- every edge is the requires
+# the code holds, aggregated by the package of the module that asks and the
+# package of the module that is asked for -- and the graph has no level to
+# speak of: thirty-one of the thirty-six pairs of packages are joined by
+# a direct require, five of them in both directions, and every package
+# reaches every other one.
 #
-# The packages and the modules of each are named in the comment below.
+# The packages and the modules of each are named in the declaration below.
 # file is the declaration of the packages, and the picture is its view.
 # Every module of lib/ belongs to exactly one of them, and the modules that
 # belong to none are named with the reason.
@@ -30,8 +32,15 @@
 #   lib/yeah-codes.el -- experimental: disabled by default and not wired into the agent loop.
 #   lib/yeah-state-diagram.el -- the generator of the state diagram: a tool of the author, not a component of the harness at run time.
 
-knot: "the kernel\none knot of nine packages" {
-  class: subject
+# The engine of this one picture is elk: a graph of thirty-six edges needs
+# an engine that crosses the edges instead of stacking the nodes, and
+# a picture that is wider than the column of the page is scaled down until
+# its words are smaller than the words of the page (the check
+# `check-the-pictures-are-readable-in-the-column.el' measures it).
+vars: {
+  d2-config: {
+    layout-engine: elk
+  }
 }
 
 journal_and_projections: "journal\nand projections\n13 modules\nneeds 3, needed by 7"
@@ -44,54 +53,113 @@ interface_and_product: "interface\nand product\n5 modules\nneeds 7, needed by 3"
 placements_and_plumbing: "placements\nand plumbing\n5 modules\nneeds 5, needed by 2"
 delegation_and_subagents: "delegation\nand subagents\n3 modules\nneeds 5, needed by 1"
 
-note: "The picture does not show the\nedges between the packages: nine\npackages reach each other, and\nthe degrees name how many, not\nwhich."
+note: "The picture does not show the\nrequires inside a package: the\nrequires within one package are\nthe code of the package, and not\nan edge of the graph.  The modules\nof every package are named in the\ndeclaration of this picture -- the\ncomment of its source."
 
-knot -> note: {
-  class: hidden
-}
-
-knot -> journal_and_projections: {
+delegation_and_subagents -> journal_and_projections: {
   class: flow
 }
-knot -> run_control: {
+delegation_and_subagents -> model_adapter: {
   class: flow
 }
-knot -> model_adapter: {
+delegation_and_subagents -> rights_and_approvals: {
   class: flow
 }
-knot -> tools_and_registry: {
+delegation_and_subagents -> run_control: {
   class: flow
 }
-knot -> rights_and_approvals: {
+delegation_and_subagents -> tools_and_registry: {
   class: flow
 }
-knot -> protocols_and_wire: {
+interface_and_product -> delegation_and_subagents: {
   class: flow
 }
-knot -> interface_and_product: {
+interface_and_product -> journal_and_projections: {
   class: flow
 }
-knot -> placements_and_plumbing: {
+interface_and_product -> model_adapter: {
   class: flow
-}
-knot -> delegation_and_subagents: {
-  class: flow
-}
-journal_and_projections -> run_control: {
-  class: hidden
-}
-run_control -> model_adapter: {
-  class: hidden
-}
-tools_and_registry -> rights_and_approvals: {
-  class: hidden
-}
-rights_and_approvals -> protocols_and_wire: {
-  class: hidden
 }
 interface_and_product -> placements_and_plumbing: {
-  class: hidden
+  class: flow
 }
-placements_and_plumbing -> delegation_and_subagents: {
-  class: hidden
+interface_and_product -> rights_and_approvals: {
+  class: flow
+}
+interface_and_product -> run_control: {
+  class: flow
+}
+interface_and_product -> tools_and_registry: {
+  class: flow
+}
+journal_and_projections -> interface_and_product: {
+  class: flow
+}
+journal_and_projections -> model_adapter: {
+  class: flow
+}
+journal_and_projections -> tools_and_registry: {
+  class: flow
+}
+model_adapter -> tools_and_registry: {
+  class: flow
+}
+placements_and_plumbing -> interface_and_product: {
+  class: flow
+}
+placements_and_plumbing -> journal_and_projections: {
+  class: flow
+}
+placements_and_plumbing -> protocols_and_wire: {
+  class: flow
+}
+placements_and_plumbing -> rights_and_approvals: {
+  class: flow
+}
+placements_and_plumbing -> run_control: {
+  class: flow
+}
+protocols_and_wire -> interface_and_product: {
+  class: flow
+}
+protocols_and_wire -> journal_and_projections: {
+  class: flow
+}
+protocols_and_wire -> model_adapter: {
+  class: flow
+}
+protocols_and_wire -> placements_and_plumbing: {
+  class: flow
+}
+protocols_and_wire -> rights_and_approvals: {
+  class: flow
+}
+protocols_and_wire -> run_control: {
+  class: flow
+}
+protocols_and_wire -> tools_and_registry: {
+  class: flow
+}
+rights_and_approvals -> journal_and_projections: {
+  class: flow
+}
+rights_and_approvals -> tools_and_registry: {
+  class: flow
+}
+run_control -> journal_and_projections: {
+  class: flow
+}
+run_control -> model_adapter: {
+  class: flow
+}
+run_control -> rights_and_approvals: {
+  class: flow
+}
+run_control -> tools_and_registry: {
+  class: flow
+}
+tools_and_registry -> journal_and_projections: {
+  class: flow
+}
+tools_and_registry -> rights_and_approvals: {
+  class: flow
 }
