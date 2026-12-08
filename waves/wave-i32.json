@@ -1,0 +1,23 @@
+{
+  "id": "wave-i32",
+  "title": "the road of job-wait measured on a clean slate: the kernel teaches, the model walks",
+  "intent": "The habit of the road needed one clean measurement: a worktree with no .math at all -- no evidence bound, the map answering unknown before the run. A live session of the kernel, with its own tools, ran the method of the repository on this clean slate, waited for its end with job-wait (the road of wave i22), read the exit code and the verdict from the answer of the wait, and finished. The kernel taught the bounds itself: an idle bound of 0 and of 86400 were refused by the validation of the tool (the idle of 86400 is more than the timeout of 900), and the model corrected itself in two calls -- the validation of the kernel is the telling in action, stronger than any prompt. The completed run: one bash call with correct bounds (timeout 900, idle 900), the handover, job-wait, the settlement with exit 0 in 302.9 seconds, `mathc map` answering green over all 52 active claims, and the finish naming the exit code, the verdict and the duration.",
+  "touches": [
+    "tests/live/live-clean-slate.el",
+    "docs/STATUS.md",
+    "waves/wave-i32.json"
+  ],
+  "checks": [
+    "YEAH_TEST_KEY=$ZAI3_API_KEY YEAH_TEST_HOST=api.z.ai YEAH_TEST_ENDPOINT=/api/paas/v4/chat/completions YEAH_TEST_MODEL=glm-5.3-flash emacs -Q --batch -L lib -L . -L /home/az/.emacs.d/elpa/gptel-20261104.2111 -l tests/live/live-clean-slate.el",
+    "sh scripts/fixed-point-share",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: the worktree measured was a copy, and the method ran in it, not in the root of the repository. The answer: the worktree is the root of its own -- the method copied that tree, checked every claim of it, and bound green evidence into its .math; the copy is the same content by the definition of a worktree, and the wave record names the root it measured. The second objection: the session attempted two idle bounds that the kernel refused before the correct one -- a model that errs twice is not yet in the habit. The answer: the kernel refused both by its own validation (the error names the bound), the model corrected itself in two calls and never touched the id trap of the earlier attempts -- the errors of the kernel were the teaching, and that is the road working as designed: the bounds are learned from the refusals of the tool, not from a prompt.",
+  "refuted_by": "the journal of the session holds no bash call that started the method, or the last answer of job-wait carries no exit code 0, or the map of the worktree does not answer green after the run, or a bash command of the model sleeps",
+  "note": "Measurements. The journal: ~/.local/share/yeah/projects/9e0b0ecc…/sessions/clean-slate.jsonl, 90 records -- the leanest live session of the repository. The tools: 9 calls -- job-status 1, glob 1, bash 4, job-wait 1, finish 1; 52 406 input and 5 005 output tokens. The refused attempts: idle 0 (the validation: idle must be a positive integer) and idle 86400 (the idle of 86400 seconds is more than the timeout of 900) -- both refusals of the kernel taught the bound without a prompt. The road: the handover at 06:31:50 + 120 s of the call wait, job-wait at 06:33:54, the settlement at 06:36:53 with exit_code 0 (the method ran 302.9 s, 52 of 52 claims, verdict green), then `mathc map' answered green, and the finish at 06:37:21 named the exit code, the verdict and the duration. The share: 5 of 21 marked waves, 23.8% (sh scripts/fixed-point-share, 2026-12-08).",
+  "made_by": "yeah"
+}
