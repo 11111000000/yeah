@@ -68,7 +68,11 @@ need chromium
 [ -n "$EMACSCLIENT" ] && [ -x "$EMACSCLIENT" ] \
   || { echo "missing tool: emacsclient (looked beside $EMACS_BIN, ~/.nix-profile/bin, /run/current-system/sw/bin)"; exit 2; }
 
-DEMO=/tmp/yeah-demo
+# The throwaway tree of the demo is unique per run, so two runs -- or two
+# agents -- cannot write into the same HOME, server or state files; the
+# root is overrideable, because a person may want the same path twice.
+DEMO="${YEAH_DEMO_ROOT:-$(mktemp -d /tmp/yeah-demo-XXXXXX)}"
+export DEMO
 HOME_DIR=$DEMO/home
 PROJECT=$DEMO/project
 SHOTS=$DEMO/screens
@@ -162,7 +166,15 @@ except OSError:
     pass" || true
 Xvfb $DISPLAY_NUM -screen 0 1440x900x24 -nolisten tcp > "$DEMO/xvfb.log" 2>&1 &
 XVFB_PID=$!
-sleep 4
+# Wait for the display to be connectable, not merely started: a slowed
+# Xvfb (a nice, a busy host) opens its socket late, and an editor born
+# too early dies of "Cannot connect to X server" before the first frame.
+for _ in $(seq 1 20); do
+  [ -e "/tmp/.X11-unix/X99" ] && break
+  sleep 1
+done
+[ -e "/tmp/.X11-unix/X99" ] || { echo "Xvfb never opened its socket:"; cat "$DEMO/xvfb.log"; exit 2; }
+sleep 1
 if ! kill -0 $XVFB_PID 2>/dev/null; then
   echo "Xvfb failed to start:"; cat "$DEMO/xvfb.log"; exit 1
 fi
@@ -183,9 +195,9 @@ sleep 5
 # verifier is the one implementation, in `scripts/lib/demo-verify.sh';
 # the canary of the claim drives it with hostile fixtures.
 source "$REPO_ROOT/scripts/lib/demo-verify.sh"
-cat > "$DEMO/verify.el" <<'EL'
+cat > "$DEMO/verify.el" <<EL
 (progn
-  (with-temp-file "/tmp/yeah-demo/verify"
+  (with-temp-file "$DEMO/verify"
     (insert (format "%s\t%s\t%s"
                     (locate-library "yeah-journal")
                     (and (fboundp 'yeah-journal--clock) t)
@@ -193,10 +205,10 @@ cat > "$DEMO/verify.el" <<'EL'
   nil)
 EL
 rm -f "$DEMO/verify"
-for _ in 1 2 3 4 5; do
+for _ in $(seq 1 20); do
   HOME=$HOME_DIR "$EMACSCLIENT" --eval "$(cat "$DEMO/verify.el")" >/dev/null 2>&1 || true
   [ -s "$DEMO/verify" ] && break
-  sleep 2
+  sleep 3
 done
 demo-verify "$DEMO/verify" "$EMACS_PID" "$REPO_ROOT/lib" || exit $?
 
@@ -206,10 +218,10 @@ shot "01-clean-emacs"
 # --- 4. Open Yeah (attached placement, "build" profile) ---
 # A fresh session opens the composer first (yeah-product-compose-on-open):
 # frame 02 is the input affordance, not an empty transcript.
-cat > "$DEMO/open-yeah.el" <<'EL'
+cat > "$DEMO/open-yeah.el" <<EL
 (progn
-  (let ((default-directory "/tmp/yeah-demo/project"))
-    (yeah-product-open "/tmp/yeah-demo/project"
+  (let ((default-directory "$DEMO/project"))
+    (yeah-product-open "$DEMO/project"
                        nil nil nil nil nil "build" nil))
   nil)
 EL
@@ -219,18 +231,18 @@ sleep 5
 # The person types into the composer: the text of the task, at the end of
 # the empty draft, the way typed text lands.  The state goes through a
 # file: an eval result is echoed in the echo area of the frame.
-cat > "$DEMO/type.el" <<'EL'
+cat > "$DEMO/type.el" <<EL
 (progn
   (let ((c (get-buffer "*Yeah Compose*")))
     (if (not c)
-        (with-temp-file "/tmp/yeah-demo/composer-state" (insert "none"))
+        (with-temp-file "$DEMO/composer-state" (insert "none"))
       (with-current-buffer c
         (goto-char (point-max))
         (insert (with-temp-buffer
-                  (insert-file-contents "/tmp/yeah-demo/prompt.txt")
+                  (insert-file-contents "$DEMO/prompt.txt")
                   (buffer-string)))
         (goto-char (point-max)))
-      (with-temp-file "/tmp/yeah-demo/composer-state" (insert "open"))))
+      (with-temp-file "$DEMO/composer-state" (insert "open"))))
   nil)
 EL
 HOME=$HOME_DIR "$EMACSCLIENT" --no-wait --eval "$(cat "$DEMO/type.el")" >/dev/null 2>&1
@@ -244,7 +256,7 @@ else
 fi
 
 # --- 5. Send (what a person does with C-c C-c in the composer) ---
-cat > "$DEMO/send.el" <<'EL'
+cat > "$DEMO/send.el" <<EL
 (progn
   (let ((buffer (get-buffer "*Yeah: project*"))
         (compose (get-buffer "*Yeah Compose*")))
@@ -256,7 +268,7 @@ cat > "$DEMO/send.el" <<'EL'
         (with-current-buffer buffer
           (yeah-product-ask
            (with-temp-buffer
-             (insert-file-contents "/tmp/yeah-demo/prompt.txt")
+             (insert-file-contents "$DEMO/prompt.txt")
              (buffer-string)))
           (goto-char (point-max))))))
   ;; One window after the send: the composer is gone, and a window left
@@ -277,9 +289,9 @@ shot "03-yeah-prompt"
 # frame waits for a request the person has not answered yet -- an
 # approval buffer whose `yeah-approval--decided' is still nil -- instead
 # of guessing a moment.
-cat > "$DEMO/pending.el" <<'EL'
+cat > "$DEMO/pending.el" <<EL
 (let ((a (get-buffer "*Yeah Approval*")))
-  (with-temp-file "/tmp/yeah-demo/pending-state"
+  (with-temp-file "$DEMO/pending-state"
     (insert (if (and a (boundp 'yeah-approval--decided)
                      (not (buffer-local-value 'yeah-approval--decided a)))
                 "pending"
@@ -292,7 +304,7 @@ for _ in $(seq 1 270); do
   state=$(cat "$DEMO/pending-state" 2>/dev/null || echo no)
   if [ "$state" = "pending" ]; then approval_pending=true; break; fi
 done
-cat > "$DEMO/approval-view.el" <<'EL'
+cat > "$DEMO/approval-view.el" <<EL
 (progn
   ;; One window with the session, then the approval beside it: the layout
   ;; a person sees when the harness asks for permission.
@@ -326,7 +338,7 @@ HOME=$HOME_DIR "$EMACSCLIENT" --no-wait --eval "
 # header line of the journal, and a poll that echoes its answer would
 # paint itself into the picture.  The same eval also keeps one window:
 # a window a tool leaves behind would split the frame for nothing.
-cat > "$DEMO/poll.el" <<'EL'
+cat > "$DEMO/poll.el" <<EL
 (progn
   (let ((buffer (get-buffer "*Yeah: project*")))
     (when buffer
@@ -335,7 +347,7 @@ cat > "$DEMO/poll.el" <<'EL'
       (goto-char (point-max))))
   (let ((b (get-buffer "*Yeah: project*"))
         (a (get-buffer "*Yeah Approval*")))
-    (with-temp-file "/tmp/yeah-demo/run-state"
+    (with-temp-file "$DEMO/run-state"
       (insert (if (and a (boundp 'yeah-approval--decided)
                        (not (buffer-local-value 'yeah-approval--decided a)))
                   "pending-approval"
@@ -345,9 +357,9 @@ cat > "$DEMO/poll.el" <<'EL'
                          (text (if (stringp h) h (format "%s" h))))
                     (cond
                    ((string-match-p "awaiting-approval" text) "awaiting-approval")
-                   ((string-match-p "\\<completed\\_>" text) "completed")
-                   ((string-match-p "\\<failed\\_>" text) "failed")
-                   ((string-match-p "\\<running\\_>" text) "running")
+                   ((string-match-p "\\\\<completed\\\\_>" text) "completed")
+                   ((string-match-p "\\\\<failed\\\\_>" text) "failed")
+                   ((string-match-p "\\\\<running\\\\_>" text) "running")
                      (t "unknown"))))))))
   nil)
 EL
@@ -403,7 +415,7 @@ done
 # the run folded into quiet lines) and the journal view (every block).
 # The frame shows the full journal of the finished run, then flips the
 # view back for the frame that follows.
-cat > "$DEMO/journal-view.el" <<'EL'
+cat > "$DEMO/journal-view.el" <<EL
 (progn
   (let ((buffer (get-buffer "*Yeah: project*")))
     (when buffer
@@ -419,10 +431,10 @@ shot "06-yeah-work"
 HOME=$HOME_DIR "$EMACSCLIENT" --no-wait --eval "$(cat "$DEMO/journal-view.el")" >/dev/null 2>&1
 sleep 2
 
-cat > "$DEMO/final-view.el" <<'EL'
+cat > "$DEMO/final-view.el" <<EL
 (progn
   (let ((yeah (get-buffer "*Yeah: project*"))
-        (html (ignore-errors (find-file-noselect "/tmp/yeah-demo/project/index.html"))))
+        (html (ignore-errors (find-file-noselect "$DEMO/project/index.html"))))
     (when yeah (switch-to-buffer yeah))
     (delete-other-windows)
     (when html
