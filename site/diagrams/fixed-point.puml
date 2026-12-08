@@ -3,9 +3,14 @@
 '
 ' The Y of the name is the Y-combinator: person -> environment -> agent ->
 ' environment.  This picture gives that sentence a shape, and ties it to the
-' one thing of the kernel that makes it a loop: the delegation.  A child of a
-' delegation runs in a session of its own, with a journal of its own, with the
-' tools of its preset and at a depth of its own.
+' one thing of the kernel that makes it a loop: the delegation.  A child of
+' a delegation runs the same loop, smaller: a session of its own, a journal
+' of its own, the tools of its preset and a depth of its own.
+'
+' The picture holds two loops.  The first is the work of the agent: read the
+' environment, act on it, and read it again -- the environment is what the
+' agent changes and what the agent reads.  The second is the proof: run the
+' check, and let a failing check send the agent back into the first loop.
 '
 ' The limits are on the picture on purpose: the depth of the tree is bounded,
 ' the time of a child is bounded and the budget of a child is bounded.  A
@@ -28,31 +33,37 @@ start
 :holds the files,\nthe buffers\nand the checks\nof the project;
 
 |Agent|
-:read the environment;
-:call the tools of the kernel\n(read, edit, bash,\ngit_status, todo_list);
-:change the environment\n(the live state of Emacs\nis read and written here)\nlib/yeah-emacs.el:yeah-emacs-introspect\nlib/yeah-emacs.el:yeah-emacs-buffer-read;
+repeat
+  :read the environment;
+  :call the tools of the kernel\n(read, edit, bash,\ngit_status, todo_list);
+  :change the environment\n(the live state of Emacs\nis read and written here)\nlib/yeah-emacs.el:yeah-emacs-introspect\nlib/yeah-emacs.el:yeah-emacs-buffer-read;
 
-|Environment|
-:the change is\nthe new environment;
+  |Environment|
+  :the change is\nthe new environment;
 
-|Agent|
-if (does the task\nneed a child?) then (yes)
-  :delegate names an agent preset\n(the preset is a file:\na name, a model,\nthe tools, the depth)\nlib/yeah-agent.el:yeah-agent--header\nlib/yeah-delegate.el:yeah-delegate--start;
-  :the child runs in a session of\nits own, with a journal of its\nown, its own tools and its own\ndepth (the tree depth, the time\nand the budget of a child are\nbounded)\nlib/yeah-subagent.el:yeah-subagent--finish\nlib/yeah-subagent.el:yeah-subagent-fork-summary\n(the picture does not show the\ncancellation: a child that runs\nout of its time is cancelled, and\nthe parent is told why);
-  :the child changes\nthe environment too;
-else (no)
-  :the agent keeps\nthe tools of its own;
-endif
+  |Agent|
+  if (does the task\nneed a child?) then (yes)
+    :delegate names an agent preset\n(the preset is a file:\na name, a model,\nthe tools, the depth)\nlib/yeah-agent.el:yeah-agent--header\nlib/yeah-delegate.el:yeah-delegate--start;
+    :the child runs this same loop,\nsmaller: a session of its own,\na journal of its own, its own\ntools and its own depth (the tree\ndepth, the time and the budget\nof a child are bounded)\nlib/yeah-subagent.el:yeah-subagent--finish\nlib/yeah-subagent.el:yeah-subagent-fork-summary\n(the picture does not show the\ncancellation: a child that runs\nout of its time is cancelled, and\nthe parent is told why);
+    :the child changes\nthe environment too;
+  else (no)
+    :the agent keeps\nthe tools of its own;
+  endif
+repeat while (the task is not done?) is (yes)
+-> no;
 
 |Human|
 :see what\nthe environment holds;
 
 |Agent|
-:run the check of the environment;
-if (does the check fail?) then (yes)
-  :read the failure\nand change the\nenvironment again;
-else (no)
-  :the environment holds the\nrepair: the agent fixed its\nown code and its own check;
-endif
+repeat
+  :run the check of the environment;
+  if (does the check fail?) then (yes)
+    :read the failure\nand change the\nenvironment again;
+  else (no)
+  endif
+repeat while (does the check fail?) is (yes)
+-> no;
+:the environment holds the\nrepair: the agent fixed its\nown code and its own check;
 stop
 @enduml
