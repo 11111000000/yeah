@@ -6375,7 +6375,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "archived": false,
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -7408,6 +7408,30 @@
       "falsifier": "the error of a stalled request carries only the reason and loses the delivered text",
       "register": "fact",
       "control": "sed -i 's/(yeah-gptel--stall-info reason chunks)/(list :error reason)/' lib/yeah-gptel.el",
+      "waiver": null
+    },
+    {
+      "id": "a-drop-retries-and-a-stall-continues-over-a-fallback",
+      "text": "a request the provider dropped is asked again under a budget and a refusal is never asked again, and a stall that delivered text continues over a fallback: the fallback journals the delivered text and names the model it left and asked, the retry record names the model that stalled, and the re-ask runs on the model of the other account",
+      "scope": [
+        "lib/yeah-turn.el", "lib/yeah-model.el",
+        "tests/checks/check-a-dropped-request-is-asked-again.el",
+        "tests/checks/check-a-stall-fallback-continues-the-answer.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-dropped-request-is-asked-again.el && ./scripts/dev check tests/checks/check-a-stall-fallback-continues-the-answer.el"
+        }
+      ],
+      "falsifier": "a plain drop retries without a budget or a refusal is asked again, or the fallback loses the delivered text and runs the rest of the question on the model that stalled",
+      "register": "fact",
+      "control": "sed -i 's/(yeah-turn--partial-answer-info info)/nil/' lib/yeah-turn.el",
       "waiver": null
     }
   ]

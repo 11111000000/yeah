@@ -1,0 +1,34 @@
+{
+  "id": "wave-i35",
+  "title": "the stall names its model, and the fallback continues the answer",
+  "intent": "The three findings the stall-continuation wave left open, closed. First, the check of the dropped request that wave 48 wrote and wave i15 broke -- the retry delays of five and thirty seconds outgrew its ten-second wait -- was red and bound to no active claim, invisible to the full gate: the check now binds delays of its own (fractions of a second), its budget scenario fits its horizon, and a compound claim binds it to the map again. Second, the cause of a stall was invisible per account: an answer that never settled never reached the callback that names the model, so the journal could not count stalls per model -- the error of the bound now names the model the request ran on (yeah-gptel--stalled-request-info), and the retry record carries the model beside its reason. Third, the fallback covered the delivered-answer helper but no check of its own: a live-shaped check runs two stalls on an account that fails, journals both deliveries, watches the fallback record name the model it left and the model it asked, and the rest of the question runs on the model of the other account -- the re-ask observed on the override. What the wave does not decide: whether the kernel should route away from a model that stalls often; the journal now holds the numbers, and the decision is the owner's.",
+  "touches": [
+    "lib/yeah-gptel.el",
+    "lib/yeah-turn.el",
+    "lib/yeah-events.el",
+    "tests/checks/check-a-dropped-request-is-asked-again.el",
+    "tests/checks/check-a-stall-fallback-continues-the-answer.el",
+    "tests/checks/check-the-silence-bound-names-what-was-delivered.el",
+    "spec.json",
+    "docs/SESSION-REVIEW-2026-12-08.md",
+    "docs/PLAN.md",
+    "waves/wave-i35.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-a-dropped-request-is-asked-again.el",
+    "./scripts/dev check tests/checks/check-a-stall-fallback-continues-the-answer.el",
+    "./scripts/dev check tests/checks/check-the-silence-bound-names-what-was-delivered.el",
+    "./scripts/dev check tests/checks/check-a-stall-that-delivered-text-continues-the-answer.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "a-drop-retries-and-a-stall-continues-over-a-fallback"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the compound claim mixes two behaviors -- the bounded retry of wave 48 and the fallback of wave 57 -- under one verifier. The answer: they share one road and one control; the sed that drops the delivered answer from the turn makes the fallback leg fail, and the compound verifier runs both checks on every run of the method. The second objection: the orphan check binds delays of fractions of a second, so it no longer measures the real wall clock of a retry. The answer: the delays are a defcustom the deployment tunes, and what the check owns is the logic -- the budget that ends the run, the refusal that is never asked again, the busy provider that waits -- not the wall clock of someone else's defcustom. The third objection: a model name in the error info is not statistics. The answer: it is the number the statistics need -- the retry record carries the model, the byte count and the timestamp of every stall, and the decision to react to a model that stalls often is deliberately left to the owner.",
+  "refuted_by": "a plain drop that retries without a budget or a refusal that is asked again, or a fallback that loses the delivered text or runs the rest of the question on the model that stalled, or a stall whose record names no model, or an orphan check that is red while no claim holds it",
+  "note": "Measurements. The orphan check: green in 0.3 s with delays bound to 0.2/0.3 s (it was red since wave i15 on every run outside the map, verified against the clean HEAD of 938cd17 first). The fallback check: green -- two stalls journaled (both partial-answer records with exact byte counts), model-fallback from glm/primary to zai-fallback, the retry record carries :model glm/primary, the third ask observed with yeah-model--override zai-fallback and the cut answer in its transcript. The delivery check: extended with the model assertion (global-model from the fake), green in 0.4 s. Controls: the stall-info sed turns the delivery check red, the partial-answer sed turns the fallback check red ('the journal holds 0 partial answers, not two'). Byte-compilation of lib/ clean; 680 unit tests green.",
+  "made_by": "codex"
+}
