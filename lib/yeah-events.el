@@ -53,6 +53,9 @@
      :optional (:model))
     (:type "assistant-message"
      :required (:payload))
+    (:type "partial-answer"
+     :required (:payload)
+     :optional (:chars :bytes))
     (:type "reasoning"
      :required (:payload))
     (:type "tool-request"

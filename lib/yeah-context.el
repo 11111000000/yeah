@@ -260,6 +260,13 @@ keeps the beginning alone takes the plan away from the model.  The summary
 is folded and not cut: the fold keeps the beginning and the end of it and
 says how much of it the model does not see.")
 
+(defconst yeah-context-partial-answer-limit 4000
+  "How many characters of a cut answer the transcript carries.
+The answer the provider delivered before it went silent is the model's
+own text: the fold keeps its beginning and its end, because the model
+continues from where it stopped, and the beginning pins which answer of
+the run the cut belongs to.")
+
 (defun yeah-context-cut (text limit)
   "Return TEXT cut at LIMIT characters."
   (if (and (stringp text) (> (length text) limit))
@@ -290,6 +297,10 @@ named with the arguments it was called with."
      ((equal "retry" type)
       (format "[retry] the provider dropped the request: %s"
               (yeah-context-cut payload 200)))
+     ((equal "partial-answer" type)
+      (format "[your answer was cut mid-stream: the provider went silent after it had written: %s -- continue your answer from where it stopped, or call finish; do not start over]"
+              (yeah-context-fold payload
+                                 yeah-context-partial-answer-limit)))
      ((equal "compaction" type)
       (format "[summary of the work so far] %s"
               (yeah-context-fold (plist-get record :summary)
