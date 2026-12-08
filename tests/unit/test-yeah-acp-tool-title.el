@@ -27,11 +27,11 @@
 
 (ert-deftest yeah-acp-tool-title-read-with-window ()
   (should (equal (yeah-acp--tool-title "read" '(:path "/repo/lib/yeah.el" :offset 60 :limit 70))
-                 "/repo/lib/yeah.el (from 60, 70 lines)")))
+                 "read: /repo/lib/yeah.el (from 60, 70 lines)")))
 
 (ert-deftest yeah-acp-tool-title-read-plain ()
   (should (equal (yeah-acp--tool-title "read" '(:path "/repo/lib/yeah.el"))
-                 "/repo/lib/yeah.el")))
+                 "read: /repo/lib/yeah.el")))
 
 (ert-deftest yeah-acp-tool-title-grep-with-directory ()
   (should (equal (yeah-acp--tool-title "grep" '(:pattern "^## " :directory "/repo/docs" :limit 30))

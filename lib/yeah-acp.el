@@ -924,7 +924,7 @@ tool, for the person to see what the run is doing while it does it."
                  (offset (funcall arg :offset 1))
                  (limit (funcall arg :limit 2)))
              (when path
-               (concat path
+               (concat "read: " path
                        (if offset
                            (format " (from %s%s)" offset
                                    (if limit (format ", %s lines" limit) ""))

@@ -52,9 +52,15 @@ update is in it, so the update is taken out of it here."
   (let ((params
          (cl-find-if
           (lambda (params)
-            (let ((update (plist-get params :update)))
+            (let ((update (plist-get params :update))
+                  (prefix (concat name ": ")))
               (and (equal "tool_call" (plist-get update :sessionUpdate))
-                   (equal name (plist-get update :title)))))
+                   (or (equal name (plist-get update :title))
+                       ;; The title of a call names the work: "read: path".
+                       ;; A client that looks for the name of the tool
+                       ;; accepts the bare name and the prefixed one.
+                       (string-prefix-p prefix (or (plist-get update :title) ""))
+                       (equal name (plist-get update :kind))))))
           (yeah-acp-wire--updates))))
     (and params (plist-get params :update))))
 
