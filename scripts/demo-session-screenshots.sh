@@ -176,6 +176,30 @@ HOME=$HOME_DIR DISPLAY=$DISPLAY_NUM \
 EMACS_PID=$!
 sleep 5
 
+# --- 2b. The Emacs this script drives is the one it started ---
+# A server that answers from another Emacs is a demonstration of the
+# kernel of another day: the frames of 2026-12-08 were shot exactly so,
+# from an Emacs that no longer ran the lib this script ships.  The
+# verifier is the one implementation, in `scripts/lib/demo-verify.sh';
+# the canary of the claim drives it with hostile fixtures.
+source "$REPO_ROOT/scripts/lib/demo-verify.sh"
+cat > "$DEMO/verify.el" <<'EL'
+(progn
+  (with-temp-file "/tmp/yeah-demo/verify"
+    (insert (format "%s\t%s\t%s"
+                    (locate-library "yeah-journal")
+                    (and (fboundp 'yeah-journal--clock) t)
+                    (emacs-pid))))
+  nil)
+EL
+rm -f "$DEMO/verify"
+for _ in 1 2 3 4 5; do
+  HOME=$HOME_DIR "$EMACSCLIENT" --eval "$(cat "$DEMO/verify.el")" >/dev/null 2>&1 || true
+  [ -s "$DEMO/verify" ] && break
+  sleep 2
+done
+demo-verify "$DEMO/verify" "$EMACS_PID" "$REPO_ROOT/lib" || exit $?
+
 # --- 3. Clean Emacs with the project open ---
 shot "01-clean-emacs"
 
