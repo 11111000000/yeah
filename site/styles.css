@@ -631,6 +631,25 @@ code {
   margin-top: 2rem;
 }
 
+/* The one-breath answer of the first screen: what the thing is, and what
+   it is not — the two lines a reader sees before any scroll. */
+.hero__answer {
+  max-width: 54ch;
+  margin-top: 1.2rem;
+  color: var(--face-prose);
+  font-size: 0.85rem;
+  line-height: 1.66;
+}
+.hero__answer p { margin-top: 0.45rem; }
+.hero__answer p:first-child { margin-top: 0; }
+.hero__answer strong {
+  color: var(--fl-keyword);
+  font-weight: 700;
+}
+.hero__answer a {
+  color: var(--face-link);
+}
+
 /* A button in Emacs is a link; the primary one wears the mode line. */
 .button {
   display: inline-block;

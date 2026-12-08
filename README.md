@@ -11,6 +11,48 @@ Elisp function, and the history of a session is an append-only JSONL journal.
 > [`docs/STATUS.md`](docs/STATUS.md). The machine-checked truth is
 > `spec.json`, read with `./scripts/dev map`.
 
+## What Yeah is — and is not
+
+**Yeah is:** an agent harness whose kernel is Emacs Lisp — a typed tool
+registry, a permission policy and an append-only journal, running in a
+dedicated Emacs process. The model is reached through gptel, the tools are
+plain Elisp functions, and live buffers — including unsaved text — are the
+working surface, not files scraped from disk.
+
+**Yeah is not:** a shell wrapper. Bash is one tool behind one grant, used
+for external work no native tool covers — not the substrate every effect
+goes through. It is not an evaluator: there is no general Elisp evaluation
+in the harness context (architecture D4), and the experimental PTC path is
+off by default and not a security boundary. And it is not a sandbox: the
+honest boundary of the agent is the account it runs as — the map of what
+is and is not protected is [`docs/AGENT-SAFETY.md`](docs/AGENT-SAFETY.md).
+
+## The anti-FAQ
+
+The questions a first reader actually asks, answered with the documents
+that prove them.
+
+- **Is this just a shell wrapper?** No. The model calls named tools with
+  validated arguments through a permission policy; Bash is a separate
+  workspace-shell grant ([ARCHITECTURE](docs/ARCHITECTURE.md) D9), not the
+  path every effect takes.
+- **Can the model evaluate Elisp in the harness context?** No. Evaluation
+  is an explicit, separately permissioned option, not the default; the old
+  PTC path is experimental, off by default, and not a security boundary
+  (architecture D4, [PLAN](docs/PLAN.md) §13).
+- **Does the agent live in my Emacs?** No. The service Emacs is a separate
+  clean process (`-Q --batch`, wave 192) with its own init file; your
+  editor reaches live buffers only through the bridge — a capability that
+  is off by default and approved on purpose.
+- **How do I add a tool?** `yeah-tools-register` in the service init file:
+  the model calls it by name, the permission question follows the declared
+  risk, and the journal records the call (wave 194, checked 2026-12-04).
+  `C-h f yeah-tools-register` is the contract.
+- **Is it a sandbox?** No. The shell guard is a list of forms, not a
+  sandbox; the honest boundary of the agent is the account it runs as.
+  What is and is not protected is written in
+  [`docs/AGENT-SAFETY.md`](docs/AGENT-SAFETY.md).
+
 ## What v0.10.2 carries
 
 Releases 0.8.0 and 0.9.0 shipped as the `VERSION` file alone, so this
@@ -71,9 +113,11 @@ the number agree: the package now names its floor honestly.
   characters), and the benchmark grew from ten tasks to twenty-one.
 - **The measurement release (0.9.0).** Every wave from i12 on names its
   maker, and `scripts/fixed-point-share` counts the share of the waves
-  made through Yeah: 1 of 9 — the first wave made through the kernel
-  (wave i20, a live session that edited, verified and finished), and
-  the journal of the session is the evidence.
+  made through Yeah: 5 of 21 marked waves, 23.8% (2026-12-08,
+  `sh scripts/fixed-point-share`) — the first wave made through the kernel
+  (wave i20, a live session that edited, verified and finished) grew into
+  a road of live sessions that carry their own waves, and the journals of
+  the sessions are the evidence.
 - **The loop reads itself (i21).** The review of the live session of
   2026-12-08 tells the truth about the first self-development attempt:
   the turn that started the method never learned its green verdict and
@@ -312,6 +356,7 @@ Deliberately not built:
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | the normative target: the decisions, the contracts, the security model, the non-goals |
 | [`docs/STATUS.md`](docs/STATUS.md) | what works today, what is open, and the evidence |
 | [`docs/PLAN.md`](docs/PLAN.md) | the stages, the gates, the open work and the decisions of the owner |
+| [`docs/AGENT-SAFETY.md`](docs/AGENT-SAFETY.md) | the map of what is and is not protected: risks, grants and the honest boundary |
 | [`docs/ENGINEERING.md`](docs/ENGINEERING.md) | how the project is built, tested and operated |
 | [`docs/LIVE-EVIDENCE.md`](docs/LIVE-EVIDENCE.md) | the ledger of the runs against a real provider |
 | [`docs/PASEO-INTEGRATION-PLAN.md`](docs/PASEO-INTEGRATION-PLAN.md) | the integration with the orchestrator Paseo |

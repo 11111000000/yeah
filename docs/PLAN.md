@@ -156,7 +156,6 @@ These are not implementation details for an agent to decide silently:
 
 - exact minimum Emacs/gptel versions and release cadence;
 - default unattended capabilities and command/network policy;
-- whether restricted evaluation deserves a separate process design at all;
 - service-mode access to personal buffers;
 - package distribution channels (MELPA/ELPA/bootstrap) and signing;
 - whether Apache-2.0 remains compatible with every optional integration.
@@ -174,6 +173,23 @@ Decided on 2026-11-12:
   gptel); MELPA comes later, when the API settles.
 - PTC stays an **experimental, off-by-default** restricted evaluator with
   no new investment; no separate-process sandbox is designed now.
+
+Decided on 2026-12-08 — **the internal sandbox (new process)**.  The owner
+chose the separate-process direction for the sandbox of the agent.  The
+choice was presented with three options — a docs-only container recipe, no
+change, or an internal sandbox with a new process — and the owner took the
+third.  This overturns the "no separate-process sandbox is designed now"
+part of the decision of 2026-11-12.  Two conditions are binding:
+
+- **The analysis comes first.**  Before any design or code, a deep
+  analysis of the whole context is written and reviewed: the life socket
+  (`lib/yeah-life.el`), the three placements, the delegate tree, PTC, the
+  shell guard, and what a new process can and cannot isolate.  The
+  analysis names its threat model honestly — including what a process
+  boundary does not stop.
+- **The claim discipline holds.**  The sandbox lands as waves with checks
+  whose controls bite; "a process boundary" is never presented as an
+  operating-system sandbox.
 
 Decided on 2026-12-07 — **the thresholds of the parity benchmark**. The
 owner delegated the choice to the agent of the session (az: «Пороги выбери
@@ -246,6 +262,28 @@ in 10 seconds, the bound is 0.100» (exit 1).  Байт-компиляция `li
 который бросает процесс сервера с открытой трубой, — это поверхность плагина Paseo, не этого репозитория.
 
 ### 17.1 The open work of the code
+
+**The internal sandbox (new process, decided 2026-12-08).**
+
+The owner chose the separate-process direction (§13, decided
+2026-12-08).  Nothing is designed yet, and nothing may be before the
+analysis is written.  The open work, in order:
+
+- the deep analysis of the whole context: the life socket
+  (`lib/yeah-life.el`) as the mechanism that ties a child to the life of
+  its owner, the three placements and which of them the sandbox serves,
+  the delegate tree and whether the sandbox of a child is the same thing
+  as the sandbox of the root, PTC and what it would mean for evaluation
+  to run in a throwaway process, the shell guard and what a process
+  boundary does and does not stop;
+- the threat model, written before the design: what the sandbox protects
+  against, what it does not, and where the honest boundary of the account
+  still ends;
+- the design, only after the analysis is reviewed: one feature per file,
+  `lib/yeah-sandbox.el`, waves with controls that bite;
+- the honest naming: "a process boundary" is never "a sandbox" in the
+  sense of an operating system, and the documentation of the project says
+  so in the same breath as the claim.
 
 **The delegation (Stage 7, after wave 36).**
 

@@ -237,6 +237,16 @@
               through an explicitly approved bridge and stays responsive.
             </p>
 
+            <div class="hero__answer">
+              <p><strong>Is:</strong> a typed tool registry, a permission policy and an
+              append-only journal in a dedicated Emacs — live buffers, including unsaved
+              text, are the working surface.</p>
+              <p><strong>Is not:</strong> a shell wrapper (Bash is one grant, not the
+              substrate), an evaluator (no Elisp eval in the harness context), a sandbox
+              (the boundary is the account —
+              <a href="https://github.com/11111000000/yeah/blob/main/docs/AGENT-SAFETY.md" rel="noopener">AGENT-SAFETY</a>).</p>
+            </div>
+
             <div class="hero__actions">
               <a class="button button--primary" href="#install">install alpha</a>
               <a class="button" href="#screenshots">see it work</a>
@@ -302,6 +312,7 @@
               <div>
                 <h3>The environment develops itself.</h3>
                 <p>The Y is the Y-combinator: person → environment → agent → environment. Yeah repairing its own canary is the modest, measurable form of that cycle.</p>
+                <p>The measurement: 5 of 21 marked waves — 23.8% — were made through Yeah itself (2026-12-08, <code>sh scripts/fixed-point-share</code>).</p>
                 <p>The loop is the shape of the delegation: a child run with its own journal, its own tools and its own depth.</p>
               </div>
             </li>
@@ -470,6 +481,83 @@
           <span class="mode-line__name">*why-emacs*</span>
           <span>All</span>
           <span>Org</span>
+        </div>
+      </section>
+
+      <!-- ---------- *extend* (Emacs-Lisp) ---------- -->
+      <section class="window window--elisp" id="extend" data-mode="Emacs-Lisp" data-buffer="*extend*" aria-labelledby="extend-title">
+        <div class="window__body">
+          <p class="comment">;; One function. Not a plugin ecosystem.</p>
+          <h2 id="extend-title" class="headline">Extend it the Emacs way.</h2>
+          <p class="lead lead--wide">
+            A tool is a plain Elisp function registered under a name and a declared risk.
+            The model calls it by name, the permission question follows the declared risk —
+            not a hardcoded list of built-in names — and the journal records the call
+            with its result.
+          </p>
+
+          <pre class="code"><code>;; ~/.config/yeah/service-init.el
+(yeah-tools-register
+ (list :name "note_read"
+       :description "Read the note of the day. Say what the note says."
+       :input (list (list :name "topic" :type 'string))
+       :kind "read"
+       :risk "read"
+       :handler (lambda (topic)
+                  (format "the note says: %s" topic))))</code></pre>
+
+          <p class="note"><span class="face-comment">;;</span> A tool that declares <code>read</code> changes nothing and is never asked about; a tool that declares <code>write</code>, <code>execute</code>, <code>destroy</code> — or nothing — is asked, and one remembered answer can allow it for the session. The full contract is the docstring: <code>C-h f yeah-tools-register</code>. The road from the init file to a recorded call is checked end to end (wave 194, 2026-12-04).</p>
+        </div>
+
+        <div class="mode-line mode-line--inactive">
+          <span class="mode-line__name">*extend*</span>
+          <span>All</span>
+          <span>Emacs-Lisp</span>
+        </div>
+      </section>
+
+      <!-- ---------- *security* (Info) ---------- -->
+      <section class="window window--fundamental" id="security" data-mode="Info" data-buffer="*security*" aria-labelledby="security-title">
+        <div class="window__body">
+          <p class="comment">;; The boundary, said out loud.</p>
+          <h2 id="security-title" class="headline">Security, honestly.</h2>
+          <p class="lead lead--wide">
+            The model, the repository instructions, the fetched text and the tool output
+            are untrusted inputs. Every effect passes a policy that asks by the declared
+            risk. Skills are declarative and read-only: bundled scripts are listed,
+            never executed, and <code>allowed-tools</code> is advisory only.
+          </p>
+
+          <div class="status-grid">
+            <section class="status-block" aria-labelledby="security-is-title">
+              <h3 id="security-is-title"><span class="label label--success">IS</span> Protected by design</h3>
+              <ul>
+                <li>Named tools with validated arguments — the model cannot call what the registry does not hold.</li>
+                <li><code>read</code>, <code>write</code>, <code>execute</code> and <code>destroy</code> are separate risks; a tool that declares no risk is treated as world-changing.</li>
+                <li>A run that keeps calling a refused tool ends as failed; the journal names the tool and the reason of the refusal.</li>
+                <li>An edit never lands on a file with unsaved changes of the person, and never runs the local variables of the project.</li>
+                <li>The bridge to the live buffers of your Emacs is off by default and approved on purpose.</li>
+                <li>The service Emacs is a separate clean process (<code>-Q --batch</code>, wave 192); your configuration is not its inheritance.</li>
+              </ul>
+            </section>
+
+            <section class="status-block status-block--limits" aria-labelledby="security-is-not-title">
+              <h3 id="security-is-not-title"><span class="label label--warning">IS NOT</span> Said out loud</h3>
+              <ul>
+                <li>Not a sandbox: the shell guard is a list of forms, not a sandbox; the honest boundary of the agent is the account it runs as.</li>
+                <li>Not an evaluator: there is no general Elisp evaluation in the harness context; the experimental PTC path is off by default and is not a security boundary.</li>
+                <li>Not a claim of absolute safety: the map of what is and is not protected is <a href="https://github.com/11111000000/yeah/blob/main/docs/AGENT-SAFETY.md" rel="noopener">docs/AGENT-SAFETY.md</a>.</li>
+              </ul>
+            </section>
+          </div>
+
+          <p class="note"><span class="face-comment">;;</span> The honest limit is the answer, not marketing. <a href="https://github.com/11111000000/yeah/blob/main/docs/AGENT-SAFETY.md" rel="noopener">Read the full map of the boundary.</a></p>
+        </div>
+
+        <div class="mode-line mode-line--inactive">
+          <span class="mode-line__name">*security*</span>
+          <span>All</span>
+          <span>Info</span>
         </div>
       </section>
 
