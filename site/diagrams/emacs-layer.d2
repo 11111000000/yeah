@@ -61,6 +61,10 @@ person -> editor.approval: {
   class: answer
   label: "answers a request"
 }
+person -> editor.diagnose: {
+  class: flow
+  label: "runs the doctor"
+}
 editor.approval -> harness.kernel: {
   class: answer
   label: "the answer decides\nwhat may run"
@@ -86,7 +90,7 @@ harness.kernel -> harness.recover: {
   label: "writes what happened"
 }
 
-note: "The human answers: :once, :session, :project, :global or :reject.\nThe paths the bridge does not take are\nnot in this picture: the harness never\nreaches the buffers of the editor\nwithout the approval of the person."
+note: "The human answers: :once, :session, :project, :global or :reject.\nDIAGNOSE has two halves: the doctor\nthe person runs in the editor, and the\ndiagnostics the agent calls in the\nharness.\nThe paths the bridge does not take are\nnot in this picture: the harness never\nreaches the buffers of the editor\nwithout the approval of the person."
 
 harness -> note: {
   class: hidden
