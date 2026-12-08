@@ -308,6 +308,17 @@ these words are named in §4.
 - The journal mode: one event-derived view, updates that preserve the reading
   position, outline folding, semantic faces, and a separate multiline
   composer with a bounded history.
+- The visual language of the transcript (2026-12-08, merge 0c111e8): the
+  semantic icons and faces the journal renders instead of stripping, the
+  clock a record writes on the message headings, the measured duration of a
+  tool call on its line, the machinery of a tool call folded in the chat view
+  (`TAB` shows it), the Markdown of an answer fontified in the chat view, a
+  live run announced with its elapsed time in the header line, and the
+  approval question carrying its declared risk, readable arguments and
+  buttons.  The ACP surface is untouched: these are Emacs projections of the
+  same journal.  Measured by
+  `./scripts/demo-session-screenshots.sh` (the frames of the site, 2026-12-08)
+  and `./scripts/dev ert tests/unit/test-yeah-journal.el`.
 - Ask, steer, cancel, recover, withdrawal, a diff review, an Org export and
   `M-x yeah-doctor`. Icons are optional decoration; every label stays
   readable text without them.
