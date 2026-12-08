@@ -1,0 +1,25 @@
+{
+  "id": "wave-i24",
+  "title": "the second wave made through Yeah: the loop runs the method, waits with job-wait, and reads its verdict",
+  "intent": "The fixed point of the project is the goal E of docs/GOALS-2026-11.md: a session of Yeah develops Yeah. Wave i20 was the first step (a live session edited a live check); wave i22 built the road the session of 2026-12-08 lacked (job-wait, answered by the settlement of the job); this wave is the live measurement of that road. A live session of the kernel, with its own tools, wrote the three bullets of the waves i21-i23 into the README of Yeah itself, ran the method of the repository (`mathc run'), waited for its end with `job-wait', read the verdict of the run from the answer of the wait, and finished. The journal of the session is the evidence, and it keeps the whole road: the bash call that started the method, the handover of the call, the job-wait call, the exit code of the run in the tool-end of the wait, and no command of the model that sleeps.",
+  "touches": [
+    "README.md",
+    "tests/live/live-fixed-point-road.el",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "waves/wave-i24.json"
+  ],
+  "checks": [
+    "YEAH_TEST_KEY=$ZAI3_API_KEY YEAH_TEST_HOST=api.z.ai YEAH_TEST_ENDPOINT=/api/paas/v4/chat/completions YEAH_TEST_MODEL=glm-5.3-flash emacs -Q --batch -L lib -L . -L /home/az/.emacs.d/elpa/gptel-20261104.2111 -l tests/live/live-fixed-point-road.el",
+    "sh scripts/fixed-point-share",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: the first live run of the session failed, so the wave was not made through Yeah alone. The answer: the journal keeps both runs and names the difference -- the first run made the edit, started the method with an idle bound of 120 seconds, and the method was stopped by that bound in the middle of its quietest check (the trap of 11.25 bit the fixed-point session itself); the model then mapped the process tree, waited on a pid that was not its job, and the deadline of the driver ended the attempt. The driver learned the lesson the trap log already held -- the prompt of the standing task now names the quiet stretches of the method and forbids the idle bound -- and the second run walked the road: bash with a timeout of 900 and an idle of 900, the handover, job-wait, the settlement with the exit code, the finish. The second objection: the model did not run `mathc map' to read the verdict. The answer: the verdict reached it through the road itself -- the answer of job-wait carries the exit code 0 and the output of the run, and the output of `mathc run' ends with its verdict: the finish of the model names 'job-2 exited 0 in 287.1 s with `verdict: green' and all 49 claims holding'. The third objection: the journal also holds two failed turns that were not part of the wave. The answer: they are the load tests of the driver, run against the default provider without the key of the live runs, and they failed on the balance of that provider (HTTP 402); the wave does not hide them, and the journal of a session that measures itself keeps its failed runs.",
+  "refuted_by": "the journal of the session holds no bash call that started the method, or no call of job-wait, or the tool-end of the wait carries no exit code 0, or a command of the model sleeps, or the README does not carry the three waves, or the share of the waves made through Yeah is still 1 of 12",
+  "note": "Measurements. The journal: ~/.local/share/yeah/projects/d2b16a7a865fa702cb0fd8f5922d5d34349a44f20df05475a42f1dfa10df6b49/sessions/fixed-point-road.jsonl, 358 records, four inputs, three turn-ends (two failed: the load tests of the driver against the default provider, HTTP 402 insufficient balance; one completed: the road), 152 308 input and 25 372 output tokens. The tools of the session: 42 calls -- read 9, grep 7, bash 14, job-wait 6, git_status 1, glob 1, project-digest 1, edit 1, job-status 1, job-cancel 1. The road of the completed run: bash ('mathc run' 900 <root> 900) at 02:50:31, the handover of the call at 02:52:31, job-wait at 02:52:54, the settlement answered at 02:55:18 with exit_code 0 in the tool-end of the wait, the method ran 287.1 s, its verdict was green with 49 claims, and the finish at 02:55:23 names both. The edit: three bullets in the README (the waves i21, i22, i23), written by the kernel and corrected by the operator in one word (the default of the reasoning bound is 8192, not 8000). The share: 2 of 13 marked waves, 15.4% (sh scripts/fixed-point-share, 2026-12-08) -- the second wave made through the kernel.",
+  "made_by": "yeah"
+}

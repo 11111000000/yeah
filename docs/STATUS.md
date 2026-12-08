@@ -371,13 +371,17 @@ list:
   model. That session escaped into a detached process and a polling loop
   whose liveness check matched its own command line — the run finished
   green in 262 s and the session never learned it
-  (`docs/SESSION-REVIEW-2026-12-08.md`). The repair is the wave of the
-  loop: the road exists since 2026-12-08 (wave i22) — `job-wait` is
-  answered by the settlement of the job, the claim
+  (`docs/SESSION-REVIEW-2026-12-08.md`). The repair is measured since
+  2026-12-08 (wave i24): a live session ran the method, waited for its
+  end with `job-wait`, read the exit code and the verdict of the run
+  from the answer of the wait, and finished — the second wave made
+  through the kernel. The habit is one lesson deep: the first live run
+  of the same session passed an idle bound of 120 seconds and lost the
+  method in its quietest check, exactly as §11.25 of
+  `ELISP_BEST_PRACTICES.md` says; the second run passed no idle bound
+  that could bite and walked the road whole. The claim
   `the-verdict-of-a-run-reaches-the-session` holds with a control that
-  bites, and the prompts of both paths name the tool. What is open is the
-  habit of the live model: the next wave made through the kernel is the
-  measurement.
+  bites, and the prompts of both paths name the tool.
 - **The road to the answer.** The reasoning of the model is not shown as
   it is produced: the journal records bounded excerpts, and the wire
   sends "waiting for the provider" as a thought chunk at the start of
@@ -449,7 +453,7 @@ What was measured on 2026-12-03, on the tree that carries this file (the numbers
 | The transport to a live model | HTTP 200, the answer was a call of a tool; model MiniMax-M3.1-Flash, host api.minimax.io | `YEAH_TEST_KEY=$MINIMAX_API_KEY YEAH_TEST_HOST=api.minimax.io YEAH_TEST_MODEL=MiniMax-M3.1-Flash emacs -Q --batch -L lib -L . -L /home/az/.emacs.d/elpa/gptel-20261104.2111 -l tests/live/live-model-call.el` |
 | A live coding task | the file was repaired (`(+ a b)`), the test of the project passes, and the run ended in the state `completed`: the model called `finish` in the third turn.  The run of 2026-11-29 ended in the state `failed` with the work done, because the model described its next step three times instead of finishing | `emacs -Q --batch -L lib -L . -L .../gptel-20261104.2111 -l tests/live/live-coding-task.el` |
 | The task set of the benchmark | 21 tasks, including one skill task; every check fails on an untouched workspace, the filter selects exactly what it is asked for, and a run the provider stopped for its balance is recorded as `blocked`, not as a failure of the agent (2026-12-07) | `./scripts/dev bench` |
-| The fixed point | the share of the waves made through Yeah: 1 of 12 marked waves, 8.3% (2026-12-08, after wave i23; wave i20 is the first wave made through the kernel — a live session edited `tests/live/live-model-call.el`, verified the change with its own bash, reviewed its diff with the git tools and called `finish`; the journal is `~/.local/share/yeah/projects/3815da5…/sessions/wave-i19.jsonl`, 232 records, two runs, the first failed on the refusals of the review tools and is kept in the same journal) | `sh scripts/fixed-point-share` |
+| The fixed point | the share of the waves made through Yeah: 2 of 13 marked waves, 15.4% (2026-12-08, after wave i24; wave i20 was the first — a live session edited `tests/live/live-model-call.el`, verified the change with its own bash and finished; wave i24 is the second — a live session wrote the three bullets of the waves i21-i23 into the README, ran `mathc run` through bash, waited for its end with `job-wait`, read the exit code and the verdict of the run from the answer of the wait, and finished; the journal is `~/.local/share/yeah/projects/d2b16a7a…/sessions/fixed-point-road.jsonl`, 358 records, four inputs — the failed first live run is kept in it with the idle trap that stopped its method, and so are the two load tests of the driver that failed on the balance of the default provider) | `sh scripts/fixed-point-share` |
 | The check of the three placements | 11.4 s (it used to hang past the limit of 120 s: the boundary of the workspace refused the path of the scenario, and the fake model called the refused tool again) | `./scripts/dev check tests/checks/check-three-placements.el` |
 
 One of the claims is a judgment and not a fact:
