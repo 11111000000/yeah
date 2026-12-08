@@ -216,6 +216,8 @@ STABLE-P says whether the record has a stable tool call id."
                 :state 'running
                 :ok nil
                 :result nil
+                :duration-ms nil
+                :exit-code nil
                 :artifacts nil
                 :truncated nil
                 :metadata nil

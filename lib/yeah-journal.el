@@ -435,12 +435,17 @@ FOLLOWING means output was at the end and should remain there."
           (when (window-live-p window)
             (set-window-start window (min (point-max) (cdr entry)) t)))))))
 
-(defun yeah-journal--fold-at (position)
-  "Fold the machinery entry that begins at POSITION."
+(defun yeah-journal--fold-machinery (start end)
+  "Fold the machinery entries between START and END.
+The `**' tool and approval lines fold their bodies; the activity
+heading itself stays visible, and a message body is never touched."
   (save-excursion
-    (goto-char position)
     (let ((inhibit-read-only t))
-      (outline-hide-entry))))
+      (goto-char start)
+      (while (re-search-forward "^\\*\\* " end t)
+        (outline-hide-entry)
+        ;; step past the heading so the search cannot rematch it
+        (goto-char (line-end-position))))))
 
 (defun yeah-journal--replace-block (journal id text &optional fontify fold)
   "Replace the block ID in JOURNAL with TEXT.
@@ -462,7 +467,7 @@ FOLD hides the body of the machinery heading that begins it."
               (when fontify
                 (yeah-markdown-fontify-region start (point)))
               (when fold
-                (yeah-journal--fold-at start))
+                (yeah-journal--fold-machinery start (point)))
               (set-marker start-marker start)
               (set-marker end-marker (point)))
           (goto-char (point-max))
@@ -493,7 +498,7 @@ FOLD hides the body of the machinery heading that begins it."
           (when fontify
             (yeah-markdown-fontify-region start (point)))
           (when fold
-            (yeah-journal--fold-at start))
+            (yeah-journal--fold-machinery start (point)))
           (let ((start-marker (copy-marker start))
                 (end-marker (copy-marker (point))))
             (puthash id (list text start-marker end-marker)
@@ -515,7 +520,7 @@ FOLD hides the body of the machinery heading that begins it."
                                        view-chat
                                        (eq kind :assistant)))
                          (fold (and view-chat
-                                    (memq kind '(:tool :approval)))))
+                                    (memq kind '(:tool :approval :activity)))))
                     (if (and entry (not (equal (car entry) text)))
                         (yeah-journal--replace-block journal id text fontify fold)
                       (unless entry
@@ -840,22 +845,22 @@ The machinery of the run (tool and approval lines, the activity) folds
 its details and its children; a message heading keeps the outline
 children toggle."
   (interactive)
-  (when (outline-on-heading-p t)
-    (cond
-     ((>= (funcall outline-level) 2)
-      (if (yeah-journal--entry-hidden-p)
-          (outline-show-entry)
-        (save-excursion
+  (when (save-excursion (beginning-of-line) (outline-on-heading-p t))
+    (save-excursion
+      (beginning-of-line)
+      (cond
+       ((>= (funcall outline-level) 2)
+        (if (yeah-journal--entry-hidden-p)
+            (outline-show-entry)
           (let ((inhibit-read-only t))
-            (outline-hide-entry)))))
-     ((get-text-property (point) 'yeah-journal-machine)
-      (if (yeah-journal--subtree-hidden-p)
-          (outline-show-subtree)
-        (save-excursion
+            (outline-hide-entry))))
+       ((get-text-property (point) 'yeah-journal-machine)
+        (if (yeah-journal--subtree-hidden-p)
+            (outline-show-subtree)
           (let ((inhibit-read-only t))
-            (outline-hide-subtree)))))
-     (t
-      (outline-toggle-children)))))
+            (outline-hide-subtree))))
+       (t
+        (outline-toggle-children))))))
 
 (defun yeah-journal-refresh ()
   "Render the current journal again from its view."
