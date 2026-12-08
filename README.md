@@ -96,6 +96,17 @@ the number agree: the package now names its floor honestly.
   server proves the thought reaches the client whole — the wait first,
   then the reasoning with its head and its end and no marker of a cut
   (wave i23).
+- **The second wave made through Yeah (i24–i29).** A live session ran
+  the method of the repository and waited for its verdict with
+  `job-wait` instead of watching a frozen log (wave i24) — and the
+  road that run used is fenced now: the model is told a quiet command
+  may still be working, the runners of the method hold a lock of the
+  root, the anchors of the diagrams name the definitions instead of
+  the lines that drift with every edit, a standing check requires
+  every control of the specification to reach its subject, and the
+  record of the reasoning is corrected — gptel delivers the reasoning
+  per round of the stream, not as one assembled block (waves
+  i25–i29).
 
 ## Why Emacs
 
