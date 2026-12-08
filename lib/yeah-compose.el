@@ -76,7 +76,7 @@
                                'face 'help-key-binding)))))
 
 (defun yeah-compose--pill (kind label value)
-  "Return one context pill: the semantic KIND label and the VALUE.
+  "Return one context pill: the semantic KIND, its LABEL and the VALUE.
 The full value travels in the tooltip; the pill truncates itself so a
 long path cannot take the header line over."
   (concat (yeah-faces-label kind label)
