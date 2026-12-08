@@ -538,6 +538,16 @@ the event it hangs from; each is left out when there is none."
 (defconst yeah-turn--reason-limit 2000
   "Maximum number of characters of a failure reason written into the journal.")
 
+(defcustom yeah-turn-reasoning-limit 8192
+  "Maximum number of characters of one reasoning record.
+The reasoning of the model is the road to the answer, and a client that
+shows Thinking renders it: the record keeps the road whole up to this
+bound and names what it cut.  The bound of a failure reason stays its
+own -- a failure may carry a whole conversation, and a thought does
+not."
+  :type 'integer
+  :group 'yeah)
+
 (defun yeah-turn--reason-text (reason)
   "Return REASON as text that fits into the journal.
 A request that the provider refused carries its whole conversation in it,
@@ -1784,7 +1794,18 @@ ended by the noise of the provider."
   (yeah-turn--write
    turn "reasoning"
    (yeah-turn--context turn nil (yeah-turn-turn-event-id turn))
-   :payload (yeah-turn--reason-text text)))
+   :payload (yeah-turn--reasoning-text text)))
+
+(defun yeah-turn--reasoning-text (text)
+  "Return the reasoning TEXT bounded by `yeah-turn-reasoning-limit'.
+The road to the answer is cut only at its own bound, and the cut says
+how much of the road is left: a reader of the journal and a client that
+renders Thinking see the same bounded text."
+  (if (> (length text) yeah-turn-reasoning-limit)
+      (concat (substring text 0 yeah-turn-reasoning-limit)
+              (format "… [%d characters more]"
+                      (- (length text) yeah-turn-reasoning-limit)))
+    text))
 
 (defun yeah-turn--answer (turn answer answerer &optional transport info)
   "Handle the model's ANSWER in TURN.  The ANSWERER answers requests."

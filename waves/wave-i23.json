@@ -1,0 +1,32 @@
+{
+  "id": "wave-i23",
+  "title": "the road to the answer travels whole: the reasoning bound is its own and the wire carries it",
+  "intent": "The owner observed on 2026-12-08 that the panel of Thinking of a live session showed 'waiting for the provider' and not the words of the reasoning, and the journal held excerpts of the road cut at two thousand characters with a marker of the part that was lost. The wave separates the bound of the reasoning from the bound of a failure reason -- a failure may carry a whole conversation and a thought does not -- and raises it to eight thousand characters as a defcustom of the operator. The check of the wire is a real server on its standard output with a fake model that answers with a reasoning of more than three thousand characters and then the finish tool: the client must see the thought that names the wait, then the reasoning with its head and its end and no marker of a cut. The claim the-road-to-the-answer-travels-whole holds the road, and its control narrows the bound to one hundred characters so the road is cut and the check fails.",
+  "touches": [
+    "lib/yeah-turn.el",
+    "site/diagrams/emacs-layer.d2",
+    "site/diagrams/one-turn.puml",
+    "tests/unit/test-yeah-turn-reasoning.el",
+    "tests/checks/check-the-wire-carries-the-road-to-the-answer.el",
+    "spec.json",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "waves/wave-i23.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-wire-carries-the-road-to-the-answer.el",
+    "./scripts/dev ert tests/unit/test-yeah-turn-reasoning.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast",
+    "sh scripts/fixed-point-share"
+  ],
+  "claims": [
+    "the-road-to-the-answer-travels-whole"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the observation was that a live client saw the placeholder and not the thinking, and this wave does not stream the thinking token by token. The answer: the deltas of the reasoning are accumulated by the backend of gptel and handed to the callback as an assembled block, so the per-delta stream needs a change in gptel and not in this repository; what Yeah owns is the record and the wire, and both are now whole and checked -- the open boundary is written down in the plan and the status instead of being papered over. The second objection: the placeholder still stands before every request. The answer: it stays by the decision of the owner of 2026-12-05 -- a client that sees nothing between the prompt and the answer cannot tell a model that thinks from a provider that never answers -- and the check of this wave pins the order: the wait is named, and the road follows it. The third objection: eight thousand characters is still a bound. The answer: a bound it is, and it is the operator's now; the marker names what it cuts, and the failure reason keeps its own tight bound so a refused request cannot smuggle a conversation into the journal through the widened road of a thought.",
+  "refuted_by": "a reasoning record is cut at the old bound with a marker of the lost part, or the reasoning never reaches the client as a thought chunk, or the reasoning does not follow the thought that names the wait, or the bound of a failure reason widens together with the bound of the reasoning",
+  "note": "Measurements. The claim: gate-fast runs it in 3.7 s (the verifier: a real Emacs process serves ACP on its standard output; the fake model answers with a reasoning of 3 012 characters and the finish tool; the client reads the wait, then the reasoning with THE-ROAD at its head and THE-END-OF-THE-ROAD at its end, and no marker of a cut), and the negative control is proven: the bound narrowed to one hundred characters cuts the road and the check fails. The unit tests: 4 tests of the bound (the pass-through, the cut at its own bound, the bound of the operator, the failure reason keeps its own), all pass in 0.08 s. The standing numbers after the wave: 49 active claims -- 30 bound to a canary, 18 to a unit test, one to the byte-compilation (./scripts/dev map, 2026-12-08); the fixed-point share 1 of 12 marked waves, 8.3% (sh scripts/fixed-point-share, 2026-12-08). The road of the wave itself: the first gate-fast ran while the full gate of wave i22 was still running, and the two runs hit the race the repository documents (the copies of the tree collided; the byte-compile of the copy failed with end-of-file in the middle of a source); the second, solo run answered red for a real reason -- the twenty-one lines the wave adds to lib/yeah-turn.el had moved the anchors of two diagrams, and the check of the diagrams caught them (the kernel of emacs-layer.d2 and the run, the answer and the refusal of one-turn.puml now name the definitions again, lib/yeah-turn.el:2282, :1810 and :1032). After the repair the diagram claim passes with its control, and the map is green.",
+  "made_by": "codex"
+}
