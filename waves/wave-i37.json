@@ -1,0 +1,27 @@
+{
+  "id": "wave-i37",
+  "title": "the numbers a run names are the numbers its journal holds",
+  "intent": "The live turn of 2026-12-08 14:19 found a contradiction in its own numbers and wrote it down as an open question: the tool `run-status' answered '1 request' while the journal of the session held nine records of usage. The facts of a run read the in-memory counters of the turn -- `:requests' counted the asks, and an ask is also a retry, a nudge or a continuation that settled nothing. The wave makes the journal the source: a settled request is the `usage` record it wrote, the tokens are the sums of the same records, and `run-status` cannot drift from the journal because it reads the journal. The wave also documents the bound of silence of `glm-5.3-flash` -- the cheap model the tests run on matches no entry of the alist on purpose, and its patience is the default 240 seconds -- and records the policy of a model that stalls often as a decision of the owner (§17.2).",
+  "touches": [
+    "lib/yeah-turn.el",
+    "lib/yeah-gptel.el",
+    "tests/checks/check-run-status-agrees-with-the-journal.el",
+    "spec.json",
+    "docs/PLAN.md",
+    "waves/wave-i37.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-run-status-agrees-with-the-journal.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "run-status-agrees-with-the-journal"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the asks of a run are a number a model may want too -- how many times the provider was asked, whatever came back. The answer: keep it under another key if a use appears; the key named 'requests' must be the number the journal calls requests, because the model that reads it also reads the journal and one of the two numbers would be a lie. The second objection: the check hard-codes its scenario numbers. The answer: the scenario is deterministic (a drop between two settled requests), the numbers it asserts are computed from the journal of the run, and the control -- counting the asks instead of the settled requests -- turns the check red with '3 requests' against the two the journal holds.",
+  "refuted_by": "a run-status answer whose request count or token sums differ from the usage records of the run's journal, or a run-status that counts a retry or a nudge as a request the provider settled",
+  "note": "Measurements. The check: green -- a scenario of a tool call, a dropped request and a finish settles two requests and holds 150 in / 30 out tokens, and `run-status` names exactly '2 requests to the provider' and '150 in, 30 out'. The control (counting the asks) turns it red: '3 requests to the provider' beside the two the journal holds. Byte-compilation clean; unit tests green. The live numbers that named the defect: the finish summary of session-2-e9b2fd said 28448/4329 tokens while the usage-summary of the same turn said 28800/9094.",
+  "made_by": "codex"
+}

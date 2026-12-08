@@ -6308,7 +6308,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "archived": false,
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -6331,7 +6331,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "archived": false,
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -6353,7 +6353,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "archived": false,
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -7215,7 +7215,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "archived": false,
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -7432,6 +7432,97 @@
       "falsifier": "a plain drop retries without a budget or a refusal is asked again, or the fallback loses the delivered text and runs the rest of the question on the model that stalled",
       "register": "fact",
       "control": "sed -i 's/(yeah-turn--partial-answer-info info)/nil/' lib/yeah-turn.el",
+      "waiver": null
+    },
+    {
+      "id": "replay-carries-the-streamed-answer",
+      "text": "an answer the model streamed beside a tool call is journaled, and the replay after a restart shows the words and the verdict the live wire showed, with no stub of a request",
+      "scope": [
+        "lib/yeah-gptel.el", "lib/yeah-turn.el",
+        "tests/support/yeah-stream-model.el",
+        "tests/checks/check-a-streamed-tool-call-carries-its-text.el",
+        "tests/checks/check-replay-carries-the-streamed-answer.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-streamed-tool-call-carries-its-text.el && ./scripts/dev check tests/checks/check-replay-carries-the-streamed-answer.el"
+        }
+      ],
+      "falsifier": "the words beside a tool call are not journaled and a restart loses the answer and keeps only the verdict",
+      "register": "fact",
+      "control": "sed -i 's/:yeah-streamed-text/:yeah-absent-text/' lib/yeah-turn.el",
+      "waiver": null
+    },
+    {
+      "id": "run-status-agrees-with-the-journal",
+      "text": "the numbers the tool run-status names are the numbers the journal of the run holds: the settled requests are the usage records, and the tokens are their sums",
+      "scope": [
+        "lib/yeah-turn.el", "lib/yeah-run-status.el",
+        "tests/checks/check-run-status-agrees-with-the-journal.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-run-status-agrees-with-the-journal.el"
+        }
+      ],
+      "falsifier": "run-status names the asks of the run as its requests and its tokens drift from the journal the session holds",
+      "register": "fact",
+      "control": "sed -i 's/:requests (yeah-turn--settled-requests turn)/:requests (yeah-turn-turns turn)/' lib/yeah-turn.el",
+      "waiver": null
+    },
+    {
+      "id": "a-chaos-provider-ends-honestly",
+      "text": "a run of a provider that plays every failure shape in seeded random orders reaches a terminal state, and a completed run carries its finish while a failed run carries the record that names its failure",
+      "scope": [
+        "lib/yeah-turn.el",
+        "tests/checks/check-a-chaos-provider-ends-honestly.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-chaos-provider-ends-honestly.el"
+        }
+      ],
+      "falsifier": "a seeded sequence of failures leaves the run hanging in deciding or ends it without the record that names what happened",
+      "register": "fact",
+      "control": "sed -i 's/(yeah-turn-done turn)/t/' lib/yeah-turn.el",
+      "waiver": null
+    },
+    {
+      "id": "every-check-is-bound-or-listed",
+      "text": "every file of tests/checks is bound to a claim of the specification or listed in tests/checks/MANIFEST as a canary of the wholesale suite",
+      "scope": [ "tests/" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "low",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "bash tests/checks/check-every-check-is-bound.sh"
+        }
+      ],
+      "falsifier": "a check file exists that no claim names and no manifest line lists -- a canary nobody runs, like the dropped-request check that ran red for three days",
+      "register": "fact",
+      "control": "printf ';;; an unbound canary\\n' > tests/checks/check-tmp-unbound-canary.el",
       "waiver": null
     }
   ]

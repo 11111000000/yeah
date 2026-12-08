@@ -1,0 +1,30 @@
+{
+  "id": "wave-i36",
+  "title": "the replay carries the answer the live wire showed",
+  "intent": "The live turn of 2026-12-08 14:19 (session-2-e9b2fd, the Paseo agent a777c22 'Познай себя') wrote its whole self-portrait beside the call of `finish`: the words traveled the stream to the client, but the transport of gptel dropped them at the tool-call answer, the journal held no record of them (zero `assistant-message` records in the session), and the restart of the agent in Paseo lost the answer and kept the verdict -- the replay of the journal is all a restarted client gets, and the replay rendered only the summary of `finish`. The wave closes the parity hole: the transport of gptel carries the words a stream wrote before a tool call in the info as `:yeah-streamed-text` and spends the chunks with the leg that wrote them, the run journals them as its `assistant-message` record before the batch dispatches (so the chronology of the wire is the chronology of the journal), and the check runs the whole road over the wire -- a service answers, dies, a second service loads the session, and the replayed client receives the answer and the verdict with no request stub in it. The check of the replay also corrected an honest mistake of the analysis: the replay already skipped the request-started stubs before this wave, and the wave records that instead of fixing what was not broken.",
+  "touches": [
+    "lib/yeah-gptel.el",
+    "lib/yeah-turn.el",
+    "tests/support/yeah-stream-model.el",
+    "tests/checks/check-a-streamed-tool-call-carries-its-text.el",
+    "tests/checks/check-replay-carries-the-streamed-answer.el",
+    "spec.json",
+    "docs/PLAN.md",
+    "waves/wave-i36.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-a-streamed-tool-call-carries-its-text.el",
+    "./scripts/dev check tests/checks/check-replay-carries-the-streamed-answer.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "replay-carries-the-streamed-answer"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the journal now holds the answer twice -- the words and the verdict of `finish`. The answer: the live wire showed both, the replay shows both, and the parity is the point; whether the verdict should fold into the answer is recorded as a decision of the owner (§17.2). The second objection: the dedup of the live wire (`:streamed-answer`) compares the record with the stream, and a mismatch would render the answer twice live. The answer: the mismatch happens only when a transport journals words it did not stream -- the transport of gptel streams and journals the same chunks -- and the check pins the equal case. The third objection: the words are unbounded in the journal. The answer: a settled answer is journaled whole today (`assistant-message` of a text answer), the streamed words follow the same convention, and the fold happens where every fold happens -- at the projection, not at the record.",
+  "refuted_by": "a tool-call answer whose streamed words reach the client but not the journal, or a replay after a restart that carries the verdict without the words, or a second leg of a conversation that journals the words of a leg before it",
+  "note": "Measurements. The check of the transport: green (the info of a streamed tool-call carries the whole text, the second leg carries none -- the chunks are spent with their leg). The check of the replay: green end to end -- service one answers 'know thyself', dies, service two loads the session, and the replayed client receives 'The answer the stream carried to the client.' and 'the verdict of the run' with no 'waiting for the provider' stub. Controls: the sed that drops the delivered text from the turn turns the replay check red ('the replay did not carry the answer'). Byte-compilation clean; unit tests green.",
+  "made_by": "codex"
+}

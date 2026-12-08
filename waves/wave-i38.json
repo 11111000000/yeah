@@ -1,0 +1,27 @@
+{
+  "id": "wave-i38",
+  "title": "every canary is held, and chaos ends a run that says the truth",
+  "intent": "Two guards against the failures this week actually produced. First, the check of the dropped request that wave 48 wrote ran red and unbound for three days: no claim named it, the full gate runs the claims, and a file no claim names is a file the gate never sees. The wave binds the bookkeeping -- a script proves every file of tests/checks is named by a claim of the specification or listed in tests/checks/MANIFEST as a canary of the wholesale suite, and a claim holds the script. Second, the shapes of a failing provider were each checked on their own scripted order, and a sequence nobody scripted could only be hoped about: a chaos provider plays drop, busy, stall with text, stall without text, refusal and a tool call in seeded random orders, and every seeded run must reach a terminal state whose journal says why -- a completed run carries its finish, a failed run carries its error, and the asks stay bounded. The seeds are fixed, so the check is deterministic. The wholesale runner itself (`check-all`) stays outside the full gate on purpose -- its cost is measured in tens of minutes -- and the policy of running it is a decision of the owner (§17.2).",
+  "touches": [
+    "tests/checks/check-every-check-is-bound.sh",
+    "tests/checks/MANIFEST",
+    "tests/checks/check-a-chaos-provider-ends-honestly.el",
+    "spec.json",
+    "docs/PLAN.md",
+    "waves/wave-i38.json"
+  ],
+  "checks": [
+    "bash tests/checks/check-every-check-is-bound.sh",
+    "./scripts/dev check tests/checks/check-a-chaos-provider-ends-honestly.el",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "every-check-is-bound-or-listed",
+    "a-chaos-provider-ends-honestly"
+  ],
+  "commitment": [],
+  "objection": "The first objection: a manifest is a second place to forget. The answer: the places a check can be forgotten are now one (the manifest, which the guard reads) instead of nowhere (the silence that hid the orphan for three days); a file that is neither bound nor listed turns the guard red with its name. The second objection: seeded chaos is not chaos. The answer: the seeds make the check deterministic and the failures real -- the shapes are the ones the live sessions of 2026-12-05 and 2026-12-08 produced; an unseeded fuzzer would make the gate flaky, and a flaky gate is a gate nobody trusts. The third objection: the chaos assertions only require a terminal state, and a kernel that fails every run honestly would pass. The answer: the assertions also require the record that names the ending -- a completed run without its finish or a failed run without its reason is exactly the dishonesty the check exists to catch, and the control breaks the done protocol the run is judged by.",
+  "refuted_by": "a check file that no claim names and no manifest line lists, or a seeded sequence of provider failures that leaves a run hanging in deciding or ends it without the record that names what happened",
+  "note": "Measurements. The guard: green with one file listed (a chat-view check of an earlier wave that no active claim holds; it stays listed and read), red under its control (an unbound file appears with its name). The chaos check: green on seeds 1, 424242 and 987654321 -- every run terminal, every ending recorded, the asks bounded; the control (the done protocol of the turn broken) turns it red with 'the run never ended'. The audit that found the scale of the drift: 214 files of tests/checks, 207 named by claims of the specification (active or archived), the rest listed. Byte-compilation clean; unit tests green.",
+  "made_by": "codex"
+}
