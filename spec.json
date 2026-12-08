@@ -7320,6 +7320,29 @@
       "register": "fact",
       "control": "sed -i '/quiet/d' lib/yeah-gptel.el",
       "waiver": null
+    },
+    {
+      "id": "one-run-of-the-method-at-a-time",
+      "text": "The runners of the method serialize their runs: the gate and the run subcommand hold the run lock of the root while the method copies the tree, so a second runner waits for the first instead of colliding the copies — the red map of 2026-12-03 and the race of 2026-12-08 were both two runs sharing one root, and the lock is an open file description, so a killed run releases it with its descriptors.",
+      "scope": [
+        "scripts/lib/method.sh", "scripts/gate", "scripts/dev",
+        "tests/checks/check-one-run-of-the-method-at-a-time.sh"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-one-run-of-the-method-at-a-time.sh"
+        }
+      ],
+      "falsifier": "two runners of the method start their copies of the tree at the same time, or the second runner does not wait for the first, or a killed run leaves its lock behind",
+      "register": "fact",
+      "control": "sed -i '/^    flock 9$/d' scripts/lib/method.sh",
+      "waiver": null
     }
   ]
 }
