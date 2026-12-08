@@ -50,6 +50,41 @@ bookkeeping only in the journal view.  The journal view always shows it."
                  (const :tag "Hide in chat" hide))
   :group 'yeah-journal)
 
+(defcustom yeah-journal-fontify t
+  "Fontify the Markdown of assistant answers in the chat view.
+The journal view stays raw: it is the audit of what was recorded."
+  :type 'boolean
+  :group 'yeah-journal)
+
+(defcustom yeah-journal-spinner t
+  "Show an animated indicator and the elapsed time while the run works.
+The indicator lives in the header line and stops when the run stops.
+It is a display, not a poll: no process is watched and no log is read."
+  :type 'boolean
+  :group 'yeah-journal)
+
+(defconst yeah-journal--live-states '("running" "pending")
+  "Projection states during which the run is alive on the screen.")
+
+(defconst yeah-journal--spinner-frames
+  '("⠋" "⠙" "⠹" "⠸" "⠼" "⠴" "⠦" "⠧" "⠇" "⠏")
+  "The frames of the live indicator, tried in order.")
+
+(defconst yeah-journal--spinner-ascii-frames '("/" "-" "\\" "|")
+  "Frames for a display that cannot show the braille spinner.")
+
+(defvar-local yeah-journal--spinner-timer nil
+  "The timer that moves the live indicator, or nil.")
+
+(defvar-local yeah-journal--spinner-frame 0
+  "The index of the current live-indicator frame.")
+
+(defvar-local yeah-journal--spinner-start nil
+  "The float time the live run was first seen, or nil.")
+
+(defvar-local yeah-journal--header-base nil
+  "The header line without the live-indicator prefix.")
+
 (defvar-local yeah-journal--view-level nil
   "The view of this journal buffer: `chat' or `journal'.
 Nil means `yeah-journal-default-view' applies.")
@@ -83,39 +118,68 @@ updates."
   "Return TEXT without text properties."
   (if (stringp text) (substring-no-properties text) (format "%s" text)))
 
-(defun yeah-journal--line (text &optional face)
-  "Return one rendered LINE of TEXT with optional FACE."
-  (if face
-      (propertize text 'face face)
-    text))
+(defun yeah-journal--state-name (state)
+  "Return the name of a projection STATE as a lowercase string."
+  (and state (downcase (format "%s" state))))
 
-(defun yeah-journal--heading (level text face)
-  "Return an outline heading at LEVEL with TEXT and FACE."
-  (propertize (format "%s %s" (make-string level ?*) text) 'face face))
+(defun yeah-journal--state-live-p (state)
+  "Return non-nil when STATE names a run that is still working."
+  (member (yeah-journal--state-name state) yeah-journal--live-states))
 
-(defun yeah-journal--tool-state (state)
-  "Return a readable state for tool STATE."
-  (yeah-faces-status (or state "unknown")))
+(defun yeah-journal--clock (timestamp)
+  "Return the clock an ISO record TIMESTAMP carries, or nil.
+The transcript keeps the clock the journal wrote: no timezone is
+converted, so what is shown is what the record says."
+  (when (and (stringp timestamp)
+             (string-match
+              "\\`[0-9]\\{4\\}-[0-9]\\{2\\}-[0-9]\\{2\\}T\\([0-9]\\{2\\}:[0-9]\\{2\\}\\)"
+              timestamp))
+    (match-string 1 timestamp)))
 
-(defun yeah-journal--render-tool (tool indent)
-  "Return the rendered text of TOOL at INDENT spaces."
-  (let* ((name (or (plist-get tool :tool) (plist-get tool :name) "tool"))
+(defun yeah-journal--duration (duration-ms)
+  "Return a readable duration for DURATION-MS, or nil when absent."
+  (cond ((not (numberp duration-ms)) nil)
+        ((< duration-ms 1000) (format "%dms" duration-ms))
+        (t (format "%.1fs" (/ duration-ms 1000.0)))))
+
+(defun yeah-journal--heading-line (level face kind label &optional clock)
+  "Return an outline heading at LEVEL for a journal block.
+FACE colors the outline stars, KIND carries the semantic icon and face,
+LABEL is the heading text, and CLOCK is the record's own clock, shown
+dimmed.  The text stays readable without an icon package: the label is
+the fallback of `yeah-faces-label'."
+  (concat (propertize (make-string level ?*) 'face face)
+          " "
+          (yeah-faces-label kind label)
+          (when (and clock (not (string-empty-p clock)))
+            (concat " " (yeah-faces-metadata clock)))))
+
+(defun yeah-journal--render-tool (tool &optional level)
+  "Return the rendered text of TOOL as an outline heading at LEVEL.
+The heading carries the icon, the name, the state and the measured
+duration; the arguments and the result are the body, folded by default
+in the chat view (`TAB' shows them)."
+  (let* ((level (or level 2))
+         (name (or (plist-get tool :tool) (plist-get tool :name) "tool"))
          (state (or (plist-get tool :state) "unknown"))
          (args (plist-get tool :args))
          (result (plist-get tool :result))
-         (prefix (make-string indent ?\s))
-         (heading (propertize
-                   (format "%s%s  %s"
-                           prefix
-                           (yeah-journal--plain
-                            (yeah-faces-label 'tool name 'never))
-                           (yeah-journal--plain
-                            (yeah-faces-status state)))
-                   'face 'yeah-faces-tool-name))
+         (duration (yeah-journal--duration (plist-get tool :duration-ms)))
+         (prefix (make-string (1+ level) ?\s))
+         (heading (concat
+                   (propertize (make-string level ?*)
+                               'face 'yeah-faces-tool-name
+                               'yeah-journal-machine t)
+                   " "
+                   (yeah-faces-label 'tool name)
+                   "  "
+                   (yeah-faces-status state)
+                   (when duration
+                     (concat " " (yeah-faces-metadata duration)))))
          (details
           (concat
            (if args
-               (format "\n%sArguments: %s" prefix (format "%S" args))
+               (format "\n%sArguments: %S" prefix args)
              "")
            (if (and result (not (equal result "")))
                (format "\n%s%s" prefix result)
@@ -123,21 +187,24 @@ updates."
     (concat heading
             (propertize details 'face 'yeah-faces-output))))
 
-(defun yeah-journal--render-approval (approval)
-  "Return the rendered text of APPROVAL."
-  (let* ((action (or (plist-get approval :action) "tool"))
+(defun yeah-journal--render-approval (approval &optional level)
+  "Return the rendered text of APPROVAL as an outline heading at LEVEL."
+  (let* ((level (or level 2))
+         (action (or (plist-get approval :action) "tool"))
          (resource (or (plist-get approval :resource) ""))
          (state (or (plist-get approval :state) "pending"))
          (args (plist-get approval :arguments))
-         (text (format "%s  %s\nResource: %s%s"
-                       (yeah-journal--plain
-                        (yeah-faces-label 'approval action 'never))
-                       (yeah-journal--plain
-                        (yeah-faces-status state))
-                       resource
-                       (if args (format "\nArguments: %S" args) ""))))
+         (prefix (make-string (1+ level) ?\s))
+         (text (format "%s  %s\n%sResource: %s%s"
+                       (yeah-faces-label 'approval action)
+                       (yeah-faces-status state)
+                       prefix resource
+                       (if args (format "\n%sArguments: %S" prefix args) ""))))
     (concat
-     (propertize "* Approval" 'face 'yeah-faces-pending)
+     (propertize (make-string level ?*) 'face 'yeah-faces-pending
+                 'yeah-journal-machine t)
+     " "
+     (yeah-faces-label 'pending "Approval")
      "\n"
      (propertize text 'face 'yeah-faces-pending))))
 
@@ -149,11 +216,13 @@ updates."
       (setq text
             (concat text
                     (if (equal (plist-get child :kind) :approval)
-                        (yeah-journal--render-approval child)
+                        (yeah-journal--render-approval child 2)
                       (yeah-journal--render-tool child 2))
                     "\n")))
     (concat
-     (propertize "* Activity" 'face 'yeah-faces-metadata)
+     (propertize "*" 'face 'yeah-faces-metadata 'yeah-journal-machine t)
+     " "
+     (yeah-faces-label 'metadata "Activity")
      (if (equal text "") "" (concat "\n" text)))))
 
 (defun yeah-journal--render-block (block _index)
@@ -162,50 +231,72 @@ updates."
     (pcase kind
       (:user
        (concat
-        (propertize "* User" 'face 'yeah-faces-user-heading)
+        (yeah-journal--heading-line 1 'yeah-faces-user-heading 'user "User"
+                                    (yeah-journal--clock
+                                     (plist-get block :timestamp)))
         (format "\n%s" (or (plist-get block :text) ""))))
       (:assistant
        (concat
-        (propertize "* Yeah" 'face 'yeah-faces-assistant-heading)
+        (yeah-journal--heading-line
+         1 'yeah-faces-assistant-heading 'assistant "Yeah"
+         (yeah-journal--clock (plist-get block :timestamp)))
         (format "\n%s" (or (plist-get block :text) ""))))
       (:reasoning
        (concat
-        (propertize "* Reasoning" 'face 'yeah-faces-dimmed)
+        (yeah-journal--heading-line
+         1 'yeah-faces-dimmed 'reasoning "Reasoning"
+         (yeah-journal--clock (plist-get block :timestamp)))
         (format "\n%s" (or (plist-get block :text) ""))))
       (:activity (yeah-journal--render-activity block))
-      (:tool (yeah-journal--render-tool block 0))
+      (:tool (yeah-journal--render-tool block))
       (:approval (yeah-journal--render-approval block))
       (:finish
        (concat
-        (propertize "* Finished" 'face 'yeah-faces-success)
+        (yeah-journal--heading-line
+         1 'yeah-faces-success 'success "Finished"
+         (yeah-journal--clock (plist-get block :timestamp)))
         (format "\n%s" (or (plist-get block :summary) (plist-get block :text) ""))))
       (:error
        (concat
-        (propertize "* Error" 'face 'yeah-faces-error)
+        (yeah-journal--heading-line
+         1 'yeah-faces-error 'error "Error"
+         (yeah-journal--clock (plist-get block :timestamp)))
         (format "\n%s" (or (plist-get block :text) (plist-get block :payload) ""))))
       (:cancel
        (concat
-        (propertize "* Cancelled" 'face 'yeah-faces-warning)
+        (yeah-journal--heading-line
+         1 'yeah-faces-warning 'warning "Cancelled"
+         (yeah-journal--clock (plist-get block :timestamp)))
         (format "\n%s" (or (plist-get block :text) (plist-get block :payload) ""))))
       (:compaction
        (concat
-        (propertize "* Compaction" 'face 'yeah-faces-metadata)
+        (yeah-journal--heading-line
+         1 'yeah-faces-metadata 'metadata "Compaction"
+         (yeah-journal--clock (plist-get block :timestamp)))
         (format "\n%s" (or (plist-get block :summary) (plist-get block :text) ""))))
       (:pruning
        (concat
-        (propertize "* Pruning" 'face 'yeah-faces-metadata)
+        (yeah-journal--heading-line
+         1 'yeah-faces-metadata 'metadata "Pruning"
+         (yeah-journal--clock (plist-get block :timestamp)))
         (format "\n%s" (or (plist-get block :text) ""))))
       (:steering
        (concat
-        (propertize "* Steering" 'face 'yeah-faces-metadata)
+        (yeah-journal--heading-line
+         1 'yeah-faces-metadata 'metadata "Steering"
+         (yeah-journal--clock (plist-get block :timestamp)))
         (format "\n%s" (or (plist-get block :text) (plist-get block :payload) ""))))
       (:nudge
        (concat
-        (propertize "* Completion nudge" 'face 'yeah-faces-warning)
+        (yeah-journal--heading-line
+         1 'yeah-faces-warning 'warning "Completion nudge"
+         (yeah-journal--clock (plist-get block :timestamp)))
         (format "\n%s" (or (plist-get block :text) (plist-get block :payload) ""))))
       (:unfinished
        (concat
-        (propertize "* Not finished" 'face 'yeah-faces-warning)
+        (yeah-journal--heading-line
+         1 'yeah-faces-warning 'warning "Not finished"
+         (yeah-journal--clock (plist-get block :timestamp)))
         (format "\n%s" (or (plist-get block :text)
                            (plist-get block :payload)
                            ""))
@@ -213,15 +304,21 @@ updates."
           (format "\n(%s)" (plist-get block :reason)))))
       (:spawn
        (concat
-        (propertize "* Child started" 'face 'yeah-faces-metadata)
+        (yeah-journal--heading-line
+         1 'yeah-faces-metadata 'metadata "Child started"
+         (yeah-journal--clock (plist-get block :timestamp)))
         (format "\n%s" (or (plist-get block :text) (plist-get block :child) ""))))
       (:child-end
        (concat
-        (propertize "* Child finished" 'face 'yeah-faces-metadata)
+        (yeah-journal--heading-line
+         1 'yeah-faces-metadata 'metadata "Child finished"
+         (yeah-journal--clock (plist-get block :timestamp)))
         (format "\n%s" (or (plist-get block :text) (plist-get block :summary) ""))))
       (:input-withdrawn
        (concat
-        (propertize "* Input withdrawn" 'face 'yeah-faces-warning)
+        (yeah-journal--heading-line
+         1 'yeah-faces-warning 'warning "Input withdrawn"
+         (yeah-journal--clock (plist-get block :timestamp)))
         (format "\n%s" (or (plist-get block :text) (plist-get block :reason) ""))))
       (:bookkeeping
        (propertize
@@ -338,8 +435,17 @@ FOLLOWING means output was at the end and should remain there."
           (when (window-live-p window)
             (set-window-start window (min (point-max) (cdr entry)) t)))))))
 
-(defun yeah-journal--replace-block (journal id text)
-  "Replace the block ID in JOURNAL with TEXT."
+(defun yeah-journal--fold-at (position)
+  "Fold the machinery entry that begins at POSITION."
+  (save-excursion
+    (goto-char position)
+    (let ((inhibit-read-only t))
+      (outline-hide-entry))))
+
+(defun yeah-journal--replace-block (journal id text &optional fontify fold)
+  "Replace the block ID in JOURNAL with TEXT.
+FONTIFY runs the optional Markdown fontification over the new text;
+FOLD hides the body of the machinery heading that begins it."
   (let* ((buffer (yeah-journal-buffer journal))
          (entry (gethash id (yeah-journal-blocks journal)))
          (state (yeah-journal--save-window-state buffer)))
@@ -353,6 +459,10 @@ FOLLOWING means output was at the end and should remain there."
               (delete-region start end)
               (goto-char start)
               (insert text)
+              (when fontify
+                (yeah-markdown-fontify-region start (point)))
+              (when fold
+                (yeah-journal--fold-at start))
               (set-marker start-marker start)
               (set-marker end-marker (point)))
           (goto-char (point-max))
@@ -365,8 +475,10 @@ FOLLOWING means output was at the end and should remain there."
                        (yeah-journal-blocks journal)))))))
     (yeah-journal--restore-window-state buffer state nil)))
 
-(defun yeah-journal--append-block (journal id text)
-  "Append TEXT as block ID in JOURNAL."
+(defun yeah-journal--append-block (journal id text &optional fontify fold)
+  "Append TEXT as block ID in JOURNAL.
+FONTIFY runs the optional Markdown fontification over the new text;
+FOLD hides the body of the machinery heading that begins it."
   (let* ((buffer (yeah-journal-buffer journal))
          (state (yeah-journal--save-window-state buffer))
          (following
@@ -378,6 +490,10 @@ FOLLOWING means output was at the end and should remain there."
         (unless (bolp) (insert "\n"))
         (let ((start (point)))
           (insert text)
+          (when fontify
+            (yeah-markdown-fontify-region start (point)))
+          (when fold
+            (yeah-journal--fold-at start))
           (let ((start-marker (copy-marker start))
                 (end-marker (copy-marker (point))))
             (puthash id (list text start-marker end-marker)
@@ -386,15 +502,24 @@ FOLLOWING means output was at the end and should remain there."
 
 (defun yeah-journal--apply-view (journal view)
   "Apply VIEW to JOURNAL immediately."
-  (let ((blocks (yeah-journal--visible-blocks view)))
+  (let* ((blocks (yeah-journal--visible-blocks view))
+         (view-chat
+          (with-current-buffer (yeah-journal-buffer journal)
+            (eq (yeah-journal--view-level) 'chat))))
     (cl-labels ((apply-block (block index)
                   (let* ((id (yeah-journal--block-id block index))
                          (text (yeah-journal--render-block block index))
-                         (entry (gethash id (yeah-journal-blocks journal))))
+                         (kind (plist-get block :kind))
+                         (entry (gethash id (yeah-journal-blocks journal)))
+                         (fontify (and yeah-journal-fontify
+                                       view-chat
+                                       (eq kind :assistant)))
+                         (fold (and view-chat
+                                    (memq kind '(:tool :approval)))))
                     (if (and entry (not (equal (car entry) text)))
-                        (yeah-journal--replace-block journal id text)
+                        (yeah-journal--replace-block journal id text fontify fold)
                       (unless entry
-                        (yeah-journal--append-block journal id text))))))
+                        (yeah-journal--append-block journal id text fontify fold))))))
       (cl-loop for block in blocks
                for index from 0
                do (apply-block block index)))
@@ -402,6 +527,7 @@ FOLLOWING means output was at the end and should remain there."
     (with-current-buffer (yeah-journal-buffer journal)
       (setq header-line-format (yeah-journal--header view))
       (force-mode-line-update))
+    (yeah-journal--spinner-sync journal)
     journal))
 
 (defun yeah-journal--flush-pending (journal)
@@ -425,6 +551,97 @@ FOLLOWING means output was at the end and should remain there."
                          (when (buffer-live-p (yeah-journal-buffer journal))
                            (yeah-journal--flush-pending journal))))))
   journal)
+
+(defun yeah-journal--spinner-glyph ()
+  "Return the live-indicator frame displayable on this screen."
+  (let ((index (% yeah-journal--spinner-frame
+                  (length yeah-journal--spinner-frames))))
+    (or (condition-case nil
+            (and (char-displayable-p
+                  (aref (nth index yeah-journal--spinner-frames) 0))
+                 (nth index yeah-journal--spinner-frames))
+          (error nil))
+        (nth (% yeah-journal--spinner-frame
+                (length yeah-journal--spinner-ascii-frames))
+             yeah-journal--spinner-ascii-frames))))
+
+(defun yeah-journal--spinner-elapsed ()
+  "Return the elapsed time of the live run as m:ss, or nil."
+  (when yeah-journal--spinner-start
+    (let* ((seconds (max 0 (floor (- (float-time)
+                                     yeah-journal--spinner-start))))
+           (minutes (/ seconds 60)))
+      (format "%d:%02d" minutes (% seconds 60)))))
+
+(defun yeah-journal--header-live (glyph elapsed)
+  "Return the header line prefixed with the live GLYPH and ELAPSED."
+  (append
+   (list (propertize glyph 'face 'yeah-faces-running)
+         " "
+         (if elapsed
+             (propertize elapsed 'face 'yeah-faces-metadata)
+           "")
+         "  ")
+   yeah-journal--header-base))
+
+(defun yeah-journal--spinner-tick (journal)
+  "Move the live indicator of JOURNAL one frame, or stop it."
+  (let ((buffer (yeah-journal-buffer journal)))
+    (when (buffer-live-p buffer)
+      (with-current-buffer buffer
+        (if (or (not yeah-journal-spinner)
+                (not (yeah-journal--state-live-p
+                      (plist-get (plist-get (yeah-journal-view journal)
+                                            :status)
+                                 :state))))
+            (yeah-journal--spinner-stop journal)
+          (setq yeah-journal--spinner-frame
+                (1+ yeah-journal--spinner-frame)
+                header-line-format
+                (yeah-journal--header-live
+                 (yeah-journal--spinner-glyph)
+                 (yeah-journal--spinner-elapsed)))
+          (force-mode-line-update))))))
+
+(defun yeah-journal--spinner-stop (journal)
+  "Stop the live indicator of JOURNAL and restore its plain header."
+  (let ((buffer (yeah-journal-buffer journal))
+        timer)
+    (when (buffer-live-p buffer)
+      (with-current-buffer buffer
+        (setq timer yeah-journal--spinner-timer
+              yeah-journal--spinner-timer nil
+              yeah-journal--spinner-start nil
+              header-line-format yeah-journal--header-base)
+        (force-mode-line-update)))
+    (when (timerp timer)
+      (cancel-timer timer))))
+
+(defun yeah-journal--spinner-sync (journal)
+  "Start or stop the live indicator of JOURNAL from its view's state."
+  (with-current-buffer (yeah-journal-buffer journal)
+    (setq yeah-journal--header-base header-line-format)
+    (let ((live (and yeah-journal-spinner
+                     (not noninteractive)
+                     (yeah-journal--state-live-p
+                      (plist-get (plist-get (yeah-journal-view journal)
+                                            :status)
+                                 :state)))))
+      (cond
+       ((and live yeah-journal--spinner-timer)
+        (setq header-line-format
+              (yeah-journal--header-live
+               (yeah-journal--spinner-glyph)
+               (yeah-journal--spinner-elapsed)))
+        (force-mode-line-update))
+       (live
+        (unless yeah-journal--spinner-start
+          (setq yeah-journal--spinner-start (float-time)))
+        (setq yeah-journal--spinner-timer
+              (run-at-time 1 1 #'yeah-journal--spinner-tick journal)))
+       (yeah-journal--spinner-timer
+        (yeah-journal--spinner-stop journal))))
+    journal))
 
 (defun yeah-journal-full-render (journal &optional view)
   "Render VIEW, or the current view, from scratch in JOURNAL."
@@ -541,6 +758,7 @@ Signal `user-error' when the capability is unavailable."
     (cancel-timer (yeah-journal-timer journal))
     (setf (yeah-journal-timer journal) nil))
   (setf (yeah-journal-pending journal) nil)
+  (yeah-journal--spinner-stop journal)
   (when-let* ((callback (plist-get (yeah-journal--driver journal) :close)))
     (funcall callback))
   (when (buffer-live-p (yeah-journal-buffer journal))
@@ -602,10 +820,42 @@ BUFFER-NAME names the transcript buffer.  Return the journal."
   (interactive)
   (yeah-journal--next-block (yeah-journal--current) -1))
 
+(defun yeah-journal--entry-hidden-p ()
+  "Return non-nil when the body of the heading at point is hidden."
+  (save-excursion
+    (outline-back-to-heading)
+    (outline-end-of-heading)
+    (and (< (point) (point-max))
+         (get-char-property (point) 'invisible))))
+
+(defun yeah-journal--subtree-hidden-p ()
+  "Return non-nil when the first heading below point is hidden."
+  (save-excursion
+    (and (outline-next-heading)
+         (get-char-property (point) 'invisible))))
+
 (defun yeah-journal-toggle-fold ()
-  "Toggle the outline section at point."
+  "Toggle the fold of the journal block at point.
+The machinery of the run (tool and approval lines, the activity) folds
+its details and its children; a message heading keeps the outline
+children toggle."
   (interactive)
-  (outline-toggle-children))
+  (when (outline-on-heading-p t)
+    (cond
+     ((>= (funcall outline-level) 2)
+      (if (yeah-journal--entry-hidden-p)
+          (outline-show-entry)
+        (save-excursion
+          (let ((inhibit-read-only t))
+            (outline-hide-entry)))))
+     ((get-text-property (point) 'yeah-journal-machine)
+      (if (yeah-journal--subtree-hidden-p)
+          (outline-show-subtree)
+        (save-excursion
+          (let ((inhibit-read-only t))
+            (outline-hide-subtree)))))
+     (t
+      (outline-toggle-children)))))
 
 (defun yeah-journal-refresh ()
   "Render the current journal again from its view."
@@ -689,6 +939,9 @@ BUFFER-NAME names the transcript buffer.  Return the journal."
   (visual-line-mode 1)
   (add-hook 'kill-buffer-hook
             (lambda ()
+              (when yeah-journal--spinner-timer
+                (cancel-timer yeah-journal--spinner-timer)
+                (setq yeah-journal--spinner-timer nil))
               (when yeah-journal--current
                 (yeah-journal-close yeah-journal--current)))
             nil t))
