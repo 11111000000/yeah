@@ -226,6 +226,21 @@ above is applied to a published comparison. Teaching the runner to compute
 it is open wave work. Until a comparative run is published on
 `parity-set-v1`, parity is not claimed anywhere.
 
+Decided on 2026-12-08 — **the provider account is GLM only**.  The owner
+removed MiniMax from the providers of Yeah: the live runs of 2026-12-08 met
+an invalid MiniMax key (401) and a provider that went silent for whole
+minutes, and the account is not used.  From now on:
+
+- **The only account is GLM** (`api.z.ai`, Responses API
+  `/api/v1/responses`); the plugin settings carry no second account, and
+  MiniMax is neither a primary provider nor a fallback.
+- **Every test run on a real model goes on the cheap GLM model**
+  (`glm-5.3-flash`), never on a large or expensive one, unless the owner
+  names the model for that run.
+- The account files under `~/.config/yeah/` keep the GLM key
+  (`live-glm.env`); the MiniMax env files stay on disk as unused history
+  and no configuration references them.
+
 ## 17. What is left, and who decides it
 
 The work of waves 24–38 is closed and bound to fresh evidence.  What follows is

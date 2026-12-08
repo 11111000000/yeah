@@ -261,6 +261,11 @@ function or module.
 emacs -Q --batch -L lib -l tests/live/live-model-call.el
 ```
 
+Every live model run of a test goes on the cheap GLM model
+(`glm-5.3-flash`): MiniMax is not a provider since 2026-12-08 (the owner
+decision is in `docs/PLAN.md` §13), and a large model is not a test target
+unless the owner names it for that run.
+
 `scripts/dev` needs Emacs on `PATH` (or `EMACS`).  Method commands also need a
 compatible math-coding binary on `PATH` or in `MATHC`.  A CLI/version mismatch
 is blocked tooling, not a successful check.  Exit codes are: `0` pass, `1`
