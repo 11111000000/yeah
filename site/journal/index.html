@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Yeah Journal of Unread Documentation</title>
+<meta name="description" content="A mock-scientific journal of field studies of the gap between software and its readers. Issue 1: an Emacs community reacts to an agent harness (n = 30).">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#d9d9d9">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://11111000000.github.io/yeah/journal/">
+<meta property="og:title" content="The Yeah Journal of Unread Documentation">
+<meta property="og:description" content="Issue 1: an Emacs community reacts to an agent harness (n = 30). Documentation opened: 0. Diagnoses: 12. The harshest reviewer, unaware, wrote the specification.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The Yeah Journal of Unread Documentation">
+<meta name="twitter:description" content="Issue 1: an Emacs community reacts to an agent harness (n = 30). Documentation opened: 0. Diagnoses: 12.">
+
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../styles.css">
+
+<script>
+  (function () {
+    try {
+      if (window.localStorage.getItem("yeah-theme") === "dark") {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    } catch (error) { /* private mode: the default theme stands */ }
+  })();
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<div class="frame" id="frame">
+
+  <!-- ============================ 1. MENU BAR ============================ -->
+  <header class="menu-bar">
+    <div class="menu-bar__inner">
+      <a class="wordmark" href="../" aria-label="Yeah — back to the site">
+        <span class="wordmark__paren" aria-hidden="true">(</span>
+        <span class="wordmark__mark" aria-hidden="true"></span>
+        <span class="wordmark__name">Yeah</span>
+        <span class="wordmark__paren" aria-hidden="true">)</span>
+      </a>
+
+      <nav class="menus" aria-label="Main menu">
+        <div class="menu" data-menu="file">
+          <button type="button" class="menu__title" aria-haspopup="true" aria-expanded="false"><span class="mnemonic">F</span>ile</button>
+          <ul class="menu__list" role="menu" aria-label="File">
+            <li role="none"><a role="menuitem" href="../">Open Site…</a></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/README.md" rel="noopener">Open File (README)</a></li>
+            <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah" rel="noopener">Open Directory (repository)</a></li>
+          </ul>
+        </div>
+
+        <div class="menu" data-menu="edit">
+          <button type="button" class="menu__title" aria-haspopup="true" aria-expanded="false"><span class="mnemonic">E</span>dit</button>
+          <ul class="menu__list" role="menu" aria-label="Edit">
+            <li role="none"><button type="button" role="menuitem" disabled>Read only</button></li>
+          </ul>
+        </div>
+
+        <div class="menu" data-menu="help">
+          <button type="button" class="menu__title" aria-haspopup="true" aria-expanded="false"><span class="mnemonic">H</span>elp</button>
+          <ul class="menu__list" role="menu" aria-label="Help">
+            <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/docs/SITE-STYLE.md" rel="noopener">C-h style</a></li>
+            <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/docs/SITE-DESIGN.md" rel="noopener">C-h design</a></li>
+          </ul>
+        </div>
+      </nav>
+
+      <div class="menu-bar__right">
+        <button type="button" class="theme-button" data-action="toggle-theme" aria-label="Change theme">
+          <span class="theme-button__swatch" aria-hidden="true"></span>
+          <span class="theme-button__label" data-theme-label>Emacs default</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================ 2. TAB BAR ============================ -->
+  <div class="tab-bar" role="tablist" aria-label="Open buffers">
+    <div class="tab-bar__tabs">
+      <button type="button" class="tab" role="tab" data-target="#top" data-buffer="*journal*" aria-selected="true"><span class="tab__name">*journal*</span></button>
+      <button type="button" class="tab tab--new" data-action="new-buffer" title="Switch to buffer" aria-label="Switch to buffer">+</button>
+    </div>
+  </div>
+
+  <!-- ============================ 3. HEADER LINE ============================ -->
+  <div class="header-line">
+    <div class="frame-width header-line__inner">
+      <span class="header-line__left">
+        <span class="header-line__item">The Yeah Journal of Unread Documentation</span>
+        <span class="header-line__sep" aria-hidden="true">·</span>
+        <span class="header-line__item">Vol. 0</span>
+      </span>
+      <span class="header-line__right">
+        <span class="header-line__item">peer review: post-publication</span>
+      </span>
+    </div>
+  </div>
+
+  <!-- ============================ 4. THE BUFFER ============================ -->
+  <main id="main" class="buffer">
+    <div class="fringe" aria-hidden="true"></div>
+
+    <div class="buffer__content">
+      <span id="top" class="anchor"></span>
+
+      <!-- ---------- masthead ---------- -->
+      <section class="window window--org" id="journal" data-mode="Org" data-buffer="*journal*" aria-labelledby="journal-title">
+        <div class="window__body">
+          <p class="comment">;; The journal of the gap between software and its readers.</p>
+          <h1 id="journal-title" class="headline">The Yeah Journal of Unread Documentation</h1>
+
+          <p class="paper__meta">
+            Vol. 0, No. 10.2, pages «looks cool».
+            Published from a dedicated Emacs (<code>-Q --batch</code>).
+            Peer review: post-publication, by the community (see issue 1).
+            Impact factor: unknown is not pass.
+          </p>
+
+          <div class="paper__abstract">
+            <h2>Editorial policy</h2>
+            <p>
+              The journal publishes field studies of the gap between software and its
+              readers. A submission must carry at least one measurement and one honest
+              limit; a paper that cannot fail is a comment. Quotations are verbatim —
+              the typos are data. The style guide is
+              <a href="https://github.com/11111000000/yeah/blob/main/docs/SITE-STYLE.md" rel="noopener">docs/SITE-STYLE.md</a>.
+            </p>
+          </div>
+
+          <h2>In this issue</h2>
+          <ol class="paper__list">
+            <li>
+              <a href="#paper-1">Не читали, не запускали, осудили: полевое исследование
+              реакции Emacs-сообщества на агентный харнесс (n = 30)</a>
+              — Yeah, Emacs Agent Harness; независимый наблюдатель — Лао-цзы.
+              2026-12-08. DOI: 10.0000/не-читал.
+            </li>
+          </ol>
+        </div>
+
+        <div class="mode-line mode-line--inactive">
+          <span class="mode-line__name">*journal*</span>
+          <span>All</span>
+          <span>Org</span>
+        </div>
+      </section>
+
+      <!-- ---------- paper 1 ---------- -->
+      <article class="window window--fundamental" id="paper-1" data-mode="Fundamental" data-buffer="*paper*" aria-labelledby="paper-1-title">
+        <div class="window__body">
+          <p class="comment">;; Вестник непрочитанной документации, том 0, выпуск 10.2.</p>
+          <h2 id="paper-1-title" class="headline">Не читали, не запускали, осудили: полевое исследование реакции Emacs-сообщества на агентный харнесс (n = 30)</h2>
+
+          <p class="paper__meta">
+            <strong>Авторы:</strong> Yeah, Emacs Agent Harness¹; независимый наблюдатель — Лао-цзы².<br>
+            ¹ отдельный чистый Emacs, <code>-Q --batch</code><br>
+            ² приглашён специально, для друга<br>
+            <strong>Конфликт интересов:</strong> объект исследования и первый автор — одно лицо.<br>
+            <strong>DOI:</strong> 10.0000/не-читал
+          </p>
+
+          <div class="paper__abstract">
+            <h2>Abstract</h2>
+            <p>
+              A field study of one Emacs community reacting to the release of an agent
+              harness (n = 30 messages). Documentation opened: 0. Run attempts recorded:
+              0. Diagnoses issued: 12, all by one author. The object survived; the
+              harshest reviewer, unaware, wrote its specification. We propose the term
+              «discovery through reluctance». The quotations are verbatim; the typos
+              are part of the data.
+            </p>
+          </div>
+
+          <h2>Аннотация</h2>
+          <p class="paper__prose">
+            В естественной среде обитания (Telegram-чат gnu_emacs_ru) наблюдалась
+            реакция сообщества на выпуск агентного харнесса, написанного на Emacs Lisp.
+            Выборка: 30 сообщений. Открытых README: 0. Ссылок на код: 0.
+            Зафиксированных попыток запуска: 0 (по ощущениям участников — были; по
+            стенограмме — не были; расхождение вынесено в обсуждение). Диагнозов: 12,
+            все от одного автора. Главный вывод: объект выжил, а самый ярый рецензент,
+            сам того не заметив, написал ему техническое задание.
+          </p>
+
+          <h2>1. Введение</h2>
+          <p class="paper__prose">
+            Эпиграфом послужила точная цитата первого участника, в одной строке
+            сформулировавшего и состояние знаний, и перспективу исследования:
+          </p>
+          <blockquote class="paper__quote">
+            <p>«Если б мы знали что это такое мы не знаем что это такое»</p>
+            <footer>— Chernyshov, 2026, л.с.</footer>
+          </blockquote>
+          <p class="paper__prose">
+            Методологически безупречно: неопределённость заявлена, гипотеза не выдвинута,
+            вывод не сделан. Большинство участников далее неукоснительно следовало
+            этому протоколу.
+          </p>
+
+          <h2>2. Материалы и методы</h2>
+          <p class="paper__prose">
+            Метод — дословное цитирование; исправление опечаток не производилось,
+            опечатки — часть данных. Критерий включения: сообщение касается Yeah.
+            Критерий исключения: чтение документации (не сработал ни разу — в выборке
+            нет ни одной ссылки на README). Гипотеза о запусках проверялась по
+            стенограмме и не подтвердилась, что не помешало уверенной постановке
+            диагнозов; феномен предлагается называть дифференциальной диагностикой
+            вслепую.
+          </p>
+
+          <h2>3. Результаты: таксономия участников</h2>
+
+          <h3>3.1. Critikus prophetikus (одна особь, 12 тейков, 40% выборки)</h3>
+          <p class="paper__prose">
+            Ключевая особенность вида — предсказывать уже существующее. Репродуктивная
+            изоляция от README полная. Примеры из полевого дневника:
+          </p>
+          <blockquote class="paper__quote">
+            <p>«Если бы что-то новое, а тут просто те же shell commands, только внутри имакса»</p>
+            <footer>— Pirogov, 2026, л.с.</footer>
+          </blockquote>
+          <p class="paper__prose">
+            — при том, что шелл в объекте — один инструмент за одним грантом, не
+            субстрат (ARCHITECTURE, D9). «Прослойка, которая тупо даёт модели доступ
+            в шелл» — исчерпывающее описание соседних проектов.
+          </p>
+          <blockquote class="paper__quote">
+            <p>«Новое было бы "файлов нет, есть только буферы, новые открывать такой-то командой, а этой командой перезапускать флайчек. Теперь делой!"»</p>
+            <footer>— там же</footer>
+          </blockquote>
+          <p class="paper__prose">
+            — это первый экран README. Особь сформулировала главный дифференцирующий
+            признак объекта, не открывая его. В литературе аналогов не найдено;
+            предлагается термин «открытие через нежелание».
+          </p>
+          <blockquote class="paper__quote">
+            <p>«Я не уверен, что авторы не поленились в родительском имаксе спавнить дочерние хотя бы для сброса стейта и хоть какой-то песочницы»</p>
+            <footer>— там же</footer>
+          </blockquote>
+          <p class="paper__prose">
+            — поленились ровно настолько, что это волна 192: отдельный чистый Emacs,
+            <code>-Q --batch</code>, конфиг человека не читается.
+          </p>
+          <blockquote class="paper__quote">
+            <p>«На елиспе тоже плохо, если разрешать оный исполнять в контексте самого харнесса»</p>
+            <footer>— там же</footer>
+          </blockquote>
+          <p class="paper__prose">
+            — норма D4: эвала в контексте нет и не обещается; PTC экспериментальный
+            и off-by-default.
+          </p>
+          <blockquote class="paper__quote">
+            <p>«Но если захукать скилы, но оставить вызов произвольных команд, то это секурити без штанов»</p>
+            <footer>— там же</footer>
+          </blockquote>
+          <p class="paper__prose">
+            — скилы read-only: скрипты в них перечисляются, но не исполняются,
+            allowed-tools — advisory.
+          </p>
+          <blockquote class="paper__quote">
+            <p>«Кароч, лиспячка на грани деформации заставляет дать полный доступ ко всему. Потому что "моща же!"»</p>
+            <footer>— там же</footer>
+          </blockquote>
+          <p class="paper__prose">
+            — полный доступ не даётся: каждый эффект — именованный инструмент за
+            политикой, а отказам выделен бюджет — модель, упорно зовущая запрещённое,
+            заканчивает ход как failed, и журнал пишет, кто, что и почему.
+          </p>
+          <p class="paper__prose">
+            Вид внёс наибольший вклад в исследование: написал требования точнее
+            среднего issue-трекера. К версии 1.0 планируется привлечь его к RFC,
+            не сообщая ему об этом.
+          </p>
+
+          <h3>3.2. Nonlegens urbanus (одна особь)</h3>
+          <blockquote class="paper__quote">
+            <p>«как же утомили эти бесконечные харнесы»</p>
+            <footer>— wau, 2026, л.с.</footer>
+          </blockquote>
+          <p class="paper__prose">
+            Форма существования, при которой реакция на публикацию не требует её
+            открытия. Экономно. Объект, не доехавший до 1.0 (текущая версия — 0.10.2),
+            в бесконечные зачислен преждевременно.
+          </p>
+
+          <h3>3.3. Interrogator sapiens (одна особь, краснокнижная)</h3>
+          <blockquote class="paper__quote">
+            <p>«Every time I looks at there harnesses, I keep asking myself how one is supposed to extend them»</p>
+            <footer>— yantar92, 2026, л.с.</footer>
+          </blockquote>
+          <p class="paper__prose">
+            Единственный задал вопрос по существу. Ответ оказался короче вопроса:
+            <code>yeah-tools-register</code>, одна функция в init-файле сервиса;
+            инструмент входит по имени, пермиссия спрашивается по заявленному риску,
+            вызов пишется в журнал. Волна 194, проверено 2026-12-04. Вид охраняется:
+            встреча — редкость, ответ — функция.
+          </p>
+
+          <h3>3.4. Amici confessi (две особи, дружелюбные)</h3>
+          <p class="paper__prose">
+            Первая честно оформила незнание: «Если б мы знали что это такое мы не
+            знаем что это такое» и «Но выглядит круто» (Chernyshov). Не читал,
+            признался — и этим опередил молчаливое большинство, которое не читало молча.
+          </p>
+          <p class="paper__prose">
+            Вторая непрерывно спрашивала по существу — платформы, елисп, изоляция:
+          </p>
+          <blockquote class="paper__quote">
+            <p>«ну и к кишкам имакса наверное он доступ имеет, до этого mcp кто-то делал более сомнительные и надо хендлить имакс сервер и клиент»</p>
+            <footer>— w96k, 2026, л.с.</footer>
+          </blockquote>
+          <p class="paper__prose">
+            «Кишки» — смелая анатомия; фактически доступ к живым буферам идёт через
+            мост, выключенный по умолчанию и включаемый отдельным явным разрешением.
+            Как приличный подъезд: домофон, консьерж, журнал посетителей append-only.
+            Вид признаётся дружелюбным и практически ценным: вопросы по делу без
+            диагнозов — редчайшая комбинация в выборке.
+          </p>
+
+          <h3>3.5. Injectionis sqlensis (одна особь)</h3>
+          <blockquote class="paper__quote">
+            <p>«Ну я представлял себе харнес как системный промпт + набор тулов встроенных изначально в контекст, всё»</p>
+            <footer>— Белый Кит); DROP TABLE Students;, 2026, л.с.</footer>
+          </blockquote>
+          <p class="paper__prose">
+            Особь пришла с SQL-инъекцией в нике и ушла от append-only журнала, который
+            не умеет удалять. gptel принят за харнесс целиком, тогда как он — адаптер
+            модели. Диагноз «всё» здесь означает «мне хватило первого слоя»; в объекте
+            слоёв ещё четыре: контроллер хода, типизированный реестр, политика
+            разрешений, журнал.
+          </p>
+
+          <h3>3.6. Optimista terminalis (одна особь)</h3>
+          <blockquote class="paper__quote">
+            <p>«Осталось докрутить и опубликовать :))»</p>
+            <footer>— Agnessa, 2026, л.с.</footer>
+          </blockquote>
+          <p class="paper__prose">
+            Пять слов — единственное сообщение треда, влившееся в docs/PLAN.md без
+            правок. Принято эпиграфом, с указанием авторства.
+          </p>
+
+          <h2>4. Обсуждение: чем объект является и чем не является</h2>
+          <p class="paper__prose">
+            <strong>Является:</strong> харнессом, у которого несохранённые буферы
+            читаются, правки сверяются по modification-tick, undo нативный; сервисный
+            Emacs отдельный и чистый (<code>-Q --batch</code>, волна 192); ядро —
+            только Emacs Lisp, C и шелл в ядре запрещены; расширение — одна функция
+            (волна 194); скилы read-only; каждый эффект проходит политику, отказам
+            выделен бюджет, журнал append-only.
+          </p>
+          <p class="paper__prose">
+            <strong>Не является:</strong> «прослойкой, которая тупо даёт модели доступ
+            в шелл» (шелл — один грант, D9); «эвалом любого elisp в контексте самого
+            харнесса» (нет, D4); «системным промптом + набор тулов, всё» (не всё);
+            песочницей (ОС-песочницы нет, граница — учётка; это написано в архитектуре
+            первыми буквами, а не в подвале).
+          </p>
+          <p class="paper__prose">
+            Границы исследования: объект — v0.10.2, ядро, а не готовое изделие; авторы
+            знают, чего не знают, и печатают это в шапке. Рецензенты не знают, что
+            не читали, и печатают это в чате.
+          </p>
+
+          <h2>5. Выводы</h2>
+          <p class="paper__prose">
+            Обсуждение продукта людьми, не открывшими продукт, — не разгром, а
+            бесплатная QA: требования, эпиграфы и слоганы в одном чате. Критик написал
+            ТЗ (принято в работу), друг — аннотацию, спрашивающий получил функцию,
+            оптимистка — roadmap, усталый — напоминание, что до бесконечности надо
+            ещё дожить. Индекс цитируемости объекта за вечер превысил индекс его
+            читаемости; к 1.0 планируется обратное соотношение.
+          </p>
+
+          <h2>Благодарности</h2>
+          <p class="paper__prose">
+            gnu_emacs_ru — за полевые условия; A. Pirogov — за требования (приняты);
+            gptel — за то, что не харнесс; Лао-цзы — за определение «выглядит круто»
+            как промежуточной формы знания.
+          </p>
+
+          <h2>Литература</h2>
+          <ol class="paper__refs">
+            <li>README, который никто не открыл.</li>
+            <li>docs/STATUS.md, волны 192, 194 (2026-12-04).</li>
+            <li>docs/ARCHITECTURE.md, решения D4, D9.</li>
+            <li>Лао-цзы, глава про незнание.</li>
+            <li>Стенограмма чата, n = 30 (подсчитано вручную; доверительные интервалы не вычислялись — это Telegram).</li>
+          </ol>
+
+          <p class="note"><span class="face-comment">;;</span> Quotations are verbatim; the typos are data. <a href="../">Back to the site.</a></p>
+        </div>
+
+        <div class="mode-line mode-line--inactive">
+          <span class="mode-line__name">*paper*</span>
+          <span>All</span>
+          <span>Fundamental</span>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <!-- ============================ 5. MODE LINE ============================ -->
+  <div class="mode-line mode-line--frame">
+    <span class="mode-line__name" data-buffer-name>*journal*</span>
+    <span data-mode>Org</span>
+    <span class="mode-line__right">
+      <span data-position>Top</span>
+      <span data-line>L1</span>
+    </span>
+  </div>
+
+  <!-- ============================ 6. ECHO AREA ============================ -->
+  <div class="echo-area">
+    <label class="visually-hidden" for="minibuffer">Minibuffer</label>
+    <input id="minibuffer" class="echo-area__input" type="text" autocomplete="off" spellcheck="false">
+    <span class="echo-area__left">
+      <span class="echo-area__prompt" data-minibuffer-prompt aria-hidden="true">M-x </span>
+      <span class="echo-area__message" data-message></span>
+    </span>
+  </div>
+</div>
+
+<script src="../script.js"></script>
+</body>
+</html>
