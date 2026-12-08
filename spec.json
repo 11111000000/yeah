@@ -7343,6 +7343,26 @@
       "register": "fact",
       "control": "sed -i '/^    flock 9$/d' scripts/lib/method.sh",
       "waiver": null
+    },
+    {
+      "id": "every-control-reaches-its-subject",
+      "text": "Every control of every active claim reaches its subject: applied to a copy of the files it names, a control changes at least one of them. A control whose pattern matches nothing reaches nothing, the run of the method answers inconclusive, and inconclusive is not pass -- the race of 2026-12-08 recorded exactly that (the first control of the-model-is-told-a-quiet-command-may-be-working replaced one sentence while the word quiet appeared twice in the prelude, and the telling survived the mutation).",
+      "scope": [ "tests/checks/check-every-control-reaches-its-subject.sh" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-every-control-reaches-its-subject.sh"
+        }
+      ],
+      "falsifier": "a control of an active claim changes nothing in the files it names, or names no file that exists, or the check loses the floor of the claims and answers vacuously",
+      "register": "fact",
+      "control": "sed -i 's/len(controls) < 30/len(controls) < 3000/' tests/checks/check-every-control-reaches-its-subject.sh",
+      "waiver": null
     }
   ]
 }
