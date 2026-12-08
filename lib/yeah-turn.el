@@ -1272,21 +1272,49 @@ The facts are the answer to the question a model of the run may ask: how
 many calls it has made, how many requests it has sent, what the provider
 has reported for them, and how much of the budget of the calls is left."
   (list :calls (yeah-turn-calls turn)
-        :requests (yeah-turn-turns turn)
+        :requests (yeah-turn--settled-requests turn)
         :nudges (yeah-turn-nudges turn)
         :wrap-ups (yeah-turn-wrap-ups turn)
         :budget (yeah-turn-max-calls turn)
-        :input-tokens (yeah-turn-input-tokens turn)
-        :output-tokens (yeah-turn-output-tokens turn)
+        :input-tokens (yeah-turn--reported-tokens turn :input)
+        :output-tokens (yeah-turn--reported-tokens turn :output)
         :compactions (yeah-turn-compactions turn)
         :elapsed (if (yeah-turn-started-at turn)
                       (- (float-time) (yeah-turn-started-at turn))
                     0)
         :question (yeah-turn-original-prompt turn)))
 
+(defun yeah-turn--settled-requests (turn)
+  "Return how many requests of TURN the provider settled.
+The journal is the source: every settled request wrote one `usage'
+record, and the count of the records of this run is the count of the
+requests.  The asks of the run count the retries, the nudges and the
+continuations too, and a number that counts them is a number the
+journal contradicts -- a run whose tool says one number while its
+journal says another teaches the model that its own numbers lie."
+  (let ((run-id (yeah-turn-id turn))
+        (count 0))
+    (dolist (record (yeah-session-records (yeah-turn-session turn)))
+      (when (and (equal (plist-get record :type) "usage")
+                 (equal (plist-get record :run_id) run-id))
+        (setq count (1+ count))))
+    count))
+
+(defun yeah-turn--reported-tokens (turn kind)
+  "Return the tokens of KIND (:input or :output) TURN's journal reports.
+The sum travels over the `usage' records of the run, the same records
+the answer of the session reads: one number, one source."
+  (let ((run-id (yeah-turn-id turn))
+        (sum 0))
+    (dolist (record (yeah-session-records (yeah-turn-session turn)))
+      (when (and (equal (plist-get record :type) "usage")
+                 (equal (plist-get record :run_id) run-id))
+        (setq sum (+ sum (or (plist-get record kind) 0)))))
+    sum))
+
 ;;;; Dispatch and delivery
 
-(defun yeah-turn--take-calls (turn answerer transport calls)
+(defun yeah-turn--take-calls (turn answerer transport calls &optional info)
   "Take into TURN the batch that a response of the model brought, on TRANSPORT.
 CALLS run at once when the turn can take them, and wait when another batch
 is already in flight.  A batch that arrives while the turn is deciding
@@ -1297,6 +1325,22 @@ ANSWERER answers the requests of permission the batch may raise.
 The turn is not broken by such a decision: the machine has no transition
 for a decision that arrives while the tools run, and the decision is not
 lost either."
+  (let ((streamed (and (listp info)
+                       (plist-get info :yeah-streamed-text))))
+    (when (and (stringp streamed) (not (string-empty-p streamed)))
+      ;; The model wrote these words before it asked for the tools: the
+      ;; stream carried them to the client, and the journal keeps them,
+      ;; so a replay after a restart shows the answer the live wire
+      ;; showed.  The record precedes the calls of the batch: the
+      ;; chronology of the wire is the chronology of the journal.  The
+      ;; live turn of 2026-12-08 14:19 wrote its whole self-portrait
+      ;; beside the call of `finish', and the restart of the agent in
+      ;; Paseo lost the answer and kept the verdict -- the words were
+      ;; nowhere in the journal.
+      (yeah-turn--write turn "assistant-message"
+                        (yeah-turn--context
+                         turn nil (yeah-turn-turn-event-id turn))
+                        :payload streamed)))
   (let ((new (yeah-turn--accept-calls turn calls)))
     (cond
      ((null new)
@@ -2083,7 +2127,7 @@ renders Thinking see the same bounded text."
 	           turn (cdr answer)))
 	      nil)
      ((and (consp answer) (eq (car answer) 'tool-call))
-      (yeah-turn--take-calls turn answerer transport (cdr answer)))
+      (yeah-turn--take-calls turn answerer transport (cdr answer) info))
      ((and (consp answer) (eq (car answer) 'error))
       (if (and (yeah-turn--retryable-p info)
                (< (yeah-turn-retries turn) (yeah-turn-max-retries turn)))
