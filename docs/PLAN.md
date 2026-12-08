@@ -441,13 +441,17 @@ reads a resource, and the journal records both calls.
   reasoning, then the answer -- a road of more than three thousand
   characters reaches the client with its end and without a marker of a
   cut (the claim `the-road-to-the-answer-travels-whole`, with a control
-  that narrows the bound and fails the check).  What remains open is the
-  life of the deltas: the backend of gptel accumulates the reasoning
-  deltas of the stream and hands the reasoning to the callback as an
-  assembled block, so the thought arrives when the block ends and not
-  token by token -- the per-delta stream of the thinking needs a change
-  in gptel, not in this repository, and the wire of Yeah already carries
-  whatever the transport delivers, when it delivers it.
+  that narrows the bound and fails the check).  The life of the
+  deltas: the backend of gptel delivers the reasoning to the callback
+  per round of the stream -- the pieces arrive live, and their size
+  belongs to the cadence of the rounds of the provider and of the
+  network, not to this repository.  The correction of 2026-12-08
+  (wave i29): the earlier record said gptel assembles the deltas of the
+  stream into one block; the source of gptel says otherwise -- the
+  buffer of the round is delivered and reset per round (the filter of
+  the stream of curl in `gptel-request.el' of gptel 20261104.2111, and
+  the same shape upstream).  The wire of Yeah carries what the
+  transport delivers, when it delivers it.
 
 **The product.**
 

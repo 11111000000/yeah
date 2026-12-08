@@ -267,10 +267,13 @@ these words are named in §4.
   travels whole: the wait of the provider is named first, the reasoning
   follows it, and the bound of a reasoning record is its own
   (`yeah-turn-reasoning-limit`, 8192 by default) instead of the tight
-  bound of a failure reason (wave i23, 2026-12-08).  What is still open
-  is the life of the deltas: gptel accumulates the reasoning deltas and
-  delivers the block when it ends, so a live client sees the assembled
-  thought and not the thinking as it happens.
+  bound of a failure reason (wave i23, 2026-12-08).  The reasoning
+  arrives per round of the stream, live: the pieces are delivered as
+  gptel's stream filter hands them (the correction of 2026-12-08,
+  wave i29 -- the earlier record said gptel assembles the deltas into
+  one block, and the source of gptel says otherwise).  The placeholder
+  of the wait stays by the decision of 2026-12-05, and the pieces are
+  bounded by the operator's limit (wave i23).
 
 ### The wire
 
