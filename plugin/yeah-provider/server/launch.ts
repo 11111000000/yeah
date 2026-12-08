@@ -112,12 +112,14 @@ const CORE_SETUP = `  (dolist (dir (list (getenv "${ENV.lib}") (getenv "${ENV.gp
                   :host api-host
                   :endpoint api-endpoint
                   :key key
-                  :models (mapcar #'intern names))
+                  :models (mapcar #'intern names)
+                  :stream t)
               (gptel-make-openai "paseo"
                 :host api-host
                 :endpoint api-endpoint
                 :key key
-                :models (mapcar #'intern names)))))
+                :models (mapcar #'intern names)
+                :stream t))))
   (setq gptel-model
           (intern (if (and model (not (string-empty-p model)))
                      model
@@ -146,12 +148,14 @@ const CORE_SETUP = `  (dolist (dir (list (getenv "${ENV.lib}") (getenv "${ENV.gp
                     :host glm-host
                     :endpoint glm-api-endpoint
                     :key glm-key
-                    :models (mapcar #'intern glm-names))
+                    :models (mapcar #'intern glm-names)
+                    :stream t)
                 (gptel-make-openai "paseo-glm"
                   :host glm-host
                   :endpoint glm-api-endpoint
                   :key glm-key
-                  :models (mapcar #'intern glm-names)))))
+                  :models (mapcar #'intern glm-names)
+                  :stream t))))
         (setq yeah-model-backends
               (append
                (mapcar (lambda (glm-name)
