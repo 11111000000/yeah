@@ -7,8 +7,10 @@
 
 ## The voice in one sentence
 
-The site speaks as a humorless scientific journal that is aware it is
-funny.
+The site speaks as a humorous article published in a scientific
+journal: the journal and its format are played straight — abstract,
+methods, `n =`, references — and the humor is carried by the facts,
+not by funny words.
 
 ## The rules
 
