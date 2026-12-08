@@ -262,8 +262,10 @@ starts over."
 
 (defcustom yeah-turn-bash-read-refusal
   "Reading files with bash one-liners (sed, awk, head, tail, cat, python) after a run of consecutive calls: use the `read' tool (path, offset, limit) instead. It is one call, it is cheaper, and its result reaches you the same way."
-  "The refusal the run reads when the streak of reading one-liners
-through bash crosses `yeah-turn-bash-read-limit'."
+  "The text the run receives when its reading streak crosses the limit.
+It names the `read' tool (path, offset, limit) instead of sed, awk,
+head, tail, cat and python one-liners: one call, cheaper, and the
+result reaches the model the same way."
   :type 'string
   :group 'yeah)
 
@@ -942,7 +944,7 @@ every next range of lines.")
     (and (equal name "bash") (stringp first) first)))
 
 (defun yeah-turn--reading-command-p (command)
-  "Return non-nil when COMMAND reads file content instead of doing work.
+  "Return non-nil when COMMAND is a bash one-liner over file content.
 A `python' heredoc or a `-c' one-liner belongs here too: the live run
 of 2026-12-08 read the same six lines of a file four times through
 `python3 - <<'EOF'' and paid a request for every reading."
@@ -951,7 +953,9 @@ of 2026-12-08 read the same six lines of a file four times through
            (string-match-p "^[ 	]*python3?[ 	]+\\(?:-\\|<<\\)" command))))
 
 (defun yeah-turn--reading-bash-batch-p (calls)
-  "Return non-nil when every call of CALLS is a bash call that reads."
+  "Return non-nil for a batch that is all reading one-liners.
+CALLS is the batch the model brought: one bash reading call in it
+makes the batch a reading batch."
   (and (consp calls)
        (cl-every (lambda (call)
                    (let ((command (yeah-turn--bash-command call)))
@@ -959,18 +963,19 @@ of 2026-12-08 read the same six lines of a file four times through
                  calls)))
 
 (defun yeah-turn--note-reading-streak (turn calls)
-  "Track in TURN the run of consecutive reading bash calls of CALLS.
-A batch whose calls are all reading one-liners grows the streak by the
-size of the batch; a batch with any other call starts it over.  The
-guard of the run reads the streak in `yeah-turn--take-calls'."
+  "Track in TURN the run of consecutive reading bash batches.
+CALLS is the batch just taken: a batch whose calls are all reading
+one-liners grows the streak by its size, and a batch with any other
+call starts it over.  The guard of the run reads the streak in
+`yeah-turn--take-calls'."
   (if (yeah-turn--reading-bash-batch-p calls)
       (cl-incf (yeah-turn-bash-read-streak turn) (length calls))
     (setf (yeah-turn-bash-read-streak turn) 0)))
 
 (defun yeah-turn--micro-loop-p (turn calls)
-  "Return non-nil when the batch CALLS crosses the reading streak of TURN.
-The streak of TURN notes the batch first, so a caller that refuses on
-this answer starts its next count from zero."
+  "Return non-nil when the batch the model brought is over the streak.
+CALLS is that batch: the streak of TURN notes it first, so a caller
+that refuses on this answer starts its next count from zero."
   (yeah-turn--note-reading-streak turn calls)
   (>= (yeah-turn-bash-read-streak turn) yeah-turn-bash-read-limit))
 
