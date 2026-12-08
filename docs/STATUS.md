@@ -390,6 +390,15 @@ list:
   that could bite and walked the road whole. The claim
   `the-verdict-of-a-run-reaches-the-session` holds with a control that
   bites, and the prompts of both paths name the tool.
+- **The red canary of the pipeline proof.** The canary
+  `tests/checks/check-the-diagram-pipeline-renders-both-themes.sh` answers
+  red on `main` since the plantuml of the user profile became the instrument
+  the probe cannot strip: the missing-instrument probe sees the pipeline
+  answer 0 where it must answer 3, and the textual probe names
+  `scripts/demo-session-screenshots.sh`, which resolves its own Emacs since
+  2026-12-07. The claim behind it is archived, so the gate does not run the
+  canary; the finding, with the mechanism, is `docs/PLAN.md` §17.1
+  (2026-12-08).
 - **The road to the answer.** The reasoning of the model is not shown as
   it is produced: the journal records bounded excerpts, and the wire
   sends "waiting for the provider" as a thought chunk at the start of
@@ -460,6 +469,7 @@ What was measured on 2026-12-03, on the tree that carries this file (the numbers
 | The reach of the controls | every control of every active claim changes at least one of the files it names (51 controls, 33 files in the copy, 2026-12-08, wave i28) | `./scripts/dev check tests/checks/check-every-control-reaches-its-subject.sh` |
 | One run of the method | the runners serialize: the second run waits for the first (the check holds the lock for three seconds and the second run waits 2607 ms, 2026-12-08, wave i26) | `./scripts/dev check tests/checks/check-one-run-of-the-method-at-a-time.sh` |
 | The anchors of the diagrams | every anchor of the site names the definition it points at (`file:name`, wave i27): a file that grows moves its lines, and a name that the code still defines moves nowhere — 45 anchors of 8 pictures, all resolved | `./scripts/dev check tests/checks/check-every-diagram-points-at-files-that-exist.el` |
+| The require graph of the packages | the packages picture draws the 36 directed edges of require the code holds: 31 of the 36 pairs of packages joined, 5 of them in both directions, 5 absent, every package reaches every other one (wave i33, 2026-12-08) | `./scripts/dev check tests/checks/check-the-code-packages-diagram-names-every-module-of-the-kernel.el` |
 | The verdict of the method | green on 2026-12-08: every one of the 47 active claims holds, and the control of every one of them was shown to bite. The evidence was bound by the run of the method that the live session `session-2-8cbebf` started detached (47 of 47 claims, wall 262 s, `docs/SESSION-REVIEW-2026-12-08.md`) and read back with the map on the same tree; the map itself names the claims that exceed the advisory budget of 40 | `./scripts/dev map` |
 | The transport to a live model | HTTP 200, the answer was a call of a tool; model MiniMax-M3.1-Flash, host api.minimax.io | `YEAH_TEST_KEY=$MINIMAX_API_KEY YEAH_TEST_HOST=api.minimax.io YEAH_TEST_MODEL=MiniMax-M3.1-Flash emacs -Q --batch -L lib -L . -L /home/az/.emacs.d/elpa/gptel-20261104.2111 -l tests/live/live-model-call.el` |
 | A live coding task | the file was repaired (`(+ a b)`), the test of the project passes, and the run ended in the state `completed`: the model called `finish` in the third turn.  The run of 2026-11-29 ended in the state `failed` with the work done, because the model described its next step three times instead of finishing | `emacs -Q --batch -L lib -L . -L .../gptel-20261104.2111 -l tests/live/live-coding-task.el` |

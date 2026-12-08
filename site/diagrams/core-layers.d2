@@ -52,6 +52,22 @@ ask -> decide: {
   class: request
   label: "the request"
 }
+decide.run -> decide.model: {
+  class: request
+  label: "asks"
+}
+decide.run -> decide.registry: {
+  class: flow
+  label: "the calls"
+}
+decide.registry -> decide.policy: {
+  class: request
+  label: "may this call run?"
+}
+decide.policy -> decide.scheduler: {
+  class: flow
+  label: "what may run"
+}
 decide -> memory: {
   class: write
   label: "every event is written"

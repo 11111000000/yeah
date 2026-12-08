@@ -1,48 +1,69 @@
 @startuml check-levels
-' The four levels of verification of Yeah, from the cheapest to the strongest,
-' and the boundary of what they prove.
+' The four levels of verification of Yeah, from the cheapest to the
+' strongest, and the boundary of what they prove.
 '
 ' A unit test proves a transition of the kernel: a pure function, a
-' validation, a projection.  A canary proves an invariant that a claim names,
-' and every canary carries a control that can make the check fail.  An
-' integration test proves that the parts of the kernel talk to each other: a
-' real gptel, a real process, a real protocol, a restart and a recovery.  A
-' live test proves that a real provider answers.
+' validation, a projection.  A canary proves an invariant that a claim
+' names, and every canary carries a control that can make the check fail.
+' An integration test proves that the parts of the kernel talk to each
+' other: a real gptel, a real process, a real protocol, a restart and a
+' recovery.  A live test proves that a real provider answers.
 '
-' The levels are ordered by the strength of the proof, and the boundary is on
-' the picture on purpose: no level proves the product.  A green module is not
-' a working product, and the top of the ladder is still a kernel in a
-' prototype.
+' Each level of the picture says what it proves and what it cannot prove:
+' the proof of a level ends where the next level begins, and no level
+' proves the product.  The gate binds the evidence; per wave, gate-fast
+' runs the claims the wave touched, the unit tests and the byte
+' compilation, and the full gate runs only before a merge into main.
 '
-' The places of the levels are the places of the tree: the directories of the
-' tests and the gate that runs them.
+' The places of the levels are the places of the tree: the directories of
+' the tests and the gate that runs them.
 
 start
 :the gate of the project runs the checks of the tree
 and binds the evidence to the claims
-scripts/gate;
+scripts/gate
+(per wave, gate-fast runs the claims the wave
+touched, the unit tests and the byte
+compilation -- scripts/dev, and the full
+gate runs only before a merge into main);
 
 :unit
-(pure transitions, validation, projections, helpers)
-tests/unit;
+tests/unit
+proves: a pure transition of the kernel
+(a validation, a projection, a helper),
+cannot prove: that the parts of the
+kernel talk to each other;
 
 :contract / canary
-(the failure classes and the invariants named by claims,
-each with a control that can make the check fail)
-tests/checks;
+tests/checks
+proves: an invariant that a claim names,
+each with a control that can make the
+check fail,
+cannot prove: a round trip through
+a real process or a real protocol;
 
 :integration
-(real gptel, process and protocol round trips,
-restart, recovery, the whole coding scenario)
-tests/checks and tests/live;
+tests/checks and tests/live
+proves: that the parts talk -- a real
+gptel, a real process, a real protocol,
+a restart and a recovery, the whole
+coding scenario,
+cannot prove: that a real provider
+answers at all;
 
 :live / evaluation
-(pinned real providers, comparative tasks against
-opencode and pi, Emacs-native tasks)
-tests/live;
+tests/live
+proves: a pinned real provider answers,
+comparative tasks against opencode and
+pi, Emacs-native tasks -- a key is
+needed, so the green of this level is
+not on the map,
+cannot prove: the product in day-to-day
+use;
 
 :the boundary of the proof
 (every level proves its own subject,
+no level proves the product,
 a green module is not a working product);
 
 note right

@@ -1,21 +1,26 @@
 @startuml one-turn
-' One turn of the agent loop, end to end.
+' One turn of the agent loop, end to end, drawn as the loop it is.
 '
-' The model proposes a call of a tool; the registry checks the call; the
-' policy decides whether the call may run; the person answers when the rules
-' ask; the scheduler runs what may run; the journal keeps what happened; the
-' result goes back to the model and the turn goes on.
+' The run asks the model; the model proposes the tool calls of the next
+' batch; the registry checks a call; the policy decides whether the call
+' may run; the person answers when the rules ask; the scheduler runs what
+' may run -- shared calls overlap, an exclusive call runs alone; the
+' journal keeps what happened; the results go back to the model and the
+' run asks again.  An answer that carries no tool call ends the run
+' completed -- the machine of the states beside this picture owns that
+' exit and every exit of a run.
 '
-' The model proposes and does not decide: the registry and the policy decide
-' what may run, and the journal is the only place where the history lives.
+' The model proposes and does not decide: the registry and the policy
+' decide what may run, and the journal is the only place where the
+' history lives.  A refused call is never scheduled: the refusal is the
+' result of the call, and the refusal rides to the model with the rest.
 '
 ' Every block that asserts something about the code names the files that
 ' implement it, as `file:line'.  The names of the tools are the names the
 ' model calls them by.
 
 start
-:one turn of the agent
-(the model is asked, the tools are dispatched)
+:the run asks the model
 lib/yeah-turn.el:yeah-turn-run
 (the picture does not show the machinery
 of the run: the supervision that nudges
@@ -24,40 +29,44 @@ the retries of a dropped request and the
 compaction of the context -- the machine
 of the states of a run is the picture
 beside this one);
-:the model proposes a tool call
-(read, edit, bash, git_status, todo_list)
-lib/yeah-turn.el:yeah-turn--answer;
-:the registry checks the call
-(type, name, arguments)
-lib/yeah-tools.el:yeah-tools-dispatch;
-:the policy decides
-(may this call run?)
-lib/yeah-perm.el:yeah-perm-effect;
-if (the rules ask the person) then (yes)
-  :the request goes to the person\nthe human answers: :once, :session, :project, :global or :reject\nlib/yeah-approval.el:yeah-approval--reply-kinds;
-  if (the answer allows) then (yes)
+while (does the answer carry a tool call?) is (yes)
+  :the model proposes a tool call
+  (read, edit, bash, git_status, todo_list)
+  lib/yeah-turn.el:yeah-turn--answer;
+  :the registry checks the call
+  (type, name, arguments)
+  lib/yeah-tools.el:yeah-tools-dispatch;
+  :the policy decides
+  (may this call run?)
+  lib/yeah-perm.el:yeah-perm-effect;
+  if (the rules ask the person) then (yes)
+    :the request goes to the person\nthe human answers: :once, :session, :project, :global or :reject\nlib/yeah-approval.el:yeah-approval--reply-kinds;
+  else (no)
+  endif
+  if (the rules or the answer allow the call) then (yes)
     :the call may run;
+    :the scheduler runs what may run
+    (the calls of one answer are a batch:
+    shared calls overlap, an exclusive
+    call runs alone, two calls that
+    declare one resource never run at
+    the same time, a call waits only
+    for calls that run, every call
+    settles once, and the results keep
+    the order of the calls)
+    lib/yeah-scheduler.el:yeah-scheduler-run;
   else (no)
     :the call is refused
     (the refusal is the result of the call)
     lib/yeah-turn.el:yeah-turn--refuse-calls;
   endif
-else (no)
-  if (the rules allow it) then (yes)
-    :the call may run;
-  else (no)
-    :the call is refused
-    (the refusal is the result of the call)
-    lib/yeah-turn.el:yeah-turn--refuse-calls;
-  endif
-endif
-:the scheduler runs what may run
-(once-only, bounded, shared/exclusive)
-lib/yeah-scheduler.el:yeah-scheduler-run;
-:the journal keeps what happened
-(the only place the history lives)
-lib/yeah-session.el:yeah-session-append;
-:the result goes back to the model
-(the turn goes on);
+  :the journal keeps what happened
+  (the only place the history lives)
+  lib/yeah-session.el:yeah-session-append;
+  :the result goes back to the model
+  (the run asks the model again);
+endwhile (no)
+:the answer carries no tool call
+-- the run ends completed;
 stop
 @enduml
