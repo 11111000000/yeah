@@ -216,6 +216,8 @@ STABLE-P says whether the record has a stable tool call id."
                 :state 'running
                 :ok nil
                 :result nil
+                :duration-ms nil
+                :exit-code nil
                 :artifacts nil
                 :truncated nil
                 :metadata nil
@@ -249,9 +251,13 @@ PROJECTION and NAME select the ambiguous candidates; INDEX locates RECORD."
   (let* ((ok (yeah-ui--true-p (plist-get record :ok)))
          (refused (eq (plist-get call :state) 'refused))
          (result (yeah-ui--value record :payload :result))
+         (duration (yeah-ui--value record :duration_ms :duration-ms))
+         (exit-code (yeah-ui--value record :exit_code :exit-code))
          (nested (and (listp result) result)))
     (setf (plist-get call :event-id) (plist-get record :id)
           (plist-get call :result) result
+          (plist-get call :duration-ms) duration
+          (plist-get call :exit-code) exit-code
           (plist-get call :artifacts)
           (or (plist-get record :artifacts)
               (and nested (plist-get nested :artifacts)))

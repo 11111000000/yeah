@@ -147,7 +147,7 @@
           (with-current-buffer buffer
             (should (string-match-p "hello" (buffer-string)))
             (should (string-match-p "changed" (buffer-string)))
-            (should-not (string-match-p "\\* Yeah\ndone" (buffer-string)))))
+            (should-not (string-match-p "\\* Yeah[^\n]*\ndone" (buffer-string)))))
       (yeah-journal-close journal))))
 
 (ert-deftest yeah-journal-driver-actions-are-called-once ()
@@ -265,4 +265,123 @@ and `v' brings it back in the journal view."
           (yeah-journal-toggle-view)
           (should (eq yeah-journal--view-level 'chat))
           (should (string-match-p "· prompt queued" (buffer-string))))
+      (yeah-journal-close journal))))
+
+(defun yeah-journal-test--clocked-view ()
+  "Return a VIEW whose user message carries a journal clock."
+  (yeah-ui-view
+   (list (list :type "user-message" :id 1 :payload "hello"
+               :timestamp "2026-12-08T13:06:43+0000"))))
+
+(ert-deftest yeah-journal-shows-the-clock-a-record-writes ()
+  "A message heading names the clock its journal record wrote."
+  (let ((journal (yeah-journal-open (yeah-journal-test--driver)
+                                    (yeah-journal-test--clocked-view)
+                                    "*Yeah clock*")))
+    (unwind-protect
+        (with-current-buffer (yeah-journal-buffer journal)
+          (should (string-match-p "13:06" (buffer-string))))
+      (yeah-journal-close journal))))
+
+(ert-deftest yeah-journal-tool-line-carries-its-duration-and-folds-its-body ()
+  "The tool heading shows the measured duration; its body folds in chat."
+  (let* ((view
+          (yeah-ui-view
+           (list (list :type "tool-request" :id 1 :tool "probe"
+                       :args '(:path "/tmp/x") :tool_call_id "call-1")
+                 (list :type "tool-end" :id 2 :tool "probe" :ok t
+                       :payload "probe ran" :tool_call_id "call-1"
+                       :duration_ms 1500))))
+         (journal (yeah-journal-open (yeah-journal-test--driver) view
+                                     "*Yeah duration*")))
+    (unwind-protect
+        (with-current-buffer (yeah-journal-buffer journal)
+          (let ((text (buffer-string)))
+            (should (string-match-p "1\\.5s" text))
+            (should (string-match-p "Arguments:" text))
+            (should (string-match-p "probe ran" text)))
+          ;; the body of the machinery is folded by default in the chat view
+          (let ((body (save-excursion
+                        (goto-char (point-min))
+                        (search-forward "Arguments:")
+                        (point))))
+            (should (get-char-property body 'invisible)))
+          ;; and TAB shows it again
+          (goto-char (point-min))
+          (search-forward "** probe")
+          (beginning-of-line)
+          (yeah-journal-toggle-fold)
+          (let ((body (save-excursion
+                        (goto-char (point-min))
+                        (search-forward "Arguments:")
+                        (point))))
+            (should-not (get-char-property body 'invisible))))
+      (yeah-journal-close journal))))
+
+(ert-deftest yeah-journal-fontifies-assistant-answers-only-in-the-chat-view ()
+  "The Markdown adapter runs on chat answers; the journal view stays raw."
+  (let* ((calls nil)
+         (journal
+          (cl-letf (((symbol-function 'yeah-markdown-fontify-region)
+                     (lambda (_start _end)
+                       (push t calls)
+                       t)))
+            (yeah-journal-open (yeah-journal-test--driver)
+                               (yeah-journal-test--view "written **bold**")
+                               "*Yeah fontify*"))))
+    (unwind-protect
+        (with-current-buffer (yeah-journal-buffer journal)
+          (should calls)
+          (setq calls nil)
+          ;; the journal view is the audit: it stays raw
+          (yeah-journal-toggle-view)
+          (should-not calls)
+          (yeah-journal-toggle-view))
+      (yeah-journal-close journal))))
+
+(ert-deftest yeah-journal-a-live-run-shows-an-indicator-and-stops-with-it ()
+  "A live run is announced in the header line and stops when it ends."
+  (let* ((running
+          (list :session (list :title "t" :project "" :placement "attached"
+                               :profile "build" :model "m")
+                :status (list :state 'running)
+                :blocks nil :pending-approvals nil :pending-inputs nil
+                :usage (list :input nil :output nil :reported-p nil)))
+         (done (let ((copy (copy-tree running)))
+                 (setf (plist-get copy :status)
+                       (plist-put (plist-get copy :status) :state 'completed))
+                 copy))
+         (journal (let (noninteractive)
+                    (yeah-journal-open (yeah-journal-test--driver) running
+                                       "*Yeah spinner*"))))
+    (unwind-protect
+        (with-current-buffer (yeah-journal-buffer journal)
+          (should yeah-journal--spinner-timer)
+          (yeah-journal--spinner-tick journal)
+          (should-not (equal header-line-format yeah-journal--header-base))
+          (should (string-match-p "0:0" (format "%s" header-line-format)))
+          ;; the run ends: the indicator stops and the plain header returns
+          (yeah-journal-update journal done)
+          (yeah-journal--flush-pending journal)
+          (should-not yeah-journal--spinner-timer)
+          (should (string-match-p "completed" (format "%s" header-line-format))))
+      (yeah-journal-close journal))))
+
+(ert-deftest yeah-journal-icons-reach-the-transcript-when-available ()
+  "With an icon provider, the headings carry the glyph and keep the label."
+  (let ((journal
+         (cl-letf (((symbol-function 'display-multi-font-p) (lambda () t))
+                   ((symbol-function 'char-displayable-p) (lambda (_) t))
+                   ((symbol-function 'yeah-faces--icon-provider)
+                    (lambda () (lambda (_name &rest _args) "◆"))))
+           (yeah-journal-open (yeah-journal-test--driver)
+                              (yeah-journal-test--view)
+                              "*Yeah icons*"))))
+    (unwind-protect
+        (with-current-buffer (yeah-journal-buffer journal)
+          (let ((text (buffer-string)))
+            (should (string-match-p "◆" text))
+            ;; the readable label survives beside the glyph
+            (should (string-match-p "User" text))
+            (should (string-match-p "Yeah" text))))
       (yeah-journal-close journal))))

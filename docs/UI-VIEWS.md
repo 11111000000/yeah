@@ -53,6 +53,13 @@ its type — so an unknown event is visible, not invisible.
 - `yeah-journal-bookkeeping` — `dim` (default; bookkeeping as quiet grey
   lines in the chat view) or `hide` (bookkeeping appears only in the
   journal view).
+- `yeah-journal-fontify` — when non-nil (default), the Markdown of an
+  assistant answer is fontified in the chat view; the journal view stays
+  raw, because it is the audit of what was recorded.
+- `yeah-journal-spinner` — when non-nil (default), a live run shows an
+  animated indicator and its elapsed time in the header line; the
+  indicator stops when the run stops.  It is a display, not a poll: no
+  process is watched and no log is read.
 - `yeah-product-compose-on-open` — when non-nil (default), a session
   with no person message yet opens the composer first: the input is the
   first thing on the screen, not something to guess at.  A resumed
@@ -65,3 +72,33 @@ The transcript buffer is read-only by design.  The composer
 for a new prompt, `s` for steering, the menu (`?`) carries both, and
 `M-x yeah-ask` works from anywhere.  The header line of every journal
 buffer names these keys.
+
+## The visual language
+
+The presentation rides on the semantic primitives of `lib/yeah-faces.el`
+and never on hard-coded colors: icons are optional decoration, and every
+label keeps its readable text when `nerd-icons`, the display or the font
+is unavailable.
+
+- Headings carry the icon of their role: `* <icon> User`,
+  `* <icon> Yeah`, `* <icon> Reasoning`, and the state headings
+  (`Finished`, `Error`, `Cancelled`, `Not finished`) carry the icon of
+  their state.
+- A message heading shows the clock its journal record wrote
+  (`* <icon> User · 13:06`); no timezone is converted — the transcript
+  keeps the clock the journal wrote.
+- A tool call is one line: `** <icon> probe  Done · 1.5s` — the name, the
+  state and the measured duration of the record.  Its arguments and
+  result are the body, folded by default in the chat view; `TAB` shows
+  and hides them.  The journal view stays unfolded: it is the audit.
+- A live run is announced in the header line with the elapsed time, and
+  the announcement stops with the run.
+- The approval view names the risk the tool declares
+  (`risk: write`), prints its arguments as `key: value` lines with the
+  full value in the tooltip, and offers every kernel answer as a button
+  beside its key.  A tool that declares no risk reads as
+  `risk: unknown` — an unknown declaration never softens the rule.
+
+The ACP surface is untouched: these are projections of the same journal
+into the Emacs buffer.  A client that speaks the wire sees the records,
+not the rendering.
