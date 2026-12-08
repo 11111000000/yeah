@@ -449,14 +449,15 @@
             </article>
           </div>
 
-          <!-- One turn of the agent loop, end to end: the model proposes, the
-               registry and the policy decide, the journal remembers. -->
+          <!-- The loop of the run, end to end: the model proposes, the
+               registry and the policy decide, the scheduler runs what may
+               run, the journal remembers, and the run asks again. -->
           <figure class="diagram" data-diagram="d1">
             <a class="diagram__open" href="assets/diagrams/one-turn-light.svg" title="Open the picture in full size"><img class="diagram__img diagram__img--light" src="assets/diagrams/one-turn-light.svg"
-                 alt="One turn of the agent loop: the model proposes a tool call, the registry checks the type, the name and the arguments, the policy decides whether the call may run, the person answers when the rules ask, the scheduler runs what may run, the journal keeps what happened, and the result goes back to the model."></a>
+                 alt="The loop of the run of the agent: the run asks the model, the model proposes a tool call, the registry checks the type, the name and the arguments, the policy decides whether the call may run, the person answers when the rules ask, the scheduler runs what may run -- shared calls overlap and an exclusive call runs alone -- the journal keeps what happened, and the result goes back to the model; a refused call is never scheduled, its refusal rides back as the result of the call; an answer with no tool call ends the run completed."></a>
             <a class="diagram__open" href="assets/diagrams/one-turn-dark.svg" title="Open the picture in full size"><img class="diagram__img diagram__img--dark" src="assets/diagrams/one-turn-dark.svg"
-                 alt="One turn of the agent loop: the model proposes a tool call, the registry checks the type, the name and the arguments, the policy decides whether the call may run, the person answers when the rules ask, the scheduler runs what may run, the journal keeps what happened, and the result goes back to the model."></a>
-            <figcaption>One turn. The model proposes; the registry and the policy decide; the journal remembers. The states in the diagram are the states of the kernel (<code>lib/yeah-state.el</code>). The names of the tools in the diagrams are the names the model calls them by. One turn is shown, not a run: the supervision that nudges a model that only plans, and the retries of a dropped request, live in the machine of states beside this picture.</figcaption>
+                 alt="The loop of the run of the agent: the run asks the model, the model proposes a tool call, the registry checks the type, the name and the arguments, the policy decides whether the call may run, the person answers when the rules ask, the scheduler runs what may run -- shared calls overlap and an exclusive call runs alone -- the journal keeps what happened, and the result goes back to the model; a refused call is never scheduled, its refusal rides back as the result of the call; an answer with no tool call ends the run completed."></a>
+            <figcaption>The loop of the run; one pass of it is the turn. The model proposes; the registry and the policy decide; the scheduler runs what may run — shared calls overlap, an exclusive call runs alone; the journal remembers; the results go back and the run asks again. A refused call is never scheduled: its refusal rides back as the result of the call. The supervision that nudges a model that only plans, the retries of a dropped request and the exits of a run live in the machine of states beside this picture.</figcaption>
           </figure>
 
           <aside class="y-note" aria-labelledby="y-title">
