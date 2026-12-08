@@ -300,29 +300,39 @@
 
           <ol class="diff-list">
             <li>
+              <div>
               <strong>The agent reads live buffers, not files scraped from disk.</strong>
               Unsaved text is context; an edit checks the modification tick and becomes
               one native undo step.
+              </div>
             </li>
             <li>
+              <div>
               <strong>It runs in its own Emacs.</strong>
               A separate clean process (<code>-Q --batch</code>, wave 192); your editor
               never waits, and the bridge to its live buffers is off until you approve it.
+              </div>
             </li>
             <li>
+              <div>
               <strong>The model can only call registered tools.</strong>
               Named tools, validated arguments, a permission policy per effect — Bash is
               one grant, not the substrate.
+              </div>
             </li>
             <li>
+              <div>
               <strong>The journal is append-only JSONL.</strong>
               Context, approvals and cost are projections of events; compaction adds,
               it never erases.
+              </div>
             </li>
             <li>
+              <div>
               <strong>Yeah develops Yeah.</strong>
               5 of 21 waves were made through the kernel itself — 23.8%, measured
               2026-12-08 (<code>sh scripts/fixed-point-share</code>), not claimed.
+              </div>
             </li>
           </ol>
 
