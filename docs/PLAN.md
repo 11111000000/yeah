@@ -423,6 +423,20 @@ reads a resource, and the journal records both calls.
   `docs/SESSION-REVIEW-2026-12-08.md`.  The repair is a wave of the
   wire: the reasoning travels as it is produced, and the placeholder
   yields to the first thought.
+  **Partly repaired on 2026-12-08 (wave i23).**  The road travels whole:
+  the bound of a reasoning record is its own (`yeah-turn-reasoning-limit`,
+  8192 by default, separate from the tight bound of a failure reason),
+  and a real server on its standard output carries the wait, then the
+  reasoning, then the answer -- a road of more than three thousand
+  characters reaches the client with its end and without a marker of a
+  cut (the claim `the-road-to-the-answer-travels-whole`, with a control
+  that narrows the bound and fails the check).  What remains open is the
+  life of the deltas: the backend of gptel accumulates the reasoning
+  deltas of the stream and hands the reasoning to the callback as an
+  assembled block, so the thought arrives when the block ends and not
+  token by token -- the per-delta stream of the thinking needs a change
+  in gptel, not in this repository, and the wire of Yeah already carries
+  whatever the transport delivers, when it delivers it.
 
 **The product.**
 
