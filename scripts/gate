@@ -176,7 +176,11 @@ while :; do
   if [ "$changed" = 1 ]; then
     mathc_args+=(--changed)
   fi
-  "$dir/live-pilot" --limit "$limit" -- "$mathc_bin" "${mathc_args[@]}" &
+  # The run holds the lock of the root for its whole life, restarts
+  # included: two runs of the method never share a root, and a changed
+  # gate that starts beside a full gate waits its turn instead of
+  # colliding the copies of the tree.
+  method_exclusive "$dir/live-pilot" --limit "$limit" -- "$mathc_bin" "${mathc_args[@]}" &
   pilot_pid=$!
   wait "$pilot_pid"
   rc=$?

@@ -1,0 +1,30 @@
+{
+  "id": "wave-i26",
+  "title": "one run of the method at a time: the runners hold the lock of the root",
+  "intent": "Two runs of the method copy the tree in parallel and the copies collide: the red map of 2026-12-03, and the race of 2026-12-08, when a changed gate ran beside a full gate and the byte-compilation of the copy failed in the middle of a source. The wave gives the runners of the method a lock of their own: method_exclusive in scripts/lib/method.sh acquires an open file description on .math/run.lock and execs the command under it, the gate wraps its pilot with it, and the run subcommand wraps its mathc with it. A second run waits for the first; a run that is killed releases the lock with its descriptors, and the next run does not inherit a dead man's lock. The claim one-run-of-the-method-at-a-time holds the serialization, and its control deletes the line that takes the lock, so the second run stops waiting and the check fails.",
+  "touches": [
+    "scripts/lib/method.sh",
+    "scripts/gate",
+    "scripts/dev",
+    "tests/checks/check-one-run-of-the-method-at-a-time.sh",
+    "AGENTS.md",
+    "spec.json",
+    "docs/STATUS.md",
+    "waves/wave-i26.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-one-run-of-the-method-at-a-time.sh",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast",
+    "sh scripts/fixed-point-share"
+  ],
+  "claims": [
+    "one-run-of-the-method-at-a-time"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the lock serializes the runners of this repository, but a mathc run that a person starts by hand takes no lock. The answer: the runners are the surface the repository owns -- the gate and the run subcommand -- and the entry point now says the rule; a hand-started run is a person's own decision, and the person sees the rule in the same paragraph. The second objection: a waiting second gate can pass the limit of its own attempt and answer unknown. The answer: unknown is the honest answer of a runner that arrived second and never ran, and the full gate restarts it within its attempts -- waiting is the alternative to colliding copies, not to a verdict. The third objection: the lock lives in .math, the state of the method. The answer: the lock belongs to the root and to the method that copies its tree; .math is the method's own place in the root, and the lock file is one open description, not a piece of evidence -- nothing of the trail reads it.",
+  "refuted_by": "two runners of the method start their copies of the tree at the same time, or the second runner does not wait for the first, or a killed run leaves its lock behind, or the control stops biting",
+  "note": "Measurements. The check: 3.0 s -- the holder keeps the lock for three seconds, and the second run waits 2607 ms for it (the gate-fast of the wave proves the negative control bites: the line that takes the lock deleted, the second run stops waiting, the check fails). The wiring: the gate wraps the pilot (the lock held for the whole life of the run, restarts included) and the run subcommand wraps mathc. The standing numbers after the wave: 51 active claims -- 32 bound to a canary, 18 to a unit test, one to the byte-compilation (./scripts/dev map, 2026-12-08); the fixed-point share 2 of 15 marked waves, 13.3% (sh scripts/fixed-point-share, 2026-12-08).",
+  "made_by": "codex"
+}

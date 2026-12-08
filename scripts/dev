@@ -715,7 +715,9 @@ EOF
 
   run)
     need_mathc
-    "$mathc_bin" --root . run
+    # One run of the method at a time: the lock of the root belongs to
+    # the run, and a second run waits for the first.
+    method_exclusive "$mathc_bin" --root . run
     rc=$?
     # The copies of the runs that are gone are removed after the run: a
     # run that was killed leaves its copy on disk, and the copy is about a

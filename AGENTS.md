@@ -161,6 +161,13 @@ gate waits for the run of the method instead of watching it.  No runner in this
 repository polls a log to find out whether a run is alive, and no runner holds a
 command that sleeps.
 
+One run of the method at a time (wave i26): the runners hold the run lock of
+the root while the method copies the tree, so a changed gate that starts
+beside a full gate waits its turn instead of colliding the copies -- the red
+map of 2026-12-03 and the race of 2026-12-08 were both two runs sharing one
+root, and the lock is an open file description, so a killed run releases it
+with its descriptors.
+
 The cadence of the two gates is fixed by the owner (2026-12-03): **the full
 gate runs only before a merge into `main`**.  Per-wave work answers
 `./scripts/dev gate-fast` (the claims the wave touched) plus the unit tests
