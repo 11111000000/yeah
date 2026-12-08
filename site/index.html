@@ -783,7 +783,7 @@
                  alt="The four levels of the verification of Yeah: unit tests of pure transitions, contract and canary checks with a control that can make them fail, integration tests of real round trips and restarts, and live tests against real providers — each level proves its own subject, and a green module is not a working product."></a>
             <a class="diagram__open" href="assets/diagrams/check-levels-dark.svg" title="Open the picture in full size"><img class="diagram__img diagram__img--dark" src="assets/diagrams/check-levels-dark.svg"
                  alt="The four levels of the verification of Yeah: unit tests of pure transitions, contract and canary checks with a control that can make them fail, integration tests of real round trips and restarts, and live tests against real providers — each level proves its own subject, and a green module is not a working product."></a>
-            <figcaption>Four levels of verification. A green module is not a working product. The levels prove their own subjects; none of them proves the product, and the live level needs a key, so its green is not on the map.</figcaption>
+            <figcaption>Four levels of verification, and what each of them proves and cannot prove: the proof of a level ends where the next one begins. The gate binds the evidence to the claims; per wave, gate-fast runs the claims the wave touched. A green module is not a working product, and the live level needs a key, so its green is not on the map.</figcaption>
           </figure>
 
           <p class="note"><span class="face-comment">;;</span> Machine-checked claims live in <code>spec.json</code> and <code>./scripts/dev map</code>. This page is documentation, not a substitute for evidence.</p>
