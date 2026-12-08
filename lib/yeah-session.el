@@ -455,5 +455,65 @@ wire. Source records are not modified."
         (and (= (length records) 1)
              (string= (plist-get (nth 0 records) :type) "header")))))
 
+(defcustom yeah-session-orphan-age 300
+  "Seconds of silence after which a journal may be marked orphaned.
+A journal whose last record is not terminal and whose file has not
+been written for this many seconds is the journal of a service that
+died mid-turn; the sweep marks it so the reader does not have to
+guess."
+  :type 'number
+  :group 'yeah-session)
+
+(defconst yeah-session--terminal-types
+  '("turn-end" "service-exit" "session-orphaned")
+  "The record types after which a journal needs no further word.")
+
+(defun yeah-session-sweep-orphaned (&optional root)
+  "Mark the journals of ROOT whose last record is not terminal.
+ROOT defaults to `yeah-session--default-root'.  For every journal
+under its `sessions' directory whose file went quiet more than
+`yeah-session-orphan-age' seconds ago and whose last record is not one
+of `yeah-session--terminal-types', the sweep appends a
+`session-orphaned' record that names the type and the timestamp of
+that last record.  Returns the list of the journals it marked.
+
+The service of 2026-12-08 10:59 died with three tool calls pending,
+and the journal of its last turn ended without a word; the sweep is
+the word the next start says."
+  (let* ((base (expand-file-name (or root (yeah-session--default-root))))
+         (dir (expand-file-name "sessions" base))
+         (marked nil))
+    (when (file-directory-p dir)
+      (dolist (file (directory-files dir t "\\.jsonl\\'"))
+        (condition-case nil
+            (let ((quiet-for (- (float-time)
+                                (float-time
+                                 (file-attribute-modification-time
+                                  (file-attributes file))))))
+              (when (> quiet-for yeah-session-orphan-age)
+                (let* ((coding-system-for-read 'utf-8)
+                       (text (with-temp-buffer
+                               (insert-file-contents file)
+                               (buffer-string)))
+                       (lines (split-string text "\n" t))
+                       (last (and lines (car (last lines))))
+                       (record (and last (yeah-session--parse-line last)))
+                       (type (and record (plist-get record :type))))
+                  (when (and type (not (member type yeah-session--terminal-types)))
+                    (yeah-session--write-line
+                     file
+                     (yeah-session--serialize
+                      (list :type "session-orphaned"
+                            :id (1+ (or (plist-get record :id) 0))
+                            :session_id (file-name-base file)
+                            :schema_version 1
+                            :timestamp (format-time-string "%Y-%m-%dT%H:%M:%S%z")
+                            :last-type type
+                            :last-ts (plist-get record :timestamp)
+                            :reason "the service that wrote this journal ended without a terminal record")))
+                    (push file marked)))))
+          (error nil))))
+    (nreverse marked)))
+
 (provide 'yeah-session)
 ;;; yeah-session.el ends here

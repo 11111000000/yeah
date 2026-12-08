@@ -50,6 +50,7 @@
 (require 'yeah-skill)
 (require 'yeah-digest)
 (require 'yeah-result)
+(require 'yeah-session)
 (require 'yeah-session-mcp)
 (require 'yeah-turn)
 (require 'yeah-wire)
@@ -1947,6 +1948,7 @@ named in YEAH_LIFE_SOCKET, and without that it ends the way it always
 ended -- when its last session is closed."
   (setq yeah-acp--transport transport
         yeah-acp--answerer answerer)
+  (yeah-session-sweep-orphaned)
   (let* ((life (or life (yeah-life-inherited-path)))
          (watch (and life (yeah-life-socket-connect life))))
     (when (and life (null watch))
@@ -1966,9 +1968,39 @@ ended -- when its last session is closed."
          family
          #'yeah-acp--connection-closed
          (and watch (lambda () (not (yeah-life-alive-p watch)))))
+      (yeah-acp--announce-exit "the service stopped")
       (when (and life (not (yeah-life-alive-p watch)))
         ;; The owner is gone: the file of its life is a leftover.
         (yeah-life-socket-close life)))))
+
+(defvar yeah-acp--exit-announced nil
+  "Non-nil when the exit of the service is already in the journals.
+The exit is written once: the unwind of the serve loop and the
+`kill-emacs-hook' can both fire for one end of the service, and two
+records of one death are a lie of the second kind.")
+
+(defun yeah-acp--announce-exit (reason)
+  "Append a `service-exit' record to every open session of the service.
+REASON names why the service ends.  A service that dies mid-turn
+leaves its journals with pending calls and no terminal record: the
+run of 2026-12-08 10:59 died that way, and the journal of its last
+turn ends with three tool-requests and no word.  The exit of the
+service is the word those journals were missing.  Errors of one
+journal do not stop the others, and the write happens once."
+  (unless yeah-acp--exit-announced
+    (setq yeah-acp--exit-announced t)
+    (let ((sessions nil))
+      (maphash (lambda (_id state)
+                 (when-let* ((session (plist-get state :session)))
+                   (push session sessions)))
+               yeah-acp--sessions)
+      (dolist (session sessions)
+        (ignore-errors
+          (yeah-events-write session "service-exit" :reason reason))))))
+
+(add-hook 'kill-emacs-hook
+          (lambda ()
+            (yeah-acp--announce-exit "the process of the service is ending")))
 
 (defun yeah-acp--reset-for-test ()
   "Clear every ACP session, listener and pending question of a test."
@@ -1982,7 +2014,8 @@ ended -- when its last session is closed."
   (clrhash yeah-acp--pending-permissions)
   (clrhash yeah-acp--client-capabilities)
   (setq yeah-acp--counter 0
-        yeah-acp--last-session-closed nil))
+        yeah-acp--last-session-closed nil
+        yeah-acp--exit-announced nil))
 
 (provide 'yeah-acp)
 ;;; yeah-acp.el ends here
