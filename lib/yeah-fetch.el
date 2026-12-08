@@ -106,7 +106,7 @@ body is an answered fetch, and the model reads what the server sent."
             ;; A marker of zeros is a transport that never answered:
             ;; curl writes %{http_code} as 000 when no response arrived.
             (yeah-result-error
-             "yeah-fetch: no response arrived"
+             "Yeah-fetch: no response arrived"
              (list :url url))
           (yeah-result-ok
            (or body "")

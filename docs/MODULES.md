@@ -48,6 +48,7 @@ here, and every name here is a file of `lib/'.
 - `yeah-git.el` — git tools for reviewing and committing a change
 - `yeah-refactor.el` — the refactoring tools, named by their intent
 - `yeah-process.el` — asynchronous shell processes and jobs
+- `yeah-fetch.el` — the bounded fetch of one http or https URL
 - `yeah-proc.el` — the state and the ticks of a process, read without a race
 - `yeah-runtime.el` — asynchronous runtime guards
 - `yeah-life.el` — the life of a child process

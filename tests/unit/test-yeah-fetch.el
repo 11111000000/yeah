@@ -91,7 +91,7 @@ a settled answer passes its own and drives the event loop itself."
                   "[yeah-fetch http=000 bytes=0]"
                   (list :status "exited" :exit 0 :duration 42)))))
     (should-not (plist-get result :ok))
-    (should (string-prefix-p "yeah-fetch: no response arrived"
+    (should (string-prefix-p "Yeah-fetch: no response arrived"
                              (plist-get result :error))))
   (let ((result (yeah-fetch--present
                  "https://example.com/"
