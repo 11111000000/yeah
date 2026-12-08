@@ -122,7 +122,13 @@
     (:type "session-model"
      :required (:model))
     (:type "model-fallback"
-     :required (:from :to :reason)))
+     :required (:from :to :reason))
+    (:type "service-exit"
+     :required (:reason)
+     :optional (:exit_code))
+    (:type "session-orphaned"
+     :required (:last-type)
+     :optional (:last-ts :reason)))
   "The event vocabulary, with required and optional payload fields.")
 
 (defun yeah-events-types ()

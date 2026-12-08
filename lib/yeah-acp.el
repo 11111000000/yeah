@@ -50,6 +50,7 @@
 (require 'yeah-skill)
 (require 'yeah-digest)
 (require 'yeah-result)
+(require 'yeah-session)
 (require 'yeah-session-mcp)
 (require 'yeah-turn)
 (require 'yeah-wire)
@@ -884,6 +885,90 @@ came."
         named
       (yeah-acp--tool-input (plist-get fields :args)))))
 
+(defconst yeah-acp--title-limit 80
+  "The width of the human title of a tool call on the wire.
+A client renders the title as the caption of the call, and a caption
+of a command that never ends is a caption nobody reads.")
+
+(defun yeah-acp--tool-arg (arguments key index)
+  "Return the value of KEY in named ARGUMENTS, or of the INDEXth positional.
+The arguments of a call travel named when the tool declared the names,
+and positional when it did not; both shapes answer the same question,
+and a title reads whichever of them the call carries."
+  (or (and (listp arguments) (plist-get arguments key))
+      (and (vectorp arguments) (< index (length arguments))
+           (aref arguments index))))
+
+(defun yeah-acp--title-shorten (text)
+  "Return TEXT on one line within `yeah-acp--title-limit' columns."
+  (when (stringp text)
+    (let ((one (replace-regexp-in-string "[\n\t\r]+" " " text)))
+      (if (> (length one) yeah-acp--title-limit)
+          (concat (substring one 0 (1- yeah-acp--title-limit)) "…")
+        one))))
+
+(defun yeah-acp--tool-title (name arguments)
+  "Return the human title of the call of NAME with ARGUMENTS.
+The title is the caption the client shows for the call: the command,
+the path or the pattern of the call, and not only the name of the
+tool, for the person to see what the run is doing while it does it."
+  (let ((arg (lambda (key index) (yeah-acp--tool-arg arguments key index)))
+        (short (lambda (text) (yeah-acp--title-shorten text))))
+    (or (funcall short
+                 (pcase name
+          ("bash"
+           (let ((command (funcall arg :command 0)))
+             (and command (format "bash: %s" command))))
+          ("read"
+           (let ((path (funcall arg :path 0))
+                 (offset (funcall arg :offset 1))
+                 (limit (funcall arg :limit 2)))
+             (when path
+               (concat "read: " path
+                       (if offset
+                           (format " (from %s%s)" offset
+                                   (if limit (format ", %s lines" limit) ""))
+                         "")))))
+          ("grep"
+           (let ((pattern (funcall arg :pattern 0))
+                 (directory (funcall arg :directory 1)))
+             (when pattern
+               (format "grep: %s%s"
+                       pattern
+                       (if directory (format " in %s" directory) "")))))
+          ("glob"
+           (let ((pattern (funcall arg :pattern 0))
+                 (directory (funcall arg :directory 1)))
+             (when pattern
+               (format "glob: %s%s"
+                       pattern (if directory (format " in %s" directory) "")))))
+          ((or "edit" "write")
+           (let ((path (funcall arg :path 0)))
+             (and path (concat name ": " path))))
+          ("journal-query"
+           (let ((kind (funcall arg :type 1))
+                 (last (funcall arg :last 3)))
+             (format "journal-query: %s%s"
+                     (if (and kind (not (equal kind ""))) kind "records")
+                     (if last (format ", last %s" last) ""))))
+          ("job-read"
+           (let ((job (funcall arg :job 0))
+                 (start (funcall arg :start 1)))
+             (when job
+               (format "job-read: %s%s" job
+                       (if start (format " (from %s)" start) "")))))
+          ((or "todo_add" "todo_update")
+           (let ((text (funcall arg :text 0))
+                 (id (funcall arg :id 0))
+                 (status (funcall arg :status 1)))
+             (cond (text (concat "todo: " (funcall short text)))
+                   (id (format "todo: %s%s" id
+                               (if status (format " → %s" status) ""))))))
+          ("skill"
+           (let ((text (funcall arg :text 0)))
+             (and text (concat "skill: " text))))))
+        name)))
+
 (defun yeah-acp--tool-call (tool-call-id name kind status &optional input result)
   "Return the ACP update of the kind STATUS names for TOOL-CALL-ID.
 NAME is the name of the tool and KIND is its kind: a client renders the
@@ -895,7 +980,7 @@ is a name."
   (if (eq status 'started)
       (let ((update (list :sessionUpdate "tool_call"
                            :toolCallId tool-call-id
-                           :title name
+                           :title (or (yeah-acp--tool-title name input) name)
                            :status "pending")))
         (when (stringp kind)
           (plist-put update :kind kind))
@@ -1003,6 +1088,17 @@ editor learns the queue from the journal and keeps no state of its own."
      (list :sessionUpdate "config_option_update"
 	   :configOptions (yeah-acp--config-options
 	                           (plist-get fields :model))))
+    ("retry"
+     ;; The silence of the provider is part of the visible run: the
+     ;; journal records the retry, and a client that hears nothing
+     ;; cannot tell a run that retries from a run that hung.  The live
+     ;; turn of 2026-12-08 10:33 waited 240 seconds of silence, retried,
+     ;; and the person watched a spinner the whole time with no word of
+     ;; what was happening to the run.
+     (yeah-acp--content-chunk
+      "agent_message_chunk"
+      (format "the provider was silent (%s); the run tries again"
+              (or (plist-get fields :payload) "no answer"))))
     (_ nil)))
 
 (defconst yeah-acp--outcome-types '("nudge" "unfinished" "error")
@@ -1852,6 +1948,7 @@ named in YEAH_LIFE_SOCKET, and without that it ends the way it always
 ended -- when its last session is closed."
   (setq yeah-acp--transport transport
         yeah-acp--answerer answerer)
+  (yeah-session-sweep-orphaned)
   (let* ((life (or life (yeah-life-inherited-path)))
          (watch (and life (yeah-life-socket-connect life))))
     (when (and life (null watch))
@@ -1871,9 +1968,39 @@ ended -- when its last session is closed."
          family
          #'yeah-acp--connection-closed
          (and watch (lambda () (not (yeah-life-alive-p watch)))))
+      (yeah-acp--announce-exit "the service stopped")
       (when (and life (not (yeah-life-alive-p watch)))
         ;; The owner is gone: the file of its life is a leftover.
         (yeah-life-socket-close life)))))
+
+(defvar yeah-acp--exit-announced nil
+  "Non-nil when the exit of the service is already in the journals.
+The exit is written once: the unwind of the serve loop and the
+`kill-emacs-hook' can both fire for one end of the service, and two
+records of one death are a lie of the second kind.")
+
+(defun yeah-acp--announce-exit (reason)
+  "Append a `service-exit' record to every open session of the service.
+REASON names why the service ends.  A service that dies mid-turn
+leaves its journals with pending calls and no terminal record: the
+run of 2026-12-08 10:59 died that way, and the journal of its last
+turn ends with three tool-requests and no word.  The exit of the
+service is the word those journals were missing.  Errors of one
+journal do not stop the others, and the write happens once."
+  (unless yeah-acp--exit-announced
+    (setq yeah-acp--exit-announced t)
+    (let ((sessions nil))
+      (maphash (lambda (_id state)
+                 (when-let* ((session (plist-get state :session)))
+                   (push session sessions)))
+               yeah-acp--sessions)
+      (dolist (session sessions)
+        (ignore-errors
+          (yeah-events-write session "service-exit" :reason reason))))))
+
+(add-hook 'kill-emacs-hook
+          (lambda ()
+            (yeah-acp--announce-exit "the process of the service is ending")))
 
 (defun yeah-acp--reset-for-test ()
   "Clear every ACP session, listener and pending question of a test."
@@ -1887,7 +2014,8 @@ ended -- when its last session is closed."
   (clrhash yeah-acp--pending-permissions)
   (clrhash yeah-acp--client-capabilities)
   (setq yeah-acp--counter 0
-        yeah-acp--last-session-closed nil))
+        yeah-acp--last-session-closed nil
+        yeah-acp--exit-announced nil))
 
 (provide 'yeah-acp)
 ;;; yeah-acp.el ends here

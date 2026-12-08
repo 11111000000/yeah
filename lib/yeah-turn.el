@@ -181,6 +181,13 @@ run twice."
   ;; question had fallen out of the window and the summary of the last
   ;; compaction still carried the goal of the run before it.
   (original-prompt nil)
+  ;; BASH-READ-STREAK counts the bash calls of the run whose commands
+  ;; only read files, in a row.  A model that reads through `sed' and
+  ;; `awk' asks the provider again for every line range it wants, and
+  ;; the live run of 2026-12-08 spent thirteen requests and two minutes
+  ;; re-reading the same eight lines of two files.  The streak is the
+  ;; count the micro-loop guard of the run watches.
+  (bash-read-streak 0)
   ;; GUIDANCE is the text the harness gives the model with the first
   ;; prompt of the run: the rules of the mode, the tools of looking and
   ;; the tool that ends the run.  A model that hears the rules only in a
@@ -239,6 +246,27 @@ has not called yet.  A run that spends its budget without an effect says so
 in the journal instead of looking done, and a run that is not supervised ends
 as soon as the model answers with text."
   :type 'integer
+  :group 'yeah)
+
+(defcustom yeah-turn-bash-read-limit 5
+  "The run of reading one-liners through bash a turn may see in a row.
+A model that reads files through `sed' and `awk' instead of the `read'
+tool asks the provider again for every line range it wants, and the
+live run of 2026-12-08 10:57 spent thirteen requests and two minutes
+re-reading the same eight lines of two files.  After this many
+consecutive bash calls whose commands only read files, the batch is
+refused with the text that names the `read' tool, and the streak
+starts over."
+  :type 'integer
+  :group 'yeah)
+
+(defcustom yeah-turn-bash-read-refusal
+  "Reading files with bash one-liners (sed, awk, head, tail, cat, python) after a run of consecutive calls: use the `read' tool (path, offset, limit) instead. It is one call, it is cheaper, and its result reaches you the same way."
+  "The text the run receives when its reading streak crosses the limit.
+It names the `read' tool (path, offset, limit) instead of sed, awk,
+head, tail, cat and python one-liners: one call, cheaper, and the
+result reaches the model the same way."
+  :type 'string
   :group 'yeah)
 
 (defcustom yeah-turn-default-max-refusals 5
@@ -895,6 +923,62 @@ twice would repeat a side effect."
   (list (yeah-turn--tool-name (nth 0 call))
         (nth 1 call)))
 
+(defconst yeah-turn--reading-command-regexp
+  (concat "^[ 	]*\\(?:sudo[ 	]+\\)?"
+          "\\(?:sed\\|awk\\|head\\|tail\\|cat\\|nl\\|tac\\|rev\\|perl\\|grep\\|rg\\)\\(?:[ 	]\\|$\\)")
+  "A bash command that reads the content of files instead of doing work.
+The `read' tool and the `grep' tool of the kernel exist for exactly
+this, and a one-liner through bash asks the provider to come back for
+every next range of lines.")
+
+(defun yeah-turn--bash-command (call)
+  "Return the command the bash CALL carries, or nil."
+  (let* ((name (yeah-turn--tool-name (nth 0 call)))
+         (raw (nth 1 call))
+         (args (if (stringp raw)
+                   (condition-case nil
+                       (car (read-from-string raw))
+                     (error nil))
+                 raw))
+         (first (and (listp args) (car args))))
+    (and (equal name "bash") (stringp first) first)))
+
+(defun yeah-turn--reading-command-p (command)
+  "Return non-nil when COMMAND is a bash one-liner over file content.
+A `python' heredoc or a `-c' one-liner belongs here too: the live run
+of 2026-12-08 read the same six lines of a file four times through
+`python3 - <<'EOF'' and paid a request for every reading."
+  (and (stringp command)
+       (or (string-match-p yeah-turn--reading-command-regexp command)
+           (string-match-p "^[ 	]*python3?[ 	]+\\(?:-\\|<<\\)" command))))
+
+(defun yeah-turn--reading-bash-batch-p (calls)
+  "Return non-nil for a batch that is all reading one-liners.
+CALLS is the batch the model brought: one bash reading call in it
+makes the batch a reading batch."
+  (and (consp calls)
+       (cl-every (lambda (call)
+                   (let ((command (yeah-turn--bash-command call)))
+                     (and command (yeah-turn--reading-command-p command))))
+                 calls)))
+
+(defun yeah-turn--note-reading-streak (turn calls)
+  "Track in TURN the run of consecutive reading bash batches.
+CALLS is the batch just taken: a batch whose calls are all reading
+one-liners grows the streak by its size, and a batch with any other
+call starts it over.  The guard of the run reads the streak in
+`yeah-turn--take-calls'."
+  (if (yeah-turn--reading-bash-batch-p calls)
+      (cl-incf (yeah-turn-bash-read-streak turn) (length calls))
+    (setf (yeah-turn-bash-read-streak turn) 0)))
+
+(defun yeah-turn--micro-loop-p (turn calls)
+  "Return non-nil when the batch the model brought is over the streak.
+CALLS is that batch: the streak of TURN notes it first, so a caller
+that refuses on this answer starts its next count from zero."
+  (yeah-turn--note-reading-streak turn calls)
+  (>= (yeah-turn-bash-read-streak turn) yeah-turn-bash-read-limit))
+
 (defun yeah-turn--accept-calls (turn calls)
   "Accept into TURN the batch that the model brought.
 Return the part of CALLS that is not running yet.
@@ -1170,6 +1254,18 @@ lost either."
         (yeah-turn--refuse-calls turn new transport answerer
                                  "the list of the tasks of the run is done"
                                  (yeah-turn--tasks-text turn)
+                                 nil))
+       ((yeah-turn--micro-loop-p turn new)
+        ;; The run reads files through bash one-liners and asks the
+        ;; provider to come back for every next range of lines: the live
+        ;; run of 2026-12-08 spent thirteen requests re-reading the same
+        ;; eight lines.  The batch is refused with the word that names
+        ;; the `read' tool, and the streak starts over, so a run that
+        ;; heard the word is not refused again for reading one file.
+        (setf (yeah-turn-bash-read-streak turn) 0)
+        (yeah-turn--refuse-calls turn new transport answerer
+                                 "a run of reading one-liners through bash"
+                                 yeah-turn-bash-read-refusal
                                  nil))
        (t
         (yeah-turn--tick turn 'tool-call)

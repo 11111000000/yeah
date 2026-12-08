@@ -109,6 +109,35 @@ keeps answering reasoning does not spend it."
   :type 'integer
   :group 'yeah-gptel)
 
+(defcustom yeah-gptel-request-timeout-alist '(("glm-5\\.3\\'" . 360))
+  "Per-model overrides of `yeah-gptel-request-timeout'.
+Each entry is (REGEXP . SECONDS): the first REGEXP that matches the
+name of the request names the bound of that request, and the fallback
+is `yeah-gptel-request-timeout'.  The large reasoning models answer a
+heavy prompt after two minutes of silence and more: the live turn of
+2026-12-08 10:33 was aborted at 240 seconds while the same prompt on
+the second attempt answered after 131 seconds with 10 659 output
+tokens -- so the bound of a model belongs to the model.  The values
+are the owner's to tune; this default is the measured minimum that
+would not have aborted that turn."
+  :type '(alist :key-type string :value-type integer)
+  :group 'yeah-gptel)
+
+(defun yeah-gptel--timeout-bound (model-name)
+  "Return the bound of one request for MODEL-NAME, or nil for none.
+The bound is the seconds of the first entry of
+`yeah-gptel-request-timeout-alist' whose regexp matches MODEL-NAME,
+and `yeah-gptel-request-timeout' when no entry matches.  A zero
+answers for no bound at all."
+  (let ((seconds (or (cdr (cl-assoc-if
+                           (lambda (regexp)
+                             (and (stringp regexp)
+                                  (stringp model-name)
+                                  (string-match-p regexp model-name)))
+                           yeah-gptel-request-timeout-alist))
+                      yeah-gptel-request-timeout)))
+    (and (numberp seconds) (> seconds 0) seconds)))
+
 (defun yeah-gptel--require-gptel (what)
   "Signal `user-error' unless gptel is available, naming WHAT wanted it."
   (unless (fboundp 'gptel-request)
@@ -324,17 +353,14 @@ answer travels as it arrives: it is the road, not the answer."
     ;; first terminal answer wins: a late callback of an aborted request is
     ;; ignored, and an answer that arrived is never answered again by the
     ;; timer.
-    (let ((buffer (current-buffer))
+    (let* ((buffer (current-buffer))
           (settled nil)
           (timer nil)
           (chunks nil)
-          (bound (and (numberp yeah-gptel-request-timeout)
-                      (> yeah-gptel-request-timeout 0)
-                      yeah-gptel-request-timeout))
-          (reason (and (numberp yeah-gptel-request-timeout)
-                       (> yeah-gptel-request-timeout 0)
+          (bound (yeah-gptel--timeout-bound model-name))
+          (reason (and bound
                        (format "the provider did not answer within %s seconds"
-                               yeah-gptel-request-timeout))))
+                               bound))))
       (let* ((arm
              (lambda ()
                (when bound

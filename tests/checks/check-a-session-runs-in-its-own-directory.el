@@ -174,7 +174,13 @@ result travels in the update that completed it."
            (lambda (params)
              (let ((update (plist-get params :update)))
                (and (equal "tool_call" (plist-get update :sessionUpdate))
-                    (equal "read" (plist-get update :title)))))
+                    (or (equal "read" (plist-get update :title))
+                        ;; The title of a call names its work: the call of
+                        ;; the read tool carries the path it read.
+                        (and (equal "read" (plist-get update :kind))
+                             (equal "marker.txt"
+                                    (plist-get (plist-get update :rawInput)
+                                               :path)))))))
            (yeah-check--updates)))
          (call-id (and announcement
                        (plist-get (plist-get announcement :update)
