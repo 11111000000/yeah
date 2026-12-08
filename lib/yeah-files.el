@@ -144,6 +144,13 @@ nothing holds every path: a run without a workspace has no boundary."
   (yeah-files--protect
    "read"
    (lambda ()
+     ;; A URL is not a file on disk: the live run of 2026-12-08 read
+     ;; "https://..." and the canonical path turned it into a lie about a
+     ;; file that does not exist.  The refusal names the tool that owns
+     ;; the road, so the model turns around in one step.
+     (when (and (stringp path) (string-match-p "\\`https?://" path))
+       (user-error
+        "read reads files on disk; %S names a URL -- use the fetch tool" path))
      (let ((canonical (yeah-files--canonical-file path))
            (actual-offset (yeah-files--positive-integer offset 1 "offset"))
            (actual-limit (yeah-files--positive-integer limit 2000 "limit")))
