@@ -658,6 +658,19 @@ list
   and the claim `the-model-is-told-a-quiet-command-may-be-working' holds
   the telling with a control that takes it away.
 
+  *And the same class bit the claim of the telling itself (wave i27):
+  the first control of
+  `the-model-is-told-a-quiet-command-may-be-working' replaced one
+  sentence while the word quiet appeared twice in the prelude, so the
+  telling survived the mutation and the run answered inconclusive.*  A
+  control whose pattern matches nothing reaches nothing, and the run of
+  the method answers it as inconclusive -- never pass.  Since wave i28
+  the standing check
+  `tests/checks/check-every-control-reaches-its-subject.sh' applies
+  every control of every active claim to a copy of the files it names
+  and requires a change, so a control that reaches nothing is caught
+  while the wave is being written and not at the gate.
+
 ### §11.26 — a detached process carries its answer away from the run
 
 - **Date:** 2026-12-08 (the same session)

@@ -1,0 +1,27 @@
+{
+  "id": "wave-i28",
+  "title": "every control reaches its subject: the standing check of the reach of the controls",
+  "intent": "A control whose pattern matches nothing reaches nothing, and the run of the method answers it as inconclusive -- never pass. The race of 2026-12-08 recorded the class twice in one day: the first control of the telling of the quiet stretch replaced one sentence while the word quiet appeared twice in the prelude, and the amendment of the anchors of the diagrams needed a second control after the first did not bite. The wave turns the class into a standing check: it applies every control of every active claim to a copy of the files the control names (spec.json among them), restores the copy between the controls so one control's changes never cover another's, and requires every control to change at least one of the files. A control that reaches nothing, names no file that exists, or a claim without a control fails the check. The claim every-control-reaches-its-subject holds the reach, and its control narrows the floor of the claims so the check answers vacuously and fails.",
+  "touches": [
+    "tests/checks/check-every-control-reaches-its-subject.sh",
+    "ELISP_BEST_PRACTICES.md",
+    "spec.json",
+    "docs/STATUS.md",
+    "waves/wave-i28.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-every-control-reaches-its-subject.sh",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast",
+    "sh scripts/fixed-point-share"
+  ],
+  "claims": [
+    "every-control-reaches-its-subject"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the check applies the controls to copies of the named files and not to the whole tree, so a control that reaches outside the files it names is not measured. The answer: the files a control names are the subject the claim declares -- a control that reaches past its own declaration is a different defect, and none of the 51 controls of the standing specification needed it: every one of them reaches something it names, and the check proves it for all 51 in under a second. The second objection: the extraction of the files a control names is a heuristic over the words of the control. The answer: the heuristic is conservative in one direction only -- it may copy a file the control does not touch (a false reach makes the check stricter, never weaker), and a control whose subject it never copies fails the check loudly instead of passing silently. The third objection: the floor of thirty claims makes the check vacuous when the specification shrinks below it. The answer: the floor is the vacuity guard of the reader, the specification holds 52 active claims, and narrowing the floor is exactly what the control of the claim does -- the control that bites is the proof that the check is not vacuous.",
+  "refuted_by": "a control of an active claim changes nothing in the files it names and the check answers green, or the check applies fewer controls than the spec holds, or the control stops biting (the floor stops failing the check)",
+  "note": "Measurements. The check: 51 controls of the 52 active claims applied in 711 ms -- every one reaches its subject, 33 files in the copy. The claim: gate-fast runs it in 1.6 s, the verifier passes, and the negative control is proven -- the floor narrowed to 3000 claims fails the check. The standing numbers after the wave: 52 active claims -- 33 bound to a canary, 18 to a unit test, one to the byte-compilation (./scripts/dev map, 2026-12-08); the fixed-point share 2 of 17 marked waves, 11.8% (sh scripts/fixed-point-share, 2026-12-08).",
+  "made_by": "codex"
+}
