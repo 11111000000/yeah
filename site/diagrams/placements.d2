@@ -25,7 +25,7 @@ machine: "your machine" {
       socket: "The local socket transport\na connection\nis a process\nlib/yeah-wire-socket.el:yeah-wire-socket-server"
     }
   }
-  batch: "The batch process\nbatch placement: one process,\none task\nlib/yeah-placement.el:yeah-placement--placements"
+  batch: "The batch process\nbatch placement: one process,\none task -- an ACP client may\nlaunch it and speak stdio to it\nlib/yeah-placement.el:yeah-placement--placements\nlib/yeah-acp.el:yeah-acp-serve"
   bridge: "The emacsclient bridge\nan approved capability,\nnot a default\nlib/yeah-bridge.el:yeah-bridge-eval"
 }
 
@@ -35,6 +35,10 @@ mcp_clients: "The MCP clients\ntools of the outside world"
 acp_clients -> machine.service.acp: {
   class: request
   label: "ACP"
+}
+acp_clients -> machine.batch: {
+  class: request
+  label: "launches\nyeah-acp-serve on stdio"
 }
 mcp_clients -> machine.service.mcp: {
   class: request
