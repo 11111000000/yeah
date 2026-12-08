@@ -145,6 +145,55 @@ answers for no bound at all."
             (list (format "yeah-gptel: %s needs gptel, which is not loaded" what))))
   t)
 
+(defvar yeah-gptel--reasoning-advice-installed nil
+  "Non-nil when the live reasoning dispatch is on the gptel parser.")
+
+(defcustom yeah-gptel-stream-reasoning t
+  "Dispatch the reasoning of a streamed request as it is written.
+The backend of gptel accumulates the reasoning of a streamed response
+in the request info and hands it to the run only when the response
+ends; the person then watches a wait that the model spent thinking.
+With this non-nil, yeah-gptel advises the stream parser of gptel to
+hand every new piece of reasoning to the run as it arrives, and the
+run that receives the whole road at the end hears only what it has
+not seen yet.  Every streamed request of the process is a request of
+Yeah, so the dispatch answers the callback of the request itself."
+  :type 'boolean
+  :group 'yeah-gptel)
+
+(defun yeah-gptel--reasoning-delta-advice (_backend info)
+  "Dispatch the reasoning that arrived since the last dispatch of INFO.
+Runs after every round of the stream parser of BACKEND, inside the
+process filter of gptel: the reasoning accumulates in INFO under
+`:reasoning', and the piece that INFO has not sent yet travels to the
+callback of the request as a `(reasoning . PIECE)'.  The dispatch is
+carved for the requests of Yeah: INFO must carry the marker this
+library puts on its own streamed requests, so a foreign gptel user is
+never answered twice."
+  (when (and yeah-gptel-stream-reasoning
+             (stringp (plist-get info :reasoning)))
+    (let* ((reasoning (plist-get info :reasoning))
+           (sent (or (plist-get info :yeah-reasoning-sent) 0))
+           (rest (substring reasoning sent))
+           (done (eq (plist-get info :reasoning-block) t)))
+      ;; A short piece waits for the next round of the parser, so the
+      ;; wire carries the road in sentences and not in syllables; the
+      ;; end of the reasoning block flushes whatever its size.
+      (when (and (> (length rest) 0)
+                 (or done (>= (length rest) 32)))
+        (plist-put info :yeah-reasoning-sent (length reasoning))
+        (when-let* ((callback (plist-get info :callback)))
+          (funcall callback (cons 'reasoning rest) info))))))
+
+(defun yeah-gptel--install-reasoning-advice ()
+  "Put the live reasoning dispatch on the stream parser of gptel, once."
+  (when (and yeah-gptel-stream-reasoning
+             (not yeah-gptel--reasoning-advice-installed)
+             (fboundp 'gptel-curl--parse-stream))
+    (setq yeah-gptel--reasoning-advice-installed t)
+    (advice-add 'gptel-curl--parse-stream :after
+                #'yeah-gptel--reasoning-delta-advice)))
+
 (defun yeah-gptel-check-contract ()
   "Validate the gptel contract used by Yeah.
 Return t when the loaded gptel is supported.  Signal `user-error' for an
@@ -437,6 +486,7 @@ answer travels as it arrives: it is the road, not the answer."
                      (setq response (apply #'concat (nreverse chunks))))
                    (yeah-gptel--callback callback response info model-name)))))))
         (funcall arm)
+        (yeah-gptel--install-reasoning-advice)
         (condition-case err
             (gptel-request prompt
                            :callback (lambda (response info)

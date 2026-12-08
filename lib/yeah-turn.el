@@ -188,6 +188,12 @@ run twice."
   ;; re-reading the same eight lines of two files.  The streak is the
   ;; count the micro-loop guard of the run watches.
   (bash-read-streak 0)
+  ;; REASONING-SEEN is the reasoning text the run has already written
+  ;; into its journal.  A streamed request hands the run the road in
+  ;; pieces while it is written, and hands it the whole road again at
+  ;; the end; the pieces already written are remembered here, so the
+  ;; journal keeps the road once and a client sees it live.
+  (reasoning-seen "")
   ;; GUIDANCE is the text the harness gives the model with the first
   ;; prompt of the run: the rules of the mode, the tools of looking and
   ;; the tool that ends the run.  A model that hears the rules only in a
@@ -1892,6 +1898,41 @@ ended by the noise of the provider."
    (yeah-turn--context turn nil (yeah-turn-turn-event-id turn))
    :payload (yeah-turn--reasoning-text text)))
 
+(defun yeah-turn--reasoning-unseen (seen text)
+  "Return the part of TEXT that the road SEEN does not hold yet.
+A road that extends SEEN gives its tail; a road that overlaps the end
+of SEEN gives what is past the overlap; a road that neither extends
+nor overlaps is unseen whole."
+  (cond ((string-prefix-p seen text t)
+         (substring text (length seen)))
+        ((string-empty-p seen) text)
+        (t
+         (or (cl-loop
+              for cut from (min (length seen) (length text)) downto 1
+              when (string-prefix-p (substring seen (- (length seen) cut))
+                                    text t)
+              return (substring text cut))
+             text))))
+
+(defun yeah-turn--write-reasoning-seen (turn text)
+  "Write the part of the reasoning TEXT of TURN that is not written yet.
+A streamed request hands the run the road in pieces while the model
+writes it, and hands it the whole road again when the request ends;
+both reach this writer.  The text the run has already written is
+remembered on the run, and a piece that extends or overlaps it writes
+only what is new: the journal keeps the road once, and a client that
+shows it sees it while it is written."
+  (if (not (stringp text))
+      ;; The sentinel `(reasoning . t)' says the block ended: there is
+      ;; no text in it, and the seen text stays as it is.
+      nil
+    (let* ((seen (yeah-turn-reasoning-seen turn))
+           (rest (yeah-turn--reasoning-unseen seen text)))
+      (setf (yeah-turn-reasoning-seen turn)
+            (concat seen rest))
+      (when (> (length rest) 0)
+        (yeah-turn--write-reasoning turn rest)))))
+
 (defun yeah-turn--reasoning-text (text)
   "Return the reasoning TEXT bounded by `yeah-turn-reasoning-limit'.
 The road to the answer is cut only at its own bound, and the cut says
@@ -1980,7 +2021,7 @@ renders Thinking see the same bounded text."
 	      ;; hand back a long explanation; the journal keeps records, not
 	      ;; conversations.
 	        (when (eq (car answer) 'reasoning)
-	          (yeah-turn--write-reasoning
+	          (yeah-turn--write-reasoning-seen
 	           turn (cdr answer)))
 	      nil)
      ((and (consp answer) (eq (car answer) 'tool-call))
