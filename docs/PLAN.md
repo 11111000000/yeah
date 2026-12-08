@@ -434,6 +434,18 @@ reads a resource, and the journal records both calls.
   retry — and the fallback, which journals the same way — continues the
   answer instead of starting it over.  A stall that delivered nothing stays
   a plain drop.
+- The road of a stall is observable now (wave i35): the error of the bound
+  names the model the request ran on — an answer that never settled never
+  reached the callback that names the model, so the stall names it itself —
+  and the `retry` record carries the model beside its reason.  A stall that
+  delivered text continues over a fallback too: the fallback journals the
+  delivery the way the retry does, names the model it left and the model it
+  asked, and the rest of the question runs on the model of the other
+  account.  The check of the dropped request that wave 48 left orphaned is
+  bound to the map again, and its budget scenario runs on delays of its
+  own, so it no longer outruns its wait.  What the wave does not decide:
+  whether the kernel should route away from a model that stalls often —
+  the journal now holds the numbers, and the decision is the owner's.
 - The road a text answer takes, verified in the runtime on 2026-12-08 (the
   clarification this list asked for): a supervised run never ends on a text
   answer — the answer is nudged into the action (`yeah-turn--answer-text`);

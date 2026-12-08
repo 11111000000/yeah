@@ -34,7 +34,10 @@
 ;;    answer, and the run fails at once.
 ;;
 ;; The model here is a FAKE: a provider that plays the shape of the live
-;; run.  No network is touched.
+;; run.  No network is touched.  The delays of the retry are bound to
+;; fractions of a second: the budget scenario asks three times, and a
+;; check that waited out the real delays of five and thirty seconds
+;; outran its own horizon of ten.
 ;;
 ;; Exit codes: 0 — the dropped request was asked again and the refusal was
 ;; not; 1 — it was not.
@@ -145,11 +148,15 @@ MAX-RETRIES bounds the tries of a request that the provider dropped."
          (session (yeah-session-open "retry" root))
          (prompts nil))
     (yeah-check--probe)
-    (let ((turn (yeah-turn-run session "start"
-                               (yeah-check--transport
-                                actions
-                                (lambda (prompt) (push prompt prompts)))
-                               nil 60000 3 nil nil nil nil nil max-retries)))
+    (let* ((yeah-turn-retry-delays '(0.2 0.3))
+           ;; The delay of a retry is read when the stall settles, and
+           ;; the timers of the retry fire inside this wait: the binding
+           ;; holds over the run and over the wait together.
+           (turn (yeah-turn-run session "start"
+                                (yeah-check--transport
+                                 actions
+                                 (lambda (prompt) (push prompt prompts)))
+                                nil 60000 3 nil nil nil nil nil max-retries)))
       (yeah-check--wait turn)
       (let ((result (list :turn turn
                            :records (yeah-session-records session)

@@ -338,6 +338,18 @@ wants the old shape reads only :error."
           :delivered-bytes (if text (string-bytes text) 0)
           :delivered-text text)))
 
+(defun yeah-gptel--stalled-request-info (reason chunks model)
+  "Return the info of a stalled request with the model that stalled.
+MODEL names the account the request ran on: an answer that never
+settled never reached the callback that names the model, so the stall
+names it here, and a journal that cannot name the model of its stalls
+cannot count them per account.  The delivery report of REASON and
+CHUNKS travels whole."
+  (let ((info (yeah-gptel--stall-info reason chunks)))
+    (if (and (stringp model) (not (string-empty-p model)))
+        (plist-put info :yeah-model model)
+      info)))
+
 ;;;###autoload
 (cl-defun yeah-gptel-request
     (prompt callback &key backend model (tools 'registry)
@@ -440,7 +452,8 @@ answer travels as it arrives: it is the road, not the answer."
                             (when timer (cancel-timer timer))
                             (funcall callback
                                      (cons 'error reason)
-                                     (yeah-gptel--stall-info reason chunks))
+                                     (yeah-gptel--stalled-request-info
+                                      reason chunks model-name))
                             (ignore-errors
                               (when (and (fboundp 'gptel-abort)
                                          (buffer-live-p buffer))

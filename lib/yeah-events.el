@@ -85,7 +85,8 @@
      :required (:payload)
      :optional (:calls :budget :demand))
     (:type "retry"
-     :required (:payload))
+     :required (:payload)
+     :optional (:model))
     (:type "cancel"
      :required (:payload))
     (:type "spawn"
