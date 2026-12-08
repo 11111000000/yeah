@@ -23,6 +23,12 @@
 ;; does not hold the run: the call is answered with the handle of the job,
 ;; the job lives on, and the run that started it cancels the job when the run
 ;; ends.
+;;
+;; A job that was handed over still has to tell the run how it ended: the
+;; tool `job-wait' waits for the settlement of the job, and the settlement
+;; itself answers the wait.  The wait is an event and not a poll -- no
+;; command sleeps, no output is watched -- so a long check that is quiet on
+;; its pipe can still deliver its verdict to the model that started it.
 
 ;;; Code:
 
@@ -45,6 +51,11 @@ the shape of the handover with a wait of one second.")
 A job that outlives the call does not hold the run: the answer of the call
 names the job, the run reads it with `job-status' and `job-read', and the
 run cancels the job when the run ends.")
+
+(defconst yeah-process--wait-default 300
+  "Default bound of one `job-wait', in seconds, when nobody names one.
+The bound of the wait is not the life of the job: a wait that ends before
+the job answers with its handle, and the wait may be asked for again.")
 
 (defconst yeah-process--output-limit 32768
   "Maximum number of characters one job read may hand to the model.
@@ -90,7 +101,8 @@ handover of its handle."
   (output "")
   result
   (settled nil)
-  (answered nil))
+  (answered nil)
+  (waiters nil))
 
 (defun yeah-process--new-id ()
   "Allocate an ID that is not present in the job registry."
@@ -200,14 +212,15 @@ and the output of a job stays the output of the job."
 (defun yeah-process--handover (job)
   "Answer the call of JOB with the handle of the job that is still running.
 The job lives on: the run that started it reads the job with `job-status'
-and `job-read', and cancels it when the run ends.  The answer of the call
-is the handle and not the output of a command that has not finished."
+and `job-read', waits for its end with `job-wait', and cancels it when the
+run ends.  The answer of the call is the handle and not the output of a
+command that has not finished."
   (unless (yeah-process--job-settled job)
     (unless (yeah-process--job-answered job)
       (setf (yeah-process--job-answered job) t)
       (funcall (yeah-process--job-done job)
                (yeah-process--answer job (yeah-process--output job)
-                                     "still running; read it with job-status and job-read")))))
+                                     "still running; read it with job-status and job-read, and wait for its end with job-wait")))))
 
 (defun yeah-process--settle (job status exit timed-out &optional kill)
   "Settle JOB with STATUS, EXIT, and TIMED-OUT unless it already settled.
@@ -258,6 +271,18 @@ handle of the job keeps that answer.  Return the job's result."
       (unless (yeah-process--job-answered job)
         (setf (yeah-process--job-answered job) t)
         (funcall (yeah-process--job-done job) (yeah-process--job-result job)))
+      ;; The waits are told by the settlement itself: a wait that is still
+      ;; standing when the job ends answers with the result of the job, so
+      ;; the verdict of a handed-over job reaches the model that asked for
+      ;; it.  Each waiter is removed before it answers, and a waiter whose
+      ;; own bound expired first is no longer here.
+      (let ((waiters (yeah-process--job-waiters job)))
+        (setf (yeah-process--job-waiters job) nil)
+        (dolist (waiter waiters)
+          (let ((timer (cdr waiter)))
+            (when timer
+              (cancel-timer timer)))
+          (funcall (car waiter) (yeah-process--job-result job))))
       (yeah-process--job-result job))))
 
 (defun yeah-process--arm-idle-timer (job)
@@ -446,6 +471,51 @@ only when the job has settled and this read reaches the end of its output."
                (yeah-process--state-text job)))
       result)))
 
+(defun yeah-process--wait-expire (job waiter)
+  "Answer WAITER of JOB with the handle of the still-running job.
+The wait is over, and the job is not: the waiter is removed from the job
+before it answers, so a settlement that follows does not answer it twice."
+  (setf (yeah-process--job-waiters job)
+        (remove waiter (yeah-process--job-waiters job)))
+  (let ((timer (cdr waiter)))
+    (when timer
+      (cancel-timer timer)))
+  (funcall (car waiter)
+           (yeah-process--answer job (yeah-process--output job)
+                                 "still running; call job-wait again")))
+
+(defun yeah-process-job-wait (args done)
+  "Wait for a Bash ARGS job and eventually call DONE exactly once.
+ARGS contains the job ID and an optional TIMEOUT in seconds.  A job that
+has settled answers immediately with its result -- its state, its exit
+code and its output.  A job that is still running answers when it settles,
+or with its handle when the wait is over; the wait may then be asked for
+again.  The wait is told by the job and not by a poll: no command sleeps
+and no output is watched."
+  (yeah-process--list-length args "job-wait" 1 2)
+  (let ((id (nth 0 args))
+        (timeout (or (nth 1 args) yeah-process--wait-default)))
+    (unless (stringp id)
+      (signal 'user-error (list "yeah-process-job-wait: id must be a string")))
+    (unless (functionp done)
+      (signal 'user-error (list "yeah-process-job-wait: done must be a function")))
+    (unless (and (integerp timeout) (> timeout 0))
+      (signal 'user-error
+              (list "yeah-process-job-wait: timeout must be a positive integer")))
+    (when (> timeout yeah-process--job-timeout-limit)
+      (signal 'user-error
+              (list (format "yeah-process-job-wait: the timeout must not be longer than %d seconds"
+                            yeah-process--job-timeout-limit))))
+    (let ((job (yeah-process--lookup id "job-wait")))
+      (if (yeah-process--job-settled job)
+          (funcall done (yeah-process--job-result job))
+        (let* ((waiter (cons done nil))
+               (timer (run-at-time timeout nil
+                                   (lambda ()
+                                     (yeah-process--wait-expire job waiter)))))
+          (setcdr waiter timer)
+          (push waiter (yeah-process--job-waiters job)))))))
+
 (defun yeah-process-job-cancel (id)
   "Cancel ID's live managed process and settle it as cancelled.
 Only the process created by Yeah is deleted.  No descendant termination or
@@ -473,7 +543,7 @@ without changing its status."
   (list
    (list :name "bash"
          :description (format
-                       "Run a command asynchronously with sh -c and bounded output. The command may run for at most %d seconds; the call waits for the job for at most %d seconds, and a command that is still running then answers with the id of its job. Every answer names the job and its state: read the job with `job-status' and `job-read' instead of waiting for it with `sleep'."
+                       "Run a command asynchronously with sh -c and bounded output. The command may run for at most %d seconds; the call waits for the job for at most %d seconds, and a command that is still running then answers with the id of its job. Every answer names the job and its state: read the job with `job-status' and `job-read', and wait for its end with `job-wait', instead of waiting for it with `sleep'."
                        yeah-process--job-timeout-limit yeah-process--call-wait)
          :input (list (list :name "command" :type 'string)
                       (list :name "timeout" :type 'integer :duration t :optional t)
@@ -498,8 +568,16 @@ without changing its status."
                       (list :name "limit" :type 'integer :optional t))
          :kind "execute"
          :risk "read"
-         :output-limit yeah-process--output-limit
+        :output-limit yeah-process--output-limit
          :handler #'yeah-process-job-read)
+   (list :name "job-wait"
+         :description "Wait for a job to settle, up to TIMEOUT seconds, and return its final state, exit code and a bounded output excerpt. The wait is told by the job when it ends, not by a poll: no command sleeps and no output is watched. A job that is still running when the wait is over answers with the handle of the job; call job-wait again. This is how a long check that is quiet on its pipe delivers its verdict to the session that started it."
+         :input (list (list :name "id" :type 'string)
+                      (list :name "timeout" :type 'integer :duration t :optional t))
+         :kind "execute"
+         :risk "read"
+         :async t
+         :handler #'yeah-process-job-wait)
    (list :name "job-cancel"
          :description "Delete a job's managed process; descendants are not guaranteed to stop."
          :input (list (list :name "id" :type 'string))

@@ -1,0 +1,33 @@
+{
+  "id": "wave-i22",
+  "title": "the loop waits for the run it starts: job-wait is answered by the settlement of the job",
+  "intent": "The session of 2026-12-08 (the review of wave i21) started the method, the method finished green in 262 seconds, and the session never learned it: the bash tool stopped three quiet attempts, the fourth was detached, and nothing waited for the end of the job. The wave gives the kernel the road the session lacked. The job struct holds its waiters; job-wait registers one and is answered either by the settlement of the job (the verdict, the exit code and the output reach the model through the tool) or by the expiry of its own bound (the handle of the still-running job). The prompts of the interactive path and of ACP name the tool beside job-status and job-read, so the telling arrives before the first refusal. The claim the-verdict-of-a-run-reaches-the-session holds the whole road on a scripted session, and its control empties the waiters of the settlement so the wait stops delivering the verdict and the check fails.",
+  "touches": [
+    "lib/yeah-process.el",
+    "lib/yeah-gptel.el",
+    "lib/yeah-approval.el",
+    "tests/unit/test-yeah-process.el",
+    "tests/checks/check-a-session-waits-for-its-run-and-learns-its-verdict.el",
+    "tests/checks/check-the-model-is-told-what-to-do-with-a-job-id.el",
+    "spec.json",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "waves/wave-i22.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-a-session-waits-for-its-run-and-learns-its-verdict.el",
+    "./scripts/dev check tests/checks/check-the-model-is-told-what-to-do-with-a-job-id.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast",
+    "sh scripts/fixed-point-share"
+  ],
+  "claims": [
+    "the-verdict-of-a-run-reaches-the-session"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the control of the claim was amended after its first run -- the first pattern named a dolist over the field of the job while the code binds the list first, so the mutation changed nothing and the run answered inconclusive. The answer: the amendment is recorded by the method with its reason (the pattern that did not bite), the owner had approved the plan of the wave before the work began, and the new control empties the list the settlement walks -- the verifier then fails, and the run of the wave proves it. The second objection: the idle rule still stops a quiet command when the model asks for it, so the escape of the live session is still possible. The answer: the idle rule is the model's own bound and the trap log names it (ELISP_BEST_PRACTICES.md 11.25); the wave does not take the choice away -- it builds the road the choice never had, and the claim checks that the road delivers the verdict. The third objection: the command of the canary sleeps two seconds, and the repository forbids a runner that sleeps. The answer: the subject of the check is a run that is quiet while it works; the model holds no command that sleeps -- it waits with the tool, and the journal of the scripted session holds exactly one bash call.",
+  "refuted_by": "the canary of the verdict fails, or the control stops biting (the settlement no longer answers the wait), or the journal of the wait holds no exit code, or the prompts of either path stop naming job-wait",
+  "note": "Measurements. The claim: gate-fast executes it in 15.6 s, the verifier passes (the scripted session hands the quiet command over, waits with job-wait, and the tool-end of the wait carries the exit code 7 and the output of the run), and the negative control is proven: subject changed, verifier failed (the empty waiters starve the wait of its verdict). The unit tests: 9 tests of the process module, three of them new (the verdict of a handed-over job, the settled answer without a timer, the expiry with the handle), all pass in 4.2 s. The prompts: both the interactive and the ACP path name job-wait (the extended check of the telling, 777 ms). The standing numbers after the wave: 48 active claims -- 29 bound to a canary, 18 to a unit test, one to the byte-compilation (./scripts/dev map, 2026-12-08); the fixed-point share 1 of 11 marked waves, 9.1% (sh scripts/fixed-point-share, 2026-12-08) -- the wave is counted in the denominator, as every wave of the epoch is.",
+  "made_by": "codex"
+}
