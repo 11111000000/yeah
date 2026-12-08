@@ -122,7 +122,7 @@ is; anything else prints as it reads."
    (t (list (yeah-approval--one-line arguments)))))
 
 (defun yeah-approval--choice-line ()
-  "Return the line of clickable choices of the current offers.
+  "Return the line of clickable choices the view answers with.
 An answer without a command of its own stays a plain line, never a
 button that does nothing."
   (mapconcat
