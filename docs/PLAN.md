@@ -383,6 +383,34 @@ reads a resource, and the journal records both calls.
   edit, while the check of the task passed.  The check of the benchmark is the
   arbiter.
 
+**The loop, and the run it starts.**
+
+- A session that starts a long check cannot see its verdict.  The `bash`
+  tool stops a command that is quiet on its pipe -- the live session of
+  2026-12-08 lost three attempts of the method that way, and a run whose
+  output is redirected to a file is quiet on the pipe forever; the job
+  tools see the run, but nothing waits for its end, and nothing returns
+  the exit of the run to the context of the model.  That session escaped
+  into a detached process (`setsid nohup`) and a loop of sleep-and-tail
+  polls, and its liveness check (`pgrep -f 'mathc run'`) matched its own
+  command line: it answered RUNNING four times over a log whose line
+  count was frozen, while the run had finished green in 262 seconds
+  (47 of 47 claims, `.math/v7/runs.jsonl`).  The journal is
+  `session-2-8cbebf` and the reading is
+  `docs/SESSION-REVIEW-2026-12-08.md`.  The repair is a wave of the
+  loop: a run the session starts is waited for inside the turn, and its
+  verdict reaches the model through a tool.
+- The thinking of the model is the road to the answer, and the wire does
+  not show it.  The journal keeps bounded excerpts (~2 KiB) written at
+  the end of a request, and the projection of `lib/yeah-acp.el` sends
+  "waiting for the provider" as a thought chunk at the start of every
+  request.  A live client watches the placeholder and not the thinking;
+  a replay of the journal shows the excerpts and not the placeholder.
+  The observation of the owner and the reading are
+  `docs/SESSION-REVIEW-2026-12-08.md`.  The repair is a wave of the
+  wire: the reasoning travels as it is produced, and the placeholder
+  yields to the first thought.
+
 **The product.**
 
 - A real editor (an agent-shell, or a person's Emacs) against a live provider:
@@ -417,14 +445,25 @@ the integration with Paseo (docs/PASEO-INTEGRATION.md) and are still open.
 - The model of a session cannot be changed over the wire: neither
   `session/set_model` nor `session/set_config_option` exists, so an
   orchestrator cannot choose the model of a run.
-- The `mcpServers` of a session are ignored: the tools of an MCP server that a
-  client names do not reach the model.
+- The `mcpServers` of a session are imported since the waves 42, 43 and
+  66: a client names a server, and the session gets its tools; the live
+  session of 2026-12-07 used them.  The older text of this line said
+  they are ignored, and it was wrong (the correction of
+  `docs/STATUS.md` §3, 2026-12-07); the gaps that remain are written in
+  `docs/PASEO-INTEGRATION-PLAN.md`.
 - The `tool_call` of the wire names the tool and carries what it was called
   with and what it returned (`rawInput` and `rawOutput`), but no `kind`: a
   client that renders the call of a tool by its kind — a read, an edit, a
   shell — sees the name of the tool and nothing else.  The arguments of a
   call are positional, so a client that looks for named fields (`path`,
   `oldText`, `query`) does not find them.
+- The thinking of the model does not travel as it is produced: the journal
+  records bounded excerpts at the end of a request, and the wire sends
+  "waiting for the provider" as a thought chunk at the start of every
+  request, so a client that renders Thinking shows the placeholder through
+  the whole wait (the observation of the owner of 2026-12-08,
+  `docs/SESSION-REVIEW-2026-12-08.md`; the repair is named in the section
+  "The loop, and the run it starts" above).
 - The process of the server outlives the agent.  A client that keeps the pipe
   of the server open after the last turn leaves an Emacs process alive, and
   some of those processes burn half a core in a tight loop of userspace: one

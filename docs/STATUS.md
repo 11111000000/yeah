@@ -347,6 +347,17 @@ list:
   The plan of the repair of the mixed message is
   `docs/PLAN-USABLE-2026-11.md` §1.1, and the verdict of a research-only
   run that never changes a file is a decision of the owner.
+- **The loop and the run it starts.** A session that starts a long check
+  cannot see its verdict: the `bash` tool stops a command that is quiet
+  on its pipe (the live session of 2026-12-08 lost three attempts of the
+  method that way), the job tools see the run but nothing waits for its
+  end, and the exit of the run does not return to the context of the
+  model. That session escaped into a detached process and a polling loop
+  whose liveness check matched its own command line — the run finished
+  green in 262 s and the session never learned it
+  (`docs/SESSION-REVIEW-2026-12-08.md`). The repair is the wave of the
+  loop: the verdict of a run the session starts must reach the model
+  through a tool.
 - **The provider.** Decided by the owner on 2026-12-05 (az, recorded as
   the judgment claim `the-owner-decided-a-silenced-provider-is-a-failure`):
   a run the provider silenced counts as a failure of the agent, and the
@@ -373,7 +384,12 @@ list:
 - **The wire as an orchestrator sees it.** The `cwd` of a session does not
   reach the tools, the model and the permission profile cannot be changed
   over the wire, and the outcome of a run does not travel in
-  `session/update`. The `mcpServers` of a session are imported since the
+  `session/update`. The thinking of the model does not travel as it is
+  produced: the journal records bounded excerpts at the end of a request,
+  and the wire sends "waiting for the provider" as a thought chunk at
+  the start of every request, so a live client watches the placeholder
+  and not the thinking (the observation of the owner, 2026-12-08). The
+  `mcpServers` of a session are imported since the
   waves 42, 43 and 66, and the live session of 2026-12-07 used them; the
   older text of this line said they are ignored, and it was wrong. The
   gaps are written down in `docs/PASEO-INTEGRATION-PLAN.md`.
@@ -401,12 +417,12 @@ What was measured on 2026-12-03, on the tree that carries this file (the numbers
 |---|---|---|
 | The unit tests of the kernel | 624 tests, 624 results as expected, 0 unexpected, 15.2 s (2026-12-05) | `./scripts/dev ert tests/unit/*.el` |
 | The skills | 13 unit tests and 1 canary pass: discovery reads only the catalog, the product and ACP system prompts carry it, activation reads `SKILL.md`, a resource is read as a file, the metadata map and allowed-tools list are parsed, and both calls are journaled (2026-12-05) | `./scripts/dev ert tests/unit/test-yeah-skill.el && ./scripts/dev check tests/checks/check-a-skill-loads-progressively-and-is-recorded.el` |
-| The claims of the standing specification | 42 active claims (2026-12-07): 27 are bound to a canary of `tests/checks`, 14 to a unit test, and one to the byte-compilation; the time-values claim of wave i19 is active, and the map is two claims over the advisory budget of 40 that wave 165 named an open decision of the owner — trimming it is the owner's, not the agent's | `./scripts/dev map` |
-| The verdict of the method | green on 2026-12-07 (after wave i20 and the release of 0.10.2): every one of the 42 active claims holds, and the control of every one of them was shown to bite; the map itself names the two active claims that exceed the advisory budget of 40 | `./scripts/dev gate` |
+| The claims of the standing specification | 47 active claims (2026-12-08): 28 are bound to a canary of `tests/checks`, 18 to a unit test, and one to the byte-compilation; the map is seven claims over the advisory budget of 40 that wave 165 named an open decision of the owner — trimming it is the owner's, not the agent's | `./scripts/dev map` |
+| The verdict of the method | green on 2026-12-08: every one of the 47 active claims holds, and the control of every one of them was shown to bite. The evidence was bound by the run of the method that the live session `session-2-8cbebf` started detached (47 of 47 claims, wall 262 s, `docs/SESSION-REVIEW-2026-12-08.md`) and read back with the map on the same tree; the map itself names the claims that exceed the advisory budget of 40 | `./scripts/dev map` |
 | The transport to a live model | HTTP 200, the answer was a call of a tool; model MiniMax-M3.1-Flash, host api.minimax.io | `YEAH_TEST_KEY=$MINIMAX_API_KEY YEAH_TEST_HOST=api.minimax.io YEAH_TEST_MODEL=MiniMax-M3.1-Flash emacs -Q --batch -L lib -L . -L /home/az/.emacs.d/elpa/gptel-20261104.2111 -l tests/live/live-model-call.el` |
 | A live coding task | the file was repaired (`(+ a b)`), the test of the project passes, and the run ended in the state `completed`: the model called `finish` in the third turn.  The run of 2026-11-29 ended in the state `failed` with the work done, because the model described its next step three times instead of finishing | `emacs -Q --batch -L lib -L . -L .../gptel-20261104.2111 -l tests/live/live-coding-task.el` |
 | The task set of the benchmark | 21 tasks, including one skill task; every check fails on an untouched workspace, the filter selects exactly what it is asked for, and a run the provider stopped for its balance is recorded as `blocked`, not as a failure of the agent (2026-12-07) | `./scripts/dev bench` |
-| The fixed point | the share of the waves made through Yeah: 1 of 9 marked waves, 11.1% (2026-12-07; wave i20 is the first wave made through the kernel — a live session edited `tests/live/live-model-call.el`, verified the change with its own bash, reviewed its diff with the git tools and called `finish`; the journal is `~/.local/share/yeah/projects/3815da5…/sessions/wave-i19.jsonl`, 232 records, two runs, the first failed on the refusals of the review tools and is kept in the same journal) | `sh scripts/fixed-point-share` |
+| The fixed point | the share of the waves made through Yeah: 1 of 10 marked waves, 10.0% (2026-12-08, after wave i21; wave i20 is the first wave made through the kernel — a live session edited `tests/live/live-model-call.el`, verified the change with its own bash, reviewed its diff with the git tools and called `finish`; the journal is `~/.local/share/yeah/projects/3815da5…/sessions/wave-i19.jsonl`, 232 records, two runs, the first failed on the refusals of the review tools and is kept in the same journal) | `sh scripts/fixed-point-share` |
 | The check of the three placements | 11.4 s (it used to hang past the limit of 120 s: the boundary of the workspace refused the path of the scenario, and the fake model called the refused tool again) | `./scripts/dev check tests/checks/check-three-placements.el` |
 
 One of the claims is a judgment and not a fact:
