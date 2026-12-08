@@ -147,7 +147,7 @@
           (with-current-buffer buffer
             (should (string-match-p "hello" (buffer-string)))
             (should (string-match-p "changed" (buffer-string)))
-            (should-not (string-match-p "\\* Yeah\ndone" (buffer-string)))))
+            (should-not (string-match-p "\\* Yeah[^\n]*\ndone" (buffer-string)))))
       (yeah-journal-close journal))))
 
 (ert-deftest yeah-journal-driver-actions-are-called-once ()

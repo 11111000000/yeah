@@ -69,8 +69,9 @@
       (yeah-product-ask "hello"))
     (yeah-product-render buffer)
     (let ((text (with-current-buffer buffer (buffer-string))))
-      (should (string-match-p "\\* User\nhello" text))
-      (should (string-match-p "\\* Yeah\ndone" text))
+      ;; a heading may carry the clock its record wrote
+      (should (string-match-p "\\* User[^\n]*\nhello" text))
+      (should (string-match-p "\\* Yeah[^\n]*\ndone" text))
       (should buffer-read-only))))
 
 (ert-deftest yeah-product-doctor-does-not-print-secrets ()
