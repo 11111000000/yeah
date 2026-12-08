@@ -19,6 +19,10 @@
 ;; The bound now reports what was delivered: the info of the error
 ;; carries the character count, the byte count and the text itself, so
 ;; the run that retries can continue the answer instead of repeating it.
+;; Since wave i35 the info also names the model the request ran on: an
+;; answer that never settled never reached the callback that names the
+;; model, and a journal that cannot name the model of its stalls cannot
+;; count them per account.
 ;;
 ;; The gptel here is a FAKE: a request that writes two chunks of the
 ;; answer and then never answers.  No network, no provider, no installed
@@ -91,6 +95,11 @@
                        (equal whole (plist-get info :delivered-text)))
             (push (format "the error does not carry the delivered text: %S"
                           (plist-get info :delivered-text))
+                  failures))
+          (unless (and info
+                       (equal "global-model" (plist-get info :yeah-model)))
+            (push (format "the error does not name the model that stalled: %S"
+                          (plist-get info :yeah-model))
                   failures))
           (unless (equal chunks (list chunk-1 chunk-2))
             (push (format "the chunks of the stream did not reach on-chunk: %S"
