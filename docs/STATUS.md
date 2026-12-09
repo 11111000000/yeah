@@ -416,6 +416,16 @@ these words are named in §4.
   (97% of its 10 MB journal); the same road now lands as two or three
   records.  Measured 2026-12-09:
   `./scripts/dev check tests/checks/check-the-journal-folds-reasoning-deltas.el`.
+- The journal reads itself: `journal-query` answers mode `runs` (one
+  line per turn: boundaries, requests, tokens, terminal -- a turn the
+  service killed holds "the service ended"), mode `exits` (the reasons
+  of the deaths), and a window of `skip` and `limit` of the filtered
+  stream, streamed line by line; an empty optional number in the tool
+  registry takes the default instead of the refusal.  The live session
+  of 2026-12-09 fell to 21 bash-python heredocs and one refusal of
+  `last=""`; the same analysis now answers without a shell.  Measured
+  2026-12-09:
+  `./scripts/dev check tests/checks/check-journal-query-reads-runs-and-skips.el`.
 
 ## 3. What is open
 

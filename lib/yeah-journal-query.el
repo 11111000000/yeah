@@ -132,7 +132,156 @@ as a JSON object and not as an array of printed conses."
             (plist-get usage :cached)
             denied)))
 
-(defun yeah-journal-query-tool (&optional path type mode last)
+(defun yeah-journal-query--scan (path type fn)
+  "Stream the JSONL journal at PATH through FN, one record at a time.
+A record whose `type' is not TYPE (when TYPE is non-nil) is skipped, and
+a line that does not parse is skipped: the reader of a journal is not
+the writer of it.  FN receives the record and returns a non-nil value
+to stop the scan.  The file is read line by line and nothing
+accumulates: the live session of 2026-12-09 re-parsed its own 10 MB
+journal twenty-one times with python, because this reader could not
+skip or stop."
+  (catch 'yeah-journal-query-scan-done
+    (with-temp-buffer
+      (insert-file-contents path)
+      (goto-char (point-min))
+      (while (not (eobp))
+        (let ((line (buffer-substring-no-properties
+                     (line-beginning-position) (line-end-position))))
+          (when (> (length line) 0)
+            (let ((record (condition-case nil
+                              (json-parse-string line
+                                                 :object-type 'plist
+                                                 :array-type 'list
+                                                 :null-object nil
+                                                 :false-object :false)
+                            (error nil))))
+              (when (and record (listp record) (plist-get record :type)
+                         (or (null type)
+                             (equal (plist-get record :type) type)))
+                (when (funcall fn record)
+                  (throw 'yeah-journal-query-scan-done t))))))
+        (forward-line 1)))))
+
+(defun yeah-journal-query--runs (path)
+  "Return the run summaries the journal at PATH holds.
+One entry per turn_id, in the order the turns first appear: the
+boundaries, the requests, the tokens, and the terminal state -- the
+answer to \"how did my runs go\" that the live session of 2026-12-09
+paid twenty-one python heredocs for."
+  (let ((table (make-hash-table :test #'equal))
+        (order nil)
+        (service-ended nil))
+    (yeah-journal-query--scan
+     path nil
+     (lambda (record)
+       (let ((turn-id (plist-get record :turn_id)))
+         (when (equal (plist-get record :type) "service-exit")
+           ;; The exit does not name a turn: it names the end of every
+           ;; turn the journal still holds open.
+           (setq service-ended t))
+         (when (and turn-id (not (equal (plist-get record :type) "header")))
+           (let ((entry (gethash turn-id table)))
+             (unless entry
+               (setq entry (list :turn_id turn-id
+                                 :first (plist-get record :timestamp)
+                                 :last (plist-get record :timestamp)
+                                 :requests 0 :input 0 :output 0
+                                 :terminal nil))
+               (puthash turn-id entry table)
+               (setq order (cons turn-id order)))
+             (setq entry (plist-put entry :last (plist-get record :timestamp)))
+             (pcase (plist-get record :type)
+               ("request-started"
+                (setq entry (plist-put entry
+                                       :requests
+                                       (1+ (plist-get entry :requests)))))
+               ("usage"
+                (setq entry (plist-put entry
+                                       :input
+                                       (+ (plist-get entry :input)
+                                          (or (plist-get record :input) 0))))
+                (setq entry (plist-put entry
+                                       :output
+                                       (+ (plist-get entry :output)
+                                          (or (plist-get record :output) 0)))))
+               ("finish" (setq entry (plist-put entry :terminal "finish")))
+               ("turn-end"
+                (setq entry (plist-put entry
+                                       :terminal
+                                       (or (plist-get record :state) "ended"))))
+               ("service-exit"
+                (setq entry (plist-put entry :terminal "the service ended"))))
+             (when (and service-ended
+                        (null (plist-get entry :terminal)))
+               (setq entry (plist-put entry :terminal "the service ended")))
+             (puthash turn-id entry table))))
+       nil))
+    (nreverse
+     (mapcar
+      (lambda (turn-id)
+        (let ((entry (gethash turn-id table)))
+          ;; The exit of the service does not name a turn: every turn
+          ;; the journal holds open died with it.
+          (when (and service-ended (null (plist-get entry :terminal)))
+            (setq entry (plist-put entry :terminal "the service ended"))
+            (puthash turn-id entry table))
+          entry))
+      order))))
+
+(defun yeah-journal-query--exits (path)
+  "Return the exit records the journal at PATH holds.
+The records of `service-exit', `session-orphaned' and `turn-orphaned'
+carry the reasons of the deaths; the analysis of the live session of
+2026-12-09 wanted exactly this list and wrote python for it."
+  (let ((exits nil))
+    (yeah-journal-query--scan
+     path nil
+     (lambda (record)
+       (when (member (plist-get record :type)
+                     '("service-exit" "session-orphaned" "turn-orphaned"))
+         (push record exits))
+       nil))
+    (nreverse exits)))
+
+(defun yeah-journal-query--runs-text (path runs)
+  "Return the text that answers the runs question about PATH and RUNS."
+  (if (null runs)
+      (format "Journal %s holds no turns." path)
+    (concat
+     (format "%d turns in %s:\n" (length runs) path)
+     (mapconcat
+      (lambda (entry)
+        (format "%s: %s → %s, %d requests, %d in / %d out, %s"
+                (plist-get entry :turn_id)
+                (plist-get entry :first)
+                (plist-get entry :last)
+                (plist-get entry :requests)
+                (plist-get entry :input)
+                (plist-get entry :output)
+                (or (plist-get entry :terminal) "no terminal record")))
+      runs "\n"))))
+
+(defun yeah-journal-query--exits-text (path exits)
+  "Return the text that answers the exits question about PATH and EXITS."
+  (if (null exits)
+      (format "Journal %s holds no exit or orphan records." path)
+    (concat
+     (format "%d exit and orphan records in %s:\n" (length exits) path)
+     (mapconcat
+      (lambda (record)
+        (format "%s at %s: %s%s"
+                (plist-get record :type)
+                (plist-get record :timestamp)
+                (or (plist-get record :reason)
+                    (plist-get record :last-type)
+                    "")
+                (if (plist-get record :turn_id)
+                    (format " (turn %s)" (plist-get record :turn_id))
+                  "")))
+      exits "\n"))))
+
+(defun yeah-journal-query-tool (&optional path type mode last skip limit)
   "Answer a question about the journal at PATH by the fields of its schema.
 TYPE filters the records by their `type'.  MODE is `summary' by
 default, `count' for the number of the records TYPE names, or
@@ -158,17 +307,41 @@ no session was running, which was false."
                       all))
            (mode (or mode "summary")))
       (pcase mode
+        ("runs"
+         (let ((runs (yeah-journal-query--runs path)))
+           (yeah-result-ok
+            (yeah-journal-query--runs-text path runs)
+            (list :turns (length runs)
+                  :entries (mapcar
+                            (lambda (entry)
+                              (list :turn_id (plist-get entry :turn_id)
+                                    :first (plist-get entry :first)
+                                    :last (plist-get entry :last)
+                                    :requests (plist-get entry :requests)
+                                    :input (plist-get entry :input)
+                                    :output (plist-get entry :output)
+                                    :terminal (plist-get entry :terminal)))
+                            runs)))))
+        ("exits"
+         (let ((exits (yeah-journal-query--exits path)))
+           (yeah-result-ok
+            (yeah-journal-query--exits-text path exits)
+            (list :count (length exits)
+                  :records (mapcar #'yeah-result-json-safe exits)))))
         ("count"
          (yeah-result-ok
           (format "%d records of type %s in %s" (length records) type path)
           (list :count (length records) :type type :path path)))
         ("records"
-         (let* ((bounded (let ((n (or last
+         (let* ((bounded (let ((n (or limit last
                                       yeah-journal-query--records-limit)))
                            (if (and (numberp n) (> n 0))
                                (min n yeah-journal-query--records-limit)
                              yeah-journal-query--records-limit)))
-               (picked (last records (min (length records) bounded)))
+               (skipped (max 0 (or skip 0)))
+               (picked (last records
+                             (min (max (- (length records) skipped) 0)
+                                  bounded)))
                (text (mapconcat
                       (lambda (record)
                         ;; `json-serialize' answers with the bytes of
@@ -206,11 +379,13 @@ no session was running, which was false."
   (list
    (list :name "journal-query"
          :description
-         "Ask a question about a session journal (append-only JSONL) and answer by the fields of its schema, not by searching words. Modes: summary (counts by type, usage totals, denied decisions), count (the number of records of one type), records (the last records of one type). Without a path, the journal of the running session is read."
+         "Ask a question about a session journal (append-only JSONL) and answer by the fields of its schema, not by searching words. Modes: summary (counts by type, usage totals, denied decisions), count (the number of records of one type), records (a window of records of one type: skip and limit), runs (one line per turn: boundaries, requests, tokens, terminal state), exits (service-exit, session-orphaned and turn-orphaned records with their reasons). The read is streamed, not a whole-file parse. Without a path, the journal of the running session is read."
          :input (list (list :name "path" :type 'string :optional t)
                       (list :name "type" :type 'string :optional t)
                       (list :name "mode" :type 'string :optional t)
-                      (list :name "last" :type 'number :optional t))
+                      (list :name "last" :type 'number :optional t)
+                      (list :name "skip" :type 'number :optional t)
+                      (list :name "limit" :type 'number :optional t))
          :kind "read"
          :risk "read"
          :handler #'yeah-journal-query-tool)))

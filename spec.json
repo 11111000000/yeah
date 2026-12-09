@@ -8023,6 +8023,24 @@
       "register": "fact",
       "control": "sed -i 's/yeah-turn-reasoning-fold-limit 512/yeah-turn-reasoning-fold-limit 1/' lib/yeah-turn.el",
       "waiver": null
+    },
+    {
+      "id": "journal-query-reads-runs-and-skips",
+      "text": "journal-query reads its own journal by streaming: mode runs answers one line per turn with boundaries, requests, tokens and terminal; mode exits answers the reasons of the deaths; a window of skip and limit answers records of the filtered stream without holding the file; and an empty optional number takes the default instead of the refusal",
+      "scope": [ "lib/yeah-journal-query.el", "lib/yeah-tools.el", "tests/checks/check-journal-query-reads-runs-and-skips.el" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-journal-query-reads-runs-and-skips.el" }
+      ],
+      "falsifier": "an analysis of one session falls back to python heredocs that re-parse the whole journal, as the live session of 2026-12-09 fell twenty-one times, and a last=\"\" is refused by name",
+      "register": "fact",
+      "control": "sed -i 's/(\"runs\"/(\"runs-disabled\"/' lib/yeah-journal-query.el",
+      "waiver": null
     }
   ]
 }
