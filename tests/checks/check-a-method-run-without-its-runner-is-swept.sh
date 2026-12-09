@@ -37,14 +37,14 @@ trap cleanup EXIT
 
 # The orphan: a run of the method started by hand.  The words of the
 # command line name the method, the root, and the run.
-bash -c 'while :; do sleep 60; done' mathc --root "$run_root" run &
+bash -c 'while :; do sleep 1; done' mathc --root "$run_root" run &
 orphan_pid=$!
 
 # The run of a live pilot: the pilot is the parent of the run, and the
 # run names itself in a file, so the check can ask for it by pid.
 cat > "$tmp/inner.sh" <<INNER
 echo \$\$ > "$tmp/owned.pid"
-while :; do sleep 60; done
+while :; do sleep 1; done
 INNER
 cat > "$tmp/pilot.sh" <<OUTER
 bash "$tmp/inner.sh" mathc --root "$run_root" run &
