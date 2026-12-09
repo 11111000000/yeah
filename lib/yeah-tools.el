@@ -441,9 +441,21 @@ model and the types of the schema meet at this boundary."
                (pname (plist-get p :name))
                (ptype (plist-get p :type))
                (value (nth idx args))
-               (named (if (memq ptype '(number integer))
-                          (or (yeah-tools--string-number value) value)
-                        value)))
+               ;; An empty string in an optional number is the model's
+               ;; way of saying "the default, please": the live session
+               ;; of 2026-12-09 spent a refusal on `last=""' -- the rake
+               ;; its own quality plan had recorded a day before.  The
+               ;; empty string becomes nil, and nil passes where the
+               ;; argument is optional.
+               (named (cond
+                       ((and (memq ptype '(number integer))
+                             (stringp value)
+                             (string-empty-p (string-trim value))
+                             (>= idx req))
+                        nil)
+                       ((memq ptype '(number integer))
+                        (or (yeah-tools--string-number value) value))
+                       (t value))))
           (when (not (eq value named))
             (setcar (nthcdr idx coerced) named))
           (when (and named (not (yeah-tools--type-check named ptype)))

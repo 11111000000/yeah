@@ -16,6 +16,7 @@
 (require 'ert)
 (require 'cl-lib)
 (require 'yeah-journal-query)
+(require 'yeah-tools)
 
 (defconst yeah-journal-query-test--lines
   '("{\"type\":\"header\",\"id\":0,\"session_id\":\"s\"}"
@@ -115,6 +116,83 @@ and a bound that cut bytes cut the characters of those words in half."
     (let* ((result (yeah-journal-query-tool path))
            (details (plist-get (yeah-result-details result) :metadata)))
       (should (= (plist-get details :denied) 1)))))
+
+(defconst yeah-journal-query-test--turn-lines
+  '("{\"type\":\"header\",\"id\":0,\"session_id\":\"s\"}"
+    "{\"type\":\"turn-start\",\"id\":1,\"turn_id\":\"t1\",\"timestamp\":\"2026-12-09T10:00:00+0000\",\"prompt\":\"first\"}"
+    "{\"type\":\"request-started\",\"id\":2,\"turn_id\":\"t1\",\"timestamp\":\"2026-12-09T10:00:01+0000\"}"
+    "{\"type\":\"usage\",\"id\":3,\"turn_id\":\"t1\",\"input\":100,\"output\":20,\"cached\":0,\"timestamp\":\"2026-12-09T10:00:02+0000\"}"
+    "{\"type\":\"turn-end\",\"id\":4,\"turn_id\":\"t1\",\"timestamp\":\"2026-12-09T10:00:03+0000\",\"state\":\"completed\"}"
+    "{\"type\":\"turn-start\",\"id\":5,\"turn_id\":\"t2\",\"timestamp\":\"2026-12-09T11:00:00+0000\",\"prompt\":\"second\"}"
+    "{\"type\":\"request-started\",\"id\":6,\"turn_id\":\"t2\",\"timestamp\":\"2026-12-09T11:00:01+0000\"}"
+    "{\"type\":\"usage\",\"id\":7,\"turn_id\":\"t2\",\"input\":50,\"output\":7,\"cached\":0,\"timestamp\":\"2026-12-09T11:00:02+0000\"}"
+    "{\"type\":\"service-exit\",\"id\":8,\"timestamp\":\"2026-12-09T11:00:03+0000\",\"reason\":\"killed: a signal stopped the service while a client was connected\"}")
+  "A journal with two turns: one finished, one the service ended.")
+
+(defun yeah-journal-query-test--write-turns ()
+  "Write the two-turn journal to a temporary file and return its path."
+  (let ((path (make-temp-file "yeah-journal-turns" nil ".jsonl")))
+    (with-temp-buffer
+      (dolist (line yeah-journal-query-test--turn-lines)
+        (insert line "\n"))
+      (write-region (point-min) (point-max) path))
+    path))
+
+(ert-deftest yeah-journal-query-runs-names-the-turns ()
+  (let* ((path (yeah-journal-query-test--write-turns))
+         (result (yeah-journal-query-tool path nil "runs"))
+         (entries (plist-get (plist-get result :metadata) :entries)))
+    (unwind-protect
+        (progn
+          (should (= (length entries) 2))
+          (should (equal (plist-get (nth 0 entries) :turn_id) "t1"))
+          (should (equal (plist-get (nth 0 entries) :terminal) "completed"))
+          (should (= (plist-get (nth 0 entries) :requests) 1))
+          (should (= (plist-get (nth 0 entries) :input) 100))
+          (should (= (plist-get (nth 0 entries) :output) 20))
+          (should (equal (plist-get (nth 1 entries) :turn_id) "t2"))
+          (should (equal (plist-get (nth 1 entries) :terminal)
+                         "the service ended"))
+          (should (string-match-p "the service ended"
+                                  (plist-get result :content))))
+      (delete-file path))))
+
+(ert-deftest yeah-journal-query-window-skips-and-limits ()
+  (let* ((path (yeah-journal-query-test--write-turns))
+         (second (yeah-journal-query-tool path "usage" "records" nil 1 1))
+         (beyond (yeah-journal-query-tool path "usage" "records" nil 9 3)))
+    (unwind-protect
+        (progn
+          ;; The window skips the first usage and takes exactly one.
+          (should (string-match-p "50" (plist-get second :content)))
+          (should (not (string-match-p "100" (plist-get second :content))))
+          ;; A skip past the end answers no records.
+          (should (string-match-p "0 of 2 records" (plist-get beyond :content))))
+      (delete-file path))))
+
+(ert-deftest yeah-journal-query-exits-name-the-reasons ()
+  (let* ((path (yeah-journal-query-test--write-turns))
+         (result (yeah-journal-query-tool path nil "exits"))
+         (metadata (plist-get result :metadata)))
+    (unwind-protect
+        (progn
+          (should (= (plist-get metadata :count) 1))
+          (should (string-match-p "killed: a signal stopped the service"
+                                  (plist-get result :content))))
+      (delete-file path))))
+
+(ert-deftest yeah-journal-query-an-empty-number-takes-the-default ()
+  ;; The rake the live session of 2026-12-09 stepped on twice: last=""
+  ;; was refused by name.  The registry now treats an empty optional
+  ;; number as absent, and the tool answers with its default.
+  (let* ((path (yeah-journal-query-test--write-turns))
+         (spec (car (yeah-journal-query-tools))))
+    (unwind-protect
+        (let ((result (yeah-tools--validate-and-apply
+                       "journal-query" spec (list path "usage" "records" ""))))
+          (should (plist-get result :ok))
+          (should (string-match-p "records" (plist-get result :content))))
+      (delete-file path))))
 
 (provide 'test-yeah-journal-query)
 ;;; test-yeah-journal-query.el ends here
