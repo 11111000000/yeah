@@ -54,6 +54,11 @@ call and the end of the stream is the order of that path."
                                 (getenv \"YEAH_ACP_GPTEL\")))
               (when (and dir (not (string-empty-p dir)))
                 (add-to-list 'load-path dir)))
+            (dolist (prefix '(\"gptel\" \"transient\" \"compat\"))
+              (dolist (dir (file-expand-wildcards
+                            (concat (expand-file-name \"~/.emacs.d/elpa/\")
+                                    prefix \"-*\")))
+                (add-to-list 'load-path dir)))
             (require 'gptel)
             (require 'gptel-openai)
             (require 'gptel-openai-responses)
