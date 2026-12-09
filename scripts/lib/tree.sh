@@ -203,3 +203,120 @@ stop_tree() {
 stop_now() {
   stop_tree "$1" TERM
 }
+
+# The orphaned runs of the method: a run of the method of a root whose
+# runner is gone.
+#
+# A runner holds the lock of the root, starts the method, and stops it
+# when the run ends.  A method run that outlived its runner holds the
+# lock of a dead man: no limit bounds it, nobody stops it, and nobody
+# will ever read its verdict.  The next runner of the same root sweeps
+# it before it waits for the lock.  A run that descends from a live
+# runner is a run of that runner, and it is left alone: the runner
+# that owns it is the one that stops it.
+#
+# The runners are named by the words of their own command lines: the
+# pilot (`live-pilot'), the runner of the development loop
+# (`scripts/dev'), and the gate (`scripts/gate').  A method run
+# started by hand belongs to nobody, and a run that belongs to nobody
+# is swept -- the run of the method is waited for, not watched, and a
+# run that nobody waits for is a corpse in the making.
+#
+# The candidates are the processes whose command line names the method
+# (a word whose basename begins with `mathc' -- the binary, the
+# executable of the build, the wrapper), runs the method (the word
+# `run' among the words) and names this root: the word after `--root',
+# resolved against the cwd of the process when it is relative, or the
+# cwd of the process itself when no `--root' is named.  PROC_ROOT
+# names a tree of fake processes for a check; a fake tree carries no
+# cwd, and a candidate that names no `--root' in a fake tree cannot be
+# placed and is left alone.
+#
+# The stop is the one stop of this file: the sweep calls stop_tree and
+# keeps no second way to stop a tree.
+sweep_orphan_method_runs() {
+  local root="$1" signal="${2:-TERM}"
+  local proc="${PROC_ROOT:-/proc}"
+  local real_root file pid word cmdline parent cand_root cwd
+  local -a args
+  local depth is_method is_run next_is_root owned
+  real_root="$(realpath -m -- "$root" 2>/dev/null || printf '%s' "$root")"
+  for file in "$proc"/[0-9]*/cmdline; do
+    pid="${file%/*}"
+    pid="${pid##*/}"
+    case "$pid" in
+      ''|*[!0-9]*) continue ;;
+    esac
+    [ "$pid" = "$$" ] && continue
+    # the words of the command line; a process that is gone while it
+    # is read is left alone, and the stderr of the redirection is
+    # silenced first: a candidate that is gone is a quiet miss, not a
+    # cry of the scan
+    mapfile -d '' -t args 2>/dev/null < "$file" || continue
+    [ "${#args[@]}" -gt 0 ] || continue
+    # the method: a word whose basename begins with `mathc'
+    is_method=0
+    for word in "${args[@]}"; do
+      case "${word##*/}" in
+        mathc*) is_method=1; break ;;
+      esac
+    done
+    [ "$is_method" -eq 1 ] || continue
+    # the run: the word `run' among the words
+    is_run=0
+    for word in "${args[@]}"; do
+      if [ "$word" = "run" ]; then is_run=1; break; fi
+    done
+    [ "$is_run" -eq 1 ] || continue
+    # the root of the candidate: the word after `--root', or the cwd
+    # of the process
+    cand_root=""
+    next_is_root=0
+    for word in "${args[@]}"; do
+      if [ "$next_is_root" -eq 1 ]; then
+        cand_root="$word"
+        break
+      fi
+      case "$word" in
+        --root) next_is_root=1 ;;
+        --root=*) cand_root="${word#--root=}" ;;
+      esac
+    done
+    if [ -n "$cand_root" ]; then
+      case "$cand_root" in
+        /*) ;;
+        *)
+          cwd="$(readlink "$proc/$pid/cwd" 2>/dev/null)" || continue
+          cand_root="$cwd/$cand_root"
+          ;;
+      esac
+    else
+      cand_root="$(readlink "$proc/$pid/cwd" 2>/dev/null)" || continue
+    fi
+    cand_root="$(realpath -m -- "$cand_root" 2>/dev/null)" || continue
+    [ "$cand_root" = "$real_root" ] || continue
+    # the runner: an ancestor whose command line names a runner.  The
+    # parent of a run whose runner is gone is the reaper of the host
+    # already, so the walk reads the ancestry as it is now.
+    owned=0
+    parent="$pid"
+    for ((depth = 0; depth < 64; depth++)); do
+      read_stat "$parent" || break
+      stat_fields_of "$stat_line" || break
+      parent="$stat_parent"
+      [ "$parent" = "0" ] && break
+      # an ancestor that is gone while the walk reads it is a quiet
+      # miss, not a cry of the scan
+      cmdline="$(tr '\0' ' ' 2>/dev/null < "$proc/$parent/cmdline")" || continue
+      case "$cmdline" in
+        *live-pilot*|*"scripts/dev run"*|*scripts/gate*)
+          owned=1
+          break
+          ;;
+      esac
+    done
+    [ "$owned" -eq 1 ] && continue
+    echo "tree: the method run $pid of $real_root has no live runner and is swept" >&2
+    stop_tree "$pid" "$signal"
+  done
+}
