@@ -13,26 +13,29 @@ import { readEnvFile, resolveEmacs, resolveGptelDir } from "../server/environmen
 import { acpCommand, launchEnv, type YeahLaunch } from "../server/yeah";
 import { repoPathFromEnv } from "../shared/paths";
 
-const keyFile = `${process.env.HOME ?? "/home/az"}/.config/yeah/live.env`;
+const keyFile = `${process.env.HOME ?? "/home/az"}/.config/yeah/live-glm.env`;
 const values = readEnvFile(keyFile);
 const launch: YeahLaunch = {
   emacs: resolveEmacs(),
   lib: path.join(repoPathFromEnv(), "lib"),
   gptel: resolveGptelDir(),
-  model: values.YEAH_TEST_MODEL ?? "glm-5.3-flash",
-  models: [values.YEAH_TEST_MODEL ?? "glm-5.3-flash"],
-  host: values.YEAH_TEST_HOST ?? "api.z.ai",
-  endpoint: "/api/v1/responses",
-  glmHost: "",
-  glmEndpoint: "",
-  glmModels: [],
+  accounts: [
+    {
+      id: "zai_2",
+      host: values.YEAH_TEST_HOST ?? "api.z.ai",
+      endpoint: "/api/v1/responses",
+      models: [values.YEAH_TEST_MODEL ?? "glm-5.3-flash"],
+      key: values.YEAH_TEST_KEY ?? "",
+    },
+  ],
+  defaultAccount: "zai_2",
   profile: "build",
   dataHome: "",
 };
 
 const [executable, ...args] = acpCommand(launch);
 const child = spawn(executable, [...args], {
-  env: launchEnv(launch, values.YEAH_TEST_KEY ?? ""),
+  env: launchEnv(launch),
   stdio: ["pipe", "pipe", "pipe"],
 });
 child.stderr.on("data", (chunk: Buffer) => process.stderr.write(`[emacs] ${chunk}`));

@@ -2,8 +2,8 @@
  * Запуск ACP-сервера Yeah: команда, окружение и формы.
  *
  * Всё живое форма берёт из окружения, а не из текста команды: путь к ядру,
- * каталог gptel, имя модели, хост и ключ приходят переменными `YEAH_ACP_*`.
- * Ключ провайдера в команду не попадает — он живёт в окружении процесса.
+ * каталог gptel, аккаунты и их ключи приходят переменными `YEAH_ACP_*`.
+ * Ключ аккаунта в команду не попадает — он живёт в окружении процесса.
  *
  * Модуль ничего не знает про библиотеки: тут только то, что нужно, чтобы
  * поднять ядро.  Сервисный путь плагина (server/service.ts) берёт отсюда
@@ -11,6 +11,20 @@
  * установленных зависимостей.
  */
 import path from "node:path";
+
+/** Аккаунт провайдера в запуске: бэкенд gptel и его модели. */
+export interface YeahAccountLaunch {
+  /** Имя аккаунта: префикс моделей на проводе (`zai_2/glm-5.3-flash`). */
+  id: string;
+  /** Хост провайдера. */
+  host: string;
+  /** Эндпоинт провайдера. */
+  endpoint: string;
+  /** Имена моделей аккаунта, как их знает бэкенд (без префикса). */
+  models: readonly string[];
+  /** Ключ аккаунта; пустое значение — аккаунта нет. */
+  key: string;
+}
 
 /** Пути и параметры, из которых собирается запуск ACP-сервера Yeah. */
 export interface YeahLaunch {
@@ -20,20 +34,10 @@ export interface YeahLaunch {
   lib: string;
   /** Каталог сборки gptel; пусто, если gptel на хосте нет. */
   gptel: string;
-  /** Имя модели, на которой сервер стартует. */
-  model: string;
-  /** Имена всех моделей, на которых сервер может вести сессию. */
-  models: readonly string[];
-  /** Хост провайдера. */
-  host: string;
-  /** Эндпоинт провайдера. */
-  endpoint: string;
-  /** Хост второго аккаунта (GLM); пусто — аккаунта нет. */
-  glmHost: string;
-  /** Эндпоинт второго аккаунта. */
-  glmEndpoint: string;
-  /** Модели второго аккаунта; пусто — аккаунта нет. */
-  glmModels: readonly string[];
+  /** Аккаунты провайдера: бэкенд gptel на каждый. */
+  accounts: readonly YeahAccountLaunch[];
+  /** Аккаунт по умолчанию: его первая модель ждёт новую сессию. */
+  defaultAccount: string;
   /** Профиль разрешений: `plan` запрещает, `build` спрашивает человека. */
   profile: "plan" | "workspace" | "build" | "auto";
   /** Каталог данных Yeah; пусто — умолчание ядра. */
@@ -44,15 +48,10 @@ export interface YeahLaunch {
 export const ENV = {
   lib: "YEAH_ACP_LIB",
   gptel: "YEAH_ACP_GPTEL",
-  model: "YEAH_ACP_MODEL",
-  models: "YEAH_ACP_MODELS",
-  host: "YEAH_ACP_HOST",
-  endpoint: "YEAH_ACP_ENDPOINT",
-  key: "YEAH_ACP_KEY",
-  glmHost: "YEAH_ACP_GLM_HOST",
-  glmEndpoint: "YEAH_ACP_GLM_ENDPOINT",
-  glmModels: "YEAH_ACP_GLM_MODELS",
-  glmKey: "YEAH_ACP_GLM_KEY",
+  /** Имена аккаунтов через запятую, в порядке каталога. */
+  accounts: "YEAH_ACP_ACCOUNTS",
+  /** Аккаунт по умолчанию: его первая модель ждёт новую сессию. */
+  defaultAccount: "YEAH_ACP_DEFAULT_ACCOUNT",
   profile: "YEAH_ACP_PROFILE",
   dataHome: "YEAH_ACP_DATA_HOME",
   /** Путь сокета, на котором сервис слушает ACP. */
@@ -60,22 +59,36 @@ export const ENV = {
 } as const;
 
 /**
+ * Имя переменной окружения аккаунта.
+ *
+ * Идентификатор в верхнем регистре, не-буквы становятся подчёркиваниями:
+ * `zai_2` даёт `YEAH_ACP_ACCOUNT_ZAI_2_HOST` и соседей.  Форма запуска
+ * строит имя тем же правилом из `id` — контракт двух сторон.
+ */
+export function accountEnvName(
+  id: string,
+  field: "HOST" | "ENDPOINT" | "MODELS" | "KEY",
+): string {
+  const san = id.toUpperCase().replace(/[^A-Z0-9]/g, "_");
+  return `YEAH_ACP_ACCOUNT_${san}_${field}`;
+}
+
+/**
  * Форма запуска Emacs.
  *
- * Порядок важен: сначала путь поиска модулей, потом gptel и бэкенд модели,
- * потом ядро Yeah и профиль разрешений, и только потом сервер ACP.
+ * Порядок важен: сначала путь поиска модулей, потом gptel и бэкенды
+ * аккаунтов, потом ядро Yeah и профиль разрешений, и только потом сервер ACP.
  *
  * Пустая переменная окружения — это отсутствие значения, а не значение:
  * пустой каталог в `load-path` и пустой каталог данных ломают ядро.
  *
- * Бэкенд модели знает все модели, на которых сервер может вести сессию:
- * модель сессии меняется по проводу, и gptel берёт только ту модель, которую
- * знает его бэкенд.  Поэтому список моделей — это то, что бэкенд принял, а
- * не одна модель запуска.
+ * Каждый аккаунт получает свой бэкенд gptel и маршруты своих моделей:
+ * модель сессии меняется по проводу, и gptel берёт только ту модель,
+ * которую знает бэкенд её аккаунта.
  */
 /**
- * Настройка ядра в процессе сервера: путь поиска модулей, gptel и бэкенд
- * модели, профиль прав.
+ * Настройка ядра в процессе сервера: путь поиска модулей, gptel и бэкенды
+ * аккаунтов, профиль прав.
  *
  * Настройка одна и та же для обоих размещений: и для сервера на stdio, и для
  * сервиса на сокете.  Различается только последняя строка формы — куда
@@ -90,92 +103,82 @@ const CORE_SETUP = `  (dolist (dir (list (getenv "${ENV.lib}") (getenv "${ENV.gp
   (require 'gptel)
   (require 'gptel-openai)
   (require 'gptel-openai-responses)
-  (let ((model (getenv "${ENV.model}"))
-        (host (getenv "${ENV.host}"))
-        (endpoint (getenv "${ENV.endpoint}"))
-        (profile (getenv "${ENV.profile}"))
-        (key (getenv "${ENV.key}"))
-        (names (let ((raw (getenv "${ENV.models}")))
-                 (let ((split (if (and raw (not (string-empty-p raw)))
-                                  (split-string raw "," t "[ \\t]+")
-                                nil)))
-                   (if split
-                       split
-                     (list "glm-5.3-flash"))))))
-    (setq gptel-backend
-          (let ((api-host (if (and host (not (string-empty-p host))) host "api.z.ai"))
-                (api-endpoint (if (and endpoint (not (string-empty-p endpoint)))
-                                  endpoint
-                                "/api/v1/responses")))
-            (if (string-match-p "responses" api-endpoint)
-                (gptel-make-openai-responses "paseo"
-                  :host api-host
-                  :endpoint api-endpoint
-                  :key key
-                  :models (mapcar #'intern names)
-                  :stream t)
-              (gptel-make-openai "paseo"
-                :host api-host
-                :endpoint api-endpoint
-                :key key
-                :models (mapcar #'intern names)
-                :stream t))))
-  (setq gptel-model
-          (intern (if (and model (not (string-empty-p model)))
-                     model
-                   (car names))))
-  ;; Второй аккаунт — второй бэкенд и маршруты его моделей.  Модель, которую
-  ;; клиент называет с префиксом аккаунта (glm/glm-5.3-flash), ядро ведёт
-  ;; на бэкенде этого аккаунта под голым именем; имя без маршрута едет на
-  ;; бэкенд сервиса, как раньше.  Аккаунт без ключа или без моделей — не
+  (require 'yeah-model)
+  ;; Аккаунты провайдера: бэкенд gptel на каждый, и маршрут
+  ;; "<аккаунт>/<модель>" на каждую его модель.  Модель, которую клиент
+  ;; называет с префиксом аккаунта (zai_2/glm-5.3-flash), ядро ведёт на
+  ;; бэкенде этого аккаунта под голым именем.  Имя переменных аккаунта
+  ;; строит то же правило, что пишет окружение: идентификатор в верхнем
+  ;; регистре, не-буквы в "_".  Аккаунт без ключа или без моделей — не
   ;; аккаунт: пустая переменная окружения значит отсутствие значения.
-  (let ((glm-host (getenv "${ENV.glmHost}"))
-        (glm-endpoint (getenv "${ENV.glmEndpoint}"))
-        (glm-key (getenv "${ENV.glmKey}"))
-        (glm-raw (getenv "${ENV.glmModels}")))
-    (when (and glm-key (not (string-empty-p glm-key))
-               glm-host (not (string-empty-p glm-host))
-               glm-raw (not (string-empty-p glm-raw)))
-      (require 'yeah-model)
-      (let* ((glm-names (split-string glm-raw "," t "[ \t]+"))
-             (glm-api-endpoint (if (and glm-endpoint
-                                        (not (string-empty-p glm-endpoint)))
-                                   glm-endpoint
+  (setq yeah-model-backends nil)
+  (let ((ids (split-string (or (getenv "${ENV.accounts}") "") "," t "[ \\\\t]+"))
+        (default-id (getenv "${ENV.defaultAccount}"))
+        (first-backend nil)
+        (first-model nil))
+    (dolist (id ids)
+      (let* ((prefix (concat "YEAH_ACP_ACCOUNT_"
+                             (replace-regexp-in-string "[^A-Za-z0-9]" "_"
+                                                       (upcase id))))
+             (host (getenv (concat prefix "_HOST")))
+             (endpoint (getenv (concat prefix "_ENDPOINT")))
+             (key (getenv (concat prefix "_KEY")))
+             (raw (getenv (concat prefix "_MODELS"))))
+        (when (and key (not (string-empty-p key))
+                   raw (not (string-empty-p raw)))
+          (let* ((names (split-string raw "," t "[ \\\\t]+"))
+                 (api-host (if (and host (not (string-empty-p host)))
+                               host
+                             "api.z.ai"))
+                 (api-endpoint (if (and endpoint (not (string-empty-p endpoint)))
+                                   endpoint
                                  "/api/v1/responses"))
-             (glm-backend
-              (if (string-match-p "responses" glm-api-endpoint)
-                  (gptel-make-openai-responses "paseo-glm"
-                    :host glm-host
-                    :endpoint glm-api-endpoint
-                    :key glm-key
-                    :models (mapcar #'intern glm-names)
-                    :stream t)
-                (gptel-make-openai "paseo-glm"
-                  :host glm-host
-                  :endpoint glm-api-endpoint
-                  :key glm-key
-                  :models (mapcar #'intern glm-names)
-                  :stream t))))
-        (setq yeah-model-backends
-              (append
-               (mapcar (lambda (glm-name)
-                         (list :name (concat "glm/" glm-name)
-                               :backend glm-backend
-                               :model (intern glm-name)))
-                       glm-names)
-               yeah-model-backends)))))
-    (require 'yeah-perm)
-    (require 'yeah-acp)
-	    (dolist (rule (yeah-perm-profile (if (and profile (not (string-empty-p profile)))
-	                                         profile "build")))
-      (yeah-perm-rules-add rule)))
+                 (backend (if (string-match-p "responses" api-endpoint)
+                              (gptel-make-openai-responses (concat "paseo-" id)
+                                :host api-host
+                                :endpoint api-endpoint
+                                :key key
+                                :models (mapcar #'intern names)
+                                :stream t)
+                            (gptel-make-openai (concat "paseo-" id)
+                              :host api-host
+                              :endpoint api-endpoint
+                              :key key
+                              :models (mapcar #'intern names)
+                              :stream t))))
+            (unless first-backend (setq first-backend backend))
+            (unless first-model
+              (setq first-model (intern (concat id "/" (car names)))))
+            (setq yeah-model-backends
+                  (append yeah-model-backends
+                          (mapcar (lambda (name)
+                                    (list :name (concat id "/" name)
+                                          :backend backend
+                                          :model (intern name)))
+                                  names)))
+            (when (and default-id (string-equal id default-id))
+              (setq gptel-backend backend)
+              (setq gptel-model (intern (concat id "/" (car names)))))))))
+    ;; Сессия, которую никто не дал модели, едет на аккаунт по умолчанию;
+    ;; аккаунт по умолчанию без ключа — на первый живой аккаунт.
+    (unless (and (boundp 'gptel-backend) gptel-backend)
+      (setq gptel-backend first-backend))
+    (unless (and (boundp 'gptel-model) gptel-model)
+      (setq gptel-model first-model)))
+  (require 'yeah-perm)
+  (require 'yeah-acp)
+  (dolist (rule (yeah-perm-profile (let ((profile (getenv "${ENV.profile}")))
+                                     (if (and profile (not (string-empty-p profile)))
+                                         profile
+                                       "build"))))
+    (yeah-perm-rules-add rule))
 `;
 
 export const LAUNCH_FORM = `(progn${CORE_SETUP}
   (yeah-acp-serve))`;
 
 /**
- * Форма запуска сервиса: тот же бэкенд модели, но сервер слушает сокет.
+ * Форма запуска сервиса: те же бэкенды аккаунтов, но сервер слушает сокет.
  *
  * Путь сокета приходит в окружении: имя сокета — это имя сервиса, и плагин
  * знает его раньше, чем сервис поднимется.  Жизнь сервиса — это сокет жизни
@@ -198,16 +201,15 @@ export function serviceCommand(launch: YeahLaunch): readonly [string, ...string[
  * Окружение процесса ACP.
  *
  * За основу берётся окружение плагина, а поверх него — переменные запуска
- * ядра. Ключ провайдера попадает сюда из файла вне дерева репозитория и в
- * настройки плагина не попадает: значение не печатается и не сохраняется.
+ * ядра. Ключ аккаунта попадает сюда из файла вне дерева репозитория или из
+ * окружения демона и в настройки плагина не попадает: значение не печатается
+ * и не сохраняется.
  *
  * В `PATH` добавляется каталог Emacs: окружение демона не содержит профиля
  * Nix, а ядру нужен `bash` и `git` рядом с Emacs.
  */
 export function launchEnv(
   launch: YeahLaunch,
-  key: string,
-  glmKey = "",
   base: NodeJS.ProcessEnv = process.env,
 ): Record<string, string> {
   const env: Record<string, string> = {};
@@ -216,20 +218,16 @@ export function launchEnv(
   }
   env[ENV.lib] = launch.lib;
   env[ENV.gptel] = launch.gptel;
-  env[ENV.model] = launch.model;
-  env[ENV.models] = launch.models.join(",");
-  env[ENV.host] = launch.host;
-  env[ENV.endpoint] = launch.endpoint;
-  env[ENV.key] = key;
-  // Запуск без второго аккаунта — запуск, у которого этих полей нет:
-  // драйвер проверки и старые вызывающие передают запуск целиком, и пустая
-  // переменная окружения значит отсутствие значения, а не значение.
-  env[ENV.glmHost] = launch.glmHost ?? "";
-  env[ENV.glmEndpoint] = launch.glmEndpoint ?? "";
-  env[ENV.glmModels] = (launch.glmModels ?? []).join(",");
-  env[ENV.glmKey] = glmKey;
+  env[ENV.accounts] = launch.accounts.map((account) => account.id).join(",");
+  env[ENV.defaultAccount] = launch.defaultAccount;
   env[ENV.profile] = launch.profile;
   env[ENV.dataHome] = launch.dataHome;
+  for (const account of launch.accounts) {
+    env[accountEnvName(account.id, "HOST")] = account.host;
+    env[accountEnvName(account.id, "ENDPOINT")] = account.endpoint;
+    env[accountEnvName(account.id, "MODELS")] = account.models.join(",");
+    env[accountEnvName(account.id, "KEY")] = account.key;
+  }
   const emacsDir = path.dirname(launch.emacs);
   const currentPath = env.PATH ?? "";
   env.PATH = currentPath

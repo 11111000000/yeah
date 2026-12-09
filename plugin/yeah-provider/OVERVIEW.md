@@ -37,12 +37,14 @@ Settings live in the host settings of Paseo under Yeah:
 | `keyFile` | environment file that holds the provider key |
 | `dataHome` | data directory of Yeah; empty means the default of the kernel |
 
-The key of the model backend is never stored in the settings of Paseo and never
-reaches its configuration. It is read from the environment file named by
+The key of every model account is never stored in the settings of Paseo and
+never reaches its configuration. It is read from the account environment
+(`YEAH_ACP_KEY_<NAME>`), then from the environment file named by the account
 `keyFile`, which lives outside the repository of the kernel and is readable by
-its owner only, or from `YEAH_ACP_KEY` in the environment of the daemon. The
-value is passed to the Emacs process through the environment and is not
-printed or written to a log by the plugin.
+its owner only, then from the Z.ai keys of the daemon environment
+(`ZAI_API_KEY`, `ZAI2_API_KEY`, `ZAI3_API_KEY`). The value is passed to the
+Emacs process through the environment and is not printed or written to a log
+by the plugin. An account without a key is not published in the model catalog.
 There are two profiles here and they are not the same thing. The setting
 `profile` of the plugin chooses the profile of the process at launch
 (`YEAH_ACP_PROFILE`) and fills the standing rules of permissions of the

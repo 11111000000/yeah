@@ -21,13 +21,23 @@ const launch: YeahLaunch = {
   emacs: "/nix/store/whatever/bin/emacs",
   lib: path.join(repoPathFromEnv(), "lib"),
   gptel: "/home/az/.emacs.d/elpa/gptel-20261104.2111",
-  model: "MiniMax-M3.1-Flash",
-  models: ["MiniMax-M3.1-Flash", "MiniMax-M2"],
-  host: "api.minimax.io",
-  endpoint: "/v1/chat/completions",
-  glmHost: "api.z.ai",
-  glmEndpoint: "/api/v1/responses",
-  glmModels: ["glm-5.3-flash", "glm-5.3"],
+  accounts: [
+    {
+      id: "zai_2",
+      host: "api.z.ai",
+      endpoint: "/api/v1/responses",
+      models: ["glm-5.3-flash", "glm-5.3"],
+      key: "",
+    },
+    {
+      id: "zai_3",
+      host: "api.z.ai",
+      endpoint: "/api/v1/responses",
+      models: ["glm-5.3-flash"],
+      key: "",
+    },
+  ],
+  defaultAccount: "zai_2",
   profile: "build",
   dataHome: "",
 };
@@ -42,22 +52,45 @@ test("команда ACP — это Emacs в пакетном режиме и ф
 });
 
 test("форма запуска берёт живое из окружения, а не из текста команды", () => {
-  for (const name of [ENV.lib, ENV.gptel, ENV.model, ENV.models, ENV.host, ENV.endpoint, ENV.key, ENV.profile]) {
+  for (const name of [
+    ENV.lib,
+    ENV.gptel,
+    ENV.accounts,
+    ENV.defaultAccount,
+    ENV.profile,
+    "YEAH_ACP_ACCOUNT_",
+  ]) {
     assert.ok(LAUNCH_FORM.includes(name), `форма не читает ${name}`);
   }
-  assert.ok(!LAUNCH_FORM.includes("MiniMax-M3.1-Flash\n"), "модель вшита в форму");
+  assert.ok(!LAUNCH_FORM.includes("glm-5.3-flash\n"), "модель вшита в форму");
 });
 
-test("бэкенд знает все модели, на которых сервер может вести сессию", () => {
+test("каждый аккаунт знает свои модели, и маршрут несёт префикс аккаунта", () => {
   // Модель сессии меняется по проводу, а gptel берёт только ту модель,
-  // которую знает его бэкенд: список моделей — это то, что бэкенд принял.
+  // которую знает бэкенд её аккаунта.
   assert.ok(LAUNCH_FORM.includes(":models (mapcar #'intern names)"), "бэкенд знает одну модель");
-  assert.ok(LAUNCH_FORM.includes(ENV.models), "форма не читает список моделей");
+  assert.ok(
+    LAUNCH_FORM.includes(":name (concat id \"/\" name)"),
+    "маршрут не несёт префикс аккаунта",
+  );
+  assert.ok(LAUNCH_FORM.includes("_MODELS"), "форма не читает модели аккаунта");
 });
 
-test("эндпоинт выбирает Responses API, когда он про responses", () => {
+test("эндпоинт аккаунта выбирает Responses API, когда он про responses", () => {
   assert.ok(LAUNCH_FORM.includes("gptel-make-openai-responses"), "форма не знает Responses API");
-  assert.ok(LAUNCH_FORM.includes(ENV.endpoint), "форма не читает эндпоинт");
+  assert.ok(LAUNCH_FORM.includes("_ENDPOINT"), "форма не читает эндпоинт аккаунта");
+});
+
+test("аккаунт по умолчанию ждёт новую сессию, без него — первый живой", () => {
+  assert.ok(LAUNCH_FORM.includes(ENV.defaultAccount), "форма не читает аккаунт по умолчанию");
+  assert.ok(
+    LAUNCH_FORM.includes("(string-equal id default-id)"),
+    "форма не выбирает бэкенд аккаунта по умолчанию",
+  );
+  assert.ok(
+    LAUNCH_FORM.includes("first-backend"),
+    "форма не оставляет первый живой аккаунт запасным",
+  );
 });
 
 test("пустая переменная окружения — это отсутствие значения", () => {
@@ -68,39 +101,40 @@ test("пустая переменная окружения — это отсут
 
 test("ключ провайдера не попадает в команду", () => {
   const secret = "sk-test-secret-value";
-  const env = launchEnv(launch, secret, "sk-test-glm-value", {});
-  assert.equal(env[ENV.key], secret);
-  assert.equal(env[ENV.glmKey], "sk-test-glm-value");
-  assert.equal(env[ENV.glmModels], "glm-5.3-flash,glm-5.3");
+  const withKey: YeahLaunch = {
+    ...launch,
+    accounts: [
+      { ...launch.accounts[0]!, key: secret },
+      { ...launch.accounts[1]!, key: "sk-test-other-value" },
+    ],
+  };
+  const env = launchEnv(withKey, {});
+  assert.equal(env["YEAH_ACP_ACCOUNT_ZAI_2_KEY"], secret);
+  assert.equal(env["YEAH_ACP_ACCOUNT_ZAI_2_MODELS"], "glm-5.3-flash,glm-5.3");
+  assert.equal(env["YEAH_ACP_ACCOUNT_ZAI_3_MODELS"], "glm-5.3-flash");
+  assert.equal(env[ENV.accounts], "zai_2,zai_3");
+  assert.equal(env[ENV.defaultAccount], "zai_2");
   assert.ok(!acpCommand(launch).join(" ").includes(secret));
   assert.ok(!LAUNCH_FORM.includes(secret));
-  assert.ok(!LAUNCH_FORM.includes("sk-test-glm-value"));
+  assert.ok(!acpCommand(withKey).join(" ").includes(secret));
 });
 
 test("окружение запуска несёт пути ядра и профиль", () => {
-  const env = launchEnv(
-    { ...launch, profile: "plan", dataHome: "/tmp/yeah-data" },
-    "k",
-    "",
-    {},
-  );
+  const env = launchEnv({ ...launch, profile: "plan", dataHome: "/tmp/yeah-data" }, {});
   assert.equal(env[ENV.profile], "plan");
   assert.equal(env[ENV.dataHome], "/tmp/yeah-data");
   assert.equal(env[ENV.lib], launch.lib);
   assert.equal(env[ENV.gptel], launch.gptel);
-  assert.equal(env[ENV.model], launch.model);
-  assert.equal(env[ENV.models], "MiniMax-M3.1-Flash,MiniMax-M2");
-  assert.equal(env[ENV.host], launch.host);
 });
 
 test("запуск не мутирует окружение плагина", () => {
-  const before = process.env[ENV.key];
-  launchEnv(launch, "sk-test-secret-value", "", {});
-  assert.equal(process.env[ENV.key], before);
+  const before = process.env["YEAH_ACP_ACCOUNT_ZAI_2_KEY"];
+  launchEnv(launch, {});
+  assert.equal(process.env["YEAH_ACP_ACCOUNT_ZAI_2_KEY"], before);
 });
 
 test("каталог Emacs попадает в PATH", () => {
-  const env = launchEnv(launch, "k", "", { PATH: "/usr/bin" });
+  const env = launchEnv(launch, { PATH: "/usr/bin" });
   assert.equal(env.PATH, `/nix/store/whatever/bin${path.delimiter}/usr/bin`);
 });
 
