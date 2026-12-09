@@ -7945,6 +7945,30 @@
       "waiver": null
     },
     {
+      "id": "the-tool-call-after-the-stream-end-survives",
+      "text": "the tool calls of a request that follows the end of its stream reach the run: gptel hands the end of a stream to the callback and moves its machine to the tool state afterwards, so the call of the model arrives one tick after the end of the stream, and the request waits that tick instead of settling on the silence of the end of the stream",
+      "scope": [
+        "lib/yeah-gptel.el",
+        "tests/checks/check-a-tool-call-after-the-stream-end-survives.el",
+        "tests/unit/test-yeah-gptel.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-tool-call-after-the-stream-end-survives.el"
+        }
+      ],
+      "falsifier": "a request that ends its stream with a tool call settles before the call arrives, so the run sees an empty answer and never dispatches the tool the model asked for",
+      "register": "fact",
+      "control": "sed -i 's|(if (and stream (eq response t))|(if nil|' lib/yeah-gptel.el",
+      "waiver": null
+    },
+    {
       "id": "run-status-agrees-with-the-journal",
       "text": "the numbers the tool run-status names are the numbers the journal of the run holds: the settled requests are the usage records, and the tokens are their sums",
       "scope": [

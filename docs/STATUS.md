@@ -274,6 +274,18 @@ these words are named in §4.
   one block, and the source of gptel says otherwise).  The placeholder
   of the wait stays by the decision of 2026-12-05, and the pieces are
   bounded by the operator's limit (wave i23).
+- The tool calls of a request reach the run even when they follow the end
+  of its stream: gptel hands the end of a stream to the callback and moves
+  the machine of the request to the tool state afterwards, so the call of
+  the model arrives one tick later, and the transport waits that tick
+  instead of settling on the silence of the end of the stream (wave i39,
+  2026-12-09).  Before the wave the two attempts of the owner of the
+  morning of 2026-12-09 ended with sixteen empty answers and not one tool
+  call; the journals are `session-1-5081c6` and `session-2-16dc1f` of the
+  data home of the service.  Measured 2026-12-09:
+  `./scripts/dev check tests/checks/check-a-tool-call-after-the-stream-end-survives.el`
+  (green; red on the code before the wave and red under the control of the
+  claim).
 
 ### The wire
 
