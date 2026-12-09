@@ -7950,6 +7950,24 @@
       "register": "fact",
       "control": "sed -i 's/(equal type \"service-exit\") open-turn/nil/' lib/yeah-session.el",
       "waiver": null
+    },
+    {
+      "id": "the-silence-bound-covers-the-model-that-stalls",
+      "text": "the silence bound of one request covers glm-5.3-flash by the same entry that covers glm-5.3: a routed name of the cheap model answers a bound of 360 seconds, and a model no entry names keeps the default of 240",
+      "scope": [ "lib/yeah-gptel.el", "tests/checks/check-the-silence-bound-covers-flash.el" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "low",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-silence-bound-covers-flash.el" }
+      ],
+      "falsifier": "a routed name of glm-5.3-flash matches no entry of the alist and is aborted at the default 240 seconds while the provider still answers, as the live turns of 2026-12-08 14:58 and 15:55 were",
+      "register": "fact",
+      "control": "sed -i 's/\" . 360)/\" . 240)/' lib/yeah-gptel.el",
+      "waiver": null
     }
   ]
 }

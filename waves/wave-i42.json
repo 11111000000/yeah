@@ -1,0 +1,27 @@
+{
+  "id": "wave-i42",
+  "title": "the silence bound covers the model that stalls: flash keeps 360 seconds",
+  "intent": "The end anchor of the timeout alist named the senior model only: the regexp glm-5\\.3\\' does not match the routed name glm/glm-5.3-flash, so the cheap model the tests and the sessions of this host run on fell to the default of 240 seconds -- and the live turns of 2026-12-08 14:58 and 15:55 were flash turns the default aborted while the provider was still answering, each costing about four minutes of wall and a full re-request (the retried turn of 14:58 re-spent 60,600 input and 12,548 output tokens). The entry now covers both names with one regexp, glm-5\\.3\\(-flash\\)?\\', at the same measured 360 seconds, and a model no entry names keeps the default. The value stays the owner's to tune; the wave changes the coverage, not the policy.",
+  "touches": [
+    "lib/yeah-gptel.el",
+    "tests/unit/test-yeah-gptel.el",
+    "tests/checks/check-the-silence-bound-covers-flash.el",
+    "spec.json",
+    "docs/STATUS.md",
+    "waves/wave-i42.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-silence-bound-covers-flash.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "the-silence-bound-covers-the-model-that-stalls"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the value is the owner's to tune, and an agent does not set it. The answer: the plan of 2026-12-09 that the owner approved named this wave with the value 360 -- the measured minimum that would not have aborted the recorded turns -- and the docstring still says the values are the owner's; a later owner override rides the same alist. The second objection: flash is the cheap model, and 360 seconds of silence is a long time to wait before a retry. The answer: the bound follows the activity of the provider -- a request that keeps answering reasoning re-arms it -- so 360 is the price of the first silent minute and a half, not of the whole turn, and the two recorded aborts cost more wall than the extra patience ever would.",
+  "refuted_by": "a routed name of glm/glm-5.3-flash whose bound reads 240, or a bound of glm/glm-5.3 that moved off 360, or a stranger model that no longer answers the default 240",
+  "note": "Measurements. The check: green in 0.3 s on the tree of the wave; the control (the sed that lowers the entry to 240) turns it red (2026-12-09). The unit test of the bound pins all three names. The evidence of the stall: docs/TRANSPORT-INCIDENT-2026-12-08.md, the turns of 14:58:30 and 15:55:08, both 'the provider did not answer within 240 seconds', both glm/glm-5.3-flash.",
+  "made_by": "codex"
+}
