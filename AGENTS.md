@@ -258,8 +258,13 @@ function or module.
 ./scripts/dev run                   # execute checks and bind evidence
 ./scripts/dev gate                  # run, then map; exit code is the verdict
 # Opt-in real model call; credentials come from the environment:
-emacs -Q --batch -L lib -l tests/live/live-model-call.el
+emacs -Q --batch -L /path/to/gptel -L lib -l tests/live/live-model-call.el
 ```
+
+The gptel is not part of this repository: the path of it is named by the
+command (`/path/to/gptel` above is the installed package, for example
+`~/.emacs.d/elpa/gptel-20261104.2111`), and the live run asks a real model
+on the cheap GLM model (`glm-5.3-flash`).
 
 Every live model run of a test goes on the cheap GLM model
 (`glm-5.3-flash`): MiniMax is not a provider since 2026-12-08 (the owner

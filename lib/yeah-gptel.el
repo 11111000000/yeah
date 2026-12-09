@@ -450,6 +450,8 @@ answer travels as it arrives: it is the road, not the answer."
     (let* ((buffer (current-buffer))
           (settled nil)
           (timer nil)
+          (settle-timer nil)
+          (pending-answer nil)
           (chunks nil)
           (bound (yeah-gptel--timeout-bound model-name))
           (reason (and bound
@@ -502,11 +504,27 @@ answer travels as it arrives: it is the road, not the answer."
                    ;; tool-call answer settled the request, the timer was
                    ;; cancelled, and nothing bounded, retried or recorded
                    ;; the continuation.
+                   ;;
+                   ;; The end of a stream and the tool calls of the
+                   ;; request come in this order: gptel hands the end of
+                   ;; the stream to the callback and moves its machine to
+                   ;; the tool state afterwards, so the tool calls arrive
+                   ;; one tick later.  The end of the stream waits that
+                   ;; tick (the settle timer below): a request that ends
+                   ;; with a tool call must not settle as an empty answer
+                   ;; and leave the call of the model in the air -- the
+                   ;; live run of 2026-12-09 answered "read
+                   ;; https://example.com" with an empty answer four times
+                   ;; over and never ran the fetch the model had asked for.
+                   (when settle-timer
+                     (cancel-timer settle-timer)
+                     (setq settle-timer nil))
                    (when timer (cancel-timer timer))
-                   (let* ((text (and stream chunks
-                                     (apply #'concat
-                                            (nreverse
-                                             (copy-sequence chunks)))))
+                   (let* ((text (or pending-answer
+                                     (and stream chunks
+                                          (apply #'concat
+                                                 (nreverse
+                                                  (copy-sequence chunks))))))
                           (continued
                           (mapcar
                            (lambda (call)
@@ -529,7 +547,8 @@ answer travels as it arrives: it is the road, not the answer."
                              (plist-put
                               (if (listp info) (copy-sequence info) nil)
                               :yeah-streamed-text text))
-                       (setq chunks nil))
+                       (setq chunks nil
+                             pending-answer nil))
                      (yeah-gptel--callback
                       callback (cons 'tool-call continued)
                       info model-name)))
@@ -539,15 +558,48 @@ answer travels as it arrives: it is the road, not the answer."
                    (funcall arm)
                    (yeah-gptel--callback callback response info model-name))
                   (t
-                   (setq settled t)
                    (when timer (cancel-timer timer))
-                   (when (and stream (eq response t))
-                     ;; The stream ended: the answer is the chunks it
-                     ;; carried, and the callback hears it once, as one
-                     ;; answer, so the machine of the run needs no new
-                     ;; shape for a stream.
-                     (setq response (apply #'concat (nreverse chunks))))
-                   (yeah-gptel--callback callback response info model-name)))))))
+                   (let ((answer (if (and stream (eq response t))
+                                     ;; The stream ended: the answer is the
+                                     ;; chunks it carried, and the callback
+                                     ;; hears it once, as one answer, so the
+                                     ;; machine of the run needs no new
+                                     ;; shape for a stream.
+                                     (apply #'concat (nreverse chunks))
+                                   response)))
+                     (if (plist-get info :tool-use)
+                         (progn
+                           ;; The call of the model follows this answer:
+                           ;; gptel hands the end of a stream to the
+                           ;; callback and moves the machine of the request
+                           ;; to the tool state afterwards, so the call
+                           ;; arrives one tick later.  The answer waits
+                           ;; that tick, and the call cancels the wait -- a
+                           ;; request that settles before the call drops the
+                           ;; call of the model, and the live run of
+                           ;; 2026-12-09 answered "read
+                           ;; https://example.com" with an empty answer
+                           ;; four times over and never ran the fetch the
+                           ;; model had asked for.  The words the model
+                           ;; wrote before the call travel with the call,
+                           ;; so the wait loses nothing.
+                           (when settle-timer
+                             (cancel-timer settle-timer))
+                           (setq pending-answer answer)
+                           (setq settle-timer
+                                 (run-at-time
+                                  0 nil
+                                  (lambda ()
+                                    (setq settle-timer nil)
+                                    (unless settled
+                                      (setq settled t)
+                                      (yeah-gptel--callback
+                                       callback answer info model-name))))))
+                       ;; No call of the model follows this answer: the
+                       ;; answer is the answer.
+                       (progn
+                         (setq settled t)
+                         (yeah-gptel--callback callback answer info model-name))))))))))
         (funcall arm)
         (yeah-gptel--install-reasoning-advice)
         (condition-case err

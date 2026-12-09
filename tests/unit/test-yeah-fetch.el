@@ -58,10 +58,14 @@ a settled answer passes its own and drives the event loop itself."
                   ("file:///etc/passwd")
                   ("")
                   ("example.com")
-                  (42)))
+                  (42)
+                  ("https://example.com" 0)
+                  ("https://example.com" 1 -3)
+                  ("https://example.com" nil nil 999)))
     (should-error (yeah-fetch-test--call "fetch" args)
                   :type 'user-error))
-  (should-error (yeah-fetch-test--call "fetch" (list "https://example.com" 999))
+  (should-error (yeah-fetch-test--call
+                 "fetch" (list "https://example.com" nil nil 999))
                 :type 'user-error))
 
 (ert-deftest yeah-fetch-splits-the-transport-marker ()
@@ -113,6 +117,39 @@ a settled answer passes its own and drives the event loop itself."
     (should (equal (plist-get (plist-get result :metadata) :http) 404))
     (should (equal (plist-get result :content) "<html>not found</html>"))))
 
+(ert-deftest yeah-fetch-slices-the-body-by-offset-and-limit ()
+  "OFFSET and LIMIT cut the body the way `read' cuts a file."
+  (let ((result (yeah-fetch--present
+                 "https://example.com/"
+                 (yeah-result-ok
+                  "hello body\n[yeah-fetch http=200 bytes=10]"
+                  (list :status "exited" :exit 0 :duration 42))
+                 (list 7 4))))
+    (should (plist-get result :ok))
+    (should (equal (plist-get result :content) "body"))
+    (should (equal (plist-get (plist-get result :metadata) :offset) 7))
+    (should (equal (plist-get (plist-get result :metadata) :limit) 4))
+    (should (equal (plist-get (plist-get result :metadata) :body-chars) 10)))
+  ;; An offset past the body is refused with the size of the body.
+  (let ((result (yeah-fetch--present
+                 "https://example.com/"
+                 (yeah-result-ok
+                  "short\n[yeah-fetch http=200 bytes=5]"
+                  (list :status "exited" :exit 0 :duration 42))
+                 (list 100 5))))
+    (should-not (plist-get result :ok))
+    (should (string-prefix-p "Yeah-fetch: offset 100 exceeds"
+                             (plist-get result :error))))
+  ;; The metadata carries the length of the whole body: the model that
+  ;; wants the middle learns the size before it slices.
+  (let ((result (yeah-fetch--present
+                 "https://example.com/"
+                 (yeah-result-ok
+                  "hello body\n[yeah-fetch http=200 bytes=10]"
+                  (list :status "exited" :exit 0 :duration 42)))))
+    (should (plist-get result :ok))
+    (should (equal (plist-get (plist-get result :metadata) :body-chars) 10))))
+
 (ert-deftest yeah-fetch-answers-with-the-body-of-a-loopback-server ()
   "End to end: one local server, one curl, one bounded body."
   (skip-unless (executable-find "curl"))
@@ -150,13 +187,49 @@ a settled answer passes its own and drives the event loop itself."
       (when (process-live-p server)
         (delete-process server)))))
 
+(ert-deftest yeah-fetch-answers-with-a-slice-of-a-loopback-server ()
+  "End to end with an offset: the middle of a body is one call away."
+  (skip-unless (executable-find "curl"))
+  (let* ((server nil)
+         (port 0)
+         (result nil)
+         (answer "abcdefghij")
+         (done nil))
+    (unwind-protect
+        (progn
+          (setq server
+                (make-network-process
+                 :name "yeah-fetch-test-http"
+                 :server t
+                 :family 'ipv4
+                 :service t
+                 :noquery t
+                 :filter
+                 (lambda (connection _chunk)
+                   (process-send-string
+                    connection
+                    (format "HTTP/1.0 200 OK\r\nContent-Length: %d\r\nConnection: close\r\n\r\n%s"
+                            (length answer) answer))
+                   (delete-process connection))))
+          (setq port (process-contact server :service))
+          (yeah-fetch-test--call
+           "fetch" (list (format "http://127.0.0.1:%d/page" port) 4 3)
+           (lambda (answer-result)
+             (setq result answer-result done t)))
+          (should (yeah-fetch-test--pump done 30))
+          (should (plist-get result :ok))
+          (should (equal (plist-get result :content) "def"))
+          (should (equal (plist-get (plist-get result :metadata) :body-chars) 10)))
+      (when (process-live-p server)
+        (delete-process server)))))
+
 (ert-deftest yeah-fetch-names-the-bound-when-the-server-never-answers ()
   "A silent host is a bound, and the bound is honest: error, not pass."
   (skip-unless (executable-find "curl"))
   (let* ((result nil)
          (done nil))
     (yeah-fetch-test--call
-     "fetch" (list "http://192.0.2.1/nothing" 2)
+     "fetch" (list "http://192.0.2.1/nothing" nil nil 2)
      (lambda (answer-result)
        (setq result answer-result done t)))
     (should (yeah-fetch-test--pump done 60))

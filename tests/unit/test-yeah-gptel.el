@@ -307,7 +307,10 @@ summaries said MiniMax."
 
 (ert-deftest yeah-gptel-request-answers-once-with-the-whole-stream ()
   "A streamed answer reaches the caller once, whole; the chunks reach the
-caller that shows the answer as the model writes it."
+caller that shows the answer as the model writes it.
+
+No call of the model follows this stream, so the answer of the stream is
+the answer: nothing waits for a call that does not come."
   (yeah-gptel-test--with-contract
     (let ((answers nil)
           (chunks nil))
@@ -323,7 +326,10 @@ caller that shows the answer as the model writes it."
            (lambda (answer &optional _info)
              (push answer answers))
            :stream t
-           :on-chunk (lambda (text) (push text chunks)))))
+           :on-chunk (lambda (text) (push text chunks))))
+        (let ((deadline (+ (float-time) 2)))
+          (while (and (null answers) (< (float-time) deadline))
+            (accept-process-output nil 0.02))))
       (should (equal '("Hello world") answers))
       (should (equal '("Hello" " world") (nreverse chunks))))))
 
@@ -340,6 +346,103 @@ caller that shows the answer as the model writes it."
            (lambda (answer &optional _info)
              (push answer answers)))))
       (should (equal '("the answer") answers)))))
+
+
+(ert-deftest yeah-gptel-request-keeps-the-tool-call-that-follows-the-stream ()
+  ;; gptel hands the end of a stream to the callback and moves its machine
+  ;; to the tool state afterwards: the tool calls of the request arrive one
+  ;; tick after the end of the stream.  A request that settles on the end of
+  ;; the stream drops the call of the model -- the live run of 2026-12-09
+  ;; answered "read https://example.com" with an empty answer four times
+  ;; over and never ran the fetch the model had asked for.  The info of the
+  ;; request carries the call of the model, as gptel's info does.
+  (yeah-gptel-test--with-contract
+    (let ((yeah-gptel-request-timeout 0))
+      (let ((answers nil))
+        (cl-letf (((symbol-function 'gptel-request)
+                   (lambda (_prompt &rest keys)
+                     (let ((cb (plist-get keys :callback)))
+                       (funcall cb '(reasoning . "the model thinks") (list :status "ok"))
+                       (funcall cb t (list :status "ok"
+                                           :tool-use
+                                           (list (list :id "call_1"
+                                                       :name "fetch"
+                                                       :args (list :url
+                                                                   "https://example.com")))))
+                       (funcall cb (cons 'tool-call
+                                         (list (list 'tool nil #'ignore)))
+                                (list :status "ok"))
+                       nil))))
+          (yeah-gptel-request "question"
+                              (lambda (response _info) (push response answers))
+                              :tools nil :stream t))
+        (let ((deadline (+ (float-time) 2)))
+          (while (and (not (assq 'tool-call answers)) (< (float-time) deadline))
+            (accept-process-output nil 0.02)))
+        (should (assq 'tool-call answers))
+        ;; The empty answer of the end of the stream must not have reached
+        ;; the run: the model asked for a tool, not for silence.
+        (should-not (member "" answers))))))
+
+(ert-deftest yeah-gptel-request-answers-a-stream-with-its-text ()
+  ;; A stream that ends with text and without a tool call answers with that
+  ;; text: no call of the model follows it, so the answer waits for nobody.
+  (yeah-gptel-test--with-contract
+    (let ((yeah-gptel-request-timeout 0))
+      (let ((answers nil))
+        (cl-letf (((symbol-function 'gptel-request)
+                   (lambda (_prompt &rest keys)
+                     (let ((cb (plist-get keys :callback)))
+                       (funcall cb "theanswer" (list :status "ok"))
+                       (funcall cb t (list :status "ok"))
+                       nil))))
+          (yeah-gptel-request "question"
+                              (lambda (response _info) (push response answers))
+                              :tools nil :stream t))
+        (let ((deadline (+ (float-time) 2)))
+          (while (and (not (member "theanswer" answers)) (< (float-time) deadline))
+            (accept-process-output nil 0.02)))
+        (should (member "theanswer" answers))))))
+
+(ert-deftest yeah-gptel-request-keeps-the-tool-call-that-follows-the-answer ()
+  ;; The same order without a stream: gptel hands the answer of the request
+  ;; to the callback and moves the machine of the request to the tool state
+  ;; afterwards, so the call of the model follows the answer by one tick.  A
+  ;; request that settles on the answer drops the call, and the words the
+  ;; model wrote before the call are lost with it.
+  (yeah-gptel-test--with-contract
+    (let ((yeah-gptel-request-timeout 0))
+      (let ((answers nil)
+            (infos nil))
+        (cl-letf (((symbol-function 'gptel-request)
+                   (lambda (_prompt &rest keys)
+                     (let ((cb (plist-get keys :callback)))
+                       (funcall cb "the words before the call"
+                                (list :status "ok"
+                                      :tool-use
+                                      (list (list :id "call_1"
+                                                  :name "fetch"
+                                                  :args (list :url
+                                                              "https://example.com")))))
+                       (funcall cb (cons 'tool-call
+                                         (list (list 'tool nil #'ignore)))
+                                (list :status "ok"))
+                       nil))))
+          (yeah-gptel-request "question"
+                              (lambda (response &optional info)
+                                (push response answers)
+                                (push info infos))
+                              :tools nil))
+        (let ((deadline (+ (float-time) 2)))
+          (while (and (not (assq 'tool-call answers)) (< (float-time) deadline))
+            (accept-process-output nil 0.02)))
+        (should (assq 'tool-call answers))
+        ;; The answer of the request must not have reached the run on its
+        ;; own: the model asked for a tool, and the words it wrote travel
+        ;; with the call.
+        (should-not (member "the words before the call" answers))
+        (should (equal "the words before the call"
+                       (plist-get (car infos) :yeah-streamed-text)))))))
 
 (provide 'test-yeah-gptel)
 ;;; test-yeah-gptel.el ends here
