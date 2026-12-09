@@ -119,7 +119,9 @@ heavy prompt after two minutes of silence and more: the live turn of
 the second attempt answered after 131 seconds with 10 659 output
 tokens -- so the bound of a model belongs to the model.  The values
 are the owner's to tune; this default is the measured minimum that
-would not have aborted that turn."
+would not have aborted that turn.  `glm-5.3-flash' matches no entry on
+purpose: the cheap model the tests run on answers within the default of
+240 seconds, and its patience is the default, not an entry of the list."
   :type '(alist :key-type string :value-type integer)
   :group 'yeah-gptel)
 
@@ -381,6 +383,10 @@ Responses retain gptel's text/reasoning/tool shapes; failures become
 `:yeah-usage' with normalized input/output/cache/cached counts, and the
 info of every answer carries `:yeah-model' with the name of the model the
 request ran on, so a run that names its cost names the model that cost it.
+A tool-call answer of a streamed request carries the words the stream
+wrote before the call in the info as `:yeah-streamed-text', so the run
+journals the words and a replay after a restart shows what the live
+stream showed.
 
 A model name that a route of `yeah-model-backends' holds runs on the
 backend of its account: the request binds the backend and the model name
@@ -497,7 +503,11 @@ answer travels as it arrives: it is the road, not the answer."
                    ;; cancelled, and nothing bounded, retried or recorded
                    ;; the continuation.
                    (when timer (cancel-timer timer))
-                   (let ((continued
+                   (let* ((text (and stream chunks
+                                     (apply #'concat
+                                            (nreverse
+                                             (copy-sequence chunks)))))
+                          (continued
                           (mapcar
                            (lambda (call)
                              (if (functionp (nth 2 call))
@@ -507,6 +517,19 @@ answer travels as it arrives: it is the road, not the answer."
                                          (apply (nth 2 call) args)))
                                call))
                            (cdr response))))
+                     ;; The words the model wrote before it asked for
+                     ;; the tools are part of its answer: the info
+                     ;; carries them, and the run journals them, so the
+                     ;; replay after a restart shows what the live
+                     ;; stream showed.  The chunks are spent with this
+                     ;; leg: the next leg of the conversation streams
+                     ;; its own.
+                     (when (and text (not (string-empty-p text)))
+                       (setq info
+                             (plist-put
+                              (if (listp info) (copy-sequence info) nil)
+                              :yeah-streamed-text text))
+                       (setq chunks nil))
                      (yeah-gptel--callback
                       callback (cons 'tool-call continued)
                       info model-name)))

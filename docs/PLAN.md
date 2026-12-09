@@ -474,6 +474,22 @@ reads a resource, and the journal records both calls.
   instruction the model hears ("the run ends through the finish tool") is the
   rule for the supervised run while its budget lasts, not the whole table.
   The standing proof is `check-a-text-answer-does-not-end-a-supervised-run.el`.
+- The parity of the wire and the journal is a claim now (waves i36-i38): an
+  answer the model streamed beside a tool call is journaled as its
+  `assistant-message` record, and the replay after a restart shows the words
+  and the verdict the live wire showed -- the live turn of 2026-12-08 14:19
+  wrote its whole self-portrait beside the call of `finish`, and the restart
+  of the agent in Paseo lost the answer and kept the verdict, because the
+  words lived only on the wire.  The numbers a run names are the numbers its
+  journal holds (`run-status` reads the settled requests and the tokens of
+  its `usage` records), every file of `tests/checks` is bound to a claim or
+  listed in `tests/checks/MANIFEST` -- the dropped-request check ran red and
+  unbound for three days -- and a seeded chaos provider of every failure
+  shape ends a run that says the truth.  What stays beyond the reach of this
+  repository: the cause of a provider that goes silent, and the words a
+  stream carried when the service *itself* died mid-request -- the
+  `service-exit` record could carry them, and that is a decision of the
+  owner to ask for.
 
 **The loop, and the run it starts.**
 
@@ -750,6 +766,20 @@ wave of that plan takes them, and no agent may take them either.
 - The access of the service to the personal buffers of the person.
 - The channels of the distribution and the signing of the packages.
 - The compatibility with Apache-2.0 of every optional integration.
+- The road of a provider that stalls often: the journal of a stall names the
+  model, the byte count and the time of it since wave i35, and the numbers
+  are waiting for a policy -- route the next run of that model away, warn,
+  or keep only counting.  The decision changes what a run does on a stall,
+  so it is the owner's.
+- The bound of silence of `glm-5.3-flash` and of every cheap model the tests
+  run on: today it is the default 240 seconds by the absence of an entry,
+  which the docstring of the alist names on purpose (2026-12-08); a measured
+  entry of its own is the alternative.
+- The answer of a replay: with the streamed answer journaled, the replay
+  shows the words of the answer and the summary of `finish` -- both, in the
+  order the wire carried them.  If the owner wants the verdict folded into
+  the answer or the words dropped when a verdict exists, that is a change of
+  what a client sees twice.
 - The budget of the completion supervision of a child of a delegation.  The
   default of the kernel is positive since wave 39, and the default of the child
   is still zero: a child that only talks and never calls `finish` ends as a
