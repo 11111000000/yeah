@@ -172,7 +172,21 @@ legacy strings and scheduler error plists are accepted for compatibility."
                 (format "\n[tick: %d]" tick))
               (when (and version (stringp version))
                 (format "\n[version: %s]" version))
-              (when truncated "\n[Output truncated.]")
+              (when truncated
+                ;; The live session of 2026-12-09 read its files blind:
+                ;; the marker said truncated and said nothing about the
+                ;; offset that continues the file, and the model guessed
+                ;; -- GOALS-2026-11.md was read three times, at offsets
+                ;; 1, 80 and 200.  The read names the offset it left at.
+                (if (and (listp metadata)
+                         (plist-get metadata :total-lines)
+                         (plist-get metadata :offset)
+                         (plist-get metadata :limit))
+                    (format "\n[Output truncated.  Continue with offset %d of %d total lines.]"
+                            (+ (plist-get metadata :offset)
+                               (plist-get metadata :limit))
+                            (plist-get metadata :total-lines))
+                  "\n[Output truncated.]"))
               (when artifacts
                 (concat "\n[Full output: "
                         (mapconcat (lambda (path) (format "%s" path))

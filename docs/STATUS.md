@@ -426,6 +426,13 @@ these words are named in §4.
   `last=""`; the same analysis now answers without a shell.  Measured
   2026-12-09:
   `./scripts/dev check tests/checks/check-journal-query-reads-runs-and-skips.el`.
+- The truncation marker names the way forward: the model text of a
+  truncated read says "continue with offset N of T total lines",
+  computed from the metadata the read already carries -- the live
+  session of 2026-12-09 read 27 of its 48 files blind, and
+  GOALS-2026-11.md three times (offsets 1, 80, 200) before one right
+  offset held it.  Measured 2026-12-09:
+  `./scripts/dev check tests/checks/check-the-truncation-marker-names-the-offset.el`.
 
 ## 3. What is open
 
