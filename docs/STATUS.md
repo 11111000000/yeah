@@ -398,6 +398,16 @@ these words are named in §4.
   of 2026-12-08 14:58 and 15:55 were flash turns the default
   aborted, and both retries answered.  Measured 2026-12-09:
   `./scripts/dev check tests/checks/check-the-silence-bound-covers-flash.el`.
+- The merge stop refuses a live turn, and the plugin raises a dead
+  service on its own: `scripts/service-stop` reads the recent journals
+  and answers 3 while a turn-start has no matching turn-end (the
+  service untouched, the session and the turn named), the merge
+  procedure's step 3 calls it instead of the bare pkill, and the
+  plugin supervises the service it owns -- an unexpected death is
+  scheduled for a re-raise (2 s, 8 s, 30 s, capped at three), a stop
+  the plugin made itself never re-raises.  Measured 2026-12-09:
+  `bash tests/checks/check-the-merge-stop-refuses-a-live-turn.sh`,
+  `bash tests/checks/check-the-plugin-raises-a-dead-service.sh`.
 
 ## 3. What is open
 

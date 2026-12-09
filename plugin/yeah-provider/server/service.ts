@@ -154,6 +154,137 @@ export interface YeahServiceOptions {
   env: NodeJS.ProcessEnv;
   /** Сколько ждать сокета сервиса, миллисекунд. */
   timeoutMs?: number;
+  /**
+   * Паузы переподъёма после неожиданной смерти сервиса, миллисекунд.
+   * По умолчанию 2 с, 8 с, 30 с: простой в секундах вместо 16 минут,
+   * которые прошёл между merge-убийством 2026-12-09 17:08 и «го»
+   * человека.  Значения — для тестов; политика у владельца.
+   */
+  retryDelaysMs?: readonly number[];
+}
+
+/** Паузы переподъёма по умолчанию: три попытки с растущим шагом. */
+const defaultRetryDelaysMs = [2_000, 8_000, 30_000];
+
+/**
+ * Сервисы под надзором этого процесса плагина: путь сокета → надзор.
+ *
+ * Надзор — это ответ на отвал 2026-12-09: сервис, убитый merge'ем в
+ * 17:08, стоял тёмным 16 минут, потому что плагин поднимал его только
+ * по следующему запросу.  Теперь смерть сервиса, который не закрывали
+ * сами, планируется заново: три попытки с растущей паузой, и штатный
+ * `close` выключает надзор первым делом.
+ */
+const supervised = new Map<
+  string,
+  {
+    options: YeahServiceOptions;
+    life: LifeSocket;
+    child: ChildProcess;
+    raised: boolean;
+    attempts: number;
+    stopping: boolean;
+    timer: NodeJS.Timeout | null;
+  }
+>();
+
+/** Поднять процесс сервиса (без ожидания сокета). */
+function spawnChild(
+  options: YeahServiceOptions,
+  socketPath: string,
+  lifePath: string,
+): ChildProcess {
+  const childEnv: NodeJS.ProcessEnv = {
+    ...options.env,
+    [ENV_SOCKET]: socketPath,
+    [ENV_LIFE]: lifePath,
+  };
+  const [executable, ...args] = options.command;
+  const child = spawn(executable, [...args], {
+    env: childEnv,
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  child.stderr?.on("data", (chunk: Buffer) => {
+    const text = String(chunk).trimEnd();
+    if (text) console.log(`[yeah] сервис Yeah: ${text}`);
+  });
+  return child;
+}
+
+/** Ждать появления сокета; ложь — процесс умер или время вышло. */
+async function waitSocket(
+  socketPath: string,
+  timeoutMs: number,
+  child: ChildProcess,
+): Promise<boolean> {
+  const deadline = Date.now() + timeoutMs;
+  while (!existsSync(socketPath) && Date.now() < deadline) {
+    if (child.exitCode !== null) return false;
+    await sleep(50);
+  }
+  return existsSync(socketPath);
+}
+
+/** Следить за ребёнком: неожиданная смерть планируется заново. */
+function supervise(socketPath: string, entry: {
+  options: YeahServiceOptions;
+  life: LifeSocket;
+  child: ChildProcess;
+  raised: boolean;
+  attempts: number;
+  stopping: boolean;
+  timer: NodeJS.Timeout | null;
+}): void {
+  entry.child.on("exit", (code, signal) => {
+    console.log(`[yeah] сервис Yeah завершился: код ${code}, сигнал ${signal}`);
+    if (entry.stopping || !entry.raised || supervised.get(socketPath) !== entry) return;
+    const delays = entry.options.retryDelaysMs ?? defaultRetryDelaysMs;
+    if (entry.attempts >= delays.length) {
+      console.log(
+        `[yeah] сервис Yeah мёртв: ${entry.attempts} попыт(ки) переподъёма не удержали его`,
+      );
+      supervised.delete(socketPath);
+      // Отказ от переподъёма закрывает и сокет жизни: слушатель держит
+      // event loop, и без этого процесс плагина не заканчивается.
+      void (async () => {
+        await closeLifeSocket(entry.life);
+        if (entry.life.owned) {
+          const lifePath = serviceLifeSocketPath(entry.options.name, entry.options.env);
+          lifeServers.delete(lifePath);
+          lifeConnections.delete(lifePath);
+        }
+        rmSync(socketPath, { force: true });
+      })();
+      return;
+    }
+    const delayMs = delays[entry.attempts];
+    entry.attempts += 1;
+    console.log(
+      `[yeah] сервис Yeah мёртв: поднимаем новый через ${delayMs} мс (попытка ${entry.attempts})`,
+    );
+    entry.timer = setTimeout(() => {
+      void respawn(socketPath, entry);
+    }, delayMs);
+  });
+}
+
+/** Переподнять сервис того же надзора. */
+async function respawn(
+  socketPath: string,
+  entry: Parameters<typeof supervise>[1],
+): Promise<void> {
+  if (entry.stopping) return;
+  const lifePath = serviceLifeSocketPath(entry.options.name, entry.options.env);
+  // Файл сокета мёртвого сервиса — мусор, который вводит в соблазн.
+  rmSync(socketPath, { force: true });
+  const child = spawnChild(entry.options, socketPath, lifePath);
+  entry.child = child;
+  supervise(socketPath, entry);
+  if (await waitSocket(socketPath, entry.options.timeoutMs ?? 30_000, child)) {
+    console.log(`[yeah] сервис Yeah поднят заново: ${socketPath}`);
+  }
+  // Неудачный переподъём не считается отдельно: смерть ребёнка сама
+  // войдёт в надзор через exit и возьмёт следующую паузу.
 }
 
 /**
@@ -209,23 +340,23 @@ export async function ensureService(options: YeahServiceOptions): Promise<YeahSe
   }
 
   const life = await openLifeSocket(lifePath);
-  const childEnv: NodeJS.ProcessEnv = { ...env, [ENV_SOCKET]: socketPath, [ENV_LIFE]: lifePath };
-  const [executable, ...args] = options.command;
-  const child = spawn(executable, [...args], { env: childEnv, stdio: ["ignore", "pipe", "pipe"] });
-  child.stderr?.on("data", (chunk: Buffer) => {
-    const text = String(chunk).trimEnd();
-    if (text) console.log(`[yeah] сервис Yeah: ${text}`);
-  });
-  child.on("exit", (code, signal) => {
-    console.log(`[yeah] сервис Yeah завершился: код ${code}, сигнал ${signal}`);
-  });
+  const child = spawnChild(options, socketPath, lifePath);
+  const entry = {
+    options,
+    life,
+    child,
+    raised: false,
+    attempts: 0,
+    stopping: false,
+    timer: null as NodeJS.Timeout | null,
+  };
+  supervised.set(socketPath, entry);
+  supervise(socketPath, entry);
 
-  const deadline = Date.now() + timeoutMs;
-  while (!existsSync(socketPath) && Date.now() < deadline) {
-    if (child.exitCode !== null) break;
-    await sleep(50);
-  }
-  if (!existsSync(socketPath)) {
+  if (!(await waitSocket(socketPath, timeoutMs, child))) {
+    // Первый подъём не удался: надзор не начинается, ошибка уходит
+    // вызывающему -- так было и до надзора.
+    supervised.delete(socketPath);
     child.kill("SIGTERM");
     await closeLifeSocket(life);
     if (life.owned) {
@@ -235,12 +366,22 @@ export async function ensureService(options: YeahServiceOptions): Promise<YeahSe
     rmSync(lifePath, { force: true });
     throw new Error(`[yeah] сервис Yeah не поднялся: сокет ${socketPath} не появился`);
   }
+  // Сокет встал: с этой секунды смерть сервиса -- не наша работа, и
+  // надзор планирует её заново.
+  entry.raised = true;
 
   return {
     socketPath,
     lifePath,
     process: child,
     close: async () => {
+      // Штатная остановка выключает надзор первым делом: смерть сервиса,
+      // которую устроили мы сами, не планируется заново.  Убивается тот
+      // ребёнок, который жив сейчас -- надзор мог его переподнять.
+      const current = supervised.get(socketPath) ?? entry;
+      current.stopping = true;
+      if (current.timer !== null) clearTimeout(current.timer);
+      supervised.delete(socketPath);
       // Сокет жизни закрывается первым: сервис видит, что хозяин ушёл, и
       // заканчивается сам.  Процесс — только если он ещё жив.
       await closeLifeSocket(life);
@@ -249,7 +390,7 @@ export async function ensureService(options: YeahServiceOptions): Promise<YeahSe
         lifeConnections.delete(lifePath);
       }
       rmSync(lifePath, { force: true });
-      if (child.exitCode === null) child.kill("SIGTERM");
+      if (current.child.exitCode === null) current.child.kill("SIGTERM");
     },
   };
 }

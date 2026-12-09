@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+# scripts/service-stop — остановить сервис Yeah, не убив живой ход.
+#
+# Шаг 3 процедуры слияния (AGENTS.md, «The merge into main») вызывает этот
+# скрипт вместо голого pkill: pkill без разбора убил сервис 2026-12-09 17:08
+# посреди живого хода, ответ (7290 выходных токенов) потерян, а плагин поднял
+# сервис только через 16 минут по следующему запросу.
+#
+# Поведение:
+#   нет живого сервиса            — выход 0, делать нечего;
+#   сервис есть, ходов живых нет  — pkill, выход 0;
+#   сервис есть, ход жив          — сервис не тронут, печатаются session/turn,
+#                                   выход 3 (unknown; повтор остановки — на
+#                                   вызывающем, когда ход устаканится).
+#
+# Живой ход: последний turn-start журнала не закрыт turn-end с тем же turn_id
+# и журнал менялся за последние 120 секунд — та же логика, что
+# yeah-session--last-unclosed-turn в lib/yeah-session.el.  Никаких снов:
+# правило репо запрещает runner'у держать команду, которая спит; решение
+# повторить остановку принимает вызывающий.
+set -u
+
+data_home="${YEAH_ACP_DATA_HOME:-$HOME/.local/share/yeah}"
+pattern='yeah-acp-serve[-]socket'
+
+if ! pgrep -f "$pattern" >/dev/null 2>&1; then
+  exit 0
+fi
+
+live=$(YEAH_STOP_ROOT="$data_home" python3 - <<'PY'
+import glob, json, os, sys, time
+now = time.time()
+root = os.path.join(os.environ["YEAH_STOP_ROOT"], "projects", "*", "sessions")
+live = []
+for directory in glob.glob(root):
+    for path in glob.glob(os.path.join(directory, "*.jsonl")):
+        if now - os.path.getmtime(path) > 120:
+            continue
+        open_turn = None
+        try:
+            with open(path, encoding="utf-8") as handle:
+                for line in handle:
+                    line = line.strip()
+                    if not line:
+                        continue
+                    try:
+                        record = json.loads(line)
+                    except ValueError:
+                        continue
+                    kind = record.get("type")
+                    if kind == "turn-start":
+                        open_turn = (record.get("turn_id"), os.path.basename(path))
+                    elif kind == "turn-end" and open_turn and record.get("turn_id") == open_turn[0]:
+                        open_turn = None
+        except OSError:
+            continue
+        if open_turn and open_turn[0]:
+            live.append(f"{open_turn[1]}:{open_turn[0]}")
+if live:
+    print(";".join(live))
+PY
+)
+
+if [ -n "$live" ]; then
+  echo "service-stop: a live turn would die with the service: $live"
+  echo "service-stop: settle the turn first, then run the stop again"
+  exit 3
+fi
+
+pkill -f "$pattern"
+exit 0

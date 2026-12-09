@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# check-the-merge-stop-refuses-a-live-turn.sh — stop knows a live turn
+#
+# The merge of 2026-12-09 17:08 ran a bare pkill on the service and the
+# turn that was answering died with it: 7,290 output tokens lost, the
+# service dark for 952 seconds.  scripts/service-stop must refuse the
+# stop while a turn is open (exit 3, service untouched) and stop when
+# the journal holds no open turn.
+#
+# Control: the sed that neuters the open-turn check turns this check
+# red -- the stop would kill through a live turn.
+set -u
+cd "$(dirname "$0")/../.."
+fail=0
+fake_service() {
+  # Подменный сервис: маркер в cmdline ловится маской остановки; python
+  # умирает по SIGTERM чисто, без детей-сирот.
+  python3 -c "
+import time  # yeah-acp-serve-socket marker
+time.sleep(5)
+" &
+}
+
+root="$(mktemp -d /tmp/yeah-service-stop-XXXXXX)"
+mkdir -p "$root/projects/testproj/sessions"
+now="$(date +%Y-%m-%dT%H:%M:%S%z)"
+live_journal="$root/projects/testproj/sessions/session-test-live.jsonl"
+printf '{"type":"header","schema_version":1,"id":0,"timestamp":"%s","session_id":"session-test-live","cwd":"/tmp"}\n' "$now" > "$live_journal"
+printf '{"type":"turn-start","schema_version":1,"id":1,"timestamp":"%s","turn_id":"t1","prompt":"the answer in flight"}\n' "$now" >> "$live_journal"
+
+# Подменный сервис: имя процесса совпадает с маской остановки.
+fake_service
+fake=$!
+
+# Ход жив: остановка отвечает 3 и сервис не тронут.
+if YEAH_ACP_DATA_HOME="$root" ./scripts/service-stop > "$root/stop1.out" 2>&1; then
+  echo "the stop killed through a live turn (exit 0)"
+  fail=1
+elif [ "$(kill -0 "$fake" 2>/dev/null; echo $?)" != "0" ]; then
+  echo "the stop killed the service while the turn was live"
+  fail=1
+elif ! grep -q "live turn would die" "$root/stop1.out"; then
+  echo "the refusal does not name the live turn"
+  fail=1
+fi
+
+# Ход закрыт: та же остановка убивает сервис и отвечает 0.
+printf '{"type":"turn-end","schema_version":1,"id":2,"timestamp":"%s","turn_id":"t1","state":"completed"}\n' "$(date +%Y-%m-%dT%H:%M:%S%z)" >> "$live_journal"
+if ! YEAH_ACP_DATA_HOME="$root" ./scripts/service-stop > "$root/stop2.out" 2>&1; then
+  echo "the stop refused a settled turn"
+  fail=1
+fi
+wait "$fake" 2>/dev/null
+
+# Контроль: нейтрализованная проверка живого хода убивает через ход.
+sed -i 's/if \[ -n "\$live" \]; then/if false; then/' scripts/service-stop
+printf '{"type":"turn-start","schema_version":1,"id":3,"timestamp":"%s","turn_id":"t2","prompt":"the second answer"}\n' "$(date +%Y-%m-%dT%H:%M:%S%z)" >> "$live_journal"
+fake_service
+fake2=$!
+if YEAH_ACP_DATA_HOME="$root" ./scripts/service-stop >/dev/null 2>&1; then
+  : # control bit: the stop killed through a live turn
+else
+  echo "the control did not bite: the stop still refuses"
+  fail=1
+fi
+kill "$fake2" 2>/dev/null
+wait "$fake2" 2>/dev/null
+git checkout -- scripts/service-stop
+
+rm -rf "$root"
+if [ "$fail" -ne 0 ]; then
+  echo "bind: scripts/service-stop must refuse a live turn and stop an idle service"
+fi
+exit "$fail"
