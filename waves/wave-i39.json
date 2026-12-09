@@ -8,13 +8,16 @@
     "tests/checks/check-a-tool-call-after-the-stream-end-survives.el",
     "spec.json",
     "docs/STATUS.md",
-    "waves/wave-i39.json"
+    "waves/wave-i39.json",
+    "tests/live/live-web-fetch.el",
+    "docs/LIVE-EVIDENCE.md"
   ],
   "checks": [
     "./scripts/dev check tests/checks/check-a-tool-call-after-the-stream-end-survives.el",
     "./scripts/dev ert tests/unit/*.el",
     "./scripts/dev byte-compile-all",
-    "./scripts/dev gate-fast"
+    "./scripts/dev gate-fast",
+    "emacs -Q --batch -L lib -L . -l tests/live/live-web-fetch.el"
   ],
   "claims": [
     "the-tool-call-after-the-stream-end-survives"
