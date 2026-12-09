@@ -13,7 +13,6 @@ import { runAcpProvider } from "@getpaseo/plugin/server/acp";
 import path from "node:path";
 import {
   expandHome,
-  readEnvFile,
   resolveEmacs,
   resolveGptelDir,
 } from "./server/environment";
@@ -36,9 +35,10 @@ import {
   yeahUsageRegistry,
 } from "./server/usage";
 import {
-  yeahCatalogModels,
-  yeahGlmModelsOf,
-  yeahModelsOf,
+  yeahAccountKeyOf,
+  yeahAccountModels,
+  yeahCatalogEntries,
+  yeahDefaultModelId,
   yeahSettings,
   type YeahSettingsValues,
 } from "./shared/settings";
@@ -49,16 +49,19 @@ const DEFAULTS: YeahSettingsValues = {
   repoPath: repoPathFromEnv(),
   gptelPath: "",
   emacsPath: "",
-  model: "glm-5.3-flash",
-  models: "glm-5.3-flash,glm-5.3,glm-5.4,glm-5-turbo",
-  host: "api.z.ai",
-  endpoint: "/api/v1/responses",
+  accounts: [
+    { id: "zai", host: "api.z.ai", endpoint: "/api/v1/responses", models: "glm-5.3-flash,glm-5.3", keyFile: "" },
+    {
+      id: "zai_2",
+      host: "api.z.ai",
+      endpoint: "/api/v1/responses",
+      models: "glm-5.3-flash,glm-5.3",
+      keyFile: "~/.config/yeah/live-glm.env",
+    },
+    { id: "zai_3", host: "api.z.ai", endpoint: "/api/v1/responses", models: "glm-5.3-flash,glm-5.3", keyFile: "" },
+  ],
+  defaultAccount: "zai_2",
   profile: "auto",
-  keyFile: "~/.config/yeah/live.env",
-  glmHost: "api.z.ai",
-  glmEndpoint: "/api/v1/responses",
-  glmModels: "glm-5.3-flash,glm-5.3",
-  glmKeyFile: "~/.config/yeah/live-glm.env",
   dataHome: "",
   serviceMode: "spawn",
   serviceName: "paseo",
@@ -71,41 +74,40 @@ export function launchOf(values: YeahSettingsValues): YeahLaunch {
     emacs: resolveEmacs(values.emacsPath),
     lib: path.join(repo, "lib"),
     gptel: resolveGptelDir(values.gptelPath),
-    model: values.model,
-    models: yeahModelsOf(values),
-    host: values.host,
-    endpoint: values.endpoint,
-    glmHost: values.glmHost,
-    glmEndpoint: values.glmEndpoint,
-    glmModels: yeahGlmModelsOf(values),
+    accounts: values.accounts.map((account) => ({
+      id: account.id,
+      host: account.host,
+      endpoint: account.endpoint,
+      models: yeahAccountModels(account),
+      key: yeahAccountKeyOf(values, account.id),
+    })),
+    defaultAccount: values.defaultAccount,
     profile: values.profile,
     dataHome: values.dataHome ? expandHome(values.dataHome) : "",
   };
 }
 
 /**
- * Ключ провайдера: сначала окружение демона, потом файл вне репозитория.
- * Значение не возвращается наружу и не печатается.
+ * Аккаунты без ключа: сообщение в журнал.
+ *
+ * Каталог плагина публикует только то, что ядро сможет провести: аккаунт
+ * без ключа в каталог не попадает.  Сам ключ не печатается никогда.
  */
-export function keyOf(values: YeahSettingsValues): string {
-  const fromEnv = process.env.YEAH_ACP_KEY ?? "";
-  if (fromEnv) return fromEnv;
-  const file = readEnvFile(expandHome(values.keyFile));
-  return file.YEAH_ACP_KEY ?? file.YEAH_TEST_KEY ?? "";
-}
-
-/**
- * Ключ второго аккаунта (GLM): сначала своё окружение, потом свой файл,
- * потом ключи Z.ai демона (аккаунт №3, как у codex; №1 — резерв).
- * Значение не возвращается наружу и не печатается.
- */
-export function glmKeyOf(values: YeahSettingsValues): string {
-  const fromEnv = process.env.YEAH_ACP_GLM_KEY ?? "";
-  if (fromEnv) return fromEnv;
-  const file = readEnvFile(expandHome(values.glmKeyFile));
-  const fromFile = file.YEAH_ACP_GLM_KEY ?? file.YEAH_TEST_KEY ?? "";
-  if (fromFile) return fromFile;
-  return process.env.ZAI3_API_KEY ?? process.env.ZAI_API_KEY ?? "";
+function accountMissingKeyMessage(values: YeahSettingsValues): string | null {
+  const withKeys = values.accounts.filter(
+    (account) => yeahAccountKeyOf(values, account.id) !== "",
+  );
+  if (withKeys.length === 0) {
+    return (
+      "[yeah] ни у одного аккаунта нет ключа: проверьте файлы окружения " +
+      "(YEAH_ACP_KEY_*, или ZAI_API_KEY / ZAI2_API_KEY / ZAI3_API_KEY демона)"
+    );
+  }
+  const missing = values.accounts
+    .filter((account) => !withKeys.includes(account))
+    .map((account) => account.id);
+  if (missing.length === 0) return null;
+  return `[yeah] аккаунты без ключа (в каталог не попадут): ${missing.join(", ")}`;
 }
 
 export default function contribute(server: PluginServerContext) {
@@ -119,12 +121,8 @@ export default function contribute(server: PluginServerContext) {
 
   const apply = (next: YeahSettingsValues): void => {
     values = next;
-    if (!keyOf(next)) {
-      console.log(
-        "[yeah] ключ провайдера не найден: " +
-          "проверьте файл окружения из настроек (YEAH_ACP_KEY или YEAH_TEST_KEY)",
-      );
-    }
+    const missing = accountMissingKeyMessage(next);
+    if (missing) console.log(missing);
   };
 
   firstRead
@@ -167,8 +165,6 @@ export default function contribute(server: PluginServerContext) {
       const launch = launchOf(values);
       const transport = await yeahTransport({
         launch,
-        key: keyOf(values),
-        glmKey: glmKeyOf(values),
         mode: values.serviceMode as YeahPlacement,
         serviceName: values.serviceName,
         service,
@@ -203,8 +199,21 @@ export default function contribute(server: PluginServerContext) {
         // Модель сессии меняет ядро: оно публикует модели в ответе
         // `session/new` и меняет модель через `session/set_config_option`.
         // Плагин публикует каталог моделей, которые знает его бэкенд, и
-        // не перехватывает смену модели -- запрос уходит в ядро.
-        discover: (catalog) => yeahCatalog(catalog, yeahCatalogModels(values)),
+        // не перехватывает смену модели -- запрос уходит в ядро.  Аккаунт
+        // без ключа в каталог не попадает: модель, которой нет у ядра,
+        // клиенту не предлагают.
+        discover: (catalog) => {
+          const entries = yeahCatalogEntries(values).filter(
+            (entry) => yeahAccountKeyOf(values, entry.accountId) !== "",
+          );
+          const models = entries.map((entry) => entry.modelId);
+          const defaultModel = yeahDefaultModelId(values);
+          return yeahCatalog(
+            catalog,
+            models,
+            models.includes(defaultModel) ? defaultModel : undefined,
+          );
+        },
       },
     ],
   });

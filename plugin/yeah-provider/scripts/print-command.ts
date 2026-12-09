@@ -9,22 +9,30 @@ import { ENV, acpCommand, launchEnv, type YeahLaunch } from "../server/yeah";
 import { repoPathFromEnv } from "../shared/paths";
 import path from "node:path";
 
-const keyFile = `${process.env.HOME ?? "/home/az"}/.config/yeah/live.env`;
+const keyFile = `${process.env.HOME ?? "/home/az"}/.config/yeah/live-glm.env`;
 const values = readEnvFile(keyFile);
 const launch: YeahLaunch = {
   emacs: resolveEmacs(),
   lib: path.join(repoPathFromEnv(), "lib"),
   gptel: resolveGptelDir(),
-  model: values.YEAH_TEST_MODEL ?? "glm-5.3-flash",
-  models: [values.YEAH_TEST_MODEL ?? "glm-5.3-flash"],
-  host: values.YEAH_TEST_HOST ?? "api.z.ai",
-  endpoint: "/api/v1/responses",
-  glmHost: "",
-  glmEndpoint: "",
-  glmModels: [],
+  accounts: [
+    {
+      id: "zai_2",
+      host: values.YEAH_TEST_HOST ?? "api.z.ai",
+      endpoint: "/api/v1/responses",
+      models: [values.YEAH_TEST_MODEL ?? "glm-5.3-flash"],
+      key: values.YEAH_TEST_KEY ?? "",
+    },
+  ],
+  defaultAccount: "zai_2",
   profile: "build",
   dataHome: "",
 };
-const env = launchEnv(launch, values.YEAH_TEST_KEY ?? "");
-const shown = { ...env, [ENV.key]: env[ENV.key] ? "скрыто" : "" };
+const env = launchEnv(launch);
+const shown: Record<string, string> = { ...env };
+for (const name of Object.keys(shown)) {
+  if (name.startsWith("YEAH_ACP_ACCOUNT_") && name.endsWith("_KEY")) {
+    shown[name] = shown[name] ? "скрыто" : "";
+  }
+}
 process.stdout.write(`${JSON.stringify({ command: acpCommand(launch), env: shown }, null, 2)}\n`);

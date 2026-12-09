@@ -18,12 +18,8 @@ export type YeahPlacement = "spawn" | "service";
 
 /** Параметры выбора транспорта. */
 export interface YeahTransportOptions {
-  /** Запуск ядра: путь к Emacs, каталоги, модель, профиль прав. */
+  /** Запуск ядра: путь к Emacs, каталоги, аккаунты, профиль прав. */
   launch: YeahLaunch;
-  /** Ключ провайдера; значение не печатается и не сохраняется. */
-  key: string;
-  /** Ключ второго аккаунта (GLM); пусто — аккаунта нет. */
-  glmKey?: string;
   /** Размещение: `spawn` — свой Emacs на соединение, `service` — сервис. */
   mode: YeahPlacement;
   /** Имя сервиса: имя его сокета. */
@@ -55,14 +51,14 @@ export interface YeahTransport {
  * волна 74: слушает ли сокет кто-нибудь.  Мёртвый сервис поднимается заново.
  */
 export async function yeahTransport(options: YeahTransportOptions): Promise<YeahTransport> {
-  const { launch, key, glmKey = "", mode, serviceName } = options;
+  const { launch, mode, serviceName } = options;
   if (mode !== "service") {
     // Библиотека процесса грузится здесь, а не при импорте модуля: сервисный
     // путь не должен зависеть от неё — сервисный путь работает там, где
     // процессный не нужен.
     const { acpStream } = await import("./yeah");
     return {
-      stream: acpStream(acpCommand(launch), launchEnv(launch, key, glmKey)),
+      stream: acpStream(acpCommand(launch), launchEnv(launch)),
       service: null,
     };
   }
@@ -96,7 +92,7 @@ function raiseService(options: YeahTransportOptions): Promise<YeahService> {
   const promise = ensureService({
     name: options.serviceName,
     command: options.serviceCommand ?? serviceCommand(options.launch),
-    env: launchEnv(options.launch, options.key, options.glmKey ?? ""),
+    env: launchEnv(options.launch),
   });
   raising = promise;
   const forget = (): void => {

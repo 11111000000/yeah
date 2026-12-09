@@ -22,7 +22,12 @@ import type { ProviderCatalog } from "@getpaseo/plugin/server/provider";
 export function yeahCatalog(
   catalog: ProviderCatalog,
   models: readonly string[],
+  defaultModel?: string,
 ): ProviderCatalog {
+  // Умолчание, которого нет в каталоге, — не умолчание: его место занимает
+  // первая модель, как при запуске без умолчания.
+  const fallback =
+    defaultModel !== undefined && models.includes(defaultModel) ? defaultModel : undefined;
   let result = catalog;
   for (const model of models) {
     if (!model) continue;
@@ -32,8 +37,15 @@ export function yeahCatalog(
       models: [...result.models, { id: model, label: model }],
     };
   }
-  if (result.models.length > 0 && result.defaultModel === undefined) {
+  if (
+    result.models.length > 0 &&
+    result.defaultModel === undefined &&
+    fallback === undefined
+  ) {
     result = { ...result, defaultModel: result.models[0]!.id };
+  }
+  if (result.models.length > 0 && fallback !== undefined) {
+    result = { ...result, defaultModel: fallback };
   }
   return result;
 }

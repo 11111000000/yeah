@@ -34,3 +34,13 @@ test("каталог с моделями ядра не теряет модель
   assert.equal(catalog.defaultModel, "MiniMax-M2");
   assert.equal(catalog.models.length, 2);
 });
+
+test("умолчание плагина переопределяет первую модель каталога", () => {
+  const catalog = yeahCatalog(empty, ["zai/glm-5.3-flash", "zai_2/glm-5.3-flash"], "zai_2/glm-5.3-flash");
+  assert.equal(catalog.defaultModel, "zai_2/glm-5.3-flash");
+});
+
+test("умолчание, которого нет в каталоге, не ставится", () => {
+  const catalog = yeahCatalog(empty, ["zai/glm-5.3-flash"], "zai_9/glm-5.3-flash");
+  assert.equal(catalog.defaultModel, "zai/glm-5.3-flash");
+});

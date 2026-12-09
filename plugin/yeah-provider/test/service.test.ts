@@ -23,13 +23,16 @@ const launch: YeahLaunch = {
   emacs: "/bin/true",
   lib: "/tmp/yeah/lib",
   gptel: "",
-  model: "MiniMax-M3.1-Flash",
-  models: ["MiniMax-M3.1-Flash"],
-  host: "api.minimax.io",
-  endpoint: "/v1/chat/completions",
-  glmHost: "",
-  glmEndpoint: "",
-  glmModels: [],
+  accounts: [
+    {
+      id: "zai_2",
+      host: "api.z.ai",
+      endpoint: "/api/v1/responses",
+      models: ["glm-5.3-flash"],
+      key: "",
+    },
+  ],
+  defaultAccount: "zai_2",
   profile: "build",
   dataHome: "",
 };
@@ -213,7 +216,6 @@ test("размещение выбирается в одном месте", async
     // Процессное размещение сервиса не поднимает: свой Emacs на соединение.
     const spawned = await yeahTransport({
       launch: { ...launch, emacs: fake },
-      key: "k",
       mode: "spawn",
       serviceName: "paseo",
     });
@@ -230,7 +232,6 @@ test("размещение выбирается в одном месте", async
     try {
       const served = await yeahTransport({
         launch,
-        key: "k",
         mode: "service",
         serviceName: "paseo",
         service: {
@@ -273,7 +274,6 @@ test("мёртвый сервис из кэша не выдаёт себя за 
     ];
     const transport = await yeahTransport({
       launch,
-      key: "",
       mode: "service",
       serviceName: name,
       serviceCommand: command,
