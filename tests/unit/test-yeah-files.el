@@ -71,6 +71,25 @@
         (should (equal (plist-get last :content) "three\n"))
         (should-not (plist-get last-metadata :truncated))))))
 
+(ert-deftest yeah-files-read-names-the-offset-that-continues ()
+  "A truncated read names the offset that continues the file."
+  (yeah-files-test--with-directory root
+    (let* ((content (concat (make-string 1 ?\n)
+                            (mapconcat #'identity
+                                       (make-list 40 "line") "\n")))
+           (path (yeah-files-test--write root "many.txt" content))
+           (result (yeah-files-test--call "read" path 1 10))
+           (metadata (plist-get result :metadata)))
+      (should (plist-get metadata :truncated))
+      ;; offset 1 + limit 10: the next read starts at 11 of 41 lines.
+      (should (string-match-p
+               "Continue with offset 11 of 41 total lines\\."
+               (yeah-result-model-text result)))
+      ;; A read that reached the end of the file names no continuation.
+      (let* ((last (yeah-files-test--call "read" path 30 100))
+             (last-text (yeah-result-model-text last)))
+        (should-not (string-match-p "Continue with offset" last-text))))))
+
 (ert-deftest yeah-files-read-hands-out-a-version-token ()
   "A read gives the model a version token of the file, and the token of a
 changed file is another one."

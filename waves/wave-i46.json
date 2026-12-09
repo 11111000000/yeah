@@ -1,0 +1,27 @@
+{
+  "id": "wave-i46",
+  "title": "the truncation marker names the offset that continues the file",
+  "intent": "The live session-59-68cf7 (2026-12-09) read its files blind: 27 of 48 reads ended in a marker that said truncated and said nothing about the offset that continues the file, and the model guessed -- GOALS-2026-11.md was read three times, at offsets 1, 80 and 200, before it held what one read at the right offset holds. The wave teaches the marker the way forward: the model text of a truncated read names 'continue with offset N of T total lines', computed from the metadata the read already carries; a read that reaches the end of the file names no continuation. docs/IMPROVEMENTS-2026-12-03 §3.5 asked for exactly this and the wave delivers it.",
+  "touches": [
+    "lib/yeah-result.el",
+    "tests/unit/test-yeah-files.el",
+    "tests/checks/check-the-truncation-marker-names-the-offset.el",
+    "spec.json",
+    "docs/STATUS.md",
+    "waves/wave-i46.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-truncation-marker-names-the-offset.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "the-truncation-marker-names-the-offset"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the hint teaches the model to chain reads instead of asking for the whole file, and chaining costs a request per chunk. The answer: the tool bounds reads for a reason -- the context of the model is the scarcer resource -- and a read that says 'continue at 81 of 340' costs one decided request where the blind guesses of 2026-12-09 cost three reads and a re-read of what was already held. The second objection: the hint lives in the model text, so the format can drift from what the guidance teaches. The answer: the check pins the exact phrase, and the guidance of the run points at the marker by name -- one phrase, two readers, one check.",
+  "refuted_by": "a truncated read whose model text holds no 'continue with offset' of the right number; or a complete read that names a continuation it does not need",
+  "note": "Measurements. The check: green in 0.7 s on the tree of the wave (41 lines, read at offset 1 limit 10 names offset 11 of 41); the control (the sed that empties the continuation phrase) turns it red. The unit suite is green; the byte-compilation clean. The live scene this wave answers: session-59-68cf7, 27 truncated reads of 48, and the three blind reads of GOALS-2026-11.md.",
+  "made_by": "codex"
+}
