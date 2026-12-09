@@ -4488,3 +4488,35 @@ gate-time error was the load, not the code.
 first scheduled run is 2026-12-16, and its yield (what it catches that the
 merge-level gate missed) is the evidence the next revision of the cadence
 decision waits for.
+
+## The merge gate catches the stale unit test of wave i42 (2026-12-09)
+
+**What the gate caught.** The first `./scripts/dev gate-fast` after the
+i42 merge (4c3b824) answered red:
+`./scripts/dev ert tests/unit/*.el` failed on
+`yeah-gptel-timeout-fallback-is-the-default`
+(tests/unit/test-yeah-gptel-request-timeout.el:22) -- the test still
+pinned `glm/glm-5.3-flash` to the default 240 seconds while wave i42
+had moved flash under the alist entry at 360.  The bound had two
+opposite answers in one tree, and the older test was the stale one:
+the fix removes the flash assertion from the fallback test (a stranger
+model keeps the default; `gpt-4o` stays the measured stranger) and
+pins flash's 360 in `yeah-gptel-timeout-alist-answers-for-the-model-it-names`
+beside its senior.  The first gate attempt before that had also
+waited 300 s for the lock of the root and answered unknown from
+stored state -- the run of the method never started there.
+
+**The scope amendment.**  The refutation stayed on the map after the
+fix: the compat claim's verifier runs
+`tests/checks/check-every-supported-emacs-is-green.sh`, which runs
+`tests/unit/*.el`, but the claim's scope named only `lib/yeah.el`,
+`lib/yeah-codes.el`, `lib/yeah-verify.el` and the check script -- a
+unit test could refute the claim while touching no file of its scope,
+and `mathc run --changed` had no reason to re-execute it.
+`mathc re-evaluate` named exactly that claim as needing re-evaluation;
+the scope gained `tests/unit/` with this reason, and the next
+`./scripts/dev gate-fast` re-executed the claim with its negative
+control: pass in 183.7 s (the check 90.5 s inside the copy of the
+run), 0 of 56 claims left refuted.  Before the amendment, the
+standalone run of the same check answered green on the four Emacsen
+of the stand (29.4, 30.2, 31.1, 32.0.50) with the fixed test.
