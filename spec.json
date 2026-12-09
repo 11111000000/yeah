@@ -7878,7 +7878,7 @@
     },
     {
       "id": "a-method-run-without-its-runner-is-swept-by-the-next-runner",
-      "text": "a run of the method of a root whose runner is gone does not hold the root without end: the next runner of the same root finds the method run that descends from no live runner and stops it, and the run of a live runner is left alone",
+      "text": "a run of the method of a root whose runner is gone does not hold the root without end: the next runner of the same root finds the method run whose parent names no live runner and stops it, and the method run of a live runner is left alone",
       "scope": [ "scripts/", "tests/checks/" ],
       "source": null,
       "owner": "p.b.kosov@yandex.ru",

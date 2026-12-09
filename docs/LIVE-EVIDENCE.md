@@ -4404,11 +4404,25 @@ autoloads.
 one stop), and `method_exclusive` calls it before it waits for the lock
 of the root.  The candidates are the processes whose command line names
 the method, runs it (the word `run`) and names this root; the ownership
-is the ancestry -- a run that descends from a live runner
+is the parent -- a run whose parent names a live runner
 (`live-pilot`, `scripts/dev run`, `scripts/gate`) is left alone.  The
 wait for the lock is bounded: `flock -w` with `YEAH_LOCK_WAIT`, the
 limit of the gate when the gate names one, and the answer 3 (unknown)
 when the lock is not given in time.
+
+**The gate caught the wave's own claim, and the claim grew honest.**
+The second merge gate of the wave answered red, and the refuted claim
+was the wave's own: the sweep check passed in the working tree and
+failed in the run -- "the method run without a runner is alive after
+the sweep".  The cause was the ownership test of the first shape: it
+walked the whole ancestry, and every process of a gate descends from
+the gate's pilot, so the orphan that the check builds for its scene
+looked like a child of a live runner and was spared.  The ownership was
+narrowed to one hop -- the runner of a run is the parent of the run --
+the claim's text was amended with the reason, and the check that passed
+in the working tree now passes in the run too.  The lesson is the
+method's own: a claim whose check never ran under the conditions it
+speaks of was a comment until the run read it aloud.
 
 **The commands and the verdicts.**
 

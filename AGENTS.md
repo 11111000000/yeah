@@ -181,9 +181,10 @@ with its descriptors.
 
 A method run that outlived its runner is swept by the next runner of the
 same root (wave i40): the sweep finds the method runs of the root that
-descend from no live runner (`live-pilot', `scripts/dev run', `scripts/gate')
-and stops them with the one stop of `scripts/lib/tree.sh' -- a run started
-by hand belongs to nobody, and a run that belongs to nobody is swept.  The
+have no live runner for a parent (`live-pilot', `scripts/dev run',
+`scripts/gate') and stops them with the one stop of `scripts/lib/tree.sh'
+-- a run started by hand belongs to nobody, and a run that belongs to
+nobody is swept.  The
 wait for the lock is bounded (`YEAH_LOCK_WAIT', the limit of the gate when
 the gate names one): a runner that arrived second answers 3 (unknown) when
 the lock is not given in time, and unknown is not pass.
