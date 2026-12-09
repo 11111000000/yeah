@@ -109,6 +109,8 @@ display can show the resulting glyph.  With `never', use text alone."
     (reasoning :face yeah-faces-dimmed :label "Reasoning" :icon "nf-cod-thinking")
     (metadata :face yeah-faces-metadata :label "Details" :icon "nf-cod-info")
     (dimmed :face yeah-faces-dimmed :label "Details")
+    (file :face yeah-faces-metadata :label "File" :icon "nf-cod-file")
+    (buffer :face yeah-faces-metadata :label "Buffer" :icon "nf-cod-window")
     (tool :face yeah-faces-tool-name :label "Tool" :icon "nf-cod-tools")
     (pending :face yeah-faces-pending :label "Pending" :icon "nf-cod-watch")
     (running :face yeah-faces-running :label "Running" :icon "nf-cod-sync")
