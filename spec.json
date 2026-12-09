@@ -4244,7 +4244,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -4346,7 +4346,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -6879,8 +6879,7 @@
       "text": "The harness runs on every supported Emacs: from 29.1, the floor of the package, to the master of Emacs 32, the lib byte-compiles clean and the unit tests answer green on the real Emacs of every supported version of the stand of this host (29.4, 30.2, 31.1, 32.0.50).",
       "scope": [
         "lib/yeah.el", "lib/yeah-codes.el", "lib/yeah-verify.el",
-        "tests/checks/check-every-supported-emacs-is-green.sh",
-        "tests/unit/"
+        "tests/checks/check-every-supported-emacs-is-green.sh", "tests/unit/"
       ],
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
@@ -7549,7 +7548,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -7901,7 +7900,10 @@
     {
       "id": "service-exit-names-its-death",
       "text": "the exit of the service names its death: a kill hook that still has the word writes a reason that begins with killed:, the serve loops write a clean reason before the process exits, and the two words differ",
-      "scope": [ "lib/yeah-acp.el", "tests/checks/check-the-service-names-its-death.el" ],
+      "scope": [
+        "lib/yeah-acp.el",
+        "tests/checks/check-the-service-names-its-death.el"
+      ],
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
@@ -7909,7 +7911,10 @@
       "archived": false,
       "risks": [],
       "requirements": [
-        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-service-names-its-death.el" }
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-service-names-its-death.el"
+        }
       ],
       "falsifier": "a service-exit record reads the same whether a signal killed the service mid-turn or the transport closed cleanly, and no reader can tell a redeploy from a quiet end",
       "register": "fact",
@@ -7919,7 +7924,10 @@
     {
       "id": "a-killed-service-closes-its-live-turns",
       "text": "a service that a signal stops closes every live turn first: the journal holds a turn-end of state aborted with a reason before the service-exit names the kill",
-      "scope": [ "lib/yeah-acp.el", "tests/checks/check-a-killed-service-closes-its-live-turns.el" ],
+      "scope": [
+        "lib/yeah-acp.el",
+        "tests/checks/check-a-killed-service-closes-its-live-turns.el"
+      ],
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
@@ -7927,7 +7935,10 @@
       "archived": false,
       "risks": [],
       "requirements": [
-        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-a-killed-service-closes-its-live-turns.el" }
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-killed-service-closes-its-live-turns.el"
+        }
       ],
       "falsifier": "the journal of a killed service holds a turn-start with no turn-end after it, and a reader replaying the file cannot tell the dead turn from a live one",
       "register": "fact",
@@ -7937,7 +7948,10 @@
     {
       "id": "the-restart-marks-an-orphaned-turn",
       "text": "the sweep of the next start marks a turn whose turn-start has no turn-end over a service-exit: the journal holds a turn-orphaned record that names the turn_id of the dead turn",
-      "scope": [ "lib/yeah-session.el", "tests/checks/check-the-restart-marks-an-orphaned-turn.el" ],
+      "scope": [
+        "lib/yeah-session.el",
+        "tests/checks/check-the-restart-marks-an-orphaned-turn.el"
+      ],
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
@@ -7945,7 +7959,10 @@
       "archived": false,
       "risks": [],
       "requirements": [
-        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-restart-marks-an-orphaned-turn.el" }
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-restart-marks-an-orphaned-turn.el"
+        }
       ],
       "falsifier": "a journal that ends with a service-exit over an unclosed turn is read as a finished session, and the turn the kill interrupted leaves no trace",
       "register": "fact",
@@ -7955,7 +7972,10 @@
     {
       "id": "the-silence-bound-covers-the-model-that-stalls",
       "text": "the silence bound of one request covers glm-5.3-flash by the same entry that covers glm-5.3: a routed name of the cheap model answers a bound of 360 seconds, and a model no entry names keeps the default of 240",
-      "scope": [ "lib/yeah-gptel.el", "tests/checks/check-the-silence-bound-covers-flash.el" ],
+      "scope": [
+        "lib/yeah-gptel.el",
+        "tests/checks/check-the-silence-bound-covers-flash.el"
+      ],
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "low",
@@ -7963,7 +7983,10 @@
       "archived": false,
       "risks": [],
       "requirements": [
-        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-silence-bound-covers-flash.el" }
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-silence-bound-covers-flash.el"
+        }
       ],
       "falsifier": "a routed name of glm-5.3-flash matches no entry of the alist and is aborted at the default 240 seconds while the provider still answers, as the live turns of 2026-12-08 14:58 and 15:55 were",
       "register": "fact",
@@ -7973,7 +7996,10 @@
     {
       "id": "the-merge-stop-refuses-a-live-turn",
       "text": "the stop of the service knows a live turn: scripts/service-stop refuses while a recent journal holds a turn-start with no matching turn-end (exit 3, the service untouched, the session and the turn named), and stops an idle service (exit 0)",
-      "scope": [ "scripts/service-stop", "tests/checks/check-the-merge-stop-refuses-a-live-turn.sh" ],
+      "scope": [
+        "scripts/service-stop",
+        "tests/checks/check-the-merge-stop-refuses-a-live-turn.sh"
+      ],
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
@@ -7981,7 +8007,10 @@
       "archived": false,
       "risks": [],
       "requirements": [
-        { "kind": "verifier", "spec": "bash tests/checks/check-the-merge-stop-refuses-a-live-turn.sh" }
+        {
+          "kind": "verifier",
+          "spec": "bash tests/checks/check-the-merge-stop-refuses-a-live-turn.sh"
+        }
       ],
       "falsifier": "a merge stops a service whose turn is answering, and the turn dies with no turn-end and no answer, as the turn of 2026-12-09 17:06 died with 7,290 output tokens lost",
       "register": "fact",
@@ -7991,7 +8020,10 @@
     {
       "id": "the-plugin-raises-a-dead-service",
       "text": "the plugin supervises the service it owns: an unexpected death of the service is scheduled for a re-raise with growing pauses (2 s, 8 s, 30 s) without a new prompt, and a stop the plugin made itself never re-raises",
-      "scope": [ "plugin/yeah-provider/server/service.ts", "plugin/yeah-provider/test/watchdog.test.ts" ],
+      "scope": [
+        "plugin/yeah-provider/server/service.ts",
+        "plugin/yeah-provider/test/watchdog.test.ts"
+      ],
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
@@ -7999,7 +8031,10 @@
       "archived": false,
       "risks": [],
       "requirements": [
-        { "kind": "verifier", "spec": "bash tests/checks/check-the-plugin-raises-a-dead-service.sh" }
+        {
+          "kind": "verifier",
+          "spec": "bash tests/checks/check-the-plugin-raises-a-dead-service.sh"
+        }
       ],
       "falsifier": "a service that a signal killed stays dead until a person sends the next prompt, as the service of 2026-12-09 17:08 stayed dark for 952 seconds",
       "register": "fact",
@@ -8009,7 +8044,10 @@
     {
       "id": "the-journal-folds-reasoning-deltas",
       "text": "the fold of a run writes the unseen reasoning in records of yeah-turn-reasoning-fold-limit characters instead of one record per streamed delta, the end of the stream and of the run flushes the tail, and the road survives the folds whole",
-      "scope": [ "lib/yeah-turn.el", "tests/checks/check-the-journal-folds-reasoning-deltas.el" ],
+      "scope": [
+        "lib/yeah-turn.el",
+        "tests/checks/check-the-journal-folds-reasoning-deltas.el"
+      ],
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
@@ -8017,7 +8055,10 @@
       "archived": false,
       "risks": [],
       "requirements": [
-        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-journal-folds-reasoning-deltas.el" }
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-journal-folds-reasoning-deltas.el"
+        }
       ],
       "falsifier": "a journal of one streamed session holds one reasoning record per word -- 25,618 records of 19.3 characters on average, 97% of a 10 MB journal, as the live session of 2026-12-09 did",
       "register": "fact",
@@ -8027,7 +8068,10 @@
     {
       "id": "journal-query-reads-runs-and-skips",
       "text": "journal-query reads its own journal by streaming: mode runs answers one line per turn with boundaries, requests, tokens and terminal; mode exits answers the reasons of the deaths; a window of skip and limit answers records of the filtered stream without holding the file; and an empty optional number takes the default instead of the refusal",
-      "scope": [ "lib/yeah-journal-query.el", "lib/yeah-tools.el", "tests/checks/check-journal-query-reads-runs-and-skips.el" ],
+      "scope": [
+        "lib/yeah-journal-query.el", "lib/yeah-tools.el",
+        "tests/checks/check-journal-query-reads-runs-and-skips.el"
+      ],
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
@@ -8035,7 +8079,10 @@
       "archived": false,
       "risks": [],
       "requirements": [
-        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-journal-query-reads-runs-and-skips.el" }
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-journal-query-reads-runs-and-skips.el"
+        }
       ],
       "falsifier": "an analysis of one session falls back to python heredocs that re-parse the whole journal, as the live session of 2026-12-09 fell twenty-one times, and a last=\"\" is refused by name",
       "register": "fact",
@@ -8045,7 +8092,11 @@
     {
       "id": "the-truncation-marker-names-the-offset",
       "text": "the model text of a truncated read names the offset that continues the file and the total lines of it, and a read that reaches the end of the file names no continuation",
-      "scope": [ "lib/yeah-result.el", "tests/checks/check-the-truncation-marker-names-the-offset.el", "tests/unit/test-yeah-files.el" ],
+      "scope": [
+        "lib/yeah-result.el",
+        "tests/checks/check-the-truncation-marker-names-the-offset.el",
+        "tests/unit/test-yeah-files.el"
+      ],
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "low",
@@ -8053,7 +8104,10 @@
       "archived": false,
       "risks": [],
       "requirements": [
-        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-truncation-marker-names-the-offset.el" }
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-truncation-marker-names-the-offset.el"
+        }
       ],
       "falsifier": "a truncated read ends in a marker that says truncated and says nothing about the offset, and the model guesses, as the live session of 2026-12-09 guessed three times on GOALS-2026-11.md (offsets 1, 80, 200)",
       "register": "fact",

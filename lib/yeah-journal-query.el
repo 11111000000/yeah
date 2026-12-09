@@ -164,7 +164,7 @@ skip or stop."
         (forward-line 1)))))
 
 (defun yeah-journal-query--runs (path)
-  "Return the run summaries the journal at PATH holds.
+  "Return the run summaries of the journal at PATH.
 One entry per turn_id, in the order the turns first appear: the
 boundaries, the requests, the tokens, and the terminal state -- the
 answer to \"how did my runs go\" that the live session of 2026-12-09
@@ -230,7 +230,7 @@ paid twenty-one python heredocs for."
       order))))
 
 (defun yeah-journal-query--exits (path)
-  "Return the exit records the journal at PATH holds.
+  "Return the exit records found in the journal at PATH.
 The records of `service-exit', `session-orphaned' and `turn-orphaned'
 carry the reasons of the deaths; the analysis of the live session of
 2026-12-09 wanted exactly this list and wrote python for it."
@@ -244,12 +244,12 @@ carry the reasons of the deaths; the analysis of the live session of
        nil))
     (nreverse exits)))
 
-(defun yeah-journal-query--runs-text (path runs)
-  "Return the text that answers the runs question about PATH and RUNS."
-  (if (null runs)
+(defun yeah-journal-query--runs-text (path run-list)
+  "Return the answer text of the run mode: the RUN-LIST of journal PATH."
+  (if (null run-list)
       (format "Journal %s holds no turns." path)
     (concat
-     (format "%d turns in %s:\n" (length runs) path)
+     (format "%d turns in %s:\n" (length run-list) path)
      (mapconcat
       (lambda (entry)
         (format "%s: %s → %s, %d requests, %d in / %d out, %s"
@@ -260,7 +260,7 @@ carry the reasons of the deaths; the analysis of the live session of
                 (plist-get entry :input)
                 (plist-get entry :output)
                 (or (plist-get entry :terminal) "no terminal record")))
-      runs "\n"))))
+      run-list "\n"))))
 
 (defun yeah-journal-query--exits-text (path exits)
   "Return the text that answers the exits question about PATH and EXITS."
@@ -285,7 +285,8 @@ carry the reasons of the deaths; the analysis of the live session of
   "Answer a question about the journal at PATH by the fields of its schema.
 TYPE filters the records by their `type'.  MODE is `summary' by
 default, `count' for the number of the records TYPE names, or
-`records' for the last LAST records of TYPE, bounded.  The tool reads
+`records' for the last LAST records of TYPE, a window with
+SKIP and LIMIT answering the records TYPE names.  The tool reads
 and never writes: the journal is append-only.  A path that is empty or
 not a string is \"not given\": the model of the evening of 2026-12-03
 sent \"\" in the meaning of \"the session I live in\" and was told that
