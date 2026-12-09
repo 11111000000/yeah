@@ -285,7 +285,11 @@ these words are named in §4.
   data home of the service.  Measured 2026-12-09:
   `./scripts/dev check tests/checks/check-a-tool-call-after-the-stream-end-survives.el`
   (green; red on the code before the wave and red under the control of the
-  claim).
+  claim).  The live run of the same day, 09:26-09:28 UTC, on glm-5.3-flash
+  over api.z.ai (the first GLM account, its quota open again), passed
+  `tests/live/live-web-fetch.el`: the call of `fetch` reached the run, the
+  model read the middle of the page with offset 250, and both turns ended
+  completed.
 
 ### The wire
 
