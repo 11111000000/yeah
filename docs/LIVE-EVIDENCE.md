@@ -4374,19 +4374,115 @@ map answered green over all 51 (26 left current, 0 refuted, 0 outdated).
 
 **What the gate saw besides the verdicts.**  The first attempt died of a
 SIGTERM with an empty log (exit 143) while another session ran the unit
-tests in the same checkout, and the method run it had started survived as
-an orphan (PPID 1, started 15:04:18 UTC) that held the run lock: the
-second attempt's pilot waited from 15:04:36 to 15:17:37 for the lock, and
-the orphan was killed by hand at 15:23 before the run could finish inside
-its limit.  The incident is the known race of two runs on one root, in a
-new costume: an orphan of a killed gate.  Two more facts travel with the
-day: the archived check
+tests in the same checkout.  An orphaned method run stood beside the
+checkout in those minutes (PPID 1, started 15:04:18 UTC), and the second
+attempt's method child appeared at 15:17:37, thirteen minutes after its
+pilot had started.  **A correction of 2026-12-09 (wave i40).**  The first
+record of this section attributed the orphan to the killed first gate;
+the attribution does not hold -- the command line of the orphan ran a
+full `run` (the gate of the day ran `--changed`) from a binary under a
+`_build` tree this repository has no, and the script lock is held by
+runners, not by a method run started by hand.  What the record holds is
+the observations above: an orphan stood beside the checkout, the child of
+the second pilot came thirteen minutes late, and the orphan was killed by
+hand at 15:23.  The cause of the thirteen minutes is not established by
+the recorded facts.  Wave i40 closes the class regardless of the
+attribution: the next runner of a root sweeps the method runs of that
+root that descend from no live runner, and the wait for the lock is
+bounded.  Two more facts travel with the day: the archived check
 `tests/checks/check-the-documentation-points-at-files-that-exist.el` fails
 on `main` (docs/PLAN.md line 322 names the module file of the future
 sandbox wave, which has not landed, and the check counts every name of a
 missing file as a broken pointer), and the installed copy of the core was
 updated to `1b86b65` with a clean byte-compilation and regenerated
 autoloads.
+
+## Wave i40: the orphan of the method is swept by the next runner, and the future files are declared (2026-12-09)
+
+**The sweep.**  `sweep_orphan_method_runs` lives in
+`scripts/lib/tree.sh` (the one home of the knowledge of /proc, and the
+one stop), and `method_exclusive` calls it before it waits for the lock
+of the root.  The candidates are the processes whose command line names
+the method, runs it (the word `run`) and names this root; the ownership
+is the parent -- a run whose parent names a live runner
+(`live-pilot`, `scripts/dev run`, `scripts/gate`) is left alone.  The
+wait for the lock is bounded: `flock -w` with `YEAH_LOCK_WAIT`, the
+limit of the gate when the gate names one, and the answer 3 (unknown)
+when the lock is not given in time.
+
+**The gate caught the wave's own claim, and the claim grew honest.**
+The second merge gate of the wave answered red, and the refuted claim
+was the wave's own: the sweep check passed in the working tree and
+failed in the run -- "the method run without a runner is alive after
+the sweep".  The cause was the ownership test of the first shape: it
+walked the whole ancestry, and every process of a gate descends from
+the gate's pilot, so the orphan that the check builds for its scene
+looked like a child of a live runner and was spared.  The ownership was
+narrowed to one hop -- the runner of a run is the parent of the run --
+the claim's text was amended with the reason, and the check that passed
+in the working tree now passes in the run too.  The lesson is the
+method's own: a claim whose check never ran under the conditions it
+speaks of was a comment until the run read it aloud.
+
+**The commands and the verdicts.**
+
+```sh
+./scripts/dev check tests/checks/check-a-method-run-without-its-runner-is-swept.sh
+./scripts/dev check tests/checks/check-the-documentation-points-at-files-that-exist.el
+```
+
+The sweep check is green in 1.0-1.3 s: the orphan it starts against a
+root of its own is swept, and the method run of its live pilot is left
+alone.  The control of the claim
+(`a-method-run-without-its-runner-is-swept-by-the-next-runner`) puts an
+early return into the sweep, and the check answers red with its own
+words -- "the method run without a runner is alive after the sweep".
+The docs check is green on the tree of the wave (the sandbox name is
+declared), red when a scratch document names a file that is nowhere
+("it names lib/yeah-not-anywhere.el, and there is no such file"), and
+red when the declaration names a file that is on disk ("AGENTS.md is
+declared as a future file and is on disk: prune the declaration").
+
+**Two defects of the work itself, recorded because they happened.**
+The first control of the sweep neutered the call in
+`scripts/lib/method.sh` and the check stayed green -- the check reads
+`tree.sh` directly, and a control aimed at a file the check does not
+read aims at nothing.  The second mistake: the first controls were run
+against uncommitted edits, and the `git checkout` that restored the
+files restored them to HEAD and wiped the wave's own changes -- the
+commit of the sweep then went out in two pieces
+(`be5869c`, `fab5ab8`) and the controls were re-run against the
+committed state before anything else moved.  The rule the method
+already teaches holds: the control belongs to the isolated copy of the
+run, not to the working tree of the writer.
+
+**The guard of the controls caught the wave in the same day.**  The
+first merge gate of the wave answered unknown, and the words of the
+map named the cause:
+
+```sh
+./scripts/dev check tests/checks/check-every-control-reaches-its-subject.sh
+# control-reach: the control of one-run-of-the-method-at-a-time
+# reaches nothing (exit 0)
+```
+
+The control of `one-run-of-the-method-at-a-time` (wave i26) deleted the
+line `flock 9` of `scripts/lib/method.sh`, and the rewrite of
+`method_exclusive` replaced that line with the bounded
+`flock -w` block -- the control's sed matched nothing, applied nothing,
+and the check passed over a subject that was no longer broken.  The
+control was amended (`mathc amend`, by codex, with the reason): it now
+turns the `if ! flock -w ...` line into `if false`, so the lock is not
+taken and the check fails by its own assertion -- "the second run did
+not wait for the first".  The bite was shown on the tree of the wave
+before the amendment was bound: the check answers red under the new
+control and green over the restored subject, and the guard of the
+controls answers green over the amended specification.  A second
+infrastructure-error of the day (the claim
+the-harness-runs-on-every-supported-emacs in the first merge gate) did
+not survive a standalone run: the
+check answers green in 97 s on the four Emacsen of the stand, and the
+gate-time error was the load, not the code.
 
 **What this does not prove.**  The weekly full gate has not run yet: its
 first scheduled run is 2026-12-16, and its yield (what it catches that the

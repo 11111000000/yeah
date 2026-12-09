@@ -57,6 +57,16 @@
 ;; the runs themselves, and a reader of a fresh copy of the repository has
 ;; no such thing.  An ignored name is left alone, the same way `.math/' is.
 ;;
+;; The documents may also name a file that is not there yet: a decision
+;; declares the file of a wave that has not landed.  A declared name is a
+;; promise, and the check holds the promise to its word: the declaration
+;; (`yeah-check--declared-future-files' below) names the file and the
+;; decision that made it, a declared name may be missing, and a declared
+;; name whose file is on disk is a failure -- the wave that landed the
+;; file prunes the declaration in the same change, so the list never
+;; outlives its truth.  A name that no declaration names and no file
+;; answers to stays a broken pointer, exactly as before.
+;;
 ;; This matters more than it looks.  The evidence of a claim is collected in
 ;; an isolated copy of the repository, and that copy holds the files of the
 ;; repository and nothing else.  A check that follows the output of an
@@ -89,6 +99,18 @@ day of its wave, and a file that was moved or removed since that day is
 named by a record and is not a defect of the record.  The records are
 held to the rule of the section: the section a record names is a heading
 of the file it names.")
+
+(defconst yeah-check--declared-future-files
+  '(("lib/yeah-sandbox.el"
+     . "the decision of 2026-12-08 in docs/PLAN.md §13: the file of the
+sandbox wave, which starts only after its analysis is reviewed"))
+  "The files the documents of the present declare as future.
+Each element is (FILE . WHY): the path of the repository and the
+decision that declared it.  A declared name may be missing -- the
+document that names it says what will be there, not what is there --
+and a declared name whose file is on disk is a failure of this check:
+the wave that landed the file prunes the declaration in the same
+change.  A declaration is a promise of absence, not a courtesy.")
 
 (defun yeah-check--root ()
   "Return the root of the project."
@@ -319,10 +341,19 @@ repository it names, and the number of the section it names, or nil."
               ;; is named by a record, and that is not a defect of the
               ;; record.  The documents of the present name what is
               ;; there, and the rule of the file belongs to them.
-              (unless (or record (file-exists-p target))
-                (push (format "%s: line %d: it names %s, and there is no such file"
-                              (file-name-nondirectory document) line path)
-                      yeah-check--failures))
+              (let ((declared (assoc-string path
+                                            yeah-check--declared-future-files)))
+                (unless (or record declared (file-exists-p target))
+                  (push (format "%s: line %d: it names %s, and there is no such file"
+                                (file-name-nondirectory document) line path)
+                        yeah-check--failures))
+                ;; A declaration is a promise of absence: a declared
+                ;; name whose file is on disk is a stale promise, and
+                ;; the wave that landed the file prunes it.
+                (when (and declared (file-exists-p target))
+                  (push (format "%s: line %d: %s is declared as a future file and is on disk: prune the declaration"
+                                (file-name-nondirectory document) line path)
+                        yeah-check--failures)))
               ;; A section is a heading of a document: a program and a
               ;; record have no sections, and a name of a section of
               ;; them is left alone.

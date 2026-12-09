@@ -1,0 +1,30 @@
+{
+  "id": "wave-i40",
+  "title": "the next runner sweeps the method run of a dead runner, and the documentation may name a declared future file",
+  "intent": "Two findings of 2026-12-09, both found while the cadence of the gates was changed. The first: a method run outlived its runner and stood beside the checkout with no limit, no stopper and nobody to read its verdict -- the recorded scene of that day holds an orphaned full run (PPID 1, started 15:04:18 UTC) and a method child that appeared thirteen minutes after its own pilot; what exactly held what is not fully established, and the wave states the observations it has and no more. The class is real regardless of the attribution: a run of the method belongs to the runner that waits for it, and a run that nobody waits for is a corpse in the making. The second: the archived check that follows every name of the documentation counts the file of the sandbox wave (declared by the decision of 2026-12-08 in docs/PLAN.md §13, which starts only after its analysis is reviewed) as a broken pointer, and the check is red on main. The wave closes both: the runner sweeps the orphaned method runs of its root before it waits for the lock (the one stop of tree.sh), the wait for the lock itself is bounded and answers 3 when the lock is not given in time, and the check learns the declaration -- a declared future file may be missing, a declaration whose file is on disk is a failure, and a name that no declaration names stays a broken pointer. The ownership of a run is its parent, not its whole ancestry: the first shape of the sweep walked the ancestry and spared the orphans that a check of the gate builds under the gate's own pilot -- the gate's merge run caught the claim red, and the sweep was narrowed to one hop before the wave merged.",
+  "touches": [
+    "scripts/lib/tree.sh",
+    "scripts/lib/method.sh",
+    "scripts/gate",
+    "tests/checks/check-a-method-run-without-its-runner-is-swept.sh",
+    "tests/checks/check-the-documentation-points-at-files-that-exist.el",
+    "spec.json",
+    "AGENTS.md",
+    "docs/LIVE-EVIDENCE.md",
+    "waves/wave-i40.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-a-method-run-without-its-runner-is-swept.sh",
+    "./scripts/dev check tests/checks/check-the-documentation-points-at-files-that-exist.el",
+    "./scripts/dev gate-fast",
+    "./scripts/dev map"
+  ],
+  "claims": [
+    "a-method-run-without-its-runner-is-swept-by-the-next-runner"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the sweep kills a run of the method that a person started by hand and still wants. The answer: a run by hand belongs to nobody -- nobody bounds it, nobody stops it, nobody reads its verdict -- and the architecture of the repository is explicit that the run of the method is waited for, not watched; a run that belongs to a runner is found by the ancestry of the runners and is never touched. The second objection: the sweep scans the processes of the host, and a scan of /proc from every runner is a cost. The answer: the scan is one read of the cmdline files per runner start, under a tenth of a second on this host, and it is bounded by the same one-stop discipline as the rest of tree.sh. The third objection: the ownership test reads the command lines of the ancestors, and a runner invoked under another name is not protected -- the sweep may kill a legitimate run. The answer: yes, and the wave states the names the sweep honours (live-pilot, scripts/dev run, scripts/gate); a runner under a new name teaches the sweep its name, and until then the lock of the root makes the collision visible instead of silent. The fourth objection: the declaration list of the future files is an allowlist that a careless wave forgets to prune. The answer: the check itself holds it honest -- a declaration whose file is on disk is a failure named at the line of the document, and the wave that lands the file prunes the declaration in the same change.",
+  "refuted_by": "a method run with no live runner against a root that the next runner sweeps and survives; or the sweep stopping the method run of a live pilot; or a declared future file whose failure the check does not name, or a broken pointer the declaration silently hides",
+  "note": "Measurements. The sweep check: green in 1.0-1.3 s (the orphan of its own scene is swept, the run of the live pilot is left alone), red under the control of the claim (the early return in tree.sh: 'the method run without a runner is alive after the sweep'). The red state of the control ran ~60 s with sleep 60 fixtures and ~6 s after the fixtures became sleep 1. The docs check: green on the tree of the wave (the sandbox name declared by the decision of 2026-12-08); red when a scratch document names lib/yeah-not-anywhere.el ('it names ... and there is no such file'); red when AGENTS.md is added to the declaration ('AGENTS.md is declared as a future file and is on disk: prune the declaration'). The first control attempt of the sweep neutered the call in method.sh and the check stayed green -- the check reads tree.sh directly, and the control that bites is the early return in tree.sh itself. An honest correction travels with the wave: the LIVE-EVIDENCE entry of 2026-12-09 attributed the orphan to the killed first gate; the command line of the orphan (a full run, a binary under a _build tree this repository has no) does not match the attribution, and the entry is corrected to the observations it can hold.",
+  "made_by": "codex"
+}

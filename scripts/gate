@@ -169,6 +169,11 @@ trap 'stop_run' EXIT
 verdict=3
 attempt=1
 while :; do
+  # the wait for the lock of the root is bounded by the same limit as
+  # the run: a runner that arrived second answers unknown, it does not
+  # wait forever behind a lock of a dead man
+  YEAH_LOCK_WAIT="$limit"
+  export YEAH_LOCK_WAIT
   # The run is a child of the gate and the gate waits for it: the wait is
   # the whole of the watching.  The changed gate asks the method for the
   # partial run; the full gate asks for every claim.
