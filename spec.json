@@ -7659,7 +7659,7 @@
       ],
       "falsifier": "two runners of the method start their copies of the tree at the same time, or the second runner does not wait for the first, or a killed run leaves its lock behind",
       "register": "fact",
-      "control": "sed -i '/^    flock 9$/d' scripts/lib/method.sh",
+      "control": "sed -i 's|^    if ! flock -w \"${YEAH_LOCK_WAIT:-1800}\" 9; then$|    if false; then|' scripts/lib/method.sh",
       "waiver": null
     },
     {

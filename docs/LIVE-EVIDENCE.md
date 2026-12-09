@@ -4442,6 +4442,34 @@ committed state before anything else moved.  The rule the method
 already teaches holds: the control belongs to the isolated copy of the
 run, not to the working tree of the writer.
 
+**The guard of the controls caught the wave in the same day.**  The
+first merge gate of the wave answered unknown, and the words of the
+map named the cause:
+
+```sh
+./scripts/dev check tests/checks/check-every-control-reaches-its-subject.sh
+# control-reach: the control of one-run-of-the-method-at-a-time
+# reaches nothing (exit 0)
+```
+
+The control of `one-run-of-the-method-at-a-time` (wave i26) deleted the
+line `flock 9` of `scripts/lib/method.sh`, and the rewrite of
+`method_exclusive` replaced that line with the bounded
+`flock -w` block -- the control's sed matched nothing, applied nothing,
+and the check passed over a subject that was no longer broken.  The
+control was amended (`mathc amend`, by codex, with the reason): it now
+turns the `if ! flock -w ...` line into `if false`, so the lock is not
+taken and the check fails by its own assertion -- "the second run did
+not wait for the first".  The bite was shown on the tree of the wave
+before the amendment was bound: the check answers red under the new
+control and green over the restored subject, and the guard of the
+controls answers green over the amended specification.  A second
+infrastructure-error of the day (the claim
+the-harness-runs-on-every-supported-emacs in the first merge gate) did
+not survive a standalone run: the
+check answers green in 97 s on the four Emacsen of the stand, and the
+gate-time error was the load, not the code.
+
 **What this does not prove.**  The weekly full gate has not run yet: its
 first scheduled run is 2026-12-16, and its yield (what it catches that the
 merge-level gate missed) is the evidence the next revision of the cadence
