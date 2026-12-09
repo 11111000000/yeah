@@ -4343,3 +4343,51 @@ mode the client switched was written into the journal but never into the
 conversation. Limits: one session, one model, one server; the wave's
 claims hold the repaired behaviour with controls that bite, not the
 server's behaviour.
+
+## The first merge under the new cadence — the gate pays the backlog, an orphan holds the lock (2026-12-09)
+
+The owner revised the cadence of the gates (docs/PLAN.md §13, decided on
+2026-12-09): a merge answers `./scripts/dev gate-fast` and runs
+`./scripts/dev map` for the record; the full gate runs once a week on the
+schedule of the orchestrator (`yeah-weekly-full-gate`, schedule id
+`1682852a`, cron `0 4 * * 3` Asia/Irkutsk, provider
+`codex/zai_2/glm-5.3-flash`, first run 2026-12-16 04:00 Irkutsk).  The
+merge of the cadence itself (branch `weekly-gate-cadence`, merged as
+`1b86b65`, pushed `96e1925..1b86b65`) was the first merge under the new
+rule, and its gate measured the rule.
+
+**The commands and the verdicts.**
+
+```sh
+./scripts/dev gate-fast                        # 14:52-15:00 UTC, exit 3
+./scripts/dev gate-fast --limit 900            # 15:04-15:24 UTC, exit 0
+./scripts/dev map                              # verdict: green
+```
+
+The first run answered 3 (unknown) and said why: the map was stale before
+the change (51 claims outdated), the partial run planned all 51 claims,
+and the default bound of five minutes stopped it after 26 (25 held, one
+infrastructure error, machine time 299.6 s).  The bound that fits a stale
+backlog went into the rule the same day: the merge pays it with
+`--limit 900`.  The second run re-executed the remaining 25 claims and the
+map answered green over all 51 (26 left current, 0 refuted, 0 outdated).
+
+**What the gate saw besides the verdicts.**  The first attempt died of a
+SIGTERM with an empty log (exit 143) while another session ran the unit
+tests in the same checkout, and the method run it had started survived as
+an orphan (PPID 1, started 15:04:18 UTC) that held the run lock: the
+second attempt's pilot waited from 15:04:36 to 15:17:37 for the lock, and
+the orphan was killed by hand at 15:23 before the run could finish inside
+its limit.  The incident is the known race of two runs on one root, in a
+new costume: an orphan of a killed gate.  Two more facts travel with the
+day: the archived check
+`tests/checks/check-the-documentation-points-at-files-that-exist.el` fails
+on `main` (it names `docs/PLAN.md` line 298, which names
+`lib/yeah-sandbox.el`, a file of a wave that has not landed), and the
+installed copy of the core was updated to `1b86b65` with a clean
+byte-compilation and regenerated autoloads.
+
+**What this does not prove.**  The weekly full gate has not run yet: its
+first scheduled run is 2026-12-16, and its yield (what it catches that the
+merge-level gate missed) is the evidence the next revision of the cadence
+decision waits for.
