@@ -109,10 +109,14 @@ optimistic.
   push of anything else, and any other change of the machine, is asked for
   as before.  The steps are in "The merge into main" below and in
   `docs/ENGINEERING.md`.
-- **The full gate is the pre-merge gate.**  Before the merge into `main`,
-  `./scripts/dev gate` runs and answers green; a red or unknown verdict
-  stops the merge (unknown is not pass).  Per-wave work answers
-  `gate-fast`; the full gate is not run per wave.
+- **The merge gate is `gate-fast` and the map.**  Before the merge into
+  `main`, `./scripts/dev gate-fast` runs and answers green, and
+  `./scripts/dev map` runs so the verdict of the tree is on the record; a
+  red verdict of the gate stops the merge, and the unknown of the map
+  between full runs is accepted (unknown is not pass, and the weekly full
+  run recomputes it).  The full gate is a weekly ritual: the schedule of
+  the orchestrator starts it once a week in this checkout, and its red or
+  unknown verdict stops work until it is settled.
 
 The detailed rationale and additional rules are in `docs/ENGINEERING.md` and
 `ELISP_BEST_PRACTICES.md`. Update documentation whenever behavior changes;
@@ -173,13 +177,16 @@ map of 2026-12-03 and the race of 2026-12-08 were both two runs sharing one
 root, and the lock is an open file description, so a killed run releases it
 with its descriptors.
 
-The cadence of the two gates is fixed by the owner (2026-12-03): **the full
-gate runs only before a merge into `main`**.  Per-wave work answers
-`./scripts/dev gate-fast` (the claims the wave touched) plus the unit tests
-and the byte-compilation; the map verdict of the loop may stay unknown --
-unknown is not pass, and the pre-merge gate is what proves the merge.  Do not
-run the full gate per wave: on this host it costs 15--25 minutes and races
-with concurrent writes to the checkout.
+The cadence of the gates is fixed by the owner (2026-12-03, revised on
+2026-12-09): **a merge answers `./scripts/dev gate-fast` (the claims the
+change touched) plus the unit tests and the byte-compilation, and runs
+`./scripts/dev map` for the record; the full gate runs once a week** on the
+schedule of the orchestrator, which starts it in this checkout while the
+run lock keeps it beside development work, and the map verdict may stay
+unknown between full runs -- unknown is not pass, and the weekly full run
+is what recomputes the map of the whole specification.  Do not run the full
+gate per merge: on this host it costs 15--25 minutes, and a day of
+twenty-five merges would spend hours waiting for it.
 
 | Runner | What it owns |
 |---|---|

@@ -241,6 +241,30 @@ minutes, and the account is not used.  From now on:
   (`live-glm.env`); the MiniMax env files stay on disk as unused history
   and no configuration references them.
 
+Decided on 2026-12-09 — **the cadence of the gates**.  The owner revised
+the decision of 2026-12-03 (the full gate before every merge into `main`).
+The analysis of the recorded yield of the full gates drove the change: the
+gates of 2026-11-18 and 2026-11-19 caught documentation rot and two claim
+controls that never bit, but no kernel code regression that `gate-fast`
+missed; the merge cadence of 2026-12-08 (twenty-five merges in one day)
+made a 15–25-minute gate per merge cost hours of waiting; and one
+refutation of 2026-11-19 was noise of a swapping host.  Three options were
+presented — the status quo, a pipelined gate that runs during the next
+wave, and the downgrade — and the owner took the downgrade.  From now on:
+
+- **A merge into `main` answers `./scripts/dev gate-fast`** (the claims
+  the change touched) plus the unit tests and the byte-compilation, and
+  **runs `./scripts/dev map` for the record**.  A red verdict of the gate
+  stops the merge; the unknown of the map between full runs is accepted
+  and is not a pass.
+- **The full gate (`./scripts/dev gate`) runs once a week**, started by a
+  schedule of the orchestrator in this checkout; the run lock keeps it
+  beside development work.  Its red or unknown verdict stops work until it
+  is settled.
+- The recorded yield of the weekly full gates is the evidence for the next
+  revision of this decision: if a weekly gate starts catching code
+  regressions that the merge-level gate missed, the cadence is revisited.
+
 ## 17. What is left, and who decides it
 
 The work of waves 24–38 is closed and bound to fresh evidence.  What follows is
