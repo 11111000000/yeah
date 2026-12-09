@@ -209,6 +209,9 @@ which starts it in this checkout.  A merge does not pay for the whole
 standing specification; the weekly full run is what recomputes it.  Do not
 run the full gate per merge: on this host it costs 15–25 minutes, and its
 copy of the checkout waits for the run lock beside development work.
+When the map is stale after the week's work, `gate-fast`'s default bound
+of five minutes does not cover the backlog: the merge then pays for it
+with `./scripts/dev gate-fast --limit 900`.
 
 If `mathc` is unavailable or incompatible, report the map/gate as blocked.
 Do not replace a failing standard check with a custom success command.

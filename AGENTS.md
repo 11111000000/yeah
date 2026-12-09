@@ -116,7 +116,9 @@ optimistic.
   between full runs is accepted (unknown is not pass, and the weekly full
   run recomputes it).  The full gate is a weekly ritual: the schedule of
   the orchestrator starts it once a week in this checkout, and its red or
-  unknown verdict stops work until it is settled.
+  unknown verdict stops work until it is settled.  When the map is stale
+  after the week's work, the merge gate pays for the backlog with a raised
+  limit: `./scripts/dev gate-fast --limit 900`.
 
 The detailed rationale and additional rules are in `docs/ENGINEERING.md` and
 `ELISP_BEST_PRACTICES.md`. Update documentation whenever behavior changes;
