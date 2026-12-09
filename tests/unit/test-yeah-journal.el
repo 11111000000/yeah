@@ -385,3 +385,28 @@ and `v' brings it back in the journal view."
             (should (string-match-p "User" text))
             (should (string-match-p "Yeah" text))))
       (yeah-journal-close journal))))
+
+(ert-deftest yeah-journal-turns-are-separated-and-bodies-hang-indent ()
+  "A rule separates one turn from the next; a wrapped line aligns
+under the body, not under the heading."
+  (let ((journal
+         (yeah-journal-open
+          (yeah-journal-test--driver)
+          (yeah-ui-view
+           (list (list :type "user-message" :id 1 :payload "first")
+                 (list :type "assistant-message" :id 2 :payload "answer")
+                 (list :type "user-message" :id 3 :payload "second")))
+          "*Yeah turns*")))
+    (unwind-protect
+        (with-current-buffer (yeah-journal-buffer journal)
+          (let ((text (buffer-string)))
+            ;; a rule between the turns: after the answer, before "second"
+            (should (string-match-p "answer\n─+\\(\n\\| · \\)*\\* User" text))
+            ;; the first turn opens without a rule after the header
+            (should (string-match-p "# Yeah session\n\n\\* User" text)))
+          ;; the body of a message carries the hanging indent
+          (goto-char (point-min))
+          (search-forward "second")
+          (should (equal (get-text-property (1- (point)) 'wrap-prefix)
+                         "  ")))
+      (yeah-journal-close journal))))

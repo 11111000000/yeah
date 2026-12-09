@@ -73,6 +73,13 @@ for a new prompt, `s` for steering, the menu (`?`) carries both, and
 `M-x yeah-ask` works from anywhere.  The header line of every journal
 buffer names these keys.
 
+The composer carries the same visual language: the explicit context is
+a pill in its header line (the kind with its icon, the value truncated
+into a tooltip), and an `@`-mention in the prompt text completes to the
+files of the project and the live buffers (`C-M-i`, bounded at two
+hundred candidates).  The completion replaces only what follows the
+`@`, so the mention keeps its marker.
+
 ## The visual language
 
 The presentation rides on the semantic primitives of `lib/yeah-faces.el`
@@ -87,6 +94,10 @@ is unavailable.
 - A message heading shows the clock its journal record wrote
   (`* <icon> User · 13:06`); no timezone is converted — the transcript
   keeps the clock the journal wrote.
+- A turn is separated from the next by a dim rule, and the body of a
+  message carries a hanging indent: the wrapped lines align under the
+  body, not under the heading.  The prefixes are display-only — the
+  text a person copies keeps its own shape.
 - A tool call is one line: `** <icon> probe  Done · 1.5s` — the name, the
   state and the measured duration of the record.  Its arguments and
   result are the body, folded by default in the chat view; `TAB` shows

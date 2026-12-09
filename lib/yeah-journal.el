@@ -154,6 +154,17 @@ the fallback of `yeah-faces-label'."
           (when (and clock (not (string-empty-p clock)))
             (concat " " (yeah-faces-metadata clock)))))
 
+(defun yeah-journal--body (text)
+  "Return the body TEXT of a message block with a hanging indent.
+The wrapped lines and the lines that follow align under the body, not
+under the heading: the prefixes are display-only, and the text a person
+copies keeps its own shape."
+  (propertize text 'wrap-prefix "  " 'line-prefix "  "))
+
+(defun yeah-journal--turn-rule ()
+  "Return the dim rule that separates one turn from the next."
+  (propertize (make-string 64 ?─) 'face 'yeah-faces-metadata))
+
 (defun yeah-journal--render-tool (tool &optional level)
   "Return the rendered text of TOOL as an outline heading at LEVEL.
 The heading carries the icon, the name, the state and the measured
@@ -225,28 +236,33 @@ in the chat view (`TAB' shows them)."
      (yeah-faces-label 'metadata "Activity")
      (if (equal text "") "" (concat "\n" text)))))
 
-(defun yeah-journal--render-block (block _index)
+(defun yeah-journal--render-block (block index)
   "Return the rendered text of BLOCK at INDEX."
   (let ((kind (plist-get block :kind)))
     (pcase kind
       (:user
        (concat
+        (when (> index 0)
+          (concat (yeah-journal--turn-rule) "\n"))
         (yeah-journal--heading-line 1 'yeah-faces-user-heading 'user "User"
                                     (yeah-journal--clock
                                      (plist-get block :timestamp)))
-        (format "\n%s" (or (plist-get block :text) ""))))
+        (format "\n%s" (yeah-journal--body
+                        (or (plist-get block :text) "")))))
       (:assistant
        (concat
         (yeah-journal--heading-line
          1 'yeah-faces-assistant-heading 'assistant "Yeah"
          (yeah-journal--clock (plist-get block :timestamp)))
-        (format "\n%s" (or (plist-get block :text) ""))))
+        (format "\n%s" (yeah-journal--body
+                        (or (plist-get block :text) "")))))
       (:reasoning
        (concat
         (yeah-journal--heading-line
          1 'yeah-faces-dimmed 'reasoning "Reasoning"
          (yeah-journal--clock (plist-get block :timestamp)))
-        (format "\n%s" (or (plist-get block :text) ""))))
+        (format "\n%s" (yeah-journal--body
+                        (or (plist-get block :text) "")))))
       (:activity (yeah-journal--render-activity block))
       (:tool (yeah-journal--render-tool block))
       (:approval (yeah-journal--render-approval block))

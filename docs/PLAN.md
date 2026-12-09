@@ -694,6 +694,17 @@ before that, and the two facts are recorded in the revision 4 of
 None of these may be decided by an agent.  Each of them is recorded with
 `mathc record` when a person decides it, and not by an edit of the code.
 
+**Open since 2026-12-08 (the visual follow-ups):**
+
+- `site/assets/og.png` is a drawn graphic from 2026-11-30 that reads
+  `v0.4.0`; the core is at v0.10.2.  Redrawing it is design work of the
+  owner, not a wave of the code.
+- The clock of a record reaches the attached placement but not the
+  service placement: `session/update` carries no timestamp.  Adding the
+  field is an additive extension of the ACP surface (a client that
+  ignores unknown fields is unaffected); whether the wire grows is the
+  owner's decision.
+
 **One of them was decided on 2026-11-16 (az): the priority of the next wave.**
 It is recorded as the judgment claim
 `the-owner-decided-the-order-of-the-next-waves` — a human review, bound to
