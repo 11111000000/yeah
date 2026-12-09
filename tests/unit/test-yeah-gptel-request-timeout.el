@@ -20,13 +20,17 @@
 (require 'yeah-gptel)
 
 (ert-deftest yeah-gptel-timeout-fallback-is-the-default ()
-  (should (equal (yeah-gptel--timeout-bound "gpt-4o") 240))
-  (should (equal (yeah-gptel--timeout-bound "glm/glm-5.3-flash") 240)))
+  ;; A stranger model keeps the default.  glm-5.3-flash stopped being a
+  ;; stranger on 2026-12-09 (wave i42): the alist covers it at 360
+  ;; seconds, and the test below pins that coverage.
+  (should (equal (yeah-gptel--timeout-bound "gpt-4o") 240)))
 
 (ert-deftest yeah-gptel-timeout-alist-answers-for-the-model-it-names ()
   ;; glm-5.3 (not the flash) ends with the anchored name.
   (should (equal (yeah-gptel--timeout-bound "glm/glm-5.3") 360))
-  (should (equal (yeah-gptel--timeout-bound "glm-5.3") 360)))
+  (should (equal (yeah-gptel--timeout-bound "glm-5.3") 360))
+  ;; Since wave i42 the routed name of flash ends with the entry too.
+  (should (equal (yeah-gptel--timeout-bound "glm/glm-5.3-flash") 360)))
 
 (ert-deftest yeah-gptel-timeout-alist-is-overridable ()
   (let ((yeah-gptel-request-timeout-alist '(("deepseek-r1" . 500))))
