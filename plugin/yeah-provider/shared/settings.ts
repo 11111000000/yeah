@@ -1,6 +1,5 @@
 import { defineSettings } from "@getpaseo/plugin";
 import { z } from "zod";
-import { expandHome, readEnvFile } from "../server/environment";
 import { repoPathFromEnv } from "./paths";
 
 /** Один аккаунт провайдера: GLM-аккаунт с именем и своим ключом. */
@@ -225,22 +224,6 @@ export function yeahProviderKeyName(accountId: string): string {
 }
 
 /**
- * Ключ аккаунта: своё окружение, затем свой файл, затем окружение демона
- * Z.ai.  Значение не возвращается наружу и не печатается.
+ * Разрешение ключа аккаунта в значение живёт на серверной стороне
+ * (`server/keys.ts`): общий бандл плагина не знает про `node:fs`.
  */
-export function yeahAccountKeyOf(
-  values: YeahSettingsValues,
-  accountId: string,
-  env: NodeJS.ProcessEnv = process.env,
-): string {
-  const fromEnv = env[yeahAccountKeyName(accountId)] ?? "";
-  if (fromEnv) return fromEnv;
-  const account = yeahAccountOf(values, accountId);
-  if (account && account.keyFile.length > 0) {
-    const file = readEnvFile(expandHome(account.keyFile));
-    const fromFile = file.YEAH_ACP_KEY ?? file.YEAH_TEST_KEY ?? "";
-    if (fromFile) return fromFile;
-  }
-  const provider = yeahProviderKeyName(accountId);
-  return provider ? (env[provider] ?? "") : "";
-}
