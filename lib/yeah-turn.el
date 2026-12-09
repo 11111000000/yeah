@@ -194,6 +194,10 @@ run twice."
   ;; the end; the pieces already written are remembered here, so the
   ;; journal keeps the road once and a client sees it live.
   (reasoning-seen "")
+  ;; REASONING-BUFFER holds the unseen reasoning the fold has not
+  ;; written yet: the deltas of one stream land in the journal as a few
+  ;; folded records, not as a record per word (wave i44).
+  (reasoning-buffer "")
   ;; GUIDANCE is the text the harness gives the model with the first
   ;; prompt of the run: the rules of the mode, the tools of looking and
   ;; the tool that ends the run.  A model that hears the rules only in a
@@ -512,6 +516,9 @@ The state of the turn is not touched here: a state of the run comes from the
 table of the machine and from nothing else (wave 77).
 The boundary of the turn is in the journal: a reader of the log sees where
 the run ended and what it cost, without summing records by hand."
+  ;; The fold flushes before the boundary: the tail of the road belongs
+  ;; to the run that thought it, not to the record that ends it.
+  (yeah-turn--flush-reasoning turn)
   (let ((first-done (not (yeah-turn-done turn))))
     (setf (yeah-turn-done turn) t)
     (when first-done
@@ -2000,6 +2007,28 @@ ended by the noise of the provider."
    (yeah-turn--context turn nil (yeah-turn-turn-event-id turn))
    :payload (yeah-turn--reasoning-text text)))
 
+(defconst yeah-turn-reasoning-fold-limit 512
+  "Characters of unseen reasoning the fold holds before one record.
+The live stream of 2026-12-09 wrote 25,618 reasoning records of 19.3
+characters on average -- 97% of the journal of one session, twenty
+times the words themselves in record overhead.  The fold writes the
+road in records of this size instead, and the end of the stream or of
+the run flushes the tail, so the journal keeps the road whole in a
+few records, not one record per word.")
+
+(defun yeah-turn--flush-reasoning (turn)
+  "Write the reasoning the fold of TURN still holds.
+The buffer goes out in slices of `yeah-turn-reasoning-limit' at most,
+so a long tail keeps the whole road instead of a cut marker."
+  (let ((buffer (yeah-turn-reasoning-buffer turn)))
+    (when (> (length buffer) 0)
+      (setf (yeah-turn-reasoning-buffer turn) "")
+      (while (> (length buffer) 0)
+        (let* ((size (min yeah-turn-reasoning-limit (length buffer)))
+               (slice (substring buffer 0 size)))
+          (setq buffer (substring buffer size))
+          (yeah-turn--write-reasoning turn slice))))))
+
 (defun yeah-turn--reasoning-unseen (seen text)
   "Return the part of TEXT that the road SEEN does not hold yet.
 A road that extends SEEN gives its tail; a road that overlaps the end
@@ -2023,17 +2052,25 @@ writes it, and hands it the whole road again when the request ends;
 both reach this writer.  The text the run has already written is
 remembered on the run, and a piece that extends or overlaps it writes
 only what is new: the journal keeps the road once, and a client that
-shows it sees it while it is written."
+shows it sees it while it is written.  The unseen piece lands in the
+fold of the run, and the journal takes it in records of
+`yeah-turn-reasoning-fold-limit' characters -- the live session of
+2026-12-09 held 25,618 reasoning records for one session of work, and
+the fold is what keeps the next one readable."
   (if (not (stringp text))
       ;; The sentinel `(reasoning . t)' says the block ended: there is
-      ;; no text in it, and the seen text stays as it is.
-      nil
+      ;; no text in it, and the fold writes what it still holds.
+      (yeah-turn--flush-reasoning turn)
     (let* ((seen (yeah-turn-reasoning-seen turn))
            (rest (yeah-turn--reasoning-unseen seen text)))
       (setf (yeah-turn-reasoning-seen turn)
             (concat seen rest))
       (when (> (length rest) 0)
-        (yeah-turn--write-reasoning turn rest)))))
+        (setf (yeah-turn-reasoning-buffer turn)
+              (concat (yeah-turn-reasoning-buffer turn) rest))
+        (when (>= (length (yeah-turn-reasoning-buffer turn))
+                  yeah-turn-reasoning-fold-limit)
+          (yeah-turn--flush-reasoning turn))))))
 
 (defun yeah-turn--reasoning-text (text)
   "Return the reasoning TEXT bounded by `yeah-turn-reasoning-limit'.

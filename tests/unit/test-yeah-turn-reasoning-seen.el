@@ -37,8 +37,11 @@
           ;; The end of the request hands the whole road again.
           (yeah-turn--write-reasoning-seen
            turn "the road begins, and continues.")
+          ;; The fold flushes what the sentinel ends: one small road
+          ;; lands as one record, not one record per word.
+          (yeah-turn--flush-reasoning turn)
           (should (equal (yeah-turn-reasoning-seen-test--records session)
-                         (list "the road begins, " "and continues."))))
+                         (list "the road begins, and continues."))))
       (delete-directory root t))))
 
 (ert-deftest yeah-turn-reasoning-seen-handles-a-disjoint-road ()
@@ -54,12 +57,12 @@
           ;; written still writes only its tail.
           (yeah-turn--write-reasoning-seen
            turn "a different road. plus the tail.")
-          (should (equal (yeah-turn-reasoning-seen-test--records session)
-                         (list "first road." "a different road."
-                               " plus the tail.")))
           ;; The seen text is the road the journal holds, in order.
           (should (equal (yeah-turn-reasoning-seen turn)
                          "first road.a different road. plus the tail.")))
+          (yeah-turn--flush-reasoning turn)
+          (should (equal (yeah-turn-reasoning-seen-test--records session)
+                         (list "first road.a different road. plus the tail.")))
       (delete-directory root t))))
 
 (ert-deftest yeah-turn-reasoning-seen-bounds-every-record ()
@@ -67,14 +70,18 @@
          (session (yeah-session-open "session-rseen3" root))
          (turn (yeah-turn--make :session session :id "t3"))
          (yeah-turn-reasoning-limit 40)
+         (yeah-turn-reasoning-fold-limit 40)
          (records nil))
     (unwind-protect
         (progn
           (yeah-turn--write-reasoning-seen turn (make-string 100 ?x))
+          (yeah-turn--flush-reasoning turn)
           (setq records (yeah-turn-reasoning-seen-test--records session))
-          (should (= (length records) 1))
-          (should (< (length (car records)) 100))
-          (should (string-match-p "characters more" (car records))))
+          ;; The fold writes the road in bounded slices, and the road
+          ;; itself survives the fold whole.
+          (should (= (length records) 3))
+          (should (cl-every (lambda (slice) (<= (length slice) 40)) records))
+          (should (equal (apply #'concat records) (make-string 100 ?x))))
       (delete-directory root t))))
 
 (provide 'test-yeah-turn-reasoning-seen)

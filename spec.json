@@ -8005,6 +8005,24 @@
       "register": "fact",
       "control": "sed -i 's/entry.attempts >= delays.length/true/' plugin/yeah-provider/server/service.ts",
       "waiver": null
+    },
+    {
+      "id": "the-journal-folds-reasoning-deltas",
+      "text": "the fold of a run writes the unseen reasoning in records of yeah-turn-reasoning-fold-limit characters instead of one record per streamed delta, the end of the stream and of the run flushes the tail, and the road survives the folds whole",
+      "scope": [ "lib/yeah-turn.el", "tests/checks/check-the-journal-folds-reasoning-deltas.el" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-journal-folds-reasoning-deltas.el" }
+      ],
+      "falsifier": "a journal of one streamed session holds one reasoning record per word -- 25,618 records of 19.3 characters on average, 97% of a 10 MB journal, as the live session of 2026-12-09 did",
+      "register": "fact",
+      "control": "sed -i 's/yeah-turn-reasoning-fold-limit 512/yeah-turn-reasoning-fold-limit 1/' lib/yeah-turn.el",
+      "waiver": null
     }
   ]
 }
