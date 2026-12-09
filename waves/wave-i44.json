@@ -1,0 +1,28 @@
+{
+  "id": "wave-i44",
+  "title": "the fold writes the reasoning road in records, not in words",
+  "intent": "The journal of the live session-59-68cf7 (2026-12-09) held 25,618 reasoning records of 19.3 characters on average: 97% of one 10 MB journal, one record per streamed word, twenty times the road itself in record overhead -- and the same session paid for it again when its own analysis could not read the journal without python. The wave adds the fold: the unseen reasoning of a stream lands in a buffer on the run, the journal takes it in records of yeah-turn-reasoning-fold-limit (512) characters, the sentinel of the stream and the end of the run flush the tail, and a long tail leaves in bounded slices instead of a cut marker, so the road survives whole. The overlap dedup of the seen road is untouched; the wire keeps its own chunking -- the fold changes the journal, not the client.",
+  "touches": [
+    "lib/yeah-turn.el",
+    "tests/unit/test-yeah-turn-reasoning-tail.el",
+    "tests/unit/test-yeah-turn-reasoning-seen.el",
+    "tests/checks/check-the-journal-folds-reasoning-deltas.el",
+    "spec.json",
+    "docs/STATUS.md",
+    "waves/wave-i44.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-journal-folds-reasoning-deltas.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "the-journal-folds-reasoning-deltas"
+  ],
+  "commitment": [],
+  "objection": "The first objection: a folded record is not a timestamped fact of the stream, and a reader that needs the exact delta boundaries loses them. The answer: the record payload keeps the words whole and in order, the live wire keeps its own chunking for the client, and the journal's job is evidence a reader can hold -- 25,618 fragments of 19 characters were evidence nobody could hold. The second objection: the flush at the run's end can double-write if mark-done meets the sentinel. The answer: the flush of an empty buffer writes nothing, and both paths take the same buffer -- first flush wins, the second is a no-op. The third objection: 512 characters is a number the owner may want tuned. The answer: it is a defconst beside the record bound (8192), named for the reader, and the control of the claim turns it down to 1 to prove the check sees the difference.",
+  "refuted_by": "fifty deltas of twenty-one characters that land as one record per delta; or a folded journal whose records do not concatenate to the whole road; or an overlap that the dedup writes twice",
+  "note": "Measurements. The check: green in 0.2 s on the tree of the wave -- fifty deltas of twenty-one characters land as two or three records, and the records concatenate to the road exactly; the control (the sed that drops the fold to 1) turns it red. The unit suite is green, the byte-compilation clean. A lesson the wave carries: the first control sed named a closing paren the defconst line does not hold, matched nothing, and the green that followed was the red of a broken check file, not a pass -- the control now names the text the line actually carries, and the stale .elc trap of AGENTS.md was met once more on the way.",
+  "made_by": "codex"
+}

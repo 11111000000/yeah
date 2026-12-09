@@ -408,6 +408,14 @@ these words are named in §4.
   the plugin made itself never re-raises.  Measured 2026-12-09:
   `bash tests/checks/check-the-merge-stop-refuses-a-live-turn.sh`,
   `bash tests/checks/check-the-plugin-raises-a-dead-service.sh`.
+- The journal folds the reasoning stream: the unseen deltas of one
+  stream land in records of `yeah-turn-reasoning-fold-limit` (512)
+  characters, the end of the stream and of the run flushes the tail,
+  and the road survives the folds whole -- the live session of
+  2026-12-09 wrote 25,618 reasoning records of 19.3 characters
+  (97% of its 10 MB journal); the same road now lands as two or three
+  records.  Measured 2026-12-09:
+  `./scripts/dev check tests/checks/check-the-journal-folds-reasoning-deltas.el`.
 
 ## 3. What is open
 
