@@ -173,7 +173,17 @@ never answered twice."
   (when (and yeah-gptel-stream-reasoning
              (stringp (plist-get info :reasoning)))
     (let* ((reasoning (plist-get info :reasoning))
+           (len (length reasoning))
            (sent (or (plist-get info :yeah-reasoning-sent) 0))
+           ;; The accumulator can shrink between two rounds of the parser:
+           ;; gptel resets `:reasoning' after its own dispatch of the road,
+           ;; and a done reasoning item replaces the text with a shorter
+           ;; one.  An offset into a text that no longer exists points at
+           ;; nothing -- the crash of the live run of 2026-12-08 17:21
+           ;; ("Args out of range", three runs in a row) -- so the advice
+           ;; starts over from zero: the run folds the overlap into what
+           ;; it already read.
+           (sent (if (> sent len) 0 sent))
            (rest (substring reasoning sent))
            (done (eq (plist-get info :reasoning-block) t)))
       ;; A short piece waits for the next round of the parser, so the

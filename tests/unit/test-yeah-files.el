@@ -128,6 +128,17 @@ changed file is another one."
       (should (yeah-files-test--error-p
                (yeah-files-test--call "read" root))))))
 
+(ert-deftest yeah-files-read-names-the-fetch-tool-for-a-url ()
+  "A URL is not a file: the refusal names the tool that owns the road.
+The live run of 2026-12-08 read \"https://...\" and the canonical path
+turned the URL into a lie about a file that does not exist."
+  (yeah-files-test--with-directory root
+    (dolist (url '("https://example.com/page"
+                   "http://example.com/"))
+      (let ((result (yeah-files-test--call "read" url)))
+        (should (yeah-files-test--error-p result))
+        (should (string-match-p "fetch" (plist-get result :error)))))))
+
 (ert-deftest yeah-files-glob-matches-relative-paths-and-skips-directories ()
   "Glob matches relative paths and prunes dependency and VCS directories."
   (yeah-files-test--with-directory root
