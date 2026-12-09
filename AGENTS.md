@@ -179,6 +179,15 @@ map of 2026-12-03 and the race of 2026-12-08 were both two runs sharing one
 root, and the lock is an open file description, so a killed run releases it
 with its descriptors.
 
+A method run that outlived its runner is swept by the next runner of the
+same root (wave i40): the sweep finds the method runs of the root that
+descend from no live runner (`live-pilot', `scripts/dev run', `scripts/gate')
+and stops them with the one stop of `scripts/lib/tree.sh' -- a run started
+by hand belongs to nobody, and a run that belongs to nobody is swept.  The
+wait for the lock is bounded (`YEAH_LOCK_WAIT', the limit of the gate when
+the gate names one): a runner that arrived second answers 3 (unknown) when
+the lock is not given in time, and unknown is not pass.
+
 The cadence of the gates is fixed by the owner (2026-12-03, revised on
 2026-12-09): **a merge answers `./scripts/dev gate-fast` (the claims the
 change touched) plus the unit tests and the byte-compilation, and runs
