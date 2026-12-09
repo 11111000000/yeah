@@ -155,5 +155,26 @@ give the model more room to remember its work without a wave."
             (should (= before (length (yeah-session-records session))))))
       (delete-directory root t))))
 
+(ert-deftest yeah-context-fold-names-the-road-the-record-travels ()
+  "The fold of a fetch result points at fetch, the fold of a file
+result points at the disk: a marker that names a road the result does
+not travel traps the model in a circle of refusals -- the live run of
+2026-12-09 fetched a url, the fold told it to read the middle with
+`read', and `read' refuses a url."
+  (let* ((long (make-string 2000 ?x))
+         (fetch-record (list :type "tool-end" :tool "fetch"
+                             :payload long))
+         (read-record (list :type "tool-end" :tool "read"
+                            :payload long)))
+    (should (string-match-p "fetch the same url again and pass offset and limit"
+                            (yeah-context-record-text fetch-record)))
+    (should (string-match-p "read the middle with the `read` tool"
+                            (yeah-context-record-text read-record)))
+    ;; A record of another kind keeps the road of the disk.
+    (should (string-match-p "read the middle with the `read` tool"
+                            (yeah-context-record-text
+                             (list :type "tool-end" :tool "grep"
+                                   :payload long))))))
+
 (provide 'test-yeah-context)
 ;;; test-yeah-context.el ends here

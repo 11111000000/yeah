@@ -79,10 +79,33 @@ does not walk the text character by character in Lisp.")
   (yeah-context-estimate-tokens (format "%S" record)))
 
 (defconst yeah-context--fold-marker
-  "[... %d characters of %d are not shown here (%d lines total); read the middle with the `read` tool or `bash: sed -n` ...]"
+  "[... %d characters of %d are not shown here (%d lines total); %s ...]"
   "The marker the fold puts between the beginning and the end of a result.
-The marker says how much of the result the model does not see: a fold that
-hid the size of the result would be a cut with a better name.")
+The marker says how much of the result the model does not see and names the
+road that reads the middle: a fold that pointed at a road the result does
+not travel would be a trap -- the live run of 2026-12-09 read a url with
+`fetch', the fold told the model to read the middle with `read', and the
+model walked in a circle of refusals.  The road is named by the reader.")
+
+(defconst yeah-context--fold-reader-default
+  "read the middle with the `read` tool or `bash: sed -n`"
+  "The road to the middle of a result that sits on the disk.")
+
+(defconst yeah-context--fold-reader-fetch
+  "read the middle with the `fetch` tool: fetch the same url again and pass offset and limit"
+  "The road to the middle of a body that the `fetch` tool brought.
+`read` reads files on disk and refuses a url, and the body of a fetch is
+not on the disk: the model reads the middle by fetching the url again with
+an offset and a limit.")
+
+(defun yeah-context--fold-reader-of (record)
+  "Return the reader clause of the folded RECORD.
+A result the `fetch` tool brought names the fetch road; every other
+result keeps the road of the disk."
+  (if (and (equal (plist-get record :type) "tool-end")
+           (equal (plist-get record :tool) "fetch"))
+      yeah-context--fold-reader-fetch
+    yeah-context--fold-reader-default))
 
 (defcustom yeah-context-result-limit 600
   "How many characters of one result the model reads.
@@ -123,16 +146,19 @@ characters, and the content of a file does not."
         ((equal kind "search") yeah-context-search-result-limit)
         (t yeah-context-result-limit)))
 
-(defun yeah-context--fold-marker-of (omitted length lines)
+(defun yeah-context--fold-marker-of (omitted length lines &optional reader)
   "Return the marker for the OMITTED characters of LENGTH that are not shown.
-LINES is the number of lines the whole result has."
-  (format yeah-context--fold-marker omitted length lines))
+LINES is the number of lines the whole result has.  READER names the road
+that reads the middle; the road of the disk is the default."
+  (format yeah-context--fold-marker omitted length lines
+          (or reader yeah-context--fold-reader-default)))
 
-(defun yeah-context-fold (text &optional limit)
+(defun yeah-context-fold (text &optional limit reader)
   "Return TEXT folded into LIMIT characters.
 A text that fits into LIMIT is returned as it is.  A longer text is folded:
 the beginning and the end of it are kept, the middle is left out, and the
-fold says how much of it the model does not see.
+fold says how much of it the model does not see.  READER names the road
+that reads the middle; the road of the disk is the default.
 
 The fold is computed from the whole of TEXT and not from a text that was cut
 before: the end of the result of a tool holds the notice that the output was
@@ -152,11 +178,12 @@ than the model that is given the beginning and nothing else."
              ;; two are settled in two passes, and the second one knows the
              ;; size of the marker of the first.
              (room (max 0 (- limit (+ 2 (length (yeah-context--fold-marker-of
-                                                (- length limit) length lines))))))
+                                                (- length limit) length lines
+                                                reader))))))
              (head (/ room 2))
              (tail (- room head))
              (omitted (- length (+ head tail)))
-             (marker (yeah-context--fold-marker-of omitted length lines)))
+             (marker (yeah-context--fold-marker-of omitted length lines reader)))
         (concat (substring text 0 head)
                 "\n" marker "\n"
                 (substring text (- length tail) length))))))
@@ -201,11 +228,12 @@ model.  The measure of the context, the cut of a compaction and the prompt
 of a summarizer read the record through this function, so that they speak
 of the same text."
   (let* ((limit yeah-context-result-limit)
-         (payload (plist-get record :payload))
-         (summary (plist-get record :summary))
-         (folded (and (stringp payload)
-                      (> (length payload) limit)
-                      (yeah-context-fold payload limit)))
+         (reader (yeah-context--fold-reader-of record))
+        (payload (plist-get record :payload))
+        (summary (plist-get record :summary))
+        (folded (and (stringp payload)
+                     (> (length payload) limit)
+                      (yeah-context-fold payload limit reader)))
          (folded-summary (and (stringp summary)
                               (> (length summary) limit)
                               (yeah-context-fold summary limit)))
@@ -293,7 +321,8 @@ named with the arguments it was called with."
         (if (plist-get record :pruned)
             (format "[tool %s] the output of this call was pruned" name)
           (format "[tool %s %s] %s" name (or folded-args args "")
-                  (yeah-context-fold payload limit)))))
+                  (yeah-context-fold payload limit
+                                     (yeah-context--fold-reader-of record))))))
      ((equal "retry" type)
       (format "[retry] the provider dropped the request: %s"
               (yeah-context-cut payload 200)))

@@ -19,6 +19,11 @@
 ;; that outlives its bound answers an error that names the bound.  The
 ;; URL is the only freedom the tool grants: the scheme is http or https,
 ;; and curl is told to stay inside those schemes across the redirects.
+;;
+;; A body longer than the answer is folded by the context layer, and the
+;; fold of a fetch names the road that reads the middle: the model fetches
+;; the same url again with OFFSET and LIMIT, the 1-based first character
+;; and the length of the slice, the way `read' reads a file.
 
 ;;; Code:
 
@@ -36,7 +41,7 @@
   "Largest body curl downloads, in bytes: a page is read, not mirrored.")
 
 (defconst yeah-fetch--output-limit 32768
-  "Most text one fetch hands to the model, in characters.")
+  "Maximum number of characters one fetch hands to the model.")
 
 (defun yeah-fetch--command (url timeout)
   "Return the curl command that fetches URL within TIMEOUT seconds.
@@ -69,31 +74,34 @@ the transport travels beside the body and may follow it."
                        raw))))
         (list body (nth 1 found) (nth 2 found))))))
 
-(defun yeah-fetch--present (url result)
+(defun yeah-fetch--present (url result &optional slice)
   "Return the fetch result for URL from the job RESULT.
-A transport that failed names its failure; a transport that answered
-carries the body with the HTTP status in its metadata -- a 404 with a
-body is an answered fetch, and the model reads what the server sent."
-  (let ((metadata (plist-get result :metadata))
+SLICE, when present, is (OFFSET LIMIT): the body is cut the way `read'
+cuts a file, and the metadata names the offset, the limit and the length
+of the whole body.  A transport that failed names its failure; a transport
+that answered carries the body with the HTTP status in its metadata -- a
+404 with a body is an answered fetch, and the model reads what the server
+sent."
+  (let ((job-metadata (plist-get result :metadata))
         (status (plist-get result :ok)))
     (cond
      ((not status)
       (yeah-result-error (plist-get result :error)
                          (list :url url)))
-     ((plist-get metadata :timeout)
+     ((plist-get job-metadata :timeout)
       (yeah-result-error
        (format "yeah-fetch: the transport did not answer within %s seconds"
-               (plist-get metadata :timeout-seconds))
+               (plist-get job-metadata :timeout-seconds))
        (list :url url)))
-     ((not (equal (plist-get metadata :status) "exited"))
+     ((not (equal (plist-get job-metadata :status) "exited"))
       (yeah-result-error
        (format "yeah-fetch: the transport ended in the state %S"
-               (plist-get metadata :status))
+               (plist-get job-metadata :status))
        (list :url url)))
-     ((not (equal (plist-get metadata :exit) 0))
+     ((not (equal (plist-get job-metadata :exit) 0))
       (yeah-result-error
        (format "yeah-fetch: curl ended with the code %s: %s"
-               (plist-get metadata :exit)
+               (plist-get job-metadata :exit)
                (string-trim (or (plist-get result :content) "")))
        (list :url url)))
      (t
@@ -101,30 +109,56 @@ body is an answered fetch, and the model reads what the server sent."
                      (or (plist-get result :content) "")))
              (body (if split (nth 0 split) (plist-get result :content)))
              (http (and split (string-to-number (nth 1 split))))
-             (bytes (and split (string-to-number (nth 2 split)))))
+             (bytes (and split (string-to-number (nth 2 split))))
+             (offset (and slice (car slice)))
+             (limit (and slice (cadr slice)))
+             (body-chars (length body))
+             (metadata (list :url url
+                             :http http
+                             :bytes bytes
+                             :exit (plist-get job-metadata :exit)
+                             :duration (plist-get job-metadata :duration)
+                             :offset offset
+                             :limit limit
+                             :body-chars body-chars)))
         (if (and split (zerop (length body)) (zerop http))
             ;; A marker of zeros is a transport that never answered:
             ;; curl writes %{http_code} as 000 when no response arrived.
             (yeah-result-error
              "Yeah-fetch: no response arrived"
              (list :url url))
-          (yeah-result-ok
-           (or body "")
-           (list :url url
-                 :http http
-                 :bytes bytes
-                 :exit (plist-get metadata :exit)
-                 :duration (plist-get metadata :duration))
-           (plist-get result :truncated))))))))
+          (if (and offset (> offset body-chars))
+              ;; An offset past the body is refused with the size of the
+              ;; body: the model that asks for a middle that does not
+              ;; exist must learn the size it is working with.
+              (yeah-result-error
+               (format "Yeah-fetch: offset %d exceeds the body's %d characters"
+                       offset body-chars)
+               metadata)
+            (let ((cut (cond
+                        ((null offset) body)
+                        (t (substring body (1- offset)
+                                      (if limit
+                                          (min body-chars
+                                               (+ (1- offset) limit))
+                                        body-chars))))))
+              (yeah-result-ok (or cut "")
+                              metadata
+                              (plist-get result :truncated))))))))))
 
 (defun yeah-fetch--fetch (args done)
   "Fetch the URL in ARGS and eventually call DONE exactly once.
-ARGS is (URL) or (URL TIMEOUT).  The transport is one bash job of curl:
-the call waits inside the bound, and a fetch that reaches the bound is
-an error that names the bound -- a fetch is a read, not a job to poll."
-  (yeah-process--list-length args "fetch" 1 2)
+ARGS is (URL), (URL OFFSET), (URL OFFSET LIMIT) or (URL OFFSET LIMIT
+TIMEOUT).  OFFSET and LIMIT slice the body the way `read' slices a file:
+OFFSET is the 1-based first character of the slice and LIMIT its length.
+The transport is one bash job of curl: the call waits inside the bound,
+and a fetch that reaches the bound is an error that names the bound --
+a fetch is a read, not a job to poll."
+  (yeah-process--list-length args "fetch" 1 4)
   (let ((url (nth 0 args))
-        (timeout (or (nth 1 args) yeah-fetch--default-timeout)))
+        (offset (nth 1 args))
+        (limit (nth 2 args))
+        (timeout (or (nth 3 args) yeah-fetch--default-timeout)))
     (unless (and (stringp url) (> (length url) 0))
       (signal 'user-error (list "yeah-fetch: url must be a nonempty string")))
     (unless (string-match-p "\\`https?://" url)
@@ -134,6 +168,12 @@ an error that names the bound -- a fetch is a read, not a job to poll."
     (unless (and (integerp timeout) (> timeout 0))
       (signal 'user-error
               (list "yeah-fetch: timeout must be a positive integer")))
+    (unless (or (null offset) (and (integerp offset) (> offset 0)))
+      (signal 'user-error
+              (list "yeah-fetch: offset must be a positive integer, the 1-based first character of the slice")))
+    (unless (or (null limit) (and (integerp limit) (> limit 0)))
+      (signal 'user-error
+              (list "yeah-fetch: limit must be a positive integer")))
     (when (> timeout yeah-fetch--max-timeout)
       (signal 'user-error
               (list (format "yeah-fetch: the timeout must not be longer than %d seconds"
@@ -144,7 +184,9 @@ an error that names the bound -- a fetch is a read, not a job to poll."
         (yeah-process-bash
          (list (yeah-fetch--command url timeout) timeout)
          (lambda (result)
-           (funcall done (yeah-fetch--present url result))))
+           (funcall done
+                    (yeah-fetch--present
+                     url result (list offset limit)))))
       (user-error
        (funcall done
                 (yeah-result-error
@@ -157,9 +199,11 @@ an error that names the bound -- a fetch is a read, not a job to poll."
    (list :name "fetch"
          :description
          (format
-          "Fetch one http or https URL and return its body as text; HTML stays HTML. The transport is bounded: the fetch waits at most %d seconds, downloads at most %d bytes, and follows at most 5 redirects without leaving http and https. A transport failure (DNS, TLS, timeout, size) is an error that names it; an HTTP status is data: the metadata carries it, and the model reads what the server sent. For a search over the web, call fetch on the search engine of the question."
+          "Fetch one http or https URL and return its body as text; HTML stays HTML. The transport is bounded: the fetch waits at most %d seconds, downloads at most %d bytes, and follows at most 5 redirects without leaving http and https. A body longer than the answer is folded: read its middle by fetching the same url again with offset (the 1-based first character) and limit (the length of the slice); the metadata names the length of the whole body. A transport failure (DNS, TLS, timeout, size) is an error that names it; an HTTP status is data: the metadata carries it, and the model reads what the server sent. For a search over the web, call fetch on the search engine of the question."
           yeah-fetch--max-timeout yeah-fetch--max-filesize)
          :input (list (list :name "url" :type 'string)
+                      (list :name "offset" :type 'integer :optional t)
+                      (list :name "limit" :type 'integer :optional t)
                       (list :name "timeout" :type 'integer :duration t :optional t))
          :kind "fetch"
          :risk "read"
