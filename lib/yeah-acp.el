@@ -1895,6 +1895,46 @@ sessions through their controllers, so the controllers know what runs."
      yeah-acp--sessions)
     turns))
 
+(defconst yeah-acp--killed-reason
+  "killed: a signal stopped the service while a client was connected"
+  "The word of a service that died mid-flight.
+The serve loops announce their own clean end before the process
+exits, so a `kill-emacs-hook' that still has the word to say is the
+hook of a process a signal stopped -- a redeploy or a stop, the
+death the merge procedure of 2026-12-09 17:08 dealt a live turn.
+A crash of the C level leaves no hook and no word at all: the sweep
+of the next start covers that case with `session-orphaned'.")
+
+(defconst yeah-acp--clean-reason
+  "clean: the service ended by itself"
+  "The word of a service that walked off the job on its own.
+The transport closed, the last session closed, or the owner of the
+life socket is gone: nobody killed the process.")
+
+(defun yeah-acp--abort-live-turns (reason)
+  "Close every live turn of the service with a `turn-end' of state aborted.
+REASON names why.  A service that a signal stops mid-turn leaves its
+turn open, and the reader of the journal cannot tell the dead turn
+from a live one: the session of 2026-12-09 17:08 died that way, and
+its journal held four turn-starts against three turn-ends.  The
+aborted turn-end goes in before the service-exit, because the
+chronology of the wire is the chronology of the journal."
+  (dolist (turn (yeah-acp--live-turns))
+    (ignore-errors
+      (yeah-turn--write
+       turn "turn-end" (yeah-turn--context turn)
+       :turn_id (format "%s-turn-%d" (yeah-turn-id turn)
+                        (max 1 (yeah-turn-turns turn)))
+       :state "aborted"
+       :reason (yeah-turn--reason-text reason)))))
+
+(defun yeah-acp--announce-killed-exit ()
+  "The word of a service that a signal stopped.
+The live turns close first, and the exit names the death: a reader of
+the journal sees a killed redeploy, not an ending without a cause."
+  (yeah-acp--abort-live-turns "the process of the service was stopped")
+  (yeah-acp--announce-exit yeah-acp--killed-reason))
+
 ;;;###autoload
 (defun yeah-acp-serve (&optional transport answerer output-function)
   "Serve ACP over standard input/output until EOF.
@@ -1927,7 +1967,11 @@ the process alive."
               (when response
                 (funcall yeah-acp--output-function response)))
             (yeah-wire-pump-until
-             (lambda () (null (yeah-acp--live-turns)))))))))
+             (lambda () (null (yeah-acp--live-turns))))))))
+      ;; The client closed the pipe: the end is the service's own, and
+      ;; the hook of death must not misread it as a kill.  The word
+      ;; goes out here, so the hook has nothing left to say.
+      (yeah-acp--announce-exit yeah-acp--clean-reason))
   nil)
 
 ;;;###autoload
@@ -1968,7 +2012,7 @@ ended -- when its last session is closed."
          family
          #'yeah-acp--connection-closed
          (and watch (lambda () (not (yeah-life-alive-p watch)))))
-      (yeah-acp--announce-exit "the service stopped")
+      (yeah-acp--announce-exit yeah-acp--clean-reason)
       (when (and life (not (yeah-life-alive-p watch)))
         ;; The owner is gone: the file of its life is a leftover.
         (yeah-life-socket-close life)))))
@@ -1999,8 +2043,7 @@ journal do not stop the others, and the write happens once."
           (yeah-events-write session "service-exit" :reason reason))))))
 
 (add-hook 'kill-emacs-hook
-          (lambda ()
-            (yeah-acp--announce-exit "the process of the service is ending")))
+          #'yeah-acp--announce-killed-exit)
 
 (defun yeah-acp--reset-for-test ()
   "Clear every ACP session, listener and pending question of a test."

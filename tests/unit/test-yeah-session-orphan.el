@@ -73,7 +73,8 @@
 
 (ert-deftest yeah-session-service-exit-is-in-the-vocabulary ()
   (should (yeah-events-spec "service-exit"))
-  (should (yeah-events-spec "session-orphaned")))
+  (should (yeah-events-spec "session-orphaned"))
+  (should (yeah-events-spec "turn-orphaned")))
 
 (ert-deftest yeah-acp-announce-exit-writes-once ()
   (let* ((root (make-temp-file "yeah-exit-" t))
