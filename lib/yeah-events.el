@@ -132,7 +132,10 @@
      :optional (:exit_code))
     (:type "session-orphaned"
      :required (:last-type)
-     :optional (:last-ts :reason)))
+     :optional (:last-ts :reason))
+    (:type "turn-orphaned"
+     :required (:turn_id)
+     :optional (:last-type :last-ts :reason)))
   "The event vocabulary, with required and optional payload fields.")
 
 (defun yeah-events-types ()

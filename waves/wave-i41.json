@@ -1,0 +1,34 @@
+{
+  "id": "wave-i41",
+  "title": "the death of a service is written, named, and the turn it kills is closed",
+  "intent": "The live session-59-68cf7 of 2026-12-09 gave the harness its own death back as evidence: the merge procedure of 17:08:01 killed the service mid-turn (the plugin log reads 'code 15, signal null' at 17:08:12), and the journal of the killed turn held four turn-starts against three turn-ends -- no turn-end, no abort state, and a service-exit whose reason was the same word every other death of the day carried (36 records, one string). A reader replaying the journal could not tell the dead turn from a live one, and the 7,290 output tokens of the interrupted answer were lost without a trace. The wave writes the death the way the architecture writes everything else: the kill hook closes every live turn first (a turn-end of state aborted with a reason, before the exit, because the chronology of the wire is the chronology of the journal), the serve loops announce their own clean end so the hook only ever speaks for a kill, and the exit names its kind -- killed: for a hook that still has the word, clean: for a loop that unwound, and a crash of the C level stays the silence the sweep of the next start covers. The sweep learns the second half: a journal that ends with a service-exit over an unclosed turn-start is marked with a turn-orphaned record that names the turn_id, so the next reader sees a dead turn where yesterday's journal showed a finished session.",
+  "touches": [
+    "lib/yeah-acp.el",
+    "lib/yeah-events.el",
+    "lib/yeah-session.el",
+    "tests/checks/check-the-service-names-its-death.el",
+    "tests/checks/check-a-killed-service-closes-its-live-turns.el",
+    "tests/checks/check-the-restart-marks-an-orphaned-turn.el",
+    "spec.json",
+    "docs/STATUS.md",
+    "waves/wave-i41.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-service-names-its-death.el",
+    "./scripts/dev check tests/checks/check-a-killed-service-closes-its-live-turns.el",
+    "./scripts/dev check tests/checks/check-the-restart-marks-an-orphaned-turn.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "service-exit-names-its-death",
+    "a-killed-service-closes-its-live-turns",
+    "the-restart-marks-an-orphaned-turn"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the exit code and the signal number stay out of the journal -- the plugin log has them and the journal does not. The answer: the service cannot honestly know its own exit code from inside the kill hook, and a field the writer guesses is a lie with a schema; the reason distinguishes the classes the journal can know (killed, clean, and the crash the sweep covers), and the plugin surface keeps the code. The second objection: the stdio EOF path now announces a clean end, so a service whose client vanished mid-turn reads as clean. The answer: the EOF is the transport closing -- from the service's side that end is its own, and the turn the EOF interrupted is closed the same way by the same hook when the process exits; the kill class is reserved for the process that was stopped while serving. The third objection: the turn-orphaned record adds a second way to be terminal, and an old reader that knows only three terminal types will mark a swept journal orphaned again. The answer: the vocabulary grew in one release step, and the sweep that reads turn-orphaned as terminal is the same sweep that writes it -- the honest order of an upgrade is one wave, and the old reader's extra word names a journal the wave already told the truth about.",
+  "refuted_by": "a service-exit whose reason does not distinguish a kill from a clean end; or a killed service whose journal holds a turn-start with no turn-end; or a journal that ends with service-exit over an unclosed turn and no turn-orphaned record after the sweep",
+  "note": "Measurements. The three checks: green in 0.4 s, 0.6 s and 0.2 s on the tree of the wave; each control bites -- the sed that restores the old reason, the sed that writes state completed for the abort, and the sed that neuters the sweep condition each turn their check red (2026-12-09). The byte-compilation of lib/ is clean with no warnings; the unit tests are green. The live scene this wave answers: session-59-68cf7, turn 2 of 17:06:44-17:08:11, service-exit at 17:08:12 with code 15 in the plugin log, restart only at 17:24:03 -- the outage and the auto-raise of a dead service are the next wave, not this one.",
+  "made_by": "codex"
+}

@@ -465,8 +465,24 @@ guess."
   :group 'yeah-session)
 
 (defconst yeah-session--terminal-types
-  '("turn-end" "service-exit" "session-orphaned")
+  '("turn-end" "service-exit" "session-orphaned" "turn-orphaned")
   "The record types after which a journal needs no further word.")
+
+(defun yeah-session--last-unclosed-turn (lines)
+  "Return the turn_id of the last unclosed turn in LINES, or nil.
+A turn is unclosed when its `turn-start' carries no `turn-end' with
+the same id after it.  The service of 2026-12-09 17:08 died mid-turn
+and the journal of its session held four turn-starts against three
+turn-ends: the reader could not tell the dead turn from a live one."
+  (let ((open nil))
+    (dolist (line lines)
+      (let ((record (yeah-session--parse-line line)))
+        (pcase (and record (plist-get record :type))
+          ("turn-start" (setq open (plist-get record :turn_id)))
+          ("turn-end"
+           (when (equal open (plist-get record :turn_id))
+             (setq open nil))))))
+    open))
 
 (defun yeah-session-sweep-orphaned (&optional root)
   "Mark the journals of ROOT whose last record is not terminal.
@@ -479,7 +495,10 @@ that last record.  Returns the list of the journals it marked.
 
 The service of 2026-12-08 10:59 died with three tool calls pending,
 and the journal of its last turn ended without a word; the sweep is
-the word the next start says."
+the word the next start says.  A journal that carries a
+`service-exit' but also a turn whose `turn-start' has no `turn-end'
+after it holds a dead turn, not a live one: the sweep marks that
+turn with a `turn-orphaned' record that names its turn_id."
   (let* ((base (expand-file-name (or root (yeah-session--default-root))))
          (dir (expand-file-name "sessions" base))
          (marked nil))
@@ -511,7 +530,22 @@ the word the next start says."
                             :last-type type
                             :last-ts (plist-get record :timestamp)
                             :reason "the service that wrote this journal ended without a terminal record")))
-                    (push file marked)))))
+                    (push file marked))
+                  (let ((open-turn (yeah-session--last-unclosed-turn lines)))
+                    (when (and (equal type "service-exit") open-turn)
+                      (yeah-session--write-line
+                       file
+                       (yeah-session--serialize
+                        (list :type "turn-orphaned"
+                              :id (1+ (or (plist-get record :id) 0))
+                              :session_id (file-name-base file)
+                              :schema_version 1
+                              :timestamp (format-time-string "%Y-%m-%dT%H:%M:%S%z")
+                              :turn_id open-turn
+                              :last-type type
+                              :last-ts (plist-get record :timestamp)
+                              :reason "the turn was open when the service died; this start marks it dead")))
+                      (push file marked))))))
           (error nil))))
     (nreverse marked)))
 

@@ -374,6 +374,22 @@ these words are named in §4.
   carries the Yeah icon.
   The ACP system prompt names the session directory and asks the model to stay
   inside it unless the person explicitly asks for another place.
+- The death of a service is written and its kind is named: a service a
+  signal stops mid-turn closes every live turn first -- the journal
+  holds a `turn-end` of state `aborted` with a reason before the
+  `service-exit` -- and the exit names the death, `killed:` for a hook
+  that still has the word (a redeploy or a stop) and `clean:` for a
+  serve loop that unwound on its own; the sweep of the next start
+  marks a turn whose `turn-start` has no `turn-end` over a
+  `service-exit` with a `turn-orphaned` record that names the
+  `turn_id`.  Before the wave, every `service-exit` of the day read
+  the same ("the process of the service is ending", 36 records of
+  2026-12-09), the killed turn of 17:08 left four turn-starts against
+  three turn-ends, and no record told the reader the turn was dead.
+  Measured 2026-12-09:
+  `./scripts/dev check tests/checks/check-the-service-names-its-death.el
+  tests/checks/check-a-killed-service-closes-its-live-turns.el
+  tests/checks/check-the-restart-marks-an-orphaned-turn.el`.
 
 ## 3. What is open
 

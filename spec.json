@@ -7896,6 +7896,60 @@
       "register": "fact",
       "control": "sed -i 's/^sweep_orphan_method_runs() {$/sweep_orphan_method_runs() {\\n  return 0 # control: the sweep sweeps nothing/' scripts/lib/tree.sh",
       "waiver": null
+    },
+    {
+      "id": "service-exit-names-its-death",
+      "text": "the exit of the service names its death: a kill hook that still has the word writes a reason that begins with killed:, the serve loops write a clean reason before the process exits, and the two words differ",
+      "scope": [ "lib/yeah-acp.el", "tests/checks/check-the-service-names-its-death.el" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-service-names-its-death.el" }
+      ],
+      "falsifier": "a service-exit record reads the same whether a signal killed the service mid-turn or the transport closed cleanly, and no reader can tell a redeploy from a quiet end",
+      "register": "fact",
+      "control": "sed -i 's/killed: a signal stopped the service while a client was connected/the process of the service is ending/' lib/yeah-acp.el",
+      "waiver": null
+    },
+    {
+      "id": "a-killed-service-closes-its-live-turns",
+      "text": "a service that a signal stops closes every live turn first: the journal holds a turn-end of state aborted with a reason before the service-exit names the kill",
+      "scope": [ "lib/yeah-acp.el", "tests/checks/check-a-killed-service-closes-its-live-turns.el" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-a-killed-service-closes-its-live-turns.el" }
+      ],
+      "falsifier": "the journal of a killed service holds a turn-start with no turn-end after it, and a reader replaying the file cannot tell the dead turn from a live one",
+      "register": "fact",
+      "control": "sed -i 's/:state \"aborted\"/:state \"completed\"/' lib/yeah-acp.el",
+      "waiver": null
+    },
+    {
+      "id": "the-restart-marks-an-orphaned-turn",
+      "text": "the sweep of the next start marks a turn whose turn-start has no turn-end over a service-exit: the journal holds a turn-orphaned record that names the turn_id of the dead turn",
+      "scope": [ "lib/yeah-session.el", "tests/checks/check-the-restart-marks-an-orphaned-turn.el" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-restart-marks-an-orphaned-turn.el" }
+      ],
+      "falsifier": "a journal that ends with a service-exit over an unclosed turn is read as a finished session, and the turn the kill interrupted leaves no trace",
+      "register": "fact",
+      "control": "sed -i 's/(equal type \"service-exit\") open-turn/nil/' lib/yeah-session.el",
+      "waiver": null
     }
   ]
 }
