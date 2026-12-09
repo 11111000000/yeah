@@ -7969,6 +7969,42 @@
       "register": "fact",
       "control": "sed -i 's/\" . 360)/\" . 240)/' lib/yeah-gptel.el",
       "waiver": null
+    },
+    {
+      "id": "the-merge-stop-refuses-a-live-turn",
+      "text": "the stop of the service knows a live turn: scripts/service-stop refuses while a recent journal holds a turn-start with no matching turn-end (exit 3, the service untouched, the session and the turn named), and stops an idle service (exit 0)",
+      "scope": [ "scripts/service-stop", "tests/checks/check-the-merge-stop-refuses-a-live-turn.sh" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "bash tests/checks/check-the-merge-stop-refuses-a-live-turn.sh" }
+      ],
+      "falsifier": "a merge stops a service whose turn is answering, and the turn dies with no turn-end and no answer, as the turn of 2026-12-09 17:06 died with 7,290 output tokens lost",
+      "register": "fact",
+      "control": "sed -i 's/if \\[ -n \"\\$live\" \\]; then/if false; then/' scripts/service-stop",
+      "waiver": null
+    },
+    {
+      "id": "the-plugin-raises-a-dead-service",
+      "text": "the plugin supervises the service it owns: an unexpected death of the service is scheduled for a re-raise with growing pauses (2 s, 8 s, 30 s) without a new prompt, and a stop the plugin made itself never re-raises",
+      "scope": [ "plugin/yeah-provider/server/service.ts", "plugin/yeah-provider/test/watchdog.test.ts" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "bash tests/checks/check-the-plugin-raises-a-dead-service.sh" }
+      ],
+      "falsifier": "a service that a signal killed stays dead until a person sends the next prompt, as the service of 2026-12-09 17:08 stayed dark for 952 seconds",
+      "register": "fact",
+      "control": "sed -i 's/entry.attempts >= delays.length/true/' plugin/yeah-provider/server/service.ts",
+      "waiver": null
     }
   ]
 }

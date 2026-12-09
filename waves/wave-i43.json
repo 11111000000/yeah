@@ -1,0 +1,33 @@
+{
+  "id": "wave-i43",
+  "title": "the merge stop refuses a live turn, and the plugin raises a dead service on its own",
+  "intent": "The live session-59-68cf7 of 2026-12-09 recorded the full anatomy of one outage: the merge of 17:08:01 ran the procedure's bare pkill, the service died at 17:08:12 mid-turn (7,290 output tokens lost, no turn-end), and the plugin raised a new service only at 17:24, when the next prompt arrived -- 952 seconds of darkness. The wave closes both halves. The stop learns the turn: scripts/service-stop finds the service, reads the recent journals for a turn-start with no matching turn-end (the same logic as yeah-session--last-unclosed-turn), refuses the kill while one is answering (exit 3, the turn named), and stops an idle service; the merge procedure's step 3 calls it instead of the bare pkill, and the no-sleep rule holds -- the decision to retry belongs to the caller. The plugin learns the raise: the service it spawns is supervised, an unexpected death is scheduled for a re-raise with growing pauses (2 s, 8 s, 30 s, capped at three), a stop the plugin made itself turns the supervision off first, and the give-up path closes the life socket so the plugin's own event loop ends with it.",
+  "touches": [
+    "scripts/service-stop",
+    "AGENTS.md",
+    "plugin/yeah-provider/server/service.ts",
+    "plugin/yeah-provider/test/watchdog.test.ts",
+    "plugin/yeah-provider/test/service.test.ts",
+    "tests/checks/check-the-merge-stop-refuses-a-live-turn.sh",
+    "tests/checks/check-the-plugin-raises-a-dead-service.sh",
+    "spec.json",
+    "docs/STATUS.md",
+    "waves/wave-i43.json"
+  ],
+  "checks": [
+    "bash tests/checks/check-the-merge-stop-refuses-a-live-turn.sh",
+    "bash tests/checks/check-the-plugin-raises-a-dead-service.sh",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "the-merge-stop-refuses-a-live-turn",
+    "the-plugin-raises-a-dead-service"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the stop refuses, but the merge still needs the service dead before the install takes effect -- a refused stop leaves the merge half-done. The answer: yes, and the refusal names the session and the turn; the caller settles the turn or waits for its person, and the install of a core that the next service raise picks up is not time-critical -- the 16-minute darkness of 2026-12-09 was not a price of correctness, it was the price of a kill through a live turn. The second objection: the watchdog re-raises a service that the person or the orchestrator may have killed on purpose, fighting its owner. The answer: a kill through the plugin's own close turns the supervision off before the process dies; only a death the plugin did not order is scheduled, and the schedule is capped at three attempts -- a service that will not stay up loses the supervision and the refusal stays visible in the log. The third objection: the stop reads every journal of every project on this host, and a big journal makes the stop slow. The answer: a journal older than 120 seconds is skipped without reading, the read is one pass per recent file, and the live session of 2026-12-09 -- the biggest of the day -- was read by the same logic in under a second.",
+  "refuted_by": "a stop that exits 0 while a recent journal holds an unclosed turn; or a service killed by an unexpected death that no re-raise follows; or a clean close after which the service re-appears",
+  "note": "Measurements. The stop check: green in 0.3 s; the control (the sed that neuters the open-turn condition) turns it red -- the stop kills through the live turn. The watchdog check: green in 1.5 s on the tree of the wave; the control (the sed that forces the give-up on the first death) turns it red -- 'the watchdog did not raise the dead service'. The plugin suite: 82 tests green, typecheck clean. The live scene this wave answers: session-59-68cf7, turn 2, service-exit 17:08:12 code 15, first re-raise at 17:24:03.",
+  "made_by": "codex"
+}

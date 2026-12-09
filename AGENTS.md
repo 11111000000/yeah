@@ -145,8 +145,10 @@ find "$INSTALL/lib" -name '*.elc' -delete
 emacs -Q --batch --eval "(progn (require 'loaddefs) (loaddefs-generate \"$INSTALL/lib\" \"$INSTALL/lib/yeah-autoloads.el\"))"
 
 # 3. the core of the orchestrator starts again with the merged code:
-#    the plugin raises the service again when the next session asks for it
-pkill -f 'yeah-acp-serve[-]socket'
+#    the stop refuses to kill a service whose live turn would die with
+#    it (exit 3: settle the turn first, then run the stop again), and
+#    the plugin also raises a dead service on its own since wave i43
+scripts/service-stop
 ```
 
 The core of the route of Paseo runs from the checkout of the repository

@@ -3,12 +3,14 @@ import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync 
 import net from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
 import { test } from "node:test";
 import {
   ENV_LIFE,
   ENV_SOCKET,
   acpServiceStream,
   ensureService,
+  serviceListens,
   serviceDirectory,
   serviceLifeSocketPath,
   serviceSocketPath,
@@ -36,6 +38,22 @@ const launch: YeahLaunch = {
   profile: "build",
   dataHome: "",
 };
+
+/**
+ * Фальшивый сервис: слушает свой сокет и живёт до SIGTERM.
+ *
+ * Настоящее ядро для проверки надзора не нужно: надзор смотрит на
+ * процесс и его смерть, а не на провод ACP.
+ */
+const fakeService = `
+const net = require("node:net");
+const fs = require("node:fs");
+const path = process.env.YEAH_ACP_SOCKET;
+fs.rmSync(path, { force: true });
+const server = net.createServer(() => {});
+server.listen(path);
+process.on("SIGTERM", () => process.exit(0));
+`;
 
 /** Каталог сокетов теста: свой, чтобы проверка не мешала живому сервису. */
 function sandbox(): { root: string; env: NodeJS.ProcessEnv } {
