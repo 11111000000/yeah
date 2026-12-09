@@ -2017,9 +2017,10 @@ the run flushes the tail, so the journal keeps the road whole in a
 few records, not one record per word.")
 
 (defun yeah-turn--flush-reasoning (turn)
-  "Write the reasoning the fold of TURN keeps for the journal.
-The buffer goes out in slices of `yeah-turn-reasoning-limit' at most,
-so a long tail keeps the whole road instead of a cut marker."
+  "Write the buffered reasoning of TURN into the journal.
+The fold holds the deltas until they reach a record size; the buffer
+goes out in slices of `yeah-turn-reasoning-limit' at most, so a long
+tail keeps the whole road instead of a cut marker."
   (let ((buffer (yeah-turn-reasoning-buffer turn)))
     (when (> (length buffer) 0)
       (setf (yeah-turn-reasoning-buffer turn) "")
