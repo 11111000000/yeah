@@ -109,7 +109,7 @@ keeps answering reasoning does not spend it."
   :type 'integer
   :group 'yeah-gptel)
 
-(defcustom yeah-gptel-request-timeout-alist '(("glm-5\\.3\\'" . 360))
+(defcustom yeah-gptel-request-timeout-alist '(("glm-5\\.3\\(-flash\\)?\\'" . 360))
   "Per-model overrides of `yeah-gptel-request-timeout'.
 Each entry is (REGEXP . SECONDS): the first REGEXP that matches the
 name of the request names the bound of that request, and the fallback
@@ -119,9 +119,11 @@ heavy prompt after two minutes of silence and more: the live turn of
 the second attempt answered after 131 seconds with 10 659 output
 tokens -- so the bound of a model belongs to the model.  The values
 are the owner's to tune; this default is the measured minimum that
-would not have aborted that turn.  `glm-5.3-flash' matches no entry on
-purpose: the cheap model the tests run on answers within the default of
-240 seconds, and its patience is the default, not an entry of the list."
+would not have aborted that turn.  `glm-5.3-flash' is covered by the
+same entry since wave i42: the live turns of 2026-12-08 14:58 and
+15:55 were flash turns the default of 240 seconds aborted, and both
+retries answered -- the cheap model of this host stalls past 240
+seconds exactly like its senior."
   :type '(alist :key-type string :value-type integer)
   :group 'yeah-gptel)
 

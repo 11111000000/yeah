@@ -390,6 +390,14 @@ these words are named in §4.
   `./scripts/dev check tests/checks/check-the-service-names-its-death.el
   tests/checks/check-a-killed-service-closes-its-live-turns.el
   tests/checks/check-the-restart-marks-an-orphaned-turn.el`.
+- The silence bound covers the model that stalls: the entry of
+  `yeah-gptel-request-timeout-alist` matches the routed name of
+  glm-5.3-flash the way it matches the name of glm-5.3, so the cheap
+  model answers a bound of 360 seconds instead of being aborted at
+  the default 240 while the provider still answers -- the live turns
+  of 2026-12-08 14:58 and 15:55 were flash turns the default
+  aborted, and both retries answered.  Measured 2026-12-09:
+  `./scripts/dev check tests/checks/check-the-silence-bound-covers-flash.el`.
 
 ## 3. What is open
 

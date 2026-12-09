@@ -245,6 +245,17 @@ reserves the shell for work that no purpose-built tool covers."
                             response nil)
       (should (equal response answer)))))
 
+(ert-deftest yeah-gptel-timeout-bound-covers-flash ()
+  "The silence bound covers the model that stalls.
+The live turns of 2026-12-08 14:58 and 15:55 were glm-5.3-flash turns
+the default of 240 seconds aborted, and both retries answered: the
+entry of the alist matches the routed name of flash as it matches the
+name of its senior, and a model no entry names keeps the default."
+  (should (equal 360 (yeah-gptel--timeout-bound "glm/glm-5.3")))
+  (should (equal 360 (yeah-gptel--timeout-bound "glm/glm-5.3-flash")))
+  (should (equal 240 (yeah-gptel--timeout-bound "gpt-x")))
+  (should (equal 240 (yeah-gptel--timeout-bound nil))))
+
 (ert-deftest yeah-gptel-request-ends-at-its-timeout ()
   "A request that sees no answer ends at its own bound.
 The live turns of 2026-12-05 at 10:09 and 10:15 waited six minutes and
