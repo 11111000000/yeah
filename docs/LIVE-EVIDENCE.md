@@ -4382,10 +4382,11 @@ its limit.  The incident is the known race of two runs on one root, in a
 new costume: an orphan of a killed gate.  Two more facts travel with the
 day: the archived check
 `tests/checks/check-the-documentation-points-at-files-that-exist.el` fails
-on `main` (it names `docs/PLAN.md` line 298, which names
-`lib/yeah-sandbox.el`, a file of a wave that has not landed), and the
-installed copy of the core was updated to `1b86b65` with a clean
-byte-compilation and regenerated autoloads.
+on `main` (docs/PLAN.md line 322 names the module file of the future
+sandbox wave, which has not landed, and the check counts every name of a
+missing file as a broken pointer), and the installed copy of the core was
+updated to `1b86b65` with a clean byte-compilation and regenerated
+autoloads.
 
 **What this does not prove.**  The weekly full gate has not run yet: its
 first scheduled run is 2026-12-16, and its yield (what it catches that the
