@@ -35,13 +35,13 @@ import {
   yeahUsageRegistry,
 } from "./server/usage";
 import {
-  yeahAccountKeyOf,
   yeahAccountModels,
   yeahCatalogEntries,
   yeahDefaultModelId,
   yeahSettings,
   type YeahSettingsValues,
 } from "./shared/settings";
+import { yeahAccountKeyOf } from "./server/keys";
 import { repoPathFromEnv } from "./shared/paths";
 
 /** Настройки по умолчанию: те же значения, что в схеме настроек. */
