@@ -12,3 +12,7 @@ _target/
 .math/
 bench/results/
 tests/artifacts/
+
+# local backups
+.math.v6.bak/
+spec.json.v6.bak
