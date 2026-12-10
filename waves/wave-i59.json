@@ -1,0 +1,26 @@
+{
+  "id": "wave-i59",
+  "title": "an edit past its window is refused",
+  "intent": "The audit of the freeze of the live report of 2026-12-10 (Igor Bykov) found the heaviest remaining path: one guarded edit of a big file reads the file whole three times -- the buffer that edits it (find-file-noselect inserts every byte), the version token that guards it (yeah-version-file inserts every byte, twice: the expected and the current), and the disk text that reports where the change landed (yeah-edit--disk-text inserts every byte). A work log of hundreds of megabytes freezes the one thread the interface has three times over. The wave sets the rule the read window of wave i55 already set: a file past yeah-edit-max-file-bytes (eight mebibytes by default, the same number) is refused before any byte of it is read, the refusal names the size and the window and the road on -- split the change or use a smaller file -- and a file under the window is edited exactly as it was.",
+  "touches": [
+    "lib/yeah-edit.el",
+    "tests/checks/check-an-edit-past-its-window-is-refused.el",
+    "spec.json",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "waves/wave-i59.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-an-edit-past-its-window-is-refused.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "an-edit-past-its-window-is-refused"
+  ],
+  "commitment": [],
+  "refuted_by": "an edit or a write of a file past the window reads the file, or the refusal names neither the size nor the window, or a file under the window is refused",
+  "note": "Measurements. The check: green in 0.2 s on the tree of the wave -- an edit and a write of a 400-byte file against a 100-byte window are both refused with the size and the window in the refusal, and a small file under the window is edited with its change landed; the control (the sed that lifts both comparisons to a terabyte) turns it red: neither refusal happens. The unit suite: 716 of 716 green. The byte-compilation: clean.",
+  "made_by": "codex"
+}

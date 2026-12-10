@@ -75,6 +75,20 @@ read as UTF-8, the way the harness reads every file."
       coding
     'utf-8-unix))
 
+(defcustom yeah-edit-max-file-bytes (* 8 1024 1024)
+  "Maximum size of a file the edit and write tools touch, in bytes.
+A file past this size is refused before any byte of it is read: one
+guarded edit reads the file whole three times -- the buffer that edits
+it, the version token that guards it and the text that reports where
+the change landed -- so a work log of hundreds of megabytes freezes
+the one thread the interface has.  The rule is the same as the read
+window of wave i55: a file that cannot be read in seconds cannot be
+edited either.  The live report of 2026-12-10, from Igor Bykov, froze
+on work logs; the edit path is the same freeze with three reads
+instead of one."
+  :type 'integer
+  :group 'yeah-edit)
+
 (defun yeah-edit--disk-text (path coding)
   "Return the text of PATH on disk, read with CODING.
 The bytes of the file are decoded the way they were written: a file
@@ -196,6 +210,18 @@ optional expected version token of the file."
          (buffer existing)
          (tick (if existing expected-tick nil))
          (refusal nil))
+    ;; The window is paid before any read: the buffer that edits, the
+    ;; token that guards and the report that lands all read the file,
+    ;; and one of them is enough to freeze the interface on a big file.
+    (let* ((attributes (and (not existing)
+                            (file-exists-p expanded)
+                            (file-attributes expanded)))
+           (size (and attributes
+                      (or (file-attribute-size attributes) 0))))
+      (when (and size (> size yeah-edit-max-file-bytes))
+        (user-error
+         "edit: %s is %d bytes, past the edit window of %d bytes; a file that cannot be read in seconds cannot be edited -- split the change or use a smaller file"
+         expanded size yeah-edit-max-file-bytes)))
     (unless buffer
       (unless (file-exists-p expanded)
         (user-error "Edit: file does not exist: %s" expanded))
@@ -326,9 +352,17 @@ read."
           (user-error "Write: version must be a string"))
         (let* ((expanded (expand-file-name path))
                (existed (file-exists-p expanded))
+               (existed-size (and existed
+                                  (file-attribute-size
+                                   (file-attributes expanded))))
                (bytes (length (encode-coding-string content 'utf-8)))
                (current-version (and existed (yeah-version-file expanded))))
           (cond
+           ((and existed-size (> existed-size yeah-edit-max-file-bytes))
+            (yeah-result-error
+             (format "write: %s is %d bytes, past the edit window of %d bytes; a file that cannot be read in seconds cannot be overwritten -- split the change or use a smaller file"
+                     expanded existed-size yeah-edit-max-file-bytes)
+             (list :path expanded :overwritten nil)))
            ((and existed (not overwrite))
             (yeah-result-error
              (format "write: file exists; set overwrite to true to replace %s"
