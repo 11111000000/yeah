@@ -726,3 +726,27 @@ list
   the one thread the person owns.  A tool that can take minutes must
   either bound itself to seconds or run outside the thread -- and the
   bound must be visible to the model, not silent.
+
+### §11.28 — a tool that answers in bytes the journal cannot write
+
+- **Date:** 2026-12-10 (the live session `session-2-4ac805`, turn 3)
+- **Symptom:** a run that read a screenshot (`read` on a 971 139-byte
+  JPEG) died as `failed` with «the harness could not record the results
+  of the tools: Wrong type argument: json-value-p» followed by the bytes
+  of the file.  The journal kept a stand-in (`unserializable`) for the
+  tool result, and the run never recovered: three planned tasks were
+  already lost to a sibling defect, and the whole turn ended on a file
+  no text tool should have opened.
+- **Cause:** `read` does not distinguish text from bytes: it inserted
+  the JPEG with `utf-8-unix` and returned the buffer as a string.  The
+  journal sanitizes what it can and writes a stand-in for what it
+  cannot; the ACP wire has no such layer — `yeah-acp--send-update`
+  calls `json-serialize` directly, the raw bytes signal
+  `json-value-p`, and the `condition-case` of the turn ends the run.
+- **Fix:** refuse at the door.  `grep` already skips a buffer that
+  holds a NUL in its first `yeah-files--binary-sniff-length`
+  characters; `read` must do the same before it answers, with a
+  structured refusal that names the file and says the tool reads text.
+- **Convention:** a tool whose answer travels through JSON is a text
+  tool.  Bytes that are not text are not an answer; they are a refusal
+  the tool owes the model before the journal ever sees them.
