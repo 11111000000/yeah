@@ -8450,6 +8450,30 @@
       "register": "fact",
       "control": "sed -i 's/(> size (max 1 yeah-journal-query-max-bytes))/(> size (max 1 999999999999))/g' lib/yeah-journal-query.el",
       "waiver": null
+    },
+    {
+      "id": "a-big-output-answers-with-its-tail",
+      "text": "The output reader of a job returns the tail of the buffer when it is longer than yeah-process--output-tail (256 KiB by default): the string the tools hold is bounded before it exists, the end of a log is the part that answers, and the sentinel of a git diff is bounded the same way. The output of a command can be anything -- a command that prints a gigabyte holds the one thread the interface has the moment its whole buffer becomes a string -- and a diff of a big change is the same freeze with another source.",
+      "scope": [
+        "lib/yeah-process.el", "lib/yeah-git.el",
+        "tests/checks/check-a-big-output-answers-with-its-tail.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-big-output-answers-with-its-tail.el"
+        }
+      ],
+      "falsifier": "the output reader returns the whole buffer of a job past the tail, or the tail does not reach the end of the output, or the sentinel of a git diff answers with the whole buffer",
+      "register": "fact",
+      "control": "sed -i 's/(> size yeah-process--output-tail)/(> size 999999999)/' lib/yeah-process.el",
+      "waiver": null
     }
   ]
 }

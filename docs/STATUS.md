@@ -59,6 +59,11 @@ these words are named in §4.
   reasoning and no marker, a silent second carries the marker and then
   the reasoning; the control that makes the delay huge turns it red --
   the silent request no longer names the wait).
+- The output reader of a job and the sentinel of a git diff answer
+  with the tail of a buffer past 256 KiB
+  (`yeah-process--output-tail`).  Measured 2026-12-10:
+  `./scripts/dev check tests/checks/check-a-big-output-answers-with-its-tail.el`
+  (green in 0.3 s; the control that lifts the tail turns it red).
 - A journal query past `yeah-journal-query-max-bytes` (16 MiB by
   default) reads the tail of the journal with a note the model reads.
   Measured 2026-12-10:
