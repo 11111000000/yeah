@@ -449,6 +449,11 @@ reads a resource, and the journal records both calls.
   tools stayed under the budget of the calls and the twenty minutes stayed
   under the deadline.  A caller that wants no such bound passes zero; a
   caller that wants another bound passes it.
+- Since wave i59 an edit or a write of a file past
+  `yeah-edit-max-file-bytes` (8 MiB by default) is refused before any
+  byte of it is read: one guarded edit reads the file whole three
+  times, and a work log of hundreds of megabytes freezes the one
+  thread the interface has -- the same rule the read window set.
 - Since wave i58 the coalescing of journal updates is a claim: an
   update that arrives while a flush is pending keeps the one timer and
   replaces the pending view, so a burst of records holds one render.

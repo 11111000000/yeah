@@ -8402,6 +8402,30 @@
       "register": "fact",
       "control": "sed -i 's/(unless (yeah-journal-timer journal)/(when (yeah-journal-timer journal)/' lib/yeah-journal.el",
       "waiver": null
+    },
+    {
+      "id": "an-edit-past-its-window-is-refused",
+      "text": "An edit or a write of a file past `yeah-edit-max-file-bytes` (8 MiB by default) is refused before any byte of it is read: the refusal names the size and the window, and a file under the window is edited as it was.  One guarded edit of a big file reads the file whole three times -- the buffer that edits it, the version token that guards it and the disk text that reports where the change landed -- so a work log of hundreds of megabytes freezes the one thread the interface has; the rule is the one the read window of wave i55 set: a file that cannot be read in seconds cannot be edited either.",
+      "scope": [
+        "lib/yeah-edit.el",
+        "tests/checks/check-an-edit-past-its-window-is-refused.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-an-edit-past-its-window-is-refused.el"
+        }
+      ],
+      "falsifier": "an edit or a write of a file past the window reads the file, or the refusal names neither the size nor the window, or a file under the window is refused",
+      "register": "fact",
+      "control": "sed -i 's/(> size yeah-edit-max-file-bytes)/(> size 999999999)/;s/(> existed-size yeah-edit-max-file-bytes)/(> existed-size 999999999)/' lib/yeah-edit.el",
+      "waiver": null
     }
   ]
 }
