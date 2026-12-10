@@ -437,6 +437,18 @@ reads a resource, and the journal records both calls.
   nothing is not charged for the silence (wave 46).  The deadline of the run and
   the deadline of the request still bound it; a caller who wants a bound on the
   length of a run must set a deadline.
+- Since wave i49 the output tokens of a run are a budget of their own:
+  `yeah-turn-default-max-output` (32768 by default) counts the tokens the
+  provider reported for the settled requests of the run, and when the budget
+  is spent the run asks the model for its report instead of another call,
+  exactly as the budget of the calls does.  The spend of a run can be its
+  thinking: the live turn of 2026-12-10 (the turn of 13:37 of
+  session-3-9c44f5) spent 88,971 output tokens on its own reasoning,
+  announced its final answer four times and never called `finish`, and the
+  answer arrived empty twenty minutes in, while forty-eight calls of the
+  tools stayed under the budget of the calls and the twenty minutes stayed
+  under the deadline.  A caller that wants no such bound passes zero; a
+  caller that wants another bound passes it.
 - The provider is overloaded for hours: HTTP 529 to both harnesses, a plain
   model call that answers with nothing now and then, and a transport that
   times out ("Curl failed with exit code 28").  A run that the provider stops

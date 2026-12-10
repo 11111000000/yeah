@@ -41,6 +41,15 @@ these words are named in §4.
 - Completion supervision: a run is supervised by default, a plan is not an
   answer, and a run that spends its budget without an effect ends as failed
   rather than as done.
+- The output tokens of a run are a budget of their own: 32768 by default
+  (`yeah-turn-default-max-output`), counted from the tokens the provider
+  reported for the settled requests of the run.  When the budget is spent
+  the run asks the model for its report instead of another call, and a
+  model that keeps calling ends as a failed run that names the budget.
+  Measured 2026-12-10:
+  `./scripts/dev check tests/checks/check-a-run-that-spends-its-output-budget-asks-for-its-report.el`
+  (green in 0.4 s; the control that removes the guard turns it red: the
+  run does not end and the model calls the tool forty times).
 - The start of a service survives a stale socket: a service that died hard
   leaves the file of its socket on disk, the start sweeps a file nobody
   serves before it raises the server and answers nil for a name that is
