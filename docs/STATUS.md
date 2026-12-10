@@ -59,6 +59,13 @@ these words are named in §4.
   reasoning and no marker, a silent second carries the marker and then
   the reasoning; the control that makes the delay huge turns it red --
   the silent request no longer names the wait).
+- The budget of the output tokens warns before it refuses: at 80% of
+  the budget (0.8 by default) the results of the crossing batch carry
+  the warning, and the batch still runs.  Measured 2026-12-10:
+  `./scripts/dev check tests/checks/check-the-budget-warns-before-it-refuses.el`
+  (green in 0.3 s: both probes run, the journal holds the warning, the
+  model reads it with the second result, the run finishes; the control
+  that disables the warning turns it red).
 - An allow of the ACP route that no question reached writes one
   `permission-auto` record, not a request-decision pair: the mode that
   allows and the workspace, shell and outside grants carry `:auto`.
