@@ -151,17 +151,46 @@ nothing holds every path: a run without a workspace has no boundary."
         (user-error "not a readable directory: %s" canonical))
       canonical)))
 
+(defcustom yeah-files-discover-max-files 20000
+  "Maximum files the discovery of a directory walks before it stops.
+The walk of a tree is synchronous work in the thread that runs it,
+and a tree can hold anything: a monorepo or a home directory can walk
+past a hundred thousand files, and the walk alone -- before any file
+is read -- holds the thread the interface has.  The walk stops at this
+many files, and the tools that asked for it say where it stopped.  A
+value of zero bounds nothing."
+  :type 'integer
+  :group 'yeah-files)
+
 (defun yeah-files--discover (directory)
-  "Return sorted regular files below DIRECTORY, pruning ignored directories."
-  (sort
-   (directory-files-recursively
-    directory "" nil
-    (lambda (path)
-      (if (file-directory-p path)
-          (not (member (file-name-nondirectory (directory-file-name path))
-                       yeah-files--ignored-directories))
-        (file-regular-p path))))
-   #'string-lessp))
+  "Return the discovery of DIRECTORY as a plist.
+The :files are the sorted regular files below DIRECTORY, pruning the
+ignored directories; :stopped says the walk stopped at
+`yeah-files-discover-max-files' files -- the walk of a tree is
+synchronous work, and a tree can hold anything."
+  (let ((files nil)
+        (count 0)
+        (stopped nil))
+    (catch 'yeah-files--walk-done
+      (cl-labels
+          ((walk (dir)
+             (dolist (entry (directory-files
+                             dir t directory-files-no-dot-files-regexp t))
+               (when (and (> yeah-files-discover-max-files 0)
+                          (>= count yeah-files-discover-max-files))
+                 (setq stopped t)
+                 (throw 'yeah-files--walk-done nil))
+               (cond
+                ((file-directory-p entry)
+                 (unless (member (file-name-nondirectory entry)
+                                 yeah-files--ignored-directories)
+                   (walk entry)))
+                ((file-regular-p entry)
+                 (setq count (1+ count))
+                 (push entry files))))))
+        (walk (file-name-as-directory directory))))
+    (list :files (sort files #'string-lessp)
+          :stopped (and stopped t))))
 
 (defun yeah-files--read (path &optional offset limit)
   "Read PATH at 1-based line OFFSET, returning at most LIMIT lines.
@@ -254,10 +283,12 @@ Return no more than LIMIT paths."
      (let ((root (yeah-files--canonical-directory directory))
            (actual-limit (yeah-files--positive-integer limit 1000 "limit")))
        (yeah-files--validate-regexp pattern)
-       (let ((files (yeah-files--discover root))
-             (paths nil)
-             (count 0)
-             (truncated nil))
+       (let* ((discovery (yeah-files--discover root))
+              (files (plist-get discovery :files))
+              (stopped (plist-get discovery :stopped))
+              (paths nil)
+              (count 0)
+              (truncated nil))
          (catch 'yeah-files--glob-done
            (dolist (file files)
              (let ((relative (file-relative-name file root)))
@@ -268,7 +299,13 @@ Return no more than LIMIT paths."
                        (throw 'yeah-files--glob-done nil))
                    (setq count (1+ count))
                    (push relative paths))))))
-         (let ((metadata (list :count count :truncated truncated)))
+         (let* ((metadata (append
+                           (list :count count :truncated truncated)
+                           (when stopped
+                             (list :stopped t
+                                   :note (format
+                                          "the walk stopped at %d files at the bound of the discovery; files below %s past that point were not walked -- narrow the directory or raise yeah-files-discover-max-files"
+                                          (length files) root))))))
            (yeah-result-ok (mapconcat #'identity (nreverse paths) "\n")
                            metadata truncated)))))))
 
@@ -367,7 +404,7 @@ the bound says so, so the model knows what was not searched."
      (let ((root (yeah-files--canonical-directory directory))
            (actual-limit (yeah-files--positive-integer limit 200 "limit")))
        (yeah-files--validate-regexp pattern)
-       (let ((files (yeah-files--discover root))
+       (let ((files (plist-get (yeah-files--discover root) :files))
              (lines nil)
              (count 0)
              (truncated nil)

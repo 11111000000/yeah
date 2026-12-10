@@ -110,7 +110,8 @@ belongs to no project."
 (defun yeah-refactor--scope-files (root)
   "Return the files of the scope ROOT and whether the scope was whole.
 The scope is whole when every file of it was taken."
-  (let* ((files (yeah-files--discover (expand-file-name root)))
+  (let* ((files (plist-get (yeah-files--discover (expand-file-name root))
+                          :files))
          (whole (not (> (length files) yeah-refactor-max-files)))
          (taken (if whole files (cl-subseq files 0 yeah-refactor-max-files))))
     (cons taken whole)))
