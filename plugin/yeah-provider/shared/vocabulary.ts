@@ -64,6 +64,12 @@ export const USAGE_METHOD = "yeah/usage";
 /** Ключ объявления в `_meta` возможностей клиента: расход хода. */
 export const USAGE_KEY = "yeah.usage";
 
+/** Метод уведомления ядра о состоянии мышления прогона. */
+export const THINKING_METHOD = "yeah/thinking";
+
+/** Ключ объявления в `_meta` возможностей клиента: мышление прогона. */
+export const THINKING_KEY = "yeah.thinking";
+
 /**
  * Значение объекта: любой не-объект — пустой объект.
  *
@@ -81,8 +87,8 @@ export function asRecord(value: unknown): Record<string, unknown> {
  *
  * Запрос пишет демон оркестратора, и в нём нет ничего о словаре Yeah:
  * плагин перехватывает запрос на пути к ядру и кладёт в `_meta` возможностей
- * клиента просьбы -- об исходе прогона и о расходе хода.  Больше просить
- * нечем.
+ * клиента просьбы -- об исходе прогона, о расходе хода и о состоянии
+ * мышления.  Больше просить нечем.
  *
  * Запрос меняется в одном месте: всё, что прислал оркестратор, остаётся на
  * месте, а отсутствующие `clientCapabilities` создаются — без них ядро не
@@ -100,7 +106,12 @@ export function yeahInitializeRequest(message: YeahStreamMessage): YeahStreamMes
       ...params,
       clientCapabilities: {
         ...capabilities,
-        _meta: { ...meta, [RUN_OUTCOME_KEY]: true, [USAGE_KEY]: true },
+        _meta: {
+          ...meta,
+          [RUN_OUTCOME_KEY]: true,
+          [USAGE_KEY]: true,
+          [THINKING_KEY]: true,
+        },
       },
     },
   };

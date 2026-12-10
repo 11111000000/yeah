@@ -8570,6 +8570,35 @@
       "register": "fact",
       "control": "sed -i 's/:update (yeah-text-value-valid update)/:update update/' lib/yeah-acp.el",
       "waiver": null
+    },
+    {
+      "id": "the-orchestrator-sees-the-thinking-of-a-run",
+      "text": "The orchestrator sees the thinking of a run: a request that began tells the client that asked for it that the model is with the provider, the tool that was called, the answer that arrived, the finish and the end of the run tell it the thinking ended, the state never stays `thinking' after the run, and the client that asked for nothing receives nothing. The plugin of the orchestrator turns the state into one row of the timeline -- a call named `thinking', running while the kernel says `thinking' -- so a client that renders the run by its last tool call draws Thinking and not a read that ended minutes ago. The words of the reasoning travel as `agent_thought_chunk' and are not this claim: the state and the words are two different things on the wire.",
+      "scope": [
+        "lib/yeah-acp.el",
+        "lib/yeah-acp-vocabulary.el",
+        "plugin/yeah-provider/shared/vocabulary.ts",
+        "plugin/yeah-provider/server/thinking.ts",
+        "plugin/yeah-provider/index.server.ts",
+        "plugin/yeah-provider/test/thinking.test.ts",
+        "tests/checks/check-the-orchestrator-sees-the-thinking-of-a-run.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-orchestrator-sees-the-thinking-of-a-run.el"
+        }
+      ],
+      "falsifier": "the wire carries no thinking to the client that asked for it, or a run that settled leaves its thinking behind, or the state does not name the session it belongs to, or the client that asked for nothing receives the thinking, or the control of the claim does not make the check fail by its own assertion",
+      "register": "fact",
+      "control": "sed -i 's|(yeah-acp--send-thinking state t)|nil|' lib/yeah-acp.el",
+      "waiver": null
     }
   ]
 }
