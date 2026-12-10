@@ -398,6 +398,15 @@ these words are named in §4.
 
 ### The wire
 
+- An ACP session/update is made text before it is made JSON: a string
+  of an update that holds a raw byte becomes valid UTF-8, the update
+  reaches the client, and a clean update carries its text unchanged.
+  Measured 2026-12-10:
+  `./scripts/dev check tests/checks/check-a-wire-update-never-kills-its-run.el`
+  (green in 0.5 s; the control that removes the layer turns it red with
+  the `json-value-p` that killed the live run of
+  `docs/SESSION-REVIEW-2026-12-10.md`).
+
 - ACP v1 over newline JSON-RPC, on stdio and over a local socket: real
   sessions, journal updates, streamed tool calls and cancellation. Over the
   socket a cancel preempts a running prompt.
@@ -577,9 +586,10 @@ list:
   whole answer travelled in thought chunks while the client printed
   only the finish summary — the system prompt names neither the
   language of the answer nor its channel.  The reading is
-  `docs/SESSION-REVIEW-2026-12-10.md`.  The first repair is measured
-  (wave i65, the binary refusal of `read`); the wire, the todo binding
-  and the prompt remain open work in `docs/PLAN.md` §17.1.
+  `docs/SESSION-REVIEW-2026-12-10.md`.  The first two repairs are
+  measured (wave i65, the binary refusal of `read`; wave i66, the text
+  layer of the wire); the todo binding and the prompt remain open work
+  in `docs/PLAN.md` §17.1.
 - **The turn.** A message that reports a finished work and announces the
   next step reads as a result, and the harness does not see the plan in it.
   The verdict of a run that only talked is no longer a flat failure: since
