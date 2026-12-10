@@ -344,6 +344,11 @@ four turns, model zai_3/glm-5.3).  The open work, in order:
   is the text of the message (the thinking is the road, the summary of
   `finish` is a short report) and that the language of the answer is
   the language of the question.
+  **Repaired on 2026-12-10 (wave i68).**  The answer discipline rides
+  the system prompt of every session beside the journal discipline:
+  the answer is the text of the message in the language of the
+  question, the thinking is the road, and the summary of `finish` is a
+  short report of the run.
 
 **The internal sandbox (new process, decided 2026-12-08).**
 

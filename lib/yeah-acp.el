@@ -634,6 +634,20 @@ own journal held eighty pairs of permission records."
 The claim of wave i48 made the discipline a rule of the waves; this text
 makes it a habit of every session, told before the first word.")
 
+(defconst yeah-acp--answer-discipline
+  "The answer of the person is the text of your message, written in the
+language of their question.  Your thinking is the road to the answer, not
+the answer itself: a person who reads only the message must receive the
+whole answer.  The summary of the `finish' tool is a short report of the
+run, not the place for the answer -- the live session of 2026-12-10
+answered a Russian question with an English summary over a full answer
+that lived only in its thinking."
+  "The discipline of the answer the model owes the person.
+The wire carries two channels: the thought is the road, and the message
+is the answer.  A model that answers inside its thinking leaves the
+printed answer to the summary of `finish', and the person reads a
+report about the work instead of the work's answer.")
+
 (defun yeah-acp--session-system-prompt (state)
   "Return the model system prompt for the session STATE.
 The model is told where the session lives, because a model that does not
@@ -656,6 +670,7 @@ loses a turn to the guess."
                       (_
                        "The auto mode allows every tool without a question: work and verify."))))
           (format "\n%s\n" yeah-acp--journal-discipline)
+          (format "\n%s\n" yeah-acp--answer-discipline)
           (let ((catalog (yeah-skill-catalog (yeah-acp--workspace-root state))))
             (if (and (stringp catalog) (> (length catalog) 0))
                 (format "\n%s\n" catalog)
