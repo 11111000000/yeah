@@ -322,6 +322,13 @@ these words are named in §4.
   idle bound stops a quiet command (wave i25, 2026-12-08) — the trap of
   §11.25 that the first live run of wave i24 bought with its own
   argument.
+- A read of a binary file is refused before its bytes reach the result
+  (a NUL byte in the first 4096 characters; the refusal names the file
+  and says the tool reads text).  Measured 2026-12-10:
+  `./scripts/dev check tests/checks/check-a-read-of-a-binary-file-is-refused.el`
+  (green in 0.2 s; the control that removes the sniff turns it red).
+  The live session of 2026-12-10 (`docs/SESSION-REVIEW-2026-12-10.md`)
+  lost a run to the bytes of a screenshot before this rule.
 - An edit never lands on a file with unsaved changes of the person, and it
   never runs the local variables of the project.
 - The platform knowledge tools: `now` returns the current time in UTC and
@@ -570,8 +577,9 @@ list:
   whole answer travelled in thought chunks while the client printed
   only the finish summary — the system prompt names neither the
   language of the answer nor its channel.  The reading is
-  `docs/SESSION-REVIEW-2026-12-10.md`; the repair is open work in
-  `docs/PLAN.md` §17.1.
+  `docs/SESSION-REVIEW-2026-12-10.md`.  The first repair is measured
+  (wave i65, the binary refusal of `read`); the wire, the todo binding
+  and the prompt remain open work in `docs/PLAN.md` §17.1.
 - **The turn.** A message that reports a finished work and announces the
   next step reads as a result, and the harness does not see the plan in it.
   The verdict of a run that only talked is no longer a flat failure: since

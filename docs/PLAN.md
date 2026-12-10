@@ -307,11 +307,15 @@ in 10 seconds, the bound is 0.100» (exit 1).  Байт-компиляция `li
 The reading is `docs/SESSION-REVIEW-2026-12-10.md` (session-2-4ac805,
 four turns, model zai_3/glm-5.3).  The open work, in order:
 
-- `read` refuses a binary file before it inserts it: the live turn read
-  a 971 139-byte JPEG as text, the journal could write the result only
-  as a stand-in, and the run died on the wire.  `grep` already sniffs
-  for a NUL and skips the file; `read` owes the model the same refusal,
-  with the path and the size in it.
+- `read` refuses a binary file before its bytes reach the result: the
+  live turn read a 971 139-byte JPEG as text, the journal could write
+  the result only as a stand-in, and the run died on the wire.
+  `grep` already sniffs for a NUL and skips the file; `read` owes the
+  model the same refusal, with the path and the size in it.
+  **Repaired on 2026-12-10 (wave i65).**  A file that holds a NUL byte
+  in its first 4096 characters is refused before its bytes reach the
+  result, the refusal names the file and says the tool reads text, and
+  a text file is read as it was.
 - the ACP update never kills the run it reports: the journal sanitizes
   what it writes and falls back to a stand-in, but
   `yeah-acp--send-update` calls `json-serialize` directly, and bytes

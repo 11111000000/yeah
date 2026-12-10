@@ -196,7 +196,10 @@ synchronous work, and a tree can hold anything."
   "Read PATH at 1-based line OFFSET, returning at most LIMIT lines.
 A file larger than `yeah-files-read-max-bytes' is read as a window of
 its first bytes, cut at a whole line, and the window carries no version
-token -- an edit that follows it is not guarded."
+token -- an edit that follows it is not guarded.  A file that holds a
+NUL byte in its first `yeah-files--binary-sniff-length' characters is
+refused: `read' answers text, and bytes that are not text are not an
+answer."
   (yeah-files--protect
    "read"
    (lambda ()
@@ -227,6 +230,18 @@ token -- an edit that follows it is not guarded."
                  (insert-file-contents canonical nil 0
                                        yeah-files-read-max-bytes)
                (insert-file-contents canonical)))
+           ;; A file that holds a NUL byte is not text, and a text tool
+           ;; owes the model a refusal, not the bytes themselves: the
+           ;; live session of 2026-12-10 (session-2-4ac805) read a
+           ;; screenshot, the raw bytes reached the journal and the wire,
+           ;; and the run died on a `json-value-p' that no answer of
+           ;; `read' should ever raise.  `grep' already skips the same
+           ;; files with the same sniff.
+           (when (yeah-files--binary-buffer-p)
+             (user-error
+              (format
+               "read reads text; %s holds bytes that are not text (a NUL byte within its first %d characters; the file is %d bytes)"
+               canonical yeah-files--binary-sniff-length (or size 0))))
            (when (and windowed (> (buffer-size) 0))
              (goto-char (point-max))
              (unless (eq (char-before) ?\n)
@@ -467,7 +482,7 @@ the bound says so, so the model knows what was not searched."
   "Return read, glob, and grep tool specifications for Yeah's registry."
   (list
    (list :name "read"
-         :description "Read a file from disk by path, from a 1-based line offset, up to a line limit. The result carries a short version token and, when the file is open in Emacs, its modification tick; pass them to a later edit of the file, which is refused when the file changed since -- copy them as they are."
+         :description "Read a text file from disk by path, from a 1-based line offset, up to a line limit; a binary file is refused before its bytes are read. The result carries a short version token and, when the file is open in Emacs, its modification tick; pass them to a later edit of the file, which is refused when the file changed since -- copy them as they are."
          :input (list (list :name "path" :type 'string)
                       (list :name "offset" :type 'integer :optional t)
                       (list :name "limit" :type 'integer :optional t))

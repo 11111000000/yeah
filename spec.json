@@ -8522,6 +8522,30 @@
       "register": "fact",
       "control": "sed -i 's/(and size (> size yeah-digest--head-max-bytes))/(and size (> size 999999999))/' lib/yeah-digest.el",
       "waiver": null
+    },
+    {
+      "id": "a-read-of-a-binary-file-is-refused",
+      "text": "A read of a file that holds a NUL byte in its first `yeah-files--binary-sniff-length` (4096) characters is refused before its bytes reach the result: the refusal names the file and says the tool reads text, and a text file is read exactly as it was. The live session of 2026-12-10 (session-2-4ac805, turn 3) read a 971 139-byte screenshot, returned the raw bytes as the answer, the journal could write the result only as a stand-in, and the run died on the wire with `json-value-p` -- a text tool owes the model a refusal, not bytes.",
+      "scope": [
+        "lib/yeah-files.el",
+        "tests/checks/check-a-read-of-a-binary-file-is-refused.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-read-of-a-binary-file-is-refused.el"
+        }
+      ],
+      "falsifier": "a read of a binary file returns its bytes, or the refusal names neither text nor the bytes, or a text file is refused",
+      "register": "fact",
+      "control": "sed -i 's/(when (yeah-files--binary-buffer-p)/(when nil/' lib/yeah-files.el",
+      "waiver": null
     }
   ]
 }

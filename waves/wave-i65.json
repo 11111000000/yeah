@@ -1,0 +1,27 @@
+{
+  "id": "wave-i65",
+  "title": "a read of a binary file is refused",
+  "intent": "The live session of 2026-12-10 (session-2-4ac805, turn 3) read a 971 139-byte screenshot with `read`, and the tool returned the raw bytes as text: the journal could write the result only as a stand-in (`unserializable`), the unprotected serialization of the ACP wire signalled `json-value-p`, and the run ended failed -- a run died on a file that no text tool should have opened. The wave sets the rule `grep` already follows: a file that holds a NUL byte in its first `yeah-files--binary-sniff-length` (4096) characters is refused before its bytes reach the result, the refusal names the file and says the tool reads text, and a text file is read exactly as it was.",
+  "touches": [
+    "lib/yeah-files.el",
+    "tests/checks/check-a-read-of-a-binary-file-is-refused.el",
+    "spec.json",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "waves/wave-i65.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-a-read-of-a-binary-file-is-refused.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "a-read-of-a-binary-file-is-refused"
+  ],
+  "commitment": [],
+  "objection": "The first objection: a NUL sniff can refuse a text file that legitimately holds a NUL byte. The answer: a line-oriented text tool cannot honestly return such a file anyway -- the journal of the live session proved it by writing a stand-in for the result -- and the refusal names the file and its size, so the model turns to another road in one step. The second objection: the tool still inserts the file (bounded by the read window) before it refuses. The answer: the freeze of wave i55 is bounded by the window, and this wave guards the answer, not the insert; the refusal arrives before any byte reaches the model, the journal or the wire. The third objection: the wire should survive bytes regardless. The answer: it should, and that is the next wave -- this one closes the door the bytes came through.",
+  "refuted_by": "a read of a binary file returns its bytes, or the refusal names neither text nor the bytes, or a text file is refused",
+  "note": "Measurements. The check: green in 0.2 s on the tree of the wave -- a file with a NUL byte is refused with `read reads text` and `bytes that are not text` in the refusal, and a text file is read with its first line intact; the control (the sed that disables the sniff) turns it red in 0.2 s: the binary read is not refused and the refusal names nothing. The unit suite: 716 of 716 green. The byte-compilation: clean.",
+  "made_by": "codex"
+}
