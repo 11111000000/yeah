@@ -59,6 +59,11 @@ these words are named in §4.
   reasoning and no marker, a silent second carries the marker and then
   the reasoning; the control that makes the delay huge turns it red --
   the silent request no longer names the wait).
+- The digest never reads a file whole: root sizes come from
+  attributes, heads past 256 KiB are byte windows with an "at least"
+  note.  Measured 2026-12-10:
+  `./scripts/dev check tests/checks/check-the-digest-never-reads-a-file-whole.el`
+  (green in 0.2 s; the control that lifts the window turns it red).
 - The walk of a directory stops at `yeah-files-discover-max-files`
   files (20000 by default) and the glob that asked for it says so.
   Measured 2026-12-10:

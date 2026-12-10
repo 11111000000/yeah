@@ -92,28 +92,52 @@ control are named and not walked into."
                                                           yeah-digest--depth)))
                     lines))
           (push (format "  %s  %d bytes"
-                        name (with-temp-buffer
-                               (insert-file-contents entry)
-                               (buffer-size)))
+                        name (or (file-attribute-size
+                                   (file-attributes entry))
+                                  0))
                 lines))))
     (concat "the tree of the project:\n"
             (mapconcat #'identity (nreverse lines) "\n"))))
 
+(defconst yeah-digest--head-max-bytes (* 256 1024)
+  "Maximum bytes the head of a document inserts into memory.
+The head of a document answers with its first lines, and a document
+can be a log of hundreds of megabytes -- the insert of the whole file
+to count its lines is the freeze the read window of wave i55 already
+refused.  The head reads at most this many bytes and says at least how
+many lines the file holds.")
+
 (defun yeah-digest--head (file lines)
-  "Return the first LINES lines of FILE, or nil when it cannot be read."
-  (condition-case nil
-      (with-temp-buffer
-        (let ((coding-system-for-read 'utf-8-unix))
-          (insert-file-contents file))
-        (let ((total (count-lines (point-min) (point-max))))
-          (goto-char (point-min))
-          (forward-line (1- (min lines total)))
-          (let ((text (buffer-substring-no-properties (point-min) (point))))
-            (concat text
-                    (if (> total lines)
-                        (format "\n  [%d more lines]" (- total lines))
-                      "")))))
-    (error nil)))
+  "Return the first LINES lines of FILE, or nil when it cannot be read.
+A file past `yeah-digest--head-max-bytes' is read as a window of its
+first bytes, and the note says at least how many lines the file holds."
+  (let ((windowed nil))
+    (condition-case nil
+        (with-temp-buffer
+          (let* ((coding-system-for-read 'utf-8-unix)
+                 (size (or (file-attribute-size
+                            (file-attributes file))
+                           0)))
+            (setq windowed (and size (> size yeah-digest--head-max-bytes)))
+            (if windowed
+                (insert-file-contents file nil 0
+                                      yeah-digest--head-max-bytes)
+              (insert-file-contents file))
+            (when (and windowed (> (buffer-size) 0))
+              (goto-char (point-max))
+              (unless (eq (char-before) ?\n)
+                (delete-region (line-beginning-position) (point-max)))))
+          (let ((total (count-lines (point-min) (point-max))))
+            (goto-char (point-min))
+            (forward-line (1- (min lines total)))
+            (let ((text (buffer-substring-no-properties (point-min) (point))))
+              (concat text
+                      (if (> total lines)
+                          (format "\n  [%s%d more lines]"
+                                  (if windowed "at least " "")
+                                  (- total lines))
+                        "")))))
+      (error nil))))
 
 (defun yeah-digest--document-order (a b)
   "Return non-nil when the document A comes before the document B.
