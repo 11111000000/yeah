@@ -8595,6 +8595,30 @@
       "register": "fact",
       "control": "sed -i 's/(yeah-todo-with-run (yeah-turn-session turn) (yeah-turn-id turn)/(let ((yeah-todo--session nil) (yeah-todo--run-id nil))/' lib/yeah-turn.el",
       "waiver": null
+    },
+    {
+      "id": "the-session-prompt-names-the-answer-and-its-language",
+      "text": "The system prompt of a session tells the model where the answer of the person lives: the answer is the text of the message, written in the language of the question; the thinking is the road to the answer and not the answer itself; the summary of the `finish' tool is a short report of the run and not the place for the answer. The live session of 2026-12-10 (session-2-4ac805) was asked in Russian what Yeah is -- the model wrote its whole answer as thinking, the client printed only the finish summary, and the first summary was English over a Russian question.",
+      "scope": [
+        "lib/yeah-acp.el",
+        "tests/checks/check-the-session-prompt-names-the-answer-and-its-language.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-session-prompt-names-the-answer-and-its-language.el"
+        }
+      ],
+      "falsifier": "the system prompt of a session names neither the message as the answer nor the language of the question, or says nothing of the road the thinking is, or leaves the summary of finish as the place for the answer",
+      "register": "fact",
+      "control": "sed -i 's/the text of your message/a place of your choice/' lib/yeah-acp.el",
+      "waiver": null
     }
   ]
 }

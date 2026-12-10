@@ -1,0 +1,27 @@
+{
+  "id": "wave-i68",
+  "title": "the session prompt names the answer and its language",
+  "intent": "The live session of 2026-12-10 (session-2-4ac805) was asked, in Russian, what Yeah is. The model wrote its whole answer as thinking deltas, the wire honestly carried them as thought chunks, the client printed only the summary of the `finish' tool, and the first summary was English over a Russian question -- the second turn repeated the answer in Russian and the printed part was still only the summary. Nobody had told the model where the answer of the person lives. The wave adds the answer discipline to the system prompt of every session, beside the journal discipline of wave i53: the answer is the text of the message, written in the language of the question; the thinking is the road to the answer and not the answer itself; the summary of `finish' is a short report of the run, not the place for the answer.",
+  "touches": [
+    "lib/yeah-acp.el",
+    "tests/checks/check-the-session-prompt-names-the-answer-and-its-language.el",
+    "spec.json",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "waves/wave-i68.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-session-prompt-names-the-answer-and-its-language.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "the-session-prompt-names-the-answer-and-its-language"
+  ],
+  "commitment": [],
+  "objection": "The first objection: a rule in the prompt is a habit, not a guarantee -- the model may still answer inside its thinking. The answer: the habit is told before the first word of every session, the wire already carries both channels honestly, and the alternative of mapping the tail of the thinking onto the message would erase the line the protocol draws between the road and the answer; the prompt is the layer that teaches the model the difference, and the check pins what the model hears. The second objection: the prompt grows again, and every token of it is paid in every request. The answer: the discipline is six lines, and the live session paid for its absence with a whole repeated turn -- 5,585 input and 8,290 output tokens on the second answer of work the first had already done. The third objection: the language of the question is not always the language the person wants. The answer: it is the honest default -- the session of the reading asked in Russian and was answered in English, and the person had to ask again.",
+  "refuted_by": "the system prompt of a session names neither the message as the answer nor the language of the question, or says nothing of the road the thinking is, or leaves the summary of finish as the place for the answer",
+  "note": "Measurements. The check: green in 0.7 s on the tree of the wave -- the prompt of a build session names the text of the message as the answer, the language of the question, the road the thinking is, and the bound of the summary of `finish'; the control (the sed that breaks the channel phrase) turns it red in 0.5 s. The unit suite: 716 of 716 green. The byte-compilation: clean.",
+  "made_by": "codex"
+}

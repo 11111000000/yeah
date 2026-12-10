@@ -378,6 +378,15 @@ these words are named in §4.
 
 ### The road to the answer
 
+- The system prompt of a session names where the answer of the person
+  lives: the answer is the text of the message, written in the
+  language of the question; the thinking is the road to the answer and
+  not the answer itself, and the summary of `finish` is a short report
+  of the run, not the place for the answer.  Measured 2026-12-10:
+  `./scripts/dev check tests/checks/check-the-session-prompt-names-the-answer-and-its-language.el`
+  (green in 0.7 s; the control that breaks the channel phrase turns it
+  red).
+
 - The reasoning of the model reaches the client as thought chunks and
   travels whole: the wait of the provider is named first, the reasoning
   follows it, and the bound of a reasoning record is its own
@@ -596,11 +605,11 @@ list:
   whole answer travelled in thought chunks while the client printed
   only the finish summary — the system prompt names neither the
   language of the answer nor its channel.  The reading is
-  `docs/SESSION-REVIEW-2026-12-10.md`.  The first three repairs are
-  measured (wave i65, the binary refusal of `read`; wave i66, the text
-  layer of the wire; wave i67, the journal binding of a todo call on
-  every permission path); the prompt remains open work in
-  `docs/PLAN.md` §17.1.
+  `docs/SESSION-REVIEW-2026-12-10.md`; all four repairs are measured
+  (wave i65, the binary refusal of `read`; wave i66, the text layer of
+  the wire; wave i67, the journal binding of a todo call on every
+  permission path; wave i68, the answer and its language in the system
+  prompt).
 - **The turn.** A message that reports a finished work and announces the
   next step reads as a result, and the harness does not see the plan in it.
   The verdict of a run that only talked is no longer a flat failure: since
