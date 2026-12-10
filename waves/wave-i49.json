@@ -1,0 +1,27 @@
+{
+  "id": "wave-i49",
+  "title": "the spend of a run is bounded by its output tokens",
+  "intent": "The live turn of 2026-12-10 13:37 (session-3-9c44f5, the Paseo agent 27719f41 'Yeah, познай себя') spent 74,584 input and 88,971 output tokens over twenty minutes and fifteen seconds, and the answer arrived empty. Every budget of the kernel stayed green while it happened: forty-eight calls of the tools under the budget of two hundred, twenty minutes under the deadline of eighteen hundred seconds, and a nudge budget a model pays only when it does nothing -- and this model did nothing but think, in six silent phases of two and three minutes between batches of tool calls that each settled in a tenth of a second. The model announced its final answer four times (13:52:16, 13:54:28, 13:56:24 and the composition of 13:57) and never called `finish'; the empty assistant-message of 13:57:53 fired the nudge, and the retry inherited the same spiral. The spend of a run can be its thinking, and no budget of the kernel bounded it. The wave gives the run a budget of its output tokens -- the tokens the provider reported for its settled requests, the same numbers run-status names -- and when the budget is spent the run refuses the next batch and asks for the model's report, exactly as the budget of the calls does: a model that reports ends through its report, and a model that keeps calling ends as a failed run that names the budget. The first call under the budget still runs, a batch that carries `finish' is never refused, and the demand names the tokens the run spent so that the model sees the size of its own thinking.",
+  "touches": [
+    "lib/yeah-turn.el",
+    "tests/checks/check-a-run-that-spends-its-output-budget-asks-for-its-report.el",
+    "spec.json",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "waves/wave-i49.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-a-run-that-spends-its-output-budget-asks-for-its-report.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "a-run-that-spends-its-output-budget-asks-for-its-report"
+  ],
+  "commitment": [],
+  "objection": "The first objection: a long legitimate run may think a lot, and the budget cuts the road to its answer. The answer: the budget does not cut a request in flight -- it refuses the next batch after the stream settles, the model keeps the right to answer with text, and a batch that carries `finish' is never refused; the default (32768) is ten times the healthy turn of the same session (3,305 out) and a third of the pathological one, and a caller passes zero for no bound or a number of its own. The second objection: output tokens are numbers of the provider, and providers count them differently. The answer: the budget counts only the settled usage records of the run -- the same numbers `run-status' reports -- and a provider that reports nothing spends nothing; the shape a provider does not report is a question of that provider, not of the bound. The third objection: the calls budget already bounds the work. The answer: the live run of this wave made forty-eight calls and spent eighty-nine thousand output tokens -- the calls budget never saw it, and the deadline would have answered thirty minutes in with a cancellation instead of a report; the two budgets bound different spendings of one run.",
+  "refuted_by": "a run that dispatches a tool call after its settled output tokens reach the budget, or a run that never asks for its report, or a run that does not report and ends as a completed run",
+  "note": "Measurements. The live episode: turn-2 of session-3-9c44f5, 2026-12-10 13:37:38 -> 13:57:53 UTC (20 min 15 s), 15 requests, 48 tool calls (each at most 0.1 s, 0 ok:false), 634 reasoning records, 74,584 in / 88,971 out tokens (the usage records of the turn); the answer arrived as an empty assistant-message and the nudge of the empty answer restarted the work. The check: green in 0.4 s on the tree of the wave -- the first call under the budget runs, the call after the budget is refused, the journal holds the demand and the unfinished record that names the budget; the control (the sed that removes the guard) turns it red in 20.3 s -- the run does not end, the model calls the tool forty times and the journal holds no demand and no end. The unit suite: 716 of 716 green (21.5 s). The byte-compilation: clean. The gate of the merge: `./scripts/dev gate-fast --limit 900` answered unknown -- the claim of the wave passed and its control bit, no claim was refuted, and the unknown of the map is the state the tree already had before the wave: `the-dispatch-uses-coerced-args` and `the-road-to-the-answer-travels-whole` are inconclusive since the merge 2e263c8 (each control no longer changes its subject -- verified by hand: with the control applied, both checks stay green), and the 63 active claims exceed the budget of 50 the map names. The default of the budget (32768) is measured against the same session: the healthy turn spent 3,305 output tokens, the pathological turn 88,971.",
+  "made_by": "codex"
+}

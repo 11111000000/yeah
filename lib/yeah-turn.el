@@ -141,6 +141,14 @@ run twice."
   ;; of 2026-12-01 made four hundred and eighty-one calls of the tools for
   ;; a question that one call answers.
   (max-calls 0)
+  ;; MAX-OUTPUT is the budget of the output tokens of the run.  The spend
+  ;; of a run can be its thinking: the live turn of 2026-12-10 (the turn
+  ;; of 13:37 of session-3-9c44f5) spent 88,971 output tokens on its own
+  ;; reasoning -- the model announced its final answer four times and never
+  ;; called `finish' -- while every other budget stayed green: forty-eight
+  ;; calls under the budget of the calls and twenty minutes under the
+  ;; deadline.  The budget of the output tokens bounds that spend.
+  (max-output 0)
   (wrap-ups 0)
   ;; COMPACTION-RETRIES counts the tries of the summary of the context that
   ;; the provider dropped.  The summary is a request like any other, and the
@@ -313,6 +321,24 @@ budgets of the kernel bound the tokens of the context, the nudges, the
 refusals and the retries, and not the work of the run.  When the budget is
 spent the run asks the model for its report instead of another call, and a
 model that does not report ends the run as a failed run that says so."
+  :type 'integer
+  :group 'yeah)
+
+(defcustom yeah-turn-default-max-output 32768
+  "Default budget of the output tokens of a run.
+A budget of zero bounds no run.  The tokens are the ones the provider
+reported for the settled requests of the run -- the same numbers
+`run-status' names -- and the spend of a run can be its thinking: the
+live turn of 2026-12-10 (the turn of 13:37 of session-3-9c44f5) spent
+88,971 output tokens on its own reasoning, announced its final answer
+four times and never called `finish', and the answer arrived empty
+twenty minutes in, while forty-eight calls of the tools stayed under the
+budget of the calls and the twenty minutes stayed under the deadline.
+The healthy turn of the same session spent 3,305.  When the settled
+output of the run reaches the budget, the run asks the model for its
+report instead of another call, exactly as the budget of the calls
+does; a model that keeps calling ends the run as a failed run that
+says so."
   :type 'integer
   :group 'yeah)
 
@@ -1146,6 +1172,18 @@ the budget of the calls does not stand in the way of the end."
                           (equal "finish" (yeah-turn--tool-name (nth 0 call))))
                         calls))))
 
+(defun yeah-turn--output-budget-spent-p (turn calls)
+  "Return non-nil when TURN has spent the budget of its output tokens.
+The tokens are the ones the provider reported for the settled requests of
+the run, the same numbers `run-status' names.  The exception is a batch
+whose CALLS carry `finish': the run is ending, and the budget of the
+output does not stand in the way of the end."
+  (and (> (yeah-turn-max-output turn) 0)
+       (>= (yeah-turn-output-tokens turn) (yeah-turn-max-output turn))
+       (not (cl-find-if (lambda (call)
+                          (equal "finish" (yeah-turn--tool-name (nth 0 call))))
+                        calls))))
+
 (defconst yeah-turn--report-exempt-tools
   '("finish" "todo_add" "todo_update" "todo_list")
   "The tools a model may call when every task of its list is done.
@@ -1199,6 +1237,16 @@ list holds and does not have to read the list again to answer."
                   "of what you have established, what you have changed, and "
                   "what remains undone.")
           (yeah-turn-max-calls turn)))
+
+(defun yeah-turn--output-report-text (turn)
+  "Return the question that asks the model of TURN for its report.
+The question names the tokens the run spent, so that the model sees the
+size of its own thinking and not only the refusal of the call."
+  (format (concat "The budget of the output tokens of this run is spent: "
+                  "%d tokens.  Do not call more tools.  Call `finish' now "
+                  "with a summary of what you have established, what you "
+                  "have changed, and what remains undone.")
+          (yeah-turn-output-tokens turn)))
 
 (defun yeah-turn--end-on-report (turn reason)
   "End TURN when the run asked for the report and the model did not give one.
@@ -1395,6 +1443,15 @@ lost either."
                                  "the budget of the calls was spent"
                                  (yeah-turn--report-text turn)
                                  (yeah-turn-max-calls turn)))
+       ((yeah-turn--output-budget-spent-p turn new)
+        ;; The budget of the output tokens of the run is spent: the spend
+        ;; of a run can be its thinking, and the run asks for the report
+        ;; the same way the budget of the calls does.  The model reads the
+        ;; refusal as the result of the call it asked for.
+        (yeah-turn--refuse-calls turn new transport answerer
+                                 "the budget of the output tokens was spent"
+                                 (yeah-turn--output-report-text turn)
+                                 (yeah-turn-max-output turn)))
        ((yeah-turn--tasks-done-p turn new)
         ;; Every task of the plan of the model is closed and the model asks
         ;; for another tool: the run refuses the call, and the model reads
@@ -2592,7 +2649,7 @@ termination of process descendants."
 (defun yeah-turn-run (session prompt &optional transport answerer budget
                               max-nudges on-done steer-source input deadline
                               registry max-retries max-refusals max-calls
-                              guidance)
+                              guidance max-output)
   "Run the agent loop over SESSION with PROMPT and optional context BUDGET.
 TRANSPORT asks the model; when it is nil, the transport of SESSION answers.
 ANSWERER answers the requests of permission the tools raise.
@@ -2607,7 +2664,10 @@ system refused.  MAX-CALLS bounds the calls of the tools of the run: when
 the budget is spent the run asks the model for its report instead of another
 call.  GUIDANCE is the text the run gives the model with its first prompt:
 the rules of the mode and the tools of looking, so that the rules arrive
-before the first refusal and not after the last one."
+before the first refusal and not after the last one.  MAX-OUTPUT bounds
+the output tokens the provider reports for the requests of the run: the
+spend of a run can be its thinking, and when the budget is spent the run
+asks the model for its report instead of another call."
   (let ((transport (or transport
                       (and (fboundp 'yeah-gptel-request) #'yeah-gptel-request)))
         (answerer (or answerer #'yeah-approval-policy-decision)))
@@ -2628,6 +2688,7 @@ transport was given")))
                  :tools-registry registry
                  :max-retries (or max-retries yeah-turn-default-max-retries)
                  :max-calls (or max-calls yeah-turn-default-max-calls)
+                 :max-output (or max-output yeah-turn-default-max-output)
                  :started-at (float-time)
                  :pending-permissions (make-hash-table :test 'equal)
                  :guidance guidance)))

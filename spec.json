@@ -8117,7 +8117,10 @@
     {
       "id": "the-auto-permission-writes-one-record",
       "text": "an allow that the permission policy decided without a question is journaled as one permission-auto record with the action, the resource, the effect and the scope, and a question that reached the person keeps the request-decision pair",
-      "scope": [ "lib/yeah-turn.el", "lib/yeah-events.el", "lib/yeah-approval.el", "tests/checks/check-the-auto-permission-writes-one-record.el" ],
+      "scope": [
+        "lib/yeah-turn.el", "lib/yeah-events.el", "lib/yeah-approval.el",
+        "tests/checks/check-the-auto-permission-writes-one-record.el"
+      ],
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
@@ -8125,7 +8128,10 @@
       "archived": false,
       "risks": [],
       "requirements": [
-        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-auto-permission-writes-one-record.el" }
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-auto-permission-writes-one-record.el"
+        }
       ],
       "falsifier": "a session writes a permission-request and a permission-decision pair for every policy-allowed call -- 141 pairs for zero refusals, 282 records of noise, as the live session of 2026-12-09 did",
       "register": "fact",
@@ -8135,7 +8141,11 @@
     {
       "id": "the-digest-names-resolvable-paths",
       "text": "every document label the project digest renders is a path from the project root -- a document of docs is named docs/NAME.md, not NAME.md -- and every named path resolves to a file that exists",
-      "scope": [ "lib/yeah-digest.el", "tests/checks/check-the-digest-names-resolvable-paths.el", "tests/unit/test-yeah-digest.el" ],
+      "scope": [
+        "lib/yeah-digest.el",
+        "tests/checks/check-the-digest-names-resolvable-paths.el",
+        "tests/unit/test-yeah-digest.el"
+      ],
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "low",
@@ -8143,7 +8153,10 @@
       "archived": false,
       "risks": [],
       "requirements": [
-        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-digest-names-resolvable-paths.el" }
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-digest-names-resolvable-paths.el"
+        }
       ],
       "falsifier": "the digest names a document by its bare file name, and the model reads the project root for a file that lives in docs -- the live session of 2026-12-09 read PROJECT/AGENT-QUALITY-PLAN.md and was refused, then re-read the file through python",
       "register": "fact",
@@ -8153,7 +8166,10 @@
     {
       "id": "the-agents-entry-names-the-report-discipline",
       "text": "the entry point of the repository names the discipline of the reports: numbers in a report of a run come from the fields of journal-query, each with the command that measured it and the date",
-      "scope": [ "AGENTS.md", "tests/checks/check-the-agents-entry-names-the-report-discipline.el" ],
+      "scope": [
+        "AGENTS.md",
+        "tests/checks/check-the-agents-entry-names-the-report-discipline.el"
+      ],
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "low",
@@ -8161,18 +8177,23 @@
       "archived": false,
       "risks": [],
       "requirements": [
-        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-agents-entry-names-the-report-discipline.el" }
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-agents-entry-names-the-report-discipline.el"
+        }
       ],
       "falsifier": "an entry point that carries no rule about the numbers of a report, and an agent whose self-report numbers drift without a pin",
       "register": "fact",
       "control": "sed -i '/Numbers in a report of a run come from the fields of/d' AGENTS.md",
       "waiver": null
-    }
-,
+    },
     {
       "id": "the-dispatch-uses-coerced-args",
       "text": "yeah-tools-dispatch passes the coerced arguments to the handler: a string that names a number arrives as the number, and an empty optional number arrives as nil",
-      "scope": [ "lib/yeah-tools.el", "tests/checks/check-the-dispatch-uses-coerced-args.el" ],
+      "scope": [
+        "lib/yeah-tools.el",
+        "tests/checks/check-the-dispatch-uses-coerced-args.el"
+      ],
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
@@ -8180,11 +8201,38 @@
       "archived": false,
       "risks": [],
       "requirements": [
-        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-dispatch-uses-coerced-args.el" }
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-dispatch-uses-coerced-args.el"
+        }
       ],
       "falsifier": "the handler receives the original string arguments and crashes with Wrong type argument: number-or-marker-p",
       "register": "fact",
       "control": "sed -i 's/(let ((coerced (yeah-tools--check-args name spec args)))/(yeah-tools--check-args name spec args)\\n    (let ((coerced args))/' lib/yeah-tools.el",
+      "waiver": null
+    },
+    {
+      "id": "a-run-that-spends-its-output-budget-asks-for-its-report",
+      "text": "A run that spends the budget of its output tokens asks for its report: the first call under the budget runs, the call after the budget is refused, the run asks the model to call `finish' with what it has established, and a model that does not report ends the run as a failed run that names the budget of the output tokens as the reason.  The spend of a run can be its thinking: the live turn of 2026-12-10 (the turn of 13:37 of session-3-9c44f5) spent 88,971 output tokens on its own reasoning, announced its final answer four times and never called `finish', and the answer arrived empty twenty minutes in, while forty-eight calls of the tools stayed under the budget of the calls and the twenty minutes stayed under the deadline.",
+      "scope": [
+        "lib/yeah-turn.el",
+        "tests/checks/check-a-run-that-spends-its-output-budget-asks-for-its-report.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-run-that-spends-its-output-budget-asks-for-its-report.el"
+        }
+      ],
+      "falsifier": "the run dispatches a tool call after its settled output tokens reach the budget, or the run never asks for its report, or a run that does not report ends as a completed run",
+      "register": "fact",
+      "control": "sed -i 's|(yeah-turn--output-budget-spent-p turn new)|nil|' lib/yeah-turn.el",
       "waiver": null
     }
   ]
