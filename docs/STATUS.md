@@ -59,6 +59,12 @@ these words are named in §4.
   reasoning and no marker, a silent second carries the marker and then
   the reasoning; the control that makes the delay huge turns it red --
   the silent request no longer names the wait).
+- The scan of a directory by grep is bounded: 64 MiB of inserted
+  bytes by default (`yeah-files-grep-max-scan-bytes`), paid before a
+  file is opened, with a note the model reads when the search stops.
+  Measured 2026-12-10:
+  `./scripts/dev check tests/checks/check-the-grep-of-a-directory-is-bounded.el`
+  (green in 0.2 s; the control that removes the stop turns it red).
 - A read of a large file is a window: files past
   `yeah-files-read-max-bytes` (8 MiB by default) are read as their
   first bytes, cut at a whole line, with no version token and a note

@@ -449,6 +449,13 @@ reads a resource, and the journal records both calls.
   tools stayed under the budget of the calls and the twenty minutes stayed
   under the deadline.  A caller that wants no such bound passes zero; a
   caller that wants another bound passes it.
+- Since wave i56 the scan of a directory by grep is bounded:
+  `yeah-files-grep-max-scan-bytes` (64 MiB by default) of inserted
+  bytes, paid before a file is opened, and a search that stops says
+  what was not searched.  The live report of 2026-12-10, from Igor
+  Bykov: a directory of thousands of work logs held the one thread the
+  interface has, because a limit of matches stops nothing when the
+  files hold no matches.
 - Since wave i55 the read of a large file is a window: a file past
   `yeah-files-read-max-bytes` is read as its first bytes, cut at a whole
   line, with no version token -- a token guards an edit only when it
