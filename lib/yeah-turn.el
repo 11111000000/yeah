@@ -731,7 +731,8 @@ SCOPE is the scope the answer named, or nil when it named none."
     (if (eq (plist-get decision :effect) :allow)
         (list "allow" (plist-get decision :reason)
               (plist-get decision :reply)
-              (plist-get decision :scope))
+              (plist-get decision :scope)
+              (plist-get decision :auto))
       (list "deny" (or (plist-get decision :reason)
                        (format "the rules say %s" name))
             nil nil))))
@@ -894,16 +895,10 @@ ANSWERER is whose answer the decision of the slot carries."
                             :tool name :args (format "%S" (yeah-mask-value args))
                             :kind kind
                             :named_args (yeah-mask-value named-args)))
-         (permission-event-id
-          (yeah-turn--write turn "permission-request"
-                            (yeah-turn--context turn tool-call-id request-event-id)
-                            :action name :resource resource
-                            :arguments (yeah-mask-text (yeah-turn--arguments args))))
          (slot (list :index index :name name :args args :spec spec
                      :kind kind
                      :resource resource :tool-call-id tool-call-id
                      :request-event-id request-event-id
-                     :permission-request-event-id permission-event-id
                      :answered nil :answer nil :continuation nil)))
     (plist-put slot :resume
                (lambda (decision)
@@ -921,45 +916,83 @@ ANSWERER answers the question of the slot when it is asked."
          (effect (nth 0 decision))
          (detail (nth 1 decision))
          (reply (nth 2 decision))
-         (scope (nth 3 decision)))
-    (when (equal "defer" effect)
-      ;; The question waits for an answer.  It is registered before the
-      ;; tool starts, so that the answer finds it whenever it arrives.
+         (scope (nth 3 decision))
+         (auto (nth 4 decision))
+         (permission-request
+          (lambda ()
+            (yeah-turn--write turn "permission-request"
+                              (yeah-turn--context
+                               turn (plist-get slot :tool-call-id)
+                               (plist-get slot :request-event-id))
+                              :action (plist-get slot :name)
+                              :resource (plist-get slot :resource)
+                              :arguments (yeah-mask-text
+                                          (yeah-turn--arguments
+                                           (plist-get slot :args)))))))
+    (cond
+     ;; The question waits for an answer.  It is registered before the
+     ;; tool starts, so that the answer finds it whenever it arrives,
+     ;; and its request and its defer decision land as the pair the
+     ;; reader of the journal expects for a question that waits.
+     ((equal "defer" effect)
       (puthash detail (plist-get slot :resume)
                (yeah-turn-pending-permissions turn))
-      ;; The run waits for the person, and its state says so.  The state is
-      ;; a projection of the questions that wait: a batch that asks two
-      ;; questions waits once, and the run stops waiting when the last
-      ;; question is answered.
       (when (eq (yeah-turn-state turn) 'awaiting-tool)
-        (yeah-turn--tick turn 'permission-ask)))
-    (let ((decision-event-id
-           (yeah-turn--write-decision
-            turn slot effect reply
-            (and (not (equal "defer" effect)) detail)
-            nil scope)))
-      (plist-put slot :decision-event-id decision-event-id)
-      (plist-put slot :refused (and (equal "deny" effect) detail))
-      (plist-put slot :deferred (and (equal "defer" effect) detail))
-      (when (plist-get slot :refused)
-        ;; The call was refused.  The budget of the refusals counts the
-        ;; distinct tools: a repeat of a refused tool costs the stronger
-        ;; word and not a second refusal -- the live session of
-        ;; 2026-12-03 spent three of its five refusals on todo_add in
-        ;; one batch, and none of them taught it anything new.
-        (let ((name (plist-get slot :name))
-              (repeated (member (plist-get slot :name)
-                                (yeah-turn-refused-tools turn))))
-          (if repeated
-              (plist-put slot :refused
-                         (format "the tool %s was refused again: %s"
-                                 name (plist-get slot :refused)))
-            (push name (yeah-turn-refused-tools turn))
-            (cl-incf (yeah-turn-refusals turn)))
-          (setf (yeah-turn-last-refusal turn)
-                (list :tool name
-                      :reason (plist-get slot :refused)))))
-      slot)))
+        (yeah-turn--tick turn 'permission-ask))
+      (let ((request-id (funcall permission-request)))
+        (plist-put slot :permission-request-event-id request-id)
+        (plist-put slot :decision-event-id
+                   (yeah-turn--write-decision
+                    turn slot "defer" nil nil request-id nil))
+        (plist-put slot :deferred detail)))
+     ;; The rules allowed and nobody was asked: one record answers for
+     ;; the pair -- the live session of 2026-12-09 wrote 141 pairs of
+     ;; permission records for zero refusals, and the pair said the
+     ;; same thing twice.
+     ((and (equal "allow" effect) auto)
+      (plist-put slot :decision-event-id
+                 (yeah-turn--write
+                  turn "permission-auto"
+                  (yeah-turn--context
+                   turn (plist-get slot :tool-call-id)
+                   (plist-get slot :request-event-id))
+                  :action (plist-get slot :name)
+                  :resource (plist-get slot :resource)
+                  :effect "allow"
+                  :scope scope))
+      (plist-put slot :refused nil)
+      (plist-put slot :deferred nil))
+     (t
+      ;; A deny, or an allow the person answered: the question and its
+      ;; answer travel as the pair.
+      (let ((request-id (funcall permission-request)))
+        (plist-put slot :permission-request-event-id request-id)
+        (plist-put slot :decision-event-id
+                   (yeah-turn--write-decision
+                    turn slot effect reply
+                    (and (not (equal "defer" effect)) detail)
+                    request-id scope))
+        (plist-put slot :refused (and (equal "deny" effect) detail))
+        (plist-put slot :deferred nil)
+        (when (plist-get slot :refused)
+          ;; The call was refused.  The budget of the refusals counts the
+          ;; distinct tools: a repeat of a refused tool costs the stronger
+          ;; word and not a second refusal -- the live session of
+          ;; 2026-12-03 spent three of its five refusals on todo_add in
+          ;; one batch, and none of them taught it anything new.
+          (let ((name (plist-get slot :name))
+                (repeated (member (plist-get slot :name)
+                                  (yeah-turn-refused-tools turn))))
+            (if repeated
+                (plist-put slot :refused
+                           (format "the tool %s was refused again: %s"
+                                   name (plist-get slot :refused)))
+              (push name (yeah-turn-refused-tools turn))
+              (cl-incf (yeah-turn-refusals turn)))
+            (setf (yeah-turn-last-refusal turn)
+                  (list :tool name
+                        :reason (plist-get slot :refused))))))))
+    slot))
 
 ;;;; The calls of the model: identity and acceptance
 

@@ -433,6 +433,13 @@ these words are named in §4.
   GOALS-2026-11.md three times (offsets 1, 80, 200) before one right
   offset held it.  Measured 2026-12-09:
   `./scripts/dev check tests/checks/check-the-truncation-marker-names-the-offset.el`.
+- A policy allow journals one record: the decision of the permission
+  policy carries :auto, and the turn writes a single `permission-auto`
+  record (action, resource, effect, scope) instead of the
+  request-decision pair; a question that reached the person, and a
+  deferral, keep the pair.  The live session of 2026-12-09 wrote 141
+  pairs for zero refusals.  Measured 2026-12-10:
+  `./scripts/dev check tests/checks/check-the-auto-permission-writes-one-record.el`.
 
 ## 3. What is open
 

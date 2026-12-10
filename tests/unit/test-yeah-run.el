@@ -175,7 +175,8 @@ supervision of the model."
       (yeah-run-test--with-rules
           nil
         (let* ((session (yeah-run-test--session))
-               (seen nil))
+               (seen nil)
+               (seen-after nil))
           (yeah-tools-register
            (list :name "probe" :description "probe" :input nil
                  :handler (lambda () "ok")))
@@ -201,11 +202,14 @@ supervision of the model."
                     (setq seen (yeah-run-test--types session))
                     (list :effect :allow :reply :once)))))
             (yeah-run-context-start context "the task")
-            (should (member "permission-request" seen))
-            (should-not (member "permission-decision" seen))
+            (setq seen-after (yeah-run-test--types session))
+            ;; The person-answered question journals the request and the
+            ;; decision as a pair, after the answer: the tool-request is
+            ;; what the answerer finds in the log when it is called.
+            (should (member "permission-request" seen-after))
+            (should (member "permission-decision" seen-after))
             (should (equal '("header" "user-message" "turn-start"
-                             "request-started" "tool-request"
-                             "permission-request")
+                             "request-started" "tool-request")
                            seen))
             (should (equal '("allow") (yeah-run-test--decisions session))))))
     (yeah-tools-reset-for-test)))

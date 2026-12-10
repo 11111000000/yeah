@@ -67,6 +67,9 @@
     (:type "permission-decision"
      :required (:action :resource :effect)
      :optional (:reply :reason :scope))
+    (:type "permission-auto"
+     :required (:action :resource :effect)
+     :optional (:scope))
     (:type "tool-end"
      :required (:tool :ok :payload)
      :optional (:details :kind :exit_code :duration_ms :error))

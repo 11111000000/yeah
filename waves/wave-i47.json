@@ -1,0 +1,28 @@
+{
+  "id": "wave-i47",
+  "title": "a policy allow journals one permission-auto record, not a pair",
+  "intent": "The live session-59-68cf7 (2026-12-09) wrote 141 pairs of permission-request and permission-decision records for zero refusals: 282 records that said the same thing twice, because the request was journaled before the question and the decision after it, for every call the policy allowed without a question. The wave splits the journaling by the source of the decision: the decision of the permission policy carries :auto, and the turn journals it as one permission-auto record (action, resource, effect, scope); a question that reached the person, and a deferral, keep the request-decision pair -- a deny keeps it too, because a refusal is rare and informative. The deferred answer keeps its parent linkage: the request is journaled when the question starts waiting, and the answer's decision parents to the defer decision.",
+  "touches": [
+    "lib/yeah-turn.el",
+    "lib/yeah-events.el",
+    "lib/yeah-approval.el",
+    "tests/checks/check-the-auto-permission-writes-one-record.el",
+    "spec.json",
+    "docs/STATUS.md",
+    "waves/wave-i47.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-auto-permission-writes-one-record.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "the-auto-permission-writes-one-record"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the pair was the reader's way to see who decided, and one record hides the source. The answer: permission-auto names the source in its type -- nobody was asked -- and the person-answered pair stays for the questions that reached a person; the reader loses nothing but the duplication. The second objection: the profile answerer's :reply :once on a policy allow was the existing convention, and reading reply now distinguishes nothing. The answer: the reply of a policy allow was a convention nobody consumed -- the decision text of the live journals carried the reason, and the wave adds the explicit :auto marker to the decision of the policy, which is the honest signal; the reply stays as it is for the person's answers.",
+  "refuted_by": "a policy-allowed call whose journal holds a permission-request and a permission-decision pair; or a person-answered question whose journal holds permission-auto instead of the pair",
+  "note": "Measurements. The check: green in 0.3 s on the tree of the wave -- a policy allow writes exactly one permission-auto naming the action and the effect, and a person-answered question writes the request-decision pair with the reply; the control (the sed that replaces the :auto criterion with the reply-nil check, which never fires for the profile's :reply :once) turns it red. The unit suite is green (715 tests), the byte-compilation clean. The live scene this wave answers: session-59-68cf7, 141 pairs, 0 denials.",
+  "made_by": "codex"
+}
