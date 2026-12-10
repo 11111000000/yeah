@@ -449,6 +449,16 @@ these words are named in §4.
 
 ## 3. What is open
 
+- The live delegation check (`tests/live/live-two-children.el`, glm-5.3-flash
+  through the zai responses endpoint) exposed the first live gap of the
+  delegation (2026-12-10): the parent spawns two children and their journals
+  open, but the children's turns never start -- each child journal holds only
+  its header, and the parent ends with zero child ends.  The offline canary
+  of wave 110 holds; the gap is in the live path of the child turn.  The
+  client of the check was also fixed to match the endpoint (responses API
+  needs the responses client).  Measured 2026-12-10: the live run answered
+  red twice, with the children holding one record each.
+
 The full list with the evidence for every item is `docs/PLAN.md` §17.1; the
 decisions that only the owner may make are `docs/PLAN.md` §17.2. The short
 list:

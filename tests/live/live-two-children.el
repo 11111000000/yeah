@@ -40,6 +40,7 @@
 
 (require 'gptel)
 (require 'gptel-openai)
+(require 'gptel-openai-responses)
 (require 'yeah-control)
 (require 'yeah-delegate)
 (require 'yeah-gptel)
@@ -90,21 +91,31 @@ that cannot end is a run that works for ever.")
 (defun yeah-live-two--run ()
   "Run the parent turn and return a failure message, or nil."
   (let* ((key (getenv "YEAH_TEST_KEY"))
-         (host (or (getenv "YEAH_TEST_HOST") "api.minimax.io"))
+         (host (or (getenv "YEAH_TEST_HOST") "api.z.ai"))
          (endpoint (or (getenv "YEAH_TEST_ENDPOINT") "/v1/chat/completions"))
-         (model (or (getenv "YEAH_TEST_MODEL") "MiniMax-M2.7"))
+         (model (or (getenv "YEAH_TEST_MODEL") "glm-5.3-flash"))
          (directory nil)
          (failure nil))
     (unless key
       (message "live two: skipped — no YEAH_TEST_KEY in the environment")
       (kill-emacs 0))
     (setq directory (yeah-live-two--directory model))
+    ;; The zai responses endpoint speaks the responses API: the client
+    ;; must match the endpoint, exactly as the plugin of the orchestrator
+    ;; chooses the client by the endpoint (lib of the provider).
     (setq gptel-backend
-          (gptel-make-openai "yeah-live-two"
-            :host host
-            :endpoint endpoint
-            :key key
-            :models (list (intern model))))
+          (if (string-match-p "responses" endpoint)
+              (gptel-make-openai-responses "yeah-live-two"
+                :host host
+                :endpoint endpoint
+                :key key
+                :models (list (intern model))
+                :stream t)
+            (gptel-make-openai "yeah-live-two"
+              :host host
+              :endpoint endpoint
+              :key key
+              :models (list (intern model)))))
     (setq gptel-model (intern model))
     ;; The tools of a child run in the event loop, long after this function
     ;; returned: a `let' of a global variable is not in their dynamic
