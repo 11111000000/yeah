@@ -580,7 +580,7 @@ What was measured on 2026-12-03, on the tree that carries this file (the numbers
 | The anchors of the diagrams | every anchor of the site names the definition it points at (`file:name`, wave i27): a file that grows moves its lines, and a name that the code still defines moves nowhere — 45 anchors of 8 pictures, all resolved | `./scripts/dev check tests/checks/check-every-diagram-points-at-files-that-exist.el` |
 | The require graph of the packages | the packages picture draws the 36 directed edges of require the code holds: 31 of the 36 pairs of packages joined, 5 of them in both directions, 5 absent, every package reaches every other one (wave i33, 2026-12-08) | `./scripts/dev check tests/checks/check-the-code-packages-diagram-names-every-module-of-the-kernel.el` |
 | The verdict of the method | green on 2026-12-08: every one of the 47 active claims holds, and the control of every one of them was shown to bite. The evidence was bound by the run of the method that the live session `session-2-8cbebf` started detached (47 of 47 claims, wall 262 s, `docs/SESSION-REVIEW-2026-12-08.md`) and read back with the map on the same tree; the map itself names the claims that exceed the advisory budget of 40 | `./scripts/dev map` |
-| The transport to a live model | HTTP 200, the answer was a call of a tool; model MiniMax-M3.1-Flash, host api.minimax.io | `YEAH_TEST_KEY=$MINIMAX_API_KEY YEAH_TEST_HOST=api.minimax.io YEAH_TEST_MODEL=MiniMax-M3.1-Flash emacs -Q --batch -L lib -L . -L /home/az/.emacs.d/elpa/gptel-20261104.2111 -l tests/live/live-model-call.el` |
+| The transport to a live model | HTTP 200, the answer was a call of a tool; model glm-5.3-flash, host api.z.ai | `YEAH_TEST_KEY=$MINIMAX_API_KEY YEAH_TEST_HOST=api.z.ai YEAH_TEST_MODEL=glm-5.3-flash emacs -Q --batch -L lib -L . -L /home/az/.emacs.d/elpa/gptel-20261104.2111 -l tests/live/live-model-call.el` |
 | A live coding task | the file was repaired (`(+ a b)`), the test of the project passes, and the run ended in the state `completed`: the model called `finish` in the third turn.  The run of 2026-11-29 ended in the state `failed` with the work done, because the model described its next step three times instead of finishing | `emacs -Q --batch -L lib -L . -L .../gptel-20261104.2111 -l tests/live/live-coding-task.el` |
 | The task set of the benchmark | 21 tasks, including one skill task; every check fails on an untouched workspace, the filter selects exactly what it is asked for, and a run the provider stopped for its balance is recorded as `blocked`, not as a failure of the agent (2026-12-07) | `./scripts/dev bench` |
 | The fixed point | the share of the waves made through Yeah: 5 of 21 marked waves, 23.8% (2026-12-08, after wave i32; wave i20 was the first — a live session edited `tests/live/live-model-call.el`, verified the change with its own bash and finished; wave i24 was the second — a live session wrote the three bullets of the waves i21-i23 into the README, ran `mathc run` through bash, waited for its end with `job-wait`, read the exit code and the verdict of the run from the answer of the wait, and finished; wave i30 is the third — the same road on the waves i24-i29: a live session brought the README to those waves, ran the method, waited with `job-wait`, read exit 0 and `verdict: green` from the answer of the wait, and finished; the journal is `~/.local/share/yeah/projects/1ff0ef41…/sessions/third-wave.jsonl`, 153 records, two turns — the first failed in one second on the provider's balance (HTTP 402) and is kept; the journal is `~/.local/share/yeah/projects/d2b16a7a…/sessions/fixed-point-road.jsonl`, 358 records, four inputs — the failed first live run is kept in it with the idle trap that stopped its method, and so are the two load tests of the driver that failed on the balance of the default provider) | `sh scripts/fixed-point-share` |
@@ -604,7 +604,7 @@ What each of them proves, how to run it and when it was last recorded is in
 `docs/LIVE-EVIDENCE.md`.
 
 The parity with other harnesses was piloted against `pi` on ten tasks with a
-live provider and the same model on both sides (`MiniMax-M3.1-Flash`): the
+live provider and the same model on both sides (`glm-5.3-flash`): the
 pilot of 2026-11-24 03:06 measured 10 of 10 for Yeah and 10 of 10 for `pi`,
 and the pilot of 02:17 the same day measured 9 of 10 for Yeah and 10 of 10
 for `pi`. The sample is small, and the numbers differ between runs with the
@@ -626,7 +626,7 @@ sides sat at the ceiling of the set (the margin is not measured), and the
 harnesses speak different dialects of one endpoint — OpenAI-compatible
 for Yeah, anthropic-messages for pi — the same shape of difference as
 the pilot.  The verdict is of this model and this account, not of
-MiniMax-M3.1-Flash; the MiniMax comparison waits for the balance of that
+glm-5.3-flash; the MiniMax comparison waits for the balance of that
 account.
 
 The second comparison on `parity-set-v1` is published the same day

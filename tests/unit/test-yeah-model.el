@@ -32,7 +32,7 @@
 
 (ert-deftest yeah-model-route-refuses-what-no-route-names ()
   (let ((yeah-model-backends yeah-model-test--routes))
-    (should-not (yeah-model-route "MiniMax-M3.1-Flash"))
+    (should-not (yeah-model-route "glm-5.3-flash"))
     (should-not (yeah-model-route "nosuch/model")))
   (should-not (yeah-model-route "glm/glm-5.3-flash")))
 
@@ -42,8 +42,8 @@
 
 (ert-deftest yeah-model-names-lists-the-routes-first ()
   (let ((yeah-model-backends yeah-model-test--routes)
-        (yeah-model-catalog '("MiniMax-M3.1-Flash")))
-    (should (equal '("glm/glm-5.3-flash" "glm/glm-5.3" "MiniMax-M3.1-Flash")
+        (yeah-model-catalog '("glm-5.3-flash")))
+    (should (equal '("glm/glm-5.3-flash" "glm/glm-5.3" "glm-5.3-flash")
                    (yeah-model-names)))))
 
 (ert-deftest yeah-model-names-is-known-by-its-routes ()
@@ -57,11 +57,11 @@
 The owner decided on 2026-12-05 that a run the provider silenced is a
 failure of the agent: the fallback is the road that serves it."
   (let ((yeah-model-backends yeah-model-test--routes)
-        (yeah-model-catalog '("MiniMax-M3.1-Flash")))
-    (should (equal "MiniMax-M3.1-Flash"
+        (yeah-model-catalog '("glm-5.3-flash")))
+    (should (equal "glm-5.3-flash"
                    (yeah-model-fallback-for "glm/glm-5.3")))
     (should (equal "glm/glm-5.3-flash"
-                   (yeah-model-fallback-for "MiniMax-M3.1-Flash")))))
+                   (yeah-model-fallback-for "glm-5.3-flash")))))
 
 (ert-deftest yeah-model-fallback-refuses-the-world-of-one-account ()
   "With no second backend there is no fallback, and nil says so."

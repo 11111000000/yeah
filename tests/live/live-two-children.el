@@ -27,9 +27,9 @@
 ;; the environment, so that no key is ever written into this repository:
 ;;
 ;;   YEAH_TEST_KEY    the API key; without it the check skips
-;;   YEAH_TEST_HOST   the API host, for example api.minimax.io
+;;   YEAH_TEST_HOST   the API host, for example api.z.ai
 ;;   YEAH_TEST_ENDPOINT the API endpoint path, default /v1/chat/completions
-;;   YEAH_TEST_MODEL  the model, for example MiniMax-M2.7
+;;   YEAH_TEST_MODEL  the model, for example glm-5.3-flash
 ;;
 ;; This check lives OUTSIDE the map of the method: it needs a provider, and a
 ;; provider is not a proof that the kernel can be trusted.

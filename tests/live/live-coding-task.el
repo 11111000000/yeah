@@ -20,9 +20,9 @@
 ;; written into this repository:
 ;;
 ;;   YEAH_TEST_KEY    the API key; without it the check skips
-;;   YEAH_TEST_HOST   the API host, for example api.minimax.io
+;;   YEAH_TEST_HOST   the API host, for example api.z.ai
 ;;   YEAH_TEST_ENDPOINT the API endpoint path, default /v1/chat/completions
-;;   YEAH_TEST_MODEL  the model, for example MiniMax-M3
+;;   YEAH_TEST_MODEL  the model, for example glm-5.3-flash
 ;;
 ;; Exit codes: 0 — the task was done; 1 — it was not.
 
@@ -133,9 +133,9 @@ REPORT is called with the messages of every request the model received."
 (defun yeah-live--task ()
   "Run the task in a temporary project and return a failure message, or nil."
   (let* ((key (getenv "YEAH_TEST_KEY"))
-         (host (or (getenv "YEAH_TEST_HOST") "api.minimax.io"))
+         (host (or (getenv "YEAH_TEST_HOST") "api.z.ai"))
          (endpoint (or (getenv "YEAH_TEST_ENDPOINT") "/v1/chat/completions"))
-         (model (or (getenv "YEAH_TEST_MODEL") "MiniMax-M3"))
+         (model (or (getenv "YEAH_TEST_MODEL") "glm-5.3-flash"))
          (directory (make-temp-file "yeah-live-task" t))
          (file (yeah-live--setup directory))
          (session (yeah-session-open "live" directory))

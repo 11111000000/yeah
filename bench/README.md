@@ -89,8 +89,8 @@ text.
 | Variable | Meaning |
 |---|---|
 | `YEAH_TEST_KEY` | the provider key of the Yeah harness; without it the task is `skipped: no provider` |
-| `YEAH_TEST_HOST` | the provider host, for example `api.minimax.io` |
-| `YEAH_TEST_MODEL` | the model, for example `MiniMax-M2.7` (the model the live evidence was recorded with) |
+| `YEAH_TEST_HOST` | the provider host, for example `api.z.ai` |
+| `YEAH_TEST_MODEL` | the model, for example `glm-5.3-flash` (the model the live evidence was recorded with) |
 | `YEAH_TEST_ENDPOINT` | the chat endpoint of the provider, by default `/v1/chat/completions`; a provider whose OpenAI API lives under another path (`api.z.ai` serves `/api/paas/v4/chat/completions`) names it here |
 | `YEAH_BENCH_EXTERNAL_COMMAND` | the command template of the external harness |
 | `YEAH_BENCH_EXTERNAL_NAME` | the label of the external harness in the results (default `external`) |

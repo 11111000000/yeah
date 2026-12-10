@@ -110,9 +110,9 @@ async function main(): Promise<void> {
     emacs,
     lib,
     gptel: "",
-    model: "MiniMax-M3.1-Flash",
-    models: ["MiniMax-M3.1-Flash"],
-    host: "api.minimax.io",
+    model: "glm-5.3-flash",
+    models: ["glm-5.3-flash"],
+    host: "api.z.ai",
     profile: "build",
     dataHome: "",
   };

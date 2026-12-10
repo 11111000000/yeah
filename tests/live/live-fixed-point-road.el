@@ -159,9 +159,9 @@ sleeps."
 (defun yeah-fixed--task ()
   "Run the task in this repository and return a failure message, or nil."
   (let* ((key (getenv "YEAH_TEST_KEY"))
-         (host (or (getenv "YEAH_TEST_HOST") "api.minimax.io"))
+         (host (or (getenv "YEAH_TEST_HOST") "api.z.ai"))
          (endpoint (or (getenv "YEAH_TEST_ENDPOINT") "/v1/chat/completions"))
-         (model (or (getenv "YEAH_TEST_MODEL") "MiniMax-M3"))
+         (model (or (getenv "YEAH_TEST_MODEL") "glm-5.3-flash"))
          (root (yeah-fixed--root))
          (session-root (yeah-fixed--session-root root))
          (session nil)

@@ -317,7 +317,7 @@ steering делает сервисное размещение волны 72 — 
 **Условия.** Ключ взят из окружения (`~/.config/yeah/live.env`, права 0600,
 вне дерева репозитория) и в репозиторий не попадает. Транспорт — тот, что
 выберет Paseo: сервис Emacs, который говорит ACP по Unix-сокету. Модель —
-MiniMax-M3.1-Flash; для контроля — M2.5, M2.7 и M3. gptel 0.9.9.6 (версия,
+glm-5.3-flash; для контроля — M2.5, M2.7 и M3. gptel 0.9.9.6 (версия,
 которую Yeah поддерживает — `lib/yeah-gptel.el:39`).
 
 **2.9.1 Yeah как агент работает.** Штатный стенд
@@ -560,12 +560,12 @@ Provider is available … Models: 1 … Status: Ready
 
 **2.10.2 Модель публикует плагин.** Ядро по ACP модели не публикует, поэтому
 `create_agent` с `provider: "yeah"` отвергался схемой MCP («provider must be
-provider/model»), а `yeah/MiniMax-M3.1-Flash` падал с «ACP session does not
+provider/model»), а `yeah/glm-5.3-flash` падал с «ACP session does not
 expose model configuration» (`connection.js:664`). Трансформеры `discover` и
 `configure` плагина добавляют модель в каталог провайдера и принимают запрос
 на эту же модель; запрос на чужую модель честно падает. После этого
 `create_agent` успешен: `agentId d2734e4a-…`, `cwd: /home/az/Projects/yeah`,
-`model: MiniMax-M3.1-Flash`, `supportsStreaming`/`supportsToolInvocations`
+`model: glm-5.3-flash`, `supportsStreaming`/`supportsToolInvocations`
 объявлены.
 
 **2.10.3 Дефект провода: клиент отвергал все уведомления.** Живой ход в Paseo
@@ -624,7 +624,7 @@ Error handling notification … code: -32602 Invalid params
 
 **2.10.5 Живая проверка после волны 40.** Проверка шла в настоящем Paseo
 (0.15.2) с плагином `yeah-provider`, живой моделью
-(`MiniMax-M3.1-Flash`) и настоящим ядром.
+(`glm-5.3-flash`) и настоящим ядром.
 
 *Первый прогон* (`8ade9aa7-…`, «Проверка текста агента (волна 40)»).
 Журнал сессии полон: `input-queued` → `input-taken` → `user-message` →

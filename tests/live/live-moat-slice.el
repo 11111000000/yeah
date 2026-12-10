@@ -34,8 +34,8 @@
 ;;
 ;; Environment (never committed):
 ;;   YEAH_TEST_KEY    the provider key (read by the service, not by us)
-;;   YEAH_TEST_HOST   the API host, for example api.minimax.io
-;;   YEAH_TEST_MODEL  the model, for example MiniMax-M3.1-Flash
+;;   YEAH_TEST_HOST   the API host, for example api.z.ai
+;;   YEAH_TEST_MODEL  the model, for example glm-5.3-flash
 ;;   EMACS            the Emacs binary (optional)
 ;;
 ;; Exit codes: 0 — the moat holds with a live model; 1 — it does not;
@@ -80,14 +80,14 @@ the service's own environment, never from a command line."
                     :endpoint \"/v1/chat/completions\"
                     :key (getenv \"YEAH_TEST_KEY\")
                     :models (list (intern (or (getenv \"YEAH_TEST_MODEL\")
-                                              \"MiniMax-M3.1-Flash\")))))
+                                              \"glm-5.3-flash\")))))
             (setq gptel-model (intern (or (getenv \"YEAH_TEST_MODEL\")
-                                          \"MiniMax-M3.1-Flash\")))
+                                          \"glm-5.3-flash\")))
             (require 'yeah-bridge)
             (setq yeah-bridge-program %S
                   yeah-bridge-server %S)
             (yeah-bridge-register))"
-          (or (getenv "YEAH_TEST_HOST") "api.minimax.io")
+          (or (getenv "YEAH_TEST_HOST") "api.z.ai")
           yeah-live-moat--emacsclient
           server))
 

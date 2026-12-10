@@ -77,7 +77,7 @@ Return the backend and the model the one call site bound for the call."
       ;; The client chose the model of the second account.
       (routed (yeah-check--capture "glm/glm-5.3-flash"))
       ;; The client chose a model the service carried before the accounts.
-      (plain (yeah-check--capture "MiniMax-M3.1-Flash"))
+      (plain (yeah-check--capture "glm-5.3-flash"))
       ;; The caller named a backend itself.
       (explicit (yeah-check--capture "glm/glm-5.3-flash"
                                      'explicit-check-backend)))
@@ -93,11 +93,11 @@ Return the backend and the model the one call site bound for the call."
           failures))
   ;; 2. A name that no route holds runs on the backend of the service.
   (unless (eq 'global-backend (plist-get plain :backend))
-    (push (format "the model MiniMax-M3.1-Flash ran on the backend %S: a name that no route holds runs on the backend of the service"
+    (push (format "the model glm-5.3-flash ran on the backend %S: a name that no route holds runs on the backend of the service"
                   (plist-get plain :backend))
           failures))
-  (unless (eq 'MiniMax-M3.1-Flash (plist-get plain :model))
-    (push (format "the model MiniMax-M3.1-Flash reached its account as %S"
+  (unless (eq 'glm-5.3-flash (plist-get plain :model))
+    (push (format "the model glm-5.3-flash reached its account as %S"
                   (plist-get plain :model))
           failures))
   ;; 3. The explicit backend of the caller wins; the route names the model.
@@ -118,7 +118,7 @@ Return the backend and the model the one call site bound for the call."
   (when failures
     (message "check-a-model-names-its-account: FAILED")
     (kill-emacs 1))
-  (message "check-a-model-names-its-account: glm/glm-5.3-flash ran on its account, MiniMax-M3.1-Flash on the service, the explicit backend won, the catalog named the routes first")
+  (message "check-a-model-names-its-account: glm/glm-5.3-flash ran on its account, glm-5.3-flash on the service, the explicit backend won, the catalog named the routes first")
   (message "check-a-model-names-its-account: passed")
   (kill-emacs 0))
 
