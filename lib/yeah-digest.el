@@ -141,7 +141,7 @@ The documents of the root come first, and the documents of the directory
                                                 (length ordered))))
       (let ((head (yeah-digest--head file yeah-digest--head-limit)))
         (when head
-          (push (format "  %s:\n%s" (file-name-nondirectory file)
+          (push (format "  %s:\n%s" (file-relative-name file root)
                         (mapconcat (lambda (line) (concat "    " line))
                                    (split-string head "\n") "\n"))
                 lines))))
