@@ -1930,21 +1930,22 @@ CALLS is that batch, and the turn continues when the tools have settled."
            (push name (yeah-turn-tools-used turn)))))
      (let ((yeah-process--current-run-id (yeah-turn-id turn))
            (yeah-run-context--facts (yeah-turn--facts turn)))
-       (yeah-scheduler-run
-        (mapcar (lambda (slot) (yeah-turn--call-spec turn slot)) runnable)
-        (lambda (settled)
-          ;; The result of a batch is recorded here.  An error of the harness
-          ;; must not escape into the sentinel of a process, where it would
-          ;; kill the whole Emacs process: the run ends with the reason
-          ;; instead, and the reason is bounded.
-          (condition-case err
-              (yeah-turn--settle-batch turn transport calls prepared runnable
-                                       results refused settled)
-            (error
-             (yeah-turn--fail
-              turn
-              (format "the harness could not record the results of the tools: %s"
-                      (error-message-string err)))))))))))
+       (yeah-todo-with-run (yeah-turn-session turn) (yeah-turn-id turn)
+         (yeah-scheduler-run
+          (mapcar (lambda (slot) (yeah-turn--call-spec turn slot)) runnable)
+          (lambda (settled)
+            ;; The result of a batch is recorded here.  An error of the harness
+            ;; must not escape into the sentinel of a process, where it would
+            ;; kill the whole Emacs process: the run ends with the reason
+            ;; instead, and the reason is bounded.
+            (condition-case err
+                (yeah-turn--settle-batch turn transport calls prepared runnable
+                                         results refused settled)
+              (error
+               (yeah-turn--fail
+                turn
+                (format "the harness could not record the results of the tools: %s"
+                        (error-message-string err))))))))))))
 
 ;;;; Supervision: nudges and the end that does not lie
 

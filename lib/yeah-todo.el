@@ -251,6 +251,20 @@ to name, and its tasks belong to no run."
          (yeah-todo--run-id nil))
      ,@body))
 
+(defmacro yeah-todo-with-run (session run-id &rest body)
+  "Run BODY with SESSION and RUN-ID as the journal and the run of the tools.
+A turn binds both around the dispatch of its tools, so a todo call of
+every permission path -- asked by a person or allowed by a rule --
+reaches the journal and the run it belongs to.  The observer of the
+permission decision remains the road of the calls that wait for an
+answer; this binding is the road of the calls that were allowed before
+they were asked.  The binding is request-local: it lasts for the
+dynamic extent of BODY."
+  (declare (indent 2) (debug t))
+  `(let ((yeah-todo--session ,session)
+         (yeah-todo--run-id ,run-id))
+     ,@body))
+
 (defun yeah-todo--describe (item)
   "Return one line that describes the task ITEM."
   (format "%s. [%s] %s"

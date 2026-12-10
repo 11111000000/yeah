@@ -331,6 +331,16 @@ these words are named in §4.
   lost a run to the bytes of a screenshot before this rule.
 - An edit never lands on a file with unsaved changes of the person, and it
   never runs the local variables of the project.
+- A todo tool of a run reaches its journal on every path of
+  permission: the dispatcher binds the journal and the run around the
+  batch, so a call that a rule allowed before it was asked writes its
+  todo event as a call that a person answered does.  Measured
+  2026-12-10:
+  `./scripts/dev check tests/checks/check-a-todo-tool-of-an-allowed-run-reaches-its-journal.el`
+  (green in 0.6 s with a fake model on the real turn engine; the
+  control that removes the binding turns it red with the «no journal»
+  refusal of the live session).  The tasks of a run are a projection of
+  the journal, and a projection needs its event.
 - The platform knowledge tools: `now` returns the current time in UTC and
   the local zone, `calc` evaluates exact Calc arithmetic that does not
   overflow at 64 bits, and `manual` reads an Info node of the running Emacs
@@ -586,10 +596,11 @@ list:
   whole answer travelled in thought chunks while the client printed
   only the finish summary — the system prompt names neither the
   language of the answer nor its channel.  The reading is
-  `docs/SESSION-REVIEW-2026-12-10.md`.  The first two repairs are
+  `docs/SESSION-REVIEW-2026-12-10.md`.  The first three repairs are
   measured (wave i65, the binary refusal of `read`; wave i66, the text
-  layer of the wire); the todo binding and the prompt remain open work
-  in `docs/PLAN.md` §17.1.
+  layer of the wire; wave i67, the journal binding of a todo call on
+  every permission path); the prompt remains open work in
+  `docs/PLAN.md` §17.1.
 - **The turn.** A message that reports a finished work and announces the
   next step reads as a result, and the harness does not see the plan in it.
   The verdict of a run that only talked is no longer a flat failure: since

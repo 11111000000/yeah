@@ -332,6 +332,11 @@ four turns, model zai_3/glm-5.3).  The open work, in order:
   does not set it, and the observer listens only to
   `permission-decision` — the three auto-allowed tasks of the live turn
   were refused with «this call has no journal».
+  **Repaired on 2026-12-10 (wave i67).**  The dispatcher binds the
+  journal and the run around the batch (`yeah-todo-with-run`), so the
+  call that a rule allowed before it was asked writes its todo event
+  the way a call that a person answered always did; the observer stays
+  the road of the call that waits for an answer.
 - the system prompt names the answer and its language: the live model
   wrote its whole answer as reasoning, the client printed only the
   finish summary, and the first summary was English on a Russian
