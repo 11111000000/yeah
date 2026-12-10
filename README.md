@@ -411,6 +411,10 @@ live provider need credentials in the environment and are not part of CI:
 
 - **Petr Kosov** <p.b.kosov@yandex.ru>
 
+## Contributors
+
+- **Igor Bykov** [@igrbkv](https://github.com/igrbkv) — testing, bug reports
+
 ## License
 
 - **Apache-2.0** (see `LICENSE`, `NOTICE`)
