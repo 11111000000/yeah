@@ -8282,6 +8282,30 @@
       "register": "fact",
       "control": "sed -i 's/(yeah-turn--output-warning-p turn)/(and nil)/' lib/yeah-turn.el",
       "waiver": null
+    },
+    {
+      "id": "the-session-prompt-names-the-journal-discipline",
+      "text": "The system prompt of a session tells the model the discipline of its own numbers: a number or a claim about the session it is answering comes from the journal of that session, verified through `journal-query`, and not from the claim of a document -- the journal of the run in front of the model is the evidence of what the run actually did.  The live session of 2026-12-10 (session-2-f0236e) said its journal was cleaned while its own journal held eighty pairs of permission records: the model quoted the claim of a wave and did not measure the session it was answering, and the turn before it had even counted the pairs.",
+      "scope": [
+        "lib/yeah-acp.el",
+        "tests/checks/check-the-session-prompt-names-the-journal-discipline.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-session-prompt-names-the-journal-discipline.el"
+        }
+      ],
+      "falsifier": "the system prompt of a session names no tool of the journal, or no journal of the session as the source of its own numbers, or says nothing of what the journal is evidence of",
+      "register": "fact",
+      "control": "sed -i 's/the evidence of what the run actually did/a guess about what the run did/' lib/yeah-acp.el",
+      "waiver": null
     }
   ]
 }

@@ -59,6 +59,12 @@ these words are named in §4.
   reasoning and no marker, a silent second carries the marker and then
   the reasoning; the control that makes the delay huge turns it red --
   the silent request no longer names the wait).
+- The system prompt of a session teaches the discipline of its own
+  numbers: a claim about the session comes from the journal of that
+  session, through `journal-query`.  Measured 2026-12-10:
+  `./scripts/dev check tests/checks/check-the-session-prompt-names-the-journal-discipline.el`
+  (green in 0.4 s; the control that breaks the discipline text turns
+  it red).
 - The budget of the output tokens warns before it refuses: at 80% of
   the budget (0.8 by default) the results of the crossing batch carry
   the warning, and the batch still runs.  Measured 2026-12-10:
