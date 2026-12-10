@@ -561,6 +561,17 @@ The full list with the evidence for every item is `docs/PLAN.md` §17.1; the
 decisions that only the owner may make are `docs/PLAN.md` §17.2. The short
 list:
 
+- **The answer and the bytes that carry it.** The live session of
+  2026-12-10 (session-2-4ac805) lost a turn to a screenshot: `read`
+  returned the raw bytes of a JPEG, the journal wrote the result only
+  as a stand-in, and the unprotected `json-serialize` of the ACP wire
+  ended the run (`json-value-p`).  The same session's auto-allowed
+  todo calls were refused («this call has no journal»), and the model's
+  whole answer travelled in thought chunks while the client printed
+  only the finish summary — the system prompt names neither the
+  language of the answer nor its channel.  The reading is
+  `docs/SESSION-REVIEW-2026-12-10.md`; the repair is open work in
+  `docs/PLAN.md` §17.1.
 - **The turn.** A message that reports a finished work and announces the
   next step reads as a result, and the harness does not see the plan in it.
   The verdict of a run that only talked is no longer a flat failure: since

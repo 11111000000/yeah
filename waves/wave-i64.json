@@ -1,0 +1,26 @@
+{
+  "id": "wave-i64",
+  "title": "the session whose answer printed as its own summary: the review of 2026-12-10 records four defects of one wire",
+  "intent": "The fourth live session named 'Yeah, познай себя' (session-2-4ac805, 2026-12-10 16:45-17:18 UTC, model zai_3/glm-5.3) was asked what Yeah is, who created it and what it is for. The model answered honestly and cheaply -- a read-only turn that read NOTICE, CONTRIBUTORS.md, README.md, docs/ARCHITECTURE.md and docs/VISION.md and queried its own journal -- but the whole answer travelled as reasoning deltas, so the client printed only the finish summary, and the first summary was English on a Russian question. The second turn repeated the pattern. The third turn died: read on a 971 139-byte JPEG returned raw bytes, the journal wrote the result as a stand-in, the unprotected json-serialize of the ACP wire signalled json-value-p, and the run ended failed; the same turn lost its three auto-allowed todo calls to 'this call has no journal'. The fourth turn investigated the printing and finished with the channel diagnosis. The wave writes the reading (docs/SESSION-REVIEW-2026-12-10.md), one trap into the trap log (a tool that answers in bytes the journal cannot write), the four open items into the plan and the status: the binary refusal of read, the protected serialization of the wire, the journal binding of a todo call on every permission path, and the two rules of the answer (its channel and its language) in the system prompt.",
+  "touches": [
+    "docs/SESSION-REVIEW-2026-12-10.md",
+    "ELISP_BEST_PRACTICES.md",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "waves/wave-i64.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-plan-names-what-is-open.el",
+    "./scripts/dev map",
+    "sh scripts/fixed-point-share",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: a wave of prose claims no claim of the method, so nothing is machine-checked. The answer: the wave changes no code, and the precedent is wave i21 -- the check of the wave is the standing map on the tree that carries it, the claim of the plan whose materials the wave touches (the plan names four open items more, and the check that the plan names what is open still holds), and the numbers of the reading, each of which carries the command that measured it. A claim that reads prose would freeze a convention; the convention this wave records is the design input of the next four waves, which are the ones that give it checks that bite. The second objection: the diagnosis of the channel is the conclusion of the model that the session itself ran, so the wave trusts the subject of its own reading. The answer: every number of the reading was re-measured from the journal by an independent reading (the counts of records, turns, tools and tokens, the missing assistant-message records, the stand-in of record 247, the error of record 255), and the code sites were read by hand; the finish of the session's fourth turn is quoted as evidence, not as authority.",
+  "refuted_by": "a number of the reading misstates the journal (every number carries its command), or section 17.1 of the plan does not name the four open items, or the trap log does not name the tool that answers in bytes, or the map is not green on the tree of the wave",
+  "note": "Measurements. The wave ran outside Yeah, so by practice T2 it carries the numbers of the session it analyzed: 606 records, 16:45:49-17:18:45 UTC, four turns -- turn 1 (68 s, finish, 9 tool-request, 36 reasoning, 21 723 in / 5 105 out), turn 2 (105 s, finish, 3 tool-request, 57 reasoning, 5 585 in / 8 290 out), turn 3 (103 s, failed, 7 tool-request of which one result is the stand-in of record 247, 62 reasoning, 7 036 in / 7 782 out), turn 4 (435 s, finish with one steering and one nudge, 23 tool-request, 255 reasoning, 38 213 in / 33 750 out). The journal holds zero assistant-message records (grep -c on the file). The reproduction on this tree: json-serialize of the first 100 raw bytes of the screenshot signals json-value-p, and the sanitized full payload still fails at position 7469 -- the journal stand-in of record 247 and the death of record 255 are the live shape of that signal. The standing number after the wave: the fixed-point share is 5 of 52 marked waves, 9.6% (sh scripts/fixed-point-share, 2026-12-10) -- the wave itself is made outside Yeah, so it is counted in the denominator and lowers the share it reports.",
+  "made_by": "codex"
+}

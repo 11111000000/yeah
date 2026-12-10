@@ -302,6 +302,36 @@ in 10 seconds, the bound is 0.100» (exit 1).  Байт-компиляция `li
 
 ### 17.1 The open work of the code
 
+**The bytes and the channel of an answer (the live session of 2026-12-10).**
+
+The reading is `docs/SESSION-REVIEW-2026-12-10.md` (session-2-4ac805,
+four turns, model zai_3/glm-5.3).  The open work, in order:
+
+- `read` refuses a binary file before it inserts it: the live turn read
+  a 971 139-byte JPEG as text, the journal could write the result only
+  as a stand-in, and the run died on the wire.  `grep` already sniffs
+  for a NUL and skips the file; `read` owes the model the same refusal,
+  with the path and the size in it.
+- the ACP update never kills the run it reports: the journal sanitizes
+  what it writes and falls back to a stand-in, but
+  `yeah-acp--send-update` calls `json-serialize` directly, and bytes
+  that are not text end the run as «the harness could not record the
+  results of the tools».  The wire needs the layer the journal already
+  has: an update that holds bytes becomes text, and the run goes on.
+- a todo tool of an allowed run reaches its journal on every path of
+  permission: the docstring of `yeah-todo` promises the binding of
+  `yeah-todo-with-session` around the dispatch of a run, the dispatcher
+  does not set it, and the observer listens only to
+  `permission-decision` — the three auto-allowed tasks of the live turn
+  were refused with «this call has no journal».
+- the system prompt names the answer and its language: the live model
+  wrote its whole answer as reasoning, the client printed only the
+  finish summary, and the first summary was English on a Russian
+  question.  The prompt tells the model that the answer of the person
+  is the text of the message (the thinking is the road, the summary of
+  `finish` is a short report) and that the language of the answer is
+  the language of the question.
+
 **The internal sandbox (new process, decided 2026-12-08).**
 
 The owner chose the separate-process direction (§13, decided
