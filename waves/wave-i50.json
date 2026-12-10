@@ -1,0 +1,28 @@
+{
+  "id": "wave-i50",
+  "title": "the ACP allow writes one record, not a pair",
+  "intent": "The claim of wave i47 said a policy allow answers with one permission-auto record, and its check proved it -- on a kernel answerer that carried :auto by hand. The live ACP session of 2026-12-10 (session-2-f0236e, the agent ba8ba722 'Познай себя') wrote 80 permission-request and 80 permission-decision records for 84 tool calls: 75 of the decisions say 'the workspace grant allows this action', and no question reached the person for any of them. The branches of the ACP route -- the mode that allows without a question, the workspace grant, the shell grant and the outside grant -- returned allows without the :auto mark, so the turn journaled the pair for every one of them, exactly the shape the falsifier of the i47 claim names. The wave gives the four branches the mark, and the check drives the real yeah-acp--session-answerer, not a hand-made answerer: the mode allow of a plan session and the workspace grant of a build session each write one permission-auto record and no pair.",
+  "touches": [
+    "lib/yeah-acp.el",
+    "tests/checks/check-the-acp-allow-writes-one-record.el",
+    "spec.json",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "waves/wave-i50.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-acp-allow-writes-one-record.el",
+    "./scripts/dev check tests/checks/check-the-auto-permission-writes-one-record.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "the-acp-allow-writes-one-record"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the pair is the honest record of a permission, and one record hides the question. The answer: no question reached the person -- the mode and the grant answered without asking, and the pair said the same thing twice; the question that really reaches the person keeps its pair, as the kernel path of wave i47 already does. The second objection: the reason of the allow is lost. The answer: the permission-auto record of i47 carries the action, the resource, the effect and the scope by design; the branch that answered is a question of a future wave, and the live journal of the pair carried the same one reason for all 75 records. The third objection: the check does not drive the wire of ACP. The answer: the defect lives in the answerer, not in the wire -- the check calls the real session-answerer with the state of a session, which is the function the live route calls, and the journal of the scenario is the journal the turn writes.",
+  "refuted_by": "the ACP route writes a permission-request and permission-decision pair for an allow no question reached, or the session journal holds pairs for the mode allow and the workspace grant",
+  "note": "Measurements. The live episode: session-2-f0236e, 2026-12-10, 84 tool-request records, 80 permission-request and 80 permission-decision records, 75 of the decisions with the reason 'the workspace grant allows this action', 0 permission-auto records. The check: green in 0.4 s on the tree of the wave -- the mode allow and the workspace grant each write one permission-auto record and no pair; the control (the sed that strips :auto from the four branches) turns it red: both scenarios write 0 permission-auto records and the pair again. The kernel check of i47 stays green after the change. The unit suite: 716 of 716 green. The byte-compilation: clean.",
+  "made_by": "codex"
+}

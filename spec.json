@@ -8234,6 +8234,30 @@
       "register": "fact",
       "control": "sed -i 's|(yeah-turn--output-budget-spent-p turn new)|nil|' lib/yeah-turn.el",
       "waiver": null
+    },
+    {
+      "id": "the-acp-allow-writes-one-record",
+      "text": "An allow of the ACP route that no question reached is journaled as one permission-auto record: the mode that allows without a question and the workspace, shell and outside grants carry :auto, so the turn writes one record instead of the request-decision pair.  The live ACP session of 2026-12-10 (session-2-f0236e) wrote seventy five pairs of permission-request and permission-decision records for allows no question reached, every pair saying the workspace grant allowed the action: the branches of the ACP route returned allows without :auto, and the claim of wave i47 held only for the kernel path.",
+      "scope": [
+        "lib/yeah-acp.el",
+        "tests/checks/check-the-acp-allow-writes-one-record.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-acp-allow-writes-one-record.el"
+        }
+      ],
+      "falsifier": "the ACP route writes a permission-request and permission-decision pair for an allow no question reached, or the session journal holds pairs for the mode allow and the workspace grant",
+      "register": "fact",
+      "control": "sed -i 's/:reply :once :auto t/:reply :once/g' lib/yeah-acp.el",
+      "waiver": null
     }
   ]
 }
