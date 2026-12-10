@@ -8378,6 +8378,30 @@
       "register": "fact",
       "control": "sed -i 's/(and (> yeah-control-default-deadline-seconds 0)/(and nil/' lib/yeah-control.el",
       "waiver": null
+    },
+    {
+      "id": "journal-updates-are-coalesced",
+      "text": "Consecutive updates of a journal coalesce into one pending flush: an update that arrives while a flush is pending keeps the timer of the first update and replaces the pending view, so a burst of journal records holds one render and not one per record.  The freeze report of 2026-12-10 (Igor Bykov) put the rendering of the journal on the list of suspects; the coalescing is what keeps a streaming session from re-rendering the transcript for every reasoning delta, and the check pins it on the journal itself.",
+      "scope": [
+        "lib/yeah-journal.el",
+        "tests/checks/check-journal-updates-are-coalesced.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-journal-updates-are-coalesced.el"
+        }
+      ],
+      "falsifier": "a burst of journal updates arms a timer for every update, or the pending view is not the newest of the burst",
+      "register": "fact",
+      "control": "sed -i 's/(unless (yeah-journal-timer journal)/(when (yeah-journal-timer journal)/' lib/yeah-journal.el",
+      "waiver": null
     }
   ]
 }
