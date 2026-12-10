@@ -1,0 +1,27 @@
+{
+  "id": "wave-i56",
+  "title": "the scan of a directory by grep is bounded",
+  "intent": "The second half of the freeze of the live report of 2026-12-10 (Igor Bykov): the grep tool inserted every file below a directory, each one whole, in the one thread the interface has. A per-file cap of one mebibyte bounds one file, and a limit of matches stops the scan only when matches exist -- a directory of thousands of work logs without the pattern is tens of minutes of frozen interface. The wave bounds the scan itself: yeah-files-grep-max-scan-bytes (64 MiB by default) of inserted bytes, paid before a file is opened, so the stop lands between files and not in the middle of one. A search that stops says so: the metadata carries the stop with the files and the bytes it scanned, and the note the model reads names the bound, the directory and the road on -- narrow the directory or raise the bound. The trap log entry 11.27 names the whole shape; this wave and wave i55 are its two repairs.",
+  "touches": [
+    "lib/yeah-files.el",
+    "tests/checks/check-the-grep-of-a-directory-is-bounded.el",
+    "spec.json",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "waves/wave-i56.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-grep-of-a-directory-is-bounded.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "the-grep-of-a-directory-is-bounded"
+  ],
+  "commitment": [],
+  "objection": "The first objection: a search that stops at 64 MiB did not search the whole directory, and the model may believe it did. The answer: the stop is not silent -- the metadata and the note the model reads name the bound, the count and the directory, and the road on is named with them. The second objection: the bound counts the files that were skipped for size as their capped size, not as zero. The answer: a skipped file costs a stat and a failed check, not zero -- the account is honest enough to bound the work, and the cap is the same one the scan applies. The third objection: the single-file grep should be bounded too. The answer: it is -- by the per-file cap of one mebibyte that already existed -- and the check keeps its match so the wave does not break the road the model uses.",
+  "refuted_by": "a directory search scans past its byte bound, or a search that stops says nothing of the stop, or the model reads no note that names what was not searched",
+  "note": "Measurements. The check: green in 0.2 s on the tree of the wave -- a search of ten files against a 60-byte bound stops after the first files, the metadata says so with the counts, and the note names the scan bound; a search under the bound scans every file and says nothing of a stop; the single-file grep still finds its match. The control (the sed that makes the stop condition never fire) turns it red: the metadata says nothing of a stop and every file is scanned. The unit suite: 716 of 716 green. The byte-compilation: clean.",
+  "made_by": "codex"
+}

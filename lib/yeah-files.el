@@ -42,6 +42,17 @@ returns the read to the behaviour that froze."
   :type 'integer
   :group 'yeah-files)
 
+(defcustom yeah-files-grep-max-scan-bytes (* 64 1024 1024)
+  "Total bytes the grep tool may insert while searching a directory.
+The scan of a directory stops past this bound and says where it stopped,
+so the model knows what was not searched.  The live report of
+2026-12-10, from Igor Bykov: a directory of thousands of work logs held
+the one thread the interface has for tens of minutes, because every
+file was inserted and searched, and a limit of matches stops nothing
+when the files hold no matches.  A value of zero bounds nothing."
+  :type 'integer
+  :group 'yeah-files)
+
 (defconst yeah-files--output-limit 32768
   "Maximum number of characters one file tool may hand to the model.
 The bound belongs to the tool: the model asks for a file, or for a list
@@ -347,7 +358,9 @@ at most LIMIT path:line:text matches."
 
 (defun yeah-files--grep-directory (pattern &optional directory limit)
   "Search the text files below the DIRECTORY for PATTERN.
-Return at most LIMIT path:line:text matches."
+Return at most LIMIT path:line:text matches.  The scan of the directory
+is bounded by `yeah-files-grep-max-scan-bytes': a search that stops at
+the bound says so, so the model knows what was not searched."
   (yeah-files--protect
    "grep"
    (lambda ()
@@ -357,10 +370,28 @@ Return at most LIMIT path:line:text matches."
        (let ((files (yeah-files--discover root))
              (lines nil)
              (count 0)
-             (truncated nil))
+             (truncated nil)
+             (scanned-bytes 0)
+             (scanned-files 0)
+             (stopped nil))
          (catch 'yeah-files--grep-done
            (dolist (file files)
-             (let ((relative (file-relative-name file root)))
+             ;; The bound is paid before the file is opened: a search
+             ;; that stops must stop between files, not in the middle of
+             ;; one, and the interface of the person is released after
+             ;; a bounded amount of work, not after the whole tree.
+             (when (and (> yeah-files-grep-max-scan-bytes 0)
+                        (>= scanned-bytes yeah-files-grep-max-scan-bytes))
+               (setq stopped t)
+               (throw 'yeah-files--grep-done nil))
+             (let* ((relative (file-relative-name file root))
+                    (size (let ((attributes (file-attributes file)))
+                            (and attributes
+                                 (or (file-attribute-size attributes) 0)))))
+               (setq scanned-files (1+ scanned-files))
+               (setq scanned-bytes
+                     (+ scanned-bytes
+                        (min (or size 0) yeah-files--grep-max-file-size)))
                (condition-case nil
                    (yeah-files--grep-file
                     file pattern
@@ -373,15 +404,27 @@ Return at most LIMIT path:line:text matches."
                         (push (format "%s:%d:%s\n" relative line-number text)
                               lines))))
                  (file-error nil)))))
-         (if (and (= count 0) (null lines))
-             (yeah-result-ok
-              (concat (format "No matches for %S below %s." pattern root)
-                      (yeah-files--grep-pipe-note pattern))
-              (list :count count :truncated truncated))
-           (yeah-result-from-output
-            (mapconcat #'identity (nreverse lines) "")
-            nil
-            (list :count count :truncated truncated))))))))
+         (let* ((stopped-note
+                 (when stopped
+                   (format "the search stopped after %d files (%d bytes) at the scan bound of %d bytes; files below %s past that point were not searched -- narrow the directory or raise yeah-files-grep-max-scan-bytes"
+                           scanned-files scanned-bytes
+                           yeah-files-grep-max-scan-bytes root)))
+                (metadata (append
+                           (list :count count :truncated truncated)
+                           (when stopped
+                             (list :stopped t
+                                   :scanned-files scanned-files
+                                   :scanned-bytes scanned-bytes
+                                   :note stopped-note)))))
+           (if (and (= count 0) (null lines))
+               (yeah-result-ok
+                (concat (format "No matches for %S below %s." pattern root)
+                        (yeah-files--grep-pipe-note pattern))
+                metadata)
+             (yeah-result-from-output
+              (mapconcat #'identity (nreverse lines) "")
+              nil
+              metadata))))))))
 
 (defun yeah-files-tools ()
   "Return read, glob, and grep tool specifications for Yeah's registry."

@@ -8330,6 +8330,30 @@
       "register": "fact",
       "control": "sed -i 's/(> size (max 1 yeah-files-read-max-bytes))/(> size 999999999999)/' lib/yeah-files.el",
       "waiver": null
+    },
+    {
+      "id": "the-grep-of-a-directory-is-bounded",
+      "text": "The scan of a directory by the grep tool is bounded: the bytes it may insert are `yeah-files-grep-max-scan-bytes` (64 MiB by default), the bound is paid before a file is opened, and a search that stops at the bound says so in its metadata and in the note the model reads -- the files past the point of the stop were not searched.  The live report of 2026-12-10, from Igor Bykov: a directory of thousands of work logs held the one thread the interface has for tens of minutes, because every file was inserted and searched, and a limit of matches stops nothing when the files hold no matches.",
+      "scope": [
+        "lib/yeah-files.el",
+        "tests/checks/check-the-grep-of-a-directory-is-bounded.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-grep-of-a-directory-is-bounded.el"
+        }
+      ],
+      "falsifier": "a directory search scans past its byte bound, or a search that stops says nothing of the stop, or the model reads no note that names what was not searched",
+      "register": "fact",
+      "control": "sed -i 's/(>= scanned-bytes yeah-files-grep-max-scan-bytes)/(>= 0 1)/' lib/yeah-files.el",
+      "waiver": null
     }
   ]
 }
