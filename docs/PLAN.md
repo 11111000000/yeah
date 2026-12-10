@@ -449,6 +449,10 @@ reads a resource, and the journal records both calls.
   tools stayed under the budget of the calls and the twenty minutes stayed
   under the deadline.  A caller that wants no such bound passes zero; a
   caller that wants another bound passes it.
+- Since wave i60 a journal query past
+  `yeah-journal-query-max-bytes` reads the tail of the journal: the
+  newest records live at the end, the first partial line is dropped,
+  and the note the model reads names the window.
 - Since wave i59 an edit or a write of a file past
   `yeah-edit-max-file-bytes` (8 MiB by default) is refused before any
   byte of it is read: one guarded edit reads the file whole three

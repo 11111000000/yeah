@@ -59,6 +59,11 @@ these words are named in §4.
   reasoning and no marker, a silent second carries the marker and then
   the reasoning; the control that makes the delay huge turns it red --
   the silent request no longer names the wait).
+- A journal query past `yeah-journal-query-max-bytes` (16 MiB by
+  default) reads the tail of the journal with a note the model reads.
+  Measured 2026-12-10:
+  `./scripts/dev check tests/checks/check-a-journal-past-its-window-is-read-as-its-tail.el`
+  (green in 0.2 s; the control that lifts the window turns it red).
 - An edit or a write of a file past `yeah-edit-max-file-bytes`
   (8 MiB by default) is refused before any byte is read, with the size
   and the window in the refusal.  Measured 2026-12-10:

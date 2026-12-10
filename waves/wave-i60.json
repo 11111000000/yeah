@@ -1,0 +1,26 @@
+{
+  "id": "wave-i60",
+  "title": "a journal past its window is read as its tail",
+  "intent": "The journal is the tool the self-analysis uses the most: the live sessions of 2026-12-10 queried their own journals again and again, and the reader inserted the whole file on every query. A journal of a long session grows -- the self-portrait sessions of that day were megabytes after minutes -- and a journal of a working day can pass a hundred megabytes, which the whole-file insert freezes the one thread the interface has: the same freeze as the read tool, on the file the model reads the most. The wave gives the query a window of its own: yeah-journal-query-max-bytes (16 MiB by default), and a journal past it is inserted as its tail -- the journal is append-only, so the newest records live at the end, and the query that asks for the state of the run does not need the head it already saw. The first partial line of a window that starts mid-file is dropped, so no broken JSON is parsed; the counts and the records the modes answer are the counts and the records of the window; and the answer carries a note the model reads: the size of the journal, the size of the window, and the honest boundary -- older records are outside it.",
+  "touches": [
+    "lib/yeah-journal-query.el",
+    "tests/checks/check-a-journal-past-its-window-is-read-as-its-tail.el",
+    "spec.json",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "waves/wave-i60.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-a-journal-past-its-window-is-read-as-its-tail.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "a-journal-past-its-window-is-read-as-its-tail"
+  ],
+  "commitment": [],
+  "refuted_by": "a journal query past the window inserts the whole file, or the answer carries no note that names the window, or the count shows records outside the window",
+  "note": "Measurements. The check: green in 0.2 s on the tree of the wave -- a query of a 300-record journal against a 2000-byte window answers with the records of the window, the metadata names the read as windowed, and the note the model reads names the window and the tail; a query of a small journal carries no window note; the control (the sed that lifts the window to a terabyte) turns it red: no windowed metadata and no note. The unit suite: 716 of 716 green. The byte-compilation: clean.",
+  "made_by": "codex"
+}
