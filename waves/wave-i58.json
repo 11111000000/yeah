@@ -1,0 +1,27 @@
+{
+  "id": "wave-i58",
+  "title": "journal updates coalesce into one pending flush",
+  "intent": "The freeze report of 2026-12-10 (Igor Bykov) put the rendering of the journal on the list of suspects: a session that streams hundreds of reasoning records could grind the interface if every record re-rendered the transcript. The journal coalesces -- an update that arrives while a flush is pending keeps the timer of the first update and replaces the pending view -- but no claim pinned it, so the exclusion of the suspect was an inference of one analysis. The wave pins it: five consecutive updates hold one pending timer, the pending view is the newest of them, and a flush clears the timer so the next update starts a new one. The rendering is no longer an inference; it is a claim with a control that re-arms every update and turns the check red.",
+  "touches": [
+    "lib/yeah-journal.el",
+    "tests/checks/check-journal-updates-are-coalesced.el",
+    "spec.json",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "waves/wave-i58.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-journal-updates-are-coalesced.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "journal-updates-are-coalesced"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the check touches the journal directly and not the streaming session that raised the suspicion. The answer: the coalescing lives in the journal -- the session hands it updates, and the burst of updates is what the check drives; the rendering of a live session is the sum of the flushes the journal arms. The second objection: the claim proves a mechanism, not the absence of a freeze. The answer: that is exactly its scope -- the freeze had two real causes (the unbounded read and the unbounded grep, waves i55 and i56), and the rendering was the suspect the analysis excluded; the claim turns the exclusion into evidence. The third objection: the control message of the check can mislead when the first update arms no timer. The answer: the check still goes red -- the first update that arms nothing is the failure the control produces, and the message names the count the assertion saw.",
+  "refuted_by": "a burst of journal updates arms a timer for every update, or the pending view is not the newest of the burst",
+  "note": "Measurements. The check: green in 0.2 s on the tree of the wave -- five consecutive updates hold one pending timer, the pending view is the fifth, and an update after a manual flush arms a new timer; the control (the sed that re-arms on every update) turns it red: the first update arms no timer and the assertions fail. The unit suite: 716 of 716 green. The byte-compilation: clean.",
+  "made_by": "codex"
+}

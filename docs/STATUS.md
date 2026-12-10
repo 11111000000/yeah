@@ -59,6 +59,12 @@ these words are named in §4.
   reasoning and no marker, a silent second carries the marker and then
   the reasoning; the control that makes the delay huge turns it red --
   the silent request no longer names the wait).
+- Consecutive journal updates coalesce into one pending flush: a
+  burst of records holds one render.  Measured 2026-12-10:
+  `./scripts/dev check tests/checks/check-journal-updates-are-coalesced.el`
+  (green in 0.2 s: five updates hold one timer and the newest view;
+  the control that re-arms every update turns it red).  This is the
+  excluded suspect of the freeze report, now pinned by a claim.
 - Every run a controller starts carries a whole-run deadline: the
   frozen input's deadline wins, and an ask without one runs under
   `yeah-control-default-deadline-seconds` (1800 s by default).  Measured

@@ -449,6 +449,11 @@ reads a resource, and the journal records both calls.
   tools stayed under the budget of the calls and the twenty minutes stayed
   under the deadline.  A caller that wants no such bound passes zero; a
   caller that wants another bound passes it.
+- Since wave i58 the coalescing of journal updates is a claim: an
+  update that arrives while a flush is pending keeps the one timer and
+  replaces the pending view, so a burst of records holds one render.
+  The freeze report of 2026-12-10 put the rendering on the list of
+  suspects; the claim pins the excluded suspect.
 - Since wave i57 every run a controller starts carries a whole-run
   deadline: `yeah-control-default-deadline-seconds` (1800 by default,
   zero for none), and the deadline of a frozen input still wins.  The
