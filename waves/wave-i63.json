@@ -1,0 +1,27 @@
+{
+  "id": "wave-i63",
+  "title": "the digest never reads a file whole",
+  "intent": "The digest ran on every session open, and it read the files it named: the size of every root file came from inserting the file into a buffer to ask the buffer for its size, and the head of a document came from inserting the whole file to count its lines. A project with a big root file -- a work log in the root, a generated dataset -- froze the interface at the moment it opened, before the model said its first word. The wave closes the last class of the freeze audit: the size of a root file now comes from file-attributes, which asks the filesystem and reads nothing, and the head of a document past yeah-digest--head-max-bytes (256 KiB by default) is a window of its first bytes, cut at a whole line, whose note says at least how many lines the file holds -- the same rule the read window of wave i55 set, applied to the tool that runs before the session begins.",
+  "touches": [
+    "lib/yeah-digest.el",
+    "tests/checks/check-the-digest-never-reads-a-file-whole.el",
+    "spec.json",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "waves/wave-i63.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-digest-never-reads-a-file-whole.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "the-digest-never-reads-a-file-whole"
+  ],
+  "commitment": [],
+  "objjection": "The first objection: the size from attributes is not the size the buffer would report. The answer: for a regular file the attribute is the byte count of the file, and the buffer reported the character count of its decoded text -- the attribute is the more honest size; the check pins the real byte number. The second objection: the head of a windowed document does not know its total lines. The answer: the note says at least how many lines the file holds, from the lines the window counted -- a bound the model can act on, not a number it would trust and be wrong. The third objection: 256 KiB of a markdown document is almost always the whole document. The answer: the bound is for the case that is not almost always -- the log in a docs directory, the generated dataset with an md name -- and the wave exists because the almost-always was the freeze the one time it was not.",
+  "refuted_by": "the digest inserts a file whole, or the size of a root file in the tree is not the size of the file, or the head of a document past the window says exactly how many lines it did not count",
+  "note": "Measurements. The check: green in 0.2 s on the tree of the wave -- the tree names a root file with its real byte size, the head of a document past a 4096-byte window says at least how many lines it holds, and the head of a small document says exactly; the control (the sed that lifts the window) turns it red: the note loses its at least. The unit suite: 716 of 716 green. The byte-compilation: clean.",
+  "made_by": "codex"
+}

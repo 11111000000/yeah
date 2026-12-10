@@ -8498,6 +8498,30 @@
       "register": "fact",
       "control": "sed -i 's/(>= count yeah-files-discover-max-files)/(>= count 999999999)/' lib/yeah-files.el",
       "waiver": null
+    },
+    {
+      "id": "the-digest-never-reads-a-file-whole",
+      "text": "The digest never reads a file whole: the size of a root file in the tree comes from its attributes, and the head of a document past yeah-digest--head-max-bytes (256 KiB by default) is a window of its first bytes, cut at a whole line, whose note says at least how many lines the file holds. The digest ran on every session open, and a project with a big root file froze the interface at the moment it opened: the size of every root file came from inserting the file into a buffer, and the head of a document came from inserting the whole file to count its lines.",
+      "scope": [
+        "lib/yeah-digest.el",
+        "tests/checks/check-the-digest-never-reads-a-file-whole.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-digest-never-reads-a-file-whole.el"
+        }
+      ],
+      "falsifier": "the digest inserts a file whole, or the size of a root file in the tree is not the size of the file, or the head of a document past the window says exactly how many lines it did not count",
+      "register": "fact",
+      "control": "sed -i 's/(and size (> size yeah-digest--head-max-bytes))/(and size (> size 999999999))/' lib/yeah-digest.el",
+      "waiver": null
     }
   ]
 }

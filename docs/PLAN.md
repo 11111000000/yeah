@@ -449,6 +449,10 @@ reads a resource, and the journal records both calls.
   tools stayed under the budget of the calls and the twenty minutes stayed
   under the deadline.  A caller that wants no such bound passes zero; a
   caller that wants another bound passes it.
+- Since wave i63 the digest never reads a file whole: the size of a
+  root file comes from its attributes, and the head of a document past
+  `yeah-digest--head-max-bytes` (256 KiB by default) is a window of
+  its first bytes whose note says at least how many lines it holds.
 - Since wave i62 the discovery of a directory stops at
   `yeah-files-discover-max-files` files and says so: the walk of a tree
   is synchronous work, and the bounds of grep and the limits of glob
