@@ -575,16 +575,21 @@ reads a resource, and the journal records both calls.
   fixed-point session itself, and its model then waited on a pid that
   was not its job — the driver learned, the second run walked the
   road.  The fixed-point share is 2 of 13 marked waves, 15.4%.
-- The thinking of the model is the road to the answer, and the wire does
-  not show it.  The journal keeps bounded excerpts (~2 KiB) written at
-  the end of a request, and the projection of `lib/yeah-acp.el` sends
-  "waiting for the provider" as a thought chunk at the start of every
-  request.  A live client watches the placeholder and not the thinking;
-  a replay of the journal shows the excerpts and not the placeholder.
-  The observation of the owner and the reading are
-  `docs/SESSION-REVIEW-2026-12-08.md`.  The repair is a wave of the
-  wire: the reasoning travels as it is produced, and the placeholder
-  yields to the first thought.
+- The thinking of the model is the road to the answer, and the wire
+  shows it.  The journal keeps bounded excerpts (~2 KiB) written at
+  the end of a request, and the live wire carries the reasoning as it
+  is produced.  The wait of the provider is named only when the wire
+  is silent: since wave i51 the placeholder yields to the first
+  thought -- a request that answers within
+  `yeah-acp-wait-marker-delay` (three seconds by default) never says
+  the provider was waited for, and a request that stays silent past
+  the delay says it then.  The live sessions of 2026-12-10 showed the
+  other side of the marker: an English line of the kernel at the top
+  of every Thinking block, in front of the model's own words, because
+  the wire carries no way to replace a thought.  A replay of the
+  journal shows the excerpts and not the placeholder.  The observation
+  of the owner and the reading are
+  `docs/SESSION-REVIEW-2026-12-08.md`.
   **Partly repaired on 2026-12-08 (wave i23).**  The road travels whole:
   the bound of a reasoning record is its own (`yeah-turn-reasoning-limit`,
   8192 by default, separate from the tight bound of a failure reason),

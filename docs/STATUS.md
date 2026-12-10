@@ -50,6 +50,15 @@ these words are named in §4.
   `./scripts/dev check tests/checks/check-a-run-that-spends-its-output-budget-asks-for-its-report.el`
   (green in 0.4 s; the control that removes the guard turns it red: the
   run does not end and the model calls the tool forty times).
+- The wait of the provider yields to the first thought: a request that
+  answers within `yeah-acp-wait-marker-delay` (3 s by default) never
+  says the provider was waited for, and a request that stays silent
+  past the delay says it then.  Measured 2026-12-10:
+  `./scripts/dev check tests/checks/check-the-wire-carries-the-road-to-the-answer.el`
+  (green in 4.1 s against a real server: an instant answer carries the
+  reasoning and no marker, a silent second carries the marker and then
+  the reasoning; the control that makes the delay huge turns it red --
+  the silent request no longer names the wait).
 - An allow of the ACP route that no question reached writes one
   `permission-auto` record, not a request-decision pair: the mode that
   allows and the workspace, shell and outside grants carry `:auto`.

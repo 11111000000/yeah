@@ -7590,9 +7590,9 @@
     },
     {
       "id": "the-road-to-the-answer-travels-whole",
-      "text": "The reasoning of the model reaches the client as thought chunks, whole up to a bound of its own: the wait of the provider is named first, the reasoning follows it, and a road longer than the old cut of two thousand characters arrives with its end and without a marker of a lost part. The bound of a reasoning record is separate from the bound of a failure reason, because a failure may carry a whole conversation and a thought does not.",
+      "text": "The reasoning of the model reaches the client as thought chunks, whole up to a bound of its own: a road longer than the old cut of two thousand characters arrives with its end and without a marker of a lost part, and the bound of a reasoning record stays separate from the bound of a failure reason.  The wait of the provider is named only when the wire is silent: the marker of the wait yields to the first thought, so a request that answers within `yeah-acp-wait-marker-delay` never says the provider was waited for, and a request that stays silent past the delay says it then -- the cure of the silent turns of 2026-12-05 without the English line of the kernel riding at the top of every Thinking block.",
       "scope": [
-        "lib/yeah-turn.el",
+        "lib/yeah-turn.el", "lib/yeah-acp.el",
         "tests/checks/check-the-wire-carries-the-road-to-the-answer.el",
         "tests/unit/test-yeah-turn-reasoning.el"
       ],
@@ -7610,7 +7610,7 @@
       ],
       "falsifier": "a reasoning record is cut at the old bound of two thousand characters with a marker of the lost part, or the reasoning never reaches the wire as a thought chunk, or the reasoning does not follow the thought that names the wait, or the bound of a failure reason widens together with the bound of the reasoning",
       "register": "fact",
-      "control": "sed -i 's/(defcustom yeah-turn-reasoning-limit 8192/(defcustom yeah-turn-reasoning-limit 100/' lib/yeah-turn.el",
+      "control": "sed -i 's/yeah-acp-wait-marker-delay nil/100000 nil/' lib/yeah-acp.el",
       "waiver": null
     },
     {
