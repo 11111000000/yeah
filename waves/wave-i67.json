@@ -1,0 +1,28 @@
+{
+  "id": "wave-i67",
+  "title": "a todo tool of an allowed run reaches its journal",
+  "intent": "The live session of 2026-12-10 (session-2-4ac805, turn 3) planned three tasks with `todo_add`; the rules allowed all three automatically (one `permission-auto` record each, no pair), and every call was refused with «this call has no journal: the run did not bind one». The docstring of `yeah-todo` promises the binding of the journal around the dispatch of a run's tools, the dispatcher never set it, and the observer that the module installs listens only to `permission-decision` -- the road of the call that waits for a person, not of the call that a rule allowed before it was asked. The wave gives the dispatcher the promised binding: `yeah-todo-with-run` binds the journal and the run around the batch, so a todo call of every permission path writes its event, and the observer stays what it was -- the road of the call that waits.",
+  "touches": [
+    "lib/yeah-todo.el",
+    "lib/yeah-turn.el",
+    "tests/checks/check-a-todo-tool-of-an-allowed-run-reaches-its-journal.el",
+    "spec.json",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "waves/wave-i67.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-a-todo-tool-of-an-allowed-run-reaches-its-journal.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "a-todo-tool-of-an-allowed-run-reaches-its-journal"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the observer could simply listen to `permission-auto` as well, and no dispatcher change would be needed. The answer: the observer is a fallback that infers the journal from a record of the journal -- the docstring of the module names the binding as the design, and an inference from a side effect is not a binding; the dispatcher is where the run knows both facts for certain. The second objection: the dynamic binding is visible to every synchronous tool of the batch, not only to the todo tools. The answer: the binding is request-local (the macro is a `let` over two special variables), it names only the journal and the run of the batch, and the todo tools are its only readers; the scheduler already runs under bindings of this shape (`yeah-process--current-run-id`). The third objection: a call that waits for a person still uses the observer. The answer: that is its road, and the wave keeps it -- the check of a person-allowed call is the unit suite of `yeah-todo`, which held before and holds now.",
+  "refuted_by": "an auto-allowed todo call of a run is refused with no journal, or its todo event names no run, or a call that a person answered loses the binding",
+  "note": "Measurements. The check: green in 0.6 s on the tree of the wave -- a fake model calls `todo_add` on the real turn engine, the answerer allows the call automatically (the `:auto` shape of the live session, one `permission-auto` record and no pair), the journal holds the todo event with the task and the run id, and the run finishes through `finish`; the control (the sed that replaces the binding with a `let` of nils) turns it red in 0.4 s with the live refusal itself: «the journal holds 1 refusal(s) with no journal», no todo record. The unit suite: 716 of 716 green. The byte-compilation: clean.",
+  "made_by": "codex"
+}

@@ -8570,6 +8570,31 @@
       "register": "fact",
       "control": "sed -i 's/:update (yeah-text-value-valid update)/:update update/' lib/yeah-acp.el",
       "waiver": null
+    },
+    {
+      "id": "a-todo-tool-of-an-allowed-run-reaches-its-journal",
+      "text": "A todo tool of a run reaches its journal on every path of permission: the dispatcher binds the journal and the run around the batch it dispatches, so a call that a rule allowed before it was asked writes its todo event as a call that a person answered does. The live session of 2026-12-10 (session-2-4ac805, turn 3) planned three tasks, the rules allowed all three automatically, and every call was refused with «this call has no journal: the run did not bind one» -- the docstring of `yeah-todo` promised the binding around the dispatch, the dispatcher never set it, and the observer of the permission decision is the road of the call that waits for an answer, not of the call that was allowed before it was asked.",
+      "scope": [
+        "lib/yeah-todo.el",
+        "lib/yeah-turn.el",
+        "tests/checks/check-a-todo-tool-of-an-allowed-run-reaches-its-journal.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-todo-tool-of-an-allowed-run-reaches-its-journal.el"
+        }
+      ],
+      "falsifier": "an auto-allowed todo call of a run is refused with no journal, or its todo event names no run, or a call that a person answered loses the binding",
+      "register": "fact",
+      "control": "sed -i 's/(yeah-todo-with-run (yeah-turn-session turn) (yeah-turn-id turn)/(let ((yeah-todo--session nil) (yeah-todo--run-id nil))/' lib/yeah-turn.el",
+      "waiver": null
     }
   ]
 }
