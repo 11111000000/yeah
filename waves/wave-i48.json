@@ -1,0 +1,27 @@
+{
+  "id": "wave-i48",
+  "title": "the digest names paths from the project root, and they resolve",
+  "intent": "The digest of the live session-59-68cf7 (2026-12-09) named AGENT-QUALITY-PLAN.md by its bare file name, and the model read PROJECT/AGENT-QUALITY-PLAN.md -- the file lives in docs/ -- and was refused; the analysis then re-read the file through python. The tool's own description promises the reads that follow are reads of the files the digest names; the promise holds only if every name is a path from the project root. The wave renders the document labels as paths relative to the root (docs/PLAN.md, not PLAN.md), so the next read is right by construction.",
+"touches": [
+    "lib/yeah-digest.el",
+"tests/unit/test-yeah-digest.el",
+"tests/checks/check-the-digest-names-resolvable-paths.el",
+"spec.json",
+"docs/STATUS.md",
+"waves/wave-i48.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-digest-names-resolvable-paths.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "the-digest-names-resolvable-paths"
+  ],
+  "commitment": [],
+  "objection": "The first objection: a bare file name was unambiguous while the root and docs documents share names rarely. The answer: the live session read the root for a docs document -- the ambiguity is the defect, and the fix costs one file-relative-name. The second objection: the tree of the digest still names files by bare name. The answer: the tree is a shape of the directories, not a set of claimed paths -- the labels of the document heads are the reads the model follows, and only those are pinned by the claim.",
+  "refuted_by": "a digest that names a docs document by its bare file name, or a named label that does not resolve to a file below the project root",
+  "note": "Measurements. The check: green in 0.3 s on the tree of the wave -- the labels of a project with a root document and a docs document all resolve; the control (the sed that renders bare file names) turns it red. The unit suite is green, the byte-compilation clean. The live scene this wave answers: session-59-68cf7, the read of PROJECT/AGENT-QUALITY-PLAN.md refused, then the file re-read through python.",
+  "made_by": "codex"
+}

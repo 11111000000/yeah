@@ -8131,6 +8131,24 @@
       "register": "fact",
       "control": "sed -i 's/     ((and (equal \"allow\" effect) auto)/     ((and (equal \"allow\" effect) (null reply)))/' lib/yeah-turn.el",
       "waiver": null
+    },
+    {
+      "id": "the-digest-names-resolvable-paths",
+      "text": "every document label the project digest renders is a path from the project root -- a document of docs is named docs/NAME.md, not NAME.md -- and every named path resolves to a file that exists",
+      "scope": [ "lib/yeah-digest.el", "tests/checks/check-the-digest-names-resolvable-paths.el", "tests/unit/test-yeah-digest.el" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "low",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-digest-names-resolvable-paths.el" }
+      ],
+      "falsifier": "the digest names a document by its bare file name, and the model reads the project root for a file that lives in docs -- the live session of 2026-12-09 read PROJECT/AGENT-QUALITY-PLAN.md and was refused, then re-read the file through python",
+      "register": "fact",
+      "control": "sed -i 's/(file-relative-name file root)/(file-name-nondirectory file)/' lib/yeah-digest.el",
+      "waiver": null
     }
   ]
 }

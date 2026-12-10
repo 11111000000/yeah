@@ -440,6 +440,12 @@ these words are named in §4.
   deferral, keep the pair.  The live session of 2026-12-09 wrote 141
   pairs for zero refusals.  Measured 2026-12-10:
   `./scripts/dev check tests/checks/check-the-auto-permission-writes-one-record.el`.
++- The digest names paths from the project root: the labels of the
++  document heads are rendered as `docs/PLAN.md`, not `PLAN.md`, and
++  every named path resolves to a file that exists -- the live session
++  of 2026-12-09 read the project root for a docs document and was
++  refused.  Measured 2026-12-10:
++  `./scripts/dev check tests/checks/check-the-digest-names-resolvable-paths.el`.
 
 ## 3. What is open
 
