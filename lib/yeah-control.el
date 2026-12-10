@@ -41,6 +41,18 @@
   ;; and the rules a run hears must be the rules it lives under.
   guidance-fn)
 
+(defcustom yeah-control-default-deadline-seconds 0
+  "Whole-run timeout of the runs a controller starts, in seconds.
+A run that hangs -- a provider that never answers, a tool that waits
+for ever -- holds the queue of the person behind it, and the attached
+placement has no ACP client to bound it.  The live report of
+2026-12-10, from Igor Bykov: a resumed run visibly did nothing for
+fifty minutes, because nothing ended it and nothing said why.  A value
+of zero gives no run a deadline; the deadline of a frozen input still
+wins over this default."
+  :type 'integer
+  :group 'yeah-control)
+
 (defun yeah-control-new (session &optional transport answerer budget max-nudges frozen tools guidance-fn)
   "Return a controller for SESSION without starting any work.
 TRANSPORT, ANSWERER, BUDGET and MAX-NUDGES are frozen for subsequent inputs.
@@ -227,7 +239,9 @@ Return the active turn or nil when the queue holds no ask."
                 (lambda (_turn)
                   (yeah-control--deliver-steering control))
                 input
-                (plist-get (plist-get input :frozen) :deadline-seconds)
+                (or (plist-get (plist-get input :frozen) :deadline-seconds)
+                    (and (> yeah-control-default-deadline-seconds 0)
+                         yeah-control-default-deadline-seconds))
                 (yeah-control--registry control)
                 nil nil nil
                 (let* ((fn (yeah-control-guidance-fn control))

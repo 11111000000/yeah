@@ -449,6 +449,12 @@ reads a resource, and the journal records both calls.
   tools stayed under the budget of the calls and the twenty minutes stayed
   under the deadline.  A caller that wants no such bound passes zero; a
   caller that wants another bound passes it.
+- Since wave i57 every run a controller starts carries a whole-run
+  deadline: `yeah-control-default-deadline-seconds` (1800 by default,
+  zero for none), and the deadline of a frozen input still wins.  The
+  live report of 2026-12-10, from Igor Bykov: a resumed run of the
+  attached placement visibly did nothing for fifty minutes, because
+  the default of 1800 seconds lived in the ACP path alone.
 - Since wave i56 the scan of a directory by grep is bounded:
   `yeah-files-grep-max-scan-bytes` (64 MiB by default) of inserted
   bytes, paid before a file is opened, and a search that stops says

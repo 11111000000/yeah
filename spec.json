@@ -8354,6 +8354,30 @@
       "register": "fact",
       "control": "sed -i 's/(>= scanned-bytes yeah-files-grep-max-scan-bytes)/(>= 0 1)/' lib/yeah-files.el",
       "waiver": null
+    },
+    {
+      "id": "a-run-of-a-controller-ends-at-its-deadline",
+      "text": "Every run a controller starts carries a whole-run deadline: the deadline of the frozen input of the ask wins, and an ask without one runs under `yeah-control-default-deadline-seconds` (1800 by default, zero for none) -- the journal records the cancel that names the deadline when the run ends.  The live report of 2026-12-10, from Igor Bykov: a resumed run of the attached placement visibly did nothing for fifty minutes, and the person interrupted it by hand, because the default of 1800 seconds lived in the ACP path alone and a frozen input without a deadline gave no bound at all.",
+      "scope": [
+        "lib/yeah-control.el",
+        "tests/checks/check-a-run-of-a-controller-ends-at-its-deadline.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-run-of-a-controller-ends-at-its-deadline.el"
+        }
+      ],
+      "falsifier": "a run of a controller without a frozen deadline runs with no bound, or a run that meets its deadline leaves no cancel record that names it",
+      "register": "fact",
+      "control": "sed -i 's/(and (> yeah-control-default-deadline-seconds 0)/(and nil/' lib/yeah-control.el",
+      "waiver": null
     }
   ]
 }
