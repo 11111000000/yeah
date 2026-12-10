@@ -322,6 +322,10 @@ four turns, model zai_3/glm-5.3).  The open work, in order:
   that are not text end the run as «the harness could not record the
   results of the tools».  The wire needs the layer the journal already
   has: an update that holds bytes becomes text, and the run goes on.
+  **Repaired on 2026-12-10 (wave i66).**  Every string of an update
+  that holds a raw byte becomes valid UTF-8 before `json-serialize`
+  sees it; the update reaches the client as text and the run goes on,
+  and a clean update carries its text unchanged.
 - a todo tool of an allowed run reaches its journal on every path of
   permission: the docstring of `yeah-todo` promises the binding of
   `yeah-todo-with-session` around the dispatch of a run, the dispatcher

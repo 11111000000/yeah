@@ -52,6 +52,7 @@
 (require 'yeah-result)
 (require 'yeah-session)
 (require 'yeah-session-mcp)
+(require 'yeah-text)
 (require 'yeah-turn)
 (require 'yeah-wire)
 (require 'yeah-wire-socket)
@@ -852,12 +853,21 @@ in the `_meta' of the capabilities it announced."
 
 (defun yeah-acp--send-update (session-id update &optional output)
   "Send a session/update notification for SESSION-ID and UPDATE.
-OUTPUT receives the serialized message and defaults to standard output."
+OUTPUT receives the serialized message and defaults to standard output.
+The update is made text before it is made JSON: a tool can hand back
+bytes that are not text, the journal sanitizes what it writes and falls
+back to a stand-in for what it cannot, and the wire must not die on
+what the journal already survived.  Every string of the update that
+holds a raw byte becomes valid UTF-8 here, so a result that carries
+bytes reaches the client as text and the run goes on -- the live
+session of 2026-12-10 (session-2-4ac805) ended a whole run on a
+`json-value-p' this layer would have answered with a line."
   (funcall (or output yeah-acp--output-function #'yeah-acp--print-line)
            (json-serialize
             (list :jsonrpc "2.0"
                   :method "session/update"
-                  :params (list :sessionId session-id :update update)))))
+                  :params (list :sessionId session-id
+                                :update (yeah-text-value-valid update))))))
 
 (defun yeah-acp--content-chunk (kind text)
   "Return an ACP content chunk of KIND containing TEXT.

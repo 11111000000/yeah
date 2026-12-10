@@ -8546,6 +8546,30 @@
       "register": "fact",
       "control": "sed -i 's/(when (yeah-files--binary-buffer-p)/(when nil/' lib/yeah-files.el",
       "waiver": null
+    },
+    {
+      "id": "a-wire-update-never-kills-its-run",
+      "text": "An ACP session/update is made text before it is made JSON: every string of the update that holds a raw byte becomes valid UTF-8, the client receives the update as text, and a clean update carries its text unchanged. The live session of 2026-12-10 (session-2-4ac805, turn 3) ended a whole run on `json-value-p` -- the read tool returned the raw bytes of a screenshot, the journal wrote the result as a stand-in, and the wire serialized the same bytes without the layer the journal already has. A run must not die on what its journal survived.",
+      "scope": [
+        "lib/yeah-acp.el",
+        "tests/checks/check-a-wire-update-never-kills-its-run.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-wire-update-never-kills-its-run.el"
+        }
+      ],
+      "falsifier": "an update that holds a raw byte signals instead of being sent, or the line the wire writes is not JSON, or a clean update changes its text",
+      "register": "fact",
+      "control": "sed -i 's/:update (yeah-text-value-valid update)/:update update/' lib/yeah-acp.el",
+      "waiver": null
     }
   ]
 }

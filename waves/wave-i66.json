@@ -1,0 +1,27 @@
+{
+  "id": "wave-i66",
+  "title": "a wire update never kills its run",
+  "intent": "The live session of 2026-12-10 (session-2-4ac805, turn 3) ended a whole run on a `json-value-p`: the read tool returned the raw bytes of a screenshot, the journal wrote the result as a stand-in, and the ACP update that carried the same bytes to the client was serialized by `yeah-acp--send-update` without the layer the journal already has. The wave gives the wire that layer: every string of an update that holds a raw byte becomes valid UTF-8 before `json-serialize` sees it, the update reaches the client as text, and a clean update carries its text unchanged. The wave of the binary refusal (i65) closed the door the bytes came through; this one keeps the wire alive for whatever comes through another door.",
+  "touches": [
+    "lib/yeah-acp.el",
+    "tests/checks/check-a-wire-update-never-kills-its-run.el",
+    "spec.json",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "waves/wave-i66.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-a-wire-update-never-kills-its-run.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "a-wire-update-never-kills-its-run"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the read tool now refuses binary files, so the wire never sees raw bytes. The answer: `read` is one door of many -- bash output, a custom tool of an init file, an MCP server of a session -- and the wire is the one place every tool result passes; a layer that exists only when the other doors behave is not a layer. The second objection: the sanitizer walks every update, including the clean ones, and costs a walk per update. The answer: the walk is the same one the journal already pays per record, and the check measures the path in under a second; correctness of the run beats a walk that was already paid elsewhere. The third objection: replacing bytes with the replacement character changes what the client sees. The answer: the alternative of the live session was that the client saw nothing and the run died; text with a replacement character is honest, death is not.",
+  "refuted_by": "an update that holds a raw byte signals instead of being sent, or the line the wire writes is not JSON, or a clean update changes its text",
+  "note": "Measurements. The check: green in 0.5 s on the tree of the wave -- a tool-call update whose result holds a raw 0xFF byte is sent as a JSON line that parses and carries the replacement character, and a clean message chunk carries its text unchanged; the control (the sed that removes the text layer) turns it red in 0.7 s with the live error itself: «the update with raw bytes killed the send: Wrong type argument: json-value-p». The unit suite: 716 of 716 green. The byte-compilation: clean.",
+  "made_by": "codex"
+}
