@@ -130,15 +130,16 @@ run_form() {
     PATH="$PATH" \
     YEAH_ACP_LIB="$PWD/lib" \
     YEAH_ACP_GPTEL="$gptel_dir" \
-    YEAH_ACP_MODEL=MiniMax-M3.1-Flash \
-    YEAH_ACP_MODELS="MiniMax-M3.1-Flash,MiniMax-M2" \
-    YEAH_ACP_HOST=api.minimaxi.chat \
-    YEAH_ACP_ENDPOINT=/v1/responses \
-    YEAH_ACP_KEY=sk-check-fake-key \
-    YEAH_ACP_GLM_HOST=api.z.ai \
-    YEAH_ACP_GLM_ENDPOINT=/api/v1/responses \
-    YEAH_ACP_GLM_MODELS="glm-5.3-flash,glm-5.3" \
-    YEAH_ACP_GLM_KEY="$glm_key" \
+    YEAH_ACP_ACCOUNTS="glm,glm2" \
+    YEAH_ACP_DEFAULT_ACCOUNT=glm \
+    YEAH_ACP_ACCOUNT_GLM_HOST=api.z.ai \
+    YEAH_ACP_ACCOUNT_GLM_ENDPOINT=/api/v1/responses \
+    YEAH_ACP_ACCOUNT_GLM_MODELS="glm-5.3-flash,glm-5.3" \
+    YEAH_ACP_ACCOUNT_GLM_KEY="$glm_key" \
+    YEAH_ACP_ACCOUNT_GLM2_HOST=api.z.ai \
+    YEAH_ACP_ACCOUNT_GLM2_ENDPOINT=/api/v1/responses \
+    YEAH_ACP_ACCOUNT_GLM2_MODELS="glm-5.3-flash" \
+    YEAH_ACP_ACCOUNT_GLM2_KEY=sk-check-fake-key \
     YEAH_ACP_PROFILE=build \
     YEAH_ACP_DATA_HOME= \
     "$emacs_bin" -Q --batch --eval "$combined_form" >"$report" 2>/tmp/yeah-plugin-account.err
@@ -157,7 +158,7 @@ run_form() {
 state="$(run_form sk-check-fake-glm)" || failures=1
 if [ "$failures" -eq 0 ]; then
   # 1. The backend of the service carries the models of the first account.
-  echo "$state" | grep -q "^backend paseo models MiniMax-M3.1-Flash,MiniMax-M2$" ||
+  echo "$state" | grep -q "^backend paseo-glm models glm-5.3-flash,glm-5.3$" ||
     fail "the backend of the service does not carry the models of the first account: $(echo "$state" | grep '^backend' || echo 'no backend line')"
   # 2. A route per model of the second account, on the backend of that
   #    account, under the bare name the account knows.
@@ -165,17 +166,23 @@ if [ "$failures" -eq 0 ]; then
     fail "the launch wrote no route for glm/glm-5.3-flash"
   echo "$state" | grep -q "^route glm/glm-5.3 paseo-glm glm-5.3$" ||
     fail "the launch wrote no route for glm/glm-5.3"
+  echo "$state" | grep -q "^route glm2/glm-5.3-flash paseo-glm2 glm-5.3-flash$" ||
+    fail "the launch wrote no route for glm2/glm-5.3-flash"
   # 3. The key of the account rides in the environment, never in the form.
   if printf '%s' "$service_form" | grep -q 'sk-check-fake'; then
     fail "the form carries the key in its text"
   fi
 fi
 
-# An account without a key is no account: no route at all.
+# An account without a key is no account: it contributes no route,
+# while the keyed account beside it still does.
 state="$(run_form "")" || failures=1
 if [ "$failures" -eq 0 ]; then
-  if echo "$state" | grep -q '^route '; then
+  if echo "$state" | grep -q '^route glm/'; then
     fail "the launch wrote routes for an account that has no key"
+  fi
+  if ! echo "$state" | grep -q '^route glm2/'; then
+    fail "the launch wrote no route for the keyed account"
   fi
 fi
 

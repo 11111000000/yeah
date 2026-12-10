@@ -43,8 +43,8 @@
 ;; Environment:
 ;;
 ;;   YEAH_TEST_KEY             the provider key of the Yeah harness
-;;   YEAH_TEST_HOST            the provider host, for example api.minimax.io
-;;   YEAH_TEST_MODEL           the model, for example MiniMax-M3
+;;   YEAH_TEST_HOST            the provider host, for example api.z.ai
+;;   YEAH_TEST_MODEL           the model, for example glm-5.3-flash
 ;;   YEAH_TEST_ENDPOINT        the chat endpoint of the provider, by default
 ;;                             /v1/chat/completions; a provider whose OpenAI
 ;;                             API lives under another path names it here
@@ -494,8 +494,8 @@ SESSION-ROOT is the directory that holds the journal of the run."
   (require 'yeah-session)
   (require 'yeah-turn)
   (let* ((key (getenv "YEAH_TEST_KEY"))
-         (host (or (getenv "YEAH_TEST_HOST") "api.minimax.io"))
-         (model (or (getenv "YEAH_TEST_MODEL") "MiniMax-M3"))
+         (host (or (getenv "YEAH_TEST_HOST") "api.z.ai"))
+         (model (or (getenv "YEAH_TEST_MODEL") "glm-5.3-flash"))
          (endpoint (or (getenv "YEAH_TEST_ENDPOINT")
                        "/v1/chat/completions"))
          (backend (gptel-make-openai "yeah-bench"

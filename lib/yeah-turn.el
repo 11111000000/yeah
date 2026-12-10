@@ -542,7 +542,7 @@ the run ended and what it cost, without summing records by hand."
        ;; model of the request, and that name answers for a session whose
        ;; model travels a route: the global model of the service is the
        ;; last resort, not the first -- the sessions of 2026-12-05 ran on
-       ;; glm/glm-5.3 and their summaries said MiniMax, a model that never
+       ;; glm/glm-5.3 and their summaries named a provider the accounts
        ;; answered them.  A run without a transport that reports a model
        ;; falls back to the model in force, and the child of the fixed
        ;; point of 2026-12-03 carried `nil' where its model should be.

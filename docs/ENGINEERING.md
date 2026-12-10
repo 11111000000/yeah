@@ -239,11 +239,11 @@ They prove what a real provider does; a check that needs a key has no control,
 so its green says nothing about the claims of the specification.
 
 ```sh
-YEAH_TEST_KEY=... YEAH_TEST_MODEL=MiniMax-M2.7 EMACS=... \
+YEAH_TEST_KEY=... YEAH_TEST_MODEL=glm-5.3-flash EMACS=... \
   emacs -Q --batch -L /path/to/gptel -L lib -l tests/live/live-model-call.el
-YEAH_TEST_KEY=... YEAH_TEST_MODEL=MiniMax-M2.7 EMACS=... \
+YEAH_TEST_KEY=... YEAH_TEST_MODEL=glm-5.3-flash EMACS=... \
   emacs -Q --batch -L /path/to/gptel -L lib -l tests/live/live-coding-task.el
-YEAH_TEST_KEY=... YEAH_TEST_MODEL=MiniMax-M2.7 EMACS=... \
+YEAH_TEST_KEY=... YEAH_TEST_MODEL=glm-5.3-flash EMACS=... \
   emacs -Q --batch -L /path/to/gptel -L lib -l tests/live/live-fixed-point.el
 ```
 
@@ -253,10 +253,10 @@ Emacs that runs the tests of the project. No key belongs in this repository,
 in a session log or in the documentation: keep the credentials in the
 environment, a private file outside the checkout is enough.
 
-The model matters: with `MiniMax-M3` and `MiniMax-M3.1-Flash` the same
+The model matters: with `MiniMax-M3` and `glm-5.3-flash` the same
 provider answers with an empty message through `gptel` — even a plain model
 call — and those checks then fail for the provider and not for the harness.
-`MiniMax-M2.7` is the model the live evidence was recorded with.
+`glm-5.3-flash` is the model the live evidence was recorded with.
 
 The second check runs a real coding task against a real provider: the harness
 reads the project, edits the file with a guarded edit, saves it, and the test

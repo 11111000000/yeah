@@ -71,7 +71,7 @@
        (outcome
         (measure-report--outcome "изучи проект и проанализируй"
                                  "/tmp/yeah-study-check"
-                                 "MiniMax-M3.1-Flash"
+                                 "glm-5.3-flash"
                                  "/tmp/the-journal-of-the-check.jsonl"
                                  (- (float-time) 640.0)
                                  'completed t

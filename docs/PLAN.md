@@ -28,7 +28,7 @@ branch were 319/319, 46 and 55):
   claims hold, and every negative control changes its scoped subject and
   makes the verifier fail with an assertion;
 - live provider behavior remains verified on 2026-11-12: the live coding task
-  (MiniMax-M3.1-Flash) reads the project, edits the file with a guarded edit,
+  (glm-5.3-flash) reads the project, edits the file with a guarded edit,
   saves it, and the test of the project passes, and the interactive UI
   path (journal, cancel, quit, restart, resume, recover) works against a
   live provider.  The clean-Emacs install path is network-tested against the

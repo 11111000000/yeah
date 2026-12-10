@@ -32,9 +32,9 @@
 ;; the environment, so that no key is ever written into this repository:
 ;;
 ;;   YEAH_TEST_KEY          the API key; without it the check skips
-;;   YEAH_TEST_HOST         the API host, for example api.minimax.io
+;;   YEAH_TEST_HOST         the API host, for example api.z.ai
 ;;   YEAH_TEST_ENDPOINT     the API endpoint path, default /v1/chat/completions
-;;   YEAH_TEST_MODEL        the model of the parent, for example MiniMax-M2.7
+;;   YEAH_TEST_MODEL        the model of the parent, for example glm-5.3-flash
 ;;   YEAH_TEST_CHILD_MODEL  the model of the preset of the child; it must be
 ;;                          another model than the model of the parent, or
 ;;                          there is nothing to measure
@@ -121,10 +121,10 @@ The parent asks for ONE delegation, the preset of the child names another
 model than the model of the parent, and the check reads the journals of the
 two runs."
   (let* ((key (getenv "YEAH_TEST_KEY"))
-         (host (or (getenv "YEAH_TEST_HOST") "api.minimax.io"))
+         (host (or (getenv "YEAH_TEST_HOST") "api.z.ai"))
          (endpoint (or (getenv "YEAH_TEST_ENDPOINT") "/v1/chat/completions"))
-         (model (or (getenv "YEAH_TEST_MODEL") "MiniMax-M3.1-Flash"))
-         (child-model (or (getenv "YEAH_TEST_CHILD_MODEL") "MiniMax-M2.7"))
+         (model (or (getenv "YEAH_TEST_MODEL") "glm-5.3-flash"))
+         (child-model (or (getenv "YEAH_TEST_CHILD_MODEL") "glm-5.3-flash"))
          (directory nil)
          (failure nil))
     (unless key

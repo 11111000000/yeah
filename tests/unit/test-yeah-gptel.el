@@ -86,9 +86,9 @@ transport of gptel takes that model when nobody named another one."
                  (lambda (_prompt &rest _keys)
                    (setq captured gptel-model)
                    nil)))
-        (let ((yeah-model--current "MiniMax-M2"))
+        (let ((yeah-model--current "glm-5.3-flash"))
           (yeah-gptel-request "question" #'ignore :tools nil)))
-      (should (eq 'MiniMax-M2 captured)))))
+      (should (eq 'glm-5.3-flash captured)))))
 
 (ert-deftest yeah-gptel-request-routes-a-model-to-its-account ()
   "The route of a model names the account that runs it.
@@ -124,10 +124,10 @@ account knows, and the globals of the service stay what they were."
         (let ((yeah-model-backends
                (list (list :name "glm/glm-5.3-flash" :backend 'glm-backend
                            :model 'glm-5.3-flash)))
-              (yeah-model--current "MiniMax-M3.1-Flash"))
+              (yeah-model--current "glm-5.3-flash"))
           (yeah-gptel-request "question" #'ignore :tools nil)))
       (should (eq 'global-backend (plist-get captured :backend)))
-      (should (eq 'MiniMax-M3.1-Flash (plist-get captured :model))))))
+      (should (eq 'glm-5.3-flash (plist-get captured :model))))))
 
 (ert-deftest yeah-gptel-request-explicit-backend-wins-over-the-route ()
   "A caller that named a backend named a backend: the route stays out."

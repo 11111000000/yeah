@@ -18,9 +18,9 @@
 ;;
 ;; Environment (never committed):
 ;;   YEAH_TEST_KEY    the provider key (read by the service, not by us)
-;;   YEAH_TEST_HOST   the API host, for example api.minimax.io
+;;   YEAH_TEST_HOST   the API host, for example api.z.ai
 ;;   YEAH_TEST_ENDPOINT the API endpoint, default /v1/chat/completions
-;;   YEAH_TEST_MODEL  the model, for example MiniMax-M3.1-Flash
+;;   YEAH_TEST_MODEL  the model, for example glm-5.3-flash
 ;;   EMACS            the Emacs binary (optional)
 ;;
 ;; Exit codes: 0 — the primary path works with a live model; 1 — it does
@@ -51,10 +51,10 @@ from the service's own environment, never from a command line."
                     :endpoint %S
                     :key (getenv \"YEAH_TEST_KEY\")
                     :models (list (intern (or (getenv \"YEAH_TEST_MODEL\")
-                                              \"MiniMax-M3.1-Flash\")))))
+                                              \"glm-5.3-flash\")))))
             (setq gptel-model (intern (or (getenv \"YEAH_TEST_MODEL\")
-                                         \"MiniMax-M3.1-Flash\"))))"
-          (or (getenv "YEAH_TEST_HOST") "api.minimax.io")
+                                         \"glm-5.3-flash\"))))"
+          (or (getenv "YEAH_TEST_HOST") "api.z.ai")
           (or (getenv "YEAH_TEST_ENDPOINT") "/v1/chat/completions")))
 
 (defun yeah-live-service--await (probe &optional timeout)

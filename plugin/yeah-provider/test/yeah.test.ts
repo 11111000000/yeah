@@ -143,13 +143,13 @@ test("файл окружения читается вместе с `export` и �
   const file = path.join(directory, "live.env");
   writeFileSync(
     file,
-    ["# комментарий", "export YEAH_TEST_KEY=abc123", "YEAH_TEST_HOST=api.minimax.io", 'export YEAH_TEST_MODEL="MiniMax-M3"'].join("\n"),
+    ["# комментарий", "export YEAH_TEST_KEY=abc123", "YEAH_TEST_HOST=api.z.ai", 'export YEAH_TEST_MODEL="glm-5.3-flash"'].join("\n"),
     "utf8",
   );
   const values = readEnvFile(file);
   assert.equal(values.YEAH_TEST_KEY, "abc123");
-  assert.equal(values.YEAH_TEST_HOST, "api.minimax.io");
-  assert.equal(values.YEAH_TEST_MODEL, "MiniMax-M3");
+  assert.equal(values.YEAH_TEST_HOST, "api.z.ai");
+  assert.equal(values.YEAH_TEST_MODEL, "glm-5.3-flash");
 });
 
 test("отсутствующий файл окружения — пустые значения, а не ошибка", () => {

@@ -104,7 +104,7 @@ not the summary of the run."
 (ert-deftest yeah-turn-polish-usage-summary-names-the-model-of-the-request ()
   "A run whose model travels a route names that model, not the default.
 The sessions of 2026-12-05 ran on glm/glm-5.3 and their summaries said
-MiniMax-M3.1-Flash: the binding of the route was gone when the run ended."
+glm-5.3-flash: the binding of the route was gone when the run ended."
   (let* ((root (make-temp-file "yeah-polish" t))
          (session (yeah-session-open "polish-route" root))
          (transport
@@ -112,7 +112,7 @@ MiniMax-M3.1-Flash: the binding of the route was gone when the run ended."
             (funcall callback "the answer"
                      (list :yeah-model "glm/glm-5.3"))))
          (answerer (lambda (_request) (list :effect :allow :reply :once))))
-    (let ((gptel-model 'MiniMax-M3.1-Flash))
+    (let ((gptel-model 'glm-5.3-flash))
       (let ((turn (yeah-turn-run session "the task" transport answerer nil 0)))
         (cl-loop until (yeah-turn-done turn) do (sit-for 0.05))
         (let* ((records (yeah-turn-polish-test--records root "polish-route"))
@@ -173,7 +173,7 @@ failure of the agent: the agent that switches backends does not fall."
     (let ((yeah-model-backends
            (list (list :name "backup/model" :backend 'backup
                        :model 'backup)))
-          (gptel-model 'MiniMax-M3.1-Flash)
+          (gptel-model 'glm-5.3-flash)
           (yeah-turn-retry-delays nil))
       (let ((turn (yeah-turn-run session "the task" transport answerer)))
         (cl-loop until (yeah-turn-done turn) do (sit-for 0.05))
@@ -184,7 +184,7 @@ failure of the agent: the agent that switches backends does not fall."
                             (equal (plist-get r :type) "model-fallback"))
                           records)))
           (should fallback)
-          (should (equal "MiniMax-M3.1-Flash" (plist-get fallback :from)))
+          (should (equal "glm-5.3-flash" (plist-get fallback :from)))
           (should (equal "backup/model" (plist-get fallback :to)))
           (should (string-match-p "provider did not answer"
                                   (plist-get fallback :reason)))
@@ -210,7 +210,7 @@ decision the owner did not give it."
     (let ((yeah-model-backends
            (list (list :name "backup/model" :backend 'backup
                        :model 'backup)))
-          (gptel-model 'MiniMax-M3.1-Flash)
+          (gptel-model 'glm-5.3-flash)
           (yeah-turn-retry-delays nil))
       (let ((turn (yeah-turn-run session "the task" transport answerer)))
         (cl-loop until (yeah-turn-done turn) do (sit-for 0.05))

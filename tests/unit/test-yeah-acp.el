@@ -878,9 +878,9 @@ session carries it instead of the model of the session."
         (funcall transport "question" #'ignore))
       (should (equal '("glm/glm-5.3") (nreverse seen)))
       (let ((transport (yeah-acp--session-transport state)))
-        (let ((yeah-model--override "MiniMax-M3.1-Flash"))
+        (let ((yeah-model--override "glm-5.3-flash"))
           (funcall transport "question" #'ignore)))
-      (should (equal '("glm/glm-5.3" "MiniMax-M3.1-Flash")
+      (should (equal '("glm/glm-5.3" "glm-5.3-flash")
                      (nreverse seen))))))
 
 (ert-deftest yeah-acp-observe-event-does-not-repeat-a-streamed-answer ()
