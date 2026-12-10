@@ -449,6 +449,14 @@ reads a resource, and the journal records both calls.
   tools stayed under the budget of the calls and the twenty minutes stayed
   under the deadline.  A caller that wants no such bound passes zero; a
   caller that wants another bound passes it.
+- Since wave i52 the budget of the output tokens warns before it refuses:
+  when the settled output crosses `yeah-turn-output-warning-fraction`
+  (0.8 by default) of the budget, the results of the batch that crossed
+  it carry a warning, and the batch still runs.  The live turn of
+  2026-12-10 (session-2-f0236e) met the refusal at 39,936 tokens of
+  32,768 -- seven thousand past the line, the whole batch lost, and the
+  model read the demand only after the refusal; the warning lets the
+  model wrap the work up while the next batch still runs.
 - Since wave i50 the ACP route journals one permission-auto record for an
   allow that no question reached: the mode that allows and the workspace,
   shell and outside grants carry `:auto`, the same mark the kernel

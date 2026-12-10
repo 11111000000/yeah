@@ -1,0 +1,28 @@
+{
+  "id": "wave-i52",
+  "title": "the budget of the output warns before it refuses",
+  "intent": "The refusal of the output budget (wave i49) reaches the model only after the budget is spent: the batch it asked for is refused, and the demand it reads names a line already crossed. The live turn of 2026-12-10 (session-2-f0236e, the turn of 14:30) met the refusal at 39,936 tokens of a budget of 32,768 -- seven thousand tokens past the line, the whole batch lost, and the model composed its answer under a demand instead of a warning. The wave gives the budget a warning share of its own: yeah-turn-output-warning-fraction (0.8 by default). When the settled output crosses the share, the results of the batch that crossed it carry a warning -- the tokens spent, the budget they answer to, and the instruction to wrap the work up -- and the batch still runs. The warning rides once (a flag on the turn), with the first result of the delivered batch, the same place a steering clarification rides; the journal holds it as a nudge record with the budget; the model reads it before it thinks again, and it can finish the run with what it has instead of losing the next batch.",
+  "touches": [
+    "lib/yeah-turn.el",
+    "tests/checks/check-the-budget-warns-before-it-refuses.el",
+    "spec.json",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "waves/wave-i52.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-budget-warns-before-it-refuses.el",
+    "./scripts/dev check tests/checks/check-a-run-that-spends-its-output-budget-asks-for-its-report.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "the-budget-warns-before-it-refuses"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the warning is a nudge record, and a nudge is a demand. The answer: the payload is the truth -- it names the near end of a budget and asks for the wrap-up, not the report of a spent budget; the journal vocabulary has no field for a warning, and stretching it silently would be the opposite of honest -- the payload carries the distinction, and a future wave may give the vocabulary a field of its own. The second objection: a model that heeds the warning may stop working too early. The answer: the fraction is a defcustom, and the warning never refuses anything -- the batch that crossed the share runs, and the model that keeps working meets the refusal exactly where it did before. The third objection: the warning rides with a tool result, and a model that reads only the last result may miss it. The answer: it rides with the FIRST result of the delivered batch, the same place the steering clarification rides, and the transcript of the next request carries it whole.",
+  "refuted_by": "the batch past the warning share is refused, or the model reads no warning with the results, or the journal holds no record of the warning",
+  "note": "Measurements. The live episode: the refusal of session-2-f0236e fired at 39,936 output tokens of a budget of 32,768 (the usage records of the turn of 14:30, the nudge of 14:39:27). The check: green in 0.3 s on the tree of the wave -- the first probe runs under the share, the second probe past it runs too (not refused), the journal holds the warning nudge with the budget, the model reads the warning with the second result, and the run ends completed through `finish'; the control (the sed that disables the warning predicate) turns it red: the journal holds no warning and the model reads none. The unit suite: 716 of 716 green. The byte-compilation: clean.",
+  "made_by": "codex"
+}

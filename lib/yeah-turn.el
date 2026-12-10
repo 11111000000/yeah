@@ -150,6 +150,11 @@ run twice."
   ;; deadline.  The budget of the output tokens bounds that spend.
   (max-output 0)
   (wrap-ups 0)
+  ;; OUTPUT-WARNING-GIVEN says the run already told the model the budget
+  ;; of its output tokens is nearly spent: the warning rides once, with
+  ;; the results of the batch that crossed the threshold, and a model
+  ;; that heard it once does not need to hear it with every result.
+  (output-warning-given nil)
   ;; COMPACTION-RETRIES counts the tries of the summary of the context that
   ;; the provider dropped.  The summary is a request like any other, and the
   ;; request of the model is asked again when the provider drops it.
@@ -340,6 +345,19 @@ report instead of another call, exactly as the budget of the calls
 does; a model that keeps calling ends the run as a failed run that
 says so."
   :type 'integer
+  :group 'yeah)
+
+(defcustom yeah-turn-output-warning-fraction 0.8
+  "The share of the budget of the output tokens that warns the model.
+The warning rides with the results of the batch that crosses the share:
+the model reads it before it thinks again, and it can wrap the work up
+with what it has established instead of losing the next batch to the
+refusal of the spent budget.  The live turn of 2026-12-10, the
+session-2-f0236e, met the refusal at 39,936 tokens of a budget of
+32,768 -- the model read the demand only after the batch it asked for
+was refused.  A fraction of zero warns nobody; a fraction of one or
+more never warns before the budget is spent."
+  :type 'number
   :group 'yeah)
 
 (defcustom yeah-turn-default-max-wrap-ups 2
@@ -1184,6 +1202,34 @@ output does not stand in the way of the end."
                           (equal "finish" (yeah-turn--tool-name (nth 0 call))))
                         calls))))
 
+(defun yeah-turn--output-warning-p (turn)
+  "Return non-nil when TURN should warn the model of its output budget.
+The share of the budget the warning names is
+`yeah-turn-output-warning-fraction' of the budget: the warning travels
+once, before the budget is spent, and only a fraction between zero and
+one warns."
+  (let ((budget (yeah-turn-max-output turn)))
+    (and (not (yeah-turn-output-warning-given turn))
+         (> budget 0)
+         (> (or yeah-turn-output-warning-fraction 0) 0)
+         (< (or yeah-turn-output-warning-fraction 0) 1)
+         (>= (yeah-turn-output-tokens turn)
+             (* budget yeah-turn-output-warning-fraction))
+         (< (yeah-turn-output-tokens turn) budget))))
+
+(defun yeah-turn--output-warning-text (turn)
+  "Return the warning of the output budget of TURN for the model.
+The warning names the tokens the run settled and the budget they
+answer to, so that the model sees the size of its own thinking and
+wraps the work up while it still can."
+  (format (concat "The budget of the output tokens of this run is nearly "
+                  "spent: %d of %d tokens.  Wrap the work up: do not start "
+                  "more work than you can finish, and call `finish' with "
+                  "a summary of what you have established when the work "
+                  "is done.")
+          (yeah-turn-output-tokens turn)
+          (yeah-turn-max-output turn)))
+
 (defconst yeah-turn--report-exempt-tools
   '("finish" "todo_add" "todo_update" "todo_list")
   "The tools a model may call when every task of its list is done.
@@ -1487,22 +1533,26 @@ lost either."
           (cdr (yeah-turn-pending-calls turn)))
     (yeah-turn--dispatch-batch turn (yeah-turn-answerer turn) calls transport)))
 
-(defun yeah-turn--deliver-results (batches steering)
+(defun yeah-turn--deliver-results (batches steering &optional warning)
   "Deliver the results of BATCHES to the model of the turn.
-STEERING is what the person said while the tools ran; it rides with the
-first result.  A result that its execution has not bounded is folded
-with the limit of the kind of the call that made it -- the fold and the
-limit the transcript of the run already read.  A result that the
-execution already bounded travels whole: the registry cut it to the
-smaller of the declared limit and the global one, and the notice of the
-private artifact rides on the model text, so a second fold would cut
-the notice and the tail the model is promised."
+STEERING is what the person said while the tools ran, and WARNING is
+what the run tells the model about itself -- the near end of a budget;
+both ride with the first result.  A result that its execution has not
+bounded is folded with the limit of the kind of the call that made it
+-- the fold and the limit the transcript of the run already read.  A
+result that the execution already bounded travels whole: the registry
+cut it to the smaller of the declared limit and the global one, and the
+notice of the private artifact rides on the model text, so a second
+fold would cut the notice and the tail the model is promised."
   (let ((batch-index 0)
         (clarification
-         (mapconcat (lambda (input)
-                      (concat "\n\nUser clarification: "
-                              (plist-get input :prompt)))
-                    steering "")))
+         (concat (mapconcat (lambda (input)
+                              (concat "\n\nUser clarification: "
+                                      (plist-get input :prompt)))
+                            steering "")
+                 (if (and warning (stringp warning) (not (string-empty-p warning)))
+                     (concat "\n\n" warning)
+                   ""))))
     (dolist (batch batches)
       (let ((calls (car batch))
             (results (cdr batch))
@@ -1577,7 +1627,20 @@ delivered only after the entire batch has settled."
            (yeah-turn--context turn)
            :turn_id (format "%s-turn-%d" (yeah-turn-id turn)
                             (max 1 (yeah-turn-turns turn))))
-          (yeah-turn--deliver-results (yeah-turn--take-results turn) steering)))))))
+          (let* ((results (yeah-turn--take-results turn))
+                 (warning (when (and (yeah-turn--output-warning-p turn)
+                                     (not (yeah-turn-pending-calls turn)))
+                            (setf (yeah-turn-output-warning-given turn) t)
+                            (let ((text (yeah-turn--output-warning-text turn)))
+                              (yeah-turn--write
+                               turn "nudge"
+                               (yeah-turn--context
+                                turn nil (yeah-turn-turn-event-id turn))
+                               :payload text
+                               :budget (yeah-turn-max-output turn))
+                              text)))
+                 (steered steering))
+            (yeah-turn--deliver-results results steered warning))))))))
 
 ;;;; Compaction
 

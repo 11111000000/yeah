@@ -8258,6 +8258,30 @@
       "register": "fact",
       "control": "sed -i 's/:reply :once :auto t/:reply :once/g' lib/yeah-acp.el",
       "waiver": null
+    },
+    {
+      "id": "the-budget-warns-before-it-refuses",
+      "text": "When the settled output of a run crosses `yeah-turn-output-warning-fraction` of its budget, the results of the batch that crossed it carry a warning the model reads before it thinks again, the journal holds the warning as a nudge, and the batch still runs: the warning names the near end of the budget, it does not refuse the work.  The live turn of 2026-12-10 (session-2-f0236e) met the refusal of the output budget at 39,936 tokens of 32,768 -- seven thousand past the line, the whole batch lost, and the model read the demand only after the refusal.",
+      "scope": [
+        "lib/yeah-turn.el",
+        "tests/checks/check-the-budget-warns-before-it-refuses.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-budget-warns-before-it-refuses.el"
+        }
+      ],
+      "falsifier": "the batch past the warning share is refused, or the model reads no warning with the results, or the journal holds no record of the warning",
+      "register": "fact",
+      "control": "sed -i 's/(yeah-turn--output-warning-p turn)/(and nil)/' lib/yeah-turn.el",
+      "waiver": null
     }
   ]
 }
