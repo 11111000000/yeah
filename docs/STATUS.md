@@ -50,6 +50,13 @@ these words are named in §4.
   `./scripts/dev check tests/checks/check-a-run-that-spends-its-output-budget-asks-for-its-report.el`
   (green in 0.4 s; the control that removes the guard turns it red: the
   run does not end and the model calls the tool forty times).
+- An allow of the ACP route that no question reached writes one
+  `permission-auto` record, not a request-decision pair: the mode that
+  allows and the workspace, shell and outside grants carry `:auto`.
+  Measured 2026-12-10:
+  `./scripts/dev check tests/checks/check-the-acp-allow-writes-one-record.el`
+  (green in 0.4 s; the control that strips `:auto` turns it red: both
+  the mode allow and the workspace grant write the pair again).
 - The start of a service survives a stale socket: a service that died hard
   leaves the file of its socket on disk, the start sweeps a file nobody
   serves before it raises the server and answers nil for a name that is

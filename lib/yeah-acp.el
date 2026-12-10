@@ -381,7 +381,13 @@ tool is the decision about that tool."
         (list :effect :deny :reply :reject
               :reason (format "the standing permissions deny %s on %s"
                               action resource))
-      (list :effect :allow :reply :once
+      ;; The allow of the mode carries :auto: nobody was asked, and the
+      ;; turn journals it as one permission-auto record (wave i50).  The
+      ;; live ACP session of 2026-12-10 (session-2-f0236e) wrote
+      ;; seventy five pairs for allows no question reached -- the claim
+      ;; of wave i47 held only for the kernel path, because this branch
+      ;; returned the allow without the mark.
+      (list :effect :allow :reply :once :auto t
             :reason (format "the %s mode allows %s without a question"
                             (or (plist-get state :mode) yeah-acp--default-mode)
                             action)))))
@@ -506,16 +512,18 @@ user.  A safe read inside the workspace needs no question."
     (cond
 	     ((eq class :shell)
 	      (if (yeah-acp--workspace-shell-granted-p state)
-	          (list :effect :allow :reply :once
+	          ;; The grants answer without a question, so they carry :auto
+	          ;; (wave i50): one permission-auto record answers for the pair.
+	          (list :effect :allow :reply :once :auto t
 	                :reason "the shell grant allows this command")
         (funcall ask request)))
      ((eq class :outside)
       (if (yeah-acp--workspace-granted-p session-id request nil t)
-          (list :effect :allow :reply :once
+          (list :effect :allow :reply :once :auto t
                 :reason "the outside grant allows this path")
         (funcall ask request)))
      ((yeah-acp--workspace-granted-p session-id request t)
-      (list :effect :allow :reply :once
+      (list :effect :allow :reply :once :auto t
             :reason "the workspace grant allows this action"))
      (t
       (or (yeah-approval-no-question-decision request)

@@ -449,6 +449,13 @@ reads a resource, and the journal records both calls.
   tools stayed under the budget of the calls and the twenty minutes stayed
   under the deadline.  A caller that wants no such bound passes zero; a
   caller that wants another bound passes it.
+- Since wave i50 the ACP route journals one permission-auto record for an
+  allow that no question reached: the mode that allows and the workspace,
+  shell and outside grants carry `:auto`, the same mark the kernel
+  answerer of wave i47 carries.  The live ACP session of 2026-12-10
+  (session-2-f0236e) wrote seventy five request-decision pairs for allows
+  no question reached -- the claim of i47 held for the kernel path and not
+  for the route the live sessions take.
 - The provider is overloaded for hours: HTTP 529 to both harnesses, a plain
   model call that answers with nothing now and then, and a transport that
   times out ("Curl failed with exit code 28").  A run that the provider stops
