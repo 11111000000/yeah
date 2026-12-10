@@ -99,6 +99,9 @@ optimistic.
   mutable state.
 - No telemetry, secret logging, global default keybindings or global gptel
   mutation.
+- Numbers in a report of a run come from the fields of `journal-query`, each
+  with the command that measured it and the date; a number without them is a
+  memory, and a memory is not evidence (wave i48).
 - Development-only Nix/mathc/research clones never become runtime dependencies.
 - A merge into `main` is the authorization for the push that follows it and
   for the installation of the merged code: the agent pushes that merge to

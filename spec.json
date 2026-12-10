@@ -8149,6 +8149,25 @@
       "register": "fact",
       "control": "sed -i 's/(file-relative-name file root)/(file-name-nondirectory file)/' lib/yeah-digest.el",
       "waiver": null
+    },
+    {
+      "id": "the-agents-entry-names-the-report-discipline",
+      "text": "the entry point of the repository names the discipline of the reports: numbers in a report of a run come from the fields of journal-query, each with the command that measured it and the date",
+      "scope": [ "AGENTS.md", "tests/checks/check-the-agents-entry-names-the-report-discipline.el" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "low",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-agents-entry-names-the-report-discipline.el" }
+      ],
+      "falsifier": "an entry point that carries no rule about the numbers of a report, and an agent whose self-report numbers drift without a pin",
+      "register": "fact",
+      "control": "sed -i '/Numbers in a report of a run come from the fields of/d' AGENTS.md",
+      "waiver": null
     }
+
   ]
 }
