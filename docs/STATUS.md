@@ -59,6 +59,13 @@ these words are named in §4.
   reasoning and no marker, a silent second carries the marker and then
   the reasoning; the control that makes the delay huge turns it red --
   the silent request no longer names the wait).
+- A read of a large file is a window: files past
+  `yeah-files-read-max-bytes` (8 MiB by default) are read as their
+  first bytes, cut at a whole line, with no version token and a note
+  the model reads.  Measured 2026-12-10:
+  `./scripts/dev check tests/checks/check-a-read-of-a-large-file-is-a-window.el`
+  (green in 0.2 s; the control that removes the window turns it red).
+  The live report: an interactive session froze Emacs on work logs.
 - The control of the coerced dispatch bites again: the check records
   what the handler of a probe receives, and the control that drops the
   coercion makes it see the original string.  Measured 2026-12-10:

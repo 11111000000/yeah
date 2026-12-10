@@ -449,6 +449,13 @@ reads a resource, and the journal records both calls.
   tools stayed under the budget of the calls and the twenty minutes stayed
   under the deadline.  A caller that wants no such bound passes zero; a
   caller that wants another bound passes it.
+- Since wave i55 the read of a large file is a window: a file past
+  `yeah-files-read-max-bytes` is read as its first bytes, cut at a whole
+  line, with no version token -- a token guards an edit only when it
+  speaks for the whole file.  The live report of 2026-12-10 (Igor
+  Bykov): an interactive session froze Emacs completely on work logs,
+  because the read inserted the whole file in the one thread the
+  interface has.
 - Since wave i53 the system prompt of a session teaches the discipline
   of the model's own numbers: a claim about the session it answers
   comes from the journal of that session, through `journal-query`.  The

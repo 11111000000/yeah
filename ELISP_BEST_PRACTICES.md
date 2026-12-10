@@ -698,3 +698,31 @@ list
 - **Convention:** detaching a process to dodge a limit does not buy
   time -- it sells the answer.  A run whose result cannot reach the run
   that started it was never started for that run.
+
+### §11.27 — a synchronous tool computation freezes the interactive placement
+
+- **Date:** 2026-12-10 (the live report of Igor Bykov, before the waves
+  of that day)
+- **Symptom:** an interactive session (`M-x yeah`) that analyzed work
+  log files froze Emacs completely after about four minutes: neither the
+  keyboard nor the mouse answered.  A restart resumed the session, and
+  the person interrupted the run fifty minutes later because nothing
+  visibly happened.
+- **Cause:** the transport is asynchronous -- the model thinks over a
+  curl process, and the interface stays alive, which is why the person
+  compared Yeah with gptel-agent and found the difference only in the
+  freeze.  The tool layer is not asynchronous: the read tool inserted
+  the whole file into memory and counted all of its lines, and the grep
+  tool inserted every file of a directory, each one whole, in the one
+  thread the interface has.  A work log of hundreds of megabytes is
+  minutes of frozen interface; a directory of thousands of logs is
+  tens of them.
+- **Fix:** bound the computation before it starts.  The read of a file
+  past `yeah-files-read-max-bytes' inserts a window of its first bytes
+  (wave i55); the grep of a directory scans a bounded number of files
+  and bytes and says where it stopped (wave i56).  A bound that says
+  what it cut is honest; a freeze is not.
+- **Convention:** in an interactive placement every tool is a guest of
+  the one thread the person owns.  A tool that can take minutes must
+  either bound itself to seconds or run outside the thread -- and the
+  bound must be visible to the model, not silent.
