@@ -8426,6 +8426,30 @@
       "register": "fact",
       "control": "sed -i 's/(> size yeah-edit-max-file-bytes)/(> size 999999999)/;s/(> existed-size yeah-edit-max-file-bytes)/(> existed-size 999999999)/' lib/yeah-edit.el",
       "waiver": null
+    },
+    {
+      "id": "a-journal-past-its-window-is-read-as-its-tail",
+      "text": "A journal query past `yeah-journal-query-max-bytes` (16 MiB by default) inserts the tail of the journal, not the whole file: the first partial line of the window is dropped, the records the modes count and show are the records of the window, and the answer carries a note the model reads that names the size and the window.  The journal is the tool of the self-analysis -- the live sessions of 2026-12-10 queried their own journals again and again -- and a journal of a long session grows past a hundred megabytes, which the whole-file insert freezes the one thread the interface has.",
+      "scope": [
+        "lib/yeah-journal-query.el",
+        "tests/checks/check-a-journal-past-its-window-is-read-as-its-tail.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-journal-past-its-window-is-read-as-its-tail.el"
+        }
+      ],
+      "falsifier": "a journal query past the window inserts the whole file, or the answer carries no note that names the window, or the count shows records outside the window",
+      "register": "fact",
+      "control": "sed -i 's/(> size (max 1 yeah-journal-query-max-bytes))/(> size (max 1 999999999999))/g' lib/yeah-journal-query.el",
+      "waiver": null
     }
   ]
 }

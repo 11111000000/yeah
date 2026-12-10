@@ -47,13 +47,57 @@ A call outside a run has no session: the caller names a path."
     (when session
       (plist-get session :path))))
 
+(defcustom yeah-journal-query-max-bytes (* 16 1024 1024)
+  "Maximum bytes a journal query inserts into memory at once.
+A journal past this size is read as its tail: the journal is
+append-only, so the newest records live at the end, and the query
+that asks for the state of the run does not need the head it already
+saw.  The live sessions of 2026-12-10 read their own journals again
+and again -- the journal is the tool of the self-analysis -- and a
+journal of a long session grows past a hundred megabytes, which the
+whole-file insert freezes the one thread the interface has.  A value
+of zero bounds nothing."
+  :type 'integer
+  :group 'yeah-journal-query)
+
+(defun yeah-journal-query--insert (path)
+  "Insert the journal at PATH into the current buffer, windowed.
+A journal past `yeah-journal-query-max-bytes' is inserted as its tail
+window: the first line of a window that starts mid-file is partial and
+is dropped, so no broken JSON is parsed."
+  (let* ((attributes (file-attributes path))
+         (size (and attributes (or (file-attribute-size attributes) 0))))
+    (if (and size
+             (> size 0)
+             (> size (max 1 yeah-journal-query-max-bytes)))
+        (progn
+          (insert-file-contents
+           path nil (- size yeah-journal-query-max-bytes) size)
+          (goto-char (point-min))
+          (forward-line 1)
+          (delete-region (point-min) (point)))
+      (insert-file-contents path))))
+
+(defun yeah-journal-query--windowed-p (path)
+  "Return non-nil when the journal at PATH is past the query window."
+  (let* ((attributes (file-attributes path))
+         (size (and attributes (or (file-attribute-size attributes) 0))))
+    (and size (> size 0) (> size (max 1 yeah-journal-query-max-bytes)))))
+
+(defun yeah-journal-query--window-note (path)
+  "Return the note of a windowed read of the journal at PATH, or nil."
+  (when (yeah-journal-query--windowed-p path)
+    (let ((size (file-attribute-size (file-attributes path))))
+      (format "windowed read: the journal is %d bytes; this query read its last %d bytes -- older records are outside the window"
+              size yeah-journal-query-max-bytes))))
+
 (defun yeah-journal-query--records (path)
   "Return the records of the JSONL journal at PATH.
 A line that is not an object is skipped: the reader of a journal is
 not the writer of it, and a foreign line must not end the answer."
   (let ((records nil))
     (with-temp-buffer
-      (insert-file-contents path)
+      (yeah-journal-query--insert path)
       (goto-char (point-min))
       (while (not (eobp))
         (let ((line (buffer-substring-no-properties
@@ -143,7 +187,7 @@ journal twenty-one times with python, because this reader could not
 skip or stop."
   (catch 'yeah-journal-query-scan-done
     (with-temp-buffer
-      (insert-file-contents path)
+      (yeah-journal-query--insert path)
       (goto-char (point-min))
       (while (not (eobp))
         (let ((line (buffer-substring-no-properties
@@ -307,7 +351,8 @@ no session was running, which was false."
                          all)
                       all))
            (mode (or mode "summary")))
-      (pcase mode
+      (let ((answer
+             (pcase mode
         ("runs"
          (let ((runs (yeah-journal-query--runs path)))
            (yeah-result-ok
@@ -373,7 +418,23 @@ no session was running, which was false."
           (list :records (length all)
                 :counts (yeah-journal-query--counts-plist all)
                 :usage (yeah-journal-query--usage-sum all)
-                :denied (yeah-journal-query--denied all))))))))
+                :denied (yeah-journal-query--denied all)))))))
+            (if (and (yeah-journal-query--windowed-p path)
+                     (listp answer)
+                     (plist-get answer :ok))
+                (let ((metadata (copy-sequence
+                                 (or (plist-get answer :metadata) nil)))
+                      (size (file-attribute-size
+                             (file-attributes path))))
+                  (plist-put metadata :windowed t)
+                  (plist-put metadata :file-size (or size 0))
+                  (plist-put metadata :window-bytes
+                             yeah-journal-query-max-bytes)
+                  (plist-put metadata :note
+                             (yeah-journal-query--window-note path))
+                  (plist-put answer :metadata metadata)
+                  answer)
+              answer)))))
 
 (defun yeah-journal-query-tools ()
   "Return the tool specifications of the journal query."
