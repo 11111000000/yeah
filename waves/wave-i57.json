@@ -1,0 +1,27 @@
+{
+  "id": "wave-i57",
+  "title": "a run of a controller ends at its deadline",
+  "intent": "The live report of 2026-12-10 (Igor Bykov): a resumed run of the attached placement visibly did nothing for fifty minutes, and the person interrupted it by hand when they remembered it. The controller that starts the runs passed the deadline of the frozen input and nothing else: the default of 1800 seconds lived in the ACP path alone (yeah-acp-default-deadline-seconds), and an ask without a frozen deadline -- every ask of the attached placement -- ran with no bound at all. The wave gives the controller a default of its own: yeah-control-default-deadline-seconds (1800 by default, the same number the ACP path carries; zero for none), the deadline of a frozen input still wins, and a run that meets its deadline ends with a cancel record that names it -- the person reads why the run ended instead of ending it by hand.",
+  "touches": [
+    "lib/yeah-control.el",
+    "tests/checks/check-a-run-of-a-controller-ends-at-its-deadline.el",
+    "spec.json",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "waves/wave-i57.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-a-run-of-a-controller-ends-at-its-deadline.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "a-run-of-a-controller-ends-at-its-deadline"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the deadline of 1800 seconds is the number of the ACP path, and the attached placement may want another. The answer: the number is a defcustom of the control, the owner tunes it in one place, and the frozen input of an ask still carries its own deadline when a caller wants one. The second objection: a model that works honestly for forty minutes is cut at thirty. The answer: the deadline is the backstop of a run that hangs, not the budget of a run that works -- the output budget and the nudge budget bound the work, and a run that reports ends on its report; the live run the wave answers visibly did nothing for fifty minutes and nothing said why. The third objection: zero for none recreates the unbounded run. The answer: zero is an explicit choice of the owner, written in a defcustom, not an accident of a path that never set a deadline at all.",
+  "refuted_by": "a run of a controller without a frozen deadline runs with no bound, or a run that meets its deadline leaves no cancel record that names it",
+  "note": "Measurements. The check: green in 2.4 s on the tree of the wave -- a run of a controller with a default deadline of one second ends at it with a cancel record that names 'deadline exceeded', and a run with a frozen deadline of one second under a default of five ends at the frozen one; the control (the sed that drops the default from the or) turns it red: the default-deadline run does not end and the journal holds no cancel. The unit suite: 716 of 716 green. The byte-compilation: clean. The live episode: the report of Igor Bykov, 2026-12-10, the resumed run interrupted by hand after fifty minutes.",
+  "made_by": "codex"
+}

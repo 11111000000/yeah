@@ -59,6 +59,14 @@ these words are named in §4.
   reasoning and no marker, a silent second carries the marker and then
   the reasoning; the control that makes the delay huge turns it red --
   the silent request no longer names the wait).
+- Every run a controller starts carries a whole-run deadline: the
+  frozen input's deadline wins, and an ask without one runs under
+  `yeah-control-default-deadline-seconds` (1800 s by default).  Measured
+  2026-12-10:
+  `./scripts/dev check tests/checks/check-a-run-of-a-controller-ends-at-its-deadline.el`
+  (green in 2.4 s: the default deadline and the frozen deadline each
+  end the run with a cancel record; the control that drops the default
+  turns it red).
 - The scan of a directory by grep is bounded: 64 MiB of inserted
   bytes by default (`yeah-files-grep-max-scan-bytes`), paid before a
   file is opened, with a note the model reads when the search stops.
