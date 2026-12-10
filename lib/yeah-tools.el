@@ -495,18 +495,18 @@ checked here, and nowhere else."
     (unless spec
       (signal 'user-error
               (list (format "yeah-tools-dispatch: unknown tool name %S" name))))
-    (yeah-tools--check-args name spec args)
+    (let ((coerced (yeah-tools--check-args name spec args)))
     (let ((limit (yeah-tools-output-limit spec)))
       (if (plist-get spec :async)
-          (funcall (plist-get spec :handler) args
+          (funcall (plist-get spec :handler) coerced
                    (lambda (result)
                      (let ((bounded (yeah-result-bound result limit)))
                        (when done (funcall done bounded))
                        bounded)))
         (let ((result (yeah-result-bound
-                       (apply (plist-get spec :handler) args) limit)))
+                       (apply (plist-get spec :handler) coerced) limit)))
           (when done (funcall done result))
-          result)))))
+          result))))))
 
 (defun yeah-tools--normalize-value (value)
   "Return VALUE with the JSON booleans and null turned into the Elisp ones.
