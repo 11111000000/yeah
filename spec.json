@@ -8113,6 +8113,24 @@
       "register": "fact",
       "control": "sed -i 's/Continue with offset %d of %d total lines/continue nowhere/' lib/yeah-result.el",
       "waiver": null
+    },
+    {
+      "id": "the-auto-permission-writes-one-record",
+      "text": "an allow that the permission policy decided without a question is journaled as one permission-auto record with the action, the resource, the effect and the scope, and a question that reached the person keeps the request-decision pair",
+      "scope": [ "lib/yeah-turn.el", "lib/yeah-events.el", "lib/yeah-approval.el", "tests/checks/check-the-auto-permission-writes-one-record.el" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-auto-permission-writes-one-record.el" }
+      ],
+      "falsifier": "a session writes a permission-request and a permission-decision pair for every policy-allowed call -- 141 pairs for zero refusals, 282 records of noise, as the live session of 2026-12-09 did",
+      "register": "fact",
+      "control": "sed -i 's/     ((and (equal \"allow\" effect) auto)/     ((and (equal \"allow\" effect) (null reply)))/' lib/yeah-turn.el",
+      "waiver": null
     }
   ]
 }

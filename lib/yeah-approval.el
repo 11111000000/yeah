@@ -426,7 +426,10 @@ the read answers itself and says why."
       (list :effect :deny :reply :reject
             :reason (yeah-approval-refusal-reason "profile" profile action)))
      ((eq effect 'allow)
-      (list :effect :allow :reply :once
+      ;; The allow of the policy carries :auto: the turn journals it as
+      ;; one permission-auto record instead of the pair, because nobody
+      ;; was asked (wave i47).
+      (list :effect :allow :reply :once :auto t
             :reason (format "the %s profile allows %s without a question"
                             profile action)))
      (person
