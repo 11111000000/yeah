@@ -8474,6 +8474,30 @@
       "register": "fact",
       "control": "sed -i 's/(> size yeah-process--output-tail)/(> size 999999999)/' lib/yeah-process.el",
       "waiver": null
+    },
+    {
+      "id": "the-walk-of-a-directory-is-bounded",
+      "text": "The discovery of a directory stops at yeah-files-discover-max-files files (20000 by default) and says so: the walk returns the files it found and whether it stopped, and the glob that asked for it carries a note the model reads that names the bound and the directory. The walk of a tree is synchronous work in the thread that runs it, and a tree can hold anything -- a monorepo or a home directory walks past a hundred thousand files, and the walk alone, before any file is read, holds the thread the interface has; the bounds of grep count the bytes it inserts, not the files it walks.",
+      "scope": [
+        "lib/yeah-files.el", "lib/yeah-refactor.el",
+        "tests/checks/check-the-walk-of-a-directory-is-bounded.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-walk-of-a-directory-is-bounded.el"
+        }
+      ],
+      "falsifier": "the discovery of a tree past its bound walks every file, or the glob that asked for it says nothing of the stop, or the note the model reads names neither the bound nor the directory",
+      "register": "fact",
+      "control": "sed -i 's/(>= count yeah-files-discover-max-files)/(>= count 999999999)/' lib/yeah-files.el",
+      "waiver": null
     }
   ]
 }

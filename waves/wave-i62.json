@@ -1,0 +1,29 @@
+{
+  "id": "wave-i62",
+  "title": "the walk of a directory is bounded",
+  "intent": "The walk of a tree is synchronous work in the thread that runs it, and a tree can hold anything: a monorepo or a home directory walks past a hundred thousand files, and the walk alone -- before any file is read -- holds the thread the interface has. The bounds that already exist never bounded the walk: the scan bound of grep counts the bytes it inserts, the limit of glob counts the paths it shows, and the cap of refactor counts the files it scans -- all of them after the walk handed them every file of the tree. The wave bounds the walk itself: yeah-files-discover-max-files (20000 by default), the discovery stops there, and it returns what a tool needs to say the truth -- the files it found and whether it stopped. The glob that asked for the walk carries a note the model reads when the walk stopped: the bound, the count and the road on -- narrow the directory or raise the bound. The grep and the refactor read the files of the discovery the same way, and their own bounds hold as they did.",
+  "touches": [
+    "lib/yeah-files.el",
+    "lib/yeah-refactor.el",
+    "tests/checks/check-the-walk-of-a-directory-is-bounded.el",
+    "spec.json",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "waves/wave-i62.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-walk-of-a-directory-is-bounded.el",
+    "./scripts/dev check tests/checks/check-the-grep-of-a-directory-is-bounded.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "the-walk-of-a-directory-is-bounded"
+  ],
+  "commitment": [],
+  "objjection": "The first objection: 20000 files still walk for seconds. The answer: the number is a defcustom the owner tunes, and the walk of a tree that big was unbounded the day before; the note teaches the model the road on, so the next question narrows the directory instead of walking it again. The second objection: the walk that stops may miss the file the pattern names. The answer: the miss is not silent -- the glob says its walk stopped, and the model that needs the missing file narrows the directory or raises the bound; a silent freeze was the alternative. The third objection: the discovery now returns a plist and three callers changed. The answer: the callers are the three tools that walk trees -- glob, grep and refactor -- and each reads the files of the plist; the stopped flag is the honesty the note needs, and guessing it from the length of the list was a lie the control caught.",
+  "refuted_by": "the discovery of a tree past its bound walks every file, or the glob that asked for it says nothing of the stop, or the note the model reads names neither the bound nor the directory",
+  "note": "Measurements. The check: green in 0.2 s on the tree of the wave -- a glob of thirty files against a bound of ten answers with the note of the stop, and a glob of a small tree carries no note; the control (the sed that lifts the walk's stop) turns it red: the metadata says nothing of a stop and no note names one. The grep bound check stays green after the change of the discovery's shape. The unit suite: 716 of 716 green. The byte-compilation: clean.",
+  "made_by": "codex"
+}
