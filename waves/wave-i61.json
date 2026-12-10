@@ -1,0 +1,27 @@
+{
+  "id": "wave-i61",
+  "title": "a big output answers with its tail",
+  "intent": "The output of a command can be anything, and the moment a whole output buffer becomes one string the one thread the interface has is held for as long as the string is big: a command that prints a gigabyte freezes the interface, and the sentinel of a git diff answered with the whole diff buffer -- the same freeze from another source. The wave bounds the string before it exists: yeah-process--output-tail (256 KiB) is the most the tools hold, the reader of a job cuts a longer buffer to its tail, and the sentinel of the diff cuts the same way. The end of a log and the end of a diff are the parts that answer -- the head of a flood is the part nobody needs -- and the output limit of the model text still folds what it always folded.",
+  "touches": [
+    "lib/yeah-process.el",
+    "lib/yeah-git.el",
+    "tests/checks/check-a-big-output-answers-with-its-tail.el",
+    "spec.json",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "waves/wave-i61.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-a-big-output-answers-with-its-tail.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "a-big-output-answers-with-its-tail"
+  ],
+  "commitment": [],
+  "refuted_by": "the output reader returns the whole buffer of a job past the tail, or the tail does not reach the end of the output, or the sentinel of a git diff answers with the whole buffer",
+  "note": "Measurements. The check: green in 0.3 s on the tree of the wave -- a job whose buffer holds 405 KiB answers with its last 256 KiB, the end marker is in the answer and the head is not, and a small command answers with everything; the control (the sed that lifts the tail) turns it red: the reader returns the head and 405 KiB. The unit suite: 716 of 716 green. The byte-compilation: clean.",
+  "made_by": "codex"
+}

@@ -134,12 +134,28 @@ handover of its handle."
                             expanded))))
     expanded))
 
+(defconst yeah-process--output-tail 262144
+  "Characters of the tail of a job's output the tools keep in a string.
+The output of a command can be anything: a command that prints a
+gigabyte holds the one thread the interface has the moment its whole
+buffer becomes a string.  The tail is what the tools keep -- the end
+of a log and the end of a diff are the parts that answer -- and the
+metadata of the job names the whole size and the cut.")
+
 (defun yeah-process--output (job)
-  "Return JOB's currently available combined standard output and error."
+  "Return the tail of JOB's combined standard output and error.
+A buffer bigger than `yeah-process--output-tail' characters is cut to
+its tail: the whole buffer as one string is the freeze of the one
+thread the interface has, and the end of the output is the part that
+answers."
   (let ((buffer (yeah-process--job-buffer job)))
     (if (buffer-live-p buffer)
         (with-current-buffer buffer
-          (buffer-substring-no-properties (point-min) (point-max)))
+          (let ((size (- (point-max) (point-min))))
+            (if (> size yeah-process--output-tail)
+                (buffer-substring-no-properties
+                 (- (point-max) yeah-process--output-tail) (point-max))
+              (buffer-substring-no-properties (point-min) (point-max)))))
       (yeah-process--job-output job))))
 
 (defun yeah-process--metadata (job)

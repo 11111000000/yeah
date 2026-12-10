@@ -28,6 +28,7 @@
 
 (require 'cl-lib)
 (require 'yeah-perm)
+(require 'yeah-process)
 (require 'yeah-result)
 
 (defconst yeah-git--output-cap (* 256 1024)
@@ -147,8 +148,19 @@ timeout."
                                   "signaled")
                                 (process-exit-status proc)
                                 (with-current-buffer buffer
-                                  (buffer-substring-no-properties
-                                   (point-min) (point-max)))))))))
+                                  ;; A diff can be anything: the whole
+                                  ;; buffer as one string is the freeze
+                                  ;; of the one thread the interface
+                                  ;; has, and the end of a diff is the
+                                  ;; part that answers.
+                                  (let ((size (- (point-max) (point-min))))
+                                    (if (> size yeah-process--output-tail)
+                                        (buffer-substring-no-properties
+                                         (- (point-max)
+                                            yeah-process--output-tail)
+                                         (point-max))
+                                      (buffer-substring-no-properties
+                                       (point-min) (point-max)))))))))))
           (setq timer
                 (run-at-time yeah-git--timeout nil
                              (lambda ()

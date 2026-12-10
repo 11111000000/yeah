@@ -449,6 +449,10 @@ reads a resource, and the journal records both calls.
   tools stayed under the budget of the calls and the twenty minutes stayed
   under the deadline.  A caller that wants no such bound passes zero; a
   caller that wants another bound passes it.
+- Since wave i61 the output reader of a job and the sentinel of a git
+  diff answer with the tail of a buffer past
+  `yeah-process--output-tail` (256 KiB): the string the tools hold is
+  bounded before it exists.
 - Since wave i60 a journal query past
   `yeah-journal-query-max-bytes` reads the tail of the journal: the
   newest records live at the end, the first partial line is dropped,
