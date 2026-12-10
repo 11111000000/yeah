@@ -1184,9 +1184,33 @@ translates it into the number of tokens the orchestrator shows."
                                       :inputTokens (if (numberp input) input 0)
                                       :outputTokens (if (numberp output) output 0)))))))))
 
+(defcustom yeah-acp-wait-marker-delay 3
+  "How many seconds a request stays silent before the wire names the wait.
+The live turns of 2026-12-05 were silent for six minutes, and the person
+cancelled them because silence was the only thing the wire said: the
+marker of the wait keeps that cure.  The live sessions of 2026-12-10
+showed the other side of it -- the marker rode at the top of every
+Thinking block, an English line of the kernel in front of the model's
+own words, because the wire carries no way to replace a thought.  Since
+wave i51 the marker yields to the first thought: a request that answers
+within the delay never says the provider was waited for, and a request
+that stays silent past the delay says it then.  A value of zero sends
+the marker at once, the way the wire behaved before."
+  :type 'integer
+  :group 'yeah)
+
 (defun yeah-acp--observe-event (state session type fields id)
   "Send the ACP update of TYPE for journal events of STATE's SESSION."
   (when (eq session (plist-get state :session))
+    ;; The wait marker yields to the first thought: any journal event of
+    ;; the request -- a reasoning delta, an answer, a tool call -- says
+    ;; the wire spoke, and a marker that names a wait nobody waits any
+    ;; more is a lie dressed as a thought.  The marker is bound by
+    ;; `yeah-acp-wait-marker-delay': a provider that answers within the
+    ;; delay is never named as waited for.
+    (when-let* ((timer (plist-get state :wait-marker-timer)))
+      (cancel-timer timer)
+      (plist-put state :wait-marker-timer nil))
     (let ((update (yeah-acp--update-for type fields id
                                          (yeah-acp--queue-events-p state))))
       ;; The stream already carried this answer to the client, chunk by
@@ -1197,9 +1221,27 @@ translates it into the number of tokens the orchestrator shows."
                         (plist-get state :streamed-answer)))
         (plist-put state :streamed-answer nil)
         (setq update nil))
-      (when update
-        (yeah-acp--send-update (plist-get state :id) update
-                               (yeah-acp--output-for state))))
+      (if (and (equal type "request-started")
+               (> (or yeah-acp-wait-marker-delay 0) 0))
+          ;; The request began and nothing else was said: the marker of
+          ;; the wait travels only if the wire stays silent past the
+          ;; delay, so a model that thinks shows its own thought first
+          ;; and never the English line of the kernel (wave i51).
+          (plist-put state :wait-marker-timer
+                     (run-at-time
+                      yeah-acp-wait-marker-delay nil
+                      (lambda ()
+                        (plist-put state :wait-marker-timer nil)
+                        (ignore-errors
+                          (yeah-acp--send-update
+                           (plist-get state :id)
+                           (yeah-acp--content-chunk
+                            "agent_thought_chunk"
+                            "waiting for the provider")
+                           (yeah-acp--output-for state))))))
+        (when update
+          (yeah-acp--send-update (plist-get state :id) update
+                                 (yeah-acp--output-for state)))))
     ;; The outcome of the run: the orchestrator must see how the run ended
     ;; and not only that it ended.
     (when (equal "usage" type)

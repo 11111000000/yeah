@@ -1,0 +1,28 @@
+{
+  "id": "wave-i51",
+  "title": "the wait marker yields to the first thought",
+  "intent": "The marker of the wait was born as a cure: the live turns of 2026-12-05 were silent for six minutes, and the person cancelled them because silence was the only thing the wire said, so every request-started carried a thought of 'waiting for the provider'. The live sessions of 2026-12-10 showed the other side of the same cure: the marker rode at the top of every Thinking block -- an English line of the kernel in front of the model's own words, the first block the user could not read as thinking -- because the wire of ACP carries no way to replace a thought, and the reasoning of the model now travels live (wave i23/i29), so the marker named a wait that was over before it was sent. The user asked about it twice: 'why two Thinking at the start, the first unreadable' and 'why Thinking after the last answer'. The wave gives the marker a delay of its own: yeah-acp-wait-marker-delay (three seconds by default) -- any journal event of the request cancels the pending marker, a request that answers within the delay never says the provider was waited for, and a request that stays silent past the delay says it then. The cure of 2025-12-05 stays for the provider that is truly silent, and the thinking model shows its own thought first. The check drives a real server in both shapes, and the claim of the road is amended: its old control (narrowing the journal bound of the reasoning) stopped biting when the live wire began to carry the stream and not the journal record -- the amendment names the reason and carries a control that bites.",
+  "touches": [
+    "lib/yeah-acp.el",
+    "tests/checks/check-the-wire-carries-the-road-to-the-answer.el",
+    "spec.json",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "waves/wave-i51.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-wire-carries-the-road-to-the-answer.el",
+    "./scripts/dev check tests/checks/check-replay-carries-the-streamed-answer.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "the-road-to-the-answer-travels-whole"
+  ],
+  "commitment": [],
+  "objection": "The first objection: a provider that answers in two seconds is still waited for, and the delay hides it. The answer: the delay is a defcustom, and a client that wants the marker at once sets it to zero -- the old behaviour is a setting, not a removal; three seconds covers the cadence of the first delta of every model the harness has run. The second objection: the timer is state on the session, and a cancelled marker that still fires lies twice. The answer: any journal event of the request cancels the timer before the marker can travel, and the send of the marker is wrapped so a dead connection does not kill the service. The third objection: the claim of the road is amended, not proven anew. The answer: the amendment names the live evidence and the dead control, moves the definition, and the gate runs the claim again -- the map will hold it only when the check answers with the control biting.",
+  "refuted_by": "a request that answers within the delay still says the provider was waited for, or a request that stays silent past the delay never names the wait, or a reasoning record cut at the old bound of two thousand characters",
+  "note": "Measurements. The check: green in 4.1 s against a real server -- the instant transport answers within the delay of 0.5 s and the wire carries the reasoning of more than three thousand characters whole and no marker of the wait; the silent transport sleeps one second and the wire carries the marker and then the reasoning. The control (the sed that makes the delay huge) turns it red: the silent request no longer names the wait. The old control of the claim (narrowing yeah-turn-reasoning-limit to 100) no longer bites -- verified by hand before the amendment: the live wire carries the stream and not the journal record, so the journal bound does not reach the client. The replay check stays green (the replay carries no marker). The unit suite: 716 of 716 green. The byte-compilation: clean.",
+  "made_by": "codex"
+}
