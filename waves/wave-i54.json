@@ -1,0 +1,24 @@
+{
+  "id": "wave-i54",
+  "title": "the dead control of the coerced dispatch lives again",
+  "intent": "The map of the project carried one claim as inconclusive since the merge 2e263c8: the-dispatch-uses-coerced-args. Its control -- a sed that swapped the let-binding of the coerced arguments -- no longer matched the refactored shape of yeah-tools--check-args, so the control changed nothing and the claim could not be proven however green its check was. The wave gives the check eyes: a probe tool with a number argument records what its handler receives, and the dispatch of the string \"5\" must hand the handler the number 5. The control that drops the coercion now makes the handler see the original string, and the check goes red -- the claim breathes again. The second subject of the hygiene -- the claim budget -- is named and left to the owner: the map counts 66 active claims against a budget of 50, and archiving accepted claims is a decision the agent does not take silently.",
+  "touches": [
+    "tests/checks/check-the-dispatch-uses-coerced-args.el",
+    "spec.json",
+    "waves/wave-i54.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-dispatch-uses-coerced-args.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "the-dispatch-uses-coerced-args"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the claim was green on its verifier, and the map's inconclusive was honest enough. The answer: a claim whose control cannot bite is a claim nobody can refute, and a claim nobody can refute is a comment -- the rule of the method says so; the inconclusive held the map at unknown for a day. The second objection: the probe asserts what the old check asserted by consequence. The answer: the old check only reached the no-path refusal, which fires with or without the coercion -- the live defect (sixty calls lost to strings the handler could not read) was invisible to it; the probe makes the boundary itself the assertion. The third objection: the claim budget is not fixed. The answer: archiving is a lifecycle decision of the owner (mathc archive names who and why); the wave names the number and leaves the decision where it belongs.",
+  "refuted_by": "the handler of a dispatched tool receives the original string where the tool declared a number, or the dispatch of a string that names a number crashes",
+  "note": "Measurements. The check: green in 0.27 s -- the probe handler receives the number 5 from the string \"5\", and the journal-query no-path refusal still holds; the control (the sed that drops the coercion) turns it red in 0.27 s -- the handler receives the string. The map before the wave: the-dispatch-uses-coerced-args inconclusive since merge 2e263c8 (verified by hand: the old control changed nothing, the check stayed green). The unit suite: 716 of 716 green. The byte-compilation: clean. The claim budget the wave leaves to the owner: 66 active claims against the budget of 50 the map names.",
+  "made_by": "codex"
+}

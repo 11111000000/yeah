@@ -59,6 +59,13 @@ these words are named in §4.
   reasoning and no marker, a silent second carries the marker and then
   the reasoning; the control that makes the delay huge turns it red --
   the silent request no longer names the wait).
+- The control of the coerced dispatch bites again: the check records
+  what the handler of a probe receives, and the control that drops the
+  coercion makes it see the original string.  Measured 2026-12-10:
+  `./scripts/dev check tests/checks/check-the-dispatch-uses-coerced-args.el`
+  (green in 0.3 s; the control turns it red in 0.3 s).  The claim was
+  inconclusive since the merge 2e263c8 because the old control no
+  longer matched the refactored code.
 - The system prompt of a session teaches the discipline of its own
   numbers: a claim about the session comes from the journal of that
   session, through `journal-query`.  Measured 2026-12-10:

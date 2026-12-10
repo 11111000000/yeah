@@ -8208,7 +8208,7 @@
       ],
       "falsifier": "the handler receives the original string arguments and crashes with Wrong type argument: number-or-marker-p",
       "register": "fact",
-      "control": "sed -i 's/(let ((coerced (yeah-tools--check-args name spec args)))/(yeah-tools--check-args name spec args)\\n    (let ((coerced args))/' lib/yeah-tools.el",
+      "control": "sed -i 's/(setcar (nthcdr idx coerced) named)/(ignore)/' lib/yeah-tools.el",
       "waiver": null
     },
     {

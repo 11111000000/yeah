@@ -10,14 +10,42 @@
 ;; journal-query because yeah-tools-dispatch called check-args but
 ;; passed the ORIGINAL string arguments to the handler: the model
 ;; sent skip as "72" and the handler received the string.  The
-;; dispatch now uses the coerced arguments.
+;; dispatch uses the coerced arguments, and the check makes the
+;; coercion visible: a probe tool with a number argument records what
+;; its handler receives, and the dispatch of the string "5" must hand
+;; the handler the number 5, not the string.
 
 ;;; Code:
 
+(require 'cl-lib)
 (require 'yeah-tools)
 (require 'yeah-journal-query)
 
-(let ((failures nil))
+(defun yeah-check--probe-handler (cell)
+  "Return a handler that records its argument into CELL."
+  (lambda (value) (setcdr cell value) "ok"))
+
+(let ((failures nil)
+      (seen (cons 0 nil)))
+  (yeah-tools-reset-for-test)
+  (yeah-tools-register
+   (list :name "probe" :description "probe"
+         :input (list (list :name "value" :type 'number))
+         :handler (yeah-check--probe-handler seen)))
+  ;; The model speaks in strings; the tool declares a number.
+  (condition-case err
+      (yeah-tools-dispatch "probe" (list "5"))
+    (error
+     (push (format "the dispatch crashed on a string that names a number: %S"
+                   (cdr err))
+           failures)))
+  (unless (eq 5 (cdr seen))
+    (push (format "the handler received %S, not the number 5: the dispatch passed the original string"
+                  (cdr seen))
+          failures))
+  ;; The shape of the live defect: journal-query with no path refuses
+  ;; by name, coerced or not -- the refusal is the gate, and the check
+  ;; keeps it so the dispatch of a real tool stays covered.
   (condition-case err
       (progn
         (yeah-tools-dispatch "journal-query" (list "" "" "count" "5" nil nil))
