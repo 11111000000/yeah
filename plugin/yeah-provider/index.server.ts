@@ -34,6 +34,7 @@ import {
   yeahUsageNotification,
   yeahUsageRegistry,
 } from "./server/usage";
+import { yeahThinkingNotification } from "./server/thinking";
 import {
   yeahAccountModels,
   yeahCatalogEntries,
@@ -194,6 +195,13 @@ export default function contribute(server: PluginServerContext) {
         // отдаёт его событием `session.usage` — тем, что оркестратор
         // переносит в расход агента.
         notification: yeahUsageNotification(usage),
+      },
+      {
+        // Состояние мышления — словарь ядра: уведомление `yeah/thinking`
+        // ядро шлёт тем, кто объявил `yeah.thinking`, и плагин превращает
+        // его в строку таймлайна, которую оркестратор рисует как «Thinking»
+        // вместо последнего инструмента, который давно закончился.
+        notification: yeahThinkingNotification,
       },
       {
         // Модель сессии меняет ядро: оно публикует модели в ответе

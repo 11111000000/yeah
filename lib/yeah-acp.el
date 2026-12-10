@@ -1200,6 +1200,33 @@ client that does not know them refuses the whole update.  A client asks for
 them in the `_meta' of the capabilities it announced."
   (yeah-acp--meta-capability-p state yeah-acp-usage-capability))
 
+(defun yeah-acp--thinking-events-p (state)
+  "Return non-nil when the client of STATE asked for the thinking of a run.
+The thinking is Yeah's own vocabulary, not the vocabulary of ACP: a client
+that does not know it refuses the whole update.  A client asks for it in
+the `_meta' of the capabilities it announced."
+  (yeah-acp--meta-capability-p state yeah-acp-thinking-capability))
+
+(defun yeah-acp--send-thinking (state thinking)
+  "Send the thinking THINKING of the run to the client of STATE.
+THINKING says whether the run is with the provider or at a tool: a client
+that renders the run by its last tool call shows a read that ended long
+ago while the model thinks, because the wire says nothing in between.  The
+notification is the state and not the words: the reasoning itself travels
+as `agent_thought_chunk', and this method only turns the state into the
+row of the timeline of the orchestrator.
+
+The notification travels only to the clients that asked for the thinking:
+the method is not a method of ACP, and a client that does not know it
+refuses the whole message."
+  (when (yeah-acp--thinking-events-p state)
+    (funcall (yeah-acp--output-for state)
+             (json-serialize
+              (list :jsonrpc "2.0"
+                    :method yeah-acp-thinking-method
+                    :params (list :sessionId (plist-get state :id)
+                                  :state (if thinking "thinking" "ended")))))))
+
 (defun yeah-acp--send-usage-of-turn (state fields)
   "Send the tokens of the turn to the client of STATE.
 FIELDS are the fields of the journal record of the usage: the provider of the
@@ -1239,6 +1266,17 @@ the marker at once, the way the wire behaved before."
 (defun yeah-acp--observe-event (state session type fields id)
   "Send the ACP update of TYPE for journal events of STATE's SESSION."
   (when (eq session (plist-get state :session))
+    ;; The thinking of the run is a state, not a transcript: the request
+    ;; that began says the model is with the provider, and the tool that
+    ;; was called, the answer that arrived and the end of the run say it
+    ;; is not.  A retry ends the thinking of the request that died, and
+    ;; the request that follows begins its own.
+    (cond
+     ((equal type "request-started")
+      (yeah-acp--send-thinking state t))
+     ((member type '("tool-request" "assistant-message" "finish"
+                     "turn-end" "error" "retry"))
+      (yeah-acp--send-thinking state nil)))
     ;; The wait marker yields to the first thought: any journal event of
     ;; the request -- a reasoning delta, an answer, a tool call -- says
     ;; the wire spoke, and a marker that names a wait nobody waits any

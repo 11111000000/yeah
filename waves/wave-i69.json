@@ -1,0 +1,34 @@
+{
+  "id": "wave-i69",
+  "title": "the orchestrator sees the thinking of a run",
+  "intent": "The live turn of 2026-12-10 13:37 (session-3-9c44f5, the Paseo agent 27719f41 'Yeah, познай себя') thought in phases of two and three minutes between batches of tool calls that each settled in a tenth of a second, and the person watched a reading that was over: the words of the reasoning travel as agent_thought_chunk, but the state of the run does not travel at all, and a client that renders the run by its last tool call keeps drawing the read that ended minutes ago. The wave gives the state a wire of its own: yeah/thinking, a vendor notification that travels only to the clients that asked for it in _meta -- a request that began says 'thinking', and the tool that was called, the answer that arrived, the finish, the retry and the end of the run say 'ended'. The plugin of the orchestrator turns the state into one row of the timeline -- a call named 'thinking', running while the kernel says 'thinking' and completed when it says 'ended', one id for the whole session so the state replaces itself -- which Paseo renders as 'Thinking'. The words stay what they were: the reasoning travels as thought chunks, and the state is not the words. The check drives a real server with a model that calls a tool and finishes, proves the state alternates and never stays 'thinking' after the run, and proves the plain client receives nothing.",
+  "touches": [
+    "lib/yeah-acp-vocabulary.el",
+    "lib/yeah-acp.el",
+    "plugin/yeah-provider/shared/vocabulary.ts",
+    "plugin/yeah-provider/server/thinking.ts",
+    "plugin/yeah-provider/index.server.ts",
+    "plugin/yeah-provider/test/thinking.test.ts",
+    "tests/checks/check-the-orchestrator-sees-the-thinking-of-a-run.el",
+    "spec.json",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "waves/wave-i69.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-orchestrator-sees-the-thinking-of-a-run.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "cd plugin/yeah-provider && npm run typecheck && npm test",
+    "./scripts/dev gate-fast",
+    "./scripts/dev map"
+  ],
+  "claims": [
+    "the-orchestrator-sees-the-thinking-of-a-run"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the row of the timeline is a lie of its type -- the thinking is not a tool call, and a client that counts tool calls counts one more. The answer: the row is the vocabulary the orchestrator already renders -- Paseo draws a call named 'thinking' as 'Thinking', the row carries no input and no output, and the state must arrive through a channel the client already knows. The second objection: the state may flip -- 'ended' at the tool, 'thinking' again at the next request. The answer: that is the truth of the run, the row replaces itself through one id, and the alternation is what the check asserts. The third objection: a provider that answers in a second flips the row for nothing. The answer: the flip is two updates on one row, and the check of the wait marker already names the silence the delay hides -- the state says what happened, not how long it lasted.",
+  "refuted_by": "a request that began never tells the client that asked for it, or a run that settled leaves its thinking behind, or the state does not alternate, or the plain client receives the thinking, or the plugin row does not carry the state the kernel sent",
+  "note": "Measurements (2026-12-10, all in this worktree). The check: green in 2.1-2.5 s against a real server -- the states were ('thinking' 'ended' 'thinking' 'ended' 'ended' 'ended'): two requests, the tool between them, the finish and the end of the run, with the repeated 'ended' of the events that all say it. The control (the sed that takes the send of the state out of the kernel) turns it red in 2.5 s: 'the wire carried no thinking of a run'. The plugin: typecheck clean, 90 of 90 tests green (8 of them new). The byte-compilation: clean. The unit suite: 716 of 716 green in 20.9 s. The changed gate first answered unknown at its own limit of 300 s -- the run was stopped after 18 of 54 claims, the map was stale after the week's work -- and the raised limit of the rule paid for the backlog: gate-fast --limit 900 answered 0 in 185.1 s of machine time, the map answered green, and the claim holds with its control proven (3.2 s).",
+  "made_by": "codex"
+}

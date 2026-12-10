@@ -97,5 +97,33 @@ It is not a method of ACP: the tokens of a turn are Yeah's own vocabulary.
 The context of a session travels as `usage_update', which is a part of ACP and
 carries the size of the window -- not the tokens a turn spent.")
 
+(defconst yeah-acp-thinking-key "yeah.thinking"
+  "Key in the `_meta' of the client capabilities that asks for the thinking.
+The thinking of a run: the state that says the model is with the provider and
+not at a tool.  The thinking is Yeah's own vocabulary, and a client that does
+not ask for it is served plain ACP.")
+
+(defconst yeah-acp-thinking-capability
+  (intern (concat ":" yeah-acp-thinking-key))
+  "The key of the announcement of the thinking, as Emacs reads it.
+Emacs parses a JSON object into a property list whose keys are keywords,
+so the key of the announcement is this keyword and not the plain symbol of
+the same name.")
+
+(defun yeah-acp-thinking-capabilities ()
+  "Return the capabilities a client announces to understand the thinking of a run.
+The announcement travels in the `_meta' of the capabilities of the client:
+the thinking is not ACP, so a client that does not ask for it never sees it.
+The plugin of the orchestrator announces it and turns the state into the row
+the orchestrator shows while the model thinks."
+  (list :_meta (list yeah-acp-thinking-capability t)))
+
+(defconst yeah-acp-thinking-method "yeah/thinking"
+  "The method of the notification that carries the thinking of a run.
+It is not a method of ACP: the thinking is Yeah's own vocabulary, and the
+orchestrator learns it through the plugin that translates it into the row
+of the timeline.  The reasoning itself travels as `agent_thought_chunk',
+which is a part of ACP -- this notification is the state, not the words.")
+
 (provide 'yeah-acp-vocabulary)
 ;;; yeah-acp-vocabulary.el ends here

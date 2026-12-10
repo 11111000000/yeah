@@ -771,6 +771,18 @@ the integration with Paseo (docs/PASEO-INTEGRATION.md) and are still open.
   the whole wait (the observation of the owner of 2026-12-08,
   `docs/SESSION-REVIEW-2026-12-08.md`; the repair is named in the section
   "The loop, and the run it starts" above).
+  **The state of the thinking travels since wave i69.**  The words travel as
+  `agent_thought_chunk` (waves i23 and i29), and the state of the run
+  travels as `yeah/thinking`: a request that began says `thinking`, a tool
+  that was called, an answer that arrived, a finish and the end of the run
+  say `ended`, and the notification travels only to the clients that asked
+  for it in `_meta`.  The plugin of the orchestrator turns the state into
+  one row of the timeline -- a call named `thinking`, running while the
+  kernel says `thinking` -- so a client that renders the run by its last
+  tool call draws «Thinking» and not a read that ended minutes ago (the
+  live session of 2026-12-10, session-3-9c44f5, the turn of 13:37).  The
+  claim is `the-orchestrator-sees-the-thinking-of-a-run`, and its control
+  takes the send of the state out of the kernel.
 - The process of the server outlives the agent.  A client that keeps the pipe
   of the server open after the last turn leaves an Emacs process alive, and
   some of those processes burn half a core in a tight loop of userspace: one

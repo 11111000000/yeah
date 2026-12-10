@@ -688,11 +688,13 @@ list:
 - **The wire as an orchestrator sees it.** The `cwd` of a session does not
   reach the tools, the model and the permission profile cannot be changed
   over the wire, and the outcome of a run does not travel in
-  `session/update`. The thinking of the model does not travel as it is
-  produced: the journal records bounded excerpts at the end of a request,
-  and the wire sends "waiting for the provider" as a thought chunk at
-  the start of every request, so a live client watches the placeholder
-  and not the thinking (the observation of the owner, 2026-12-08). The
+  `session/update`. The thinking of the model travels as it is produced
+  (the journal holds the excerpts and the wire carries the stream, waves
+  i23 and i29), and the state of the run travels since wave i69: the
+  kernel says `yeah/thinking` when a request begins and `ended` when a
+  tool is called, an answer arrives or the run settles, and the plugin of
+  the orchestrator turns it into one row of the timeline that a client
+  renders as «Thinking» instead of the last tool call that ended. The
   `mcpServers` of a session are imported since the
   waves 42, 43 and 66, and the live session of 2026-12-07 used them; the
   older text of this line said they are ignored, and it was wrong. The
