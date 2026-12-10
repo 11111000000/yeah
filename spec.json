@@ -8306,6 +8306,30 @@
       "register": "fact",
       "control": "sed -i 's/the evidence of what the run actually did/a guess about what the run did/' lib/yeah-acp.el",
       "waiver": null
+    },
+    {
+      "id": "a-read-of-a-large-file-is-a-window",
+      "text": "A read of a file larger than `yeah-files-read-max-bytes` inserts a window of its first bytes, cut at a whole line, and never the whole file: the insert is bounded before it starts, the metadata names the window with the size of the file and of the window, the note the model reads names the window and says no version token travels with it, and the version token of a windowed read is nil -- a token guards an edit only when it speaks for the whole file.  The live report of 2026-12-10 (Igor Bykov, before the waves of that day): an interactive session that read work log files froze Emacs completely -- keyboard and mouse dead -- because the read inserted the whole file and counted all of its lines in the one thread the interface has.",
+      "scope": [
+        "lib/yeah-files.el",
+        "tests/checks/check-a-read-of-a-large-file-is-a-window.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-read-of-a-large-file-is-a-window.el"
+        }
+      ],
+      "falsifier": "a read of a file past the bound inserts the whole file, or a windowed read carries a version token, or the model reads no note that names the window",
+      "register": "fact",
+      "control": "sed -i 's/(> size (max 1 yeah-files-read-max-bytes))/(> size 999999999999)/' lib/yeah-files.el",
+      "waiver": null
     }
   ]
 }

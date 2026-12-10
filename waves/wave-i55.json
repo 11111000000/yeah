@@ -1,0 +1,28 @@
+{
+  "id": "wave-i55",
+  "title": "a read of a large file is a window",
+  "intent": "The live report of 2026-12-10 (Igor Bykov, before the waves of that day): an interactive session that analyzed work log files froze Emacs completely after about four minutes -- keyboard and mouse dead -- and a restart resumed a run that visibly did nothing for fifty minutes. The transport is asynchronous and the interface stays alive while the model thinks, which is why the freeze surprised a person who knows gptel-agent. The tool layer is not asynchronous: the read tool inserted the whole file into memory and counted all of its lines in the one thread the interface has. The wave bounds the read before it starts: a file past yeah-files-read-max-bytes (eight mebibytes by default) is read as a window of its first bytes, cut at a whole line, so a partial character never reaches the model; the metadata names the window with the sizes of the file and the window; the note the model reads says the read is a window and that no version token travels with it -- a token guards an edit only when it speaks for the whole file, and an edit after a windowed read is not guarded. The trap is written into the trap log (11.27) with the date of the report.",
+  "touches": [
+    "lib/yeah-files.el",
+    "tests/checks/check-a-read-of-a-large-file-is-a-window.el",
+    "spec.json",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "ELISP_BEST_PRACTICES.md",
+    "waves/wave-i55.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-a-read-of-a-large-file-is-a-window.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "a-read-of-a-large-file-is-a-window"
+  ],
+  "commitment": [],
+  "objection": "The first objection: a model that needs line 100000 of a huge log cannot reach it through a window of its first bytes. The answer: it could not reach it honestly before either -- it froze the interface of the person instead -- and the note names the road that reaches further: grep the file for the text and read the match. The second objection: the window carries no version token, so an edit after a windowed read is not guarded. The answer: that is the honest half of the design -- a token computed over a window would refuse every edit as stale, a lie about a change that never happened; the read description already allows an edit without a token, and the model is told which read it holds. The third objection: eight mebibytes can still be a second of counting. The answer: a bound of seconds is a hiccup the interface survives, and the defcustom is the owner's to tune; the freeze of the report was minutes with no bound at all.",
+  "refuted_by": "a read of a file past the bound inserts the whole file, or a windowed read carries a version token, or the model reads no note that names the window",
+  "note": "Measurements. The check: green in 0.2 s on the tree of the wave -- a file past the bound (100 lines against a 500-byte window) is read as a window with the metadata and the note naming it and no version token, and the content ends at a whole line; a file under the bound is read whole with its version token; the control (the sed that makes the window unreachable) turns it red: the read is not marked windowed, the token travels and no note names the window. The unit suite: 716 of 716 green. The byte-compilation: clean. The live episode: the report of Igor Bykov, 2026-12-10, recorded in the trap log 11.27.",
+  "made_by": "codex"
+}

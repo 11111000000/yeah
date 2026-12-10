@@ -29,6 +29,19 @@
 (defconst yeah-files--binary-sniff-length 4096
   "Number of initial characters checked for a NUL byte.")
 
+(defcustom yeah-files-read-max-bytes (* 8 1024 1024)
+  "Maximum bytes the read tool inserts into memory at once.
+A read of a larger file is a window of its first bytes, bounded to whole
+lines, and the window carries no version token: a token guards an edit
+only when it speaks for the whole file.  The live report of 2026-12-10,
+from Igor Bykov, before the waves of that day: an interactive session
+that read work log files froze Emacs completely -- keyboard and mouse dead --
+because the read inserted the whole file and counted all of its lines in
+the one thread the interface has.  A value of zero bounds nothing and
+returns the read to the behaviour that froze."
+  :type 'integer
+  :group 'yeah-files)
+
 (defconst yeah-files--output-limit 32768
   "Maximum number of characters one file tool may hand to the model.
 The bound belongs to the tool: the model asks for a file, or for a list
@@ -140,7 +153,10 @@ nothing holds every path: a run without a workspace has no boundary."
    #'string-lessp))
 
 (defun yeah-files--read (path &optional offset limit)
-  "Read PATH at 1-based line OFFSET, returning at most LIMIT lines."
+  "Read PATH at 1-based line OFFSET, returning at most LIMIT lines.
+A file larger than `yeah-files-read-max-bytes' is read as a window of
+its first bytes, cut at a whole line, and the window carries no version
+token -- an edit that follows it is not guarded."
   (yeah-files--protect
    "read"
    (lambda ()
@@ -154,35 +170,69 @@ nothing holds every path: a run without a workspace has no boundary."
      (let ((canonical (yeah-files--canonical-file path))
            (actual-offset (yeah-files--positive-integer offset 1 "offset"))
            (actual-limit (yeah-files--positive-integer limit 2000 "limit")))
-       (with-temp-buffer
-         (let ((coding-system-for-read 'utf-8-unix))
-           (insert-file-contents canonical))
-         (let* ((total-lines (if (= (point-min) (point-max))
-                                0
-                              (count-lines (point-min) (point-max))))
-                (version (yeah-version-text (buffer-string))))
-           (when (> actual-offset (max 1 total-lines))
-             (user-error "Offset %d exceeds the file's %d lines"
-                         actual-offset total-lines))
-           (goto-char (point-min))
-           (forward-line (1- actual-offset))
-           (let ((start (point)))
-             (forward-line actual-limit)
-             (let* ((end (point))
-                    (truncated (< end (point-max)))
-                    (content (buffer-substring-no-properties start end))
-                    (tick (let ((buffer (find-buffer-visiting canonical)))
-                            (and buffer
-                                 (with-current-buffer buffer
-                                   (buffer-chars-modified-tick)))))
-                    (metadata (list :path canonical
-                                    :offset actual-offset
-                                    :limit actual-limit
-                                    :total-lines total-lines
-                                    :tick tick
-                                    :version version
-                                    :truncated truncated)))
-               (yeah-result-ok content metadata truncated)))))))))
+       (let* ((attributes (file-attributes canonical))
+              (size (and attributes
+                         (or (file-attribute-size attributes) 0)))
+              (windowed (and size
+                             (> size 0)
+                             (> size (max 1 yeah-files-read-max-bytes)))))
+         (with-temp-buffer
+           (let ((coding-system-for-read 'utf-8-unix))
+             (if windowed
+                 ;; The window is bounded before the insert: the freeze
+                 ;; of the interactive session was the insert of the
+                 ;; whole file, not the lines the model asked for.  The
+                 ;; window keeps whole lines and drops the last partial
+                 ;; one, so a cut character never reaches the model.
+                 (insert-file-contents canonical nil 0
+                                       yeah-files-read-max-bytes)
+               (insert-file-contents canonical)))
+           (when (and windowed (> (buffer-size) 0))
+             (goto-char (point-max))
+             (unless (eq (char-before) ?\n)
+               (delete-region (line-beginning-position) (point-max))))
+           (let* ((total-lines (if (= (point-min) (point-max))
+                                   0
+                                 (count-lines (point-min) (point-max))))
+                  (version (and (not windowed)
+                                (yeah-version-text (buffer-string)))))
+             (when (> actual-offset (max 1 total-lines))
+               (user-error
+                (if windowed
+                    (format
+                     "Offset %d exceeds the %d lines of the read window of %s (the file is %d bytes; the read shows its first %d bytes)"
+                     actual-offset total-lines canonical size
+                     yeah-files-read-max-bytes)
+                  (format "Offset %d exceeds the file's %d lines"
+                          actual-offset total-lines))))
+             (goto-char (point-min))
+             (forward-line (1- actual-offset))
+             (let ((start (point)))
+               (forward-line actual-limit)
+               (let* ((end (point))
+                      (truncated (< end (point-max)))
+                      (content (buffer-substring-no-properties start end))
+                      (tick (let ((buffer (find-buffer-visiting canonical)))
+                              (and buffer
+                                   (with-current-buffer buffer
+                                     (buffer-chars-modified-tick)))))
+                      (metadata (append
+                                 (list :path canonical
+                                       :offset actual-offset
+                                       :limit actual-limit
+                                       :total-lines total-lines
+                                       :tick tick
+                                       :version version
+                                       :truncated truncated)
+                                 (when windowed
+                                   (list :windowed t
+                                         :file-size size
+                                         :window-bytes yeah-files-read-max-bytes
+                                         :note (format
+                                                "windowed read: the file is %d bytes and this read shows its first %d bytes (%d lines); no version token -- a later edit is not guarded, use grep to find text beyond the window"
+                                                size yeah-files-read-max-bytes
+                                                total-lines))))))
+                 (yeah-result-ok content metadata truncated))))))))))
 
 (defun yeah-files--glob (pattern &optional directory limit)
   "Find relative paths matching regexp PATTERN below DIRECTORY.
