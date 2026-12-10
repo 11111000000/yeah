@@ -1,0 +1,27 @@
+{
+  "id": "wave-i53",
+  "title": "the session prompt names the discipline of its own numbers",
+  "intent": "The live session of 2026-12-10 (session-2-f0236e, the agent ba8ba722) said in its fourth answer that the journal was cleaned -- one permission-auto record instead of the pairs -- while its own journal held eighty pairs of permission records. The model quoted the claim of wave i47 and did not measure the session it was answering; the turn before it had even counted the pairs with journal-query. The rule of wave i48 made that discipline a law of the reports of the waves; the wave makes it a habit of every session: the system prompt tells the model, before its first word, that a number or a claim about the session it answers comes from the journal of that session, verified through journal-query, and that the journal of the run in front of it is the evidence of what the run actually did -- a document says what the kernel should do, the journal says what the run did.",
+  "touches": [
+    "lib/yeah-acp.el",
+    "tests/checks/check-the-session-prompt-names-the-journal-discipline.el",
+    "spec.json",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "waves/wave-i53.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-session-prompt-names-the-journal-discipline.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "the-session-prompt-names-the-journal-discipline"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the prompt grows, and every token of it is paid in every request. The answer: the discipline is eleven lines, the price of one cheap read of the journal against the repetition of a whole task on numbers the model already had (the live session paid 51,871 input tokens on a retry of work it had done). The second objection: a rule in the prompt is not a guarantee. The answer: it is a habit told before the first word, not a law -- the law of the waves is the claim of wave i48 and stays; the prompt is what the model of every session hears, and the check pins what it hears. The third objection: the text names one live session, and the sessions change. The answer: the live session is the reason the text exists, named the way the docstrings of the kernel name their reasons; the discipline itself is standing.",
+  "refuted_by": "the system prompt of a session names no tool of the journal, or no journal of the session as the source of its own numbers, or says nothing of what the journal is evidence of",
+  "note": "Measurements. The live episode: the fourth answer of session-2-f0236e (14:55) quoted the cleaned journal of the claim of wave i47 while the journal of the same session held 80 permission-request and 80 permission-decision records -- the count is from the journal, taken with the python summary of this analysis on 2026-12-10. The check: green in 0.4 s -- the prompt names journal-query, the journal of the session as the source, and the evidence of what the run actually did; the control (the sed that breaks the evidence phrase) turns it red. The unit suite: 716 of 716 green. The byte-compilation: clean.",
+  "made_by": "codex"
+}

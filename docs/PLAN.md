@@ -449,6 +449,13 @@ reads a resource, and the journal records both calls.
   tools stayed under the budget of the calls and the twenty minutes stayed
   under the deadline.  A caller that wants no such bound passes zero; a
   caller that wants another bound passes it.
+- Since wave i53 the system prompt of a session teaches the discipline
+  of the model's own numbers: a claim about the session it answers
+  comes from the journal of that session, through `journal-query`.  The
+  live session of 2026-12-10 (session-2-f0236e) said its journal was
+  cleaned while its own journal held eighty pairs of permission
+  records -- the model quoted the claim of a wave instead of measuring
+  the run in front of it.
 - Since wave i52 the budget of the output tokens warns before it refuses:
   when the settled output crosses `yeah-turn-output-warning-fraction`
   (0.8 by default) of the budget, the results of the batch that crossed

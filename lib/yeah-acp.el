@@ -622,6 +622,17 @@ permission system judges what the model does with what it reads."
                   (when cut
                     "\n[The conventions were cut at the limit of the harness; read the rest with the `read' tool.]")))))))
 
+(defconst yeah-acp--journal-discipline
+  "A number or a claim about the session you are answering comes from the
+journal of that session: verify it with the tool `journal-query' before you
+write it.  A document may say the kernel behaves a way; the journal of the
+run in front of you is the evidence of what the run actually did -- the
+live session of 2026-12-10 quoted a cleaned journal from a claim while its
+own journal held eighty pairs of permission records."
+  "The discipline of numbers the model states about its own session.
+The claim of wave i48 made the discipline a rule of the waves; this text
+makes it a habit of every session, told before the first word.")
+
 (defun yeah-acp--session-system-prompt (state)
   "Return the model system prompt for the session STATE.
 The model is told where the session lives, because a model that does not
@@ -643,6 +654,7 @@ loses a turn to the guess."
                        "The build mode allows edits and commands inside the session directory: make the change and verify it.")
                       (_
                        "The auto mode allows every tool without a question: work and verify."))))
+          (format "\n%s\n" yeah-acp--journal-discipline)
           (let ((catalog (yeah-skill-catalog (yeah-acp--workspace-root state))))
             (if (and (stringp catalog) (> (length catalog) 0))
                 (format "\n%s\n" catalog)
