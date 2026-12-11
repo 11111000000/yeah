@@ -26,6 +26,22 @@
 (defvar flymake-mode)
 (defvar read-eval)
 
+(defgroup yeah-emacs nil
+  "Introspection and live editor tools."
+  :group 'yeah)
+
+(defcustom yeah-emacs-buffer-read-max-bytes (* 8 1024 1024)
+  "Maximum bytes one answer of `buffer-read' may carry.
+A live buffer larger than this is read as a window of its first bytes,
+cut at a whole line: the rule `read' sets for files (wave i55) applies
+to live buffers too, because a tool answer is not a whole-buffer
+transfer -- the report of 2026-12-11 from Igor Bykov froze a machine
+while an interactive session read a half-megabyte diff, and the buffers
+of that size passed every bound the kernel had.  A value of zero bounds
+nothing."
+  :type 'integer
+  :group 'yeah-emacs)
+
 (defun yeah-emacs--documentation (symbol)
   "Return bounded documentation and source metadata for SYMBOL."
   (let* ((kind (cond ((fboundp symbol) "function")
@@ -120,7 +136,10 @@ KIND is `function', `variable', `source' or `apropos' (the default is
 (defun yeah-emacs-buffer-read (name &optional offset limit widen)
   "Read live buffer NAME by lines and return its modification tick.
 OFFSET is 1-based and LIMIT defaults to 2000 lines.  WIDEN non-nil explicitly
-permits reading beyond the current narrowing."
+permits reading beyond the current narrowing.  A buffer larger than
+`yeah-emacs-buffer-read-max-bytes' is read as a window of its first
+bytes, cut at a whole line: the answer of the tool stays bounded no
+matter what the live buffer holds."
   (let ((offset (or offset 1))
         (limit (or limit 2000))
         (buffer (get-buffer name)))
@@ -134,6 +153,10 @@ permits reading beyond the current narrowing."
         (save-restriction
           (when widen (widen))
           (let* ((tick (buffer-chars-modified-tick))
+                 (buffer-size (position-bytes (point-max)))
+                 (windowed (and (> yeah-emacs-buffer-read-max-bytes 0)
+                                (> buffer-size
+                                   yeah-emacs-buffer-read-max-bytes)))
                  (total (count-lines (point-min) (point-max)))
                  (start (save-excursion
                           (goto-char (point-min))
@@ -142,12 +165,47 @@ permits reading beyond the current narrowing."
                  (end (save-excursion
                         (goto-char start)
                         (forward-line limit)
-                        (point))))
+                        (point)))
+                 ;; The window is applied before the substring exists:
+                 ;; the bound of the answer is the bound of the work.
+                 ;; The bound speaks bytes, so the cut goes through byte
+                 ;; positions, and the window keeps whole lines -- the
+                 ;; partial line that the cut splits is dropped.
+                 (end (if windowed
+                          (save-excursion
+                            (goto-char
+                             (min end
+                                  (byte-to-position
+                                   (+ (position-bytes start)
+                                      yeah-emacs-buffer-read-max-bytes))))
+                            (if (bolp)
+                                (point)
+                              (max start (line-beginning-position))))
+                        end))
+                 ;; A line that is itself longer than the window cannot
+                 ;; be cut at a whole line: the bound still answers, and
+                 ;; the answer carries the first bytes of that line.
+                 (end (if (and windowed (<= end start))
+                          (byte-to-position
+                           (+ (position-bytes start)
+                              yeah-emacs-buffer-read-max-bytes))
+                        end))
+                 (truncated (< end (point-max)))
+                 (metadata (append
+                            (list :buffer name :offset offset :limit limit
+                                  :total-lines total :tick tick
+                                  :truncated truncated)
+                            (when windowed
+                              (list :windowed t
+                                    :buffer-size buffer-size
+                                    :window-bytes yeah-emacs-buffer-read-max-bytes
+                                    :note (format
+                                           "windowed buffer read: the buffer is %d bytes and this read shows its first %d bytes; the window carries whole lines only"
+                                           buffer-size
+                                           yeah-emacs-buffer-read-max-bytes))))))
             (yeah-result-ok
              (buffer-substring-no-properties start end)
-             (list :buffer name :offset offset :limit limit
-                   :total-lines total :tick tick
-                   :truncated (< end (point-max)))))))))))
+             metadata truncated))))))))
 
 (defun yeah-emacs-diagnostics (&optional path)
   "Return Flymake diagnostics for PATH or the current buffer.
