@@ -100,5 +100,70 @@
         (ignore-errors (delete-directory spool t))
         (ignore-errors (delete-directory reports t))))))
 
+(ert-deftest yeah-debug-traces-text-carries-the-report ()
+  "The text road and the file road carry the same report."
+  (let ((spool (make-temp-file "yeah-debug-text" t))
+        (reports (make-temp-file "yeah-debug-text-out" t))
+        (report nil)
+        (text nil))
+    (unwind-protect
+        (progn
+          (let ((yeah-debug-directory spool))
+            (yeah-debug-record-on)
+            (condition-case nil
+                (signal 'error (list "the text road error"))
+              (error nil))
+            (yeah-debug-record-off)
+            (setq text (yeah-debug-traces-text)
+                  report (yeah-debug-dump-traces reports)))
+          (let ((file-text (with-temp-buffer
+                             (insert-file-contents report)
+                             (buffer-substring-no-properties
+                              (point-min) (point-max)))))
+            (should (equal file-text text))
+            (should (string-match-p "the text road error" text))
+            (should (string-match-p "Yeah flight recorder" text))))
+      (progn
+        (yeah-debug-record-off)
+        (ignore-errors (delete-directory spool t))
+        (ignore-errors (delete-directory reports t))))))
+
+(ert-deftest yeah-debug-recorder-tool-answers-the-run ()
+  "The tool arms, answers the status and disarms the recorder."
+  (let ((spool (make-temp-file "yeah-debug-tool" t)))
+    (unwind-protect
+        (let ((yeah-debug-directory spool))
+          (let ((arm (yeah-debug-recorder-tool "arm")))
+            (should (plist-get arm :ok))
+            (should yeah-debug--armed))
+          (condition-case nil
+              (signal 'error (list "the tool unit error"))
+            (error nil))
+          (let ((status (yeah-debug-recorder-tool "status")))
+            (should (plist-get status :ok))
+            (should (string-match-p "armed" (plist-get status :content)))
+            (should (string-match-p "1 trace" (plist-get status :content))))
+          (let ((traces (yeah-debug-traces-tool)))
+            (should (plist-get traces :ok))
+            (should (string-match-p "the tool unit error"
+                                    (plist-get traces :content))))
+          (let ((off (yeah-debug-recorder-tool "off")))
+            (should (plist-get off :ok))
+            (should-not yeah-debug--armed))
+          (should-error (yeah-debug-recorder-tool "bogus")))
+      (progn
+        (yeah-debug-record-off)
+        (ignore-errors (delete-directory spool t))))))
+
+(ert-deftest yeah-debug-tools-have-the-documented-shape ()
+  "The debug tools carry their names, risks and handlers."
+  (let* ((specs (yeah-debug-tools))
+         (names (mapcar (lambda (spec) (plist-get spec :name)) specs)))
+    (should (equal '("debug_recorder" "debug_traces") names))
+    (dolist (spec specs)
+      (should (stringp (plist-get spec :description)))
+      (should (member (plist-get spec :risk) '("session" "read")))
+      (should (functionp (plist-get spec :handler))))))
+
 (provide 'test-yeah-debug)
 ;;; test-yeah-debug.el ends here

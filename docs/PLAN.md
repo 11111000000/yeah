@@ -680,8 +680,15 @@ What stays open on this report:
   asynchronous error that outlived its turn owns the spool alone.
   The open work of the observation road: the arm of the recorder from
   the attached placement through the bridge and the tool that reads
-  the trace (the report of the later wave), and the fix of the
-  gptel sentinel only after a live trace names it.
+  the trace, and the fix of the gptel sentinel only after a live
+  trace names it.  **Built on 2026-12-11 (wave i94).**  The tools
+  `debug_recorder' and `debug_traces' arm the recorder and read its
+  report without a question, and the bridge of the attached placement
+  carries the report back with one expression,
+  `(yeah-debug-traces-text)'.  What stays open: the live report of
+  Igor Bykov -- arm the recorder in his Emacs through the bridge,
+  let the error happen, read the trace, and fix the gptel sentinel
+  the trace names.
 
 **The internal sandbox (new process, decided 2026-12-08).**
 

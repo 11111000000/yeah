@@ -1,0 +1,28 @@
+{
+  "id": "wave-i94",
+  "title": "the debug tools: the model reads the flight recorder itself",
+  "intent": "The flight recorder of wave i92 captured the trace, and the person of the live report still had to paste it by hand: the model had no road to the recorder, and the tester was the courier of a debug log.  The wave gives the model that road.  The tools `debug_recorder' and `debug_traces' arm the recorder and read its report without a question -- the arm changes the observation of the session and nothing else, so its risk is the session, and the read is a read.  The report travels as one string (`yeah-debug-traces-text'), the same text the file of the dump carries, so the bridge of the attached placement evaluates one expression and the whole report comes back: the person answers a question instead of pasting a log, and the model diagnoses the Emacs it runs in -- the fixed point the Y metaphor names as a goal, reached here on one small road.",
+  "touches": [
+    "lib/yeah-debug.el",
+    "lib/yeah-builtins.el",
+    "spec.json",
+    "tests/unit/test-yeah-debug.el",
+    "tests/checks/check-the-model-reads-the-flight-recorder-through-tools.el",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "waves/wave-i94.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-model-reads-the-flight-recorder-through-tools.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [
+    "the-model-reads-the-flight-recorder-through-tools"
+  ],
+  "commitment": [],
+  "objection": "The first objection: a tool that arms a hook of the kernel is a tool that changes the machine.  The answer: it changes the observation of the session and nothing else -- the risk of the arm is `session' like the tools of the task list, the spool is bounded and redacted, and the check measures the signal still reaching its handlers.  The second objection: the model could read the spool with `read' and arm the hook with `bridge__eval' without new tools.  The answer: it could, the way a person could debug with `debug-on-signal' by hand -- the tools name the road, bound it and describe it to the model, and a name is what a permission rule can approve.  The third objection: the fake bridge program answers a canned string.  The answer: the fake stands at the documented boundary of the bridge (a program that answers the printed value of an expression); the behavior of the real attached Emacs is the subject of the checks of waves i92 and i93, and the unit under test here is the composition: the expression the road asks for and the decode of what comes back.",
+  "refuted_by": "the arm needs a question or fails, or the traces answer carries no trace, or the bound run journals no error event, or the bridge road carries no report back, or a bogus action answers success",
+  "note": "Measurements (2026-12-11).  The check: green in 0.35 s -- the arm answers a structured result, a signal between the arm and the read reaches the answer of `debug_traces' with the symbol, the data and the frames, the bound run journals one error event of the same signal, a bogus action is refused, and the fake bridge program receives the expression `(yeah-debug-traces-text)' and its printed answer comes back decoded.  The control (the sed that empties the traces answer) turns it red with the trace and the frames missing.  The unit suite of the file: 8 of 8 green (the text road and the file road carry the same report; the tools carry their names, risks and handlers).",
+  "made_by": "codex"
+}
