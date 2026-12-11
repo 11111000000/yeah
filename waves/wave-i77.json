@@ -1,0 +1,27 @@
+{
+  "id": "wave-i77",
+  "title": "the version has one source",
+  "intent": "The tag v0.11.0 bumped none of the four places that carry the version of the kernel (VERSION, README, site/index.html, the Version header of lib/yeah.el), and the files and the tags disagreed. The model asked to release a tag spent 8 min 45 s on the archaeology of that contradiction (session-2-18cb68, turn 2, 2026-12-11) and never released it. The wave makes the VERSION file the one source: scripts/dev version prints it, the header of lib/yeah.el carries it, and the newest version-shaped string of the README and of the site is it -- older mentions are history, and no file may be newer than the source. A check walks every place, so the next release bumps one file and the disagreement cannot return silently.",
+  "touches": [
+    "scripts/dev",
+    "tests/checks/check-the-version-has-one-source.el",
+    "spec.json",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "waves/wave-i77.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-version-has-one-source.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "the-version-has-one-source"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the version is already consistent today, so the check changes nothing. The answer: it is consistent because no release happened since the drift -- the tag v0.11.0 already disagrees with every file, and the next release multiplies the risk; the check is the door that keeps the one source honest through the releases that follow. The second objection: the README legitimately names older releases. The answer: the rule agrees -- the newest version of the README must be the source and older mentions are history; the check compares by the order of Emacs, not by the count of mentions. The third objection: a script that prints the version is decoration. The answer: it is the reader of the source for every tool that needs the version -- the release procedure of the next wave bumps the file and every consumer reads it through one door.",
+  "refuted_by": "a file names a version that differs from the VERSION file, or a place carries a version newer than the source, or scripts/dev version prints something else",
+  "note": "Measurements. The check: green in 0.2 s on the tree of the wave -- the source is 0.10.2, the header of lib/yeah.el carries it, scripts/dev version prints it, and the newest version of the README (three mentions of 0.10.2 beside the history of 0.8.0, 0.9.0 and 0.10.1) and of the site (nine mentions) is it; the control (the sed that lifts the status line of the README to 0.10.3) turns it red in 0.2 s. The unit suite: 716 of 716 green. The byte-compilation: clean.",
+  "made_by": "codex"
+}
