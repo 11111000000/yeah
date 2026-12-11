@@ -9069,7 +9069,7 @@
       ],
       "falsifier": "a regexp of lib/ is malformed, uses deprecated syntax or is flagged by relint",
       "register": "fact",
-      "control": "printf '(defconst yeah-control-broken-regexp \"[a-\")\\n' > lib/yeah-control-broken-regexp.el",
+      "control": "sed -i 's|directory-files-recursively root \"\" nil|directory-files-recursively root \"[a-\" nil|' lib/yeah-skill.el",
       "waiver": null
     }
   ]
