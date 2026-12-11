@@ -1,27 +1,31 @@
 {
   "id": "wave-i86",
-  "title": "the read of a live buffer carries the byte window the read of a file carries",
-  "intent": "The report of 2026-12-11 from Igor Bykov: an attached session froze while it read a half-megabyte diff -- the timer stopped, the keyboard answered nothing, and the person waited out the freeze.  The read tool has carried a window since wave i55, but its sibling `buffer-read' had no byte bound at all: a limit of lines bounds nothing when the lines themselves hold the megabytes, and the live buffers of the editor are exactly where the big texts live.  The wave gives the live-buffer read the rule the file read carries: a buffer larger than `yeah-emacs-buffer-read-max-bytes' (8 MiB by default) is a window of its first bytes, cut at a whole line, with the metadata that names the window and the note the model reads; a line that is itself longer than the window is answered by its first bytes -- the bound beats the aesthetics of a whole line.",
+  "title": "the tool say: progress notes the model tells the person",
+  "intent": "The other agents keep the person informed while they work: one short sentence between the steps, in the language of the person's question, and the full answer only when the work is done. The live sessions of Yeah had no road for that sentence -- every word on the message channel was taken for the answer, so a model that wanted to say what it was doing either stayed silent for minutes or ended its run on a note. The wave gives the model the tool `say': the note travels the journal as an assistant-message marked `:progress', the wire of ACP carries it as part of the transcript, and the delivery guard of the finish counts it as exactly what it is -- a note about the work, never the answer of the work. The discipline of the answer names the road: progress through `say', the answer as the text of the message.",
   "touches": [
-    "lib/yeah-emacs.el",
+    "lib/yeah-say.el",
+    "lib/yeah-builtins.el",
+    "lib/yeah-events.el",
+    "lib/yeah-approval.el",
+    "lib/yeah-turn.el",
+    "lib/yeah-acp.el",
     "spec.json",
-    "tests/unit/test-yeah-emacs.el",
-    "tests/checks/check-buffer-read-windows-a-large-buffer.el",
-    "docs/PLAN.md",
+    "tests/checks/check-a-progress-note-is-not-an-answer.el",
     "docs/STATUS.md",
+    "docs/PLAN.md",
     "waves/wave-i86.json"
   ],
   "checks": [
-    "./scripts/dev check tests/checks/check-buffer-read-windows-a-large-buffer.el",
+    "./scripts/dev check tests/checks/check-a-progress-note-is-not-an-answer.el",
     "./scripts/dev ert tests/unit/*.el",
     "./scripts/dev byte-compile-all"
   ],
   "claims": [
-    "buffer-read-carries-a-byte-window"
+    "a-progress-note-never-counts-as-delivered-words"
   ],
   "commitment": [],
-  "objection": "The first objection: the window of a buffer read breaks the tick-guarded edit -- the model reads part of the buffer and edits what it never saw.  The answer: the window carries the same note the file window carries, and the tick answers for the buffer, not for the answer; an edit of a windowed read is the risk the edit permission already names.  The second objection: 8 MiB is no bound for a half-megabyte diff -- the freeze survived it.  The answer: honest -- the window is the same rule, not the cure of that freeze; the cures of the report of 2026-12-11 are the display bound of wave i88, the refresh skip of wave i89 and the stall record of the work the plan holds, and the window closes the one road that carried no bound at all.",
-  "refuted_by": "a buffer-read past the bound returns the whole buffer, or a windowed answer carries no note, or the unit suite of the file read breaks",
-  "note": "Measurements.  The check: green in 0.18 s -- the windowed read, the whole read, the line-longer-than-the-window read.  The control (the sed that turns the window application off) turns it red in 0.17 s with three failures: the windowed read is not bounded, does not say it is truncated, and the line past the bound is not answered by its first bytes.  The unit suite of the file: 11 of 11 green.",
+  "objection": "The first objection: the say call spends a roundtrip on words that are not the work. The answer: the other agents spend the same roundtrip, and the person who watches the spinner for minutes without a word cancels the run -- the live sessions of 2026-12-11 lost whole runs to the silence. The second objection: a chatty model says a note after every tool call. The answer: the discipline of the prompt bounds it -- one sentence between the steps of long work; the note is cheap and the transcript keeps it. The third objection: the note's mark is a convention the next wave may forget. The answer: the delivered-text predicate is the one road the guard reads, and the mark is checked in the predicate itself, not in a convention.",
+  "refuted_by": "a progress note counts as the delivered words of the run, or the say call needs a question, or the note does not reach the transcript",
+  "note": "Measurements. The check: green in 0.504 s on the tree of the wave -- the say call runs without a question (the journal-write road), the note lands on the transcript as :progress, the finish after the note is refused with the truth, the run after the refusal delivers the composition from thinking. The control (the sed that removes the :progress mark from the say write -- the note becomes a plain assistant-message and buys the verdict) turns it red in 0.362 s with four failures, the first naming the bought verdict. The unit suite: 717 of 717 green. The byte-compilation: clean. The checkdoc: clean.",
   "made_by": "codex"
 }

@@ -290,12 +290,14 @@ changes nothing, so there is nothing to ask about."
                           (plist-get request :action)))))
 
 (defconst yeah-approval-journal-actions
-  '("todo_add" "todo_update")
+  '("todo_add" "todo_update" "say")
   "Actions that write only into the journal of the run.
 The list of the tasks of the run is a part of the journal of the run, and
 the journal of the run is the bookkeeping of the run itself: a note the run
 writes to itself changes nothing outside the run, and there is nothing to
-ask about it.
+ask about it.  The note of the `say' tool is the same kind of write: the
+progress the model tells the person lands in the transcript of the run and
+changes nothing outside it.
 
 The rules still decide what they name, and an explicit refusal stays a
 refusal.")

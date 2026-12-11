@@ -1666,6 +1666,10 @@ the letter as words."
   (cl-some
    (lambda (record)
      (and (equal "assistant-message" (plist-get record :type))
+          ;; A note about the progress of the work (wave i86) is part
+          ;; of the transcript and is never the answer of the work:
+          ;; the guard demands the words of the answer itself.
+          (not (plist-get record :progress))
           (equal (yeah-turn-id turn) (plist-get record :run_id))
           (stringp (plist-get record :payload))
           (>= (length (plist-get record :payload))

@@ -713,7 +713,12 @@ the answer itself: a person who reads only the message must receive the
 whole answer.  The summary of the `finish' tool is a short report of the
 run, not the place for the answer -- the live session of 2026-12-10
 answered a Russian question with an English summary over a full answer
-that lived only in its thinking."
+that lived only in its thinking.  While the work takes more than one
+step, keep the person informed: one short sentence through the `say'
+tool between the steps, in the language of their question -- a progress
+note is part of the transcript and never counts as the answer; the
+answer itself is written as the text of your message when the work is
+done."
   "The discipline of the answer the model owes the person.
 The wire carries two channels: the thought is the road, and the message
 is the answer.  A model that answers inside its thinking leaves the

@@ -140,6 +140,15 @@ reading is still open is decided by `docs/PLAN.md` §17.1 (the
   `./scripts/dev check tests/checks/check-a-stray-token-never-reaches-the-person.el`
   (green in 0.6 s; the control that zeroes the threshold turns it red
   with the letters on the wire).
+- Progress notes travel their own road (wave i91): the tool `say`
+  journals one short sentence about the run's progress as an
+  assistant-message marked `:progress`, the wire of ACP carries it as
+  part of the transcript, and the delivery guard of the finish counts
+  it as exactly what it is -- a note about the work, never the answer
+  of the work.  Measured 2026-12-11:
+  `./scripts/dev check tests/checks/check-a-progress-note-is-not-an-answer.el`
+  (green in 0.5 s; the control that removes the mark turns it red
+  with the note buying the verdict).
 - The finish guard refuses twice before it delivers the road: the
   second finish without words is answered with the synthesis demand --
   write the composed answer NOW as the plain text of the message, no
