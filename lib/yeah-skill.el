@@ -208,7 +208,7 @@ SKILL.md itself is not a resource: it is the instructions of the skill.
 Hidden files are not resources either; a skill that wants a file to be
 read names it in its instructions."
   (let ((files nil))
-    (dolist (file (directory-files-recursively root "." nil))
+    (dolist (file (directory-files-recursively root "" nil))
       (let ((relative (file-relative-name file root)))
         (when (and (not (string-equal relative "SKILL.md"))
                    (not (string-prefix-p "." relative)))

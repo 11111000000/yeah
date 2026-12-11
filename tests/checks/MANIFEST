@@ -1,3 +1,4 @@
 tests/checks/check-the-chat-view-never-shows-a-raw-plist.el
 tests/checks/check-the-demo-ships-its-own-kernel.sh
 tests/checks/check-the-site-frames-show-the-current-visual.sh
+tests/checks/check-package-lint.el

@@ -4583,3 +4583,51 @@ and created the annotated tag with the release note above.  The whole
 mechanical part took 187 ms of the version check inside a command that
 returned in under three seconds; the push stays with the caller, as
 the procedure says.
+The relint canary of lib/ (wave of 2026-12-11, the branch
+feat/elisp-qa-canaries).  The claim `lib-passes-relint` binds
+`tests/checks/check-lib-passes-relint.el`: every regexp of lib/
+is valid and follows current practice, and relint refuses a
+diagnostic.  The canary found two warnings on its first run and
+the tree answers clean:
+
+```sh
+./scripts/dev check tests/checks/check-lib-passes-relint.el
+# relint: 79 files, 0 diagnostics
+# exit 0
+```
+
+The control rewrites the empty resource matcher of
+`lib/yeah-skill.el` into a broken character alternative, and the
+canary refuses it with a real diagnostic; the restored tree
+answers green again:
+
+```sh
+sed -i 's|directory-files-recursively root "" nil|directory-files-recursively root "[a-" nil|' lib/yeah-skill.el
+./scripts/dev check tests/checks/check-lib-passes-relint.el
+# relint: yeah-skill.el:211: error: In call to directory-files-recursively: Unterminated character alternative
+# exit 1
+```
+
+Two lessons of the day, both measured.  A control that creates a
+new file reaches nothing in the copy of the control-reach
+checker -- the claim answered inconclusive until its control
+mutated a named file (the checker names the rule: `tests/checks/
+check-every-control-reaches-its-subject.sh`).  And the runner of
+the method runs a check in a copy whose HOME is the copy, so the
+lint checks find the linters through the home of the real user
+of the passwd; with a foreign HOME the check answers green:
+
+```sh
+HOME=/tmp/fake-home-for-yeah ./scripts/dev check tests/checks/check-lib-passes-relint.el
+# relint: 79 files, 0 diagnostics
+# exit 0
+```
+
+The merge gate of the branch: `YEAH_CHECK_TIMEOUT=300
+./scripts/dev gate-fast --limit 900` answered 0 with the
+negative control proven by the run itself ("lib-passes-relint:
+pass / negative control proven (subject changed; verifier
+failed)"), and `./scripts/dev map` answered 0.  The Emacs-stands
+claim needs a check limit above the default 120 seconds on this
+host (the four stands take about 150 seconds), which the raised
+YEAH_CHECK_TIMEOUT of the merge gate paid.

@@ -418,6 +418,16 @@ four turns, model zai_3/glm-5.3).  The open work, in order:
   the answer is the text of the message in the language of the
   question, the thinking is the road, and the summary of `finish` is a
   short report of the run.
+- the package-lint canary of lib/ stays dormant until the packaging
+  wave: the skeleton of the check is
+  `tests/checks/check-package-lint.el` and it answers 2 (blocked) when
+  package-lint is not on the load path, because package-lint is
+  distributed by MELPA, not by GNU ELPA, and the kernel does not carry
+  the headers of a package yet (`docs/ENGINEERING.md` §10 names the
+  run of checkdoc/package-lint as the work of the packaging wave).
+  The wave that introduces the headers adds the claim with a control,
+  wires `scripts/elint-install` to the MELPA archive and activates the
+  check in the map.
 
 **The release that had no procedure (the live session of 2026-12-11).**
 
