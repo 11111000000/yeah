@@ -8,6 +8,14 @@ measured about that hour, what the morning plan
 evidence names as the next work.  Every number carries its timestamp and its
 command; a number without them is a memory.
 
+> **A reading of a past tree.** This document describes the kernel and
+> the session as they stood on the date it names, not the current
+> version.  The defects and numbers it names may have been repaired or
+> changed by later waves, and new ones may have arrived: whether work is
+> open now is read from `docs/PLAN.md` §17.1 (the «Repaired on…» marks),
+> `docs/STATUS.md`, and the map of the current tree (`./scripts/dev map`),
+> not from this document.
+
 ## Where the error text comes from
 
 The sentence is not Yeah's.  It is the verdict of Paseo's agent-manager

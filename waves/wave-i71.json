@@ -1,0 +1,38 @@
+{
+  "id": "wave-i71",
+  "title": "the readings of the past say they are readings of the past",
+  "intent": "A session review, an incident report, a gap analysis and a quality plan describe the kernel of their date, not the current version: the live session of 2026-12-10 (session-2-4ac805) found four defects, and the waves i65-i68 of the same evening repaired all four -- a new agent that reads the review without a banner could plan work that no longer exists, or trust a number the current tree no longer reproduces. The wave puts one banner on every document of the family (twelve files: five session reviews, the review of 2026-11-15, the gaps and the improvements, the agent and harness quality plans, the transport incident, the trends and the context-window report): «Чтение прошлого дерева» or «A reading of a past tree», naming docs/PLAN.md §17.1 with its «Repaired on…» marks, docs/STATUS.md and the map of the current tree as the place where openness is decided. The review of 2026-12-10 itself now says that its four defects were repaired by the waves i65-i68; STATUS.md §2 says that its items are dated snapshots and not promises; the entry point of the repository tells every agent the rule before the agent opens a single reading.",
+  "touches": [
+    "docs/REVIEW-2026-11-15.md",
+    "docs/SESSION-REVIEW-2026-12-03.md",
+    "docs/SESSION-REVIEW-2026-12-07.md",
+    "docs/SESSION-REVIEW-2026-12-08.md",
+    "docs/SESSION-REVIEW-2026-12-10.md",
+    "docs/GAPS-2026-11.md",
+    "docs/IMPROVEMENTS-2026-12-03.md",
+    "docs/AGENT-QUALITY-PLAN.md",
+    "docs/TRENDS-2026-11.md",
+    "docs/CONTEXT-WINDOW-REPORT.ru.md",
+    "docs/HARNESS-QUALITY-PLAN-2026-12-08.md",
+    "docs/TRANSPORT-INCIDENT-2026-12-08.md",
+    "AGENTS.md",
+    "docs/STATUS.md",
+    "tests/checks/check-the-readings-of-the-past-are-marked-as-past.el",
+    "spec.json",
+    "waves/wave-i71.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-readings-of-the-past-are-marked-as-past.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "the-readings-of-the-past-are-marked-as-past"
+  ],
+  "commitment": [],
+  "objection": "The first objection: every document of the family already carries its date, and a careful reader can derive the rest. The answer: the date says when the reading was made, not that the kernel has moved since; the banner says both, and the live risk is an agent (not a person) that reads the review mechanically -- the entry point now tells it the rule before the first file. The second objection: a banner is prose, and prose cannot hold a line. The answer: the banner has a claim with a control that bites -- the check walks the twelve files of the family, and the sed that deletes one banner turns it red; a new reading that lands without the banner breaks the check the same way. The third objection: the review of 2026-12-10 was written by the same agent that repaired its defects, so the repair note is self-praise. The answer: the repairs are not claimed by the note -- they are the claims of the waves i65-i68, each with its own check and control, and the note only points at them; the map, not the prose, is the arbiter.",
+  "refuted_by": "a reading of the family carries no mark of the past tree, or its mark names neither the plan of open work nor the map, or a new reading lands without the banner",
+  "note": "Measurements. The check: green in 0.1 s on the tree of the wave -- each of the twelve readings carries its banner and names PLAN.md §17.1 and the map; the control (the sed that deletes the banner of GAPS-2026-11.md) turns it red in 0.1 s with the path of the unmarked reading. The unit suite: 716 of 716 green. The byte-compilation: clean. The standing number after the wave: the fixed-point share is 5 of 59 marked waves, 8.5% (sh scripts/fixed-point-share, 2026-12-11) -- the wave itself is made outside Yeah, so it is counted in the denominator and lowers the share it reports.",
+  "made_by": "codex"
+}

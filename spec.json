@@ -8668,6 +8668,43 @@
       "register": "judgment",
       "control": "sed -i 's/at least 19 of 23 tasks and at least/at least 23 of 23 tasks and at least/' bench/README.md",
       "waiver": null
+    },
+    {
+      "id": "the-readings-of-the-past-are-marked-as-past",
+      "text": "Every session review, incident report, gap analysis and quality plan in docs/ carries the banner of the past tree -- «Чтение прошлого дерева» or «A reading of a past tree» -- which says that the document describes the kernel and the session of its date and not the current version, and names `docs/PLAN.md` §17.1 (the «Repaired on…» marks), `docs/STATUS.md` and the map of the current tree as the place where openness is decided. The live session of 2026-12-10 (session-2-4ac805) found four defects that the waves i65-i68 repaired the same evening; a new agent that reads a review without its banner could plan work that no longer exists, or trust a number the current tree no longer reproduces.",
+      "scope": [
+        "docs/REVIEW-2026-11-15.md",
+        "docs/SESSION-REVIEW-2026-12-03.md",
+        "docs/SESSION-REVIEW-2026-12-07.md",
+        "docs/SESSION-REVIEW-2026-12-08.md",
+        "docs/SESSION-REVIEW-2026-12-10.md",
+        "docs/GAPS-2026-11.md",
+        "docs/IMPROVEMENTS-2026-12-03.md",
+        "docs/AGENT-QUALITY-PLAN.md",
+        "docs/TRENDS-2026-11.md",
+        "docs/CONTEXT-WINDOW-REPORT.ru.md",
+        "docs/HARNESS-QUALITY-PLAN-2026-12-08.md",
+        "docs/TRANSPORT-INCIDENT-2026-12-08.md",
+        "AGENTS.md",
+        "docs/STATUS.md",
+        "tests/checks/check-the-readings-of-the-past-are-marked-as-past.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "low",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-readings-of-the-past-are-marked-as-past.el"
+        }
+      ],
+      "falsifier": "a reading of the family carries no mark of the past tree, or its mark names neither the plan of open work nor the map, or a new reading lands without the banner",
+      "register": "fact",
+      "control": "sed -i '/Чтение прошлого дерева/d' docs/GAPS-2026-11.md",
+      "waiver": null
     }
   ]
 }
