@@ -16,8 +16,13 @@ JSONL journal. The introduction is in `README.md`, the normative design in
 
 ## 2. What works
 
-Each area below says what the code does today. The checks that stand behind
-these words are named in §4.
+Each area below says what the code does on the date its measurement names,
+not what it is guaranteed to do on a newer tree: a wave that lands after a
+measurement can change the behaviour it measured, and a claim of this file
+is a dated snapshot and not a promise. The checks that stand behind these
+words are named in §4; the refresh is §5; whether a defect of an older
+reading is still open is decided by `docs/PLAN.md` §17.1 (the
+«Repaired on…» marks) and the map of the current tree, not by the reading.
 
 ### The kernel and a turn
 

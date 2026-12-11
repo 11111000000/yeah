@@ -327,6 +327,14 @@ Every verb: mathc help mathc init mathc goal mathc add mathc run mathc map mathc
 - `docs/SESSION-REVIEW-2026-12-03.md` — the review of the live session
   «Проанализируй Этот проект»: the same task died of context overflow on
   2026-11-30 and completed on 2026-12-03 on the code of the waves 151–157.
+- Every session review, incident report, gap analysis and quality plan in
+  `docs/` is **a reading of a past tree**: it describes the kernel as it
+  stood on the date in its title, not the current version. The defects it
+  names may have been repaired by later waves (§17.1 carries the
+  «Repaired on…» marks) or replaced by new ones; before treating any of
+  them as open work, check the current `docs/STATUS.md` and
+  `./scripts/dev map`, and never copy a defect from an old reading into a
+  new plan without that check.
 - `ELISP_BEST_PRACTICES.md` §11 — the trap log of the kernel.
 - The warnings narrative of the previous entry point lives in git history at
   `AGENTS.md` of 9445f4d and earlier; the waves live in `waves/*.json` and
