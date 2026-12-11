@@ -112,6 +112,14 @@ reading is still open is decided by `docs/PLAN.md` §17.1 (the
   `./scripts/dev check tests/checks/check-a-release-follows-one-procedure.el`
   (green in 0.7 s; the control that removes the refusal of a dirty
   tree turns it red).
+- A run does not pay the provider for a repeat it already holds: a
+  reading bash command that settled is remembered with the mutating
+  calls of its moment, and an exact repeat with no mutation in between
+  is refused with the truth (the answer is in the context; a repeat
+  after a change is a new question and passes).  Measured 2026-12-11:
+  `./scripts/dev check tests/checks/check-a-run-does-not-pay-for-a-repeat-it-already-holds.el`
+  (green in 0.5 s with a fake bash of its own; the control that
+  disables the guard turns it red with the repeat running again).
 - Consecutive journal updates coalesce into one pending flush: a
   burst of records holds one render.  Measured 2026-12-10:
   `./scripts/dev check tests/checks/check-journal-updates-are-coalesced.el`

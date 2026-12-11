@@ -211,6 +211,17 @@ run twice."
   ;; re-reading the same eight lines of two files.  The streak is the
   ;; count the micro-loop guard of the run watches.
   (bash-read-streak 0)
+  ;; MUTATING-CALLS counts the settled calls of this run that may have
+  ;; changed the world: a tool of a writing kind, a bash command that is
+  ;; not a reading one.  BASH-ANSWERS holds the reading bash commands
+  ;; that settled, each with the count of the mutations of that moment.
+  ;; The repeat guard reads both: an exact repeat of a reading command
+  ;; with no mutation in between asks the provider for an answer the
+  ;; context already holds (the live run of 2026-12-11 asked
+  ;; `git log v0.11.0..HEAD' five times and paid a roundtrip for every
+  ;; one).
+  (mutating-calls 0)
+  (bash-answers nil)
   ;; REASONING-SEEN is the reasoning text the run has already written
   ;; into its journal.  A streamed request hands the run the road in
   ;; pieces while it is written, and hands it the whole road again at
@@ -286,6 +297,14 @@ for."
 The block is taken from its end, because the end is where the model
 composed the answer it believed it was writing as its message; a longer
 road is folded, not lost, and the record says where it came from."
+  :type 'integer
+  :group 'yeah)
+
+(defcustom yeah-turn-bash-answer-memory 8
+  "Reading bash commands the repeat guard remembers.
+The memory holds the commands that settled most recently, each with the
+count of the mutating calls of the moment it settled.  A value of zero
+turns the guard off: a run that remembers nothing repeats everything."
   :type 'integer
   :group 'yeah)
 
@@ -1140,6 +1159,84 @@ makes the batch a reading batch."
                      (and command (yeah-turn--reading-command-p command))))
                  calls)))
 
+(defconst yeah-turn--git-reading-regexp
+  (concat "^[ \t]*\\(?:sudo[ \t]+\\)?git[ \t]+"
+          "\\(?:log\\|show\\|diff\\|status\\|rev-parse\\|describe\\|"
+          "for-each-ref\\|ls-remote\\|grep\\|blame\\|shortlog\\|reflog\\|"
+          "config[ \t]+--get\\)[ \t]")
+  "A git command that reads the repository and changes nothing.
+The live run of 2026-12-11 asked `git log v0.11.0..HEAD' five times
+and `git tag -l --format' four times; both are readings, and every
+repeat paid a roundtrip of the provider for an answer the context
+already held.  The list holds the subcommands that cannot write; the
+forms of `git tag' and plain `git tag' are named by their own rule,
+because `git tag' both lists and creates.")
+
+(defconst yeah-turn--git-tag-listing-regexp
+  "^[ \t]*\\(?:sudo[ \t]+\\)?git[ \t]+tag\\(?:[ \t]+\\(?:-l\\|--list\\|--sort\\|--format\\|-n[0-9]*\\)\\)*[ \t]*\\'"
+  "A `git tag' command that lists tags and creates none.
+`git tag -a v1' creates a tag and `git tag -l' lists them; the guard
+refuses only the listing, because a repeat of the creating form has an
+effect that may differ.")
+
+(defun yeah-turn--git-reading-command-p (command)
+  "Return non-nil when COMMAND is a git reading.
+The command reads the repository or its refs and changes nothing."
+  (and (stringp command)
+       (or (string-match-p yeah-turn--git-reading-regexp command)
+           (string-match-p yeah-turn--git-tag-listing-regexp command))))
+
+(defun yeah-turn--settled-reading-p (command)
+  "Return non-nil when COMMAND cannot have changed the world.
+A file-reading one-liner and a git reading qualify here; a command of
+another shape may write, and a repeat of it stays a new question."
+  (or (yeah-turn--reading-command-p command)
+      (yeah-turn--git-reading-command-p command)))
+
+(defun yeah-turn--bash-command-of-slot (slot)
+  "Return the command of the bash call of SLOT, or nil."
+  (and (equal "bash" (plist-get slot :name))
+       (let ((args (plist-get slot :args)))
+         (and (listp args) (stringp (car args)) (car args)))))
+
+(defun yeah-turn--note-settled-call (turn slot)
+  "Note in TURN the settled call of SLOT.
+A call of a writing kind and a bash command that is not a reading
+count as mutations: the world may have changed.  A reading bash
+command is remembered with the mutations of its moment, so a repeat
+with no mutation in between is a question the context already
+answered."
+  (let ((command (yeah-turn--bash-command-of-slot slot)))
+    (cond
+     ((and command (yeah-turn--settled-reading-p command))
+      (when (> yeah-turn-bash-answer-memory 0)
+        (setf (yeah-turn-bash-answers turn)
+              (seq-take (cons (cons command (yeah-turn-mutating-calls turn))
+                              (cl-remove command (yeah-turn-bash-answers turn)
+                                         :test #'equal :key #'car))
+                        yeah-turn-bash-answer-memory))))
+     ((or command
+          (not (member (plist-get slot :kind)
+                       yeah-turn--read-only-kinds)))
+      (cl-incf (yeah-turn-mutating-calls turn))))))
+
+(defun yeah-turn--settled-repeat-p (turn calls)
+  "Return non-nil when the batch asks a command TURN answered already.
+CALLS are the calls the model asks for now: the repeat is exact, the
+command cannot have changed the world, and no mutating call of the run
+happened between the answer and the question -- the world is what it
+was, and the answer is in the context of the model."
+  (and (> yeah-turn-bash-answer-memory 0)
+       (cl-some
+        (lambda (call)
+          (let* ((command (yeah-turn--bash-command call))
+                 (answer (and command
+                             (yeah-turn--settled-reading-p command)
+                             (assoc command (yeah-turn-bash-answers turn)))))
+            (and answer
+                 (= (cdr answer) (yeah-turn-mutating-calls turn)))))
+        calls)))
+
 (defun yeah-turn--note-reading-streak (turn calls)
   "Track in TURN the run of consecutive reading bash batches.
 CALLS is the batch just taken: a batch whose calls are all reading
@@ -1492,6 +1589,18 @@ assistant-message record; the refusal tells the model what the journal
 already knows, before the run can end on a claim the machine cannot
 check.")
 
+(defconst yeah-turn-bash-repeat-refusal
+  "You already asked this exact command, and its answer is in your
+context: read it again instead of asking the provider.  Nothing this run
+did since that answer changed the world, so the same question has the
+same answer.  If the world may have moved, vary the question or say what
+changed."
+  "The truth a repeated reading command is answered with.
+The repeat guard fires only when the command reads, the repeat is
+exact, and no mutating call of the run happened between the answer and
+the question; a repeat that follows a change is a new question and
+passes.")
+
 (defun yeah-turn--finish-alone-p (calls)
   "Return non-nil when the batch is exactly one call of `finish'.
 CALLS are the calls the model asks for now."
@@ -1590,6 +1699,17 @@ lost either."
                                  "the budget of the output tokens was spent"
                                  (yeah-turn--output-report-text turn)
                                  (yeah-turn-max-output turn)))
+       ((yeah-turn--settled-repeat-p turn new)
+        ;; The run already answered this exact reading command, and no
+        ;; call of the run changed the world in between: the answer is
+        ;; in the context of the model, and a repeat of the question is
+        ;; a repeat of the cost.  The live run of 2026-12-11 asked
+        ;; `git log v0.11.0..HEAD' five times and paid a roundtrip for
+        ;; every one.
+        (yeah-turn--refuse-calls turn new transport answerer
+                                 "a repeat of a command the run already answered"
+                                 yeah-turn-bash-repeat-refusal
+                                 nil))
        ((and (yeah-turn--finish-alone-p new)
              (not (yeah-turn--delivered-text-p turn))
              (not (yeah-turn-delivery-nudged turn))
@@ -1975,6 +2095,10 @@ the results of every batch together."
               turn (plist-get slot :tool-call-id)
               (plist-get slot :request-event-id))
              fields)
+      ;; The settled call teaches the repeat guard: a reading bash
+      ;; command is remembered with the mutations of its moment, and a
+      ;; call that may have written counts as one.
+      (yeah-turn--note-settled-call turn slot)
       (yeah-turn--remember-work turn (plist-get slot :name) result)))
   ;; Every call of the batch has settled and every call of it is logged:
   ;; the budget of the refusals is spent, and the run ends here.  The calls
