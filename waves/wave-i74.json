@@ -1,0 +1,28 @@
+{
+  "id": "wave-i74",
+  "title": "a session names the kernel that served it",
+  "intent": "The reading of 2026-12-11 (session-2-e8ed40) could not prove which kernel served the session: neither the header nor any record names the code, and the review had to reconstruct the service timeline from service-exit records and merge times to say that the i68 prompt rule was probably loaded. The wave gives the journal the fact the review lacked: every session the service registers is stamped with a kernel record -- the sha256 digest of every yeah-*.el file of the directory yeah-acp was loaded from, in sorted order, computed once per process so the stamp names the code the process serves and not the code of a later disk, written with the directory it came from, and written once (a re-registration by the same kernel adds no second stamp). The vocabulary gains the type; the reading of any journal can now name its kernel in one query.",
+  "touches": [
+    "lib/yeah-acp.el",
+    "lib/yeah-events.el",
+    "tests/checks/check-a-session-names-the-kernel-that-served-it.el",
+    "spec.json",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "waves/wave-i74.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-a-session-names-the-kernel-that-served-it.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "a-session-names-the-kernel-that-served-it"
+  ],
+  "commitment": [],
+  "objjection": "The first objection: a digest of the files is not a digest of the loaded code -- a file can change after the process reads it. The answer: the stamp is computed once per process and cached, so a later change of the disk does not rewrite it; the window between the load of the module and the first session of the process is the one window the stamp does not see, and it is named in the docstring. The second objection: the stamp walks every file of lib/ and hashes them. The answer: the walk is once per process, the files are the source of the kernel and are bounded by being source (the digest of a project's files is bounded for the same reason), and the measured cost of the check -- which opens a session, stamps it and loads it again -- is under a second. The third objection: a git revision would be a shorter name. The answer: git is a development-only dependency (the engineering rules), and the installed copy serves without a repository; a content digest names the code wherever it lives.",
+  "refuted_by": "a session the service opens holds no kernel record, or the digest does not match the lib files of the process, or the record names no source directory, or the same kernel stamps one session twice",
+  "note": "Measurements. The check: green in 0.6 s on the tree of the wave -- a session opened through session/new holds one kernel record whose digest equals the sha256 the check computes independently over the sorted yeah-*.el files of the loaded lib, the record names the directory it came from, and a session/load of the same session by the same kernel writes no second stamp; the control (the sed that removes the write from the registration) turns it red in 0.6 s with zero kernel records. The unit suite: 716 of 716 green. The byte-compilation: clean.",
+  "made_by": "codex"
+}
