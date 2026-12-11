@@ -1,0 +1,39 @@
+{
+  "id": "wave-i72",
+  "title": "the buffer of a job is its tail while the job runs",
+  "intent": "The audit of the large-file paths of 2026-12-11 asked whether the waves of the day before had closed the class of the live report, and the answer was: for the reading of files, yes - the whole local road of a 500 KB diff measured about 150 milliseconds - but the class of the capture of resources lived on in a neighbouring room. The filter of the two pipes of a bash job inserted every chunk of the output into a buffer that nothing trimmed: the answer was the tail of 256 KB, but the buffer grew for as long as the command ran, and the flood measurement on this host showed one hundred megabytes of buffer in one and a half seconds - a command that floods for the default life of a job reaches the memory limit of the cgroup, and the whole orchestrator stops answering while the buffer lives. The owner asked for a reliable fix, for the boundary cases on the benchmark, and for the cheap model on every live run (az: «Да исправляй при этом надёжно, и добавь на стенд эти граничные случаи, Убедитесь что на стенде используется дешёвая модель»). The wave makes the buffer the tail while the job runs: the filter that ingests the output counts the whole size and trims the buffer as it inserts, amortized, and the metadata of the job names the whole size and the cut, so the model reads what was kept and what was thrown away. The set grows to parity-set-v3 with run-a-huge-output - fifty-five megabytes of output whose answer is one marker line at the end - and the runner of the benchmark now refuses a measurement on a model the owner did not name: the cheap model is the default, and another model is the explicit act of the owner through YEAH_BENCH_MODEL_NAMED_BY_OWNER.",
+  "touches": [
+    "lib/yeah-process.el",
+    "tests/checks/check-the-buffer-of-a-job-holds-its-tail.el",
+    "tests/checks/check-the-bench-runs-on-the-cheap-model.el",
+    "bench/run-bench.el",
+    "bench/manifest.el",
+    "bench/README.md",
+    "bench/tasks/run-a-huge-output/task.md",
+    "bench/tasks/run-a-huge-output/setup/flood.sh",
+    "bench/tasks/run-a-huge-output/check.sh",
+    "spec.json",
+    "docs/PLAN.md",
+    "waves/wave-i72.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-buffer-of-a-job-holds-its-tail.el",
+    "./scripts/dev check tests/checks/check-the-bench-runs-on-the-cheap-model.el",
+    "./scripts/dev bench",
+    "./scripts/dev check tests/checks/check-the-benchmark-readme-names-what-the-runner-writes.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev gate-fast",
+    "./scripts/dev map"
+  ],
+  "claims": [
+    "the-buffer-of-a-job-holds-its-tail",
+    "the-bench-runs-on-the-cheap-model",
+    "the-owner-set-the-parity-threshold-v3"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the tail bound of the answer already existed, so the memory of the buffer was a private detail of the process and the model never saw the difference. The answer: the cgroup is not private - the buffer of a flooding command is the memory of the whole orchestrator, and the live report of 2026-12-10 watched a host that answered nothing; a detail that can stop the host is not a detail. The second objection: the trim runs in the filter, and a stream of small chunks pays a trim per chunk. The Answer: the trim is amortized - it runs when the buffer passes twice the bound and frees one bound of it, so a chunk pays an insert and, once in a bound's worth of output, a delete; the check feeds five megabytes in sixty-four-kilobyte chunks and the bound holds at every step. The third objection: the third standing set of one day is churn - v2 in the morning, v3 in the evening. The answer: v2 never met a comparison, so no comparison mixes anything; the law of the set is that a changed set is a new version, and following the law the same day costs less than breaking it. The fourth objection: the guard of the model reads an environment variable, and a variable can be set by anyone. The answer: the door is the owner's explicit act - the decision of 2026-12-08 leaves the cheap model as the standing model, and the guard turns a silent default into a named exception; it is a door, not a lock on the owner.",
+  "refuted_by": "the buffer of a flooding command passes twice the bound while the job runs, or the whole size of a cut output is not counted, or the metadata of a job names no cut, or a small output is cut, or a measurement of the benchmark runs on a model the owner did not name, or the manifest still names parity-set-v2 as the standing set, or the README names a count the task set does not hold",
+  "note": "Measurements (2026-12-11, all in the worktree of the wave). The audit before the fix: read 500 KB diff 6.2 ms, bound 36 ms, mask 8.2 ms, text-valid 99 ms, json-encode 8.3 ms, fold 3.2 ms; the flood of 100 MB held 100,000,000 characters of buffer in 1.5 s. The check of the tail: green in 0.28-0.30 s - the synthetic flood of 5 MB in 64 KB chunks never let the buffer pass twice the bound, counted 5,242,880 bytes and answered with the 262,144-character tail; a small output came back whole and was not named cut; the real flood of `yes | head -c 2000000` settled with 2000000 bytes and the cut named. The control of the tail bites in 0.28 s: the trim taken out, the buffer reached 5,242,880 characters and the check named it. The check of the model: green in 0.33-0.36 s; its control bites in 0.43 s - the refusal taken out, even the default model was refused and both legs failed by assertion. The flood task solved by hand: 55,200,040 bytes and 800,001 lines in 115 ms, the marker line at the end, the untouched check fails, the solved check passes. The self-check: 24 tasks, every check fails before the work. The README check: green in 0.12-0.14 s. The gates told one story the wave must keep: the first raised gate answered red - the control of the buffer-tail claim named three closing parentheses where the subject held two, the sed matched nothing, and the check of the control reach named it before the merge; the control was repaired the same hour, the commentary of that check now carries the case as its second recorded incident, and the final gate-fast --limit 900 answered 0 with the map green and all three claims of the wave current.",
+  "made_by": "codex"
+}

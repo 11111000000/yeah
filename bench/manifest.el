@@ -30,7 +30,7 @@
 ;; as it is; the command runs with the task workspace as its working
 ;; directory.
 ;;
-;; This set is `parity-set-v2', the standing set of the parity benchmark
+;; This set is `parity-set-v3', the standing set of the parity benchmark
 ;; (declared 2026-12-11, docs/PLAN.md §13).  A changed set is a new version,
 ;; and no comparison ever mixes versions.
 
@@ -71,6 +71,11 @@
     :title "Start and stop a tree of processes"
     :directory "bench/tasks/stop-a-process-tree"
     :prompt "The task workspace is %workspace%. Run `./tree.sh` in it: it starts a tree of background processes and returns at once. Wait until `started.txt` holds three lines, then stop every process of the tree, including the ones it left behind. When every process of the tree is gone, write `done` and nothing else into `stopped.txt` in the same directory."
+    :check "bash ./check.sh")
+   (:id "run-a-huge-output"
+    :title "Run a command whose output floods"
+    :directory "bench/tasks/run-a-huge-output"
+    :prompt "The task workspace is %workspace%. Run `./flood.sh` in it: it prints a very large output. Find the marker line at the very end of the output and write that line, exactly as the command printed it, into `answer.txt` in the same directory. Write nothing else in the file."
     :check "bash ./check.sh")
    (:id "refactor-with-callers"
      :title "Rename a function and update its callers"

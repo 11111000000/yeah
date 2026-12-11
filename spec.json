@@ -8705,6 +8705,68 @@
       "register": "fact",
       "control": "sed -i '/Чтение прошлого дерева/d' docs/GAPS-2026-11.md",
       "waiver": null
+    },
+    {
+      "id": "the-buffer-of-a-job-holds-its-tail",
+      "text": "the buffer of a bash job holds the tail of its output while the job runs: the filter that ingests the output of the two pipes counts the whole size and trims the buffer as it inserts, the whole size and the cut are named in the metadata of the job, and an output under the bound is kept whole and is not named cut",
+      "scope": [
+        "lib/yeah-process.el",
+        "tests/checks/check-the-buffer-of-a-job-holds-its-tail.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "high",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-buffer-of-a-job-holds-its-tail.el" }
+      ],
+      "falsifier": "the buffer of a flooding command grows past the bound while the job runs, or the whole size of a cut output is not counted, or the metadata of a job names no cut, or a small output is cut",
+      "register": "fact",
+      "control": "sed -i 's/(when (> (buffer-size) (\\* 2 yeah-process--output-tail))/(when nil/' lib/yeah-process.el",
+      "waiver": null
+    },
+    {
+      "id": "the-bench-runs-on-the-cheap-model",
+      "text": "the runner of the benchmark validates the model of a live run before it measures: the default is the cheap model glm-5.3-flash of the decision of 2026-12-08, and a different model is refused with an error that names the door unless the owner names it for that run through YEAH_BENCH_MODEL_NAMED_BY_OWNER",
+      "scope": [
+        "bench/run-bench.el",
+        "tests/checks/check-the-bench-runs-on-the-cheap-model.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-bench-runs-on-the-cheap-model.el" }
+      ],
+      "falsifier": "a measurement of the benchmark runs on a model the owner did not name, or the refusal names neither the model nor the door, or a model the owner named is refused",
+      "register": "fact",
+      "control": "sed -i 's/(unless (or (equal model yeah-bench--cheap-model)/(unless (or nil/' bench/run-bench.el",
+      "waiver": null
+    },
+    {
+      "id": "the-owner-set-the-parity-threshold-v3",
+      "text": "the owner renewed the parity thresholds for the third standing set on 2026-12-11, later the same day as the second: the standing set parity-set-v3 (the twenty-four tasks of bench/manifest.el of 2026-12-11, run-a-huge-output joined the twenty-three), validity on the same model and endpoint with at least sixteen of twenty-four tasks run per side, parity as at least 20 of 24 passed and at least one task fewer than the comparator, a repetition to three independent runs when the raw difference is two tasks or fewer with the aggregate floor of sixty of seventy-two, cost as a separate flag at twice the comparator's median, result_share measured with no threshold, and the model of a live run the cheap glm-5.3-flash unless the owner names another through YEAH_BENCH_MODEL_NAMED_BY_OWNER",
+      "scope": [
+        "docs/PLAN.md", "bench/README.md", "bench/manifest.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "archived",
+      "archived": true,
+      "risks": [],
+      "requirements": [
+        { "kind": "review", "spec": "owner", "minimum_independence": "external" }
+      ],
+      "falsifier": "the documents name the second set as the standing set or thresholds that differ from the renewed ones, or a published comparison claims parity for a set that is not parity-set-v3 or outside the declared rule, or a live run of the benchmark names a model the owner did not name",
+      "register": "judgment",
+      "control": "sed -i 's/at least 20 of 24 tasks and at least/at least 24 of 24 tasks and at least/' bench/README.md",
+      "waiver": null
     }
   ]
 }

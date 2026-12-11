@@ -6,6 +6,10 @@
 # 2026-12-08 recorded one (the first control of the claim
 # the-model-is-told-a-quiet-command-may-be-working replaced one sentence
 # while the word appeared twice, and the telling survived the mutation).
+# The second case arrived on 2026-12-11: the first control of the claim
+# the-buffer-of-a-job-holds-its-tail named three closing parentheses where
+# the subject held two, the sed matched nothing, and this check named the
+# control that reached nothing before the merge took the broken claim in.
 #
 # This check applies every control of every active claim to a copy of the
 # files the control names (spec.json is always among them) and requires
