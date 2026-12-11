@@ -40,7 +40,8 @@
 ;; names; a reader whose file is bounded by its writer is here with the
 ;; writer; a reader whose semantics need the whole text says so.
 (defconst yeah-check--whole-read-registry
-  '(("yeah-agent.el" . 2)          ; the preset files of the person, curated
+  '(("yeah-acp.el" . 1)            ; the kernel stamps itself: the digest of its own source, bounded by being source
+    ("yeah-agent.el" . 2)          ; the preset files of the person, curated
     ("yeah-client.el" . 1)         ; the port file: one number
     ("yeah-diff.el" . 1)           ; the diff of a file is the diff of its whole text
     ("yeah-digest.el" . 2)         ; the head under its window; the spec guarded by a refusal

@@ -4520,3 +4520,36 @@ control: pass in 183.7 s (the check 90.5 s inside the copy of the
 run), 0 of 56 claims left refuted.  Before the amendment, the
 standalone run of the same check answered green on the four Emacsen
 of the stand (29.4, 30.2, 31.1, 32.0.50) with the fixed test.
+
+## The live answer of a real model — the delivery guard asks and the model answers (2026-12-11)
+
+The third live session of «Познай себя» (session-2-e8ed40, the reading
+of `docs/SESSION-REVIEW-2026-12-11.md`) ended three runs as completed
+with zero `assistant-message` records while every finish summary
+claimed a delivery the journal contradicts.  Wave i75 gave the kernel
+the guard: a lone finish without words is refused with the truth once,
+and a second one delivers the final composition of the thinking.
+
+The live check of the guard asks a real model a plain question and
+holds the invariant against the world.  Measured 2026-12-11, on the
+cheap GLM of the tests (`glm-5.3-flash` of the second account, the
+Responses API endpoint):
+
+```sh
+YEAH_TEST_HOST=api.z.ai YEAH_TEST_MODEL=glm-5.3-flash \
+YEAH_TEST_ENDPOINT=/api/v1/responses YEAH_TEST_KEY="$ZAI2_API_KEY" \
+emacs -Q --batch -L ~/.emacs.d/elpa/gptel-20261104.2111 -L lib \
+  -l tests/live/live-answer-delivery.el
+# live answer: state=completed own-words=1 delivered=0 finishes=1 nudges=1
+# exit 0
+```
+
+The guard fired once (one nudge — the first finish carried no words),
+the model was told the truth, and it then wrote its answer as message
+text: one `assistant-message` of its own, one finish, the run
+completed.  The kernel needed no delivery from thinking on this model
+-- the refusal alone moved the answer into the message.  The road the
+kernel would have taken is checked offline by the wave
+(`tests/checks/check-a-run-that-finishes-without-words-delivers-its-thinking.el`);
+this run checks the invariant against the provider that caused the
+reading.
