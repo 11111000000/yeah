@@ -388,3 +388,53 @@ The three steps, and why each of them is here:
 What the rule does not do: it does not restart the Emacs of the person (that
 is a change of the machine of the person, and it is asked for), and it does
 not push anything but the merge.
+
+## 13. The release of a tag
+
+A release is a merge with a name.  The live session of 2026-12-11
+(session-2-18cb68, turn 2) asked for a tag and spent 8 min 45 s on the
+archaeology of how the last one was cut, because the procedure lived
+only in the git history: the agent re-derived the convention of
+`v0.11.0` call by call and the tag was never released.  The procedure
+is written here so that the next release is one command, not one
+investigation.
+
+The steps, in order:
+
+1. **The tree is clean and the gate is green.**  `git status
+   --porcelain` is empty; `./scripts/dev gate-fast` answers 0 (with
+   `--limit 900` when the map carries the backlog of the week), and
+   `./scripts/dev map` is on the record -- a red gate stops the
+   release as it stops a merge, and the unknown of the map between
+   full runs is accepted for a release as it is for a merge.
+2. **The version advances the one source.**  The VERSION file names
+   the version (wave i77): the new number is greater than the old one,
+   and `scripts/dev release` refuses a number that does not advance.
+   The number is the decision of the owner: a release that adds
+   features takes the next minor, a release that only repairs takes
+   the next patch.
+3. **The release command does the mechanics.**  It bumps the one
+   source everywhere it lives (VERSION, README.md, site/index.html,
+   the `Version` header of `lib/yeah.el`), verifies the check of the
+   one source, commits `chore(release): vX.Y.Z`, and creates the
+   annotated tag.  It never pushes:
+
+   ```sh
+   ./scripts/dev release 0.12.0 "v0.12.0: waves i73-i81, the answer that reaches the person"
+   ```
+
+   `--dry-run` prints the plan and touches nothing.  The release notes
+   are the message of the tag: the subject names the waves it carries
+   and the theme, and the body carries the bullets of what those waves
+   delivered -- the shape of `v0.11.0` is the convention.
+4. **The push delivers the merge and the name together.**  `git push
+   origin main vX.Y.Z`.  The push of a tag is asked for as any other
+   push: the release request of the person names it, and the procedure
+   makes it one command instead of an investigation.
+
+What the release command does not do: it does not run the gate (the
+caller runs it before the bump, and the release of a red tree is
+stopped before the first file is touched), it does not push (the push
+is the delivery of a decision, not a side effect of mechanics), and it
+does not edit the release notes (the message of the tag is the words
+of the release, and the words are the caller's).

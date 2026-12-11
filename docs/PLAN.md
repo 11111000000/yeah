@@ -438,6 +438,12 @@ created).  The open work, in order:
   with the summary of the waves, push of the main and the tag), and
   `scripts/dev release` does the mechanics and refuses a dirty tree
   and a red gate.
+  **Repaired on 2026-12-11 (wave i78).**  AGENTS.md and
+  docs/ENGINEERING.md §13 name the procedure; `scripts/dev release`
+  bumps the one source everywhere it lives, verifies the check of the
+  source, commits `chore(release): vX.Y.Z`, creates the annotated tag
+  and never pushes; `--dry-run` prints the plan, a dirty tree and a
+  version that does not advance are refused.
 - one question, one call: the session of 2026-12-11 spent fifty-three
   requests re-deriving what five had answered (`git log v0.11.0..HEAD`
   five times, the tag format four times); the discipline rides the

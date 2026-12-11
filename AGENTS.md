@@ -172,6 +172,22 @@ the newest session the merge taught it to find.
 
 
 
+### The release of a tag
+
+A release is a merge with a name, and it is one procedure, not an
+investigation: the tree is clean, `gate-fast` answers green and the map
+is on the record; the version advances the one source (`VERSION`,
+wave i77); `./scripts/dev release <version> "<subject: waves and
+theme>"` bumps the source everywhere, verifies the check of the one
+source, commits `chore(release): vX.Y.Z` and creates the annotated tag
+(`--dry-run` prints the plan); `git push origin main vX.Y.Z` delivers
+the merge and the name together, and the push of the tag is asked for
+by the release request.  The message of the tag is the release note:
+the subject names the waves and the theme, the body carries their
+bullets -- the shape of `v0.11.0` is the convention.  The command
+never pushes and never runs the gate; the caller owns both.  The
+detailed steps and their reasons are `docs/ENGINEERING.md` §13.
+
 The gate is one foreground runner.  `./scripts/dev gate` is `scripts/gate`; the
 gate waits for the run of the method instead of watching it.  No runner in this
 repository polls a log to find out whether a run is alive, and no runner holds a

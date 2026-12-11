@@ -1,0 +1,29 @@
+{
+  "id": "wave-i78",
+  "title": "the release of a tag is one procedure",
+  "intent": "The live session of 2026-12-11 (session-2-18cb68, turn 2) asked for a tag and spent 8 min 45 s on the archaeology of how the last one was cut: the convention lived only in the git history, the agent re-derived the shape of v0.11.0 call by call, and the tag was never released. The wave writes the procedure where the work reads it: AGENTS.md and docs/ENGINEERING.md §13 name the steps -- a clean tree, a green gate-fast with the map on the record, a version that advances the one source, the bump of every place the source lives, a chore(release) commit, an annotated tag whose message is the release note, and the push of the main and the tag together. scripts/dev release VERSION [message] does the mechanics: it refuses a dirty tree and a version that does not advance the source, verifies the check of the one source after the bump, commits, creates the annotated tag, and never pushes; --dry-run prints the plan and touches nothing.",
+  "touches": [
+    "AGENTS.md",
+    "docs/ENGINEERING.md",
+    "scripts/dev",
+    "tests/checks/check-a-release-follows-one-procedure.el",
+    "spec.json",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "waves/wave-i78.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-a-release-follows-one-procedure.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "a-release-follows-one-procedure"
+  ],
+  "commitment": [],
+  "objection": "The first objection: a script that releases can release the wrong thing. The answer: the script owns the mechanics only -- the bump, the commit, the tag -- and refuses a dirty tree and a version that does not advance; the gate and the map are the caller's steps before the bump, the push is the caller's step after the tag, and the message of the tag is the caller's words. The second objection: sed as the bumper is blunt. The answer: it replaces exactly the current source string, the check of the one source runs after the bump and a broken bump leaves the tree for the caller to inspect instead of committing it. The third objection: the check builds a repository of its own instead of the real one. The answer: a release against the real tree would tag the real repository from a check; the private repository carries the same five files and answers the same three questions -- the plan, the refusal of a stale version, the refusal of a dirty tree.",
+  "refuted_by": "the documents name no procedure of the release, or the command proceeds on a dirty tree, or a version that does not advance the source is accepted, or the dry run touches anything",
+  "note": "Measurements. The check: green in 0.7 s on the tree of the wave -- AGENTS.md and ENGINEERING name the steps (gate-fast, the source, chore(release), the annotated tag, the push), the dry run in a repository of its own prints the plan (the bump, the commit, the tag, the push), a version that does not advance the source 0.10.2 is refused with exit 2, and a dirty tree is refused with exit 2; the control (the sed that removes the refusal of a dirty tree) turns it red in 0.5 s -- the command proceeds and the check sees the refusal gone. The unit suite: 716 of 716 green. The byte-compilation: clean.",
+  "made_by": "codex"
+}
