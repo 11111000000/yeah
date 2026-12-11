@@ -8,18 +8,18 @@
 
 ## Goal
 
-Keep the two open questions of the site out of the implementation waves, so
-that waves 1–3 stay mechanical and verifiable: the language of the comparison,
-the promotion of the benchmark, and the point at which the site grows a
-search of its own. Each question is written with the trigger that would make
-it a wave, so the answer is a decision and not a drift.
+Keep the open questions of the site out of the implementation waves, so that
+waves 1–3 stay mechanical and verifiable: the language of the comparison, the
+promotion of the benchmark, and the point at which the site grows a search of
+its own. Each question is written with the trigger that would make it a wave,
+so the answer is a decision and not a drift.
 
 ## 1. The language of the comparison body
 
-**Fact (verified).** `site/comparisons/index.html` carries an English
-`Abstract` before the Russian body, exactly as `docs/SITE-STYLE.md` rule 5
-prescribes for papers. The og description is English. The rule is satisfied;
-nothing is broken.
+**Fact (verified 2026-12-11).** `site/comparisons/index.html` carries an
+English `Abstract` before the Russian body, exactly as `docs/SITE-STYLE.md`
+rule 5 prescribes for papers. The og description is English. The rule is
+satisfied; nothing is broken.
 
 **Decision for the owner.** Is the audience of the comparison international
 (read the body in English, a translation beside the Russian) or the community
@@ -38,10 +38,11 @@ the quoted speech: the style document says quotations are verbatim.
 
 ## 2. The promotion of the benchmark
 
-**Fact (verified).** The benchmark summary is a window of the main page
-(`#bench`, `*benchmark*`), and its methodology lives in `bench/README.md` in
-the repository. The wave 1 plan fixes the one-destination rule: the public
-address is `#bench`, the repository is the methodology link inside it.
+**Fact (verified 2026-12-11).** The benchmark summary is a window of the main
+page (`#bench`, `*benchmark*`), and its methodology lives in `bench/README.md`
+in the repository. The one-address rule holds on main: the public address is
+`#bench` (hero, Tools, footer), the repository is the methodology link inside
+the section.
 
 **Rule that decides.** A thing becomes a page when it needs a URL of its own
 to be cited. The comparison has one (`/comparisons/`); the journal has one
@@ -55,16 +56,16 @@ main page and read as part of the evidence story.
   noun with its own address.
 
 **If promoted:** move the `*benchmark*` window into its own page, give it a
-tab and a Buffers entry beside `*journal*` and `*compare*`, keep the
-methodology link, and add the page to `sitemap.xml` and the footer map.
-Estimated at 2–4 hours, mostly because the tables must move without breaking
-the anchors the text relies on.
+row-1 site tab beside `*journal*` and `*compare*`, keep the methodology link,
+and add the page to `sitemap.xml` and the footer map. Estimated at 2–4 hours,
+mostly because the tables must move without breaking the anchors the text
+relies on.
 
 ## 3. The search of the whole site
 
-**Fact (verified).** `C-s` searches the current document only. The main page
-carries ~7400 words; the journal and the comparison ~3400 more. A reader on
-the main page cannot find a term that lives in a paper.
+**Fact (verified 2026-12-11).** `C-s` searches the current document only. The
+main page carries ~7400 words; the journal and the comparison ~3400 more. A
+reader on the main page cannot find a term that lives in a paper.
 
 **Position.** Do not build it now. Three pages do not need a site index, and
 the cost of the index is either a build step (refused: the site has none) or
