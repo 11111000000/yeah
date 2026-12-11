@@ -84,6 +84,20 @@
           (should-not (string-match-p "Bearer" text)))
       (kill-buffer buffer))))
 
+(ert-deftest yeah-product-refresh-skips-a-session-that-stood-still ()
+  (with-temp-buffer
+    (let ((session (list :path "/tmp/yeah-test-session.jsonl"
+                         :records (list 'a 'b))))
+      (setq yeah-product--projection (cons session 2))
+      (should-not (yeah-product--session-moved-p session))
+      ;; one record more: the session moved
+      (setq session (list :path "/tmp/yeah-test-session.jsonl"
+                          :records (list 'a 'b 'c)))
+      (should (yeah-product--session-moved-p session))
+      ;; another session object: it moved, whatever the count says
+      (setq yeah-product--projection (cons (copy-sequence session) 3))
+      (should (yeah-product--session-moved-p session)))))
+
 (ert-deftest yeah-mode-keymap-exposes-control-commands ()
   (should (eq (lookup-key yeah-mode-map (kbd "a")) #'yeah-product-ask))
   (should (eq (lookup-key yeah-mode-map (kbd "s")) #'yeah-product-steer))
