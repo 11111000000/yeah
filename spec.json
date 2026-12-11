@@ -9201,7 +9201,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -9212,7 +9212,7 @@
       ],
       "falsifier": "a frame variable that drifts from the measured value, or a header line that sits above the tab line, or a script that stops counting the tab line into the chrome",
       "register": "fact",
-      "control": "sed -i s/--face-tab-inactive-bg:#bfbfbf/--face-tab-inactive-bg:#d9d9d9/ site/styles.css",
+      "control": "sed -i 's/--face-tab-inactive-bg: #bfbfbf/--face-tab-inactive-bg: #d9d9d9/' site/styles.css",
       "waiver": null
     }
   ]
