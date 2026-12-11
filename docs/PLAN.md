@@ -419,6 +419,30 @@ four turns, model zai_3/glm-5.3).  The open work, in order:
   question, the thinking is the road, and the summary of `finish` is a
   short report of the run.
 
+**The answer that never left the thinking (the live session of
+2026-12-11).**
+
+The reading is `docs/SESSION-REVIEW-2026-12-11.md` (session-2-e8ed40,
+three turns, model zai/glm-5.3, all completed, zero assistant-message
+records).  The open work, in order:
+
+- the journal names the kernel that served the session: a stamp of the
+  loaded `lib/` code (a digest, computed without git so the installed
+  copy can carry it too) is written when a session opens on the
+  service, so a reading of any journal can name the code behind it
+  instead of reconstructing the timeline from service-exit records and
+  merge times.
+- a run does not finish without words for the person: the kernel knows
+  at `finish` whether the run delivered any nonempty assistant-message,
+  and for the provider shape whose prose lives in thinking (the
+  content channel of glm-5.3 carries an empty string or a stray
+  character) it must act on that knowledge.  The design chosen by the
+  owner on 2026-12-11: a first `finish` with no delivered text and a
+  substantial final block of thinking is answered with the truth and
+  the run continues once; a second such `finish` delivers that final
+  block as the message, marked as coming from thinking, and the run
+  ends with the delivery named in its records.
+
 **The internal sandbox (new process, decided 2026-12-08).**
 
 The owner chose the separate-process direction (§13, decided

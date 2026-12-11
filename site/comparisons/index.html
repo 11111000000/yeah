@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yeah vs the Emacs agents (n = 16)</title>
+<meta name="description" content="A comparison of sixteen working Emacs agents on twelve criteria: process model, tool typing, permissions, history, sub-agents, protocols. Selection bias declared; honest counters first.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#d9d9d9">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://11111000000.github.io/yeah/comparisons/">
+<meta property="og:title" content="Yeah vs the Emacs agents (n = 16)">
+<meta property="og:description" content="Sixteen agents, twelve criteria, one declared bias. Yeah scores 10 of 12; the counters are given before the verdicts.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Yeah vs the Emacs agents (n = 16)">
+<meta name="twitter:description" content="Sixteen agents, twelve criteria, one declared bias. Yeah scores 10 of 12; the counters are given before the verdicts.">
+
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../styles.css">
+
+<script>
+  (function () {
+    try {
+      if (window.localStorage.getItem("yeah-theme") === "dark") {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    } catch (error) { /* private mode: the default theme stands */ }
+  })();
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<div class="frame" id="frame">
+
+  <!-- ============================ 1. MENU BAR ============================ -->
+  <header class="menu-bar">
+    <div class="menu-bar__inner">
+      <a class="wordmark" href="../" aria-label="Yeah — back to the site">
+        <span class="wordmark__paren" aria-hidden="true">(</span>
+        <span class="wordmark__mark" aria-hidden="true"></span>
+        <span class="wordmark__name">Yeah</span>
+        <span class="wordmark__paren" aria-hidden="true">)</span>
+      </a>
+
+      <nav class="menus" aria-label="Main menu">
+        <div class="menu" data-menu="file">
+          <button type="button" class="menu__title" aria-haspopup="true" aria-expanded="false"><span class="mnemonic">F</span>ile</button>
+          <ul class="menu__list" role="menu" aria-label="File">
+            <li role="none"><a role="menuitem" href="../">Open Site…</a></li>
+            <li role="none"><a role="menuitem" href="../journal/">Open Journal…</a></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/docs/EMACS-AGENTS-COMPARISON.md" rel="noopener">Open File (comparison)</a></li>
+            <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah" rel="noopener">Open Directory (repository)</a></li>
+          </ul>
+        </div>
+
+        <div class="menu" data-menu="edit">
+          <button type="button" class="menu__title" aria-haspopup="true" aria-expanded="false"><span class="mnemonic">E</span>dit</button>
+          <ul class="menu__list" role="menu" aria-label="Edit">
+            <li role="none"><button type="button" role="menuitem" disabled>Read only</button></li>
+          </ul>
+        </div>
+
+        <div class="menu" data-menu="help">
+          <button type="button" class="menu__title" aria-haspopup="true" aria-expanded="false"><span class="mnemonic">H</span>elp</button>
+          <ul class="menu__list" role="menu" aria-label="Help">
+            <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/docs/SITE-STYLE.md" rel="noopener">C-h style</a></li>
+            <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/docs/SITE-DESIGN.md" rel="noopener">C-h design</a></li>
+            <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/docs/EMACS-AGENTS-LIST.md" rel="noopener">C-h method</a></li>
+          </ul>
+        </div>
+      </nav>
+
+      <div class="menu-bar__right">
+        <button type="button" class="theme-button" data-action="toggle-theme" aria-label="Change theme">
+          <span class="theme-button__swatch" aria-hidden="true"></span>
+          <span class="theme-button__label" data-theme-label>Emacs default</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================ 2. TAB BAR ============================ -->
+  <div class="tab-bar" role="tablist" aria-label="Open buffers">
+    <div class="tab-bar__tabs">
+      <button type="button" class="tab" role="tab" data-target="#top" data-buffer="*compare*" aria-selected="true"><span class="tab__name">*compare*</span></button>
+      <button type="button" class="tab" role="tab" data-target="#taxonomy" data-buffer="*taxonomy*" aria-selected="false"><span class="tab__name">*taxonomy*</span></button>
+      <button type="button" class="tab" role="tab" data-target="#matrix" data-buffer="*matrix*" aria-selected="false"><span class="tab__name">*matrix*</span></button>
+      <button type="button" class="tab" role="tab" data-target="#chart" data-buffer="*chart*" aria-selected="false"><span class="tab__name">*chart*</span></button>
+      <button type="button" class="tab" role="tab" data-target="#counter" data-buffer="*counter*" aria-selected="false"><span class="tab__name">*counter*</span></button>
+      <button type="button" class="tab" role="tab" data-target="#verdicts" data-buffer="*verdicts*" aria-selected="false"><span class="tab__name">*verdicts*</span></button>
+      <button type="button" class="tab" role="tab" data-target="#conclusion" data-buffer="*conclusion*" aria-selected="false"><span class="tab__name">*conclusion*</span></button>
+      <button type="button" class="tab tab--new" data-action="new-buffer" title="Switch to buffer" aria-label="Switch to buffer">+</button>
+    </div>
+  </div>
+
+  <!-- ============================ 3. HEADER LINE ============================ -->
+  <div class="header-line">
+    <div class="frame-width header-line__inner">
+      <span class="header-line__left">
+        <span class="header-line__item">The Emacs Agent Comparison</span>
+        <span class="header-line__sep" aria-hidden="true">·</span>
+        <span class="header-line__item">n = 16</span>
+      </span>
+      <span class="header-line__right">
+        <span class="header-line__item">selection bias: declared</span>
+      </span>
+    </div>
+  </div>
+
+  <!-- ============================ 4. THE BUFFER ============================ -->
+  <main id="main" class="buffer">
+    <div class="fringe" aria-hidden="true"></div>
+
+    <div class="buffer__content">
+      <span id="top" class="anchor"></span>
+
+      <!-- ---------- masthead: title, abstract, method ---------- -->
+      <section class="window window--org" id="compare" data-mode="Org" data-buffer="*compare*" aria-labelledby="compare-title">
+        <div class="window__body">
+          <p class="comment">;; Сравнение написано по исходникам, не по прогонам; см. *counter*.</p>
+          <h1 id="compare-title" class="headline">Yeah против всех: сравнение шестнадцати агентов Emacs (n = 16)</h1>
+
+          <p class="paper__meta">
+            <strong>Авторы:</strong> Yeah, Emacs Agent Harness¹; независимый наблюдатель — Лао-цзы².<br>
+            ¹ первый автор и объект исследования — одно лицо<br>
+            ² приглашён специально, для равновесия<br>
+            <strong>Конфликт интересов:</strong> объявлен в сноске выше.<br>
+            <strong>Дата:</strong> 2026-12-11 · <strong>DOI:</strong> 10.0000/не-бенчмарк
+          </p>
+
+          <div class="paper__abstract">
+            <h2>Abstract</h2>
+            <p>
+              Sixteen working Emacs agents were compared on twelve criteria grown from
+              the architecture of one of them; the selection bias is declared in the
+              header line and compensated by a counter-axis table that is shown before
+              the verdicts. Yeah scores 10 of 12, magent follows at 7, lispm and
+              gptel-agent-harness at 6. No head-to-head benchmark was run: the study
+              reads sources, dated 2026-12-11. The only measured parity of Yeah is
+              against pi on parity-set-v1, and it is not transferable to any pair here.
+              Honest losses are named first: DLP (ellama), VFS isolation
+              (macher-agent), git lineage (greger, lispm), install base (ellama,
+              gptel-agent), live delegation (magent, gptel-agent, macher-agent, lispm).
+            </p>
+          </div>
+
+          <h2>Аннотация</h2>
+          <p class="paper__prose">
+            Реестр из шестнадцати работающих агентов Emacs (MELPA, GitHub, клоны
+            исходников) свёрнут в матрицу из двенадцати критериев. Критерии выросли из
+            архитектуры первого автора — это смещение названо прямо и оплачено
+            контр-осями, которые идут раньше вердинктов. Итог по матрице: Yeah — 10
+            из 12, magent — 7, lispm и gptel-agent-harness — 6. Прогонов «одна задача
+            — все агенты» не было; сравнение архитектуры, не бенчмарк. Единственное
+            измеренное паритетное сравнение Yeah — против pi на parity-set-v1
+            (docs/STATUS.md §4), и оно не переносится на пары из этой страницы.
+          </p>
+
+          <h2>1. Метод</h2>
+          <p class="paper__prose">
+            Реестр собран 2026-12-11 тремя способами: срез MELPA (архив из 6365
+            пакетов, отфильтрован по agent/LLM/AI-признакам), четыре поисковых
+            запроса GitHub (58 уникальных репозиториев) и 21 клон в
+            <code>../emacs-agents-research/</code>. «Работает» оценено по объективным
+            сигналам — свежие коммиты, сборка MELPA/GNU ELPA, тесты и CI, — а не
+            личным запуском: из шестнадцати запускались только Yeah и поверхностно
+            gptel-agent. Шкала: <span class="cmp-yes">✓</span> — есть и работает;
+            <span class="cmp-part">~</span> — частично, иначе или без дисциплины;
+            <span class="cmp-no">✗</span> — нет; <span class="cmp-unk">?</span> — не
+            установлено из исходников.
+          </p>
+
+          <div class="ref-table-wrap">
+            <table class="ref-table">
+              <caption class="visually-hidden">Двенадцать критериев сравнения</caption>
+              <thead>
+                <tr><th scope="col">#</th><th scope="col">Критерий</th><th scope="col">Что спрашиваем</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">1</th><td>Отдельный процесс</td><td>цикл агента живёт не в Emacs человека</td></tr>
+                <tr><th scope="row">2</th><td>Живые буферы</td><td>агент читает и правит живые буферы, включая несохранённые</td></tr>
+                <tr><th scope="row">3</th><td>Типизированные инструменты</td><td>реестр инструментов с валидацией аргументов</td></tr>
+                <tr><th scope="row">4</th><td>Политика разрешений</td><td>движок правил по риску, не разовые y/n</td></tr>
+                <tr><th scope="row">5</th><td>Append-only история</td><td>события дописываются, никогда не переписываются</td></tr>
+                <tr><th scope="row">6</th><td>Компакция без стирания</td><td>контекст сворачивается, записи остаются</td></tr>
+                <tr><th scope="row">7</th><td>Субагенты</td><td>делегация с изоляцией контекста</td></tr>
+                <tr><th scope="row">8</th><td>ACP</td><td>агент сам поднимает ACP-сервер</td></tr>
+                <tr><th scope="row">9</th><td>MCP</td><td>клиент MCP-серверов</td></tr>
+                <tr><th scope="row">10</th><td>Скиллы</td><td>декларативные SKILL.md-совместимые скиллы</td></tr>
+                <tr><th scope="row">11</th><td>Тесты/CI</td><td>автоматическая проверка, не только README</td></tr>
+                <tr><th scope="row">12</th><td>Живость</td><td>активная поддержка на 2026-12-11</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p class="paper__prose">
+            Смещение: двенадцать осей выросли из архитектуры Yeah. Компенсация —
+            контр-оси в буфере <code>*counter*</code>, где Yeah проигрывает; они
+            показаны раньше вердинктов. Ирония метода в том, что честнее объявить
+            смещение и дать контр-оси, чем выбрать «нейтральные» критерии, которые
+            случайно совпадут с архитектурой молча.
+          </p>
+        </div>
+
+        <div class="mode-line mode-line--inactive">
+          <span class="mode-line__name">*compare*</span>
+          <span>All</span>
+          <span>Org</span>
+        </div>
+      </section>
+
+      <!-- ---------- taxonomy: two diagrams ---------- -->
+      <section class="window window--fundamental" id="taxonomy" data-mode="Fundamental" data-buffer="*taxonomy*" aria-labelledby="taxonomy-title">
+        <div class="window__body">
+          <p class="comment">;; Два водораздела списка: где живёт цикл и кому доверяем эффект.</p>
+          <h2 id="taxonomy-title" class="headline">2. Два водораздела</h2>
+
+          <figure class="cmp-fig">
+            <svg viewBox="0 0 960 330" role="img" aria-label="Диаграмма: где живёт цикл агента — 14 агентов в живом Emacs, Yeah в отдельном процессе, i.ar в контейнере" class="cmp-fig__svg">
+              <rect x="0" y="0" width="960" height="330" fill="var(--face-default-bg)"/>
+              <text x="20" y="30" class="cmp-svg-title">Где живёт цикл агента</text>
+
+              <!-- the living Emacs -->
+              <rect x="20" y="56" width="424" height="244" rx="4" fill="var(--face-default-bg)" stroke="var(--fl-keyword)" stroke-width="1.5"/>
+              <text x="36" y="82" class="cmp-svg-head cmp-svg-head--keyword">живой Emacs</text>
+              <text x="412" y="82" class="cmp-svg-count" text-anchor="end">14 из 16</text>
+              <text x="36" y="106" class="cmp-svg-name">ellama</text>
+              <text x="36" y="128" class="cmp-svg-name">efrit</text>
+              <text x="36" y="150" class="cmp-svg-name">gptel-agent</text>
+              <text x="36" y="172" class="cmp-svg-name">macher</text>
+              <text x="36" y="194" class="cmp-svg-name">superchat</text>
+              <text x="36" y="216" class="cmp-svg-name">magent</text>
+              <text x="36" y="238" class="cmp-svg-name">greger</text>
+              <text x="232" y="106" class="cmp-svg-name">macher-agent</text>
+              <text x="232" y="128" class="cmp-svg-name">devops.el</text>
+              <text x="232" y="150" class="cmp-svg-name">gptel-agent-harness</text>
+              <text x="232" y="172" class="cmp-svg-name">lispm</text>
+              <text x="232" y="194" class="cmp-svg-name">emacs-agent</text>
+              <text x="232" y="216" class="cmp-svg-name">scalpel</text>
+              <text x="232" y="238" class="cmp-svg-name">emacs-copilot-agent</text>
+              <text x="36" y="280" class="cmp-svg-note">инструменты исполняются в том же процессе,</text>
+              <text x="36" y="298" class="cmp-svg-note">где человек редактирует текст</text>
+
+              <!-- the separate process -->
+              <rect x="474" y="56" width="218" height="244" rx="4" fill="var(--face-default-bg)" stroke="var(--face-success)" stroke-width="1.5"/>
+              <text x="490" y="82" class="cmp-svg-head cmp-svg-head--type">отдельный процесс</text>
+              <text x="676" y="82" class="cmp-svg-count" text-anchor="end">1</text>
+              <text x="490" y="112" class="cmp-svg-agent">Yeah</text>
+              <text x="490" y="136" class="cmp-svg-name">v0.10.2</text>
+              <text x="490" y="162" class="cmp-svg-note">-Q --batch:</text>
+              <text x="490" y="180" class="cmp-svg-note">чистый служебный Emacs,</text>
+              <text x="490" y="198" class="cmp-svg-note">редактор человека</text>
+              <text x="490" y="216" class="cmp-svg-note">не ждёт никогда;</text>
+              <text x="490" y="240" class="cmp-svg-note">мост к живым буферам —</text>
+              <text x="490" y="258" class="cmp-svg-note">выключен до одобрения</text>
+
+              <!-- the container -->
+              <rect x="722" y="56" width="218" height="244" rx="4" fill="var(--face-default-bg)" stroke="var(--face-warning)" stroke-width="1.5"/>
+              <text x="738" y="82" class="cmp-svg-head cmp-svg-head--warning">контейнер</text>
+              <text x="924" y="82" class="cmp-svg-count" text-anchor="end">1</text>
+              <text x="738" y="112" class="cmp-svg-agent">i.ar</text>
+              <text x="738" y="136" class="cmp-svg-name">self-modifying</text>
+              <text x="738" y="162" class="cmp-svg-note">Podman + Ollama,</text>
+              <text x="738" y="180" class="cmp-svg-note">локально, без облака;</text>
+              <text x="738" y="204" class="cmp-svg-note">граница — клетка.</text>
+              <text x="738" y="228" class="cmp-svg-note">Плата: вне Emacs</text>
+              <text x="738" y="246" class="cmp-svg-note">человека, буферы</text>
+              <text x="738" y="264" class="cmp-svg-note">не читает</text>
+
+              <text x="20" y="322" class="cmp-svg-note">Водораздел решает, ждёт ли редактор человека при длинном ходе — и что происходит с несохранённым текстом.</text>
+            </svg>
+            <figcaption>
+              Рис. 1. Распределение шестнадцати агентов по месту исполнения цикла.
+              Подсчитано по исходникам, 2026-12-11; полюс Yeah — волна 192, чистый
+              служебный Emacs (<code>-Q --batch</code>).
+            </figcaption>
+          </figure>
+
+          <figure class="cmp-fig">
+            <svg viewBox="0 0 960 270" role="img" aria-label="Диаграмма: пять ответов на вопрос о границе эффекта — доверие модели, политика разрешений, отложенный патч, детерминизм, клетка" class="cmp-fig__svg">
+              <rect x="0" y="0" width="960" height="270" fill="var(--face-default-bg)"/>
+              <text x="20" y="30" class="cmp-svg-title">Кому доверяем эффект: пять ответов</text>
+
+              <rect x="20"  y="56" width="172" height="170" rx="4" fill="var(--face-default-bg)" stroke="var(--fl-comment)" stroke-width="1.5"/>
+              <text x="36"  y="82" class="cmp-svg-head cmp-svg-head--comment">доверие</text>
+              <text x="36"  y="106" class="cmp-svg-agent">модели</text>
+              <text x="36"  y="136" class="cmp-svg-name">efrit</text>
+              <text x="36"  y="158" class="cmp-svg-name">emacs-agent</text>
+              <text x="36"  y="190" class="cmp-svg-note">eval без границы,</text>
+              <text x="36"  y="208" class="cmp-svg-note">честно в README</text>
+
+              <rect x="208" y="56" width="172" height="170" rx="4" fill="var(--face-default-bg)" stroke="var(--fl-keyword)" stroke-width="1.5"/>
+              <text x="224" y="82" class="cmp-svg-head cmp-svg-head--keyword">политика</text>
+              <text x="224" y="106" class="cmp-svg-agent">разрешений</text>
+              <text x="224" y="136" class="cmp-svg-name">Yeah</text>
+              <text x="224" y="158" class="cmp-svg-name">magent · ellama</text>
+              <text x="224" y="180" class="cmp-svg-name">superchat</text>
+              <text x="224" y="208" class="cmp-svg-note">правила по риску</text>
+
+              <rect x="396" y="56" width="172" height="170" rx="4" fill="var(--face-default-bg)" stroke="var(--fl-string)" stroke-width="1.5"/>
+              <text x="412" y="82" class="cmp-svg-head cmp-svg-head--string">отложенный</text>
+              <text x="412" y="106" class="cmp-svg-agent">патч</text>
+              <text x="412" y="136" class="cmp-svg-name">macher</text>
+              <text x="412" y="166" class="cmp-svg-note">эффект не запрещён,</text>
+              <text x="412" y="184" class="cmp-svg-note">а отложен до apply</text>
+
+              <rect x="584" y="56" width="172" height="170" rx="4" fill="var(--face-default-bg)" stroke="var(--fl-function)" stroke-width="1.5"/>
+              <text x="600" y="82" class="cmp-svg-head cmp-svg-head--function">детерми</text>
+              <text x="600" y="104" class="cmp-svg-head cmp-svg-head--function">низм</text>
+              <text x="600" y="136" class="cmp-svg-name">scalpel</text>
+              <text x="600" y="166" class="cmp-svg-note">LLM не ищет код:</text>
+              <text x="600" y="184" class="cmp-svg-note">LSP / tree-sitter</text>
+
+              <rect x="772" y="56" width="168" height="170" rx="4" fill="var(--face-default-bg)" stroke="var(--fl-builtin)" stroke-width="1.5"/>
+              <text x="788" y="82" class="cmp-svg-head cmp-svg-head--builtin">клетка</text>
+              <text x="788" y="106" class="cmp-svg-agent">контейнера</text>
+              <text x="788" y="136" class="cmp-svg-name">i.ar</text>
+              <text x="788" y="166" class="cmp-svg-note">Podman,</text>
+              <text x="788" y="184" class="cmp-svg-note">локальные LLM</text>
+
+              <text x="20" y="258" class="cmp-svg-note">Yeah — второй ответ; остальные четыре живут и работают. Ирония в том, что все пять ответов дают один и тот же продукт: агент, которого можно держать дома.</text>
+            </svg>
+            <figcaption>
+              Рис. 2. Пять ответов на вопрос о границе эффекта. Пример честности жанра:
+              efrit и emacs-agent пишут «remote code execution» и «not security
+              boundaries» в собственных README и SECURITY-файлах — дословно.
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="mode-line mode-line--inactive">
+          <span class="mode-line__name">*taxonomy*</span>
+          <span>All</span>
+          <span>Fundamental</span>
+        </div>
+      </section>
+
+      <!-- ---------- the matrix ---------- -->
+      <section class="window window--fundamental" id="matrix" data-mode="Fundamental" data-buffer="*matrix*" aria-labelledby="matrix-title">
+        <div class="window__body">
+          <p class="comment">;; Версии — из заголовков пакетов; сборки MELPA — даты, не семвер.</p>
+          <h2 id="matrix-title" class="headline">3. Матрица</h2>
+
+          <div class="ref-table-wrap">
+            <table class="ref-table">
+              <caption class="visually-hidden">Сравнительная матрица: агент, процесс, граница, история, субагенты, протоколы, сумма</caption>
+              <thead>
+                <tr><th scope="col">Агент</th><th scope="col">Процесс</th><th scope="col">Граница эффекта</th><th scope="col">История</th><th scope="col">Субагенты</th><th scope="col">ACP</th><th scope="col">MCP</th><th scope="col">Σ✓</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Yeah v0.10.2</th><td>отдельный Emacs</td><td>политика по риску + типизация</td><td>append-only JSONL + pruning</td><td>offline <span class="cmp-yes">✓</span> · live <span class="cmp-no">✗</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-yes">✓</span></td><td><strong>10</strong></td></tr>
+                <tr><th scope="row">magent</th><td>живой</td><td>allow/deny/ask + eval approval</td><td>session + audit</td><td>job'ы, дети в цикле</td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-no">✗</span></td><td>7</td></tr>
+                <tr><th scope="row">lispm 0.2.1</th><td>живой</td><td>org TODO: WAITING→APPROVED</td><td>org + git, turn = коммит</td><td>ask_agent / send_message</td><td><span class="cmp-no">✗</span></td><td><span class="cmp-yes">✓</span></td><td>6</td></tr>
+                <tr><th scope="row">gptel-agent-harness 0.4</th><td>живой</td><td>наследует y/n</td><td>автосессии</td><td>на дешёвой модели</td><td><span class="cmp-no">✗</span></td><td><span class="cmp-yes">✓</span></td><td>6</td></tr>
+                <tr><th scope="row">gptel-agent 0.0.1</th><td>живой</td><td>y/n-подтверждения</td><td>буфер, деструктивная компакция</td><td>пресеты-файлы</td><td><span class="cmp-no">✗</span></td><td><span class="cmp-yes">✓</span></td><td>5</td></tr>
+                <tr><th scope="row">ellama 1.34.2</th><td>живой</td><td>policy + DLP + irreversible block</td><td>сессии + автокомпакция</td><td>task tool</td><td><span class="cmp-no">✗</span></td><td><span class="cmp-yes">✓</span></td><td>5</td></tr>
+                <tr><th scope="row">superchat 2.1.0</th><td>живой</td><td>read-only / ask / auto</td><td>Tape: SQLite append-only</td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td>5</td></tr>
+                <tr><th scope="row">macher-agent</th><td>живой</td><td>tool-scoping per skill</td><td>VFS-диффы</td><td>sentinels + VFS-изоляция</td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td>4</td></tr>
+                <tr><th scope="row">emacs-agent 0.1.0</th><td>живой</td><td>без границы — честно</td><td>журнал + recovery</td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td>3</td></tr>
+                <tr><th scope="row">efrit 0.4.1</th><td>живой</td><td>доверие модели (= RCE)</td><td>session history</td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-unk">?</span></td><td>2</td></tr>
+                <tr><th scope="row">macher 0.5.2</th><td>живой</td><td>отложенный патч</td><td>патч в памяти</td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-part">~</span></td><td>2</td></tr>
+                <tr><th scope="row">greger 0.1.0</th><td>живой</td><td>safe-list + подтверждение</td><td>git-коммит каждого изменения</td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td>2</td></tr>
+                <tr><th scope="row">devops.el 0.1.0</th><td>живой</td><td>org-исполнение</td><td>org-файл</td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td>1</td></tr>
+                <tr><th scope="row">i.ar</th><td>контейнер</td><td>клетка-контейнер</td><td>knowledge / tasks / audit</td><td>агенты + --loop</td><td><span class="cmp-no">✗</span></td><td><span class="cmp-part">~</span></td><td>1</td></tr>
+                <tr><th scope="row">emacs-copilot-agent 0.1.0</th><td>живой</td><td>базовые подтверждения</td><td>chat-буфер</td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td>1</td></tr>
+                <tr><th scope="row">scalpel 0.0.1</th><td>живой</td><td>boundary lock + shell confirm</td><td>recording + one-shot rollback</td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td>0</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <details class="cmp-fold">
+            <summary>Полная матрица 16 × 12 (символы)</summary>
+            <div class="ref-table-wrap">
+              <table class="ref-table cmp-matrix">
+                <caption class="visually-hidden">Полная матрица: двенадцать критериев на каждого агента</caption>
+                <thead>
+                  <tr><th scope="col">Агент</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th><th scope="col">6</th><th scope="col">7</th><th scope="col">8</th><th scope="col">9</th><th scope="col">10</th><th scope="col">11</th><th scope="col">12</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">ellama</th><td><span class="cmp-no">✗</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-part">~</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-part">~</span></td><td><span class="cmp-part">~</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-part">~</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-yes">✓</span></td></tr>
+                  <tr><th scope="row">efrit</th><td><span class="cmp-no">✗</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-unk">?</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-part">~</span></td></tr>
+                  <tr><th scope="row">gptel-agent</th><td><span class="cmp-no">✗</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-part">~</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-part">~</span></td><td><span class="cmp-yes">✓</span></td></tr>
+                  <tr><th scope="row">macher</th><td><span class="cmp-no">✗</span></td><td><span class="cmp-part">~</span></td><td><span class="cmp-part">~</span></td><td><span class="cmp-part">~</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-part">~</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-yes">✓</span></td></tr>
+                  <tr><th scope="row">superchat</th><td><span class="cmp-no">✗</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-part">~</span></td><td><span class="cmp-part">~</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-part">~</span></td><td><span class="cmp-yes">✓</span></td></tr>
+                  <tr><th scope="row">magent</th><td><span class="cmp-no">✗</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-part">~</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-yes">✓</span></td></tr>
+                  <tr><th scope="row">greger</th><td><span class="cmp-no">✗</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-part">~</span></td><td><span class="cmp-part">~</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-no">✗</span></td></tr>
+                  <tr><th scope="row">macher-agent</th><td><span class="cmp-no">✗</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-part">~</span></td><td><span class="cmp-part">~</span></td><td><span class="cmp-part">~</span></td><td><span class="cmp-part">~</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-yes">✓</span></td></tr>
+                  <tr><th scope="row">devops.el</th><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-yes">✓</span></td></tr>
+                  <tr><th scope="row">gptel-agent-harness</th><td><span class="cmp-no">✗</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-part">~</span></td><td><span class="cmp-part">~</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-part">~</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-yes">✓</span></td></tr>
+                  <tr><th scope="row">lispm</th><td><span class="cmp-no">✗</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-part">~</span></td><td><span class="cmp-part">~</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-part">~</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-yes">✓</span></td></tr>
+                  <tr><th scope="row">i.ar</th><td><span class="cmp-part">~</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-part">~</span></td><td><span class="cmp-part">~</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-part">~</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-part">~</span></td></tr>
+                  <tr><th scope="row">emacs-agent</th><td><span class="cmp-no">✗</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-part">~</span></td><td><span class="cmp-part">~</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-yes">✓</span></td></tr>
+                  <tr><th scope="row">scalpel</th><td><span class="cmp-no">✗</span></td><td><span class="cmp-part">~</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-part">~</span></td><td><span class="cmp-part">~</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-part">~</span></td></tr>
+                  <tr><th scope="row">emacs-copilot-agent</th><td><span class="cmp-no">✗</span></td><td><span class="cmp-part">~</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-part">~</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-no">✗</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-part">~</span></td></tr>
+                  <tr><th scope="row">Yeah</th><td><span class="cmp-yes">✓</span></td><td><span class="cmp-part">~</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-part">~</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-yes">✓</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="cmp-fold__note">
+              Критерии 1–12 — таблица §1; Σ✓ — число клеток «есть и работает».
+              Yeah №2 «~»: мост к живым буферам есть, но выключен до одобрения —
+              честная цена отдельного процесса; №7 «~»: офлайн-делегация проверена,
+              живой путь красный (2026-12-10).
+            </p>
+          </details>
+        </div>
+
+        <div class="mode-line mode-line--inactive">
+          <span class="mode-line__name">*matrix*</span>
+          <span>All</span>
+          <span>Fundamental</span>
+        </div>
+      </section>
+
+      <!-- ---------- the chart ---------- -->
+      <section class="window window--fundamental" id="chart" data-mode="Fundamental" data-buffer="*chart*" aria-labelledby="chart-title">
+        <div class="window__body">
+          <p class="comment">;; Σ✓ из двенадцати критериев; смещение осей объявлено в *compare*.</p>
+          <h2 id="chart-title" class="headline">4. Σ✓ по убыванию</h2>
+
+          <div class="cmp-chart" role="img" aria-label="Горизонтальная столбчатая диаграмма: Yeah 10, magent 7, lispm 6, gptel-agent-harness 6, gptel-agent 5, ellama 5, superchat 5, macher-agent 4, emacs-agent 3, efrit 2, macher 2, greger 2, devops.el 1, i.ar 1, emacs-copilot-agent 1, scalpel 0">
+            <div class="cmp-chart__row cmp-chart__row--yeah"><span class="cmp-chart__name">Yeah</span><span class="cmp-chart__track"><span class="cmp-chart__bar" style="width: 83.3%"></span></span><span class="cmp-chart__val">10</span></div>
+            <div class="cmp-chart__row"><span class="cmp-chart__name">magent</span><span class="cmp-chart__track"><span class="cmp-chart__bar" style="width: 58.3%"></span></span><span class="cmp-chart__val">7</span></div>
+            <div class="cmp-chart__row"><span class="cmp-chart__name">lispm</span><span class="cmp-chart__track"><span class="cmp-chart__bar" style="width: 50%"></span></span><span class="cmp-chart__val">6</span></div>
+            <div class="cmp-chart__row"><span class="cmp-chart__name">gptel-agent-harness</span><span class="cmp-chart__track"><span class="cmp-chart__bar" style="width: 50%"></span></span><span class="cmp-chart__val">6</span></div>
+            <div class="cmp-chart__row"><span class="cmp-chart__name">gptel-agent</span><span class="cmp-chart__track"><span class="cmp-chart__bar" style="width: 41.7%"></span></span><span class="cmp-chart__val">5</span></div>
+            <div class="cmp-chart__row"><span class="cmp-chart__name">ellama</span><span class="cmp-chart__track"><span class="cmp-chart__bar" style="width: 41.7%"></span></span><span class="cmp-chart__val">5</span></div>
+            <div class="cmp-chart__row"><span class="cmp-chart__name">superchat</span><span class="cmp-chart__track"><span class="cmp-chart__bar" style="width: 41.7%"></span></span><span class="cmp-chart__val">5</span></div>
+            <div class="cmp-chart__row"><span class="cmp-chart__name">macher-agent</span><span class="cmp-chart__track"><span class="cmp-chart__bar" style="width: 33.3%"></span></span><span class="cmp-chart__val">4</span></div>
+            <div class="cmp-chart__row"><span class="cmp-chart__name">emacs-agent</span><span class="cmp-chart__track"><span class="cmp-chart__bar" style="width: 25%"></span></span><span class="cmp-chart__val">3</span></div>
+            <div class="cmp-chart__row"><span class="cmp-chart__name">efrit</span><span class="cmp-chart__track"><span class="cmp-chart__bar" style="width: 16.7%"></span></span><span class="cmp-chart__val">2</span></div>
+            <div class="cmp-chart__row"><span class="cmp-chart__name">macher</span><span class="cmp-chart__track"><span class="cmp-chart__bar" style="width: 16.7%"></span></span><span class="cmp-chart__val">2</span></div>
+            <div class="cmp-chart__row"><span class="cmp-chart__name">greger</span><span class="cmp-chart__track"><span class="cmp-chart__bar" style="width: 16.7%"></span></span><span class="cmp-chart__val">2</span></div>
+            <div class="cmp-chart__row"><span class="cmp-chart__name">devops.el</span><span class="cmp-chart__track"><span class="cmp-chart__bar" style="width: 8.3%"></span></span><span class="cmp-chart__val">1</span></div>
+            <div class="cmp-chart__row"><span class="cmp-chart__name">i.ar</span><span class="cmp-chart__track"><span class="cmp-chart__bar" style="width: 8.3%"></span></span><span class="cmp-chart__val">1</span></div>
+            <div class="cmp-chart__row"><span class="cmp-chart__name">emacs-copilot-agent</span><span class="cmp-chart__track"><span class="cmp-chart__bar" style="width: 8.3%"></span></span><span class="cmp-chart__val">1</span></div>
+            <div class="cmp-chart__row cmp-chart__row--zero"><span class="cmp-chart__name">scalpel</span><span class="cmp-chart__track"><span class="cmp-chart__bar" style="width: 0%"></span></span><span class="cmp-chart__val">0</span></div>
+          </div>
+
+          <p class="paper__prose">
+            Диаграмма честна ровно настолько, насколько честна её ось: критерии
+            выбрал первый автор, поэтому столбик Yeah — не победа, а след выбора.
+            Измерить это нельзя, зато можно объявить — что и сделано в шапке.
+            Контр-оси, на которых Yeah проигрывает, лежат в следующем буфере.
+          </p>
+        </div>
+
+        <div class="mode-line mode-line--inactive">
+          <span class="mode-line__name">*chart*</span>
+          <span>All</span>
+          <span>Fundamental</span>
+        </div>
+      </section>
+
+      <!-- ---------- counter-axes ---------- -->
+      <section class="window window--fundamental" id="counter" data-mode="Fundamental" data-buffer="*counter*" aria-labelledby="counter-title">
+        <div class="window__body">
+          <p class="comment">;; Проигрыши — раньше вердинктов; так договорились в *compare*.</p>
+          <h2 id="counter-title" class="headline">5. Контр-оси: где Yeah проигрывает</h2>
+
+          <div class="ref-table-wrap">
+            <table class="ref-table">
+              <caption class="visually-hidden">Контр-оси сравнения</caption>
+              <thead>
+                <tr><th scope="col">Ось</th><th scope="col">Кто выигрывает</th><th scope="col">Состояние Yeah</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">DLP-защита от утечек</th><td>ellama — LLM-классификация утечек, инциденты, статистика, session-bypass</td><td><span class="cmp-no">нет</span></td></tr>
+                <tr><th scope="row">VFS-изоляция субагентов</th><td>macher-agent — клон контекста, слияние диффов</td><td><span class="cmp-no">нет</span></td></tr>
+                <tr><th scope="row">Git-lineage сессии</th><td>greger, lispm — каждый turn / изменение — коммит</td><td><span class="cmp-part">журнал не git</span></td></tr>
+                <tr><th scope="row">Массовость установки</th><td>ellama (GNU ELPA), gptel-agent, magent, macher (MELPA)</td><td><span class="cmp-part">v0.10.2, ядро</span></td></tr>
+                <tr><th scope="row">Живая делегация</th><td>magent, gptel-agent, macher-agent, lispm</td><td><span class="cmp-no">live красный</span></td></tr>
+                <tr><th scope="row">Локальность без облака</th><td>i.ar — Ollama в контейнере</td><td><span class="cmp-part">зависит от провайдера</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p class="paper__prose">
+            Шесть осей, на которых первый автор проигрывает, идут раньше пятнадцати
+            вердинктов в его пользу — не из скромности, а из метода: страница,
+            которая прячет проигрыши в подвал, сравнивает не агентов, а страницы.
+          </p>
+        </div>
+
+        <div class="mode-line mode-line--inactive">
+          <span class="mode-line__name">*counter*</span>
+          <span>All</span>
+          <span>Fundamental</span>
+        </div>
+      </section>
+
+      <!-- ---------- the verdicts ---------- -->
+      <section class="window window--fundamental" id="verdicts" data-mode="Fundamental" data-buffer="*verdicts*" aria-labelledby="verdicts-title">
+        <div class="window__body">
+          <p class="comment">;; Пятнадцать вердинктов; «сильнее» — ось, где агент впереди, не приговор.</p>
+          <h2 id="verdicts-title" class="headline">6. Пятнадцать вердинктов</h2>
+
+          <div class="cmp-verdicts">
+            <details class="cmp-verdict">
+              <summary>ellama 1.34.2 <span class="cmp-verdict__meta">GNU ELPA · MELPA 2026-12-10 · 965★</span></summary>
+              <div class="cmp-verdict__body"><p><strong>Сильнее Yeah:</strong> DLP-сканирование утечек, установка из GNU ELPA, любой провайдер через <code>llm</code>, самая большая аудитория списка.<br><strong>Слабее Yeah:</strong> цикл в живом Emacs, сессии вместо событий, нет ACP.<br><strong>Вывод:</strong> самый тиражный; безопаснее efrit, но история и процесс — уровня клиента.</p></div>
+            </details>
+            <details class="cmp-verdict">
+              <summary>efrit 0.4.1 <span class="cmp-verdict__meta">последний коммит 2026-07-04 · 462★</span></summary>
+              <div class="cmp-verdict__body"><p><strong>Сильнее Yeah:</strong> чистота концепции и простота входа.<br><strong>Слабее Yeah:</strong> доверие модели — их SECURITY пишет дословно «fundamentally remote code execution»; Claude-only; пять месяцев тишины.<br><strong>Вывод:</strong> полюс «доверяй модели»; анти-пример по границе эффекта, поданный с образцовой честностью.</p></div>
+            </details>
+            <details class="cmp-verdict">
+              <summary>gptel-agent 0.0.1 <span class="cmp-verdict__meta">MELPA 2026-12-05 · 326★</span></summary>
+              <div class="cmp-verdict__body"><p><strong>Сильнее Yeah:</strong> экосистема — пресеты, скиллы agentskills.io, субагенты из Markdown-файлов; простейший вход для пользователя gptel.<br><strong>Слабее Yeah:</strong> деструктивная компакция, y/n вместо политики, буфер вместо журнала.<br><strong>Вывод:</strong> источник идей Yeah (архитектура §12) и его естественная база сравнения.</p></div>
+            </details>
+            <details class="cmp-verdict">
+              <summary>macher 0.5.2 <span class="cmp-verdict__meta">MELPA 2026-11-07 · 163★</span></summary>
+              <div class="cmp-verdict__body"><p><strong>Сильнее Yeah:</strong> безопасность откладыванием — правки собираются в патч и не трогают диск до apply; workspace-граница проекта.<br><strong>Слабее Yeah:</strong> не цикл агента — осознанная позиция автора.<br><strong>Вывод:</strong> третий ответ на границу эффекта: не доверие и не запрет, а отсрочка.</p></div>
+            </details>
+            <details class="cmp-verdict">
+              <summary>superchat 2.1.0 <span class="cmp-verdict__meta">2026-12-05 · 91★</span></summary>
+              <div class="cmp-verdict__body"><p><strong>Сильнее Yeah:</strong> Tape — SQLite append-only с триггером против UPDATE/DELETE; <code>/learn</code> превращает удавшийся код в типизированный инструмент; фоновые запуски и инбокс.<br><strong>Слабее Yeah:</strong> живой Emacs, <code>eval_elisp</code> без границы, нет CI и протоколов.<br><strong>Вывод:</strong> ближайший родственник; спор один — SQLite против JSONL и живой Emacs против отдельного процесса.</p></div>
+            </details>
+            <details class="cmp-verdict">
+              <summary>magent <span class="cmp-verdict__meta">MELPA 2026-11-29 · 49★</span></summary>
+              <div class="cmp-verdict__body"><p><strong>Сильнее Yeah:</strong> поднимает ACP-сервер, живые job-субагенты, permissions allow/deny/ask, CI×7.<br><strong>Слабее Yeah:</strong> нет append-only истории, нет MCP, живой Emacs.<br><strong>Вывод:</strong> самый опасный конкурент по совокупности — 7 из 12.</p></div>
+            </details>
+            <details class="cmp-verdict">
+              <summary>greger 0.1.0 <span class="cmp-verdict__meta">MELPA 2025-07-04 · 41★</span></summary>
+              <div class="cmp-verdict__body"><p><strong>Сильнее Yeah:</strong> git-lineage — каждое изменение агента становится коммитом; чат — самодостаточный файл.<br><strong>Слабее Yeah:</strong> Claude-only; одиннадцать месяцев тишины.<br><strong>Вывод:</strong> «git как журнал» — красивая альтернатива JSONL, застрявшая в паузе.</p></div>
+            </details>
+            <details class="cmp-verdict">
+              <summary>macher-agent <span class="cmp-verdict__meta">2026-12-08 · 35★</span></summary>
+              <div class="cmp-verdict__body"><p><strong>Сильнее Yeah:</strong> VFS-изоляция субагентов (клон контекста, слияние диффов), массовый параллелизм, sandboxed Elisp.<br><strong>Слабее Yeah:</strong> один тест, нет CI — молодость.<br><strong>Вывод:</strong> единственный с настоящей песочницей делегации; следить.</p></div>
+            </details>
+            <details class="cmp-verdict">
+              <summary>devops.el 0.1.0 <span class="cmp-verdict__meta">MELPA 2026-12-03 · 31★</span></summary>
+              <div class="cmp-verdict__body"><p><strong>Сильнее Yeah:</strong> готовая вертикаль DevOps — TRAMP-таргеты, named org-babel блоки как инструменты.<br><strong>Слабее Yeah:</strong> не общий агент, нет тестов.<br><strong>Вывод:</strong> нишевые агенты выигрывают у общих в своей нише — это их ниша.</p></div>
+            </details>
+            <details class="cmp-verdict">
+              <summary>gptel-agent-harness 0.4 <span class="cmp-verdict__meta">MELPA 2026-12-08 · 11★</span></summary>
+              <div class="cmp-verdict__body"><p><strong>Сильнее Yeah:</strong> bounded Bash (тишина 120 с, SIGTERM→SIGKILL, обрезка вывода), автокомпакция по порогу 70%, supervision, субагенты на дешёвой модели.<br><strong>Слабее Yeah:</strong> надстройка над деструктивной базой gptel-agent.<br><strong>Вывод:</strong> дисциплина поверх пресета — путь, который Yeah выбрал не идти, чтобы не наследовать базу.</p></div>
+            </details>
+            <details class="cmp-verdict">
+              <summary>lispm 0.2.1 <span class="cmp-verdict__meta">2026-12-07 · 9★</span></summary>
+              <div class="cmp-verdict__body"><p><strong>Сильнее Yeah:</strong> концепция «Emacs — харнесс»: org-контекст, approvals как TODO-состояния, git-история, MCP, делегация, rollback per turn.<br><strong>Слабее Yeah:</strong> нет тестов; всё в живом Emacs.<br><strong>Вывод:</strong> самый близкий по духу проект и самый далёкий по исполнению: org против типизированного реестра.</p></div>
+            </details>
+            <details class="cmp-verdict">
+              <summary>i.ar <span class="cmp-verdict__meta">2026-09-10 · 8★</span></summary>
+              <div class="cmp-verdict__body"><p><strong>Сильнее Yeah:</strong> контейнер Podman, локальные LLM через Ollama, автономные циклы <code>--loop</code>, audit-репо.<br><strong>Слабее Yeah:</strong> вне Emacs человека, нет тестов.<br><strong>Вывод:</strong> полюс «клетка» — граница через изоляцию среды, платой за интеграцию.</p></div>
+            </details>
+            <details class="cmp-verdict">
+              <summary>emacs-agent 0.1.0 <span class="cmp-verdict__meta">2026-10-22</span></summary>
+              <div class="cmp-verdict__body"><p><strong>Сильнее Yeah:</strong> steering после батча, редактируемый pending input, форки, честность README на грани самобичевания.<br><strong>Слабее Yeah:</strong> один unrestricted <code>eval_elisp</code> без границы — и признание этого в том же README.<br><strong>Вывод:</strong> минимальный контрольный пример: сколько можно убрать и остаться агентом.</p></div>
+            </details>
+            <details class="cmp-verdict">
+              <summary>scalpel 0.0.1 <span class="cmp-verdict__meta">2025-11-23</span></summary>
+              <div class="cmp-verdict__body"><p><strong>Сильнее Yeah:</strong> детерминированная локация — LLM не ищет код, LSP/tree-sitter разрешают цель до байтовых диапазонов; boundary lock; откат one-shot.<br><strong>Слабее Yeah:</strong> ранний, нет тестов.<br><strong>Вывод:</strong> пятый ответ на безопасность — гарантированный эффект вместо вопроса; уникальная идея списка.</p></div>
+            </details>
+            <details class="cmp-verdict">
+              <summary>emacs-copilot-agent 0.1.0 <span class="cmp-verdict__meta">2026-04-19</span></summary>
+              <div class="cmp-verdict__body"><p><strong>Сильнее Yeah:</strong> TRAMP — инструменты исполняются на удалённом хосте, где открыт файл.<br><strong>Слабее Yeah:</strong> минимальный во всём остальном.<br><strong>Вывод:</strong> одно интересное решение — удалённые инструменты; не конкурент, а напоминание.</p></div>
+            </details>
+          </div>
+        </div>
+
+        <div class="mode-line mode-line--inactive">
+          <span class="mode-line__name">*verdicts*</span>
+          <span>All</span>
+          <span>Fundamental</span>
+        </div>
+      </section>
+
+      <!-- ---------- the fixed point ---------- -->
+      <section class="window window--org" id="conclusion" data-mode="Org" data-buffer="*conclusion*" aria-labelledby="conclusion-title">
+        <div class="window__body">
+          <p class="comment">;; Фиксированная точка — не «лучший агент», а единственность выбора.</p>
+          <h2 id="conclusion-title" class="headline">7. Фиксированная точка</h2>
+
+          <p class="paper__prose">
+            10 из 12 — не «лучший агент Emacs». Это единственный агент списка,
+            выбравший отдельный чистый процесс, типизированный реестр инструментов
+            и append-only журнал одновременно. Цена выбора записана в тех же
+            клетках: мост к живым буферам выключен по умолчанию, живая делегация
+            красная, массовости установки нет. Пока у magent есть ACP и живые
+            дети, у superchat — Tape и <code>/learn</code>, у ellama — DLP и GNU
+            ELPA, у scalpel — детерминированная локация, позиция Yeah держится
+            не числом, а положением: единственный, кто не живёт в Emacs человека
+            и не доверяет модели эффект.
+          </p>
+
+          <p class="paper__prose">
+            Методическая оговорка сильнее любого вердинкта: критерии выбрал
+            первый автор, прогонов не было, числа — от 2026-12-11. Страница,
+            которая объявляет смещение и кладёт проигрыши раньше вердинктов,
+            сравнивает агентов; страница, которая нет, — страницы.
+          </p>
+
+          <h2>Литература</h2>
+          <ol class="paper__refs">
+            <li>docs/EMACS-AGENTS-LIST.md — реестр (этап 1), 2026-12-11.</li>
+            <li>docs/EMACS-AGENTS-ANALYSIS.md — шестнадцать профилей (этап 2), 2026-12-11.</li>
+            <li>docs/EMACS-AGENTS-COMPARISON.md — матрица и вердинкты (этап 3), 2026-12-11.</li>
+            <li>MELPA archive.json, 6365 пакетов, срез 2026-12-11.</li>
+            <li>GitHub API: звёзды и даты коммитов, 2026-12-11.</li>
+            <li>docs/STATUS.md §4 — паритет Yeah и pi на parity-set-v1 (2026-12-07), не переносится на пары этой страницы.</li>
+            <li>efrit/SECURITY.md — «fundamentally remote code execution», дословно.</li>
+            <li>emacs-agent/README.md — «are not security boundaries», дословно.</li>
+          </ol>
+
+          <p class="note"><span class="face-comment">;;</span> Критерии выросли из архитектуры первого автора. Он же их и считает. <a href="../">Back to the site.</a></p>
+        </div>
+
+        <div class="mode-line mode-line--inactive">
+          <span class="mode-line__name">*conclusion*</span>
+          <span>All</span>
+          <span>Org</span>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ============================ 5. MODE LINE ============================ -->
+  <div class="mode-line mode-line--frame">
+    <span class="mode-line__name" data-buffer-name>*compare*</span>
+    <span data-mode>Org</span>
+    <span class="mode-line__right">
+      <span data-position>Top</span>
+      <span data-line>L1</span>
+    </span>
+  </div>
+
+  <!-- ============================ 6. ECHO AREA ============================ -->
+  <div class="echo-area">
+    <label class="visually-hidden" for="minibuffer">Minibuffer</label>
+    <input id="minibuffer" class="echo-area__input" type="text" autocomplete="off" spellcheck="false">
+    <span class="echo-area__left">
+      <span class="echo-area__prompt" data-minibuffer-prompt aria-hidden="true">M-x </span>
+      <span class="echo-area__message" data-message></span>
+    </span>
+  </div>
+</div>
+
+<script src="../script.js"></script>
+</body>
+</html>

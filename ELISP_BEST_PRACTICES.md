@@ -750,3 +750,25 @@ list
 - **Convention:** a tool whose answer travels through JSON is a text
   tool.  Bytes that are not text are not an answer; they are a refusal
   the tool owes the model before the journal ever sees them.
+
+### §11.29 — the exit code of a command is not the exit code of its pipe
+
+- **Date:** 2026-12-11 (the review of `session-2-e8ed40`; the operator
+  of the review and the model of the session both fell for it)
+- **Symptom:** `./scripts/service-stop 2>&1 | tail -2; echo "exit=$?"`
+  printed `exit=0` while the stop had refused with exit 3 — a live turn
+  kept the service alive, and the reader of the pipe believed the
+  restart had happened. The model of the session made the same move
+  five times in one turn (`./scripts/dev map 2>&1 | tail`, `| head`,
+  `| grep`, `| sed`) and never saw one exit code of the map.
+- **Cause:** the exit status of a pipeline is the status of its last
+  command; `tail` always succeeds. A refusal that speaks its code and
+  not its text becomes invisible.
+- **Fix:** when the code is the question, run the command alone, or
+  under `set -o pipefail`, and read `$?` of the command itself. A
+  refusal whose only carrier is the exit code must never travel
+  through a pipe.
+- **Convention:** text may ride a pipe; a verdict may not. A command
+  whose 0/1/2/3 the reader will act on runs without a pipe, or the
+  pipe carries the failure forward (`pipefail`) — and the log of the
+  check names which one it was.
