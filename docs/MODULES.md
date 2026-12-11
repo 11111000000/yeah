@@ -59,6 +59,7 @@ here, and every name here is a file of `lib/'.
 - `yeah-platform.el` — platform knowledge tools
 - `yeah-undo.el` — per-tick undo boundary
 - `yeah-trash.el` — the trash of the agent
+- `yeah-say.el` — the progress notes the model tells the person
 - `yeah-mask.el` — the masks of the secrets
 - `yeah-risk.el` — the risk a tool carries
 - `yeah-text.el` — the text of the harness is always valid UTF-8
