@@ -328,11 +328,11 @@ in its place, marked as coming from thinking."
   :group 'yeah)
 
 (defun yeah-turn--substance-p (text)
-  "Return non-nil when TEXT holds at least the substance of an answer.
-The measure is `yeah-turn-delivery-min-text-chars': a message below it is
-a stray token the degenerate provider shape leaves on the content channel
-\(the live session of 2026-12-11 carried `T', `Ж' and `С' that way), not
-words a person can read."
+  "Return non-nil when TEXT is a message of at least the substance.
+The measure is `yeah-turn-delivery-min-text-chars': a message below the
+threshold is a stray token the degenerate provider shape leaves on the
+content channel -- the live session of 2026-12-11 carried `T', `Ж' and
+`С' that way -- and not words a person can read."
   (and (stringp text)
        (>= (length text) yeah-turn-delivery-min-text-chars)))
 
@@ -1719,7 +1719,9 @@ one."
     (if (zerop letters) 0.0 (/ (float cyrillic) letters))))
 
 (defun yeah-turn--composed-answer (turn &optional skip-tool-call-id)
-  "Return the answer the final thinking of TURN holds, cleaned for delivery.
+  "Return the final thinking of TURN as the answer, cleaned for delivery.
+Optional SKIP-TOOL-CALL-ID names the tool result that does not reset
+the road, as in `yeah-turn--final-thinking'.
 The raw tail of the thinking begins with the meta-planning of the
 composition -- the live session of 2026-12-11 delivered the English
 words `Keep paragraphs tight... Write it.' ahead of the Russian answer,
