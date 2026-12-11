@@ -30,6 +30,7 @@
     "docs/SESSION-REVIEW-2026-12-07.md"
     "docs/SESSION-REVIEW-2026-12-08.md"
     "docs/SESSION-REVIEW-2026-12-10.md"
+    "docs/SESSION-REVIEW-2026-12-11.md"
     "docs/GAPS-2026-11.md"
     "docs/IMPROVEMENTS-2026-12-03.md"
     "docs/AGENT-QUALITY-PLAN.md"
