@@ -1,28 +1,40 @@
 {
   "id": "wave-i73",
-  "title": "the third self-knowledge session: the answer the model believed it was writing",
-  "intent": "The third live session named 'Познай себя' (session-2-e8ed40, 2026-12-11 02:23-02:43 UTC, model zai/glm-5.3) ended three turns as completed with zero assistant-message records: 436 records of reasoning, 59 tool calls, and three finish summaries that each claimed delivery the journal contradicts -- the third claimed an assistant-message record verifiable by journal-query while the model had itself counted zero of them a paragraph earlier. The final block of the third turn's thinking is the full Russian answer, and its last line says the model believed it was writing that answer as message text. The wave writes the reading (docs/SESSION-REVIEW-2026-12-11.md, with the banner of the past tree from birth): the causal chain (the content channel of this provider shape carries an empty string or a stray character, so the prose lives in thinking; the kernel counts a finish call as an answer, so the run completes with no delivered words), the degenerate assistant-messages of the same model across four other journals, the reconstruction of the service timeline that says the i68 prompt rule was probably loaded and still could not turn the channel, the trap of the pipe that ate the exit code of the stop (§11.29), and the two open items into the plan: the journal names the kernel that served it, and a run does not finish without words for the person.",
+  "title": "the four open doors of the large-file audit are closed",
+  "intent": "The honest answer of the audit of 2026-12-11 to «will the problems with large files never happen again?» was no, and it named four doors that stood open. The wave closes all four. The body of a skill: the load read the whole SKILL.md into a string, and a body is anything the person wrote -- the load now reads a window of 65,536 bytes after the frontmatter, keeps whole lines, and says in the body the model reads when it cut one. The trickling provider: the silence bound followed the activity of the provider, and a stream of one byte at a time never went silent -- a total bound of 600 seconds now arms when a wait starts, is not reset by chunks, is paused while the tools of the model run, and its abort names the whole life of the wait. The new code: the class of the whole read had no guard of its own -- a check now walks every insert-file-contents of lib/, and every read that names no byte window must be a registered decision with a reason, exact in both directions, so a new door cannot open quietly. The shared cgroup: the harness does not own the memory of the host, and the doctor could not see the room it lives in -- the report now names the cgroup of this Emacs, its current use, its high bound and its max, with an action when the room is near its high bound. The specification of the digest, which the registry walk found as a fifth whole read nobody had named, is guarded by a refusal of a mebibyte: a cut JSON is a broken JSON, so the guard refuses instead of windowing. The owner asked for all four in one breath (az: «Fix all 4 open findings»).",
   "touches": [
-    "docs/SESSION-REVIEW-2026-12-11.md",
-    "ELISP_BEST_PRACTICES.md",
-    "docs/PLAN.md",
-    "docs/STATUS.md",
-    "tests/checks/check-the-readings-of-the-past-are-marked-as-past.el",
+    "lib/yeah-skill.el",
+    "lib/yeah-digest.el",
+    "lib/yeah-gptel.el",
+    "lib/yeah-doctor-ui.el",
+    "tests/checks/check-the-body-of-a-skill-is-bounded.el",
+    "tests/checks/check-a-trickling-provider-ends-at-its-total-bound.el",
+    "tests/checks/check-every-whole-read-in-lib-is-registered.el",
+    "tests/checks/check-the-doctor-names-the-memory-of-the-cgroup.el",
+    "spec.json",
+    "docs/ENGINEERING.md",
     "waves/wave-i73.json"
   ],
   "checks": [
-    "./scripts/dev check tests/checks/check-the-readings-of-the-past-are-marked-as-past.el",
-    "./scripts/dev check tests/checks/check-the-plan-names-what-is-open.el",
-    "./scripts/dev map",
-    "sh scripts/fixed-point-share",
-    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev check tests/checks/check-the-body-of-a-skill-is-bounded.el",
+    "./scripts/dev check tests/checks/check-a-trickling-provider-ends-at-its-total-bound.el",
+    "./scripts/dev check tests/checks/check-every-whole-read-in-lib-is-registered.el",
+    "./scripts/dev check tests/checks/check-the-doctor-names-the-memory-of-the-cgroup.el",
+    "./scripts/dev check tests/checks/check-every-control-reaches-its-subject.sh",
     "./scripts/dev byte-compile-all",
-    "./scripts/dev gate-fast"
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev gate-fast",
+    "./scripts/dev map"
   ],
-  "claims": [],
+  "claims": [
+    "the-body-of-a-skill-is-bounded",
+    "a-trickling-provider-ends-at-its-total-bound",
+    "every-whole-read-in-lib-is-registered",
+    "the-doctor-names-the-memory-of-the-cgroup"
+  ],
   "commitment": [],
-  "objjection": "The first objection: the reading repeats the reviews of 2026-12-08 and 2026-12-10. The answer: it is the third live repetition and the first on a tree that carries the i68 prompt rule -- the reading names what those reviews could not: the prompt cannot turn the prose of this provider shape out of its thinking channel, and the kernel counts finish as an answer, so the machine was satisfied while the person was not. The second objection: the claim that the service had the i68 rule is a reconstruction, not a measurement. The answer: the reading says so in plain words and makes the gap the first open item -- a journal that names its kernel turns this archaeology into a fact. The third objection: a wave of prose claims no claim of the method. The answer: the precedent is waves i21 and i64 -- the checks are the standing map, the claim of the plan whose materials the wave touches, the check of the banners of the past readings (the new review is born with its banner and the check walks it), and every number of the reading carries the command that measured it.",
-  "refuted_by": "a number of the reading misstates the journal (every number carries its command), or section 17.1 of the plan names neither the kernel stamp nor the delivery guarantee, or the trap log names no pipe that eats an exit code, or the map is not green on the tree of the wave",
-  "note": "Measurements. The wave ran outside Yeah, so by practice T2 it carries the numbers of the session it analyzed: 740 records, 02:23:35-02:43:21 UTC, three turns -- turn 1 (4 min 40 s, 21 request-started, 32 tool-request, 88 reasoning, 30 916 in / 14 039 out), turn 2 (3 min 00 s, 3 request-started, 4 tool-request, 86 reasoning, 12 215 in / 12 870 out), turn 3 (8 min 30 s, 11 request-started, 23 tool-request, 262 reasoning, 14 540 in / 33 858 out, one output-budget nudge at 28 666 of 32 768). The journal holds zero assistant-message records; the degenerate payloads of the same model shape across four other journals are '', 'К' and 'С'. The service timeline: the previous service was stopped at 18:16:54 on 2026-12-10 (the service-exit of session-2-4ac805), the i68 merge is 18:15:38, and the session's service was raised after the stop -- probable, not provable, and the proof is the open work of the next wave. The standing number after the wave: the fixed-point share is 5 of 61 marked waves, 8.2% (sh scripts/fixed-point-share, 2026-12-11) -- the wave itself is made outside Yeah, so it is counted in the denominator and lowers the share it reports.",
+  "objection": "The first objection: the registry of the whole reads is a list the developer can extend, so it guards nothing. The answer: extending it is a visible diff in a reviewed check, the entry must carry a reason, and the registry is exact in both directions -- an entry whose read is gone fails the same check, so the list cannot rot into a name of nothing. The second objection: the total bound of 600 seconds can abort a legitimate slow answer. The answer: the silence bound already carries the slow models by name, and the total bound is the ceiling of the trickling shape the audit measured -- a stream that answers in words and stalls in bytes is caught by the stall machinery, and a stream that never answers at all is the silence bound's own work. The third objection: the doctor reads the cgroup of its own process, not of the service. The answer: the service Emacs is the process whose room the doctor must name, and the doctor of the attached Emacs names the room of the person's own Emacs, which is the room that freezes when the host is starving. The fourth objection: the spec of the digest is half a megabyte, and a refusal of one megabyte is a wall two doublings away. The answer: a JSON cannot be windowed without breaking it, and a refusal that names the file is honest where a window would lie; the wall is the registry's to raise when the spec reaches it.",
+  "refuted_by": "the body of a large skill is not bounded or the cut is not named, or a trickling provider holds a request past its total bound, or a module of lib/ holds a whole read the registry does not name, or the registry names a read that is gone, or the report of the doctor names no cgroup or a hot room is not an action",
+  "note": "Measurements (2026-12-11, all in the worktree of the wave). The body of a skill: green in 0.22-0.26 s -- a skill of 234,950 bytes loaded as a window of 65,550 characters with the cut named in the body and the header, and a two-line skill came back whole and not cut; the control (the truncation taken out) grew the body to 210,889 characters and failed in 0.22 s. The trickle: green in 1.2-1.3 s -- a fake gptel that answered one chunk and never settled was aborted at exactly 1.0 s with «the provider did not finish within 1 seconds» and the abort of the transport called; the control (the total arm taken out) held the request to the end of the check's own wait and failed. The registry: green in 0.13-0.17 s -- nineteen modules hold their registered whole reads, the body of the skill holds none, and the walk found the spec of the digest before the wave guarded it; the control (the skill window taken out) made one unregistered whole read and failed in 0.13 s. The doctor: green in 0.22-0.26 s -- a fake cgroup at 2.9 of 5.5 GiB reported ok with its numbers, a room at ninety-five percent reported an action that names the bound, and the report of the doctor carries the section; the control (the section taken out) failed by the missing name. The live host: the doctor of this Emacs names «Cgroup /system.slice/paseo.service: 3.6 GiB of 5.5 GiB high, 6.0 GiB max».",
   "made_by": "codex"
 }

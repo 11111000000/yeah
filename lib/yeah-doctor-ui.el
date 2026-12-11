@@ -33,6 +33,98 @@
   "Return non-nil when the running Emacs is supported."
   (not (version< emacs-version "30.2")))
 
+(defvar yeah-doctor-ui-cgroup-root "/sys/fs/cgroup"
+  "Root of the cgroup v2 filesystem the doctor reads.
+The variable names the root so a check can hand the doctor a tree of
+fake cgroup files; the default is the root of the host.")
+
+(defvar yeah-doctor-ui-self-cgroup "/proc/self/cgroup"
+  "The file that names the cgroup of this Emacs process.
+A check hands the doctor a fake file of the same shape.")
+
+(defun yeah-doctor-ui--cgroup-path ()
+  "Return the path of the cgroup of this Emacs, or nil when it names none.
+The file of cgroup v2 holds lines of the shape ID:KEYWORDS:PATH; the
+path of the last line is the cgroup of the process."
+  (condition-case nil
+      (with-temp-buffer
+        (insert-file-contents yeah-doctor-ui-self-cgroup)
+        (let* ((lines (split-string (buffer-string) "\n" t))
+               (line (and lines (car (last lines)))))
+          (when (and line (string-match "\\`[0-9]+:[^:]*:\\(.*\\)\\'" line))
+            (let ((path (match-string 1 line)))
+              (and (stringp path)
+                   (not (string-empty-p path))
+                   path)))))
+    (error nil)))
+
+(defun yeah-doctor-ui--cgroup-number (path)
+  "Return the number stored in the file at PATH, or nil when there is none."
+  (condition-case nil
+      (with-temp-buffer
+        (insert-file-contents path)
+        (let ((text (string-trim (buffer-string))))
+          (and (string-match-p "\\`[0-9]+\\'" text)
+               (string-to-number text))))
+    (error nil)))
+
+(defun yeah-doctor-ui--cgroup-gib (bytes)
+  "Return BYTES as a Gibibyte number with one decimal."
+  (/ bytes 1073741824.0))
+
+(defun yeah-doctor-ui--cgroup-report ()
+  "Return the memory report of the cgroup of this Emacs as a plist.
+The cgroup of the service is shared with the rest of the orchestrator:
+the doctor does not own the memory of the host, it names the room the
+harness lives in.  The report carries `:status', `:detail' and, when
+the room is near its high bound, an `:action'."
+  (let* ((path (yeah-doctor-ui--cgroup-path))
+         (directory (and path
+                         (not (string-empty-p path))
+                         (expand-file-name
+                          (string-remove-prefix "/" path)
+                          yeah-doctor-ui-cgroup-root)))
+         (current (and directory
+                       (file-exists-p (expand-file-name "memory.current"
+                                                        directory))
+                       (yeah-doctor-ui--cgroup-number
+                        (expand-file-name "memory.current" directory))))
+         (high (and directory
+                    (file-exists-p (expand-file-name "memory.high"
+                                                     directory))
+                    (yeah-doctor-ui--cgroup-number
+                     (expand-file-name "memory.high" directory))))
+         (max (and directory
+                   (file-exists-p (expand-file-name "memory.max"
+                                                    directory))
+                   (yeah-doctor-ui--cgroup-number
+                    (expand-file-name "memory.max" directory)))))
+    (cond
+     ((not (and path current))
+      (list :status :unavailable
+            :detail "The cgroup of this Emacs is not readable"))
+     ((and (numberp high) (> high 0) (>= current (* 0.9 high)))
+      (list :status :action
+            :detail (format "Cgroup %s: %.1f GiB of %.1f GiB high (%d%%)"
+                            path
+                            (yeah-doctor-ui--cgroup-gib current)
+                            (yeah-doctor-ui--cgroup-gib high)
+                            (round (* 100 (/ current (float high)))))
+            :action "The cgroup is near its high bound; other processes share it"))
+     (t
+      (list :status :ok
+            :detail (format "Cgroup %s: %.1f GiB%s%s"
+                            path
+                            (yeah-doctor-ui--cgroup-gib current)
+                            (if (and (numberp high) (> high 0))
+                                (format " of %.1f GiB high"
+                                        (yeah-doctor-ui--cgroup-gib high))
+                              "")
+                            (if (and (numberp max) (> max 0))
+                                (format ", %.1f GiB max"
+                                        (yeah-doctor-ui--cgroup-gib max))
+                              "")))))))
+
 (defun yeah-doctor-ui--directory-status (directory)
   "Return the status of DIRECTORY as a plist."
   (cond ((not (stringp directory))
@@ -99,6 +191,11 @@ Each check has `:name', `:status', `:detail' and optional `:action'."
            (unless (and (file-executable-p yeah-service-emacs)
                         (fboundp 'make-network-process))
              "Set yeah-service-emacs or install Emacs 30.2"))
+      (let ((report (yeah-doctor-ui--cgroup-report)))
+        (add "Cgroup memory"
+             (plist-get report :status)
+             (plist-get report :detail)
+             (plist-get report :action)))
       (add "Icons"
            :ok
            (if (or (featurep 'nerd-icons) (locate-library "nerd-icons"))

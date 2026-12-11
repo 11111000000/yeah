@@ -107,6 +107,14 @@ to count its lines is the freeze the read window of wave i55 already
 refused.  The head reads at most this many bytes and says at least how
 many lines the file holds.")
 
+(defconst yeah-digest--spec-max-bytes 1048576
+  "Maximum bytes of the specification the digest reads whole.
+A JSON text is parsed, and a window of a JSON text is a broken text: the
+guard of the reader of the specification is a refusal, not a window.
+The standing specification of this project is half a megabyte; a
+megabyte is the ceiling the digest accepts before it names the file too
+large to read.")
+
 (defun yeah-digest--head (file lines)
   "Return the first LINES lines of FILE, or nil when it cannot be read.
 A file past `yeah-digest--head-max-bytes' is read as a window of its
@@ -177,12 +185,19 @@ The documents of the root come first, and the documents of the directory
   "Return the parsed FILE as a plist, or nil when it cannot be read.
 The specification of a project is JSON, and the way of the kernel of
 reading it is the way of every other file of the tree: a string that is
-parsed, and not a reader of its own."
+parsed, and not a reader of its own.  A JSON text cannot be read as a
+window: a cut JSON is a broken JSON, so the guard of this reader is a
+refusal -- a specification past `yeah-digest--spec-max-bytes' is a file
+the digest names as too large to read, not a text it reads whole."
   (condition-case nil
-      (with-temp-buffer
-        (let ((coding-system-for-read 'utf-8-unix))
-          (insert-file-contents file))
-        (json-parse-string (buffer-string) :object-type 'plist :array-type 'list))
+      (let ((size (or (file-attribute-size (file-attributes file)) 0)))
+        (if (> size yeah-digest--spec-max-bytes)
+            nil
+          (with-temp-buffer
+            (let ((coding-system-for-read 'utf-8-unix))
+              (insert-file-contents file))
+            (json-parse-string (buffer-string)
+                               :object-type 'plist :array-type 'list))))
     (error nil)))
 
 (defun yeah-digest--spec (root)
