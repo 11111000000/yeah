@@ -320,6 +320,15 @@ in its place, marked as coming from thinking."
   :type 'integer
   :group 'yeah)
 
+(defun yeah-turn--substance-p (text)
+  "Return non-nil when TEXT holds at least the substance of an answer.
+The measure is `yeah-turn-delivery-min-text-chars': a message below it is
+a stray token the degenerate provider shape leaves on the content channel
+\(the live session of 2026-12-11 carried `T', `Ж' and `С' that way), not
+words a person can read."
+  (and (stringp text)
+       (>= (length text) yeah-turn-delivery-min-text-chars)))
+
 (defcustom yeah-turn-default-max-nudges 3
   "Default completion nudge budget.
 The budget is positive: a run of the kernel is supervised unless a caller
@@ -1681,18 +1690,27 @@ lost either."
                        (plist-get info :yeah-streamed-text))))
     (when (and (stringp streamed) (not (string-empty-p streamed)))
       ;; The model wrote these words before it asked for the tools: the
-      ;; stream carried them to the client, and the journal keeps them,
-      ;; so a replay after a restart shows the answer the live wire
-      ;; showed.  The record precedes the calls of the batch: the
-      ;; chronology of the wire is the chronology of the journal.  The
-      ;; live turn of 2026-12-08 14:19 wrote its whole self-portrait
-      ;; beside the call of `finish', and the restart of the agent in
-      ;; Paseo lost the answer and kept the verdict -- the words were
-      ;; nowhere in the journal.
-      (yeah-turn--write turn "assistant-message"
-                        (yeah-turn--context
-                         turn nil (yeah-turn-turn-event-id turn))
-                        :payload streamed)))
+      ;; journal keeps them, so a replay after a restart shows the
+      ;; answer the live wire showed.  The record precedes the calls of
+      ;; the batch: the chronology of the wire is the chronology of the
+      ;; journal.  The live turn of 2026-12-08 14:19 wrote its whole
+      ;; self-portrait beside the call of `finish', and the restart of
+      ;; the agent in Paseo lost the answer and kept the verdict -- the
+      ;; words were nowhere in the journal.  A stray token below the
+      ;; substance threshold (wave i83) is journaled as `stray-text'
+      ;; and travels no wire: the live session of 2026-12-11
+      ;; (session-4-938e07) put the single letters `Ж' and `С' on the
+      ;; content channel while the whole answer sat in reasoning, and
+      ;; the ACP layer carried them to the person as message chunks.
+      (apply #'yeah-turn--write turn
+             (if (yeah-turn--substance-p streamed)
+                 "assistant-message"
+               "stray-text")
+             (yeah-turn--context
+              turn nil (yeah-turn-turn-event-id turn))
+             :payload streamed
+             (unless (yeah-turn--substance-p streamed)
+               (list :road "streamed")))))
   (let ((new (yeah-turn--accept-calls turn calls)))
     (cond
      ((null new)
@@ -2364,10 +2382,38 @@ The budget pays for the nudges that no effect answered.  A provider that
 answers with an empty message after the tools of the model have come back
 does not spend it: the model has acted, and a run that works must not be
 ended by the noise of the provider."
-  (yeah-turn--write turn "assistant-message"
-                    (yeah-turn--context
-                     turn nil (yeah-turn-turn-event-id turn))
-                    :payload answer)
+  ;; The record names what the text is for the person (wave i83).  The
+  ;; judgement the run is about to make decides the name: a text the
+  ;; run nudges -- a plan, a silence, a premature result -- is noise on
+  ;; the road, and the live session of 2026-12-11 answered that way
+  ;; with the single letter `Ж' while the whole answer was still ahead
+  ;; of the run: it is journaled as `stray-text' and travels no wire.
+  ;; A text the run accepts -- the answer of an unsupervised run, the
+  ;; report the harness finishes on the model's behalf -- is the
+  ;; answer, however short it is, and a substantial text the run
+  ;; nudges -- a plan of the next step the person may read -- is a
+  ;; message still: both are journaled as `assistant-message'.  Only
+  ;; the stray below the substance threshold is noise: it is journaled
+  ;; as `stray-text' and travels no wire.
+  (let* ((silent (yeah-turn--silent-p answer))
+         (acted (and silent (yeah-turn--acted-since-nudge-p turn)))
+         (premature (or (yeah-turn--plan-p answer)
+                        silent
+                        (null (yeah-turn-tools-used turn))
+                        (yeah-turn--supervised-p turn)))
+         (nudged (or (and acted premature)
+                     (and (< (yeah-turn-nudge-spent turn)
+                             (yeah-turn-max-nudges turn))
+                          premature))))
+    (apply #'yeah-turn--write turn
+           (if (and nudged (not (yeah-turn--substance-p answer)))
+               "stray-text"
+             "assistant-message")
+           (yeah-turn--context
+            turn nil (yeah-turn-turn-event-id turn))
+           :payload answer
+           (when (and nudged (not (yeah-turn--substance-p answer)))
+             (list :road "answer"))))
   (if (and (yeah-turn--silent-p answer)
            (= (yeah-turn-max-nudges turn) 0))
       ;; Without supervision there is no nudge to give, and an answer that

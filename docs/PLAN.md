@@ -510,6 +510,17 @@ records).  The open work, in order:
   assistant-message of at least `yeah-turn-delivery-min-text-chars`
   (32) characters; a stray token below the threshold is not words, and
   the refusal and the delivery from thinking fire exactly as before.
+  **Amended on 2026-12-11 (wave i83).**  The live session
+  session-4-938e07 carried the degenerate shape further: the letters
+  `Ж` and `С` travelled the live wire as message chunks, and the
+  delivered composition from thinking began with English
+  meta-planning over a word the tail bound cut in half.  The stream
+  now holds its head below the threshold and flushes whole; a nudged
+  stray is journaled as `stray-text` and travels no wire, while a text
+  the run accepts, however short, is an assistant-message the wire
+  delivers when the request settles.  The synthesis pass (ask the
+  model once, tools off, to write the answer as text) and the clean
+  head of the last-resort delivery remain open.
 
 **The internal sandbox (new process, decided 2026-12-08).**
 

@@ -152,19 +152,24 @@ because the run journals only the reasoning it has not seen."
                                                 :payload)))
           (push "the degenerate delivery was not refused with the truth"
                 failures-degenerate))
-        ;; Three assistant-messages: the stray `T' tokens the model
-        ;; streamed beside each finish, and the final composition the
-        ;; kernel delivered from thinking.  The journal keeps them all;
-        ;; the person receives the words.
-        (unless (= 3 (length messages))
+        ;; One assistant-message -- the final composition the kernel
+        ;; delivered from thinking.  The stray `T' tokens the model
+        ;; streamed beside each finish are `stray-text' records since
+        ;; wave i83: the journal keeps the fact of them, and no wire
+        ;; carries a letter as an answer.
+        (unless (= 1 (length messages))
           (push (format "the journal holds %d assistant-messages, not three"
                         (length messages))
                 failures-degenerate))
-        (unless (and (= 3 (length messages))
-                     (plist-get (nth 2 messages) :from-thinking)
+        (unless (and (= 1 (length messages))
+                     (plist-get (car messages) :from-thinking)
                      (string-match-p "THE-FINAL-COMPOSITION"
-                                     (plist-get (nth 2 messages) :payload)))
+                                     (plist-get (car messages) :payload)))
           (push "the final composition was not delivered from thinking"
+                failures-degenerate))
+        (unless (= 2 (length (yeah-check--records-of-type records
+                                                          "stray-text")))
+          (push "the stray tokens were not journaled as stray-text"
                 failures-degenerate))
         (unless (and (= 1 (length finishes))
                      (plist-get (car finishes) :from-thinking))

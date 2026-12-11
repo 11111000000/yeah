@@ -9190,6 +9190,31 @@
       "register": "fact",
       "control": "printf '(defun yeah-stand-control-broken (x)\\n' >> lib/yeah-state.el",
       "waiver": null
+    },
+    {
+      "id": "a-stray-token-reaches-neither-the-wire-nor-the-transcript",
+      "text": "A token of the content channel below the substance threshold -- the stray letter the degenerate provider shape leaves while the whole answer sits in reasoning (the live session of 2026-12-11, session-4-938e07, carried the letters Ж and С that way) -- reaches neither the wire nor the transcript as an answer: the ACP stream holds its head back until it holds yeah-turn-delivery-min-text-chars characters and flushes it whole when the threshold is crossed; a text the turn nudges is journaled as stray-text on the streamed road and on the answer road alike, and no wire carries it; a text the run accepts, however short, is journaled as assistant-message and reaches the client when the request settles; the finish guard of wave i75 is untouched. The dedup of the observer suppresses only a substantive answer the stream already carried.",
+      "scope": [
+        "lib/yeah-turn.el", "lib/yeah-acp.el", "lib/yeah-events.el",
+        "tests/checks/check-a-stray-token-never-reaches-the-person.el",
+        "tests/unit/test-yeah-acp.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-stray-token-never-reaches-the-person.el && ./scripts/dev ert tests/unit/test-yeah-acp.el"
+        }
+      ],
+      "falsifier": "a token below the substance threshold reaches the client as a message chunk, or a nudged stray token is journaled as an assistant-message on the streamed road, or the buffered head of a substantive stream never reaches the client, or a short answer the run accepted never reaches the client",
+      "register": "fact",
+      "control": "sed -i 's/(defcustom yeah-turn-delivery-min-text-chars 32/(defcustom yeah-turn-delivery-min-text-chars 0/' lib/yeah-turn.el",
+      "waiver": null
     }
   ]
 }

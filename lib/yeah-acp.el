@@ -613,7 +613,8 @@ takes a prompt and a callback."
 	                 ;; for the runs that come after it.
 	                 (or yeah-model--override
 	                     (yeah-acp--session-model state)))
-	                (streamed nil))
+	                (streamed nil)
+	                (flushed nil))
 	            (if (eq base #'yeah-gptel-request)
 	                (funcall base prompt callback
 	                         :system (yeah-acp--session-system-prompt state)
@@ -625,13 +626,33 @@ takes a prompt and a callback."
 	                             ;; writes it.  The whole answer is also the
 	                             ;; record the journal keeps, and the observer
 	                             ;; does not repeat what the stream carried.
+	                             ;; Wave i83 holds the head back: a provider
+	                             ;; whose shape is degenerate writes one stray
+	                             ;; token on the content channel (the live
+	                             ;; session of 2026-12-11 carried `Ж' and `С'
+	                             ;; that way), and a chunk that reaches the
+	                             ;; client below the substance threshold is a
+	                             ;; letter the person reads as an answer.  The
+	                             ;; buffer flushes whole when the threshold is
+	                             ;; crossed; the chunks after it pass as they
+	                             ;; come.
 	                             (setq streamed (concat streamed text))
 	                             (plist-put state :streamed-answer streamed)
-	                             (yeah-acp--send-update
-	                              (plist-get state :id)
-	                              (yeah-acp--content-chunk
-	                               "agent_message_chunk" text)
-	                              (yeah-acp--output-for state)))))
+	                             (cond
+	                              (flushed
+	                               (yeah-acp--send-update
+	                                (plist-get state :id)
+	                                (yeah-acp--content-chunk
+	                                 "agent_message_chunk" text)
+	                                (yeah-acp--output-for state)))
+	                              ((>= (length streamed)
+	                                   yeah-turn-delivery-min-text-chars)
+	                               (setq flushed t)
+	                               (yeah-acp--send-update
+	                                (plist-get state :id)
+	                                (yeah-acp--content-chunk
+	                                 "agent_message_chunk" streamed)
+	                                (yeah-acp--output-for state)))))))
 	              (funcall base prompt callback))))
 	  base)))
 
@@ -1358,12 +1379,18 @@ the marker at once, the way the wire behaved before."
                                          (yeah-acp--queue-events-p state))))
       ;; The stream already carried this answer to the client, chunk by
       ;; chunk: the record of the whole answer does not repeat it, and a
-      ;; client that replays the journal still sees it once, whole.
+      ;; client that replays the journal still sees it once, whole.  A
+      ;; short answer the stream held back (wave i83) was carried by no
+      ;; chunk: the dedup lets it travel, and the record of it delivers
+      ;; it when the request settles.
       (when (and (equal type "assistant-message")
                  (equal (plist-get fields :payload)
                         (plist-get state :streamed-answer)))
         (plist-put state :streamed-answer nil)
-        (setq update nil))
+        ;; A substantive answer the stream already carried does not
+        ;; repeat; a short one the buffer held travels with the record.
+        (when (yeah-turn--substance-p (plist-get fields :payload))
+          (setq update nil)))
       (if (and (equal type "request-started")
                (> (or yeah-acp-wait-marker-delay 0) 0))
           ;; The request began and nothing else was said: the marker of

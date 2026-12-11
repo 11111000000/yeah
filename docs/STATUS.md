@@ -129,6 +129,17 @@ reading is still open is decided by `docs/PLAN.md` §17.1 (the
   2026-12-11:
   `./scripts/dev check tests/checks/check-a-run-that-finishes-without-words-delivers-its-thinking.el`
   (green in 0.5 s; the degenerate scenario is part of the check).
+- A stray token travels no wire: the ACP stream holds its head back
+  until it holds `yeah-turn-delivery-min-text-chars` (32) characters
+  and flushes it whole when the threshold is crossed; a nudged stray
+  below the threshold -- the live session session-4-938e07 answered
+  with the letters `Ж` and `С` -- is journaled as `stray-text` and
+  carried by no wire, while a text the run accepts, however short,
+  stays an assistant-message and reaches the client when the request
+  settles.  Measured 2026-12-11:
+  `./scripts/dev check tests/checks/check-a-stray-token-never-reaches-the-person.el`
+  (green in 0.6 s; the control that zeroes the threshold turns it red
+  with the letters on the wire).
 - Consecutive journal updates coalesce into one pending flush: a
   burst of records holds one render.  Measured 2026-12-10:
   `./scripts/dev check tests/checks/check-journal-updates-are-coalesced.el`

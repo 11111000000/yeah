@@ -890,17 +890,38 @@ answer does not repeat it, and the marker is cleared."
          (session (list :id "streamed"))
          (state (list :id "streamed"
                       :session session
-                      :streamed-answer "hello"
+                      :streamed-answer
+                      "The substantive answer the stream already carried."
                       :output (lambda (json) (push json sent)))))
     (yeah-acp--observe-event state session "assistant-message"
-                             (list :payload "hello") 7)
+                             (list :payload
+                                   "The substantive answer the stream already carried.")
+                             7)
     (should-not sent)
     (should-not (plist-get state :streamed-answer))
     ;; an answer the stream did not carry still reaches the client
     (yeah-acp--observe-event state session "assistant-message"
-                             (list :payload "hello") 8)
+                             (list :payload
+                                   "The substantive answer the stream already carried.")
+                             8)
     (should (= 1 (length sent)))
     (should (string-match-p "agent_message_chunk" (car sent)))))
+
+(ert-deftest yeah-acp-observe-event-delivers-a-short-answer-the-stream-held ()
+  "The wire holds the head of a stream below the substance threshold
+\(wave i83); an answer the kernel accepted, however short, still reaches
+the client when the request settles: the dedup lets the record travel."
+  (let* ((sent nil)
+         (session (list :id "streamed-short"))
+         (state (list :id "streamed-short"
+                      :session session
+                      :streamed-answer "Да"
+                      :output (lambda (json) (push json sent)))))
+    (yeah-acp--observe-event state session "assistant-message"
+                             (list :payload "Да") 9)
+    (should (= 1 (length sent)))
+    (should (string-match-p "agent_message_chunk" (car sent)))
+    (should-not (plist-get state :streamed-answer))))
 
 (ert-deftest yeah-acp-replay-skips-the-request-started-status ()
   "The replay rebuilds the transcript, not the waits of the provider."
