@@ -200,7 +200,24 @@
     (should-not (yeah-journal-pending journal))))
 
 (provide 'test-yeah-journal)
-;;; test-yeah-journal.el ends here
+
+(ert-deftest yeah-journal-display-result-elides-past-its-bound ()
+  (let* ((big (make-string 200000 ?x))
+         (text (yeah-journal--display-result big "  ")))
+    (should (< (length text) (length big)))
+    (should (string-prefix-p (substring big 0 100) text))
+    (should (string-suffix-p (substring big -100) text))
+    (should (string-match-p "characters elided" text))
+    (should (string-match-p "journal-query" text)))
+  (should (equal "small" (yeah-journal--display-result "small" "  "))))
+
+(ert-deftest yeah-journal-render-tool-carries-the-bound ()
+  (let* ((yeah-journal-tool-result-max-chars 1000)
+         (text (yeah-journal--render-tool
+                (list :tool "read" :state "done"
+                      :result (make-string 50000 ?y)))))
+    (should (< (length text) 52000))
+    (should (string-match-p "characters elided" text))))
 
 (defun yeah-journal-test--machinery-view ()
   "Return a VIEW that carries the bookkeeping of a run and one exchange."
@@ -410,3 +427,4 @@ under the body, not under the heading."
           (should (equal (get-text-property (1- (point)) 'wrap-prefix)
                          "  ")))
       (yeah-journal-close journal))))
+;;; test-yeah-journal.el ends here
