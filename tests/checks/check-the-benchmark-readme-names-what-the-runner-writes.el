@@ -66,12 +66,25 @@ are the strings it names as keys."
 
 (defconst yeah-check--numbers
   '(("one" . 1) ("two" . 2) ("three" . 3) ("four" . 4) ("five" . 5)
-    ("six" . 6) ("seven" . 7) ("eight" . 8) ("nine" . 9) ("ten" . 10))
+    ("six" . 6) ("seven" . 7) ("eight" . 8) ("nine" . 9) ("ten" . 10)
+    ("eleven" . 11) ("twelve" . 12) ("thirteen" . 13) ("fourteen" . 14)
+    ("fifteen" . 15) ("sixteen" . 16) ("seventeen" . 17)
+    ("eighteen" . 18) ("nineteen" . 19) ("twenty" . 20) ("thirty" . 30))
   "The numbers of the tasks, as the README writes them.")
 
 (defun yeah-check--number-of (word)
-  "Return the number WORD names, or nil when WORD names none of them."
-  (cdr (assoc word yeah-check--numbers)))
+  "Return the number WORD names, or nil when WORD names none of them.
+A compound of the form twenty-three names the sum of its parts.  The
+set grew past ten on 2026-12-07 and the README began to name its count
+as a compound, so a parser that stopped at ten lost the number of the
+tasks and the check answered red on a README that held the truth."
+  (cond
+   ((cdr (assoc word yeah-check--numbers)))
+   ((string-match "\\`\\([a-z]+\\)-\\([a-z]+\\)\\'" word)
+    (let ((tens (cdr (assoc (match-string 1 word) yeah-check--numbers)))
+          (ones (cdr (assoc (match-string 2 word) yeah-check--numbers))))
+      (and tens ones (> tens 19) (< ones 10) (+ tens ones))))
+   (t nil)))
 
 (defun yeah-check--readme-names-p (readme field)
   "Return non-nil when README names FIELD."
@@ -108,7 +121,7 @@ are the strings it names as keys."
 
   ;; 3. the number of the tasks is the number of the task set.
   (let* ((tasks (file-expand-wildcards (expand-file-name "bench/tasks/*" root)))
-         (named (and (string-match "task set of \\([a-z]+\\) tasks" flat)
+         (named (and (string-match "task set of \\([a-z-]+\\) tasks" flat)
                       (match-string 1 flat))))
     (unless named
       (push "the README does not name the number of the tasks" failures))

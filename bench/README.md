@@ -20,10 +20,12 @@ changes the behaviour of Yeah.
 | `tasks/<id>/check.sh` | the command that judges the task, run in the workspace |
 | `results/` | the result files of the runs (not in git) |
 
-The task set covers reading and aggregation, code changes and tests, commands
-and failures, documentation and context recall, Emacs introspection, and
-skills.  The `use-a-skill` task checks that the agent activates the matching
-Agent Skill and follows the read-only reference that defines the report.
+The task set of twenty-three tasks covers reading and aggregation (including
+a unified diff of about 500 KB), code changes and tests, commands and failures
+(including a tree of background processes a run must stop), documentation and
+context recall, Emacs introspection, and skills.  The `use-a-skill` task
+checks that the agent activates the matching Agent Skill and follows the
+read-only reference that defines the report.
 
 ## How to run it
 
@@ -165,21 +167,23 @@ table is the same information, for the eye.
 
 ## The thresholds
 
-The owner delegated the choice on 2026-12-07, and the thresholds are declared
-(recorded as the judgment claim `the-owner-set-the-parity-threshold`, the
-whole rule in `docs/PLAN.md` §13):
+The owner delegated the choice on 2026-12-07, and renewed it for the second
+set on 2026-12-11; the thresholds are declared (recorded as the judgment
+claim `the-owner-set-the-parity-threshold-v2`, the whole rule in
+`docs/PLAN.md` §13):
 
-- **The standing set** is the twenty-one-task `manifest.el` of 2026-12-07,
-  `parity-set-v1`.  A changed set is a new version, and no comparison ever
-  mixes versions.
+- **The standing set** is the twenty-three tasks of `manifest.el` of
+  2026-12-11, `parity-set-v2`.  A changed set is a new version, and no
+  comparison ever mixes versions; the comparisons of `parity-set-v1` stay
+  what they were, comparisons of their day.
 - **A comparison is valid** only on the same model and endpoint on both
-  sides, with at least fourteen of the twenty-one tasks actually run on
+  sides, with at least fifteen of the twenty-three tasks actually run on
   each side.  An invalid comparison is reported as invalid-for-parity.
-- **Parity holds** when Yeah passes at least 17 of 21 tasks and at least
+- **Parity holds** when Yeah passes at least 19 of 23 tasks and at least
   one task fewer than the comparator.
 - **The noise rule:** a raw difference of two tasks or fewer in either
   direction does not decide.  The comparison repeats to three independent
-  runs; the aggregate floor is fifty-one of sixty-three, within three tasks
+  runs; the aggregate floor is fifty-seven of sixty-nine, within three tasks
   of the comparator's aggregate.
 - **Cost is a separate verdict:** a median wall clock or median tokens per
   passed task above twice the comparator's median is recorded as a
@@ -189,7 +193,7 @@ whole rule in `docs/PLAN.md` §13):
 The runner itself still reports measurements and computes no verdict: the
 procedure above is applied to a published comparison, and the exit code of a
 run says that the apparatus did its work, not that parity holds.  Until a
-comparative run is published on `parity-set-v1`, parity is not claimed
+comparative run is published on `parity-set-v2`, parity is not claimed
 anywhere.
 
 The green verdict of the math-coding map says nothing about these

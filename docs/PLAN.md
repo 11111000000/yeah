@@ -265,6 +265,39 @@ wave, and the downgrade — and the owner took the downgrade.  From now on:
   revision of this decision: if a weekly gate starts catching code
   regressions that the merge-level gate missed, the cadence is revisited.
 
+Decided on 2026-12-11 — **the second standing set of the parity
+benchmark**.  The owner approved the two new tasks after the live report
+of 2026-12-10: a run that read a diff of about 500 KB paid for the same
+bytes twice, and a run that held the resources of the host showed that a
+process a harness starts must be a process it can stop.  The standing set
+is `parity-set-v2`, recorded as the judgment claim
+`the-owner-set-the-parity-threshold-v2`:
+
+- **The standing set** is the twenty-three tasks of `bench/manifest.el`
+  of 2026-12-11, named `parity-set-v2`: `read-large-diff` (a unified diff
+  of about 500 KB whose seven file headers are spread through the whole
+  volume, so a fold of the first screen does not answer the task) and
+  `stop-a-process-tree` (three levels of background processes, every
+  level in a session of its own, so a stop of the caller's group reaches
+  nothing) joined the twenty-one tasks of `parity-set-v1`.  The
+  comparisons of `parity-set-v1` stay what they were, comparisons of
+  their day; no comparison ever mixes versions.
+- **A comparison is valid** only on the same model and endpoint on both
+  sides, with at least fifteen of the twenty-three tasks actually run
+  (`passed` or `failed`) on each side; an invalid comparison is reported
+  as invalid-for-parity and claims nothing.
+- **Parity holds** when Yeah passes at least 19 of the 23 tasks and at
+  least one task fewer than the comparator.
+- **The noise rule** and **the cost rule** keep the shape of the first
+  set: a raw difference of two tasks or fewer repeats to three
+  independent runs with the aggregate floor of fifty-seven of
+  sixty-nine, and cost stays a separate flag at twice the comparator's
+  median, never a parity failure.  `result_share` is measured with no
+  threshold.
+
+Until a comparative run is published on `parity-set-v2`, parity is not
+claimed anywhere.
+
 ## 17. What is left, and who decides it
 
 The work of waves 24–38 is closed and bound to fresh evidence.  What follows is
@@ -907,6 +940,11 @@ wave of that plan takes them, and no agent may take them either.
   judgment claim `the-owner-set-the-parity-threshold`.  The rule does not
   make the pilot a verdict: until a comparative run is published on
   `parity-set-v1`, parity is still not claimed anywhere.
+  **Renewed on 2026-12-11 (az): the standing set is `parity-set-v2`, the
+  twenty-three tasks — `read-large-diff` and `stop-a-process-tree` joined
+  the twenty-one — and the rule is the one §13 states for the second
+  set.**  Recorded as the judgment claim
+  `the-owner-set-the-parity-threshold-v2`.
 - Whether a run that the provider silenced is a failure of the agent or a run
   that was never measured.  The runner of the benchmark knows a run that the
   provider failed from the error records of the journal; the silence of the
