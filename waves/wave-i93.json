@@ -1,0 +1,28 @@
+{
+  "id": "wave-i93",
+  "title": "the heartbeat: a survived stall names its duration in the journal",
+  "intent": "The freeze report of 2026-12-11 carried minutes of silence and no number: a stall the kernel survived had no record, and the next report could only say «froze for minutes» -- the open item of `docs/PLAN.md' §17.1 asked for the `main-thread-stall' record.  The wave gives the interactive placement a heartbeat without a new timer: the refresh timer that already exists fires every half second, it cannot fire while the main thread is frozen, and the fire that follows the thaw measures the gap and writes `main-thread-stall' with the duration in milliseconds into the journal of the session.  The backtrace of a blocked main thread is impossible in Emacs -- a timer that could not fire is the honest witness, and the gap is the evidence the kernel owns.",
+  "touches": [
+    "lib/yeah-product.el",
+    "lib/yeah-events.el",
+    "spec.json",
+    "tests/unit/test-yeah-product.el",
+    "tests/checks/check-a-survived-stall-names-its-duration-in-the-journal.el",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "waves/wave-i93.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-a-survived-stall-names-its-duration-in-the-journal.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [
+    "a-survived-stall-names-its-duration-in-the-journal"
+  ],
+  "commitment": [],
+  "objection": "The first objection: a timer is a poll, and the rules of the kernel refuse a log that is watched for life.  The answer: the refresh timer already exists and already fires; the heartbeat rides it and adds no second timer, no second behaviour of the stop.  The second objection: the gap measures the silence of the event loop, not the cause of the stall.  The answer: the cause is what the flight recorder of wave i92 catches when the stall ends in an error, and what the bridge probe names from the outside when it does not; the duration is the number the report was owed, and a number that names its own limit is honest.  The third objection: the interactive refresh is not the whole kernel -- a stall in a batch check has no heartbeat.  The answer: the claim is scoped to the placement the freeze report came from, the attached placement; the check runs the real session buffer with a real main-thread block.",
+  "refuted_by": "beats without a stall write a record, or a real main-thread block leaves no record, or the duration is not a number in the honest range",
+  "note": "Measurements (2026-12-11).  The check: green in 1.9 s -- a real session buffer, beats without a stall write nothing, a busy computation of one second (no waiting, no redisplay) is followed by a fire that writes one main-thread-stall record whose duration lands in the honest range of 500-2500 ms.  The control (the sed that zeroes the gap) turns it red with «the stall left 0 records».  The unit suite of the file: 8 of 8 green.  The full suite and the byte-compilation ran in the gate of the wave: green.",
+  "made_by": "codex"
+}

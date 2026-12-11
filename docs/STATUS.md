@@ -813,6 +813,13 @@ list:
   a `signal-hook-function' that signals segfaults Emacs 30.2, and a
   caught error raised while the recorder writes still recursed signal
   and hook until the C stack died -- the recorder's guard stops both.
+- A stall the interactive placement survives now names its duration:
+  the refresh timer is the heartbeat (wave i93), and the fire that
+  follows the thaw writes `main-thread-stall' with the milliseconds of
+  silence into the journal of the session.  Measured 2026-12-11:
+  `./scripts/dev check tests/checks/check-a-survived-stall-names-its-duration-in-the-journal.el`
+  (green in 1.9 s; the control that zeroes the gap turns it red with
+  no record; the unit suite of the file is 8 of 8).
 - **The delegation.** A live turn of a parent with two children of a live
   provider was measured on 2026-11-23, and a child of a live provider ran
   on a model other than the model of its parent on 2026-11-24. A child that

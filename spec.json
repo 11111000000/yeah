@@ -9504,6 +9504,30 @@
       "register": "fact",
       "control": "sed -i 's/(when (consp target)/(when nil/' lib/yeah-debug.el",
       "waiver": null
+    },
+    {
+      "id": "a-survived-stall-names-its-duration-in-the-journal",
+      "text": "The heartbeat of the interactive placement is the refresh timer that already exists: it fires every half second, it cannot fire while the main thread is frozen, and the fire that follows the thaw writes a main-thread-stall record with the duration of the silence into the journal of the session.  The next freeze report carries numbers instead of minutes of silence -- the backtrace of a blocked main thread is impossible in Emacs, and the gap between two fires is the evidence the kernel owns.",
+      "scope": [
+        "lib/yeah-product.el", "lib/yeah-events.el",
+        "tests/checks/check-a-survived-stall-names-its-duration-in-the-journal.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-survived-stall-names-its-duration-in-the-journal.el"
+        }
+      ],
+      "falsifier": "beats without a stall write a record, or a real main-thread block leaves no record, or the duration is not a number in the honest range",
+      "register": "fact",
+      "control": "sed -i 's/(> (- now yeah-product--last-beat)/(> 0/' lib/yeah-product.el",
+      "waiver": null
     }
   ]
 }

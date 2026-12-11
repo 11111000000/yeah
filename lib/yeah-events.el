@@ -123,6 +123,8 @@
      :required (:items :operation))
     (:type "error"
      :required (:payload))
+    (:type "main-thread-stall"
+     :required (:duration_ms))
     (:type "unfinished"
      :required (:payload :reason))
     (:type "finish"

@@ -98,6 +98,35 @@
       (setq yeah-product--projection (cons (copy-sequence session) 3))
       (should (yeah-product--session-moved-p session)))))
 
+(ert-deftest yeah-product-beat-names-the-gap-as-a-stall ()
+  (with-temp-buffer
+    (let* ((clock 1000.0)
+           (written nil)
+           (session (list :path "/tmp/yeah-test-session.jsonl"
+                          :records (list 'a))))
+      (setq yeah-product--control (yeah-control--make :session session)
+            yeah-product--last-beat nil)
+      (cl-letf (((symbol-function 'float-time) (lambda () clock))
+                ((symbol-function 'yeah-events-write)
+                 (lambda (session type &rest fields)
+                   (push (cons type fields) written)
+                   1)))
+        ;; The first beat only sets the baseline: no stall is named.
+        (yeah-product--note-beat)
+        (should (null written))
+        ;; A normal gap between two beats writes nothing.
+        (setq clock 1000.1)
+        (yeah-product--note-beat)
+        (should (null written))
+        ;; A gap past the threshold names the stall with its duration.
+        (setq clock 1003.0)
+        (let ((yeah-product-stall-threshold 2.0))
+          (yeah-product--note-beat))
+        (should (equal 1 (length written)))
+        (let ((stall (car written)))
+          (should (equal "main-thread-stall" (car stall)))
+          (should (equal 2900 (plist-get (cdr stall) :duration_ms))))))))
+
 (ert-deftest yeah-mode-keymap-exposes-control-commands ()
   (should (eq (lookup-key yeah-mode-map (kbd "a")) #'yeah-product-ask))
   (should (eq (lookup-key yeah-mode-map (kbd "s")) #'yeah-product-steer))
