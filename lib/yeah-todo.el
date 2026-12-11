@@ -241,6 +241,13 @@ write into."
 See `yeah-todo--current-target' for the rules of the choice."
   (car (yeah-todo--current-target)))
 
+(defun yeah-todo-current-journal ()
+  "Return the cons of the journal and the run id the tools act on.
+The same target the tools of the task list use: the turn binds both
+around the dispatch of its tools.  A call outside a bound run is
+refused by name."
+  (yeah-todo--current-target))
+
 (defmacro yeah-todo-with-session (session &rest body)
   "Run BODY with SESSION as the journal the todo tools act on.
 The binding is request-local: it lasts for the dynamic extent of BODY.

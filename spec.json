@@ -9263,6 +9263,31 @@
       "register": "fact",
       "control": "sed -i 's/(let ((already-nudged (yeah-turn-delivery-nudged turn)))/(let ((already-nudged nil)))/' lib/yeah-turn.el && sed -i 's/(yeah-turn--composed-answer$/(yeah-turn--final-thinking/' lib/yeah-turn.el",
       "waiver": null
+    },
+    {
+      "id": "a-progress-note-never-counts-as-delivered-words",
+      "text": "The tool 'say' gives the model the road the other agents have: one short sentence about the progress of the run, in the language of the person's question, between the steps. The note travels the journal as an assistant-message marked ':progress', the wire of ACP carries it as part of the transcript, and the delivery guard of the finish counts it as exactly what it is: a note about the work, never the answer of the work -- a finish that arrives after a progress note, with no other words for the person, is refused with the truth exactly as if the run had said nothing. The write needs no question: the note changes nothing outside the run.",
+      "scope": [
+        "lib/yeah-say.el", "lib/yeah-turn.el", "lib/yeah-events.el",
+        "lib/yeah-approval.el", "lib/yeah-builtins.el", "lib/yeah-acp.el",
+        "tests/checks/check-a-progress-note-is-not-an-answer.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-progress-note-is-not-an-answer.el"
+        }
+      ],
+      "falsifier": "a progress note counts as the delivered words of the run, or the say call needs a question, or the note does not reach the transcript",
+      "register": "fact",
+      "control": "sed -i '47s/:progress t)/:progress nil)/' lib/yeah-say.el",
+      "waiver": null
     }
   ]
 }

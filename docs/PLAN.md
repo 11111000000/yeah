@@ -528,6 +528,13 @@ records).  The open work, in order:
   starts at the last top-level markdown heading, or at the paragraph
   boundary that opens the Cyrillic suffix, so the English planning and
   the mid-word cut head of the live session do not travel again.
+  **The road of progress notes (2026-12-11, wave i86).**  The tool
+  `say` gives the model the road the other agents have: one short
+  sentence about the progress of the run, in the language of the
+  person's question, between the steps.  The note travels the journal
+  as an assistant-message marked `:progress`, the wire carries it as
+  part of the transcript, and the delivery guard counts it as a note
+  about the work, never the answer of the work.
 
 **The internal sandbox (new process, decided 2026-12-08).**
 

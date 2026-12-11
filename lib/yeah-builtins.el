@@ -26,6 +26,7 @@
 (require 'yeah-journal-query)
 (require 'yeah-xref)
 (require 'yeah-fetch)
+(require 'yeah-say)
 
 (defun yeah-builtins-specs ()
   "Return all built-in tool specifications in stable registration order."
@@ -43,6 +44,8 @@
           (yeah-journal-query-tools)
           (yeah-xref-tools)
           (yeah-fetch-tools)
+          (yeah-say-tools)
+
           (list (list :name "finish"
                       :description
                       "End the run. Call this only when the task is done and its work is verified: the run stops with your summary. A run that has not touched anything yet has nothing to finish."

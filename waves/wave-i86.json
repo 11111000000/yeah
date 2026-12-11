@@ -1,0 +1,31 @@
+{
+  "id": "wave-i86",
+  "title": "the tool say: progress notes the model tells the person",
+  "intent": "The other agents keep the person informed while they work: one short sentence between the steps, in the language of the person's question, and the full answer only when the work is done. The live sessions of Yeah had no road for that sentence -- every word on the message channel was taken for the answer, so a model that wanted to say what it was doing either stayed silent for minutes or ended its run on a note. The wave gives the model the tool `say': the note travels the journal as an assistant-message marked `:progress', the wire of ACP carries it as part of the transcript, and the delivery guard of the finish counts it as exactly what it is -- a note about the work, never the answer of the work. The discipline of the answer names the road: progress through `say', the answer as the text of the message.",
+  "touches": [
+    "lib/yeah-say.el",
+    "lib/yeah-builtins.el",
+    "lib/yeah-events.el",
+    "lib/yeah-approval.el",
+    "lib/yeah-turn.el",
+    "lib/yeah-acp.el",
+    "spec.json",
+    "tests/checks/check-a-progress-note-is-not-an-answer.el",
+    "docs/STATUS.md",
+    "docs/PLAN.md",
+    "waves/wave-i86.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-a-progress-note-is-not-an-answer.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [
+    "a-progress-note-never-counts-as-delivered-words"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the say call spends a roundtrip on words that are not the work. The answer: the other agents spend the same roundtrip, and the person who watches the spinner for minutes without a word cancels the run -- the live sessions of 2026-12-11 lost whole runs to the silence. The second objection: a chatty model says a note after every tool call. The answer: the discipline of the prompt bounds it -- one sentence between the steps of long work; the note is cheap and the transcript keeps it. The third objection: the note's mark is a convention the next wave may forget. The answer: the delivered-text predicate is the one road the guard reads, and the mark is checked in the predicate itself, not in a convention.",
+  "refuted_by": "a progress note counts as the delivered words of the run, or the say call needs a question, or the note does not reach the transcript",
+  "note": "Measurements. The check: green in 0.504 s on the tree of the wave -- the say call runs without a question (the journal-write road), the note lands on the transcript as :progress, the finish after the note is refused with the truth, the run after the refusal delivers the composition from thinking. The control (the sed that removes the :progress mark from the say write -- the note becomes a plain assistant-message and buys the verdict) turns it red in 0.362 s with four failures, the first naming the bought verdict. The unit suite: 717 of 717 green. The byte-compilation: clean. The checkdoc: clean.",
+  "made_by": "codex"
+}
