@@ -41,7 +41,7 @@
 (let ((failures nil))
   ;; A result past the bound: the elision.
   (let* ((result (concat (make-string 30000 ?a) "\n"
-                         (make-string 30000 ?b)))
+                         (make-string 40000 ?b)))
          (text (yeah-journal--render-tool
                 (list :tool "read" :state "done" :result result))))
     (unless (< (length text) (length result))
