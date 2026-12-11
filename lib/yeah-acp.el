@@ -699,6 +699,22 @@ is the answer.  A model that answers inside its thinking leaves the
 printed answer to the summary of `finish', and the person reads a
 report about the work instead of the work's answer.")
 
+(defconst yeah-acp--question-discipline
+  "One question, one call.  When a call of this run already answered the
+question, read its result again instead of asking the provider: the answer
+is in your context, and a repeat of the question is a repeat of the cost.
+Calls that do not depend on each other travel in one block; a question
+that needs three commands asks them once, not one command at a time.  The
+live run of 2026-12-11 asked fifty-three requests for a release that five
+had answered -- `git log v0.11.0..HEAD' five times, the format of the tag
+four times -- and the person interrupted it before it acted."
+  "The discipline of the questions the model asks the provider.
+The cost of a run is not only the tokens of the calls; it is the
+roundtrips between them, and the thinking the model pays between a
+question it already holds and the answer it already received.  A model
+that re-asks pays twice: once for the call and once for the thinking
+that decided to ask again.")
+
 (defun yeah-acp--session-system-prompt (state)
   "Return the model system prompt for the session STATE.
 The model is told where the session lives, because a model that does not
@@ -722,6 +738,7 @@ loses a turn to the guess."
                        "The auto mode allows every tool without a question: work and verify."))))
           (format "\n%s\n" yeah-acp--journal-discipline)
           (format "\n%s\n" yeah-acp--answer-discipline)
+          (format "\n%s\n" yeah-acp--question-discipline)
           (let ((catalog (yeah-skill-catalog (yeah-acp--workspace-root state))))
             (if (and (stringp catalog) (> (length catalog) 0))
                 (format "\n%s\n" catalog)

@@ -1,0 +1,27 @@
+{
+  "id": "wave-i79",
+  "title": "the session prompt names the discipline of one question",
+  "intent": "The live run of 2026-12-11 (session-2-18cb68, turn 2) asked fifty-three requests for a release that five had answered: `git log v0.11.0..HEAD' five times, the format of the tag four times, eight reads of one line range of the site. The person interrupted the run before it created the tag. The wave adds the discipline of the question to the system prompt of every session, beside the disciplines of the journal (i53) and the answer (i68): one question, one call -- a call of this run that already answered the question is read again instead of re-asked, and calls that do not depend on each other travel in one block. A model that re-asks pays twice: once for the call and once for the thinking that decided to ask again.",
+  "touches": [
+    "lib/yeah-acp.el",
+    "tests/checks/check-the-session-prompt-names-the-discipline-of-one-question.el",
+    "spec.json",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "waves/wave-i79.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-session-prompt-names-the-discipline-of-one-question.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "the-session-prompt-names-the-discipline-of-one-question"
+  ],
+  "commitment": [],
+  "objection": "The first objection: a rule in the prompt is a habit, not a guarantee -- the model may still re-ask. The answer: the habit is told before the first word of every session, the same place the disciplines of the journal and the answer live, and the kernel refusal of the settled repeat is the next wave -- the prompt teaches, the kernel answers. The second objection: batching independent calls is advice that depends on the shape of the work. The answer: the discipline names the two shapes that cost -- the answer already held and the calls that do not depend on each other -- and leaves the judgment to the model, where the judgment lives. The third objection: the prompt grows again. The answer: the discipline is eight lines, and the live run that paid for its absence spent fifty-three requests and was interrupted by the person before it acted.",
+  "refuted_by": "the system prompt names neither the rule of one question nor the reading of the answer already held, or says nothing of batching independent calls, or names no cost of the repeat",
+  "note": "Measurements. The check: green in 0.4 s on the tree of the wave -- the prompt of a build session opens with `One question, one call', says to read the result again instead of asking, names the one block of independent calls and the cost of the repeat; the control (the sed that breaks the opening rule) turns it red in 0.4 s. The unit suite: 716 of 716 green. The byte-compilation: clean.",
+  "made_by": "codex"
+}

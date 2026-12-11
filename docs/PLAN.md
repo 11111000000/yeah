@@ -449,6 +449,10 @@ created).  The open work, in order:
   five times, the tag format four times); the discipline rides the
   system prompt, and the kernel refuses an exact repeat of a settled
   call when the run changed nothing in between.
+  **The prompt is measured (2026-12-11, wave i79):** the discipline of
+  one question rides the system prompt beside the disciplines of the
+  journal (i53) and the answer (i68); the kernel refusal of the repeat
+  remains open work.
 
 **The answer that never left the thinking (the live session of
 2026-12-11).**
