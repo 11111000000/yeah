@@ -331,7 +331,9 @@ end of what was typed.
     face of Emacs 30.2 and the measured colour of three photographs.
 12. **The mark is the Y that is the Y-combinator,** drawn as the lambda of
     Emacs Lisp. It is used as a mask, so it takes the colour of a keyword in
-    whichever theme is in force.
+    whichever theme is in force. In the hero it stands beside the brand line
+    at a line and a half of the name (2026-12-11) -- a signature, not a
+    favicon, and it inherits the colour of the line it stands in.
 13. **The prose has a colour of its own** (`--face-prose`): grey20 in the
     light theme, `fg-dim` in the dark one. The `shadow` face is grey50 and
     fails the 4.5:1 contrast on white; `shadow` is for shadows, not for

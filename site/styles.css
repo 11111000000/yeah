@@ -673,11 +673,26 @@ code {
 /* The name of the thing, in the Purple of the font-lock faces — the same
    colour as the Y of the wordmark in the menu bar. */
 .hero__name {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
   margin-top: 1.15rem;
   color: var(--fl-keyword);
   font-size: 1.22rem;
   font-weight: 700;
   letter-spacing: -0.012em;
+}
+
+/* The mark of the brand line: the Y that is the Y-combinator, at a
+   line and a half of the name -- a signature, not a favicon.  The mask
+   takes the colour of the line it stands in, in either theme. */
+.hero__mark {
+  flex: none;
+  width: 1.5em;
+  height: 1.5em;
+  background-color: currentColor;
+  -webkit-mask: url("assets/logo.svg") center / contain no-repeat;
+  mask: url("assets/logo.svg") center / contain no-repeat;
 }
 
 .hero__reading {
