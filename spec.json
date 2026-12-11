@@ -9408,6 +9408,102 @@
       "register": "fact",
       "control": "sed -i '47s/:progress t)/:progress nil)/' lib/yeah-say.el",
       "waiver": null
+    },
+    {
+      "id": "the-flight-recorder-observes-a-fatal-sentinel-without-swallowing-it",
+      "text": "The flight recorder observes a fatal error of a process sentinel without swallowing it: signal-hook-function sees the signal before any handler runs, the child Emacs that owns the error still dies with the error's own exit code, and the spool on the disk holds the trace -- the symbol, the data and the names of the frames -- before the crash can eat it.  The recorder never signals and never re-enters the signal machinery: a hook that signals was measured to segfault Emacs 30.2, and a caught error of the recorder itself still recursed signal and hook until the C stack died; one guard stops both roads.",
+      "scope": [
+        "lib/yeah-debug.el",
+        "tests/checks/check-the-flight-recorder-observes-a-fatal-sentinel.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-flight-recorder-observes-a-fatal-sentinel.el"
+        }
+      ],
+      "falsifier": "the recorder swallows the fatal error (the child exits 0), or takes the child down itself (exit 139), or the spool holds no trace of the sentinel, or the frames name nothing",
+      "register": "fact",
+      "control": "sed -i 's/(when (and yeah-debug--armed/(when (and nil/' lib/yeah-debug.el",
+      "waiver": null
+    },
+    {
+      "id": "the-flight-recorder-spool-is-bounded",
+      "text": "The spool of the flight recorder is bounded: the last twenty traces, one trace of at most eight kilobytes, and an error that repeats with the same frames counts instead of writing the same trace again.  Forty-five distinct errors and a recursion two thousand frames deep leave twenty traces, the traces past the cap are deleted, and the deep trace is cut at the cap.",
+      "scope": [
+        "lib/yeah-debug.el",
+        "tests/checks/check-the-flight-recorder-spool-is-bounded.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-flight-recorder-spool-is-bounded.el"
+        }
+      ],
+      "falsifier": "the spool grows past twenty traces, or a trace file is larger than the cap, or a repeated error writes the same trace again instead of counting",
+      "register": "fact",
+      "control": "sed -i 's/(defconst yeah-debug--ring-cap 20/(defconst yeah-debug--ring-cap 9999/' lib/yeah-debug.el",
+      "waiver": null
+    },
+    {
+      "id": "the-flight-recorder-redacts-secret-shaped-values",
+      "text": "The flight recorder redacts secret-shaped values: a run of twenty-four or more token characters in the data of an error is replaced by the redaction marker before it reaches any trace file or the report the person sends, while an ordinary short value passes through.  A key of a provider inside an error message is a guess the kernel does not take: the cap errs toward silence.",
+      "scope": [
+        "lib/yeah-debug.el",
+        "tests/checks/check-the-flight-recorder-redacts-secret-shaped-values.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-flight-recorder-redacts-secret-shaped-values.el"
+        }
+      ],
+      "falsifier": "a secret-shaped run reaches a trace file or the report, or the redaction destroys every ordinary value",
+      "register": "fact",
+      "control": "sed -i 's/(yeah-debug--redact-runs text)/text/' lib/yeah-debug.el",
+      "waiver": null
+    },
+    {
+      "id": "a-bound-run-journals-the-error-the-recorder-captured",
+      "text": "When a run is bound around a signal, the flight recorder writes one error event into the journal of that run beside the trace of the spool: the journal stays the one road of the records of a run.  An asynchronous error -- the sentinel of a process that outlived its turn -- has no run to name, and the spool is its whole road.",
+      "scope": [
+        "lib/yeah-debug.el",
+        "tests/checks/check-a-bound-run-journals-the-error-the-recorder-captured.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-bound-run-journals-the-error-the-recorder-captured.el"
+        }
+      ],
+      "falsifier": "a bound run journals no error event, or the journaled event carries no payload of the signal, or the spool holds no trace of the same error",
+      "register": "fact",
+      "control": "sed -i 's/(when (consp target)/(when nil/' lib/yeah-debug.el",
+      "waiver": null
     }
   ]
 }

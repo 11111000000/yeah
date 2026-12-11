@@ -797,6 +797,22 @@ list:
   (wave i90, 2026-12-11): the git sentinel of a settled race read a
   killed buffer, the tail of a dead buffer is now an empty string, and
   the race check runs a real timeout-then-exit race green.
+- A signaled error now leaves a trace the person can send: the flight
+  recorder (`lib/yeah-debug.el`, wave i92) hooks `signal-hook-function'
+  and captures the symbol, the redacted data and the names of the
+  frames before any handler runs -- the trace is on the disk before a
+  crash can eat it, bounded at twenty traces of eight kilobytes with
+  repeats counted, and a bound run also journals one `error' event.
+  Measured 2026-12-11: the four checks of the wave answer green in
+  0.31 s (a fatal sentinel is observed while the child Emacs still
+  dies with the error's own exit code), 0.25 s (the bound), 0.17 s
+  (the redaction) and 0.20 s (the journal write); every control bites;
+  the unit suite of the file is 5 of 5 on Emacs 30.2 and on the
+  Emacs 29.4 stand; the byte-compilation is clean.
+  Two probes of the same day closed the dangerous roads of the hook:
+  a `signal-hook-function' that signals segfaults Emacs 30.2, and a
+  caught error raised while the recorder writes still recursed signal
+  and hook until the C stack died -- the recorder's guard stops both.
 - **The delegation.** A live turn of a parent with two children of a live
   provider was measured on 2026-11-23, and a child of a live provider ran
   on a model other than the model of its parent on 2026-11-24. A child that

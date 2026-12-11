@@ -772,3 +772,35 @@ list
   whose 0/1/2/3 the reader will act on runs without a pipe, or the
   pipe carries the failure forward (`pipefail`) — and the log of the
   check names which one it was.
+
+### §11.30 — a signal hook that signals (or re-enters) takes Emacs down
+
+- **Date:** 2026-12-11 (the probes of wave i92, measured on Emacs
+  30.2 of this host)
+- **Symptom:** two probes, two deaths.  A `signal-hook-function' that
+  raised an error of its own answered the caller with a segfault
+  (exit 139, core dumped).  And a recorder whose *caught* error --
+  swallowed cleanly by its own `condition-case` -- was raised while
+  the recorder was already inside a signal: signal called the hook,
+  the hook's journal write signaled, signal called the hook again,
+  and the recursion of the C stack ended the process before any
+  Elisp handler unwound.  A guard that catches the error does not
+  stop the recursion that delivers it.
+- **Cause:** `signal-hook-function` runs inside the C machinery of
+  `signal`, before any handler is searched.  An error raised there is
+  not an ordinary error; and even an error that will be caught at the
+  Elisp level first re-enters the whole signal path, one C frame per
+  recursion, until the stack dies.
+- **Fix:** the flight recorder wraps its whole body in a
+  `condition-case` that catches `error` and `quit` alike, and it
+  refuses to re-enter itself: a dynamic `yeah-debug--recording` flag
+  set for the extent of one capture makes the hook answer nil to any
+  signal the recorder itself raises.  The fatal-sentinel check of the
+  wave measures the child Emacs dying with the error's own exit code
+  (255) while the trace is already on the disk — observation, never
+  interference.
+- **Convention:** a hook that lives inside `signal` owns three duties
+  or it owns none: never signal, never re-enter, never swallow.
+  And a test that reads `signal-hook-function` reads it outside
+  `should`: the ERT of Emacs 29 binds its own signal hook around every
+  `should` form, and a reading inside the form reads the hook of ERT.

@@ -664,6 +664,22 @@ What stays open on this report:
   stays the answer that was already given, and every other sentinel of
   `lib/` was audited the same day: each guards its buffer access, and
   gptel's curl sentinel stays a suspect outside this repository.
+- the next live report of the same shape owes evidence, not a guess:
+  a trace the person cannot paste by hand.  **Built on 2026-12-11
+  (wave i92).**  The flight recorder (`lib/yeah-debug.el`) hooks
+  `signal-hook-function' and sees every signaled error before any
+  handler runs -- also the errors a handler would swallow silently.
+  It observes without swallowing (a fatal sentinel still ends a batch
+  child with the error's own exit code), never signals and never
+  re-enters the signal machinery (both roads were measured to take
+  Emacs 30.2 down), and is bounded (twenty traces, eight kilobytes
+  each, repeats count).  When a run is bound around the signal, the
+  recorder also journals one `error' event of that run; an
+  asynchronous error that outlived its turn owns the spool alone.
+  The open work of the observation road: the arm of the recorder from
+  the attached placement through the bridge and the tool that reads
+  the trace (the report of the later wave), and the fix of the
+  gptel sentinel only after a live trace names it.
 
 **The internal sandbox (new process, decided 2026-12-08).**
 

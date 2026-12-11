@@ -1,0 +1,37 @@
+{
+  "id": "wave-i92",
+  "title": "the flight recorder: a signaled error leaves a trace the person can send",
+  "intent": "The live report of 2026-12-11 ended with a question the kernel could not answer: an error of a process sentinel reached *Messages* («error in process sentinel: Selecting deleted buffer»), the person had no trace to paste, and the fix of wave i90 was a guess that fit one race -- the audit of the same day named the sentinel of gptel as a suspect outside this repository.  The next live report needs the evidence before the fix: the frames of the error, bounded and redacted, on the disk before the crash can eat them.  The flight recorder is that evidence.  It hooks `signal-hook-function' -- the one road that sees every signaled error before any handler runs, also the errors a `condition-case' or a `with-demoted-errors' would swallow silently -- and it answers three demands at once: it observes without swallowing (a fatal sentinel still ends a batch child with the error's own exit code), it never signals and never re-enters the signal machinery (both were measured to take Emacs 30.2 down), and it never grows without bound (twenty traces, eight kilobytes each, repeats count).  When a run is bound around the signal, the recorder also journals one `error' event -- the journal stays the one road of the records of a run.",
+  "touches": [
+    "lib/yeah-debug.el",
+    "spec.json",
+    "tests/unit/test-yeah-debug.el",
+    "tests/checks/check-the-flight-recorder-observes-a-fatal-sentinel.el",
+    "tests/checks/check-the-flight-recorder-spool-is-bounded.el",
+    "tests/checks/check-the-flight-recorder-redacts-secret-shaped-values.el",
+    "tests/checks/check-a-bound-run-journals-the-error-the-recorder-captured.el",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "ELISP_BEST_PRACTICES.md",
+    "waves/wave-i92.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-flight-recorder-observes-a-fatal-sentinel.el",
+    "./scripts/dev check tests/checks/check-the-flight-recorder-spool-is-bounded.el",
+    "./scripts/dev check tests/checks/check-the-flight-recorder-redacts-secret-shaped-values.el",
+    "./scripts/dev check tests/checks/check-a-bound-run-journals-the-error-the-recorder-captured.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [
+    "the-flight-recorder-observes-a-fatal-sentinel-without-swallowing-it",
+    "the-flight-recorder-spool-is-bounded",
+    "the-flight-recorder-redacts-secret-shaped-values",
+    "a-bound-run-journals-the-error-the-recorder-captured"
+  ],
+  "commitment": [],
+  "objection": "The first objection: a hook on every signal watches the whole session, and a noisy error path writes a file per signal.  The answer: an error that repeats with the same frames counts in one trace, the spool is capped at twenty traces of eight kilobytes, and the bound check measures forty-five distinct errors, a recursion two thousand frames deep and five repeats settling in 0.34 s.  The second objection: the spool is a second truth beside the journal.  The answer: when a run is bound around the signal, the recorder writes the `error' event of the run into the journal itself; the spool is the road of an asynchronous error that outlived its turn -- an error with no run to name has no journal to write into, and silence is not an answer either.  The third objection: `debug-on-signal' would show even more.  The answer: it also changes the semantics of every caught error in the session -- the recorder is the observation without the change, and the fatal-sentinel check measures the child dying with the error's own exit code while the trace is already on the disk.  The fourth objection: redaction by shape is a guess.  The answer: the guess errs toward silence -- a long identifier is redacted together with a key -- and the report stays local until the person decides to send it.",
+  "refuted_by": "the recorder swallows a fatal error, or takes Emacs down itself, or the spool grows past its cap, or a secret-shaped run reaches a trace file or the report, or a bound run journals no error event",
+  "note": "Measurements (2026-12-11).  The four checks: the fatal sentinel is observed and not swallowed in 0.31 s (the child Emacs dies with exit 255, the spool holds the symbol, the data and the frames), the spool is bounded in 0.25 s, the redaction holds in 0.17 s, the bound run journals in 0.20 s.  Every control bites: the sed that disarms the recorder, the sed that raises the ring cap, the sed that empties the redactor and the sed that removes the journal write each turn their check red.  The unit suite of the file: 5 of 5 green on Emacs 30.2 and on the Emacs 29.4 stand (the ERT of 29 binds its own signal hook around every `should' form -- the tests read the hook outside `should' and disarm in an unwind).  The byte-compilation: clean.  Two probes of the same day name the roads the guard closes: a `signal-hook-function' that signals segfaults Emacs 30.2 (exit 139), and a caught error raised while the recorder writes still recursed signal and hook until the C stack died -- the reentrancy flag stops the second road before it starts.",
+  "made_by": "codex"
+}
