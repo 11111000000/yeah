@@ -1,0 +1,26 @@
+{
+  "id": "wave-i80",
+  "title": "a run does not pay for a repeat it already holds",
+  "intent": "The live run of 2026-12-11 (session-2-18cb68, turn 2) asked fifty-three requests for a release that five had answered: `git log v0.11.0..HEAD' five times, the format of the tag four times, eight reads of one line range of the site. Every repeat paid a roundtrip of the provider for an answer the context of the model already held, and the person interrupted the run before it created the tag. The wave gives the kernel the guard the prompt discipline of i79 teaches: a reading bash command that settled is remembered with the count of the mutating calls of its moment; an exact repeat with no mutation in between is refused with the truth -- the answer is in the context, and a repeat of the question is a repeat of the cost. A repeat that follows a mutating call is a new question and passes, because the world may have changed.",
+  "touches": [
+    "lib/yeah-turn.el",
+    "tests/checks/check-a-run-does-not-pay-for-a-repeat-it-already-holds.el",
+    "spec.json",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "waves/wave-i80.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-a-run-does-not-pay-for-a-repeat-it-already-holds.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "a-run-does-not-pay-for-a-repeat-it-already-holds"
+  ],
+  "commitment": [],
+  "refuted_by": "an exact repeat of a settled reading command with no mutation in between runs again, or a repeat after a mutating call is refused, or the refusal tells the model nothing to read",
+  "note": "Measurements. The check: green in 0.5 s on the tree of the wave -- a fake bash of the check's own answers a git log, the exact repeat with nothing in between is refused with the truth (one run, one refusal, one finish, the run completed), and the same repeat after a mutating `git tag -a' runs again (three runs, no refusal); the control (the sed that disables the guard) turns it red in 0.5 s: the repeat runs twice and no refusal is written. The unit suite: 716 of 716 green. The byte-compilation: clean.",
+  "made_by": "codex"
+}

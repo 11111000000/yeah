@@ -9576,6 +9576,30 @@
       "register": "fact",
       "control": "sed -i '/property=\"og:image\" content/d' site/comparisons/index.html",
       "waiver": null
+    },
+    {
+      "id": "a-run-does-not-pay-for-a-repeat-it-already-holds",
+      "text": "A reading bash command that settled is remembered with the count of the mutating calls of its moment: an exact repeat of it, with no mutating call of the run in between, is refused with the truth -- the answer is in the context of the model, and a repeat of the question is a repeat of the cost. A repeat that follows a mutating call is a new question and passes. The live run of 2026-12-11 (session-2-18cb68, turn 2) asked fifty-three requests for a release that five had answered (`git log v0.11.0..HEAD' five times, the format of the tag four times) and the person interrupted it before it acted.",
+      "scope": [
+        "lib/yeah-turn.el",
+        "tests/checks/check-a-run-does-not-pay-for-a-repeat-it-already-holds.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-run-does-not-pay-for-a-repeat-it-already-holds.el"
+        }
+      ],
+      "falsifier": "an exact repeat of a settled reading command with no mutation in between runs again, or a repeat after a mutating call is refused, or the refusal tells the model nothing to read",
+      "register": "fact",
+      "control": "sed -i 's/(yeah-turn--settled-repeat-p turn new)/nil/' lib/yeah-turn.el",
+      "waiver": null
     }
   ]
 }

@@ -451,8 +451,12 @@ created).  The open work, in order:
   call when the run changed nothing in between.
   **The prompt is measured (2026-12-11, wave i79):** the discipline of
   one question rides the system prompt beside the disciplines of the
-  journal (i53) and the answer (i68); the kernel refusal of the repeat
-  remains open work.
+  journal (i53) and the answer (i68).
+  **The kernel refusal is measured (2026-12-11, wave i80):** a reading
+  bash command that settled is remembered with the mutations of its
+  moment, and an exact repeat with no mutation in between is refused
+  with the truth; a repeat after a change is a new question and
+  passes.
 
 **The answer that never left the thinking (the live session of
 2026-12-11).**
