@@ -273,10 +273,11 @@ person struck blind during the freeze of the machine (the report of
   (unless (functionp callback)
     (signal 'user-error (list "yeah-approval-open: CALLBACK must be a function")))
   ;; The discard runs before the view exists: no key of the past can
-  ;; answer a question it never saw.
-  (setq unread-command-events nil)
-  (while (input-pending-p)
-    (discard-input))
+  ;; answer a question it never saw.  A key the person struck during a
+  ;; freeze of the machine sits in this input -- the report of
+  ;; 2026-12-11 could not tell afterwards whether its blind press had
+  ;; landed, and the next question must not inherit it.
+  (discard-input)
   (let ((buffer (get-buffer-create "*Yeah Approval*")))
     (with-current-buffer buffer
       (yeah-approval-mode)
