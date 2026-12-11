@@ -5,11 +5,11 @@
     "scope": [
       "lib/", "tests/", "scripts/", "schemas/", "docs/", "bench/", "plugin/",
       "AGENTS.md", "README.md", "ELISP_BEST_PRACTICES.md", "site/",
-      "install/"
+      "install/", "spec.json"
     ],
     "by": "p.b.kosov@yandex.ru",
-    "at": 1796277377,
-    "reason": "the scope of the aim did not name plugin/, and the claims of the provider plugin already hold it (the-plugin-talks-to-the-core-over-a-socket, the-plugin-asks-nobody); the plugin is the second placement of the product (docs/PASEO-INTEGRATION-PLAN.md)"
+    "at": 1796982075,
+    "reason": "the specification itself is a subject of the map: a change of spec.json must make the evidence of the claims that read it stale, so a refuted verdict cannot outlive its fix (the owner asked for the fix of the sticky refutation on 2026-12-11)"
   },
   "claims": [
     {
@@ -2591,8 +2591,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -2950,8 +2950,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -3147,8 +3147,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -6836,8 +6836,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -6884,8 +6884,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -6908,8 +6908,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -6932,8 +6932,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -6980,8 +6980,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -7004,8 +7004,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -7025,8 +7025,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -7369,8 +7369,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -7418,8 +7418,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -7464,8 +7464,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -7485,8 +7485,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -7506,8 +7506,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -7624,8 +7624,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -7665,7 +7665,10 @@
     {
       "id": "every-control-reaches-its-subject",
       "text": "Every control of every active claim of spec.json reaches its subject: applied to a copy of the files the controls name, a control changes at least one of them, and a control that pins a value of a past release does not survive the next one",
-      "scope": [ "tests/checks/check-every-control-reaches-its-subject.sh" ],
+      "scope": [
+        "tests/checks/check-every-control-reaches-its-subject.sh",
+        "spec.json"
+      ],
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
@@ -7717,8 +7720,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -7742,8 +7745,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -7793,8 +7796,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -7817,8 +7820,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -7841,8 +7844,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -7955,8 +7958,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -7979,8 +7982,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "low",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -8075,8 +8078,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -8100,8 +8103,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "low",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -8124,8 +8127,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -8149,8 +8152,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "low",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -8173,8 +8176,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "low",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -8197,8 +8200,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -8221,8 +8224,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -8245,8 +8248,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -8269,8 +8272,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -8317,8 +8320,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -8341,8 +8344,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -8365,8 +8368,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -8389,8 +8392,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -8413,8 +8416,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -8437,8 +8440,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -8461,8 +8464,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -8485,8 +8488,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -8509,8 +8512,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -8533,8 +8536,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -8581,8 +8584,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -8687,8 +8690,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "low",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -8735,8 +8738,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -8829,8 +8832,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "low",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -8853,8 +8856,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -8876,8 +8879,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -8900,8 +8903,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "low",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -9014,8 +9017,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -9035,8 +9038,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -9094,6 +9097,98 @@
       "falsifier": "a regexp of lib/ is malformed, uses deprecated syntax or is flagged by relint",
       "register": "fact",
       "control": "sed -i 's|directory-files-recursively root \"\" nil|directory-files-recursively root \"[a-\" nil|' lib/yeah-skill.el",
+      "waiver": null
+    },
+    {
+      "id": "the-harness-runs-on-the-emacs-29-stand",
+      "text": "The harness runs on the Emacs 29 of the stand: lib byte-compiles clean and the unit tests answer green on the real binary of the stand",
+      "scope": [
+        "lib/", "scripts/", "tests/checks/check-stand-29-is-green.sh"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-stand-29-is-green.sh"
+        }
+      ],
+      "falsifier": "the byte-compile of the stand of Emacs 29 is not clean, a unit test of it is not green, or the check measures the wrong stand",
+      "register": "fact",
+      "control": "printf '(defun yeah-stand-control-broken (x)\\n' >> lib/yeah-state.el",
+      "waiver": null
+    },
+    {
+      "id": "the-harness-runs-on-the-emacs-30-stand",
+      "text": "The harness runs on the Emacs 30 of the stand: lib byte-compiles clean and the unit tests answer green on the real binary of the stand",
+      "scope": [
+        "lib/", "scripts/", "tests/checks/check-stand-30-is-green.sh"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-stand-30-is-green.sh"
+        }
+      ],
+      "falsifier": "the byte-compile of the stand of Emacs 30 is not clean, a unit test of it is not green, or the check measures the wrong stand",
+      "register": "fact",
+      "control": "printf '(defun yeah-stand-control-broken (x)\\n' >> lib/yeah-state.el",
+      "waiver": null
+    },
+    {
+      "id": "the-harness-runs-on-the-emacs-31-stand",
+      "text": "The harness runs on the Emacs 31 of the stand: lib byte-compiles clean and the unit tests answer green on the real binary of the stand",
+      "scope": [
+        "lib/", "scripts/", "tests/checks/check-stand-31-is-green.sh"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-stand-31-is-green.sh"
+        }
+      ],
+      "falsifier": "the byte-compile of the stand of Emacs 31 is not clean, a unit test of it is not green, or the check measures the wrong stand",
+      "register": "fact",
+      "control": "printf '(defun yeah-stand-control-broken (x)\\n' >> lib/yeah-state.el",
+      "waiver": null
+    },
+    {
+      "id": "the-harness-runs-on-the-emacs-32-stand",
+      "text": "The harness runs on the Emacs 32 of the stand: lib byte-compiles clean and the unit tests answer green on the real binary of the stand",
+      "scope": [
+        "lib/", "scripts/", "tests/checks/check-stand-32-is-green.sh"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-stand-32-is-green.sh"
+        }
+      ],
+      "falsifier": "the byte-compile of the stand of Emacs 32 is not clean, a unit test of it is not green, or the check measures the wrong stand",
+      "register": "fact",
+      "control": "printf '(defun yeah-stand-control-broken (x)\\n' >> lib/yeah-state.el",
       "waiver": null
     }
   ]

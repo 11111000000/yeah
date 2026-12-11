@@ -4631,3 +4631,44 @@ failed)"), and `./scripts/dev map` answered 0.  The Emacs-stands
 claim needs a check limit above the default 120 seconds on this
 host (the four stands take about 150 seconds), which the raised
 YEAH_CHECK_TIMEOUT of the merge gate paid.
+
+The four findings of the quality review of 2026-12-11 (the branch
+fix/qa-findings).  The active map exceeded the budget of the method
+(101 against 50): 51 claims went to the archive by an explicit
+keep-list -- the core gate canaries, the kernel invariants, the wire
+and ACP contracts, the service lifecycle and the current waves stay
+active -- and the checks of the archived claims stay listed in
+`tests/checks/MANIFEST` (226 entries), so `mathc activate` re-raises
+any of them.  The aim names `spec.json` as a subject now, and the
+scope of `every-control-reaches-its-subject` names it too, so a
+change of the specification makes the evidence stale and a refuted
+verdict cannot outlive its fix.  The stand canary became one claim
+per stand, and each stand answers within the default limit of a
+check:
+
+```sh
+./scripts/dev check tests/checks/check-stand-29-is-green.sh
+# compat: the Emacs 29 of the stand answers green
+# check:  32171 ms  tests/checks/check-stand-29-is-green.sh
+# exit 0   (30: 25.8 s, 31: 23.8 s, 32: 22.5 s)
+```
+
+The control of a stand claim drops a broken defun into
+`lib/yeah-state.el`, and the check refuses it:
+
+```sh
+printf '(defun yeah-stand-control-broken (x)\n' >> lib/yeah-state.el
+./scripts/dev check tests/checks/check-stand-29-is-green.sh
+# compat: the byte-compile of Emacs 29 is not clean
+# exit 1
+```
+
+After the split the AGENTS page carries the live count (50 claims,
+`mathc install`), and the control-reach checker answers over the
+controls that remain:
+
+```sh
+bash tests/checks/check-every-control-reaches-its-subject.sh
+# control-reach: 53 controls, every one reaches its subject (31 files in the copy)
+# exit 0
+```
