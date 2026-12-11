@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# elint-install --- install the development linter of the checks.
+#
+# Installs `relint' (and its `xr' dependency) from GNU ELPA into a
+# directory of ELPA packages, so the checks of tests/checks can resolve
+# them without a runtime dependency of the kernel: the linters are
+# development-only infrastructure (docs/ENGINEERING.md §1).  The
+# skeleton of the package-lint check stays dormant until the packaging
+# wave: package-lint is distributed by MELPA, not by GNU ELPA.
+#
+# The directory is `${YEAH_ELINT_DIR:-$HOME/.emacs.d/elpa}' -- the
+# standard directory of package.el -- so a check finds the linters from
+# any copy of the tree, including a copy of the method run. The checks
+# scan the same directory and the directories named by YEAH_ELINT_PATH.
+#
+# GNU ELPA signs its packages; the key of the running Emacs must be
+# current. A signature failure is an honest failure: rerun with a newer
+# Emacs or import the current key -- the script does not disable the
+# verification.
+
+set -euo pipefail
+
+elint_dir="${YEAH_ELINT_DIR:-$HOME/.emacs.d/elpa}"
+emacs_bin="${EMACS:-emacs}"
+
+mkdir -p "$elint_dir"
+
+"$emacs_bin" -Q --batch \
+  --eval "(require 'package)" \
+  --eval "(setq package-user-dir (expand-file-name \"$elint_dir\") package-archives '((\"gnu\" . \"https://elpa.gnu.org/packages/\")))" \
+  --eval "(package-refresh-contents)" \
+  --eval "(package-install 'relint)"
+
+echo "elint-install: relint is in $elint_dir"

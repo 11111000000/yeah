@@ -94,7 +94,7 @@ thousands of paths is a completion that completes nothing."
          (when-let* ((project (project-current nil default-directory)))
            (seq-take (project-files project) 200))))
     (append (or files
-                (directory-files default-directory nil "^[^.]"))
+                (directory-files default-directory nil "\\`[^.]"))
             (mapcar #'buffer-name (buffer-list)))))
 
 (defun yeah-compose--completion-at-point ()
