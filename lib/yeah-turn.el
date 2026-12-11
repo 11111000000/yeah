@@ -1750,19 +1750,24 @@ never loses words it cannot classify."
         answer
       ;; No heading to anchor on: walk the paragraphs from the end and
       ;; hold the suffix whose letters are mostly Cyrillic.  The first
-      ;; paragraph that breaks the run is where the planning stopped.
-      (let ((parts (split-string text "\n\n+" t))
-            (start nil))
-        (while parts
-          (if (> (yeah-turn--cyrillic-share (car parts)) 0.5)
-              (progn
-                (setq start (car parts))
-                (setq parts (cdr parts)))
-            (setq parts nil)))
-        (if start
-            (progn
-              (string-match (regexp-quote start) text)
-              (substring text (match-beginning 0)))
+      ;; paragraph that breaks the run is where the planning stopped,
+      ;; and the delivery opens at the paragraph that opens the run.
+      ;; The composition of the live session of 2026-12-11
+      ;; (session-3-ba4315) carried its planning ahead of the answer:
+      ;; paragraphs of English meta-planning at a share of 0.04 and
+      ;; 0.00 Cyrillic, then the Russian report at 0.57--1.00 -- a walk
+      ;; from the head saw no Cyrillic run at all and delivered the raw
+      ;; text whole, mid-sentence and with the planning in it.
+      (let ((rev (nreverse (split-string text "\n\n+" t)))
+            (run nil))
+        (while (and rev (> (yeah-turn--cyrillic-share (car rev)) 0.5))
+          (setq run (cons (car rev) run))
+          (setq rev (cdr rev)))
+        (if run
+            (apply #'concat
+                   (car run)
+                   (mapcar (lambda (paragraph) (concat "\n\n" paragraph))
+                           (cdr run)))
           text)))))
 
 (defun yeah-turn--take-calls (turn answerer transport calls &optional info)
@@ -1776,6 +1781,19 @@ ANSWERER answers the requests of permission the batch may raise.
 The turn is not broken by such a decision: the machine has no transition
 for a decision that arrives while the tools run, and the decision is not
 lost either."
+  ;; The fold of the road is settled before the batch is taken: the
+  ;; reasoning the request streamed is the road to the calls it asks
+  ;; for, and a tail the fold still holds (fewer characters than the
+  ;; fold writes) belongs to the journal before anything reads it back.
+  ;; The delivery guard and the last-resort synthesis of a lone
+  ;; `finish' both measure the final block of the thinking in the
+  ;; records of the journal; the live session of 2026-12-11
+  ;; (session-3-ba4315) held a tail of 193 characters in the fold
+  ;; through the whole settlement, and the answer the person received
+  ;; stopped mid-word -- the missing closing paragraph travelled the
+  ;; journal as a stray `reasoning' record written after the `finish'
+  ;; itself.  The flush is a no-op when the fold is empty.
+  (yeah-turn--flush-reasoning turn)
   (let ((streamed (and (listp info)
                        (plist-get info :yeah-streamed-text))))
     (when (and (stringp streamed) (not (string-empty-p streamed)))
@@ -2250,6 +2268,13 @@ the results of every batch together."
   (let ((finish (yeah-turn--finish-result calls results)))
     (cond
      (finish
+      ;; The synthesis reads the final block of the thinking from the
+      ;; records of the journal: the fold of the road is written out
+      ;; first, so the delivered answer holds the road whole.  The live
+      ;; session of 2026-12-11 (session-3-ba4315) stopped its answer at
+      ;; the fold boundary -- mid-word -- and the buffered closing
+      ;; paragraph left the journal as a stray record after the finish.
+      (yeah-turn--flush-reasoning turn)
       (let* ((finish-slot
               (cl-find-if (lambda (slot)
                             (equal "finish" (plist-get slot :name)))
