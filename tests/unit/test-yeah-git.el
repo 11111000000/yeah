@@ -141,5 +141,25 @@ continuation answers."
       (should (stringp (plist-get result :error)))
       (should (plist-get result :metadata)))))
 
+(ert-deftest yeah-git-tail-of-a-dead-buffer-is-an-empty-string ()
+  "A sentinel of a process that outlived its buffer answers nothing."
+  (let ((buffer (generate-new-buffer " *yeah-git-tail*")))
+    (with-current-buffer buffer
+      (insert "the tail of the diff\n"))
+    (kill-buffer buffer)
+    (should (equal "" (yeah-git--tail-of buffer)))))
+
+(ert-deftest yeah-git-tail-of-a-live-buffer-is-its-content ()
+  (with-temp-buffer
+    (insert "one\ntwo\n")
+    (should (equal "one\ntwo\n" (yeah-git--tail-of (current-buffer))))))
+
+(ert-deftest yeah-git-tail-of-a-huge-buffer-is-its-tail ()
+  (with-temp-buffer
+    (insert (make-string 100000 ?a) "\nend\n")
+    (let ((text (yeah-git--tail-of (current-buffer))))
+      (should (<= (length text) yeah-process--output-tail))
+      (should (string-suffix-p "end\n" text)))))
+
 (provide 'test-yeah-git)
 ;;; test-yeah-git.el ends here
