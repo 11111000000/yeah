@@ -6,7 +6,7 @@ Emacs instead of beside it: the model is reached through
 Elisp function, and the history of a session is an append-only JSONL journal.
 `buffers > files` · `two emacses, one door` · `asks first` · `append-only` · `100% elisp` · `23.8% self-made`
 
-> **Status: v0.10.2 — a kernel, not a finished product.** The tools work, the
+> **Status: v0.12.0 — a kernel, not a finished product.** The tools work, the
 > wire speaks ACP and MCP, and a live model completes a coding task through
 > the harness. What works and what is still open is written down in
 > [`docs/STATUS.md`](docs/STATUS.md). The machine-checked truth is
@@ -239,7 +239,7 @@ The normative description of the design is
 
 All three write the same events for the same task.
 
-## What v0.10.2 carries
+## What v0.12.0 carries
 
 Releases 0.8.0 and 0.9.0 shipped as the `VERSION` file alone, so this
 version carries their work in the README too and makes every copy of
@@ -251,7 +251,7 @@ the number agree: the package now names its floor honestly.
   of multiplying journals and windows, and a service without a model
   says so and names `yeah-service-init-file` as the road to one (waves
   191–193).
-- **The start of Yeah is whole (0.10.2).** A service that cannot start
+- **The start of Yeah is whole (0.12.0).** A service that cannot start
   falls back to the attached placement instead of dying on the time of a
   journal: the sort of the sessions compared Emacs time values with `=`
   and `>` — the pair `(1796466506701291292 . 1000000000)` of the report
