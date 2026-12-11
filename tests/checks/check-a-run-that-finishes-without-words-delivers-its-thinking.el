@@ -90,6 +90,13 @@ because the run journals only the reasoning it has not seen."
       (unless (>= asks 2)
         (push (format "the model was asked %d times, not twice" asks)
               failures))
+      (message "DEBUG s1: count=%S ft=%S marker=%S payload-head=%S"
+               (= 1 (length messages))
+               (and messages (plist-get (car messages) :from-thinking))
+               (and messages (string-match-p "THE-FINAL-COMPOSITION"
+                                (plist-get (car messages) :payload)))
+               (and messages (substring (plist-get (car messages) :payload)
+                                        0 (min 80 (length (plist-get (car messages) :payload))))))
       (unless (and (= 1 (length messages))
                    (plist-get (car messages) :from-thinking)
                    (string-match-p "THE-FINAL-COMPOSITION"
@@ -101,6 +108,73 @@ because the run journals only the reasoning it has not seen."
         (push "the finish record does not name the delivery from thinking"
               failures)))
     (ignore-errors (delete-directory root t)))
+  ;; The degenerate delivery of the live session of 2026-12-11
+  ;; (session-2-b6f2e4): the content channel handed back one stray
+  ;; character -- `T' -- beside the finish, over a full answer
+  ;; composed in thinking.  A message below
+  ;; `yeah-turn-delivery-min-text-chars' is not words: the finish is
+  ;; refused with the truth, and the second finish delivers the final
+  ;; composition of the thinking as the message, marked as coming from
+  ;; thinking.
+  (let ((failures-degenerate nil))
+    (let* ((root (make-temp-file "yeah-degenerate" t))
+           (session (yeah-session-open "degenerate" root))
+           (asks 0)
+           (turn nil))
+      (setq turn
+            (yeah-turn-run
+             session "answer the person"
+             (lambda (_prompt callback)
+               (setq asks (1+ asks))
+               (funcall callback
+                        (cons 'reasoning
+                              (format "Composition %d: %s" asks
+                                      (yeah-check--thinking asks))))
+               (funcall callback
+                        (list 'tool-call
+                              (list (list :name "finish")
+                                    (list "the answer was delivered as text")
+                                    nil))
+                        (list :yeah-streamed-text "T")))
+             nil 60000 3))
+      (yeah-check--wait turn)
+      (let* ((records (yeah-session-records session))
+             (nudges (yeah-check--records-of-type records "nudge"))
+             (messages (yeah-check--records-of-type records "assistant-message"))
+             (finishes (yeah-check--records-of-type records "finish")))
+        (unless (eq (yeah-turn-state turn) 'completed)
+          (push (format "the run did not complete: %S"
+                        (yeah-turn-state turn))
+                failures-degenerate))
+        (unless (and nudges
+                     (string-match-p "no answer text"
+                                     (plist-get (car (last nudges))
+                                                :payload)))
+          (push "the degenerate delivery was not refused with the truth"
+                failures-degenerate))
+        ;; Three assistant-messages: the stray `T' tokens the model
+        ;; streamed beside each finish, and the final composition the
+        ;; kernel delivered from thinking.  The journal keeps them all;
+        ;; the person receives the words.
+        (unless (= 3 (length messages))
+          (push (format "the journal holds %d assistant-messages, not three"
+                        (length messages))
+                failures-degenerate))
+        (unless (and (= 3 (length messages))
+                     (plist-get (nth 2 messages) :from-thinking)
+                     (string-match-p "THE-FINAL-COMPOSITION"
+                                     (plist-get (nth 2 messages) :payload)))
+          (push "the final composition was not delivered from thinking"
+                failures-degenerate))
+        (unless (and (= 1 (length finishes))
+                     (plist-get (car finishes) :from-thinking))
+          (push "the finish record does not name the delivery from thinking"
+                failures-degenerate)))
+      (ignore-errors (delete-directory root t)))
+    (dolist (failure failures-degenerate)
+      (message "degenerate-delivery: %s" failure))
+    (setq failures (append failures failures-degenerate)))
+
   (dolist (failure failures)
     (message "finish-delivery: %s" failure))
   (if failures

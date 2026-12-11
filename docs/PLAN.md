@@ -503,6 +503,13 @@ records).  The open work, in order:
   `from-thinking`, the finish record carries the same mark, and the
   tool-only run that ends with its summary is untouched (the guard
   asks for at least 512 characters of final thinking).
+  **Amended on 2026-12-11 (wave i82).**  The live session
+  session-2-b6f2e4 handed back a stray first token -- `T`, one
+  character -- as its only assistant-message, and the guard counted
+  the letter as words.  Delivered text now means substance: an
+  assistant-message of at least `yeah-turn-delivery-min-text-chars`
+  (32) characters; a stray token below the threshold is not words, and
+  the refusal and the delivery from thinking fire exactly as before.
 
 **The internal sandbox (new process, decided 2026-12-08).**
 
