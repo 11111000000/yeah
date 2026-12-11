@@ -44,24 +44,24 @@
       </a>
 
       <nav class="menus" aria-label="Main menu">
-        <div class="menu" data-menu="file">
-          <button type="button" class="menu__title" aria-haspopup="true" aria-expanded="false"><span class="mnemonic">F</span>ile</button>
+        <details class="menu" data-menu="file">
+          <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">F</span>ile</summary>
           <ul class="menu__list" role="menu" aria-label="File">
             <li role="separator" class="menu__sep"></li>
             <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/docs/EMACS-AGENTS-COMPARISON.md" rel="noopener">Open File (comparison)</a></li>
             <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah" rel="noopener">Open Directory (repository)</a></li>
           </ul>
-        </div>
+        </details>
 
-        <div class="menu" data-menu="edit">
-          <button type="button" class="menu__title" aria-haspopup="true" aria-expanded="false"><span class="mnemonic">E</span>dit</button>
+        <details class="menu" data-menu="edit">
+          <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">E</span>dit</summary>
           <ul class="menu__list" role="menu" aria-label="Edit">
             <li role="none"><button type="button" role="menuitem" disabled>Read only</button></li>
           </ul>
-        </div>
+        </details>
 
-        <div class="menu" data-menu="options">
-          <button type="button" class="menu__title" aria-haspopup="true" aria-expanded="false"><span class="mnemonic">O</span>ptions</button>
+        <details class="menu" data-menu="options">
+          <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">O</span>ptions</summary>
           <ul class="menu__list" role="menu" aria-label="Options">
             <li role="none"><button type="button" role="menuitem" data-action="theme-light">Theme: Emacs Default</button></li>
             <li role="none"><button type="button" role="menuitem" data-action="theme-dark">Theme: Modus Vivendi</button></li>
@@ -72,10 +72,10 @@
             <li role="separator" class="menu__sep"></li>
             <li role="none"><button type="button" role="menuitem" data-action="toggle-chrome">Toggle Frame Chrome</button></li>
           </ul>
-        </div>
+        </details>
 
-        <div class="menu" data-menu="buffers">
-          <button type="button" class="menu__title" aria-haspopup="true" aria-expanded="false"><span class="mnemonic">B</span>uffers</button>
+        <details class="menu" data-menu="buffers">
+          <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">B</span>uffers</summary>
           <ul class="menu__list" role="menu" aria-label="Buffers">
             <li role="none"><a role="menuitem" href="../">*scratch*</a></li>
             <li role="none"><a role="menuitem" href="../journal/">*journal*</a></li>
@@ -92,16 +92,16 @@
             <li role="none"><button type="button" role="menuitem" data-action="previous-buffer">Previous Buffer</button></li>
             <li role="none"><button type="button" role="menuitem" data-action="switch-to-buffer">Select Named Buffer…</button></li>
           </ul>
-        </div>
+        </details>
 
-        <div class="menu" data-menu="help">
-          <button type="button" class="menu__title" aria-haspopup="true" aria-expanded="false"><span class="mnemonic">H</span>elp</button>
+        <details class="menu" data-menu="help">
+          <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">H</span>elp</summary>
           <ul class="menu__list" role="menu" aria-label="Help">
             <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/docs/SITE-STYLE.md" rel="noopener">C-h style</a></li>
             <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/docs/SITE-DESIGN.md" rel="noopener">C-h design</a></li>
             <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/docs/EMACS-AGENTS-LIST.md" rel="noopener">C-h method</a></li>
           </ul>
-        </div>
+        </details>
       </nav>
 
       <div class="menu-bar__right">
@@ -122,12 +122,12 @@
       <a class="tab tab--site" role="tab" href="../journal/" data-buffer="*journal*" aria-selected="false"><span class="tab__name">*journal*</span></a>
       <a class="tab tab--site" role="tab" href="#top" data-target="#top" data-buffer="*compare*" aria-selected="true"><span class="tab__name">*compare*</span></a>
       <span class="tab tab--sep" role="separator" aria-hidden="true"></span>
-      <button type="button" class="tab" role="tab" data-target="#taxonomy" data-buffer="*taxonomy*" aria-selected="false"><span class="tab__name">*taxonomy*</span></button>
-      <button type="button" class="tab" role="tab" data-target="#matrix" data-buffer="*matrix*" aria-selected="false"><span class="tab__name">*matrix*</span></button>
-      <button type="button" class="tab" role="tab" data-target="#chart" data-buffer="*chart*" aria-selected="false"><span class="tab__name">*chart*</span></button>
-      <button type="button" class="tab" role="tab" data-target="#counter" data-buffer="*counter*" aria-selected="false"><span class="tab__name">*counter*</span></button>
-      <button type="button" class="tab" role="tab" data-target="#verdicts" data-buffer="*verdicts*" aria-selected="false"><span class="tab__name">*verdicts*</span></button>
-      <button type="button" class="tab" role="tab" data-target="#conclusion" data-buffer="*conclusion*" aria-selected="false"><span class="tab__name">*conclusion*</span></button>
+      <a class="tab" role="tab" href="#taxonomy" data-target="#taxonomy" data-buffer="*taxonomy*" aria-selected="false"><span class="tab__name">*taxonomy*</span></a>
+      <a class="tab" role="tab" href="#matrix" data-target="#matrix" data-buffer="*matrix*" aria-selected="false"><span class="tab__name">*matrix*</span></a>
+      <a class="tab" role="tab" href="#chart" data-target="#chart" data-buffer="*chart*" aria-selected="false"><span class="tab__name">*chart*</span></a>
+      <a class="tab" role="tab" href="#counter" data-target="#counter" data-buffer="*counter*" aria-selected="false"><span class="tab__name">*counter*</span></a>
+      <a class="tab" role="tab" href="#verdicts" data-target="#verdicts" data-buffer="*verdicts*" aria-selected="false"><span class="tab__name">*verdicts*</span></a>
+      <a class="tab" role="tab" href="#conclusion" data-target="#conclusion" data-buffer="*conclusion*" aria-selected="false"><span class="tab__name">*conclusion*</span></a>
       <button type="button" class="tab tab--new" data-action="new-buffer" title="Switch to buffer" aria-label="Switch to buffer">+</button>
     </div>
   </div>

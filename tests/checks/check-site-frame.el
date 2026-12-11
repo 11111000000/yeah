@@ -85,7 +85,7 @@ inside `save-match-data', so a loop that walks a page with
 
 (defun yeah-check--menu (page name)
   "Return the list of the menu NAME of PAGE, or the empty string."
-  (let ((start (string-match (concat "<div class=\"menu\" data-menu=\"" name "\">") page)))
+  (let ((start (string-match (concat "<\\(div\\|details\\) class=\"menu\" data-menu=\"" name "\">") page)))
     (if (not start)
         ""
       (let ((end (string-match "</ul>" page start)))

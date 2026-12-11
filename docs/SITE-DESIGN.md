@@ -372,6 +372,26 @@ end of what was typed.
     alternative for a reader who does not see it. The palette, the tool and
     the placement are in `docs/SITE-DIAGRAMS-PLAN.md`.
 
+17. **The menus are native disclosures and the tabs are real links.** A
+    menu is a `<details>` whose summary wears the face of the menu bar, and
+    a tab is an `<a>` that points at its window: without JavaScript the
+    menus open, the tabs navigate and the page stays a frame. The script
+    keeps the behaviour of a menu bar on top of the disclosure — one menu
+    at a time, the list placed under its title, Escape closes it — and the
+    departure from the button-and-class menu of the first design is named
+    here.
+18. **Back and Forward walk the windows.** In Emacs there is no Back; on the
+    web there is, and a visitor who presses it should stay inside the frame.
+    A switch of a window is a step of the history (`pushState`), and
+    `popstate` moves the reader back to the window the history names. The
+    first design replaced the state instead of pushing it; the departure is
+    named here.
+19. **`C-x C-f` opens the File menu.** `find-file` on the site finds the
+    files of the frame — the files of the repository — and they live in the
+    File menu. The first design ran the incremental search under this key
+    and admitted it in the text; the key and the text agree now, and the
+    departure that remains is named here.
+
 ## The verification
 
 The design was checked in a real browser, not by reading the CSS. Chromium was

@@ -11,10 +11,12 @@ cd site && python3 -m http.server 8000
 # then open http://127.0.0.1:8000/
 ```
 
-Any static server works. The page is readable with JavaScript disabled.
-JavaScript only adds the behaviour of the frame: the menus, the tab bar, the
-minibuffer, the incremental search, the live mode line and the theme. It does
-not reveal or generate content.
+Any static server works. The page is readable and navigable with JavaScript
+disabled: the menus are native disclosures, every tab is a real link, and the
+windows carry a scroll margin that lands them under the chrome. JavaScript
+adds the behaviour of the frame on top: one menu at a time, the smooth scroll,
+the minibuffer, the incremental search, the live mode line, the history of the
+windows and the theme. It does not reveal or generate content.
 
 ## The diagrams
 
@@ -115,8 +117,9 @@ published verdict waits on a full comparative run on the standing set.
   nothing says `failing I-search: `. `Enter` keeps the match, `C-g` gives it up.
 - `C-x b` — switch to buffer: the minibuffer asks `Switch to buffer: ` and
   `Tab` completes the name.
-- `C-x 2` — split the frame: the two windows side by side. `C-x C-f` — find a
-  file.
+- `C-x 2` — split the frame: the two windows side by side. `C-x C-f` — open
+  the File menu of the frame: the files of the repository are the files of
+  the frame, and the menu is where they are.
 
 The keys work with the keyboard and with the mouse. Focus is always visible.
 
