@@ -21,18 +21,23 @@
 ;;   2. the Buffers menu of every page lists the three buffers of the
 ;;      site and every window (`data-buffer') of that page, so the menu
 ;;      is the map of the whole site and not of one page;
-;;   3. the File menu of every page holds files, not pages -- no href of
-;;      it may turn a page of the site;
+;;   3. the File menu of every page opens the pages of the site --
+;;      Open Journal…, Open Comparison…, Open Site… -- beside the files
+;;      it always held (the owner's decision of 2026-12-11);
 ;;   4. the footer of the main page is the plain-language map: Comparison
 ;;      points at the comparison page, and Benchmark points at the
 ;;      benchmark window of the page, not at another site;
 ;;   5. the hero of the main page offers one primary door, not eight
-;;      equal ones.
+;;      equal ones;
+;;   6. the tabs sit on two lines: the tab bar holds the pages and the
+;;      tab line holds the windows of the page -- a tab of one line
+;;      never sits in the other.
 ;;
 ;; The bite is the ordinary one: take any promise away -- delete a site
-;; tab, drop a window from the Buffers menu, return a page to the File
-;; menu, point the footer Benchmark elsewhere, add a second primary
-;; button -- and the check fails by its own assertion.  A frame check
+;; tab, drop a window from the Buffers menu, drop a page from the File
+;; menu, mix the site tabs with the window tabs on one line, point the
+;; footer Benchmark elsewhere, add a second primary button -- and the
+;; check fails by its own assertion.  A frame check
 ;; that cannot see a broken frame is a comment.
 ;;
 ;; Exit codes: 0 -- the three pages are one frame; 1 -- they are not.
@@ -147,9 +152,24 @@ inside `save-match-data', so a loop that walks a page with
           (unless (string-match-p (concat ">\\*" (regexp-quote (substring name 1 -1)) "\\*</a>") menu)
             (yeah-check--fail "%s: the Buffers menu does not list the window %s" label name))))
       (let ((file-menu (yeah-check--menu page "file")))
-        (dolist (page-href '("../" "journal/" "comparisons/" "../journal/" "../comparisons/"))
-          (when (string-match-p (concat "href=\"" (regexp-quote page-href) "\"") file-menu)
-            (yeah-check--fail "%s: the File menu turns the page %s" label page-href)))))))
+        (when (string-empty-p file-menu)
+          (yeah-check--fail "%s: the page has no File menu" label))
+        ;; The pages of the site are opened like files: the owner put
+        ;; them back behind Open … on 2026-12-11.
+        (dolist (page-href (cdr (assoc file
+                                       '(("index.html" "journal/" "comparisons/")
+                                         ("journal/index.html" "../" "../comparisons/")
+                                         ("comparisons/index.html" "../" "../journal/")))))
+          (unless (string-match-p (concat "href=\"" (regexp-quote page-href) "\"") file-menu)
+            (yeah-check--fail "%s: the File menu does not open the page %s" label page-href)))
+        ;; The two lines of tabs: the tab bar holds the pages, the tab
+        ;; line holds the windows of the page.
+        (unless (string-match-p "<div class=\"tab-line\" role=\"tablist\" aria-label=\"Windows of this page\">" page)
+          (yeah-check--fail "%s: the page has no tab line" label))
+        (when (string-match-p "tab--sep" page)
+          (yeah-check--fail "%s: the strip and the line are mixed again (a separator sits between the tabs)" label))
+        (when (string-match-p "class=\"tab tab--site\"[^>]*data-target" page)
+          (yeah-check--fail "%s: a site tab carries a window target" label))))))
 
 ;; The three pages, their site tabs and the tab of the page itself.
 (yeah-check--page-tabs "index.html"
