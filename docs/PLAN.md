@@ -528,6 +528,26 @@ records).  The open work, in order:
   starts at the last top-level markdown heading, or at the paragraph
   boundary that opens the Cyrillic suffix, so the English planning and
   the mid-word cut head of the live session do not travel again.
+  **Amended on 2026-12-11 (the reading of session-3-ba4315; branch
+  fix/from-thinking-delivery-truncation).**  The synthesized answer of
+  that session stopped mid-word -- «…пока не спрошу журнал, бу» -- and
+  the closing paragraph left the answer entirely: the synthesis read
+  the final block of the thinking from the records of the journal
+  while the fold of the road still held its tail (193 characters), and
+  the tail left the journal as a stray `reasoning` record written
+  after the `finish` itself.  The cleaner, walked from the head, saw
+  no leading Cyrillic run (the composition carried English planning
+  ahead of the Russian answer, at a share of 0.04) and delivered the
+  raw text whole -- mid-sentence, planning included, with the answer
+  composed twice inside it.  The fold of the road is settled before a
+  batch is taken and again before the synthesis reads the block back,
+  and the cleaner walks the paragraphs from the end and delivers the
+  trailing run its docstring always described.  The controls bite:
+  `tests/unit/test-yeah-turn-delivery-tail.el` fails on the code
+  without the settlement and without the reversed walk, and holds the
+  shape of the live session -- a final piece of the road too short for
+  the fold to write, planning paragraphs of Latin ahead of the
+  Russian report.
   **The road of progress notes (2026-12-11, wave i91).**  The tool
   `say` gives the model the road the other agents have: one short
   sentence about the progress of the run, in the language of the
@@ -535,6 +555,43 @@ records).  The open work, in order:
   as an assistant-message marked `:progress`, the wire carries it as
   part of the transcript, and the delivery guard counts it as a note
   about the work, never the answer of the work.
+
+**The remaining cuts of the thinking delivery (the reading of session-3-ba4315, 2026-12-11).**
+
+The session exposed, beside the two cuts repaired above, three logics
+of the same family that are still open:
+
+- the block boundary of the synthesis cuts mid-sentence:
+  `yeah-turn--final-thinking` resets the block at every tool-end of
+  the run, and the provider shape whose reasoning is continuous across
+  the rounds of a turn (zai/GLM `reasoning_content`: every boundary
+  between the requests of session-3-ba4315 joins mid-sentence or
+  mid-word -- «…где Yeah | пишется…», «…журнал, бу | фер…») makes the
+  reset land inside a sentence.  The head of the delivered answer then
+  depends on the cleaner catching the splice; a cleaner that finds no
+  anchor delivers the splice.  The boundary owes its own rule: no
+  reset on the tool-end of a refusal (a refusal changes no world and
+  no composition), and a head cut at a sentence or paragraph bound
+  when the block starts mid-sentence.
+- the reasoning advice of `yeah-gptel` tracks an absolute offset over
+  an accumulator gptel resets after every round of its stream filter:
+  on a round whose text is at least as long as the previous one the
+  advice drops the head of the new text, and the filter's own dispatch
+  of the whole round duplicates the tail after it (reproduced offline
+  on the supported gptel: 1407 characters journaled for a road of
+  1316).  The session that named this reading stayed clean because its
+  rounds were small; the advice is redundant on every supported gptel
+  version (the filter already hands every round to the same callback,
+  and `yeah-turn--write-reasoning-seen` keeps the road once).  The
+  advice owes its removal or a per-round basis, with the offline
+  reproduction as the control.
+- the wire shows the road in fold slices: each reasoning record of the
+  journal (~512 characters, cut mid-sentence by the fold) travels ACP
+  as its own `agent_thought_chunk`, so the Thinking of the client
+  reads as a row of cut fragments, and the summary of `finish` travels
+  as a second message chunk right after the synthesized answer.  The
+  fold is a compactness device for the journal; the wire owes
+  coalescing, or the client owes the road whole.
 
 **The freeze on a large read (the live report of 2026-12-11, Igor Bykov).**
 
