@@ -47,8 +47,6 @@
         <div class="menu" data-menu="file">
           <button type="button" class="menu__title" aria-haspopup="true" aria-expanded="false"><span class="mnemonic">F</span>ile</button>
           <ul class="menu__list" role="menu" aria-label="File">
-            <li role="none"><a role="menuitem" href="../">Open Site…</a></li>
-            <li role="none"><a role="menuitem" href="../comparisons/">Open Comparison…</a></li>
             <li role="separator" class="menu__sep"></li>
             <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/README.md" rel="noopener">Open File (README)</a></li>
             <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah" rel="noopener">Open Directory (repository)</a></li>
@@ -59,6 +57,35 @@
           <button type="button" class="menu__title" aria-haspopup="true" aria-expanded="false"><span class="mnemonic">E</span>dit</button>
           <ul class="menu__list" role="menu" aria-label="Edit">
             <li role="none"><button type="button" role="menuitem" disabled>Read only</button></li>
+          </ul>
+        </div>
+
+        <div class="menu" data-menu="options">
+          <button type="button" class="menu__title" aria-haspopup="true" aria-expanded="false"><span class="mnemonic">O</span>ptions</button>
+          <ul class="menu__list" role="menu" aria-label="Options">
+            <li role="none"><button type="button" role="menuitem" data-action="theme-light">Theme: Emacs Default</button></li>
+            <li role="none"><button type="button" role="menuitem" data-action="theme-dark">Theme: Modus Vivendi</button></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><button type="button" role="menuitem" data-action="isearch">Incremental Search…</button></li>
+            <li role="none"><button type="button" role="menuitem" data-action="zoom-in">Zoom In</button></li>
+            <li role="none"><button type="button" role="menuitem" data-action="zoom-out">Zoom Out</button></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><button type="button" role="menuitem" data-action="toggle-chrome">Toggle Frame Chrome</button></li>
+          </ul>
+        </div>
+
+        <div class="menu" data-menu="buffers">
+          <button type="button" class="menu__title" aria-haspopup="true" aria-expanded="false"><span class="mnemonic">B</span>uffers</button>
+          <ul class="menu__list" role="menu" aria-label="Buffers">
+            <li role="none"><a role="menuitem" href="../">*scratch*</a></li>
+            <li role="none"><a role="menuitem" href="#top">*journal*</a></li>
+            <li role="none"><a role="menuitem" href="../comparisons/">*compare*</a></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><a role="menuitem" href="#paper-1">*paper*</a></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><button type="button" role="menuitem" data-action="next-buffer">Next Buffer</button></li>
+            <li role="none"><button type="button" role="menuitem" data-action="previous-buffer">Previous Buffer</button></li>
+            <li role="none"><button type="button" role="menuitem" data-action="switch-to-buffer">Select Named Buffer…</button></li>
           </ul>
         </div>
 
@@ -81,9 +108,14 @@
   </header>
 
   <!-- ============================ 2. TAB BAR ============================ -->
+  <!-- The three tabs are the buffers of the site -- the pages; the tabs
+       of the windows of this page follow the separator. -->
   <div class="tab-bar" role="tablist" aria-label="Open buffers">
     <div class="tab-bar__tabs">
-      <button type="button" class="tab" role="tab" data-target="#top" data-buffer="*journal*" aria-selected="true"><span class="tab__name">*journal*</span></button>
+      <a class="tab tab--site" role="tab" href="../" data-buffer="*scratch*" aria-selected="false"><span class="tab__name">*scratch*</span></a>
+      <a class="tab tab--site" role="tab" href="#top" data-target="#top" data-buffer="*journal*" aria-selected="true"><span class="tab__name">*journal*</span></a>
+      <a class="tab tab--site" role="tab" href="../comparisons/" data-buffer="*compare*" aria-selected="false"><span class="tab__name">*compare*</span></a>
+      <span class="tab tab--sep" role="separator" aria-hidden="true"></span>
       <button type="button" class="tab tab--new" data-action="new-buffer" title="Switch to buffer" aria-label="Switch to buffer">+</button>
     </div>
   </div>

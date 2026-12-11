@@ -247,7 +247,13 @@
   }
 
   tabs.forEach(function (tab) {
-    tab.addEventListener("click", function () {
+    tab.addEventListener("click", function (event) {
+      /* A tab of this page is a link as well as a button of the frame:
+         the frame owns the scroll (the offset of the chrome, the history
+         entry), and the default jump of the anchor does not run beside
+         it.  The tabs of the other pages have no `data-target'; they are
+         plain links, and the browser turns the page. */
+      event.preventDefault();
       goTo(tab.dataset.target);
       var buffer = bufferFor(tab.dataset.buffer);
       if (buffer) { setActiveBuffer(buffer); }
@@ -476,15 +482,22 @@
   }
 
   /* Next Buffer and Previous Buffer walk the buffers of the frame in a
-     cyclic order. */
+     cyclic order.  The buffers of this frame are the pages of the site:
+     a switch of a buffer fills the window again, and on the site that is
+     a turn of the page.  The windows of a page are reached by their tabs,
+     by the Buffers menu and by `C-x b'. */
+  var siteTabs = $$(".tab--site");
+
   function stepBuffer(delta) {
-    if (!windows.length) { return; }
-    var current = currentWindow();
-    var index = current ? windows.indexOf(current) : -1;
-    var target = windows[(index + delta + windows.length) % windows.length];
-    if (!target) { return; }
-    setActiveBuffer(target);
-    goTo("#" + target.id);
+    if (!siteTabs.length) { return; }
+    var index = -1;
+    siteTabs.forEach(function (tab, i) {
+      if (tab.getAttribute("aria-selected") === "true") { index = i; }
+    });
+    if (index < 0) { return; }
+    var target = siteTabs[(index + delta + siteTabs.length) % siteTabs.length];
+    var href = target && target.getAttribute("href");
+    if (href && href !== "#") { window.location.assign(href); }
   }
 
   /* ---------------------------------------------------------------- *

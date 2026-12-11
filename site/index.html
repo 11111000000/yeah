@@ -77,8 +77,6 @@
           <button type="button" class="menu__title" aria-haspopup="true" aria-expanded="false"><span class="mnemonic">F</span>ile</button>
           <ul class="menu__list" role="menu" aria-label="File">
             <li role="none"><a role="menuitem" href="#install">Install package…</a></li>
-            <li role="none"><a role="menuitem" href="journal/">Open Journal…</a></li>
-            <li role="none"><a role="menuitem" href="comparisons/">Open Comparison…</a></li>
             <li role="separator" class="menu__sep"></li>
             <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/README.md" rel="noopener">Open File (README)</a></li>
             <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/LICENSE" rel="noopener">Open File (LICENSE)</a></li>
@@ -111,12 +109,16 @@
         </div>
 
         <!-- The Buffers menu of Emacs lists the buffers of the frame, and
-             then the commands that work on them.  The buffers of this frame
-             are the windows of the page. -->
+             then the commands that work on them.  The buffers of this
+             frame are the pages of the site; the windows of the page are
+             the second group of the list. -->
         <div class="menu" data-menu="buffers">
           <button type="button" class="menu__title" aria-haspopup="true" aria-expanded="false"><span class="mnemonic">B</span>uffers</button>
           <ul class="menu__list" role="menu" aria-label="Buffers">
-            <li role="none"><a role="menuitem" href="#scratch">*scratch*</a></li>
+            <li role="none"><a role="menuitem" href="#top">*scratch*</a></li>
+            <li role="none"><a role="menuitem" href="journal/">*journal*</a></li>
+            <li role="none"><a role="menuitem" href="comparisons/">*compare*</a></li>
+            <li role="separator" class="menu__sep"></li>
             <li role="none"><a role="menuitem" href="#diff">*diff*</a></li>
             <li role="none"><a role="menuitem" href="#vision">*vision*</a></li>
             <li role="none"><a role="menuitem" href="#what">*readme*</a></li>
@@ -180,10 +182,15 @@
   </header>
 
   <!-- ============================ 2. TAB BAR ============================ -->
-  <!-- Emacs 29 shows the open buffers as tabs above the buffer. -->
+  <!-- Emacs 29 shows the open buffers as tabs above the buffer.  The
+       first three tabs are the buffers of the site -- the pages -- and
+       the tabs after the separator are the windows of this page. -->
   <div class="tab-bar" role="tablist" aria-label="Open buffers">
     <div class="tab-bar__tabs">
-      <button type="button" class="tab" role="tab" data-target="#top" data-buffer="*scratch*" aria-selected="true"><span class="tab__name">*scratch*</span></button>
+      <a class="tab tab--site" role="tab" href="#top" data-target="#top" data-buffer="*scratch*" aria-selected="true"><span class="tab__name">*scratch*</span></a>
+      <a class="tab tab--site" role="tab" href="journal/" data-buffer="*journal*" aria-selected="false"><span class="tab__name">*journal*</span></a>
+      <a class="tab tab--site" role="tab" href="comparisons/" data-buffer="*compare*" aria-selected="false"><span class="tab__name">*compare*</span></a>
+      <span class="tab tab--sep" role="separator" aria-hidden="true"></span>
       <button type="button" class="tab" role="tab" data-target="#diff" data-buffer="*diff*" aria-selected="false"><span class="tab__name">*diff*</span></button>
       <button type="button" class="tab" role="tab" data-target="#vision" data-buffer="*vision*" aria-selected="false"><span class="tab__name">*vision*</span></button>
       <button type="button" class="tab" role="tab" data-target="#what" data-buffer="*readme*" aria-selected="false"><span class="tab__name">*readme*</span></button>
@@ -267,13 +274,16 @@
             <div class="hero__actions">
               <a class="button button--primary" href="#install">install alpha</a>
               <a class="button" href="#screenshots">see it work</a>
-              <a class="button" href="#extend">extend it</a>
-              <a class="button" href="journal/">the journal</a>
-              <a class="button" href="#bench">benchmark</a>
-              <a class="button" href="https://github.com/11111000000/yeah/blob/main/docs/VISION.md" rel="noopener">read vision</a>
-              <a class="button" href="https://github.com/11111000000/yeah/blob/main/docs/ARCHITECTURE.md" rel="noopener">read architecture</a>
-              <a class="button" href="https://github.com/11111000000/yeah/releases/tag/v0.10.2" rel="noopener">release v0.10.2</a>
+              <a class="button" href="comparisons/">compare</a>
             </div>
+            <p class="hero__links">
+              <a href="journal/">the journal</a>
+              <a href="#bench">benchmark</a>
+              <a href="#extend">extend it</a>
+              <a href="https://github.com/11111000000/yeah/blob/main/docs/VISION.md" rel="noopener">vision</a>
+              <a href="https://github.com/11111000000/yeah/blob/main/docs/ARCHITECTURE.md" rel="noopener">architecture</a>
+              <a href="https://github.com/11111000000/yeah/releases/tag/v0.10.2" rel="noopener">release v0.10.2</a>
+            </p>
 
             <p class="hero__status">
               <span class="label label--warning">v0.10.2</span>
@@ -1648,7 +1658,8 @@ YEAH_BENCH_EXTERNAL_NAME=opencode ./scripts/dev bench --run</code></pre>
               <a href="https://github.com/11111000000/yeah/blob/main/docs/ARCHITECTURE.md" rel="noopener">Architecture</a>
               <a href="https://github.com/11111000000/yeah/blob/main/docs/PLAN.md" rel="noopener">Plan</a>
               <a href="journal/">Journal</a>
-              <a href="https://github.com/11111000000/yeah/blob/main/bench/README.md" rel="noopener">Benchmark</a>
+              <a href="comparisons/">Comparison</a>
+              <a href="#bench">Benchmark</a>
               <a href="https://github.com/11111000000/yeah/blob/main/spec.json" rel="noopener">spec.json</a>
               <a href="https://github.com/11111000000/yeah/releases/tag/v0.10.2" rel="noopener">release v0.10.2</a>
             </nav>

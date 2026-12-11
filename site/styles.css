@@ -415,6 +415,18 @@ html { scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track); scrollbar
   box-shadow: 0 -1px 0 0 var(--face-default-bg), 0 1px 0 0 var(--face-default-bg);
 }
 
+.tab--sep {
+  flex: none;
+  align-self: stretch;
+  width: 1px;
+  margin: 0.25rem 0.15rem;
+  background: var(--face-divider);
+}
+
+.tab--site {
+  font-weight: 600;
+}
+
 .tab--new {
   padding-inline: 0.55rem;
   color: var(--face-mode-line-inactive-fg);
@@ -629,6 +641,19 @@ code {
   flex-wrap: wrap;
   gap: 0.7rem;
   margin-top: 2rem;
+}
+
+.hero__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.1rem;
+  margin-top: 0.9rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+}
+
+.hero__links a {
+  color: var(--face-link);
 }
 
 /* The one-breath answer of the first screen: what the thing is, and what
