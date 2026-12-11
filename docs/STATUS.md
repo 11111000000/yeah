@@ -783,6 +783,11 @@ list:
   measurement (a screen is owed to it), the `main-thread-stall`
   record, the incremental projection, and the end-to-end question on
   the bench task `read-large-diff` of `parity-set-v3`.
+  The «error in process sentinel: Selecting deleted buffer» the same
+  session wrote into *Messages* after a command is measured and closed
+  (wave i90, 2026-12-11): the git sentinel of a settled race read a
+  killed buffer, the tail of a dead buffer is now an empty string, and
+  the race check runs a real timeout-then-exit race green.
 - **The delegation.** A live turn of a parent with two children of a live
   provider was measured on 2026-11-23, and a child of a live provider ran
   on a model other than the model of its parent on 2026-11-24. A child that

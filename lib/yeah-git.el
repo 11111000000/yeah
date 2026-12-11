@@ -39,6 +39,29 @@ result says that it was truncated.")
 (defconst yeah-git--timeout 30
   "Seconds one git command may run before it is cut.")
 
+(defun yeah-git--tail-of (buffer)
+  "Return the tail of BUFFER, or an empty string when BUFFER is dead.
+The settlement and the sentinel of one git command race: the timeout
+settles first and kills the buffer, and the sentinel of the process
+that exited during the freeze still fires afterwards -- the report of
+2026-12-11 carried its error in *Messages* as «error in process
+sentinel: Selecting deleted buffer».  A tail that the buffer can no
+longer answer is an empty string, and the settled result of the race
+stays the answer that was already given."
+  (if (buffer-live-p buffer)
+      (with-current-buffer buffer
+        ;; A diff can be anything: the whole buffer as one string is the
+        ;; freeze of the one thread the interface has, and the end of a
+        ;; diff is the part that answers.
+        (let ((size (- (point-max) (point-min))))
+          (if (> size yeah-process--output-tail)
+              (buffer-substring-no-properties
+               (- (point-max) yeah-process--output-tail)
+               (point-max))
+            (buffer-substring-no-properties
+             (point-min) (point-max)))))
+    ""))
+
 (defconst yeah-git--commit-action "git_commit"
   "The action the permission rules match a commit against.")
 
@@ -147,20 +170,7 @@ timeout."
                                     "exited"
                                   "signaled")
                                 (process-exit-status proc)
-                                (with-current-buffer buffer
-                                  ;; A diff can be anything: the whole
-                                  ;; buffer as one string is the freeze
-                                  ;; of the one thread the interface
-                                  ;; has, and the end of a diff is the
-                                  ;; part that answers.
-                                  (let ((size (- (point-max) (point-min))))
-                                    (if (> size yeah-process--output-tail)
-                                        (buffer-substring-no-properties
-                                         (- (point-max)
-                                            yeah-process--output-tail)
-                                         (point-max))
-                                      (buffer-substring-no-properties
-                                       (point-min) (point-max)))))))))))
+                                (yeah-git--tail-of buffer)))))))
           (setq timer
                 (run-at-time yeah-git--timeout nil
                              (lambda ()
