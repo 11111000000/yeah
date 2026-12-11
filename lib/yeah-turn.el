@@ -160,6 +160,13 @@ run twice."
   ;; marked as coming from thinking, so the person receives the words the
   ;; model composed.
   (delivery-nudged nil)
+  ;; DELIVERY-SYNTHESIZED says the run already refused a finish with the
+  ;; synthesis demand (wave i84): the model was told, in the words of the
+  ;; protocol, to put the composed answer on the message channel.  The
+  ;; finish that follows without words is accepted, and the final block
+  ;; of the thinking is delivered with its head cleaned (wave i85) --
+  ;; a run that ignored the explicit demand has said all it will say.
+  (delivery-synthesized nil)
   ;; OUTPUT-WARNING-GIVEN says the run already told the model the budget
   ;; of its output tokens is nearly spent: the warning rides once, with
   ;; the results of the batch that crossed the threshold, and a model
@@ -319,6 +326,15 @@ it is refused, and the final composition of the thinking is delivered
 in its place, marked as coming from thinking."
   :type 'integer
   :group 'yeah)
+
+(defun yeah-turn--substance-p (text)
+  "Return non-nil when TEXT is a message of at least the substance.
+The measure is `yeah-turn-delivery-min-text-chars': a message below the
+threshold is a stray token the degenerate provider shape leaves on the
+content channel -- the live session of 2026-12-11 carried `T', `Ж' and
+`С' that way -- and not words a person can read."
+  (and (stringp text)
+       (>= (length text) yeah-turn-delivery-min-text-chars)))
 
 (defcustom yeah-turn-default-max-nudges 3
   "Default completion nudge budget.
@@ -1601,6 +1617,24 @@ assistant-message record; the refusal tells the model what the journal
 already knows, before the run can end on a claim the machine cannot
 check.")
 
+(defconst yeah-turn-delivery-synthesis-refusal
+  "The person has still received no words: your finish arrived without
+message text, and the summary does not answer for it.  The composition
+is already in your last thinking -- write it NOW, as the plain text of
+your message, in the language of the person's question.  Do not call
+`finish' and do not call any tool: the next thing this run needs from
+you is the answer itself.  If you finish again without writing the
+text, the kernel delivers your raw thinking to the person, planning
+words included."
+  "The synthesis demand a second finish without words is answered with.
+The separation of the reasoning from the message is the shape the
+protocol promises (the way the Responses API of Codex carries typed
+items); a provider whose shape breaks the contract is answered with the
+demand that restores it -- the answer travels the message channel or
+the person reads the raw road.  The live session of 2026-12-11
+\(session-4-938e07) needed this second ask: the model was refused once
+and finished again without words.")
+
 (defconst yeah-turn-bash-repeat-refusal
   "You already asked this exact command, and its answer is in your
 context: read it again instead of asking the provider.  Nothing this run
@@ -1666,6 +1700,67 @@ the end is where the composition of the answer lives."
           (substring text (- (length text) bound))
         text))))
 
+(defun yeah-turn--cyrillic-share (text)
+  "Return the share of Cyrillic letters among the letters of TEXT.
+ASCII letters count against the share: a paragraph of English
+meta-planning scores near zero, a paragraph of the answer scores near
+one."
+  (let ((cyrillic 0) (letters 0) (i 0))
+    (while (< i (length text))
+      (let ((ch (aref text i)))
+        (cond
+         ((and (>= ch #x410) (<= ch #x44F)) (cl-incf cyrillic)
+          (cl-incf letters))
+         ((and (>= ch #x401) (<= ch #x451)) (cl-incf cyrillic)
+          (cl-incf letters))
+         ((and (>= ch ?a) (<= ch ?z)) (cl-incf letters))
+         ((and (>= ch ?A) (<= ch ?Z)) (cl-incf letters))))
+      (cl-incf i))
+    (if (zerop letters) 0.0 (/ (float cyrillic) letters))))
+
+(defun yeah-turn--composed-answer (turn &optional skip-tool-call-id)
+  "Return the final thinking of TURN as the answer, cleaned for delivery.
+Optional SKIP-TOOL-CALL-ID names the tool result that does not reset
+the road, as in `yeah-turn--final-thinking'.
+The raw tail of the thinking begins with the meta-planning of the
+composition -- the live session of 2026-12-11 delivered the English
+words `Keep paragraphs tight... Write it.' ahead of the Russian answer,
+and the bound of `yeah-turn-delivery-thinking-max-chars' cuts the text
+from its end, so the first word of the answer arrived with its head
+sliced off.  The cleaner delivers from the last top-level markdown
+heading: a composed answer titles itself.  Without a heading it
+delivers from the paragraph boundary that opens the Cyrillic suffix of
+the text -- the longest run of paragraphs whose letters are mostly
+Cyrillic.  A text that has neither keeps its raw shape: the delivery
+never loses words it cannot classify."
+  (let* ((text (yeah-turn--final-thinking turn skip-tool-call-id))
+         (heading (if (string-match-p "\\`# " text)
+                      0
+                    (when (string-match "\n# " text)
+                      ;; the heading itself travels with the answer
+                      (1+ (match-beginning 0)))))
+         (answer (if heading (substring text heading) text)))
+    (if (and heading
+             (>= (length answer)
+                 (max 1 yeah-turn-delivery-thinking-min-chars)))
+        answer
+      ;; No heading to anchor on: walk the paragraphs from the end and
+      ;; hold the suffix whose letters are mostly Cyrillic.  The first
+      ;; paragraph that breaks the run is where the planning stopped.
+      (let ((parts (split-string text "\n\n+" t))
+            (start nil))
+        (while parts
+          (if (> (yeah-turn--cyrillic-share (car parts)) 0.5)
+              (progn
+                (setq start (car parts))
+                (setq parts (cdr parts)))
+            (setq parts nil)))
+        (if start
+            (progn
+              (string-match (regexp-quote start) text)
+              (substring text (match-beginning 0)))
+          text)))))
+
 (defun yeah-turn--take-calls (turn answerer transport calls &optional info)
   "Take into TURN the batch that a response of the model brought, on TRANSPORT.
 CALLS run at once when the turn can take them, and wait when another batch
@@ -1681,18 +1776,27 @@ lost either."
                        (plist-get info :yeah-streamed-text))))
     (when (and (stringp streamed) (not (string-empty-p streamed)))
       ;; The model wrote these words before it asked for the tools: the
-      ;; stream carried them to the client, and the journal keeps them,
-      ;; so a replay after a restart shows the answer the live wire
-      ;; showed.  The record precedes the calls of the batch: the
-      ;; chronology of the wire is the chronology of the journal.  The
-      ;; live turn of 2026-12-08 14:19 wrote its whole self-portrait
-      ;; beside the call of `finish', and the restart of the agent in
-      ;; Paseo lost the answer and kept the verdict -- the words were
-      ;; nowhere in the journal.
-      (yeah-turn--write turn "assistant-message"
-                        (yeah-turn--context
-                         turn nil (yeah-turn-turn-event-id turn))
-                        :payload streamed)))
+      ;; journal keeps them, so a replay after a restart shows the
+      ;; answer the live wire showed.  The record precedes the calls of
+      ;; the batch: the chronology of the wire is the chronology of the
+      ;; journal.  The live turn of 2026-12-08 14:19 wrote its whole
+      ;; self-portrait beside the call of `finish', and the restart of
+      ;; the agent in Paseo lost the answer and kept the verdict -- the
+      ;; words were nowhere in the journal.  A stray token below the
+      ;; substance threshold (wave i83) is journaled as `stray-text'
+      ;; and travels no wire: the live session of 2026-12-11
+      ;; (session-4-938e07) put the single letters `Ж' and `С' on the
+      ;; content channel while the whole answer sat in reasoning, and
+      ;; the ACP layer carried them to the person as message chunks.
+      (apply #'yeah-turn--write turn
+             (if (yeah-turn--substance-p streamed)
+                 "assistant-message"
+               "stray-text")
+             (yeah-turn--context
+              turn nil (yeah-turn-turn-event-id turn))
+             :payload streamed
+             (unless (yeah-turn--substance-p streamed)
+               (list :road "streamed")))))
   (let ((new (yeah-turn--accept-calls turn calls)))
     (cond
      ((null new)
@@ -1729,7 +1833,8 @@ lost either."
                                  nil))
        ((and (yeah-turn--finish-alone-p new)
              (not (yeah-turn--delivered-text-p turn))
-             (not (yeah-turn-delivery-nudged turn))
+             (not (and (yeah-turn-delivery-nudged turn)
+                       (yeah-turn-delivery-synthesized turn)))
              (>= (length (yeah-turn--final-thinking turn))
                  (max 1 yeah-turn-delivery-thinking-min-chars)))
         ;; The run is about to end and the person has received no words:
@@ -1741,12 +1846,23 @@ lost either."
         ;; model that then writes its answer as text ends as it always
         ;; did; a model that finishes again without words has the final
         ;; block of its thinking delivered as the message, marked as
-        ;; coming from thinking.
-        (setf (yeah-turn-delivery-nudged turn) t)
-        (yeah-turn--refuse-calls turn new transport answerer
-                                 "the run delivered no answer text"
-                                 yeah-turn-delivery-refusal
-                                 nil))
+        ;; coming from thinking -- but only after the synthesis demand
+        ;; (wave i84): the second finish without words is refused with
+        ;; the words of the protocol, and a model that finishes a third
+        ;; time without writing anything has said all it will say.
+        (let ((already-nudged (yeah-turn-delivery-nudged turn)))
+          (setf (yeah-turn-delivery-nudged turn) t)
+          (if already-nudged
+              (progn
+                (setf (yeah-turn-delivery-synthesized turn) t)
+                (yeah-turn--refuse-calls turn new transport answerer
+                                         "the run delivered no answer text"
+                                         yeah-turn-delivery-synthesis-refusal
+                                         nil))
+            (yeah-turn--refuse-calls turn new transport answerer
+                                     "the run delivered no answer text"
+                                     yeah-turn-delivery-refusal
+                                     nil))))
        ((yeah-turn--tasks-done-p turn new)
         ;; Every task of the plan of the model is closed and the model asks
         ;; for another tool: the run refuses the call, and the model reads
@@ -2152,7 +2268,7 @@ the results of every batch together."
           (yeah-turn--write turn "assistant-message"
                             (yeah-turn--context
                              turn nil (yeah-turn-turn-event-id turn))
-                            :payload (yeah-turn--final-thinking
+                            :payload (yeah-turn--composed-answer
                                       turn finish-call-id)
                             :from-thinking t))
         (apply #'yeah-turn--write
@@ -2364,10 +2480,38 @@ The budget pays for the nudges that no effect answered.  A provider that
 answers with an empty message after the tools of the model have come back
 does not spend it: the model has acted, and a run that works must not be
 ended by the noise of the provider."
-  (yeah-turn--write turn "assistant-message"
-                    (yeah-turn--context
-                     turn nil (yeah-turn-turn-event-id turn))
-                    :payload answer)
+  ;; The record names what the text is for the person (wave i83).  The
+  ;; judgement the run is about to make decides the name: a text the
+  ;; run nudges -- a plan, a silence, a premature result -- is noise on
+  ;; the road, and the live session of 2026-12-11 answered that way
+  ;; with the single letter `Ж' while the whole answer was still ahead
+  ;; of the run: it is journaled as `stray-text' and travels no wire.
+  ;; A text the run accepts -- the answer of an unsupervised run, the
+  ;; report the harness finishes on the model's behalf -- is the
+  ;; answer, however short it is, and a substantial text the run
+  ;; nudges -- a plan of the next step the person may read -- is a
+  ;; message still: both are journaled as `assistant-message'.  Only
+  ;; the stray below the substance threshold is noise: it is journaled
+  ;; as `stray-text' and travels no wire.
+  (let* ((silent (yeah-turn--silent-p answer))
+         (acted (and silent (yeah-turn--acted-since-nudge-p turn)))
+         (premature (or (yeah-turn--plan-p answer)
+                        silent
+                        (null (yeah-turn-tools-used turn))
+                        (yeah-turn--supervised-p turn)))
+         (nudged (or (and acted premature)
+                     (and (< (yeah-turn-nudge-spent turn)
+                             (yeah-turn-max-nudges turn))
+                          premature))))
+    (apply #'yeah-turn--write turn
+           (if (and nudged (not (yeah-turn--substance-p answer)))
+               "stray-text"
+             "assistant-message")
+           (yeah-turn--context
+            turn nil (yeah-turn-turn-event-id turn))
+           :payload answer
+           (when (and nudged (not (yeah-turn--substance-p answer)))
+             (list :road "answer"))))
   (if (and (yeah-turn--silent-p answer)
            (= (yeah-turn-max-nudges turn) 0))
       ;; Without supervision there is no nudge to give, and an answer that

@@ -1,0 +1,26 @@
+{
+  "id": "wave-i85",
+  "title": "the delivered thinking starts at its heading: the raw road is cleaned for the person",
+  "intent": "The last-resort delivery of wave i75 handed the person the raw tail of the thinking: the live session of 2026-12-11 (session-4-938e07, journal id 236) delivered the English meta-planning of the composition ('Keep paragraphs tight, vary lengths. Write it. Final answer in Russian.') ahead of the Russian report, and the bound of yeah-turn-delivery-thinking-max-chars cut the text from its end, so the first word of the answer arrived with its head sliced off ('обрано' for 'Собрано'). The wave cleans the road before it travels: the delivery starts at the last top-level markdown heading of the composition -- a composed answer titles itself -- or, without a heading, at the paragraph boundary that opens the Cyrillic suffix of the text, the longest run of paragraphs whose letters are mostly Cyrillic. A text that has neither keeps its raw shape: the delivery never loses words it cannot classify. The guard's length check and the from-thinking mark are unchanged.",
+  "touches": [
+    "lib/yeah-turn.el",
+    "spec.json",
+    "tests/checks/check-a-run-that-finishes-without-words-delivers-its-thinking.el",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "waves/wave-i85.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-a-run-that-finishes-without-words-delivers-its-thinking.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [
+    "the-delivered-thinking-starts-at-its-heading"
+  ],
+  "commitment": [],
+  "objection": "The first objection: a heading is a convention of one model's style -- a composition without markdown loses nothing but gains nothing. The answer: yes, and the cleaner keeps its raw shape when no heading exists; the paragraph heuristic then carries the suffix by language, and the raw text is the floor. The second objection: the Cyrillic share is a heuristic that misclassifies an English answer to an English question. The answer: it does -- and the heuristic fires only when no heading anchors the text; an English composition without headings keeps its raw shape, which is what the person read before this wave, minus nothing. The third objection: the delivery from the heading drops the intro paragraph that ran into the cut ('обрано. Все числа...'). The answer: that paragraph is already mutilated by the tail bound -- the model wrote 'Собрано' and the bound kept the corpse; a title-first delivery gives the person a whole text instead of a broken one, and the full road stays in the journal.",
+  "refuted_by": "the delivered thinking begins with the meta-planning of the composition, or the first word of the answer arrives with its head cut off, or the cleaner loses words it cannot classify",
+  "note": "Measurements. The check: green in 0.811 s on the tree of the wave -- the clean-head scenario delivers a composition that starts exactly at '# Отчёт о самом себе' and carries none of the English planning. The control (the sed that hands the raw final thinking to the delivery site) turns it red in 1.1 s: the delivered text carries 'Keep paragraphs tight' and does not start at the heading. The unit suite: 717 of 717 green. The live session it repairs: session-4-938e07, journal id 236, payload head ' recorded.\\n\\nKeep paragraphs tight'.",
+  "made_by": "codex"
+}

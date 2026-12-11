@@ -54,6 +54,9 @@
     (:type "assistant-message"
      :required (:payload)
      :optional (:from-thinking))
+    (:type "stray-text"
+     :required (:payload)
+     :optional (:road))
     (:type "partial-answer"
      :required (:payload)
      :optional (:chars :bytes))

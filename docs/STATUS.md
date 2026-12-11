@@ -129,6 +129,30 @@ reading is still open is decided by `docs/PLAN.md` §17.1 (the
   2026-12-11:
   `./scripts/dev check tests/checks/check-a-run-that-finishes-without-words-delivers-its-thinking.el`
   (green in 0.5 s; the degenerate scenario is part of the check).
+- A stray token travels no wire: the ACP stream holds its head back
+  until it holds `yeah-turn-delivery-min-text-chars` (32) characters
+  and flushes it whole when the threshold is crossed; a nudged stray
+  below the threshold -- the live session session-4-938e07 answered
+  with the letters `Ж` and `С` -- is journaled as `stray-text` and
+  carried by no wire, while a text the run accepts, however short,
+  stays an assistant-message and reaches the client when the request
+  settles.  Measured 2026-12-11:
+  `./scripts/dev check tests/checks/check-a-stray-token-never-reaches-the-person.el`
+  (green in 0.6 s; the control that zeroes the threshold turns it red
+  with the letters on the wire).
+- The finish guard refuses twice before it delivers the road: the
+  second finish without words is answered with the synthesis demand --
+  write the composed answer NOW as the plain text of the message, no
+  finish, no tools -- and only the finish that follows the demand
+  without words is accepted, with the final block of the thinking
+  delivered after its head is cleaned: it starts at the last top-level
+  markdown heading, or at the paragraph boundary that opens the
+  Cyrillic suffix, so the English planning and the mid-word cut head
+  of the live session session-4-938e07 do not travel again.  Measured
+  2026-12-11:
+  `./scripts/dev check tests/checks/check-a-run-that-finishes-without-words-delivers-its-thinking.el`
+  (green in 0.8 s; the controls that disable the synthesis stage and
+  the cleaner turn it red).
 - Consecutive journal updates coalesce into one pending flush: a
   burst of records holds one render.  Measured 2026-12-10:
   `./scripts/dev check tests/checks/check-journal-updates-are-coalesced.el`

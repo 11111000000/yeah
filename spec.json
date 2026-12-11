@@ -8296,7 +8296,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -8808,8 +8808,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "high",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -8975,7 +8975,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -9213,6 +9213,55 @@
       "falsifier": "a frame variable that drifts from the measured value, or a header line that sits above the tab line, or a script that stops counting the tab line into the chrome",
       "register": "fact",
       "control": "sed -i 's/--face-tab-inactive-bg: #bfbfbf/--face-tab-inactive-bg: #d9d9d9/' site/styles.css",
+      "waiver": null
+    },
+    {
+      "id": "a-stray-token-reaches-neither-the-wire-nor-the-transcript",
+      "text": "A token of the content channel below the substance threshold -- the stray letter the degenerate provider shape leaves while the whole answer sits in reasoning (the live session of 2026-12-11, session-4-938e07, carried the letters Ж and С that way) -- reaches neither the wire nor the transcript as an answer: the ACP stream holds its head back until it holds yeah-turn-delivery-min-text-chars characters and flushes it whole when the threshold is crossed; a text the turn nudges is journaled as stray-text on the streamed road and on the answer road alike, and no wire carries it; a text the run accepts, however short, is journaled as assistant-message and reaches the client when the request settles; the finish guard of wave i75 is untouched. The dedup of the observer suppresses only a substantive answer the stream already carried.",
+      "scope": [
+        "lib/yeah-turn.el", "lib/yeah-acp.el", "lib/yeah-events.el",
+        "tests/checks/check-a-stray-token-never-reaches-the-person.el",
+        "tests/unit/test-yeah-acp.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-stray-token-never-reaches-the-person.el && ./scripts/dev ert tests/unit/test-yeah-acp.el"
+        }
+      ],
+      "falsifier": "a token below the substance threshold reaches the client as a message chunk, or a nudged stray token is journaled as an assistant-message on the streamed road, or the buffered head of a substantive stream never reaches the client, or a short answer the run accepted never reaches the client",
+      "register": "fact",
+      "control": "sed -i 's/(defcustom yeah-turn-delivery-min-text-chars 32/(defcustom yeah-turn-delivery-min-text-chars 0/' lib/yeah-turn.el",
+      "waiver": null
+    },
+    {
+      "id": "a-second-finish-without-words-demands-the-composition",
+      "text": "A second finish that arrives without words for the person is refused with the synthesis demand: the model is told, in the words of the protocol, that the composition is already in its last thinking and must be written NOW as the plain text of the message, in the language of the person's question, with no finish and no tool calls -- the separation of the reasoning from the message is the shape the protocol promises, and a provider whose shape breaks it is answered with the demand that restores it. Only the finish that follows the synthesis demand without words is accepted, and the final block of the thinking is delivered with its head cleaned. The live session of 2026-12-11 (session-4-938e07) was refused once, finished again without words, and the person read the raw road.  The delivery itself is cleaned (wave i85): it starts at the last top-level markdown heading of the composition, or at the paragraph boundary that opens the Cyrillic suffix of the text -- the English meta-planning does not travel and the head of the answer is not cut mid-word by the tail bound.",
+      "scope": [
+        "lib/yeah-turn.el",
+        "tests/checks/check-a-run-that-finishes-without-words-delivers-its-thinking.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-run-that-finishes-without-words-delivers-its-thinking.el"
+        }
+      ],
+      "falsifier": "a second finish without words delivers the raw thinking directly, or the refusal names no synthesis demand, or the run fails instead of delivering after the demand is ignored, or the delivered thinking begins with the meta-planning of the composition, or the first word of the answer arrives with its head cut off",
+      "register": "fact",
+      "control": "sed -i 's/(let ((already-nudged (yeah-turn-delivery-nudged turn)))/(let ((already-nudged nil)))/' lib/yeah-turn.el && sed -i 's/(yeah-turn--composed-answer$/(yeah-turn--final-thinking/' lib/yeah-turn.el",
       "waiver": null
     }
   ]

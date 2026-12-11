@@ -1,0 +1,33 @@
+{
+  "id": "wave-i83",
+  "title": "a stray token travels no wire: the stream holds its head, the journal names the stray",
+  "intent": "The live session of 2026-12-11 (session-4-938e07, on the release v0.12.0) answered a person twice with a single letter: the model composed its whole prose in reasoning (63 reasoning records, 36 188 input and 9 433 output tokens over 12 requests), and the degenerate provider shape left `Ж' and `С' on the content channel as the only assistant-messages (journal ids 100 and 217). The ACP layer carried every chunk to the client as it came, so the person received letters where an answer should be; the delivered composition from thinking began with English meta-planning and a word cut in half by the tail bound. The wave builds the threshold into the road of the text: the ACP stream buffers its head and flushes whole when the text crosses `yeah-turn-delivery-min-text-chars'; the turn journals a nudged stray below the threshold as `stray-text' (a new event type) on the streamed road and on the answer road alike, and a text the run accepts -- however short -- stays an assistant-message that reaches the client when the request settles; the dedup of the observer suppresses only a substantive answer the stream already carried. The guard of wave i75 is untouched. The synthesis pass and the clean head are the next waves.",
+  "touches": [
+    "lib/yeah-turn.el",
+    "lib/yeah-acp.el",
+    "lib/yeah-events.el",
+    "spec.json",
+    "tests/checks/check-a-stray-token-never-reaches-the-person.el",
+    "tests/checks/check-a-run-that-finishes-without-words-delivers-its-thinking.el",
+    "tests/unit/test-yeah-acp.el",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "waves/wave-i83.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-a-stray-token-never-reaches-the-person.el",
+    "./scripts/dev check tests/checks/check-a-run-that-finishes-without-words-delivers-its-thinking.el",
+    "./scripts/dev check tests/checks/check-a-streamed-tool-call-carries-its-text.el",
+    "./scripts/dev check tests/checks/check-replay-carries-the-streamed-answer.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [
+    "a-stray-token-reaches-neither-the-wire-nor-the-transcript"
+  ],
+  "commitment": [],
+  "objection": "The first objection: a stream that never crosses the threshold would hide a legitimate terse answer. The answer: the run's judgement decides -- a text the run accepts (an unsupervised run's answer, a finish-assisted report) is journaled as assistant-message whatever its length, and the observer delivers it when the request settles; the buffer hides only what the kernel refused to call an answer. The second objection: the held-back head delays the first words a person sees. The answer: the delay is the flush point of a substantive stream -- the buffer releases everything as one text when the threshold is crossed, and the chunks after it pass one by one as before; the alternative the live session shipped was the letter `Ж' read as an answer. The third objection: `stray-text' loses the words. The answer: the journal keeps the payload and names the road it came by; nothing the model wrote disappears -- only the claim that it was an answer. The fourth objection: the nudged plan of the next step also disappears. The answer: a plan at or above the threshold stays an assistant-message (visible, as before); only the sub-threshold noise -- the letter, the two-letter token -- is hidden, and wave i86 gives the model a real tool for progress notes.",
+  "refuted_by": "a token below the substance threshold reaches the client as a message chunk, or a nudged stray token is journaled as an assistant-message on the streamed road, or the buffered head of a substantive stream never reaches the client, or a short answer the run accepted never reaches the client",
+  "note": "Measurements. The check: green in 0.638 s on the tree of the wave -- the wire scenario holds `Ж' and `С' back and flushes one substantive chunk, the streamed scenario journals the stray as `stray-text' and still delivers the composition from thinking, the answer scenario journals the stray as `stray-text' and the accepted answer as `assistant-message'. The control (the sed that sets the threshold to zero) turns it red in 0.593 s: the wire carries three letter chunks, the strays become assistant-messages, and the finish guard loses the delivery. The unit suite: 717 of 717 green (the dedup test amended to a substantive payload; the short-answer delivery added). The byte-compilation: clean. The related checks of the streamed road (carry, replay, finish-delivery): green. The live session it repairs: session-4-938e07 on v0.12.0, journal ids 100 and 217.",
+  "made_by": "codex"
+}
