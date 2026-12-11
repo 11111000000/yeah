@@ -67,6 +67,57 @@
 (defvar yeah-acp--sessions (make-hash-table :test 'equal)
   "Map ACP session ids to their Yeah session state.")
 
+(defvar yeah-acp--kernel-stamp nil
+  "The digest of the kernel this process serves, or nil before the first stamp.
+The stamp is computed once, from the files of `lib/' as the process finds
+them on its load path, and every session the process opens names it: a
+reader of a journal then knows which kernel served it, without
+reconstructing the timeline from service-exit records and merge times.")
+
+(defun yeah-acp--lib-directory ()
+  "Return the directory holding the Yeah modules this process loaded."
+  (file-name-directory (or (locate-library "yeah-acp") "yeah-acp.el")))
+
+(defun yeah-acp--kernel-digest ()
+  "Return the digest of the kernel this process serves.
+The digest covers every `yeah-*.el' file of the directory `yeah-acp'
+was loaded from, in sorted order: the kernel is the code of `lib/', and
+a change of any file of it changes the stamp.  The files are the source
+of the kernel and are bounded by being source; the walk is computed
+once per process and cached in `yeah-acp--kernel-stamp'."
+  (or yeah-acp--kernel-stamp
+      (let* ((directory (yeah-acp--lib-directory))
+             (files (when (file-directory-p directory)
+                      (sort (file-expand-wildcards
+                             (expand-file-name "yeah-*.el" directory))
+                            #'string<))))
+        (setq yeah-acp--kernel-stamp
+              (if (null files)
+                  "no-kernel-files"
+                (with-temp-buffer
+                  (dolist (file files)
+                    (insert-file-contents file)
+                    (goto-char (point-max)))
+                  (secure-hash 'sha256 (buffer-string)))))
+        yeah-acp--kernel-stamp)))
+
+(defun yeah-acp--write-kernel (session)
+  "Write the stamp of the serving kernel into the journal of SESSION.
+The stamp names the code the process serves, not the code on the disk
+of a later moment: the digest is computed once per process.  A session
+re-registered by the same kernel is not stamped twice -- the reader of
+the journal reads the kernel of the registration that changed it."
+  (let* ((digest (yeah-acp--kernel-digest))
+         (records (yeah-session-records session))
+         (last nil))
+    (dolist (record records)
+      (when (equal "kernel" (plist-get record :type))
+        (setq last record)))
+    (unless (and last (equal digest (plist-get last :digest)))
+      (yeah-events-write session "kernel"
+                         :digest digest
+                         :source (yeah-acp--lib-directory)))))
+
 (defvar yeah-acp--pending-permissions (make-hash-table :test 'equal)
   "Map permission request ids to the question they ask.
 The value names the session, the action and the resource, so that the
@@ -1386,6 +1437,7 @@ a decision of the client is remembered here and in no other session.
 The state carries the model the client chose for this session, the tools
 of the MCP servers the client named, and the controller of the session:
 its turn and its queue."
+  (yeah-acp--write-kernel session)
   (let* ((id (plist-get session :id))
          (previous (gethash id yeah-acp--sessions))
          (state (list :id id :session session :cwd cwd :listener nil

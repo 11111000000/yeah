@@ -8767,6 +8767,31 @@
       "register": "judgment",
       "control": "sed -i 's/at least 20 of 24 tasks and at least/at least 24 of 24 tasks and at least/' bench/README.md",
       "waiver": null
+    },
+    {
+      "id": "a-session-names-the-kernel-that-served-it",
+      "text": "Every session the service registers is stamped with a kernel record: the sha256 digest of every `yeah-*.el' file of the directory `yeah-acp' was loaded from, in sorted order, computed once per process and written with the directory it came from. A re-registration by the same kernel writes no second stamp. The reading of 2026-12-11 (session-2-e8ed40) could not prove which kernel served the session -- neither the header nor any record named the code, and the review reconstructed the service timeline from service-exit records and merge times; a journal that names its kernel turns that archaeology into a fact.",
+      "scope": [
+        "lib/yeah-acp.el",
+        "lib/yeah-events.el",
+        "tests/checks/check-a-session-names-the-kernel-that-served-it.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-session-names-the-kernel-that-served-it.el"
+        }
+      ],
+      "falsifier": "a session the service opens holds no kernel record, or the digest does not match the lib files of the process, or the record names no source directory, or the same kernel stamps one session twice",
+      "register": "fact",
+      "control": "sed -i 's/(yeah-acp--write-kernel session)/(ignore)/' lib/yeah-acp.el",
+      "waiver": null
     }
   ]
 }

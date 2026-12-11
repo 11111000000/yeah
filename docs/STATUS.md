@@ -621,8 +621,8 @@ list:
   string or one stray character), and the kernel counts a `finish`
   call as an answer, so three runs ended `completed` with zero
   delivered words and finish summaries that claimed delivery.  The
-  kernel stamp and the delivery guarantee are open work in
-  `docs/PLAN.md` §17.1.
+  kernel stamp is measured (wave i74); the delivery
+  guarantee remains open work in `docs/PLAN.md` §17.1.
 - **The turn.** A message that reports a finished work and announces the
   next step reads as a result, and the harness does not see the plan in it.
   The verdict of a run that only talked is no longer a flat failure: since

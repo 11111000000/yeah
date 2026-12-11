@@ -128,6 +128,8 @@
      :required (:mode))
     (:type "session-model"
      :required (:model))
+    (:type "kernel"
+     :required (:digest :source))
     (:type "model-fallback"
      :required (:from :to :reason))
     (:type "service-exit"

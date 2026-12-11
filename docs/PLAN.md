@@ -432,6 +432,11 @@ records).  The open work, in order:
   service, so a reading of any journal can name the code behind it
   instead of reconstructing the timeline from service-exit records and
   merge times.
+  **Repaired on 2026-12-11 (wave i74).**  Every session the service
+  registers is stamped with a kernel record: the sha256 digest of the
+  `yeah-*.el` files of the loaded `lib/`, computed once per process, with
+  the directory it came from; a re-registration by the same kernel
+  writes no second stamp.
 - a run does not finish without words for the person: the kernel knows
   at `finish` whether the run delivered any nonempty assistant-message,
   and for the provider shape whose prose lives in thinking (the
