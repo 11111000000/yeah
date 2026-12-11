@@ -4553,3 +4553,33 @@ kernel would have taken is checked offline by the wave
 (`tests/checks/check-a-run-that-finishes-without-words-delivers-its-thinking.el`);
 this run checks the invariant against the provider that caused the
 reading.
+
+## The live release of v0.12.0 — the procedure in one command (2026-12-11)
+
+The live run that paid for the absence of a release procedure
+(session-2-18cb68, turn 2) spent 8 min 45 s on the archaeology of how
+the last tag was cut and was interrupted before it created one.  Waves
+i77 and i78 closed the gap: the version has one source, and the
+release is one procedure.
+
+Measured 2026-12-11, in the checkout of the repository:
+
+```sh
+./scripts/dev gate-fast       # exit 0
+./scripts/dev map             # verdict: green
+./scripts/dev release 0.12.0 "v0.12.0: waves i73-i80, the answer that reaches the person
+… the bullets of the waves"
+# released v0.12.0
+# push: git push origin main v0.12.0
+./scripts/dev check tests/checks/check-the-version-has-one-source.el   # exit 0
+git log --oneline -1   # c50cd3a chore(release): v0.12.0
+git tag --sort=-creatordate | head -1   # v0.12.0
+```
+
+The command bumped the one source everywhere it lives (VERSION, README,
+site, the header of lib/yeah.el: 0.10.2 -> 0.12.0), verified the check
+of the one source after the bump, committed `chore(release): v0.12.0`
+and created the annotated tag with the release note above.  The whole
+mechanical part took 187 ms of the version check inside a command that
+returned in under three seconds; the push stays with the caller, as
+the procedure says.

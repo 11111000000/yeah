@@ -1,0 +1,21 @@
+{
+  "id": "wave-i81",
+  "title": "the live release of v0.12.0 through the new procedure",
+  "intent": "The interrupted turn 2 of session-2-18cb68 asked for a tag and never released it: eight minutes of archaeology, no procedure, no tag. Waves i77 and i78 built the road -- the version has one source and the release is one procedure -- and this wave walks it for real: gate-fast green, map green, `scripts/dev release 0.12.0` with the release note of waves i73-i80, the check of the one source green after the bump, the commit `chore(release): v0.12.0` (c50cd3a), the annotated tag v0.12.0, and the push of the main and the tag together. The mechanical part that cost the interrupted run eight minutes of investigation cost the procedure one command.",
+  "touches": [
+    "VERSION",
+    "README.md",
+    "site/index.html",
+    "lib/yeah.el",
+    "docs/LIVE-EVIDENCE.md",
+    "waves/wave-i81.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-version-has-one-source.el"
+  ],
+  "claims": [],
+  "commitment": [],
+  "refuted_by": "the tag v0.12.0 does not exist, or the version check is red after the bump, or the live evidence carries no command and no date",
+  "note": "Measurements. The live release, 2026-12-11: gate-fast exit 0; map verdict green; `./scripts/dev release 0.12.0 ...` answered `released v0.12.0` in under three seconds with the version check green in 187 ms inside it; the commit is c50cd3a `chore(release): v0.12.0`; the annotated tag v0.12.0 carries the release note of waves i73-i80; `./scripts/dev version` prints 0.12.0; `./scripts/dev check tests/checks/check-the-version-has-one-source.el` is green after the bump. The interrupted run it replaces spent 8 min 45 s and created no tag.",
+  "made_by": "codex"
+}
