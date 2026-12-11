@@ -60,7 +60,8 @@ anatomy a stock Emacs 30.2 has:
 |---|---|
 | the menu bar with File/Edit/Options/Buffers/Tools/Help | the menu bar of Emacs 30.2 |
 | the strip of tabs above the text | the tab bar (Tab Bar mode) |
-| the grey line under the tab bar | the header line |
+| the row of window tabs under the tab bar | the tab line (Tab Line mode) |
+| the grey line under the tab line | the header line |
 | the white area with the text | the buffer of a window |
 | the narrow strip at the left of the text | the fringe |
 | the grey75 bar at the bottom of the screen | the mode line of the frame |
@@ -70,13 +71,15 @@ anatomy a stock Emacs 30.2 has:
 The menu bar is the one of Emacs 30.2: `File`, `Edit`, `Options`, `Buffers`,
 `Tools`, `Help`. The View and Go menus of Emacs 28 are gone — in 30 their
 commands live under Options, and the buffers live under Buffers, which lists
-the twelve buffers of the frame and then `Next Buffer`, `Previous Buffer` and
+the nineteen buffers of the frame and then `Next Buffer`, `Previous Buffer` and
 `Select Named Buffer…`.
 
-The tab bar is a mode that a stock Emacs leaves off; the site turns it on. A
-tab of Emacs is a *window configuration* and its label is the buffer of the
-window that is selected in it, so one tab per window is the honest reading
-of it.
+The tab bar is a mode that a stock Emacs leaves off; the site turns it on,
+with the tab line under it. A tab of the bar is a *window configuration* and
+its label is the buffer of the window that is selected in it -- on the site,
+the pages: *scratch*, *journal*, *compare*. A tab of the line is a buffer
+the window displays -- the windows of the page. The two lines are two
+different things, and the site never mixes them.
 
 The echo area is the window of the frame in which the message and the
 minibuffer live, and its cursor stands where the text ends — right after

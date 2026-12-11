@@ -8991,7 +8991,7 @@
     },
     {
       "id": "the-site-is-one-frame",
-      "text": "Every page of the site carries the same frame: the three site tabs (*scratch*, *journal*, *compare*) with the tab of the current page selected, a Buffers menu that lists the site buffers and every window of the page, a File menu that holds files and not pages, and one public address for each named thing — the benchmark leads to #bench and only to #bench.",
+      "text": "Every page of the site carries the same frame: the three site tabs (*scratch*, *journal*, *compare*) with the tab of the current page selected, the tabs on two lines -- the tab bar holds the pages and the tab line holds the windows of the page --, a Buffers menu that lists the site buffers and every window of the page, a File menu that opens the pages of the site (Open Journal…, Open Comparison…, Open Site…, the owner's decision of 2026-12-11) beside the files of the repository, and one public address for each named thing -- the benchmark leads to #bench and only to #bench.",
       "scope": [ "site" ],
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
@@ -9005,7 +9005,7 @@
           "spec": "./scripts/dev check tests/checks/check-site-frame.el tests/checks/check-site-one-address.el"
         }
       ],
-      "falsifier": "a page whose tab bar lacks one of the three site tabs, or whose Buffers menu omits a site buffer or one of its windows, or whose File menu turns a page of the site, or a benchmark label that leads anywhere but #bench",
+      "falsifier": "a page whose tab bar lacks one of the three site tabs, or whose tab line is missing or carries a site tab, or a site tab that carries a window target, or whose Buffers menu omits a site buffer or one of its windows, or whose File menu does not open the sibling pages, or a benchmark label that leads anywhere but #bench",
       "register": "fact",
       "control": "sed -i '/tab--site/d' site/journal/index.html",
       "waiver": null
@@ -9189,6 +9189,30 @@
       "falsifier": "the byte-compile of the stand of Emacs 32 is not clean, a unit test of it is not green, or the check measures the wrong stand",
       "register": "fact",
       "control": "printf '(defun yeah-stand-control-broken (x)\\n' >> lib/yeah-state.el",
+      "waiver": null
+    },
+    {
+      "id": "the-site-faces-match-the-measurement",
+      "text": "the CSS variables of the frame equal the faces measured in Emacs 30.2: the tab bar and the tab line grey85 on black (modus: bg-tab-bar), the inactive tab grey75 (modus: bg-mode-line-inactive), the released-button edges grey90 above and #737373 below, the tab line a row of 0.9 of the tab bar, the header line sitting under the tab line, and the script counting the tab line into the chrome",
+      "scope": [
+        "site/styles.css", "site/script.js",
+        "tests/checks/check-site-faces.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-site-faces.el"
+        }
+      ],
+      "falsifier": "a frame variable that drifts from the measured value, or a header line that sits above the tab line, or a script that stops counting the tab line into the chrome",
+      "register": "fact",
+      "control": "sed -i s/--face-tab-inactive-bg:#bfbfbf/--face-tab-inactive-bg:#d9d9d9/ site/styles.css",
       "waiver": null
     }
   ]

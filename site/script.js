@@ -1,7 +1,8 @@
 /* Yeah — the behaviour of an Emacs frame.
  *
- * The page is a frame: it has a menu bar, a tab bar of open buffers, a header
- * line, a mode line that stays where the frame keeps it, and an echo area
+ * The page is a frame: it has a menu bar, a tab bar of the pages of the
+ * site, a tab line of the buffers of the window, a header line, a mode
+ * line that stays where the frame keeps it, and an echo area
  * that carries the minibuffer.  The keys are the keys Emacs binds.
  */
 
@@ -205,7 +206,10 @@
    * ---------------------------------------------------------------- */
 
   var windows = $$(".buffer__content section[data-buffer]");
-  var tabs = $$(".tab[data-target]");
+  /* The tabs of the window: the row of them lives in the tab line, and
+     every one of them names the window it scrolls to.  The tabs of the
+     tab bar are the pages of the site -- plain links, no script. */
+  var windowTabs = $$(".tab-line .tab");
   var activeBuffer = null;
 
   /* A tab names a buffer; the window that shows that buffer is the one it
@@ -260,7 +264,7 @@
      scrolls under them is a target the reader cannot see. */
   function chromeHeight() {
     var height = 0;
-    [".menu-bar", ".tab-bar", ".header-line"].forEach(function (selector) {
+    [".menu-bar", ".tab-bar", ".tab-line", ".header-line"].forEach(function (selector) {
       var element = $(selector);
       if (element) { height += element.getBoundingClientRect().height; }
     });
@@ -280,7 +284,7 @@
     }
   }
 
-  tabs.forEach(function (tab) {
+  windowTabs.forEach(function (tab) {
     tab.addEventListener("click", function (event) {
       /* A tab of this page is a link as well as a button of the frame:
          the frame owns the scroll (the offset of the chrome, the history
@@ -298,7 +302,7 @@
     if (!buffer || buffer === activeBuffer) { return; }
     activeBuffer = buffer;
 
-    tabs.forEach(function (tab) {
+    windowTabs.forEach(function (tab) {
       var isActive = tab.dataset.buffer === buffer.dataset.buffer;
       tab.setAttribute("aria-selected", isActive ? "true" : "false");
       if (isActive) { revealTab(tab); }

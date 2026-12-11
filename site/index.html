@@ -76,6 +76,9 @@
         <details class="menu" data-menu="file">
           <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">F</span>ile</summary>
           <ul class="menu__list" role="menu" aria-label="File">
+            <li role="none"><a role="menuitem" href="journal/">Open Journal…</a></li>
+            <li role="none"><a role="menuitem" href="comparisons/">Open Comparison…</a></li>
+            <li role="separator" class="menu__sep"></li>
             <li role="none"><a role="menuitem" href="#install">Install package…</a></li>
             <li role="separator" class="menu__sep"></li>
             <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/README.md" rel="noopener">Open File (README)</a></li>
@@ -182,15 +185,25 @@
   </header>
 
   <!-- ============================ 2. TAB BAR ============================ -->
-  <!-- Emacs 29 shows the open buffers as tabs above the buffer.  The
-       first three tabs are the buffers of the site -- the pages -- and
-       the tabs after the separator are the windows of this page. -->
-  <div class="tab-bar" role="tablist" aria-label="Open buffers">
+  <!-- Emacs keeps two lines of tabs, and they are two different
+       things.  The tab bar holds the window configurations -- here the
+       pages of the site -- and the tab line holds the buffers the
+       window of this page displays: a tab of the bar turns the page, a
+       tab of the line moves the reader inside it. -->
+  <div class="tab-bar" role="tablist" aria-label="Pages of the site">
     <div class="tab-bar__tabs">
-      <a class="tab tab--site" role="tab" href="#top" data-target="#top" data-buffer="*scratch*" aria-selected="true"><span class="tab__name">*scratch*</span></a>
+      <a class="tab tab--site" role="tab" href="#top" data-buffer="*scratch*" aria-selected="true"><span class="tab__name">*scratch*</span></a>
       <a class="tab tab--site" role="tab" href="journal/" data-buffer="*journal*" aria-selected="false"><span class="tab__name">*journal*</span></a>
       <a class="tab tab--site" role="tab" href="comparisons/" data-buffer="*compare*" aria-selected="false"><span class="tab__name">*compare*</span></a>
-      <span class="tab tab--sep" role="separator" aria-hidden="true"></span>
+      <button type="button" class="tab tab--new" data-action="new-buffer" title="Switch to buffer" aria-label="Switch to buffer">+</button>
+    </div>
+  </div>
+
+  <!-- The tab line: the windows of this page, in the order the page
+       shows them.  The mode line follows the reader from window to
+       window, and the tab of the window under the reader is selected. -->
+  <div class="tab-line" role="tablist" aria-label="Windows of this page">
+    <div class="tab-line__tabs">
       <a class="tab" role="tab" href="#diff" data-target="#diff" data-buffer="*diff*" aria-selected="false"><span class="tab__name">*diff*</span></a>
       <a class="tab" role="tab" href="#vision" data-target="#vision" data-buffer="*vision*" aria-selected="false"><span class="tab__name">*vision*</span></a>
       <a class="tab" role="tab" href="#what" data-target="#what" data-buffer="*readme*" aria-selected="false"><span class="tab__name">*readme*</span></a>
@@ -209,7 +222,6 @@
       <a class="tab" role="tab" href="#non-goals" data-target="#non-goals" data-buffer="*non-goals*" aria-selected="false"><span class="tab__name">*non-goals*</span></a>
       <a class="tab" role="tab" href="#keys" data-target="#keys" data-buffer="*keybindings*" aria-selected="false"><span class="tab__name">*keybindings*</span></a>
       <a class="tab" role="tab" href="#about" data-target="#about" data-buffer="*about*" aria-selected="false"><span class="tab__name">*about*</span></a>
-      <button type="button" class="tab tab--new" data-action="new-buffer" title="Switch to buffer" aria-label="Switch to buffer">+</button>
     </div>
   </div>
 

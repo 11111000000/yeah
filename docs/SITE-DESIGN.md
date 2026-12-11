@@ -392,6 +392,22 @@ end of what was typed.
     File menu. The first design ran the incremental search under this key
     and admitted it in the text; the key and the text agree now, and the
     departure that remains is named here.
+20. **The tabs sit on two lines.** The tab bar holds the window
+    configurations — the pages of the site: `*scratch*`, `*journal*`,
+    `*compare*` — and the tab line holds the buffers the window displays:
+    the windows of the page. Both faces are measured out of Emacs 30.2:
+    `tab-line` is variable-pitch, height 0.9, grey85/black; the inactive
+    tab wears `tab-bar-tab-inactive`, grey75; the selected tab wears the
+    released-button box. The shipped modus-vivendi palette names no
+    separate tab-line value, and the dark theme reuses `bg-tab-bar` and
+    `bg-mode-line-inactive` — a derivation from the palette, named here.
+    The fixed-pitch chrome of the site stays the departure it has been
+    since the frame was drawn.
+21. **The File menu opens the pages.** `Open Journal…`, `Open
+    Comparison…`, `Open Site…` — the owner put the pages back behind
+    `Open …` on 2026-12-11. Opening a page is finding a file, and the
+    stock six menus of the bar stay untouched; the row of page tabs
+    keeps the pages visible on every page besides.
 
 ## The verification
 
@@ -499,6 +515,30 @@ two by a reader who looked at the site.
   command line and the cursor are one group. The cursor waits right after
   `M-x yeah`, and when the minibuffer is open the real caret of the browser
   stands at the end of what was typed.
+
+## The audit of the frame, 2026-12-11
+
+The owner's verdict that the frame had stopped looking like Emacs is
+answered with a table, not with taste. Every element, measured against
+Emacs 30.2 (the installed Emacs and the theme sources, the method of
+§ *The evidence*), the state of the site, and the verdict:
+
+| Element | Emacs 30.2 (measured) | The site | Verdict |
+|---|---|---|---|
+| tab bar | `tab-bar`: variable-pitch, grey85/black | grey85/black, fixed-pitch 0.76rem | departure: fixed-pitch chrome, named in decision 20 |
+| tab line | `tab-line`: variable-pitch, height 0.9, grey85/black | new (2026-12-11), grey85/black, a row of 0.9 | faithful, save the named pitch departure |
+| selected tab | `tab-bar-tab`: the released-button box | a 1px raised box, light edge above, dark below | faithful |
+| inactive tab | `tab-bar-tab-inactive`: grey75 | grey75 light, #2d2d2d dark | faithful (dark derived from the palette, named in decision 20) |
+| menu bar | window-system styled; sampled #f6f5f4 | the four states (idle, hover, open, keyboard) kept through the `<details>` refactor | faithful; the keyboard ring stays, because focus must remain visible |
+| header line | grey90/grey20 | unchanged | faithful |
+| mode line | grey75/black, released-button box; inactive grey90 | unchanged | faithful |
+| echo area | the minibuffer window; the cursor at the point | unchanged | faithful |
+| fringe | grey95 | unchanged | faithful |
+| syntax faces | the font-lock set of § *The face palette* | unchanged | faithful |
+
+The one drift the audit convicted was the single strip of tabs that mixed
+the pages with the windows — repaired by the two lines of decision 20 —
+and the inactive tabs that wore no face at all — repaired with grey75.
 
 ## What is still open
 

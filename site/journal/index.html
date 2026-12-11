@@ -51,6 +51,8 @@
         <details class="menu" data-menu="file">
           <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">F</span>ile</summary>
           <ul class="menu__list" role="menu" aria-label="File">
+            <li role="none"><a role="menuitem" href="../">Open Site…</a></li>
+            <li role="none"><a role="menuitem" href="../comparisons/">Open Comparison…</a></li>
             <li role="separator" class="menu__sep"></li>
             <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/README.md" rel="noopener">Open File (README)</a></li>
             <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah" rel="noopener">Open Directory (repository)</a></li>
@@ -112,16 +114,21 @@
   </header>
 
   <!-- ============================ 2. TAB BAR ============================ -->
-  <!-- The three tabs are the buffers of the site -- the pages; the tabs
-       of the windows of this page follow the separator. -->
-  <div class="tab-bar" role="tablist" aria-label="Open buffers">
+  <!-- The tab bar: the pages of the site.  The tab line below: the
+       buffers the window of this page displays. -->
+  <div class="tab-bar" role="tablist" aria-label="Pages of the site">
     <div class="tab-bar__tabs">
       <a class="tab tab--site" role="tab" href="../" data-buffer="*scratch*" aria-selected="false"><span class="tab__name">*scratch*</span></a>
-      <a class="tab tab--site" role="tab" href="#top" data-target="#top" data-buffer="*journal*" aria-selected="true"><span class="tab__name">*journal*</span></a>
+      <a class="tab tab--site" role="tab" href="#top" data-buffer="*journal*" aria-selected="true"><span class="tab__name">*journal*</span></a>
       <a class="tab tab--site" role="tab" href="../comparisons/" data-buffer="*compare*" aria-selected="false"><span class="tab__name">*compare*</span></a>
-      <span class="tab tab--sep" role="separator" aria-hidden="true"></span>
-      <a class="tab" role="tab" href="#paper-1" data-target="#paper-1" data-buffer="*paper*" aria-selected="false"><span class="tab__name">*paper*</span></a>
       <button type="button" class="tab tab--new" data-action="new-buffer" title="Switch to buffer" aria-label="Switch to buffer">+</button>
+    </div>
+  </div>
+
+  <div class="tab-line" role="tablist" aria-label="Windows of this page">
+    <div class="tab-line__tabs">
+      <a class="tab" role="tab" href="#journal" data-target="#journal" data-buffer="*journal*" aria-selected="true"><span class="tab__name">*journal*</span></a>
+      <a class="tab" role="tab" href="#paper-1" data-target="#paper-1" data-buffer="*paper*" aria-selected="false"><span class="tab__name">*paper*</span></a>
     </div>
   </div>
 

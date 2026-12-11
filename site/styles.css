@@ -31,6 +31,11 @@
   --face-header-line-fg: #333333;          /* grey20 */
   --face-tab-bar-bg: #d9d9d9;              /* grey85 */
   --face-tab-bar-fg: #000000;
+  --face-tab-line-bg: #d9d9d9;             /* tab-line: grey85 */
+  --face-tab-line-fg: #000000;
+  --face-tab-inactive-bg: #bfbfbf;         /* tab-bar-tab-inactive: grey75 */
+  --tab-raise-light: #e6e6e6;              /* released-button: the light edge */
+  --tab-raise-dark: #737373;               /* released-button: the dark edge */
   --face-fringe-bg: #f2f2f2;               /* grey95 */
   --face-divider: #999999;                 /* gray60 */
   --face-shadow: #7f7f7f;                  /* grey50 */
@@ -79,10 +84,11 @@
   --gutter: clamp(1.25rem, 4vw, 3.5rem);
   --h-menu: 30px;
   --h-tab: 27px;
+  --h-tabline: 24px;                       /* the tab line: 0.9 of the tab bar */
   --h-header: 23px;
   --h-mode: 26px;
   --h-echo: 26px;
-  --chrome-top: calc(var(--h-menu) + var(--h-tab) + var(--h-header));
+  --chrome-top: calc(var(--h-menu) + var(--h-tab) + var(--h-tabline) + var(--h-header));
   --chrome-bottom: calc(var(--h-mode) + var(--h-echo));
   --ui-scale: 1;
 }
@@ -101,6 +107,11 @@
   --face-header-line-fg: #989898;
   --face-tab-bar-bg: #313131;
   --face-tab-bar-fg: #ffffff;
+  --face-tab-line-bg: #313131;             /* the palette names no separate tab line */
+  --face-tab-line-fg: #ffffff;
+  --face-tab-inactive-bg: #2d2d2d;         /* bg-mode-line-inactive */
+  --tab-raise-light: #646464;              /* the divider raises the tab */
+  --tab-raise-dark: #000000;
   --face-fringe-bg: #1e1e1e;
   --face-divider: #646464;
   --face-shadow: #989898;
@@ -405,48 +416,74 @@ html { scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track); scrollbar
 
 .tab {
   flex: none;
+  box-sizing: border-box;
   max-width: 14rem;
   height: calc(var(--h-tab) - 3px);
   padding-inline: 0.7rem;
-  color: var(--face-mode-line-inactive-fg);
+  background: var(--face-tab-inactive-bg);
+  color: var(--face-tab-bar-fg);
   font-family: var(--font-mono);
   font-size: 0.76rem;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  border-radius: 3px 3px 0 0;
 }
-.tab:hover { background: rgb(255 255 255 / 0.35); }
-[data-theme="dark"] .tab:hover { background: rgb(255 255 255 / 0.08); }
+.tab:hover { background: var(--face-tab-bar-bg); }
 
 .tab[aria-selected="true"] {
-  background: var(--face-default-bg);
-  color: var(--face-default-fg);
+  background: var(--face-tab-bar-bg);
+  color: var(--face-tab-bar-fg);
   font-weight: 700;
-  box-shadow: 0 -1px 0 0 var(--face-default-bg), 0 1px 0 0 var(--face-default-bg);
+  border: 1px solid;
+  border-color: var(--tab-raise-light) var(--tab-raise-dark) var(--tab-raise-dark) var(--tab-raise-light);
 }
 
 section[data-buffer] {
   scroll-margin-top: calc(var(--chrome-top) + 1rem);
 }
 
-.tab--sep {
-  flex: none;
-  align-self: stretch;
-  width: 1px;
-  margin: 0.25rem 0.15rem;
-  background: var(--face-divider);
-}
-
-.tab--site {
-  font-weight: 600;
-}
-
 .tab--new {
   padding-inline: 0.55rem;
-  color: var(--face-mode-line-inactive-fg);
+  color: var(--face-tab-bar-fg);
   font-size: 0.9rem;
   line-height: 1;
+}
+
+/* ------------------------------------------------------------------ *
+ * 2b. The tab line -- the buffers the window displays, the way
+ * `tab-line-mode' draws them under the tab bar.  The face of Emacs
+ * 30.2 is `variable-pitch, height 0.9, grey85/black'; the row is 0.9
+ * of the tab bar, and the fixed-pitch chrome stays the named
+ * departure it has been since the frame was drawn.
+ * ------------------------------------------------------------------ */
+
+.tab-line {
+  position: sticky;
+  z-index: 38;
+  top: calc(var(--h-menu) + var(--h-tab));
+  height: var(--h-tabline);
+  background: var(--face-tab-line-bg);
+  color: var(--face-tab-line-fg);
+  border-bottom: 1px solid var(--face-divider);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  overflow: hidden;
+}
+
+.tab-line__tabs {
+  display: flex;
+  align-items: flex-end;
+  height: 100%;
+  padding-inline: 0.35rem;
+  gap: 1px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tab-line__tabs::-webkit-scrollbar { display: none; }
+
+.tab-line .tab {
+  height: calc(var(--h-tabline) - 2px);
+  font-size: 0.72rem;
 }
 
 /* ------------------------------------------------------------------ *
@@ -455,8 +492,8 @@ section[data-buffer] {
 
 .header-line {
   position: sticky;
-  z-index: 38;
-  top: calc(var(--h-menu) + var(--h-tab));
+  z-index: 37;
+  top: calc(var(--h-menu) + var(--h-tab) + var(--h-tabline));
   height: var(--h-header);
   background: var(--face-header-line-bg);
   color: var(--face-header-line-fg);
