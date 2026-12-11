@@ -150,6 +150,16 @@ run twice."
   ;; deadline.  The budget of the output tokens bounds that spend.
   (max-output 0)
   (wrap-ups 0)
+  ;; DELIVERY-NUDGED says the run already refused one `finish' that
+  ;; carried no words for the person.  The provider shape whose prose
+  ;; lives in thinking (the live session of 2026-12-11, session-2-e8ed40,
+  ;; wrote 436 records of reasoning and no assistant-message) ends its
+  ;; runs through `finish' with a summary that reports the answer instead
+  ;; of answering.  The first such finish is refused with the truth; a
+  ;; second one delivers the final block of the thinking as the message,
+  ;; marked as coming from thinking, so the person receives the words the
+  ;; model composed.
+  (delivery-nudged nil)
   ;; OUTPUT-WARNING-GIVEN says the run already told the model the budget
   ;; of its output tokens is nearly spent: the warning rides once, with
   ;; the results of the batch that crossed the threshold, and a model
@@ -257,6 +267,26 @@ run twice."
   "Continue the work you were doing: call the tools you still need. Do not start the task over. When the work is done, say what you did and stop."
   "Prompt sent as a visible completion nudge when enabled for a run."
   :type 'string
+  :group 'yeah)
+
+(defcustom yeah-turn-delivery-thinking-min-chars 512
+  "Characters a final block of thinking must hold to earn the delivery guard.
+A `finish' that arrives with no message text of the run is refused only
+when the model composed something substantial in its thinking after the
+last tool result: a tool-only run ends with its summary as it always
+did, and a few words of planning before `finish' are not an answer that
+was lost.  The live final block of session-2-e8ed40 is thousands of
+characters; the threshold keeps the guard off the runs it was not made
+for."
+  :type 'integer
+  :group 'yeah)
+
+(defcustom yeah-turn-delivery-thinking-max-chars 16384
+  "Characters of the final block of thinking the delivery may carry.
+The block is taken from its end, because the end is where the model
+composed the answer it believed it was writing as its message; a longer
+road is folded, not lost, and the record says where it came from."
+  :type 'integer
   :group 'yeah)
 
 (defcustom yeah-turn-default-max-nudges 3
@@ -1448,6 +1478,68 @@ the answer of the session reads: one number, one source."
 
 ;;;; Dispatch and delivery
 
+(defconst yeah-turn-delivery-refusal
+  "The person has received no answer text: this run holds no message of
+yours, and your finish summary is a report about the answer, not the
+answer.  Write the answer now as the text of your message -- not in your
+thinking -- or put the answer itself into the summary of `finish' and
+call it again.  The thinking is the road to the answer; the person reads
+the message."
+  "The truth a finish without words is answered with.
+The live session of 2026-12-11 (session-2-e8ed40) ended three runs whose
+summaries claimed this delivery while the journal held no
+assistant-message record; the refusal tells the model what the journal
+already knows, before the run can end on a claim the machine cannot
+check.")
+
+(defun yeah-turn--finish-alone-p (calls)
+  "Return non-nil when the batch is exactly one call of `finish'.
+CALLS are the calls the model asks for now."
+  (and (= 1 (length calls))
+       (equal "finish" (yeah-turn--tool-name (nth 0 (car calls))))))
+
+(defun yeah-turn--delivered-text-p (turn)
+  "Return non-nil when TURN has delivered nonempty text to the person.
+The delivery is a fact of the journal: an `assistant-message' record of
+this run whose payload is not empty.  A model that wrote its answer as
+message text reached the person; a run that only thought and called
+`finish' did not."
+  (cl-some
+   (lambda (record)
+     (and (equal "assistant-message" (plist-get record :type))
+          (equal (yeah-turn-id turn) (plist-get record :run_id))
+          (stringp (plist-get record :payload))
+          (not (string-empty-p (plist-get record :payload)))))
+   (yeah-session-records (yeah-turn-session turn))))
+
+(defun yeah-turn--final-thinking (turn &optional skip-tool-call-id)
+  "Return the final block of the thinking of TURN, bounded from its end.
+The block is the reasoning the run wrote after the last tool result of
+its own: the words the model composed on the way to the answer it
+believed it was writing as its message.  A tool result resets the block,
+because the road before the last result is the road to that result, not
+to the answer.  SKIP-TOOL-CALL-ID names a tool result that does not
+reset the block: the `finish' call of this very settlement -- its result
+is the end of the road, not a tool on it.  The block is cut at
+`yeah-turn-delivery-thinking-max-chars' characters from its end, because
+the end is where the composition of the answer lives."
+  (let ((blocks nil))
+    (dolist (record (yeah-session-records (yeah-turn-session turn)))
+      (when (equal (yeah-turn-id turn) (plist-get record :run_id))
+        (cond
+         ((equal "tool-end" (plist-get record :type))
+          (unless (and skip-tool-call-id
+                       (equal skip-tool-call-id
+                              (plist-get record :tool_call_id)))
+            (setq blocks nil)))
+         ((equal "reasoning" (plist-get record :type))
+          (push (plist-get record :payload) blocks)))))
+    (let* ((text (apply #'concat (nreverse blocks)))
+           (bound (max 1 yeah-turn-delivery-thinking-max-chars)))
+      (if (> (length text) bound)
+          (substring text (- (length text) bound))
+        text))))
+
 (defun yeah-turn--take-calls (turn answerer transport calls &optional info)
   "Take into TURN the batch that a response of the model brought, on TRANSPORT.
 CALLS run at once when the turn can take them, and wait when another batch
@@ -1498,6 +1590,26 @@ lost either."
                                  "the budget of the output tokens was spent"
                                  (yeah-turn--output-report-text turn)
                                  (yeah-turn-max-output turn)))
+       ((and (yeah-turn--finish-alone-p new)
+             (not (yeah-turn--delivered-text-p turn))
+             (not (yeah-turn-delivery-nudged turn))
+             (>= (length (yeah-turn--final-thinking turn))
+                 (max 1 yeah-turn-delivery-thinking-min-chars)))
+        ;; The run is about to end and the person has received no words:
+        ;; the model composed its answer in thinking, and the finish
+        ;; summary would report the answer instead of answering.  The
+        ;; finish is refused with the truth -- the live session of
+        ;; 2026-12-11 (session-2-e8ed40) ended three runs that way, and
+        ;; each summary claimed a delivery the journal contradicts.  A
+        ;; model that then writes its answer as text ends as it always
+        ;; did; a model that finishes again without words has the final
+        ;; block of its thinking delivered as the message, marked as
+        ;; coming from thinking.
+        (setf (yeah-turn-delivery-nudged turn) t)
+        (yeah-turn--refuse-calls turn new transport answerer
+                                 "the run delivered no answer text"
+                                 yeah-turn-delivery-refusal
+                                 nil))
        ((yeah-turn--tasks-done-p turn new)
         ;; Every task of the plan of the model is closed and the model asks
         ;; for another tool: the run refuses the call, and the model reads
@@ -1877,18 +1989,40 @@ the results of every batch together."
   (let ((finish (yeah-turn--finish-result calls results)))
     (cond
      (finish
-      (let ((finish-slot
-             (cl-find-if (lambda (slot)
-                           (equal "finish" (plist-get slot :name)))
-                         prepared)))
-        (yeah-turn--write
-         turn "finish"
-         (if finish-slot
-             (yeah-turn--context
-              turn (plist-get finish-slot :tool-call-id)
-              (plist-get finish-slot :request-event-id))
-           (yeah-turn--context turn nil (yeah-turn-turn-event-id turn)))
-         :summary (yeah-result-model-text finish))
+      (let* ((finish-slot
+              (cl-find-if (lambda (slot)
+                            (equal "finish" (plist-get slot :name)))
+                          prepared))
+             (finish-call-id
+              (and finish-slot (plist-get finish-slot :tool-call-id)))
+             (from-thinking
+              (and (yeah-turn-delivery-nudged turn)
+                   (not (yeah-turn--delivered-text-p turn))
+                   (>= (length (yeah-turn--final-thinking
+                                turn finish-call-id))
+                       (max 1 yeah-turn-delivery-thinking-min-chars)))))
+        ;; The model was already told once that its finish carried no
+        ;; words, and it finished again without writing any: the person
+        ;; would leave with a summary that reports an answer they never
+        ;; saw.  The final block of the thinking -- the words the model
+        ;; composed as its answer -- is delivered as the message, marked
+        ;; as coming from thinking, and the finish record says the same.
+        (when from-thinking
+          (yeah-turn--write turn "assistant-message"
+                            (yeah-turn--context
+                             turn nil (yeah-turn-turn-event-id turn))
+                            :payload (yeah-turn--final-thinking
+                                      turn finish-call-id)
+                            :from-thinking t))
+        (apply #'yeah-turn--write
+               turn "finish"
+               (if finish-slot
+                   (yeah-turn--context
+                    turn (plist-get finish-slot :tool-call-id)
+                    (plist-get finish-slot :request-event-id))
+                 (yeah-turn--context turn nil (yeah-turn-turn-event-id turn)))
+               (append (list :summary (yeah-result-model-text finish))
+                       (when from-thinking (list :from-thinking t))))
         (yeah-turn--tick turn 'tool-end)
         (yeah-turn--tick turn 'budget-ok)
         (yeah-turn--tick turn 'no-tool-calls)

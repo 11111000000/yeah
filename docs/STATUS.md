@@ -90,6 +90,16 @@ reading is still open is decided by `docs/PLAN.md` §17.1 (the
   `./scripts/dev check tests/checks/check-an-edit-past-its-window-is-refused.el`
   (green in 0.2 s: both refusals name the window, a file under it is
   still edited; the control that lifts the window turns it red).
+- A run does not finish without words for the person: a lone `finish`
+  that carries no nonempty assistant-message of the run, after a
+  substantial final block of thinking (512 characters or more), is
+  refused with the truth and the run continues once; a second such
+  `finish` delivers that block as the message, marked as coming from
+  thinking, and the finish record says so.  Measured 2026-12-11:
+  `./scripts/dev check tests/checks/check-a-run-that-finishes-without-words-delivers-its-thinking.el`
+  (green in 0.4 s with a fake model of the live shape; the control that
+  disables the guard turns it red with the four failures of the live
+  session: no refusal, one ask, no message, no mark).
 - Consecutive journal updates coalesce into one pending flush: a
   burst of records holds one render.  Measured 2026-12-10:
   `./scripts/dev check tests/checks/check-journal-updates-are-coalesced.el`
@@ -621,8 +631,8 @@ list:
   string or one stray character), and the kernel counts a `finish`
   call as an answer, so three runs ended `completed` with zero
   delivered words and finish summaries that claimed delivery.  The
-  kernel stamp is measured (wave i74); the delivery
-  guarantee remains open work in `docs/PLAN.md` §17.1.
+  kernel stamp and the delivery guarantee are both measured
+  (waves i74 and i75).
 - **The turn.** A message that reports a finished work and announces the
   next step reads as a result, and the harness does not see the plan in it.
   The verdict of a run that only talked is no longer a flat failure: since

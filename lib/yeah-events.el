@@ -52,7 +52,8 @@
      :required (:turn_id :input :output)
      :optional (:model))
     (:type "assistant-message"
-     :required (:payload))
+     :required (:payload)
+     :optional (:from-thinking))
     (:type "partial-answer"
      :required (:payload)
      :optional (:chars :bytes))
@@ -123,7 +124,7 @@
      :required (:payload :reason))
     (:type "finish"
      :required (:summary)
-     :optional (:assisted))
+     :optional (:assisted :from-thinking))
     (:type "session-mode"
      :required (:mode))
     (:type "session-model"

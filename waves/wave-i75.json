@@ -1,0 +1,29 @@
+{
+  "id": "wave-i75",
+  "title": "a run does not finish without words for the person",
+  "intent": "The live session of 2026-12-11 (session-2-e8ed40) ended three runs as completed with zero assistant-message records: the model composed its answers in thinking, called finish, and every summary claimed a delivery the journal contradicts -- the kernel counts a finish call as an answer, so nothing in the machine disagreed. The wave makes the kernel act on what the journal already knows. A lone finish that carries no nonempty assistant-message of the run, after a final block of thinking of at least 512 characters, is refused with the truth and the run continues once: the refusal names the delivery the journal contradicts and tells the model to write the answer as message text or put it into the finish summary. A second such finish delivers the final block of the thinking -- the reasoning after the last tool result, bounded from its end at 16384 characters -- as an assistant-message marked from-thinking, and the finish record carries the same mark. The tool-only run that ends with its summary is untouched: the guard asks for a substantial final composition, not for a few words of planning before finish.",
+  "touches": [
+    "lib/yeah-turn.el",
+    "lib/yeah-events.el",
+    "tests/checks/check-the-wire-carries-the-road-to-the-answer.el",
+    "tests/checks/check-a-run-that-finishes-without-words-delivers-its-thinking.el",
+    "spec.json",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "waves/wave-i75.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-a-run-that-finishes-without-words-delivers-its-thinking.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "a-run-does-not-finish-without-words-for-the-person"
+  ],
+  "commitment": [],
+  "objection": "The first objection: promoting thinking to the message erases the line the protocol draws between the road and the answer. The answer: the line stays -- the record and the wire say where the words came from (from-thinking on the assistant-message and the finish), the thinking still travels as thinking, and the promotion happens only after the model was told the truth and finished without words again; the alternative of the live session was a person who received a report about an answer they never saw. The second objection: the refusal costs every tool-only run a roundtrip. The answer: the guard asks for a final composition of at least 512 characters -- the run that ends its tool work with a summary ends exactly as it did, and the measured check of the guard-off control shows the tool-only shape is untouched. The third objection: the refusal may fail for a provider whose prose cannot leave thinking at all. The answer: that is the second finish's road -- the kernel then delivers the composition itself, marked as what it is, so the shape of the provider cannot leave the person without the answer. The fourth objection: the guard meets the wire check, whose fake model writes a long road of reasoning and finishes with a report. The answer: the fixture carried a no-op continuation -- a provider that gave no way to answer the call -- and the run now answers such a call itself; the check is green, and its purpose (the road travels whole) is untouched.",
+  "refuted_by": "a run whose model finishes without words and a substantial final thinking ends with no message for the person, or the first such finish is not refused with the truth, or the delivered thinking carries no mark of where it came from",
+  "note": "Measurements. The check: green in 0.4 s on the tree of the wave -- a fake model with the live shape (a long composition in reasoning, a finish whose summary claims delivery) is refused with the truth, asked again, composes again, and its second finish delivers the final composition as an assistant-message marked from-thinking while the finish record carries the same mark; the control (the sed that disables the guard) turns it red in 0.3 s with the four failures of the live session: no refusal, one ask, no message, no mark. The road of the wire still travels whole: the fixture of the wire check gives its fake model no continuation for the finish, so the refusal of the run answers it itself, and the check is green in 5.3 s. The unit suite: 716 of 716 green. The byte-compilation: clean.",
+  "made_by": "codex"
+}

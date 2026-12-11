@@ -8792,6 +8792,31 @@
       "register": "fact",
       "control": "sed -i 's/(yeah-acp--write-kernel session)/(ignore)/' lib/yeah-acp.el",
       "waiver": null
+    },
+    {
+      "id": "a-run-does-not-finish-without-words-for-the-person",
+      "text": "A lone `finish' that arrives with no nonempty assistant-message of the run, after a final block of thinking of at least `yeah-turn-delivery-thinking-min-chars' (512) characters, is refused with the truth and the run continues once: the refusal names the delivery the journal contradicts and tells the model to write the answer as the text of its message or put the answer into the finish summary. A second such finish delivers the final block of the thinking -- the reasoning the run wrote after its last tool result, bounded from its end by `yeah-turn-delivery-thinking-max-chars' (16384) -- as an assistant-message marked `from-thinking', and the finish record carries the same mark. The live session of 2026-12-11 (session-2-e8ed40) ended three runs as completed with zero assistant-message records, while every finish summary claimed a delivery the journal contradicts.",
+      "scope": [
+        "lib/yeah-turn.el",
+        "lib/yeah-events.el",
+        "tests/checks/check-a-run-that-finishes-without-words-delivers-its-thinking.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "high",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-run-that-finishes-without-words-delivers-its-thinking.el"
+        }
+      ],
+      "falsifier": "a run whose model finishes without words and a substantial final thinking ends with no message for the person, or the first such finish is not refused with the truth, or the delivered thinking carries no mark of where it came from",
+      "register": "fact",
+      "control": "sed -i 's/(yeah-turn--finish-alone-p new)/nil/' lib/yeah-turn.el",
+      "waiver": null
     }
   ]
 }
