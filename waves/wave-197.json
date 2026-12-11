@@ -1,0 +1,27 @@
+{
+  "id": "wave-197",
+  "title": "the site is one frame: the pages are buffers and the sections are windows",
+  "intent": "The frame of the site was honest inside a page and lied at the boundary of it: the journal and the comparison were reachable only from the File menu, the tab bar and the Buffers menu reset on every page (nineteen tabs on the main page, one on the journal, seven on the comparison), the File menu held pages filed as files, the noun `Benchmark' led to two different places (the hero and the Tools menu to the window of the page, the footer to another site), and the first screen offered eight equal doors. The wave makes the site one frame. The pages are the buffers of the frame: *scratch* is /, *journal* is /journal/, *compare* is /comparisons/, and the tab bar of every page begins with those three tabs -- the tab of the current page selected, the other two real links. The Buffers menu of every page lists the site buffers, then the windows of the current page, then the commands; Next Buffer and Previous Buffer walk the site list, and a turn of a buffer is a turn of the page -- the honest reading of what switch-to-buffer does to a window. The File menu holds files, not pages; the pun of `Open Comparison…' under File is retired and named in docs/SITE-DESIGN.md. The benchmark has one address, #bench, and the methodology of GitHub stays what it is inside the window. The footer is the plain-language map of the site (Site, Comparison, Journal, Benchmark, GitHub), and the hero offers one primary door (install alpha), two secondary doors (see it work, compare) and a quiet row of links for the rest. The journal and the comparison pages gain the Options and Buffers menus, so the frame is the same six menus everywhere.",
+  "touches": [
+    "site/index.html",
+    "site/journal/index.html",
+    "site/comparisons/index.html",
+    "site/script.js",
+    "site/styles.css",
+    "docs/SITE-DESIGN.md",
+    "tests/checks/check-site-frame.el",
+    "docs/site-waves/wave-1-site-frame.md"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-site-frame.el",
+    "./scripts/dev check tests/checks/check-site-one-address.el"
+  ],
+  "claims": [
+    "the-site-is-one-frame"
+  ],
+  "commitment": [],
+  "objection": "The first objection: twenty-two tabs on the main page is a heavy strip. The answer: the site tabs come first, so they never scroll away, and the fallback is named in the plan of the wave -- keep the three site tabs and move the window tabs into the Buffers menu -- and it is decided after the wave is seen, not before. The second objection: the pun of the File menu was part of the joke of the site. The answer: a joke that hides the strongest page of the site behind a menu called File is a joke that costs the reader, and docs/SITE-STYLE.md says the humor is carried by the facts; the Buffers menu keeps the Emacs shape, and the pun is retired in the design document where departures are named.",
+  "refuted_by": "a page whose tab bar lacks one of the three site tabs, or whose Buffers menu omits a site buffer or one of its windows, or whose File menu turns a page of the site, or a benchmark label that leads anywhere but #bench",
+  "note": "Measurements. The check of the frame: green in 165 ms (the three pages are one frame); the control bites twice -- the *paper* entry removed from the Buffers menu of the journal answers `journal: the Buffers menu does not list the window *paper' (exit 1), and the site tab of the comparison removed from the journal answers `journal: the tab bar carries 0 site tabs, not 3' (exit 1). The check of the addresses: green; the control -- the footer Benchmark pointed at GitHub -- answers `index: the label `Benchmark' leads to https://github.com/11111000000/yeah/blob/main/bench/README.md, not to (#bench)' (exit 1). The comparison is reachable from four doors now: the tab bar, the Buffers menu, the hero button and the footer.",
+  "made_by": "codex"
+}

@@ -1,8 +1,10 @@
 # Yeah — the site
 
 The static site for Yeah, published by GitHub Pages from this directory.
-There is no build step, framework or runtime dependency: `index.html`,
-`styles.css`, `script.js` and the checked-in assets are the whole site.
+There is no build step, framework or runtime dependency: three pages
+(`index.html`, `journal/index.html` and `comparisons/index.html`), one
+`styles.css`, one `script.js`, a `sitemap.xml` and the checked-in assets
+are the whole site.
 
 ## Preview
 
@@ -11,10 +13,12 @@ cd site && python3 -m http.server 8000
 # then open http://127.0.0.1:8000/
 ```
 
-Any static server works. The page is readable with JavaScript disabled.
-JavaScript only adds the behaviour of the frame: the menus, the tab bar, the
-minibuffer, the incremental search, the live mode line and the theme. It does
-not reveal or generate content.
+Any static server works. The page is readable and navigable with JavaScript
+disabled: the menus are native disclosures, every tab is a real link, and the
+windows carry a scroll margin that lands them under the chrome. JavaScript
+adds the behaviour of the frame on top: one menu at a time, the smooth scroll,
+the minibuffer, the incremental search, the live mode line, the history of the
+windows and the theme. It does not reveal or generate content.
 
 ## The diagrams
 
@@ -115,8 +119,9 @@ published verdict waits on a full comparative run on the standing set.
   nothing says `failing I-search: `. `Enter` keeps the match, `C-g` gives it up.
 - `C-x b` — switch to buffer: the minibuffer asks `Switch to buffer: ` and
   `Tab` completes the name.
-- `C-x 2` — split the frame: the two windows side by side. `C-x C-f` — find a
-  file.
+- `C-x 2` — split the frame: the two windows side by side. `C-x C-f` — open
+  the File menu of the frame: the files of the repository are the files of
+  the frame, and the menu is where they are.
 
 The keys work with the keyboard and with the mouse. Focus is always visible.
 
@@ -183,6 +188,10 @@ reduced-motion users get a static cursor.
 - `../diagrams/` — the sources of the pictures, in PlantUML. They are the
   tool of the author, not a dependency of the site; the rule that keeps them
   and the pictures together lives in the repository.
+- `sitemap.xml` — the three pages of the site, for the machines that read
+  them. It is written by hand and dated by hand: the site has no build
+  step, and a sitemap that a script would have to build is a dependency
+  the site refuses.
 
 ## Content discipline
 

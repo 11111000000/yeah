@@ -11,6 +11,10 @@
 <meta property="og:url" content="https://11111000000.github.io/yeah/journal/">
 <meta property="og:title" content="The Yeah Journal of Unread Documentation">
 <meta property="og:description" content="Issue 1: an Emacs community reacts to an agent harness (n = 30). Documentation opened: 0. Diagnoses: 12. The harshest reviewer, unaware, wrote the specification.">
+<meta property="og:image" content="https://11111000000.github.io/yeah/assets/og.png?v=3">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Yeah Journal of Unread Documentation: the social card of the site, a GNU Emacs frame with the name Yeah, Emacs Agent Harness.">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="The Yeah Journal of Unread Documentation">
 <meta name="twitter:description" content="Issue 1: an Emacs community reacts to an agent harness (n = 30). Documentation opened: 0. Diagnoses: 12.">
@@ -44,31 +48,58 @@
       </a>
 
       <nav class="menus" aria-label="Main menu">
-        <div class="menu" data-menu="file">
-          <button type="button" class="menu__title" aria-haspopup="true" aria-expanded="false"><span class="mnemonic">F</span>ile</button>
+        <details class="menu" data-menu="file">
+          <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">F</span>ile</summary>
           <ul class="menu__list" role="menu" aria-label="File">
-            <li role="none"><a role="menuitem" href="../">Open Site…</a></li>
-            <li role="none"><a role="menuitem" href="../comparisons/">Open Comparison…</a></li>
             <li role="separator" class="menu__sep"></li>
             <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/README.md" rel="noopener">Open File (README)</a></li>
             <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah" rel="noopener">Open Directory (repository)</a></li>
           </ul>
-        </div>
+        </details>
 
-        <div class="menu" data-menu="edit">
-          <button type="button" class="menu__title" aria-haspopup="true" aria-expanded="false"><span class="mnemonic">E</span>dit</button>
+        <details class="menu" data-menu="edit">
+          <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">E</span>dit</summary>
           <ul class="menu__list" role="menu" aria-label="Edit">
             <li role="none"><button type="button" role="menuitem" disabled>Read only</button></li>
           </ul>
-        </div>
+        </details>
 
-        <div class="menu" data-menu="help">
-          <button type="button" class="menu__title" aria-haspopup="true" aria-expanded="false"><span class="mnemonic">H</span>elp</button>
+        <details class="menu" data-menu="options">
+          <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">O</span>ptions</summary>
+          <ul class="menu__list" role="menu" aria-label="Options">
+            <li role="none"><button type="button" role="menuitem" data-action="theme-light">Theme: Emacs Default</button></li>
+            <li role="none"><button type="button" role="menuitem" data-action="theme-dark">Theme: Modus Vivendi</button></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><button type="button" role="menuitem" data-action="isearch">Incremental Search…</button></li>
+            <li role="none"><button type="button" role="menuitem" data-action="zoom-in">Zoom In</button></li>
+            <li role="none"><button type="button" role="menuitem" data-action="zoom-out">Zoom Out</button></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><button type="button" role="menuitem" data-action="toggle-chrome">Toggle Frame Chrome</button></li>
+          </ul>
+        </details>
+
+        <details class="menu" data-menu="buffers">
+          <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">B</span>uffers</summary>
+          <ul class="menu__list" role="menu" aria-label="Buffers">
+            <li role="none"><a role="menuitem" href="../">*scratch*</a></li>
+            <li role="none"><a role="menuitem" href="#top">*journal*</a></li>
+            <li role="none"><a role="menuitem" href="../comparisons/">*compare*</a></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><a role="menuitem" href="#paper-1">*paper*</a></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><button type="button" role="menuitem" data-action="next-buffer">Next Buffer</button></li>
+            <li role="none"><button type="button" role="menuitem" data-action="previous-buffer">Previous Buffer</button></li>
+            <li role="none"><button type="button" role="menuitem" data-action="switch-to-buffer">Select Named Buffer…</button></li>
+          </ul>
+        </details>
+
+        <details class="menu" data-menu="help">
+          <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">H</span>elp</summary>
           <ul class="menu__list" role="menu" aria-label="Help">
             <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/docs/SITE-STYLE.md" rel="noopener">C-h style</a></li>
             <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/docs/SITE-DESIGN.md" rel="noopener">C-h design</a></li>
           </ul>
-        </div>
+        </details>
       </nav>
 
       <div class="menu-bar__right">
@@ -81,9 +112,15 @@
   </header>
 
   <!-- ============================ 2. TAB BAR ============================ -->
+  <!-- The three tabs are the buffers of the site -- the pages; the tabs
+       of the windows of this page follow the separator. -->
   <div class="tab-bar" role="tablist" aria-label="Open buffers">
     <div class="tab-bar__tabs">
-      <button type="button" class="tab" role="tab" data-target="#top" data-buffer="*journal*" aria-selected="true"><span class="tab__name">*journal*</span></button>
+      <a class="tab tab--site" role="tab" href="../" data-buffer="*scratch*" aria-selected="false"><span class="tab__name">*scratch*</span></a>
+      <a class="tab tab--site" role="tab" href="#top" data-target="#top" data-buffer="*journal*" aria-selected="true"><span class="tab__name">*journal*</span></a>
+      <a class="tab tab--site" role="tab" href="../comparisons/" data-buffer="*compare*" aria-selected="false"><span class="tab__name">*compare*</span></a>
+      <span class="tab tab--sep" role="separator" aria-hidden="true"></span>
+      <a class="tab" role="tab" href="#paper-1" data-target="#paper-1" data-buffer="*paper*" aria-selected="false"><span class="tab__name">*paper*</span></a>
       <button type="button" class="tab tab--new" data-action="new-buffer" title="Switch to buffer" aria-label="Switch to buffer">+</button>
     </div>
   </div>
@@ -152,7 +189,7 @@
       </section>
 
       <!-- ---------- paper 1 ---------- -->
-      <article class="window window--fundamental" id="paper-1" data-mode="Fundamental" data-buffer="*paper*" aria-labelledby="paper-1-title">
+      <section class="window window--fundamental" id="paper-1" data-mode="Fundamental" data-buffer="*paper*" aria-labelledby="paper-1-title">
         <div class="window__body">
           <p class="comment">;; Вестник непрочитанной документации, том 0, выпуск 10.2.</p>
           <h2 id="paper-1-title" class="headline">Не читали, не запускали, осудили: полевое исследование реакции Emacs-сообщества на агентный харнесс (n = 30)</h2>
@@ -402,7 +439,7 @@
           <span>All</span>
           <span>Fundamental</span>
         </div>
-      </article>
+      </section>
     </div>
   </main>
 

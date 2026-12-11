@@ -10,9 +10,10 @@ previous design was a dark, "hacker" page: a plum-and-black palette,
 monospace everywhere, a fake terminal header. It was competent and it was not
 about Emacs.
 
-The site is three files and a set of assets: `site/index.html`,
-`site/styles.css`, `site/script.js`, `site/assets/`. `site/README.md` says how
-to run and publish it.
+The site is three pages and a set of assets: `site/index.html`,
+`site/journal/index.html`, `site/comparisons/index.html`, one
+`site/styles.css`, one `site/script.js` they share, a `site/sitemap.xml`
+and `site/assets/`. `site/README.md` says how to run and publish it.
 
 ## The question
 
@@ -101,15 +102,20 @@ that work on them; `lisp/menu-bar.el` names them:
     ("List All Buffers" list-buffers)))
 ```
 
-The site has the same shape: the nineteen buffers of the frame (the
-windows of the page: `*scratch*`, `*diff*`, `*vision*`, `*readme*`,
-`*why-emacs*`, `*extend*`, `*security*`, `*architecture*`, `*roadmap*`,
-`*Messages*`, `*screenshots*`, `*install*`, `*connect*`, `*settings*`,
-`*benchmark*`, `*development*`, `*non-goals*`, `*keybindings*` and
-`*about*`), a separator, and then `Next Buffer`, `Previous Buffer` and
-`Select Named Buffer…`. The voice of the prose that fills this frame is
-`docs/SITE-STYLE.md`; the journal of the site (`site/journal/`) is the
-frame's science section and follows the same style.
+The site has the same shape, read at the level of the whole site: the
+three buffers of the frame are the pages (`*scratch*` is `/`, `*journal*`
+is `site/journal/`, `*compare*` is `site/comparisons/`), and the second
+group of the menu holds the windows of the current page — on `/` the
+eighteen windows from `*diff*` to `*about*` (the `*scratch*` window is the
+page itself and lives in the first group), on the journal the `*paper*`
+window, on the comparison the six windows from `*taxonomy*` to
+`*conclusion*`. A separator, and then `Next Buffer`, `Previous Buffer`
+and `Select Named Buffer…`; the first two walk the three buffers of the
+site, and a turn of a buffer is a turn of the page — the honest reading
+of what `switch-to-buffer` does to a window. The voice of the prose that
+fills this frame is `docs/SITE-STYLE.md`; the journal of the site
+(`site/journal/`) is the frame's science section and follows the same
+style.
 
 ### The tab bar is a mode, and a tab is a window configuration
 
@@ -295,8 +301,13 @@ end of what was typed.
    and ends at the echo area.
 2. **Light is the default** (§ *Two facts that settled the direction*).
 3. **The menu bar is the one of Emacs 30.2:** File, Edit, Options, Buffers,
-   Tools, Help — with the mnemonics of the real ones. The Buffers menu lists
-   the buffers of the frame and the three commands that work on them.
+   Tools, Help — with the mnemonics of the real ones, and the same six menus
+   on every page of the site. The Buffers menu lists the three buffers of
+   the site, the windows of the current page, and the three commands that
+   work on them. The File menu holds files, not pages: the journal and the
+   comparison are buffers, and they were pages filed under File until the
+   site learned better — the pun is retired, and the Buffers menu is the
+   map of the site.
 4. **The tab bar is a mode the site turns on,** and a tab is a window
    configuration labelled by the buffer of its selected window. The site has
    one window per tab, so the reading of the label is exact.
@@ -361,6 +372,26 @@ end of what was typed.
     carry it too, every diagram has a caption, and every picture has a text
     alternative for a reader who does not see it. The palette, the tool and
     the placement are in `docs/SITE-DIAGRAMS-PLAN.md`.
+
+17. **The menus are native disclosures and the tabs are real links.** A
+    menu is a `<details>` whose summary wears the face of the menu bar, and
+    a tab is an `<a>` that points at its window: without JavaScript the
+    menus open, the tabs navigate and the page stays a frame. The script
+    keeps the behaviour of a menu bar on top of the disclosure — one menu
+    at a time, the list placed under its title, Escape closes it — and the
+    departure from the button-and-class menu of the first design is named
+    here.
+18. **Back and Forward walk the windows.** In Emacs there is no Back; on the
+    web there is, and a visitor who presses it should stay inside the frame.
+    A switch of a window is a step of the history (`pushState`), and
+    `popstate` moves the reader back to the window the history names. The
+    first design replaced the state instead of pushing it; the departure is
+    named here.
+19. **`C-x C-f` opens the File menu.** `find-file` on the site finds the
+    files of the frame — the files of the repository — and they live in the
+    File menu. The first design ran the incremental search under this key
+    and admitted it in the text; the key and the text agree now, and the
+    departure that remains is named here.
 
 ## The verification
 

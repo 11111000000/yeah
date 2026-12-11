@@ -80,18 +80,20 @@
 
   var menus = $$(".menu");
 
+  /* The menus are native disclosures: a <details> owns its own open
+     state, and the page works without JavaScript.  The script only keeps
+     the behaviour of a menu bar on top of it: one menu open at a time,
+     the list placed under its title, Escape closes it. */
   function closeMenus(except) {
     menus.forEach(function (menu) {
       if (menu === except) { return; }
-      menu.classList.remove("is-open");
-      $(".menu__title", menu).setAttribute("aria-expanded", "false");
+      menu.open = false;
     });
   }
 
   function openMenu(menu) {
     closeMenus(menu);
-    menu.classList.add("is-open");
-    $(".menu__title", menu).setAttribute("aria-expanded", "true");
+    menu.open = true;
     placeMenu(menu);
   }
 
@@ -113,7 +115,7 @@
   }
 
   function placeOpenMenu() {
-    var open = $(".menu.is-open");
+    var open = $(".menu[open]");
     if (open) { placeMenu(open); }
   }
 
@@ -124,12 +126,13 @@
 
     title.addEventListener("click", function (event) {
       event.stopPropagation();
-      if (menu.classList.contains("is-open")) { closeMenus(); }
+      event.preventDefault();
+      if (menu.open) { closeMenus(); }
       else { openMenu(menu); }
     });
 
     title.addEventListener("mouseenter", function () {
-      if ($$(".menu.is-open").length) { openMenu(menu); }
+      if ($$(".menu[open]").length) { openMenu(menu); }
     });
 
     menu.addEventListener("keydown", function (event) {
@@ -138,7 +141,7 @@
 
       if (event.key === "ArrowDown" || event.key === "ArrowUp") {
         event.preventDefault();
-        if (!menu.classList.contains("is-open")) { openMenu(menu); }
+        if (!menu.open) { openMenu(menu); }
         var next = event.key === "ArrowDown"
           ? (index + 1) % items.length
           : (index - 1 + items.length) % items.length;
@@ -188,6 +191,15 @@
     $(".menu__title", buffers).focus();
   }
 
+  /* `C-x C-f' opens the File menu: the files of the frame are the files
+     of the repository, and the menu is where they are. */
+  function openFileMenu() {
+    var file = $('.menu[data-menu="file"]');
+    if (!file) { return; }
+    openMenu(file);
+    $(".menu__title", file).focus();
+  }
+
   /* ---------------------------------------------------------------- *
    * 3. Buffers: the sections of the page
    * ---------------------------------------------------------------- */
@@ -215,12 +227,34 @@
   function goTo(target) {
     var element = target && target.charAt(0) === "#" ? $(target) : null;
     if (!element) { return; }
-    if (window.history && window.history.replaceState) {
-      window.history.replaceState(null, "", target);
+    /* In Emacs there is no Back; on the web there is, and a visitor who
+       presses it should stay inside the frame.  A switch of a window is
+       a step of the history, and `popstate' walks the reader back to
+       the window the history names. */
+    if (window.history && window.history.pushState) {
+      if (window.location.hash !== target) {
+        window.history.pushState(null, "", target);
+      }
     }
-    var top = element.getBoundingClientRect().top + window.scrollY - chromeHeight();
-    window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+    scrollWindowTo(target, "smooth");
   }
+
+  function scrollWindowTo(target, behavior) {
+    var element = target && target.charAt(0) === "#" ? $(target) : null;
+    if (!element) { return; }
+    var top = element.getBoundingClientRect().top + window.scrollY - chromeHeight();
+    window.scrollTo({ top: Math.max(0, top), behavior: behavior || "auto" });
+  }
+
+  /* Back, Forward and a hash typed by hand all arrive here; the frame
+     moves to the window the history names and the mode line follows. */
+  function onHistoryChange() {
+    scrollWindowTo(window.location.hash);
+    updateModeLine();
+  }
+
+  window.addEventListener("hashchange", onHistoryChange);
+  window.addEventListener("popstate", onHistoryChange);
 
   /* The height of the bars that stay on top of the buffer.  A target that
      scrolls under them is a target the reader cannot see. */
@@ -247,7 +281,13 @@
   }
 
   tabs.forEach(function (tab) {
-    tab.addEventListener("click", function () {
+    tab.addEventListener("click", function (event) {
+      /* A tab of this page is a link as well as a button of the frame:
+         the frame owns the scroll (the offset of the chrome, the history
+         entry), and the default jump of the anchor does not run beside
+         it.  The tabs of the other pages have no `data-target'; they are
+         plain links, and the browser turns the page. */
+      event.preventDefault();
       goTo(tab.dataset.target);
       var buffer = bufferFor(tab.dataset.buffer);
       if (buffer) { setActiveBuffer(buffer); }
@@ -339,8 +379,8 @@
       run: function () { goTo("#install"); }
     },
     "find-file": {
-      describe: "Find text in the buffer",
-      run: function () { openSearch(); }
+      describe: "Open the File menu of the frame",
+      run: function () { openFileMenu(); }
     },
     "switch-to-buffer": {
       describe: "Prompt for a buffer name, and select that buffer in the current window",
@@ -476,15 +516,22 @@
   }
 
   /* Next Buffer and Previous Buffer walk the buffers of the frame in a
-     cyclic order. */
+     cyclic order.  The buffers of this frame are the pages of the site:
+     a switch of a buffer fills the window again, and on the site that is
+     a turn of the page.  The windows of a page are reached by their tabs,
+     by the Buffers menu and by `C-x b'. */
+  var siteTabs = $$(".tab--site");
+
   function stepBuffer(delta) {
-    if (!windows.length) { return; }
-    var current = currentWindow();
-    var index = current ? windows.indexOf(current) : -1;
-    var target = windows[(index + delta + windows.length) % windows.length];
-    if (!target) { return; }
-    setActiveBuffer(target);
-    goTo("#" + target.id);
+    if (!siteTabs.length) { return; }
+    var index = -1;
+    siteTabs.forEach(function (tab, i) {
+      if (tab.getAttribute("aria-selected") === "true") { index = i; }
+    });
+    if (index < 0) { return; }
+    var target = siteTabs[(index + delta + siteTabs.length) % siteTabs.length];
+    var href = target && target.getAttribute("href");
+    if (href && href !== "#") { window.location.assign(href); }
   }
 
   /* ---------------------------------------------------------------- *
@@ -822,6 +869,7 @@
   tickClock();
   window.setInterval(tickClock, 15000);
   updateModeLine();
+  if (window.location.hash) { scrollWindowTo(window.location.hash); }
 
   /* The frame starts idle: the echo area waits, and the prompt is empty
      until a command is asked for. */

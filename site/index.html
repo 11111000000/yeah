@@ -73,31 +73,29 @@
            30 their commands live under Options, and the buffers live under
            Buffers. -->
       <nav class="menus" aria-label="Main menu">
-        <div class="menu" data-menu="file">
-          <button type="button" class="menu__title" aria-haspopup="true" aria-expanded="false"><span class="mnemonic">F</span>ile</button>
+        <details class="menu" data-menu="file">
+          <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">F</span>ile</summary>
           <ul class="menu__list" role="menu" aria-label="File">
             <li role="none"><a role="menuitem" href="#install">Install package…</a></li>
-            <li role="none"><a role="menuitem" href="journal/">Open Journal…</a></li>
-            <li role="none"><a role="menuitem" href="comparisons/">Open Comparison…</a></li>
             <li role="separator" class="menu__sep"></li>
             <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/README.md" rel="noopener">Open File (README)</a></li>
             <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/LICENSE" rel="noopener">Open File (LICENSE)</a></li>
             <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/spec.json" rel="noopener">Open File (spec.json)</a></li>
             <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah" rel="noopener">Open Directory (repository)</a></li>
           </ul>
-        </div>
+        </details>
 
-        <div class="menu" data-menu="edit">
-          <button type="button" class="menu__title" aria-haspopup="true" aria-expanded="false"><span class="mnemonic">E</span>dit</button>
+        <details class="menu" data-menu="edit">
+          <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">E</span>dit</summary>
           <ul class="menu__list" role="menu" aria-label="Edit">
             <li role="none"><button type="button" role="menuitem" data-action="copy-install">Copy install command</button></li>
             <li role="none"><button type="button" role="menuitem" data-action="copy-url">Copy page address</button></li>
             <li role="none"><button type="button" role="menuitem" data-action="select-all">Select all text</button></li>
           </ul>
-        </div>
+        </details>
 
-        <div class="menu" data-menu="options">
-          <button type="button" class="menu__title" aria-haspopup="true" aria-expanded="false"><span class="mnemonic">O</span>ptions</button>
+        <details class="menu" data-menu="options">
+          <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">O</span>ptions</summary>
           <ul class="menu__list" role="menu" aria-label="Options">
             <li role="none"><button type="button" role="menuitem" data-action="theme-light">Theme: Emacs Default</button></li>
             <li role="none"><button type="button" role="menuitem" data-action="theme-dark">Theme: Modus Vivendi</button></li>
@@ -108,15 +106,19 @@
             <li role="separator" class="menu__sep"></li>
             <li role="none"><button type="button" role="menuitem" data-action="toggle-chrome">Toggle Frame Chrome</button></li>
           </ul>
-        </div>
+        </details>
 
         <!-- The Buffers menu of Emacs lists the buffers of the frame, and
-             then the commands that work on them.  The buffers of this frame
-             are the windows of the page. -->
-        <div class="menu" data-menu="buffers">
-          <button type="button" class="menu__title" aria-haspopup="true" aria-expanded="false"><span class="mnemonic">B</span>uffers</button>
+             then the commands that work on them.  The buffers of this
+             frame are the pages of the site; the windows of the page are
+             the second group of the list. -->
+        <details class="menu" data-menu="buffers">
+          <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">B</span>uffers</summary>
           <ul class="menu__list" role="menu" aria-label="Buffers">
-            <li role="none"><a role="menuitem" href="#scratch">*scratch*</a></li>
+            <li role="none"><a role="menuitem" href="#top">*scratch*</a></li>
+            <li role="none"><a role="menuitem" href="journal/">*journal*</a></li>
+            <li role="none"><a role="menuitem" href="comparisons/">*compare*</a></li>
+            <li role="separator" class="menu__sep"></li>
             <li role="none"><a role="menuitem" href="#diff">*diff*</a></li>
             <li role="none"><a role="menuitem" href="#vision">*vision*</a></li>
             <li role="none"><a role="menuitem" href="#what">*readme*</a></li>
@@ -140,10 +142,10 @@
             <li role="none"><button type="button" role="menuitem" data-action="previous-buffer">Previous Buffer</button></li>
             <li role="none"><button type="button" role="menuitem" data-action="switch-to-buffer">Select Named Buffer…</button></li>
           </ul>
-        </div>
+        </details>
 
-        <div class="menu" data-menu="tools">
-          <button type="button" class="menu__title" aria-haspopup="true" aria-expanded="false"><span class="mnemonic">T</span>ools</button>
+        <details class="menu" data-menu="tools">
+          <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">T</span>ools</summary>
           <ul class="menu__list" role="menu" aria-label="Tools">
             <li role="none"><a role="menuitem" href="#status">Run the doctor</a></li>
             <li role="none"><a role="menuitem" href="#connect">Connect an agent</a></li>
@@ -152,22 +154,22 @@
             <li role="none"><a role="menuitem" href="#architecture">Inspect the run controller</a></li>
             <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/docs/PLAN.md" rel="noopener">Read the plan</a></li>
           </ul>
-        </div>
+        </details>
 
-        <div class="menu" data-menu="help">
-          <button type="button" class="menu__title" aria-haspopup="true" aria-expanded="false"><span class="mnemonic">H</span>elp</button>
+        <details class="menu" data-menu="help">
+          <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">H</span>elp</summary>
           <ul class="menu__list" role="menu" aria-label="Help">
-            <li role="none"><a role="menuitem" href="#keys">Emacs Tutorial</a></li>
+            <li role="none"><a role="menuitem" href="#keys">Yeah Tutorial</a></li>
             <li role="none"><a role="menuitem" href="https://www.gnu.org/software/emacs/manual/" rel="noopener">Read the Emacs Manual</a></li>
-            <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah" rel="noopener">Find Emacs Packages</a></li>
+            <li role="none"><a role="menuitem" href="https://elpa.gnu.org/" rel="noopener">Find Emacs Packages</a></li>
             <li role="separator" class="menu__sep"></li>
             <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/docs/VISION.md" rel="noopener">C-h vision</a></li>
             <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/docs/ARCHITECTURE.md" rel="noopener">C-h architecture</a></li>
             <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/docs/ENGINEERING.md" rel="noopener">C-h engineering</a></li>
             <li role="separator" class="menu__sep"></li>
-            <li role="none"><a role="menuitem" href="#about">About Emacs</a></li>
+            <li role="none"><a role="menuitem" href="#about">About Yeah</a></li>
           </ul>
-        </div>
+        </details>
       </nav>
 
       <div class="menu-bar__right">
@@ -180,28 +182,33 @@
   </header>
 
   <!-- ============================ 2. TAB BAR ============================ -->
-  <!-- Emacs 29 shows the open buffers as tabs above the buffer. -->
+  <!-- Emacs 29 shows the open buffers as tabs above the buffer.  The
+       first three tabs are the buffers of the site -- the pages -- and
+       the tabs after the separator are the windows of this page. -->
   <div class="tab-bar" role="tablist" aria-label="Open buffers">
     <div class="tab-bar__tabs">
-      <button type="button" class="tab" role="tab" data-target="#top" data-buffer="*scratch*" aria-selected="true"><span class="tab__name">*scratch*</span></button>
-      <button type="button" class="tab" role="tab" data-target="#diff" data-buffer="*diff*" aria-selected="false"><span class="tab__name">*diff*</span></button>
-      <button type="button" class="tab" role="tab" data-target="#vision" data-buffer="*vision*" aria-selected="false"><span class="tab__name">*vision*</span></button>
-      <button type="button" class="tab" role="tab" data-target="#what" data-buffer="*readme*" aria-selected="false"><span class="tab__name">*readme*</span></button>
-      <button type="button" class="tab" role="tab" data-target="#why" data-buffer="*why-emacs*" aria-selected="false"><span class="tab__name">*why-emacs*</span></button>
-      <button type="button" class="tab" role="tab" data-target="#extend" data-buffer="*extend*" aria-selected="false"><span class="tab__name">*extend*</span></button>
-      <button type="button" class="tab" role="tab" data-target="#security" data-buffer="*security*" aria-selected="false"><span class="tab__name">*security*</span></button>
-      <button type="button" class="tab" role="tab" data-target="#architecture" data-buffer="*architecture*" aria-selected="false"><span class="tab__name">*architecture*</span></button>
-      <button type="button" class="tab" role="tab" data-target="#roadmap" data-buffer="*roadmap*" aria-selected="false"><span class="tab__name">*roadmap*</span></button>
-      <button type="button" class="tab" role="tab" data-target="#status" data-buffer="*Messages*" aria-selected="false"><span class="tab__name">*Messages*</span></button>
-      <button type="button" class="tab" role="tab" data-target="#screenshots" data-buffer="*screenshots*" aria-selected="false"><span class="tab__name">*screenshots*</span></button>
-      <button type="button" class="tab" role="tab" data-target="#install" data-buffer="*install*" aria-selected="false"><span class="tab__name">*install*</span></button>
-      <button type="button" class="tab" role="tab" data-target="#connect" data-buffer="*connect*" aria-selected="false"><span class="tab__name">*connect*</span></button>
-      <button type="button" class="tab" role="tab" data-target="#settings" data-buffer="*settings*" aria-selected="false"><span class="tab__name">*settings*</span></button>
-      <button type="button" class="tab" role="tab" data-target="#bench" data-buffer="*benchmark*" aria-selected="false"><span class="tab__name">*benchmark*</span></button>
-      <button type="button" class="tab" role="tab" data-target="#development" data-buffer="*development*" aria-selected="false"><span class="tab__name">*development*</span></button>
-      <button type="button" class="tab" role="tab" data-target="#non-goals" data-buffer="*non-goals*" aria-selected="false"><span class="tab__name">*non-goals*</span></button>
-      <button type="button" class="tab" role="tab" data-target="#keys" data-buffer="*keybindings*" aria-selected="false"><span class="tab__name">*keybindings*</span></button>
-      <button type="button" class="tab" role="tab" data-target="#about" data-buffer="*about*" aria-selected="false"><span class="tab__name">*about*</span></button>
+      <a class="tab tab--site" role="tab" href="#top" data-target="#top" data-buffer="*scratch*" aria-selected="true"><span class="tab__name">*scratch*</span></a>
+      <a class="tab tab--site" role="tab" href="journal/" data-buffer="*journal*" aria-selected="false"><span class="tab__name">*journal*</span></a>
+      <a class="tab tab--site" role="tab" href="comparisons/" data-buffer="*compare*" aria-selected="false"><span class="tab__name">*compare*</span></a>
+      <span class="tab tab--sep" role="separator" aria-hidden="true"></span>
+      <a class="tab" role="tab" href="#diff" data-target="#diff" data-buffer="*diff*" aria-selected="false"><span class="tab__name">*diff*</span></a>
+      <a class="tab" role="tab" href="#vision" data-target="#vision" data-buffer="*vision*" aria-selected="false"><span class="tab__name">*vision*</span></a>
+      <a class="tab" role="tab" href="#what" data-target="#what" data-buffer="*readme*" aria-selected="false"><span class="tab__name">*readme*</span></a>
+      <a class="tab" role="tab" href="#why" data-target="#why" data-buffer="*why-emacs*" aria-selected="false"><span class="tab__name">*why-emacs*</span></a>
+      <a class="tab" role="tab" href="#extend" data-target="#extend" data-buffer="*extend*" aria-selected="false"><span class="tab__name">*extend*</span></a>
+      <a class="tab" role="tab" href="#security" data-target="#security" data-buffer="*security*" aria-selected="false"><span class="tab__name">*security*</span></a>
+      <a class="tab" role="tab" href="#architecture" data-target="#architecture" data-buffer="*architecture*" aria-selected="false"><span class="tab__name">*architecture*</span></a>
+      <a class="tab" role="tab" href="#roadmap" data-target="#roadmap" data-buffer="*roadmap*" aria-selected="false"><span class="tab__name">*roadmap*</span></a>
+      <a class="tab" role="tab" href="#status" data-target="#status" data-buffer="*Messages*" aria-selected="false"><span class="tab__name">*Messages*</span></a>
+      <a class="tab" role="tab" href="#screenshots" data-target="#screenshots" data-buffer="*screenshots*" aria-selected="false"><span class="tab__name">*screenshots*</span></a>
+      <a class="tab" role="tab" href="#install" data-target="#install" data-buffer="*install*" aria-selected="false"><span class="tab__name">*install*</span></a>
+      <a class="tab" role="tab" href="#connect" data-target="#connect" data-buffer="*connect*" aria-selected="false"><span class="tab__name">*connect*</span></a>
+      <a class="tab" role="tab" href="#settings" data-target="#settings" data-buffer="*settings*" aria-selected="false"><span class="tab__name">*settings*</span></a>
+      <a class="tab" role="tab" href="#bench" data-target="#bench" data-buffer="*benchmark*" aria-selected="false"><span class="tab__name">*benchmark*</span></a>
+      <a class="tab" role="tab" href="#development" data-target="#development" data-buffer="*development*" aria-selected="false"><span class="tab__name">*development*</span></a>
+      <a class="tab" role="tab" href="#non-goals" data-target="#non-goals" data-buffer="*non-goals*" aria-selected="false"><span class="tab__name">*non-goals*</span></a>
+      <a class="tab" role="tab" href="#keys" data-target="#keys" data-buffer="*keybindings*" aria-selected="false"><span class="tab__name">*keybindings*</span></a>
+      <a class="tab" role="tab" href="#about" data-target="#about" data-buffer="*about*" aria-selected="false"><span class="tab__name">*about*</span></a>
       <button type="button" class="tab tab--new" data-action="new-buffer" title="Switch to buffer" aria-label="Switch to buffer">+</button>
     </div>
   </div>
@@ -267,13 +274,16 @@
             <div class="hero__actions">
               <a class="button button--primary" href="#install">install alpha</a>
               <a class="button" href="#screenshots">see it work</a>
-              <a class="button" href="#extend">extend it</a>
-              <a class="button" href="journal/">the journal</a>
-              <a class="button" href="#bench">benchmark</a>
-              <a class="button" href="https://github.com/11111000000/yeah/blob/main/docs/VISION.md" rel="noopener">read vision</a>
-              <a class="button" href="https://github.com/11111000000/yeah/blob/main/docs/ARCHITECTURE.md" rel="noopener">read architecture</a>
-              <a class="button" href="https://github.com/11111000000/yeah/releases/tag/v0.10.2" rel="noopener">release v0.10.2</a>
+              <a class="button" href="comparisons/">compare</a>
             </div>
+            <p class="hero__links">
+              <a href="journal/">the journal</a>
+              <a href="#bench">benchmark</a>
+              <a href="#extend">extend it</a>
+              <a href="https://github.com/11111000000/yeah/blob/main/docs/VISION.md" rel="noopener">vision</a>
+              <a href="https://github.com/11111000000/yeah/blob/main/docs/ARCHITECTURE.md" rel="noopener">architecture</a>
+              <a href="https://github.com/11111000000/yeah/releases/tag/v0.10.2" rel="noopener">release v0.10.2</a>
+            </p>
 
             <p class="hero__status">
               <span class="label label--warning">v0.10.2</span>
@@ -1613,7 +1623,7 @@ YEAH_BENCH_EXTERNAL_NAME=opencode ./scripts/dev bench --run</code></pre>
             <dt><kbd>C-x b</kbd></dt><dd>Switch to buffer: the minibuffer asks for a name, <kbd>Tab</kbd> completes it.</dd>
             <dt><kbd>C-x 2</kbd></dt><dd>Split the frame: two windows side by side.</dd>
             <dt><kbd>C-g</kbd></dt><dd>Quit the minibuffer without acting.</dd>
-            <dt><kbd>C-x C-f</kbd></dt><dd>Find file: the same incremental search.</dd>
+            <dt><kbd>C-x C-f</kbd></dt><dd>Find file: the File menu of the frame — the files of the repository.</dd>
           </dl>
 
           <p class="note"><span class="face-comment">;;</span> The minibuffer knows a handful of commands: <code>yeah</code>, <code>yeah-doctor</code>, <code>open-file</code>, <code>find-file</code>, <code>switch-to-buffer</code>, <code>toggle-theme</code>, <code>split-window-below</code>. A name it does not know is refused the way Emacs refuses it: <code>‘nope’ is not a valid command name</code>.</p>
@@ -1648,7 +1658,8 @@ YEAH_BENCH_EXTERNAL_NAME=opencode ./scripts/dev bench --run</code></pre>
               <a href="https://github.com/11111000000/yeah/blob/main/docs/ARCHITECTURE.md" rel="noopener">Architecture</a>
               <a href="https://github.com/11111000000/yeah/blob/main/docs/PLAN.md" rel="noopener">Plan</a>
               <a href="journal/">Journal</a>
-              <a href="https://github.com/11111000000/yeah/blob/main/bench/README.md" rel="noopener">Benchmark</a>
+              <a href="comparisons/">Comparison</a>
+              <a href="#bench">Benchmark</a>
               <a href="https://github.com/11111000000/yeah/blob/main/spec.json" rel="noopener">spec.json</a>
               <a href="https://github.com/11111000000/yeah/releases/tag/v0.10.2" rel="noopener">release v0.10.2</a>
             </nav>

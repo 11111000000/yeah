@@ -1,0 +1,195 @@
+;;; check-site-frame.el --- the frame of the site is one frame -*- lexical-binding: t; no-byte-compile: t; -*-
+;;
+;; Copyright (C) 2026  Petr Kosov
+;;
+;; This file is part of Yeah.
+;;
+;; Yeah is free software: you can redistribute it and/or modify
+;; it under the terms of the Apache License, Version 2.0.
+
+;;; Commentary:
+;;
+;; The site is a GNU Emacs frame, and a frame is one thing: the reader who
+;; turns from the main page to the journal must stay inside the same
+;; frame, not land in a page that draws a smaller one.  This check reads
+;; the three HTML pages of the site and holds them to the contract of the
+;; frame:
+;;
+;;   1. every page carries the same three site tabs -- *scratch*,
+;;      *journal* and *compare* -- with the hrefs of the pages they name,
+;;      and exactly one of them is selected: the tab of the page itself;
+;;   2. the Buffers menu of every page lists the three buffers of the
+;;      site and every window (`data-buffer') of that page, so the menu
+;;      is the map of the whole site and not of one page;
+;;   3. the File menu of every page holds files, not pages -- no href of
+;;      it may turn a page of the site;
+;;   4. the footer of the main page is the plain-language map: Comparison
+;;      points at the comparison page, and Benchmark points at the
+;;      benchmark window of the page, not at another site;
+;;   5. the hero of the main page offers one primary door, not eight
+;;      equal ones.
+;;
+;; The bite is the ordinary one: take any promise away -- delete a site
+;; tab, drop a window from the Buffers menu, return a page to the File
+;; menu, point the footer Benchmark elsewhere, add a second primary
+;; button -- and the check fails by its own assertion.  A frame check
+;; that cannot see a broken frame is a comment.
+;;
+;; Exit codes: 0 -- the three pages are one frame; 1 -- they are not.
+
+;;; Code:
+
+(require 'cl-lib)
+
+(defvar yeah-check--failures nil
+  "The failures this check found.")
+
+(defun yeah-check--root ()
+  "Return the root of the project."
+  (expand-file-name default-directory))
+
+(defun yeah-check--read (file)
+  "Return the text of FILE, or the empty string when it cannot be read."
+  (if (file-readable-p file)
+      (with-temp-buffer
+        (insert-file-contents file)
+        (buffer-string))
+    ""))
+
+(defun yeah-check--page (name)
+  "Return the text of the page NAME of the site."
+  (yeah-check--read (expand-file-name name (expand-file-name "site" (yeah-check--root)))))
+
+(defun yeah-check--attribute (tag attribute)
+  "Return the value of ATTRIBUTE in the TAG, or nil when the TAG has none.
+The match data of the caller is kept: this helper runs its own match
+inside `save-match-data', so a loop that walks a page with
+`string-match' keeps its place."
+  (save-match-data
+    (when (string-match (concat attribute "=\"\\([^\"]*\\)\"") tag)
+      (match-string 1 tag))))
+
+(defun yeah-check--site-tabs (page)
+  "Return the site tabs of PAGE as a list of attribute alists."
+  (let ((tabs nil)
+        (start 0))
+    (while (string-match "<a class=\"tab tab--site\"[^>]*>" page start)
+      (let ((tag (match-string 0 page))
+            (end (match-end 0)))
+        (push `((href . ,(yeah-check--attribute tag "href"))
+                (buffer . ,(yeah-check--attribute tag "data-buffer"))
+                (selected . ,(yeah-check--attribute tag "aria-selected")))
+              tabs)
+        (setq start end)))
+    (nreverse tabs)))
+
+(defun yeah-check--menu (page name)
+  "Return the list of the menu NAME of PAGE, or the empty string."
+  (let ((start (string-match (concat "<\\(div\\|details\\) class=\"menu\" data-menu=\"" name "\">") page)))
+    (if (not start)
+        ""
+      (let ((end (string-match "</ul>" page start)))
+        (if (not end)
+            ""
+          (substring page start end))))))
+
+(defun yeah-check--buffers-of (page)
+  "Return the names of the windows (`data-buffer') the PAGE carries."
+  (let ((names nil)
+        (start 0))
+    (while (string-match "<\\(section\\|article\\)[^>]*data-buffer=\"\\([^\"]*\\)\"" page start)
+      (push (match-string 2 page) names)
+      (setq start (match-end 0)))
+    (delete-dups (nreverse names))))
+
+(defun yeah-check--fail (format &rest args)
+  "Remember a failure of this check."
+  (push (apply #'format format args) yeah-check--failures))
+
+(defun yeah-check--label (file)
+  "Return the name of the directory of FILE, or \"index\" at the root."
+  (let ((dir (file-name-directory file)))
+    (if dir
+        (file-name-nondirectory (directory-file-name dir))
+      "index")))
+
+(defun yeah-check--page-tabs (file expected selected)
+  "Check the site tabs of FILE against EXPECTED and SELECTED."
+  (let ((page (yeah-check--page file))
+        (label (yeah-check--label file)))
+    (when (string-empty-p page)
+      (yeah-check--fail "the page %s is not to be read" file))
+    (let ((tabs (yeah-check--site-tabs page)))
+      (unless (= (length tabs) 3)
+        (yeah-check--fail "%s: the tab bar carries %d site tabs, not 3"
+                          label (length tabs)))
+      (when (equal (mapcar (lambda (tab) (cdr (assq 'buffer tab))) tabs)
+                   (mapcar #'car expected))
+        (cl-loop for tab in tabs
+                 for (name . href) in expected
+                 do (unless (string= (cdr (assq 'href tab)) href)
+                      (yeah-check--fail "%s: the tab %s points at %s, not at %s"
+                                        label name (cdr (assq 'href tab)) href)))
+        (let ((chosen (mapcar (lambda (tab) (cdr (assq 'buffer tab)))
+                              (cl-remove-if-not
+                               (lambda (tab) (string= (cdr (assq 'selected tab)) "true"))
+                               tabs))))
+          (unless (equal chosen (list selected))
+            (yeah-check--fail "%s: the selected site tab is %s, not %s"
+                              label (or (car chosen) "none") selected))))
+      (let ((menu (yeah-check--menu page "buffers")))
+        (when (string-empty-p menu)
+          (yeah-check--fail "%s: the page has no Buffers menu" label))
+        (dolist (name (mapcar #'car expected))
+          (unless (string-match-p (concat ">\\*" (regexp-quote (substring name 1 -1)) "\\*</a>") menu)
+            (yeah-check--fail "%s: the Buffers menu does not list %s" label name)))
+        (dolist (name (yeah-check--buffers-of page))
+          (unless (string-match-p (concat ">\\*" (regexp-quote (substring name 1 -1)) "\\*</a>") menu)
+            (yeah-check--fail "%s: the Buffers menu does not list the window %s" label name))))
+      (let ((file-menu (yeah-check--menu page "file")))
+        (dolist (page-href '("../" "journal/" "comparisons/" "../journal/" "../comparisons/"))
+          (when (string-match-p (concat "href=\"" (regexp-quote page-href) "\"") file-menu)
+            (yeah-check--fail "%s: the File menu turns the page %s" label page-href)))))))
+
+;; The three pages, their site tabs and the tab of the page itself.
+(yeah-check--page-tabs "index.html"
+                       '(("*scratch*" . "#top")
+                         ("*journal*" . "journal/")
+                         ("*compare*" . "comparisons/"))
+                       "*scratch*")
+(yeah-check--page-tabs "journal/index.html"
+                       '(("*scratch*" . "../")
+                         ("*journal*" . "#top")
+                         ("*compare*" . "../comparisons/"))
+                       "*journal*")
+(yeah-check--page-tabs "comparisons/index.html"
+                       '(("*scratch*" . "../")
+                         ("*journal*" . "../journal/")
+                         ("*compare*" . "#top"))
+                       "*compare*")
+
+;; The footer of the main page: the map without the metaphor.
+(let ((page (yeah-check--page "index.html")))
+  (unless (string-match-p "<a href=\"comparisons/\">Comparison</a>" page)
+    (yeah-check--fail "index: the footer has no Comparison"))
+  (unless (string-match-p "<a href=\"#bench\">Benchmark</a>" page)
+    (yeah-check--fail "index: the footer Benchmark does not point at #bench"))
+  (when (string-match-p "<a href=\"https://github\\.com/11111000000/yeah/blob/main/bench/README\\.md\"[^>]*>Benchmark</a>" page)
+    (yeah-check--fail "index: the footer Benchmark still points at GitHub"))
+  (let ((primary (let ((start 0)
+                       (count 0))
+                   (while (string-match "class=\"button button--primary\"" page start)
+                     (setq count (1+ count)
+                           start (match-end 0)))
+                   count)))
+    (unless (= primary 1)
+      (yeah-check--fail "index: the hero carries %d primary buttons, not 1" primary))))
+
+(dolist (failure (nreverse yeah-check--failures))
+  (message "site-frame: %s" failure))
+(if yeah-check--failures
+    (kill-emacs 1)
+  (message "site-frame: the three pages are one frame")
+  (kill-emacs 0))
+
+;;; check-site-frame.el ends here.

@@ -290,32 +290,43 @@ html { scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track); scrollbar
 .menu { position: relative; flex: none; display: flex; align-items: stretch; }
 
 .menu__title {
+  display: flex;
+  align-items: center;
   padding-inline: 0.6rem;
   color: var(--menu-fg);
   font-family: var(--font-mono);
   font-size: 0.82rem;
   white-space: nowrap;
+  list-style: none;
+  cursor: default;
+  user-select: none;
 }
+.menu__title::-webkit-details-marker { display: none; }
 .menu__title:hover,
-.menu.is-open .menu__title { background: var(--menu-hover); }
+.menu[open] .menu__title { background: var(--menu-hover); }
+.menu__title:focus-visible {
+  outline: 2px solid var(--face-link);
+  outline-offset: -2px;
+}
 .menu__title .mnemonic { text-decoration: underline; text-underline-offset: 0.15em; }
 
 /* The list of a menu is fixed to the viewport and placed by the script:
    the menu bar scrolls sideways on a narrow frame, and a list that is
-   inside the scroller would be cut off by it. */
+   inside the scroller would be cut off by it.  The list is the content of
+   a <details>, so the browser keeps it closed on its own; without
+   JavaScript it opens under the menu bar, at the left of the frame, and
+   every item of it is a real link. */
 .menu__list {
   position: fixed;
   z-index: 60;
-  top: 0;
+  top: var(--h-menu);
   left: 0;
   min-width: 15rem;
   padding: 0.25rem 0;
   border: 1px solid var(--face-divider);
   background: var(--face-default-bg);
   box-shadow: 0 6px 18px rgb(0 0 0 / 0.18);
-  display: none;
 }
-.menu.is-open .menu__list { display: block; }
 
 .menu__list a,
 .menu__list button {
@@ -413,6 +424,22 @@ html { scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track); scrollbar
   color: var(--face-default-fg);
   font-weight: 700;
   box-shadow: 0 -1px 0 0 var(--face-default-bg), 0 1px 0 0 var(--face-default-bg);
+}
+
+section[data-buffer] {
+  scroll-margin-top: calc(var(--chrome-top) + 1rem);
+}
+
+.tab--sep {
+  flex: none;
+  align-self: stretch;
+  width: 1px;
+  margin: 0.25rem 0.15rem;
+  background: var(--face-divider);
+}
+
+.tab--site {
+  font-weight: 600;
 }
 
 .tab--new {
@@ -629,6 +656,19 @@ code {
   flex-wrap: wrap;
   gap: 0.7rem;
   margin-top: 2rem;
+}
+
+.hero__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.1rem;
+  margin-top: 0.9rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+}
+
+.hero__links a {
+  color: var(--face-link);
 }
 
 /* The one-breath answer of the first screen: what the thing is, and what
