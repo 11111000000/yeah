@@ -1,0 +1,27 @@
+{
+  "id": "wave-i89",
+  "title": "the idle refresh of an unchanged session projects nothing",
+  "intent": "The measure of 2026-12-11: one pass of `yeah-ui-view' over the 26 425 records of the long session of 2026-12-09 costs 0.7 s on this host, and the refresh timer of a session buffer fires every 0.5 s (`yeah-product-refresh-interval') whether the session moved or not -- a session that gained no record was projected again from scratch for nothing, and the cost of the projection grows with the session, so the idle burn grew with every turn.  The wave makes the refresh project only when the session moved: a new session object, or a record count that differs from the pair the last projection rendered.  A session that holds its records stands still, and the timer that fires on it costs one list length.",
+  "touches": [
+    "lib/yeah-product.el",
+    "spec.json",
+    "tests/unit/test-yeah-product.el",
+    "tests/checks/check-the-refresh-of-an-unchanged-session-is-skipped.el",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "waves/wave-i89.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-refresh-of-an-unchanged-session-is-skipped.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [
+    "the-refresh-of-an-unchanged-session-is-skipped"
+  ],
+  "commitment": [],
+  "objection": "The first objection: a record is not the only thing the view shows -- a pending approval or a mode change could appear without a record.  The answer: every user-visible state of the session arrives as a record -- the approvals, the mode changes, the queue events, the todos -- so the record count moves with everything the projection could change; the compaction that replaces records moves the count too.  The second objection: the per-change cost stays O(session) -- the projection is still rebuilt from scratch on every real change.  The answer: honest -- the wave removes the idle burn, not the per-change cost; the incremental projection (a view that applies the delta) is the next wave on that road, and the measure of 0.7 s per pass is the number that decides whether it is owed.",
+  "refuted_by": "the refresh of a session that holds its records projects the view again, or a refresh after a record does not project, or a compaction leaves the view stale",
+  "note": "Measurements.  The check: green in 0.38 s -- the first refresh projects once, the unchanged refresh projects nothing, the refresh after an appended record projects once.  The control (the sed that makes the helper see every session as moved) turns it red in 0.38 s.  The unit suite of the file: 26 of 26 green.  The bench of 2026-12-11: 3 passes of yeah-ui-view over 26 425 records took 2.2 s -- one pass 0.7 s; the parse of the same journal file, 10.1 MB, took 0.3 s.",
+  "made_by": "codex"
+}

@@ -56,6 +56,17 @@ The journal view stays raw: it is the audit of what was recorded."
   :type 'boolean
   :group 'yeah-journal)
 
+(defcustom yeah-journal-tool-result-max-chars 65536
+  "Maximum characters of one tool result the journal block displays.
+A result past the bound is shown as its head and its tail with a note
+between them; the record of the session keeps the whole result, and
+`journal-query' reads it.  The report of 2026-12-11 from Igor Bykov
+froze an interactive session on the read of a half-megabyte diff: the
+display carried every byte of every result of every refresh, and the
+screen of the person is not a store -- the record is."
+  :type 'integer
+  :group 'yeah-journal)
+
 (defcustom yeah-journal-spinner t
   "Show an animated indicator and the elapsed time while the run works.
 The indicator lives in the header line and stops when the run stops.
@@ -193,10 +204,30 @@ in the chat view (`TAB' shows them)."
                (format "\n%sArguments: %S" prefix args)
              "")
            (if (and result (not (equal result "")))
-               (format "\n%s%s" prefix result)
+               (format "\n%s%s" prefix
+                       (yeah-journal--display-result result prefix))
              ""))))
     (concat heading
             (propertize details 'face 'yeah-faces-output))))
+
+(defun yeah-journal--display-result (result prefix)
+  "Return the display text of a tool RESULT at PREFIX indentation.
+A result past `yeah-journal-tool-result-max-chars' keeps its head and
+its tail, and a note between them names what the session record keeps
+whole: the display holds what the person looks at, the record holds
+what the truth is."
+  (if (or (<= yeah-journal-tool-result-max-chars 0)
+          (<= (length result) yeah-journal-tool-result-max-chars))
+      result
+    (let* ((head (max 1 (* 3 (/ yeah-journal-tool-result-max-chars 4))))
+           (tail (max 0 (- yeah-journal-tool-result-max-chars head)))
+           (elided (- (length result) head tail))
+           (note (format "\n%s... %d characters elided here; the record of the session keeps the whole result and `journal-query' reads it"
+                         prefix elided)))
+      (concat (substring result 0 head)
+              note
+              (and (> tail 0)
+                   (substring result (- (length result) tail)))))))
 
 (defun yeah-journal--render-approval (approval &optional level)
   "Return the rendered text of APPROVAL as an outline heading at LEVEL."

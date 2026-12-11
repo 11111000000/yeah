@@ -4672,3 +4672,74 @@ bash tests/checks/check-every-control-reaches-its-subject.sh
 # control-reach: 53 controls, every one reaches its subject (31 files in the copy)
 # exit 0
 ```
+
+## The freeze on a large read — the audit that the report of Igor Bykov asked for (2026-12-11)
+
+The report of 2026-12-11 (Igor Bykov): an attached session read a
+half-megabyte diff, the interface froze — the timer stopped, the
+keyboard and the mouse of Emacs answered nothing — and came back after
+some ten minutes.  The audit of the same day measured the bounds the
+kernel held, the suspects the report named, and the four repairs of the
+waves i86-i89.  Every number below carries its command.
+
+**The bounds the kernel already held** (read from the tree of
+2026-12-11): the read of a file past `yeah-files-read-max-bytes`
+(8 MiB) is a window (wave i55); the context of the model is bounded by
+`yeah-result-output-limit` (32768 characters) — the 25955 input tokens
+of the reported turn agree with it; the read of a live buffer carried
+**no** byte bound at all (the gap wave i86 closes).
+
+**Suspect one, killed: the markdown fontify of the journal.**  The
+fontify path silently does nothing on this host — markdown-mode is not
+installed anywhere under `~/.emacs.d` (measured: `find
+/home/az/.emacs.d -maxdepth 3 -name markdown-mode.el` answers nothing),
+and `yeah-markdown-available-p` answers nil:
+
+```sh
+emacs -Q --batch -L lib -l yeah-markdown \
+  --eval '(message "available-p: %S" (yeah-markdown-available-p))'
+# available-p: nil
+```
+
+**Suspect two, killed: the journal render of one huge block.**  The
+batch bench on a synthetic 500 387-byte diff (4660 lines,
+`/tmp/bench-diff-500k.txt` of the audit):
+
+```sh
+# emacs -Q --batch, journal append/replace/fold bench of 2026-12-11
+# append+fold 500KB: 0.01 s, buffer 500423 chars
+# replace+fold 500KB: 0.01 s
+# 10x replace+fold: 0.15 s
+```
+
+**The cost that grows with the session: the projection per refresh.**
+The journal of the long session of 2026-12-09 (session-59, 10.1 MB,
+26 425 records) parsed in 0.3 s; three passes of `yeah-ui-view` over it
+took 2.2 s — one pass **0.7 s** — while the refresh timer of a session
+buffer fires every 0.5 s (`yeah-product-refresh-interval`, the default):
+
+```sh
+# emacs -Q --batch over session-59-68cf7.jsonl, 2026-12-11
+# parsed 26425 records in 0.3s
+# 3x yeah-ui-view over 26425 records: 2.2s (one pass 0.7s)
+```
+
+**The four repairs and their controls** (measured on the tree of this
+wave, all green before the control, red under it):
+
+```sh
+./scripts/dev check tests/checks/check-buffer-read-windows-a-large-buffer.el
+./scripts/dev check tests/checks/check-an-approval-answers-from-fresh-input-only.el
+./scripts/dev check tests/checks/check-the-display-of-a-tool-result-is-bounded.el
+./scripts/dev check tests/checks/check-the-refresh-of-an-unchanged-session-is-skipped.el
+# green: 0.18 s / 0.26 s / 0.25 s / 0.38 s
+# red under the controls: the window off, the discard off,
+# the bound off, the helper that sees every session as moved
+```
+
+What the audit could not measure from the agent host: the live
+redisplay of a huge folded block (no X display is attached there) —
+that measurement stays open in `docs/PLAN.md` §17.1, with the
+`main-thread-stall` record and the incremental projection.  The
+end-to-end question the report asked lives on the bench task
+`read-large-diff` of `parity-set-v3`.

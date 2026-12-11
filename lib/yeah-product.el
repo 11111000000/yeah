@@ -75,6 +75,13 @@ and a tool that writes into the journal of the run, needs no question.")
 (defvar-local yeah-product--refresh-timer nil
   "Timer refreshing this Yeah session buffer.")
 
+(defvar-local yeah-product--projection nil
+  "The (SESSION . RECORD-COUNT) the last projection rendered.
+The projection of a long session is real work -- one pass over 26 425
+records measured 0.7 s on 2026-12-11 -- and the refresh timer fires
+whether the session moved or not: a session that holds the records it
+held before renders the same view again for nothing.")
+
 (defvar-local yeah-product--profile nil
   "Permission profile of the current Yeah session.")
 
@@ -199,20 +206,41 @@ PROFILE and ROOT enrich the session metadata without changing the journal."
     (when (buffer-live-p buffer)
       (with-current-buffer buffer
         (let ((journal yeah-journal--current))
+          (setq yeah-product--projection
+                (when-let* ((session (and yeah-product--control
+                                          (yeah-control-session
+                                           yeah-product--control))))
+                  (cons session
+                        (length (yeah-session-records session)))))
           (yeah-journal-full-render
            journal (yeah-product--view yeah-product--control
                                          yeah-product--profile
                                          yeah-product--root)))))))
+
+(defun yeah-product--session-moved-p (session)
+  "Return non-nil when SESSION changed its records since the last view.
+The cache of the projection lives in `yeah-product--projection': the
+pair of the session object and the count of the records its view
+rendered last.  A new session object moves; a session whose record
+count changed moved; a session that holds its records stands still."
+  (let ((count (length (yeah-session-records session))))
+    (not (and (eq session (car yeah-product--projection))
+              (eql count (cdr yeah-product--projection))))))
 
 (defun yeah-product--refresh ()
   "Refresh the current session buffer when its journal changed."
   (let ((control yeah-product--control)
         (journal yeah-journal--current))
     (when (and control journal)
-      (yeah-journal-update
-       journal (yeah-product--view control
-                                   yeah-product--profile
-                                   yeah-product--root)))))
+      (when-let* ((session (yeah-control-session control)))
+        (when (yeah-product--session-moved-p session)
+          (setq yeah-product--projection
+                (cons session
+                      (length (yeah-session-records session))))
+          (yeah-journal-update
+           journal (yeah-product--view control
+                                       yeah-product--profile
+                                       yeah-product--root)))))))
 
 (defun yeah-product-refresh ()
   "Refresh the current Yeah session buffer."

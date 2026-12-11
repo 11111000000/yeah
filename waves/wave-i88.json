@@ -1,0 +1,27 @@
+{
+  "id": "wave-i88",
+  "title": "the display of a tool result carries a bound",
+  "intent": "The report of 2026-12-11 from Igor Bykov froze an attached session on the read of a half-megabyte diff.  The road of the model was already bounded -- `yeah-result-output-limit' keeps an oversized answer out of the context -- but the display of the journal carried every byte of every result of every refresh: the blocks of the journal held their full text (yeah-journal.el renders the whole result, and the block cache stores it), the projection compared them whole, and the screen of the person held what the record already held.  The wave gives the display a bound of its own: a result past `yeah-journal-tool-result-max-chars' (65536 characters by default) is shown as its head and its tail with a note between them that names the session record as the place the whole result lives and names `journal-query' as the road to it; a result under the bound is displayed whole, and a bound of zero keeps the display raw.",
+  "touches": [
+    "lib/yeah-journal.el",
+    "spec.json",
+    "tests/unit/test-yeah-journal.el",
+    "tests/checks/check-the-display-of-a-tool-result-is-bounded.el",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "waves/wave-i88.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-display-of-a-tool-result-is-bounded.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [
+    "the-display-of-a-tool-result-is-bounded"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the person loses the middle of the result on the screen and may judge the run on half the truth.  The answer: the note names the record and `journal-query' -- the whole result is one tool call away, and the display of 65 536 characters is already more than a screen holds; the bound moves the overflow from the thread of the interface to the road that was built for it.  The second objection: the equal-comparison of the blocks still costs the elided text once per view -- the elided block changes only when the elision changes, so the render settles instead of churning.  The answer: yes, and that is the point -- the churn of a half-megabyte string per refresh was the cost the report paid.",
+  "refuted_by": "the display of a result past the bound carries every byte, or a small result is elided, or the note names no road to the record",
+  "note": "Measurements.  The check: green in 0.25 s -- the elision keeps head and tail and names the record, the small result stays whole, the bound of zero keeps the display raw.  The control (the sed that makes the bound pass everything) turns it red in 0.24 s.  The unit suite of the file: 26 of 26 green.  The bench of 2026-12-11: the journal render of a 500 387-byte block costs 0.01 s in batch -- the display of one block was never the whole cost; the cost was every refresh of every block the session held.",
+  "made_by": "codex"
+}

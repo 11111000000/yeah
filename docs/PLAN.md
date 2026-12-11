@@ -529,6 +529,68 @@ records).  The open work, in order:
   boundary that opens the Cyrillic suffix, so the English planning and
   the mid-word cut head of the live session do not travel again.
 
+**The freeze on a large read (the live report of 2026-12-11, Igor Bykov).**
+
+The report: an interactive session of the attached placement read a
+half-megabyte diff, the timer of the interface stopped, the keyboard and
+the mouse of Emacs answered nothing (the final reading of the person:
+only Emacs was dead), and after some ten minutes the session came back
+and finished its answer.  The reading is the report itself plus the
+session journals of the day; the exact frozen session left no journal
+of its own -- the freeze of the one thread the interface has writes no
+record while it holds.  The measurement the kernel owes this report:
+a live (not batch) measurement of the redisplay of a huge folded block
+is still open -- no X display is attached to the agent host, and the
+batch benches below cannot see a screen.
+
+The bounds the kernel held before the waves of this block: the read of
+a file past 8 MiB is a window (wave i55), the output of a job past
+256 KiB is a tail (wave i61), the context of the model is bounded by
+`yeah-result-output-limit` (32768 characters -- the 25955 input tokens
+of the report's turn agree with it).  The audit of the same day found
+what the bounds did not cover:
+
+- the read of a *live buffer* carried no byte bound at all: a limit of
+  lines bounds nothing when the lines themselves hold the megabytes.
+  **Repaired on 2026-12-11 (wave i86).**  A buffer-read past
+  `yeah-emacs-buffer-read-max-bytes` (8 MiB by default) is a window of
+  its first bytes, cut at a whole line, with the metadata and the note
+  that name the window; a line longer than the window is answered by
+  its first bytes.
+- the approval view opened on whatever input the machine held: a
+  keystroke struck blind during a freeze -- the person pressed the
+  session-grant key and could not tell whether it landed -- could
+  answer the question that opened next.  **Repaired on 2026-12-11
+  (wave i87).**  The open of an approval discards the input that
+  predates it: a question is answered only from fresh input.
+- the display of the journal carried every byte of every result of
+  every refresh (the record already held it; the screen is not a
+  store).  **Repaired on 2026-12-11 (wave i88).**  A result past
+  `yeah-journal-tool-result-max-chars` (65536 characters by default)
+  is displayed as its head and its tail with a note that names the
+  record and `journal-query`.
+- the refresh timer of a session buffer projected the whole session
+  every 0.5 s whether the session moved or not; one pass over the
+  26 425 records of the long session of 2026-12-09 measured 0.7 s.
+  **Repaired on 2026-12-11 (wave i89).**  The refresh projects only
+  when the session moved: a new session object, or a record count that
+  differs from the last projection.
+
+What stays open on this report:
+
+- the live redisplay measurement (a screen is owed to it) and the
+  `main-thread-stall` record: a stall the kernel survived should name
+  its duration in the journal at the moment of recovery, so the next
+  freeze report carries numbers instead of minutes of silence;
+- the incremental projection: the refresh of wave i89 skips the idle
+  burn, but a real change still rebuilds the view from all records --
+  the 0.7 s per pass is the number that decides whether that wave is
+  owed;
+- the double `call finish` the person read was the echo of the model,
+  not a second nudge -- the ladder of waves i83-i85 already bounds the
+  road; the bench task `read-large-diff` of `parity-set-v3` carries the
+  end-to-end question the report asked.
+
 **The internal sandbox (new process, decided 2026-12-08).**
 
 The owner chose the separate-process direction (§13, decided

@@ -1,0 +1,27 @@
+{
+  "id": "wave-i86",
+  "title": "the read of a live buffer carries the byte window the read of a file carries",
+  "intent": "The report of 2026-12-11 from Igor Bykov: an attached session froze while it read a half-megabyte diff -- the timer stopped, the keyboard answered nothing, and the person waited out the freeze.  The read tool has carried a window since wave i55, but its sibling `buffer-read' had no byte bound at all: a limit of lines bounds nothing when the lines themselves hold the megabytes, and the live buffers of the editor are exactly where the big texts live.  The wave gives the live-buffer read the rule the file read carries: a buffer larger than `yeah-emacs-buffer-read-max-bytes' (8 MiB by default) is a window of its first bytes, cut at a whole line, with the metadata that names the window and the note the model reads; a line that is itself longer than the window is answered by its first bytes -- the bound beats the aesthetics of a whole line.",
+  "touches": [
+    "lib/yeah-emacs.el",
+    "spec.json",
+    "tests/unit/test-yeah-emacs.el",
+    "tests/checks/check-buffer-read-windows-a-large-buffer.el",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "waves/wave-i86.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-buffer-read-windows-a-large-buffer.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [
+    "buffer-read-carries-a-byte-window"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the window of a buffer read breaks the tick-guarded edit -- the model reads part of the buffer and edits what it never saw.  The answer: the window carries the same note the file window carries, and the tick answers for the buffer, not for the answer; an edit of a windowed read is the risk the edit permission already names.  The second objection: 8 MiB is no bound for a half-megabyte diff -- the freeze survived it.  The answer: honest -- the window is the same rule, not the cure of that freeze; the cures of the report of 2026-12-11 are the display bound of wave i88, the refresh skip of wave i89 and the stall record of the work the plan holds, and the window closes the one road that carried no bound at all.",
+  "refuted_by": "a buffer-read past the bound returns the whole buffer, or a windowed answer carries no note, or the unit suite of the file read breaks",
+  "note": "Measurements.  The check: green in 0.18 s -- the windowed read, the whole read, the line-longer-than-the-window read.  The control (the sed that turns the window application off) turns it red in 0.17 s with three failures: the windowed read is not bounded, does not say it is truncated, and the line past the bound is not answered by its first bytes.  The unit suite of the file: 11 of 11 green.",
+  "made_by": "codex"
+}
