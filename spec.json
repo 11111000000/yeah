@@ -8935,7 +8935,7 @@
       ],
       "falsifier": "a file names a version that differs from the VERSION file, or a place carries a version newer than the source, or scripts/dev version prints something else",
       "register": "fact",
-      "control": "sed -i 's/v0\\.10\\.2/v0.10.3/' README.md",
+      "control": "sed -i 's/v[0-9][0-9]*\\.[0-9][0-9]*\\.[0-9][0-9]*/v9.9.9/' README.md",
       "waiver": null
     },
     {
