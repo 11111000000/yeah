@@ -614,7 +614,15 @@ list:
   (wave i65, the binary refusal of `read`; wave i66, the text layer of
   the wire; wave i67, the journal binding of a todo call on every
   permission path; wave i68, the answer and its language in the system
-  prompt).
+  prompt).  The reading of 2026-12-11
+  (`docs/SESSION-REVIEW-2026-12-11.md`, session-2-e8ed40) adds the next
+  layer: the prompt rule cannot turn the prose of glm-5.3 out of its
+  thinking channel (the content channel of that shape carries an empty
+  string or one stray character), and the kernel counts a `finish`
+  call as an answer, so three runs ended `completed` with zero
+  delivered words and finish summaries that claimed delivery.  The
+  kernel stamp and the delivery guarantee are open work in
+  `docs/PLAN.md` §17.1.
 - **The turn.** A message that reports a finished work and announces the
   next step reads as a result, and the harness does not see the plan in it.
   The verdict of a run that only talked is no longer a flat failure: since
