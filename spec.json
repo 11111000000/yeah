@@ -8767,6 +8767,90 @@
       "register": "judgment",
       "control": "sed -i 's/at least 20 of 24 tasks and at least/at least 24 of 24 tasks and at least/' bench/README.md",
       "waiver": null
+    },
+    {
+      "id": "the-body-of-a-skill-is-bounded",
+      "text": "the load of a skill reads a window of yeah-skill-body-max-bytes bytes after the frontmatter, keeps whole lines, says in the body the model reads when it cut one, and a skill under the bound loads whole and is not named cut",
+      "scope": [
+        "lib/yeah-skill.el",
+        "tests/checks/check-the-body-of-a-skill-is-bounded.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "low",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-body-of-a-skill-is-bounded.el" }
+      ],
+      "falsifier": "the body of a large skill is not bounded, or the cut is not named in the body or the header, or a small skill is cut or named cut",
+      "register": "fact",
+      "control": "sed -i 's/(truncated (> size stop))/(truncated nil)/' lib/yeah-skill.el",
+      "waiver": null
+    },
+    {
+      "id": "a-trickling-provider-ends-at-its-total-bound",
+      "text": "a provider wait is bounded by its whole life as well as by its silence: the total bound of yeah-gptel-request-total-timeout seconds is armed when a wait starts, is not reset by the chunks of the stream, is paused while the tools of the model run, and a provider that trickles without going silent is aborted at it with a reason that names the whole life of the wait",
+      "scope": [
+        "lib/yeah-gptel.el",
+        "tests/checks/check-a-trickling-provider-ends-at-its-total-bound.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-a-trickling-provider-ends-at-its-total-bound.el" }
+      ],
+      "falsifier": "a trickling provider holds the request past its total bound, or the abort names no reason, or a bound of zero still bounds, or the transport is not aborted",
+      "register": "fact",
+      "control": "sed -i 's/(when (and total-bound new-leg)/(when nil/' lib/yeah-gptel.el",
+      "waiver": null
+    },
+    {
+      "id": "every-whole-read-in-lib-is-registered",
+      "text": "every read of a file in lib/ that names no byte window is a registered decision: the registry of the check names the module, the number of its whole reads and the reason each is accepted, a new whole read that nobody registered turns the check red, and a registry entry whose read is gone turns it red too",
+      "scope": [
+        "lib/",
+        "tests/checks/check-every-whole-read-in-lib-is-registered.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-every-whole-read-in-lib-is-registered.el" }
+      ],
+      "falsifier": "a module of lib/ holds a whole read the registry does not name, or the registry names a count a module does not hold",
+      "register": "fact",
+      "control": "sed -i 's/file nil start (if truncated stop size))/file)/' lib/yeah-skill.el",
+      "waiver": null
+    },
+    {
+      "id": "the-doctor-names-the-memory-of-the-cgroup",
+      "text": "the doctor names the memory of the cgroup of this Emacs: the current use, the high bound and the max, read from the cgroup filesystem of the process, with an action when the room is near its high bound and the honest answer of unavailability when the cgroup is not readable",
+      "scope": [
+        "lib/yeah-doctor-ui.el",
+        "tests/checks/check-the-doctor-names-the-memory-of-the-cgroup.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "low",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-doctor-names-the-memory-of-the-cgroup.el" }
+      ],
+      "falsifier": "the report of the doctor names no cgroup, or a room near its high bound is not an action, or the numbers of the room are wrong",
+      "register": "fact",
+      "control": "python3 -c \"import pathlib; t = pathlib.Path('lib/yeah-doctor-ui.el').read_text(); s = t.index('      (let ((report (yeah-doctor-ui--cgroup-report)))'); e = t.index('(add \\\"Icons\\\"', s); pathlib.Path('lib/yeah-doctor-ui.el').write_text(t[:s] + t[e:])\"",
+      "waiver": null
     }
   ]
 }

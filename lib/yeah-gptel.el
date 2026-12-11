@@ -127,6 +127,19 @@ seconds exactly like its senior."
   :type '(alist :key-type string :value-type integer)
   :group 'yeah-gptel)
 
+(defcustom yeah-gptel-request-total-timeout 600
+  "Seconds one provider wait may last from its ask to its settle, or zero for none.
+The silence bound follows the activity of the provider, and a provider
+that trickles a byte at a time never goes silent: the audit of
+2026-12-11 named the shape -- a stream that resets the silence bound
+with every chunk can hold the run until its deadline.  This bound
+follows the calendar instead: it is armed when a wait starts, it is not
+reset by the chunks of the stream, and it is paused while the tools of
+the model run, exactly like the silence bound.  When it fires, the
+request is aborted and the reason names the whole life of the wait."
+  :type 'integer
+  :group 'yeah-gptel)
+
 (defun yeah-gptel--timeout-bound (model-name)
   "Return the bound of one request for MODEL-NAME, or nil for none.
 The bound is the seconds of the first entry of
@@ -139,8 +152,17 @@ answers for no bound at all."
                                   (stringp model-name)
                                   (string-match-p regexp model-name)))
                            yeah-gptel-request-timeout-alist))
-                      yeah-gptel-request-timeout)))
+                     yeah-gptel-request-timeout)))
     (and (numberp seconds) (> seconds 0) seconds)))
+
+(defun yeah-gptel--total-bound (_model-name)
+  "Return the total-life bound of one provider wait of MODEL-NAME.
+The bound is one number for every model today; the argument keeps the
+shape of `yeah-gptel--timeout-bound' so a per-model table can join it
+without touching its callers."
+  (and (numberp yeah-gptel-request-total-timeout)
+       (> yeah-gptel-request-total-timeout 0)
+       yeah-gptel-request-total-timeout))
 
 (defun yeah-gptel--require-gptel (what)
   "Signal `user-error' unless gptel is available, naming WHAT wanted it."
@@ -452,15 +474,17 @@ answer travels as it arrives: it is the road, not the answer."
     (let* ((buffer (current-buffer))
           (settled nil)
           (timer nil)
+          (total-timer nil)
           (settle-timer nil)
           (pending-answer nil)
           (chunks nil)
           (bound (yeah-gptel--timeout-bound model-name))
+          (total-bound (yeah-gptel--total-bound model-name))
           (reason (and bound
                        (format "the provider did not answer within %s seconds"
                                bound))))
       (let* ((arm
-             (lambda ()
+             (lambda (&optional new-leg)
                (when bound
                  (when timer (cancel-timer timer))
                  (setq timer
@@ -470,6 +494,7 @@ answer travels as it arrives: it is the road, not the answer."
                           (unless settled
                             (setq settled t)
                             (when timer (cancel-timer timer))
+                            (when total-timer (cancel-timer total-timer))
                             (funcall callback
                                      (cons 'error reason)
                                      (yeah-gptel--stalled-request-info
@@ -477,9 +502,29 @@ answer travels as it arrives: it is the road, not the answer."
                             (ignore-errors
                               (when (and (fboundp 'gptel-abort)
                                          (buffer-live-p buffer))
+                                (gptel-abort buffer))))))))
+               (when (and total-bound new-leg)
+                 (when total-timer (cancel-timer total-timer))
+                 (setq total-timer
+                       (run-at-time
+                        total-bound nil
+                        (lambda ()
+                          (unless settled
+                            (setq settled t)
+                            (when timer (cancel-timer timer))
+                            (let ((why (format
+                                        "the provider did not finish within %s seconds"
+                                        total-bound)))
+                              (funcall callback
+                                       (cons 'error why)
+                                       (yeah-gptel--stalled-request-info
+                                        why chunks model-name)))
+                            (ignore-errors
+                              (when (and (fboundp 'gptel-abort)
+                                         (buffer-live-p buffer))
                                 (gptel-abort buffer))))))))))
             (deliver
-             (lambda (response info)
+            (lambda (response info)
                (unless settled
                  (cond
                   ((and stream (stringp response))
@@ -518,11 +563,15 @@ answer travels as it arrives: it is the road, not the answer."
                    ;; live run of 2026-12-09 answered "read
                    ;; https://example.com" with an empty answer four times
                    ;; over and never ran the fetch the model had asked for.
-                   (when settle-timer
-                     (cancel-timer settle-timer)
-                     (setq settle-timer nil))
-                   (when timer (cancel-timer timer))
-                   (let* ((text (or pending-answer
+                  (when settle-timer
+                    (cancel-timer settle-timer)
+                    (setq settle-timer nil))
+                  (when timer (cancel-timer timer))
+                  ;; The tools of the model hold the floor now: both
+                  ;; bounds pause, and the continuation that carries the
+                  ;; result arms them again.
+                  (when total-timer (cancel-timer total-timer))
+                  (let* ((text (or pending-answer
                                      (and stream chunks
                                           (apply #'concat
                                                  (nreverse
@@ -533,7 +582,7 @@ answer travels as it arrives: it is the road, not the answer."
                              (if (functionp (nth 2 call))
                                  (list (nth 0 call) (nth 1 call)
                                        (lambda (&rest args)
-                                         (funcall arm)
+                                         (funcall arm t)
                                          (apply (nth 2 call) args)))
                                call))
                            (cdr response))))
@@ -557,7 +606,14 @@ answer travels as it arrives: it is the road, not the answer."
                   ((and (consp response)
                         (memq (car response) '(reasoning tool-result)))
                    (when timer (cancel-timer timer))
-                   (funcall arm)
+                   ;; The result of a tool begins a new provider wait:
+                   ;; the total bound starts over with it.  A reasoning
+                   ;; chunk is the same wait still writing: the total
+                   ;; bound keeps running: the reset of the silence bound
+                   ;; by the chunks of a stream is exactly what a
+                   ;; trickling provider plays, and the total bound is the
+                   ;; bound that does not follow it.
+                   (funcall arm (eq (car response) 'tool-result))
                    (yeah-gptel--callback callback response info model-name))
                   (t
                    (when timer (cancel-timer timer))
@@ -595,14 +651,17 @@ answer travels as it arrives: it is the road, not the answer."
                                     (setq settle-timer nil)
                                     (unless settled
                                       (setq settled t)
+                                      (when total-timer
+                                        (cancel-timer total-timer))
                                       (yeah-gptel--callback
                                        callback answer info model-name))))))
                        ;; No call of the model follows this answer: the
                        ;; answer is the answer.
                        (progn
                          (setq settled t)
+                         (when total-timer (cancel-timer total-timer))
                          (yeah-gptel--callback callback answer info model-name))))))))))
-        (funcall arm)
+        (funcall arm t)
         (yeah-gptel--install-reasoning-advice)
         (condition-case err
             (gptel-request prompt
@@ -615,6 +674,7 @@ answer travels as it arrives: it is the road, not the answer."
           (error
            (setq settled t)
            (when timer (cancel-timer timer))
+           (when total-timer (cancel-timer total-timer))
            (signal (car err) (cdr err))))))))
 
 (defun yeah-gptel-bind-tools (&optional buffer)

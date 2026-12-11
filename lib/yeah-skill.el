@@ -66,6 +66,16 @@ first ones in the order of their names."
   :type 'integer
   :group 'yeah-skill)
 
+(defcustom yeah-skill-body-max-bytes 65536
+  "Maximum bytes of the body of a skill that the load reads.
+The instructions of a skill are the text the model reasons about, and a
+body can be anything the person wrote: the load reads a window of this
+many bytes after the frontmatter, keeps whole lines, and says in the
+body itself when it cut one.  A value of zero bounds nothing and
+returns the load to the behaviour that read the whole file."
+  :type 'integer
+  :group 'yeah-skill)
+
 (defconst yeah-skill--frontmatter-keys
   '("name" "description" "license" "compatibility" "allowed-tools"
     "metadata")
@@ -263,13 +273,46 @@ The body of the skill is read here and nowhere else.  ROOT is the project
 root and DIRECTORIES the directories to search."
   (let ((header (yeah-skill-find name root directories)))
     (when header
-      (let ((file (plist-get header :file))
-            (end (or (plist-get header :header-end) 0)))
-        (with-temp-buffer
-          (insert-file-contents file)
-          (let ((text (buffer-substring-no-properties (point-min) (point-max))))
-            (plist-put header :body
-                       (string-trim (substring text end)))))))))
+      (let* ((file (plist-get header :file))
+             (end (or (plist-get header :header-end) 0))
+             (limit (max 1 yeah-skill-body-max-bytes))
+             (size (or (file-attribute-size (file-attributes file)) 0))
+             ;; The frontmatter end is a character position and the read
+             ;; needs a byte position: the bytes of the header text.  The
+             ;; header itself is bounded by the window the reader of the
+             ;; header already reads.
+             (start (with-temp-buffer
+                      (insert-file-contents file nil 0 16384)
+                      (string-bytes
+                       (buffer-substring-no-properties
+                        (point-min)
+                        (min (point-max) (+ (point-min) end))))))
+             (stop (+ start limit))
+             (truncated (> size stop))
+             (text (with-temp-buffer
+                     (insert-file-contents
+                      file nil start (if truncated stop size))
+                     (when (and truncated
+                                (> (buffer-size) 0)
+                                (not (eq (char-before (point-max)) ?\n)))
+                       ;; A cut in the middle of a line is a cut in the
+                       ;; middle of a word: the window keeps whole lines.
+                       (goto-char (point-max))
+                       (delete-region (line-beginning-position)
+                                      (point-max)))
+                     (buffer-substring-no-properties
+                      (point-min) (point-max)))))
+        (plist-put header :body
+                   (string-trim
+                    (if truncated
+                        (concat text
+                                (format
+                                 "\n\n[The body of the skill was cut at %d bytes.]"
+                                 limit))
+                      text)))
+        (when truncated
+          (plist-put header :body-truncated t))
+        header))))
 
 (defun yeah-skill-catalog (&optional root directories)
   "Return the catalog of the skills the model may see.

@@ -123,6 +123,20 @@ sources or dependencies. Never load code from that directory in Yeah.
 
 ## 5. Buffer and file safety
 
+- Every read of a file names its bound: the `read` tool windows a file past
+  eight mebibytes, the `grep` scan stops at sixty-four mebibytes, the
+  digest heads its documents, the body of a skill is a window, the
+  specification of the digest is guarded by a refusal, and the buffer of a
+  bash job is its tail while the job runs.  A whole-file read is a
+  registered decision: the check
+  `tests/checks/check-every-whole-read-in-lib-is-registered.el` holds the
+  registry of every read that names no bound, with the reason it is
+  accepted, and a new whole read that nobody registered turns it red.
+- The memory of the host is a shared room the harness does not own: the
+  cgroup of the service carries the rest of the orchestrator with it.  The
+  doctor names the room (`yeah-doctor-ui--cgroup-report`): the current
+  use, the high bound and the max of the cgroup of this Emacs, with an
+  action when the room is near its high bound.
 - Reads of a file that a buffer visits return its modification tick.  An edit
   compares the tick it is given with the tick of the buffer that visits the
   file; a tick for a file that no buffer visits could not have been read, so
