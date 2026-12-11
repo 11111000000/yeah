@@ -60,9 +60,10 @@ sources or dependencies. Never load code from that directory in Yeah.
   support.
 - The supported floor is Emacs 29.1. The stand of this host keeps the real
   Emacs of every supported version under `~/emacs-stands/` (29.4, 30.2, 31.1
-  and the master of 32.0.50); the claim `the-harness-runs-on-every-supported-emacs`
-  runs the byte-compilation and the unit tests on every one of them, and a
-  stand that is incomplete answers unknown, which is not pass.
+  and the master of 32.0.50); the claims `the-harness-runs-on-the-emacs-29-stand`
+  and its siblings for 30, 31 and 32 run the byte-compilation and the unit
+  tests on each of them, and a stand that is incomplete answers unknown for
+  its own version without hiding the verdict of the others, which is not pass.
 - gptel versions are pinned for contract testing. Internal gptel APIs are not
   assumed stable; the adapter fails explicitly on an unsupported contract.
 - `lexical-binding` is enabled in every Elisp file.
