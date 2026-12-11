@@ -7664,7 +7664,7 @@
     },
     {
       "id": "every-control-reaches-its-subject",
-      "text": "Every control of every active claim of spec.json reaches its subject: applied to a copy of the named files, it changes at least one of them",
+      "text": "Every control of every active claim of spec.json reaches its subject: applied to a copy of the files the controls name, a control changes at least one of them, and a control that pins a value of a past release does not survive the next one",
       "scope": [ "tests/checks/check-every-control-reaches-its-subject.sh" ],
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
