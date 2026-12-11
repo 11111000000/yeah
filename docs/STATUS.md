@@ -120,6 +120,15 @@ reading is still open is decided by `docs/PLAN.md` §17.1 (the
   `./scripts/dev check tests/checks/check-a-run-does-not-pay-for-a-repeat-it-already-holds.el`
   (green in 0.5 s with a fake bash of its own; the control that
   disables the guard turns it red with the repeat running again).
+- Delivered text means substance: an assistant-message of at least
+  `yeah-turn-delivery-min-text-chars` (32) characters counts as words
+  for the delivery guard; a stray first token -- the live session
+  session-2-b6f2e4 delivered the single character `T` over a full
+  answer composed in thinking -- is not words, and the guard refuses
+  the finish exactly as if nothing had been delivered.  Measured
+  2026-12-11:
+  `./scripts/dev check tests/checks/check-a-run-that-finishes-without-words-delivers-its-thinking.el`
+  (green in 0.5 s; the degenerate scenario is part of the check).
 - Consecutive journal updates coalesce into one pending flush: a
   burst of records holds one render.  Measured 2026-12-10:
   `./scripts/dev check tests/checks/check-journal-updates-are-coalesced.el`

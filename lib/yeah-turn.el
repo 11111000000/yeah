@@ -308,6 +308,18 @@ turns the guard off: a run that remembers nothing repeats everything."
   :type 'integer
   :group 'yeah)
 
+(defcustom yeah-turn-delivery-min-text-chars 32
+  "Characters an assistant-message must hold to count as delivered words.
+The content channel of a reasoning model can hand back a stray first
+token -- the live session of 2026-12-11 (session-2-b6f2e4) delivered
+the single character `T' over a full answer that lived in its thinking,
+and the guard of wave i75 counted the letter as words.  A message below
+the threshold is a degenerate delivery: the finish that arrives beside
+it is refused, and the final composition of the thinking is delivered
+in its place, marked as coming from thinking."
+  :type 'integer
+  :group 'yeah)
+
 (defcustom yeah-turn-default-max-nudges 3
   "Default completion nudge budget.
 The budget is positive: a run of the kernel is supervised unless a caller
@@ -1608,17 +1620,22 @@ CALLS are the calls the model asks for now."
        (equal "finish" (yeah-turn--tool-name (nth 0 (car calls))))))
 
 (defun yeah-turn--delivered-text-p (turn)
-  "Return non-nil when TURN has delivered nonempty text to the person.
+  "Return non-nil when TURN has delivered substantive text to the person.
 The delivery is a fact of the journal: an `assistant-message' record of
-this run whose payload is not empty.  A model that wrote its answer as
-message text reached the person; a run that only thought and called
-`finish' did not."
+this run whose payload holds at least
+`yeah-turn-delivery-min-text-chars' characters.  A model that wrote its
+answer as message text reached the person; a run that handed back a
+stray first token did not -- the live session of 2026-12-11
+\(session-2-b6f2e4\) delivered the single character `T' over a full
+answer that lived in its thinking, and the guard of wave i75 counted
+the letter as words."
   (cl-some
    (lambda (record)
      (and (equal "assistant-message" (plist-get record :type))
           (equal (yeah-turn-id turn) (plist-get record :run_id))
           (stringp (plist-get record :payload))
-          (not (string-empty-p (plist-get record :payload)))))
+          (>= (length (plist-get record :payload))
+              yeah-turn-delivery-min-text-chars)))
    (yeah-session-records (yeah-turn-session turn))))
 
 (defun yeah-turn--final-thinking (turn &optional skip-tool-call-id)

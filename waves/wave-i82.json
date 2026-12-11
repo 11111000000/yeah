@@ -1,0 +1,27 @@
+{
+  "id": "wave-i82",
+  "title": "the stray T is not words: delivered text means substance",
+  "intent": "The live session of 2026-12-11 (session-2-b6f2e4, on the kernel stamped b9186602, the release v0.12.0 with every guard of waves i65-i80) repeated the degenerate shape one more time: the model composed its full answer in thinking (55 reasoning records, 28 213 characters, sections '## Что я такое' through '## Практический вывод'), and the content channel handed back a stray first token -- the single character `T' -- as the only assistant-message, beside the finish whose summary claimed 'Автопортрет собран'. The guard of wave i75 counted the letter as words (the predicate demanded a nonempty payload) and let the run end completed: the person received `T` and a report. The wave changes the predicate to demand substance: delivered text is an assistant-message of at least `yeah-turn-delivery-min-text-chars` (32) characters; a stray token below the threshold is not words, and the refusal and the delivery from thinking fire exactly as before. The claim of wave i75 is amended; the check gains the degenerate scenario.",
+  "touches": [
+    "lib/yeah-turn.el",
+    "tests/checks/check-a-run-that-finishes-without-words-delivers-its-thinking.el",
+    "spec.json",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "waves/wave-i82.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-a-run-that-finishes-without-words-delivers-its-thinking.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "a-run-does-not-finish-without-words-for-the-person"
+  ],
+  "commitment": [],
+  "objection": "The first objection: 32 characters is arbitrary, and a terse model that answers 'yes, v0.12.0 works' (24 characters) would be refused. The answer: yes -- and the refusal is honest: the model is told no answer text reached the person, and it writes more or finishes with the answer in the summary; a terse model pays one roundtrip, while the live alternative was a person holding the letter `T`. The threshold is a defcustom, tunable per placement. The second objection: the guard now fires on degenerate content, but the mapped thinking may itself be degenerate. The answer: the thinking of the live session was 28 213 characters of composition; the guard asks for 512 characters of final thinking before it maps, so a model that neither writes words nor composes a substantial thinking block ends as a failed run -- which is the honest verdict for a run that delivered nothing. The third objection: the journal now holds the stray token forever. The answer: the journal is append-only and keeps what happened; the delivery record says what the kernel did about it.",
+  "refuted_by": "an assistant-message below the threshold counts as delivered words, or the refusal fires on a substantive answer, or the check's degenerate scenario ends with the person holding nothing",
+  "note": "Measurements. The check: green in 0.5 s on the tree of the wave -- the degenerate scenario (a streamed stray `T` beside two finishes over compositions in thinking) ends with three assistant-messages: two stray tokens and the delivered composition marked from-thinking, the finish marked from-thinking, and one nudge with the truth; the control (the sed that disables the guard) turns it red in 1.0 s: one assistant-message only, no refusal, no delivery. The unit suite: 716 of 716 green. The byte-compilation: clean. The live session it fixes: session-2-b6f2e4 on the kernel stamped b9186602 (the release v0.12.0) -- the guard ran there and counted the letter as words; this wave is its repair.",
+  "made_by": "codex"
+}
