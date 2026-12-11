@@ -1,0 +1,33 @@
+{
+  "id": "wave-198",
+  "title": "the frame is honest without JavaScript: disclosures, links, windows and Back",
+  "intent": "The frame of the site needed JavaScript to open a single menu or follow a single tab: the menus were display:none until a script added a class, and the tabs were buttons without href -- with JavaScript disabled the content was readable and the navigation was dead chrome. The paper of the journal was an <article> the selector of the frame walked past, so the mode line stayed *journal*, the paper had no tab and C-x b could not reach it. The `+' of the tab bar did nothing on the secondary pages (no Buffers menu to open). goTo replaced the history state instead of pushing it, so Back left the site instead of stepping a window back. The Help menu lied three times (`Emacs Tutorial' opened the keybindings of the site, `Find Emacs Packages' opened the repository of Yeah, `About Emacs' opened the about window of Yeah), and C-x C-f ran the incremental search while the page admitted it. The wave repairs all of it: every menu is a <details> whose summary wears the face of the menu bar (the disclosure marker is hidden, the list keeps the fixed placement of the script, and without JavaScript it opens under the menu bar); every tab is a real <a> and the windows carry a scroll margin that lands them under the chrome; the paper is a section with its tab and its place in the frame; the Buffers menu exists on every page, so `+' works everywhere; goTo pushes a history state and `popstate' and `hashchange' walk the reader back; the Help menu tells the truth (`Yeah Tutorial' opens the tutorial of the frame, `Find Emacs Packages' opens ELPA, `About Yeah' opens the about window); and C-x C-f opens the File menu -- the files of the frame are the files of the repository. docs/SITE-DESIGN.md names the three departures (native disclosures, the history of the windows, find-file) in the place where departures are named.",
+  "touches": [
+    "site/index.html",
+    "site/journal/index.html",
+    "site/comparisons/index.html",
+    "site/script.js",
+    "site/styles.css",
+    "site/README.md",
+    "docs/SITE-DESIGN.md",
+    "tests/checks/check-site-nojs.el",
+    "tests/checks/check-site-windows.el",
+    "tests/checks/check-site-history.el",
+    "tests/checks/check-site-help.el",
+    "docs/site-waves/wave-2-frame-honesty.md"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-site-nojs.el",
+    "./scripts/dev check tests/checks/check-site-windows.el",
+    "./scripts/dev check tests/checks/check-site-history.el",
+    "./scripts/dev check tests/checks/check-site-help.el"
+  ],
+  "claims": [
+    "the-frame-is-honest-without-javascript"
+  ],
+  "commitment": [],
+  "objection": "The first objection: a native <details> is not a menu bar. The answer: the script keeps the behaviour of a menu bar on top of the disclosure -- one menu at a time, the list placed under its title, Escape closes it -- and the summary wears the face of the menu bar; the departure is named in the design document. The second objection: in Emacs there is no Back. The answer: on the web there is, and a visitor who presses it should stay inside the frame; the departure is named in the design document, and a reader who never presses it loses nothing. The third objection: `C-x C-f' opening a menu is not `find-file' either. The answer: it is closer than a search -- the files of the frame live in the File menu -- and the key and the text agree now instead of the text admitting a lie.",
+  "refuted_by": "a menu that is not a details element, or a tab without an href, or a window the selector of the frame walks past, or a history state that is replaced instead of pushed, or a Help label that contradicts its target, or find-file bound to the search",
+  "note": "Measurements. The four checks: green in 887 ms together (site-frame, site-nojs, site-windows, site-history, site-help, 2026-12-11). The controls bite: a tab turned back into a button answers `a tab of the page is not a link' (exit 1); the paper renamed to an article answers `the window *paper* is a <article>, not a section' (exit 1); goTo reverted to replaceState answers `the frame does not push a history state' and `the frame still replaces the history state' (exit 1); the tutorial renamed back to Emacs Tutorial answers `the tutorial of the frame is not named Yeah Tutorial' (exit 1). The script passes `node --check'. The trap of the global match data (a helper that matches inside a loop that walks with `string-match' resets the place of the loop) was met and repaired with `save-match-data' before it became a hang of the check.",
+  "made_by": "codex"
+}

@@ -1,0 +1,33 @@
+{
+  "id": "wave-199",
+  "title": "the site is checked and shared: links, cards, one address",
+  "intent": "The site was outside the system of checks of the repository: only the diagrams and the version were checked, and nothing held the links, the frame, the navigation without JavaScript, the cards or the addresses of the named things. The two secondary pages carried og:title and og:description but no og:image, so a link to the comparison shared poorer than a link to the main page; there was no sitemap; and the documents still said `the site is three files' when it is three pages. The wave closes all of it: three canaries -- every internal link of the three pages resolves (files, directories with a page, ids, the `../' paths of the secondary pages), every page carries a complete social card (og:type, og:url, og:title, og:description, og:image absolute with a version query), and each named thing has one address (the benchmark case); the two secondary pages share the social card of the site (assets/og.png?v=3); sitemap.xml names the three pages to the machines; site/README.md and docs/SITE-DESIGN.md say the shape the site really has; and docs/STATUS.md carries the row of the site checks with the command and the date. The three claims of the waves 197-199 are declared in the specification with their verifiers and their controls.",
+  "touches": [
+    "site/sitemap.xml",
+    "site/journal/index.html",
+    "site/comparisons/index.html",
+    "site/README.md",
+    "docs/SITE-DESIGN.md",
+    "docs/STATUS.md",
+    "spec.json",
+    "AGENTS.md",
+    "tests/checks/check-site-links.el",
+    "tests/checks/check-site-sharing.el",
+    "tests/checks/check-site-one-address.el",
+    "docs/site-waves/wave-3-site-reliability.md"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-site-links.el",
+    "./scripts/dev check tests/checks/check-site-sharing.el",
+    "./scripts/dev check tests/checks/check-site-one-address.el",
+    "./scripts/dev check tests/checks/check-site-frame.el tests/checks/check-site-nojs.el tests/checks/check-site-windows.el tests/checks/check-site-history.el tests/checks/check-site-help.el tests/checks/check-site-links.el tests/checks/check-site-sharing.el tests/checks/check-site-one-address.el"
+  ],
+  "claims": [
+    "the-site-keeps-its-promises"
+  ],
+  "commitment": [],
+  "objection": "The first objection: a check that parses HTML with regular expressions is not a browser. The answer: it is not, and it does not pretend to be -- it holds the structural promises (a file exists, an id exists, a tag is a disclosure, a label leads to one place), the controls break exactly those promises, and the checks say in their own output what they do not see. The second objection: the sitemap is written by hand and dated by hand. The answer: the site has no build step, and a sitemap that a script would have to build is a dependency the site refuses; three pages do not need more. The third objection: the shared social card says the name of the site, not the name of the paper. The answer: it is the honest minimum -- the name of the site on every link -- and per-page cards are parked in the plan of wave 4 as a decision of the owner.",
+  "refuted_by": "one dangling anchor or missing file, or a page without og:image, or a social image that is relative or unversioned",
+  "note": "Measurements. The eight checks of the site: green together in 1209 ms (2026-12-11). The controls bite: a link to #paper-gone answers `journal/index.html: #paper-gone names no id of the page' (exit 1); the og:image removed from the comparison answers `comparisons/index.html: the page carries no og:image' (exit 1); the footer Benchmark pointed at GitHub answers `index: the label `Benchmark' leads to https://github.com/11111000000/yeah/blob/main/bench/README.md, not to (#bench)' (exit 1). The three claims are declared in the specification: the-site-is-one-frame (verifier: check-site-frame + check-site-one-address), the-frame-is-honest-without-javascript (verifier: check-site-nojs + check-site-windows + check-site-history + check-site-help), the-site-keeps-its-promises (verifier: check-site-links + check-site-sharing).",
+  "made_by": "codex"
+}

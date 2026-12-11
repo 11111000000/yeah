@@ -8575,8 +8575,7 @@
       "id": "a-todo-tool-of-an-allowed-run-reaches-its-journal",
       "text": "A todo tool of a run reaches its journal on every path of permission: the dispatcher binds the journal and the run around the batch it dispatches, so a call that a rule allowed before it was asked writes its todo event as a call that a person answered does. The live session of 2026-12-10 (session-2-4ac805, turn 3) planned three tasks, the rules allowed all three automatically, and every call was refused with «this call has no journal: the run did not bind one» -- the docstring of `yeah-todo` promised the binding around the dispatch, the dispatcher never set it, and the observer of the permission decision is the road of the call that waits for an answer, not of the call that was allowed before it was asked.",
       "scope": [
-        "lib/yeah-todo.el",
-        "lib/yeah-turn.el",
+        "lib/yeah-todo.el", "lib/yeah-turn.el",
         "tests/checks/check-a-todo-tool-of-an-allowed-run-reaches-its-journal.el"
       ],
       "source": null,
@@ -8624,8 +8623,7 @@
       "id": "the-orchestrator-sees-the-thinking-of-a-run",
       "text": "The orchestrator sees the thinking of a run: a request that began tells the client that asked for it that the model is with the provider, the tool that was called, the answer that arrived, the finish and the end of the run tell it the thinking ended, the state never stays `thinking' after the run, and the client that asked for nothing receives nothing. The plugin of the orchestrator turns the state into one row of the timeline -- a call named `thinking', running while the kernel says `thinking' -- so a client that renders the run by its last tool call draws Thinking and not a read that ended minutes ago. The words of the reasoning travel as `agent_thought_chunk' and are not this claim: the state and the words are two different things on the wire.",
       "scope": [
-        "lib/yeah-acp.el",
-        "lib/yeah-acp-vocabulary.el",
+        "lib/yeah-acp.el", "lib/yeah-acp-vocabulary.el",
         "plugin/yeah-provider/shared/vocabulary.ts",
         "plugin/yeah-provider/server/thinking.ts",
         "plugin/yeah-provider/index.server.ts",
@@ -8652,9 +8650,7 @@
     {
       "id": "the-owner-set-the-parity-threshold-v2",
       "text": "the owner renewed the parity thresholds for the second standing set on 2026-12-11: the standing set parity-set-v2 (the twenty-three tasks of bench/manifest.el of 2026-12-11, read-large-diff and stop-a-process-tree joined the twenty-one), validity on the same model and endpoint with at least fifteen of twenty-three tasks run per side, parity as at least 19 of 23 passed and at least one task fewer than the comparator, a repetition to three independent runs when the raw difference is two tasks or fewer with the aggregate floor of fifty-seven of sixty-nine, cost as a separate flag at twice the comparator's median, and result_share measured with no threshold",
-      "scope": [
-        "docs/PLAN.md", "bench/README.md", "bench/manifest.el"
-      ],
+      "scope": [ "docs/PLAN.md", "bench/README.md", "bench/manifest.el" ],
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
@@ -8662,7 +8658,11 @@
       "archived": true,
       "risks": [],
       "requirements": [
-        { "kind": "review", "spec": "owner", "minimum_independence": "external" }
+        {
+          "kind": "review",
+          "spec": "owner",
+          "minimum_independence": "external"
+        }
       ],
       "falsifier": "the documents name the first set as the standing set or thresholds that differ from the renewed ones, or a published comparison claims parity for a set that is not parity-set-v2 or outside the declared rule",
       "register": "judgment",
@@ -8673,19 +8673,14 @@
       "id": "the-readings-of-the-past-are-marked-as-past",
       "text": "Every session review, incident report, gap analysis and quality plan in docs/ carries the banner of the past tree -- «Чтение прошлого дерева» or «A reading of a past tree» -- which says that the document describes the kernel and the session of its date and not the current version, and names `docs/PLAN.md` §17.1 (the «Repaired on…» marks), `docs/STATUS.md` and the map of the current tree as the place where openness is decided. The live session of 2026-12-10 (session-2-4ac805) found four defects that the waves i65-i68 repaired the same evening; a new agent that reads a review without its banner could plan work that no longer exists, or trust a number the current tree no longer reproduces.",
       "scope": [
-        "docs/REVIEW-2026-11-15.md",
-        "docs/SESSION-REVIEW-2026-12-03.md",
+        "docs/REVIEW-2026-11-15.md", "docs/SESSION-REVIEW-2026-12-03.md",
         "docs/SESSION-REVIEW-2026-12-07.md",
         "docs/SESSION-REVIEW-2026-12-08.md",
-        "docs/SESSION-REVIEW-2026-12-10.md",
-        "docs/GAPS-2026-11.md",
-        "docs/IMPROVEMENTS-2026-12-03.md",
-        "docs/AGENT-QUALITY-PLAN.md",
-        "docs/TRENDS-2026-11.md",
-        "docs/CONTEXT-WINDOW-REPORT.ru.md",
+        "docs/SESSION-REVIEW-2026-12-10.md", "docs/GAPS-2026-11.md",
+        "docs/IMPROVEMENTS-2026-12-03.md", "docs/AGENT-QUALITY-PLAN.md",
+        "docs/TRENDS-2026-11.md", "docs/CONTEXT-WINDOW-REPORT.ru.md",
         "docs/HARNESS-QUALITY-PLAN-2026-12-08.md",
-        "docs/TRANSPORT-INCIDENT-2026-12-08.md",
-        "AGENTS.md",
+        "docs/TRANSPORT-INCIDENT-2026-12-08.md", "AGENTS.md",
         "docs/STATUS.md",
         "tests/checks/check-the-readings-of-the-past-are-marked-as-past.el"
       ],
@@ -8720,7 +8715,10 @@
       "archived": false,
       "risks": [],
       "requirements": [
-        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-buffer-of-a-job-holds-its-tail.el" }
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-buffer-of-a-job-holds-its-tail.el"
+        }
       ],
       "falsifier": "the buffer of a flooding command grows past the bound while the job runs, or the whole size of a cut output is not counted, or the metadata of a job names no cut, or a small output is cut",
       "register": "fact",
@@ -8741,7 +8739,10 @@
       "archived": false,
       "risks": [],
       "requirements": [
-        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-bench-runs-on-the-cheap-model.el" }
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-bench-runs-on-the-cheap-model.el"
+        }
       ],
       "falsifier": "a measurement of the benchmark runs on a model the owner did not name, or the refusal names neither the model nor the door, or a model the owner named is refused",
       "register": "fact",
@@ -8751,9 +8752,7 @@
     {
       "id": "the-owner-set-the-parity-threshold-v3",
       "text": "the owner renewed the parity thresholds for the third standing set on 2026-12-11, later the same day as the second: the standing set parity-set-v3 (the twenty-four tasks of bench/manifest.el of 2026-12-11, run-a-huge-output joined the twenty-three), validity on the same model and endpoint with at least sixteen of twenty-four tasks run per side, parity as at least 20 of 24 passed and at least one task fewer than the comparator, a repetition to three independent runs when the raw difference is two tasks or fewer with the aggregate floor of sixty of seventy-two, cost as a separate flag at twice the comparator's median, result_share measured with no threshold, and the model of a live run the cheap glm-5.3-flash unless the owner names another through YEAH_BENCH_MODEL_NAMED_BY_OWNER",
-      "scope": [
-        "docs/PLAN.md", "bench/README.md", "bench/manifest.el"
-      ],
+      "scope": [ "docs/PLAN.md", "bench/README.md", "bench/manifest.el" ],
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
@@ -8761,7 +8760,11 @@
       "archived": true,
       "risks": [],
       "requirements": [
-        { "kind": "review", "spec": "owner", "minimum_independence": "external" }
+        {
+          "kind": "review",
+          "spec": "owner",
+          "minimum_independence": "external"
+        }
       ],
       "falsifier": "the documents name the second set as the standing set or thresholds that differ from the renewed ones, or a published comparison claims parity for a set that is not parity-set-v3 or outside the declared rule, or a live run of the benchmark names a model the owner did not name",
       "register": "judgment",
@@ -8772,8 +8775,7 @@
       "id": "a-session-names-the-kernel-that-served-it",
       "text": "Every session the service registers is stamped with a kernel record: the sha256 digest of every `yeah-*.el' file of the directory `yeah-acp' was loaded from, in sorted order, computed once per process and written with the directory it came from. A re-registration by the same kernel writes no second stamp. The reading of 2026-12-11 (session-2-e8ed40) could not prove which kernel served the session -- neither the header nor any record named the code, and the review reconstructed the service timeline from service-exit records and merge times; a journal that names its kernel turns that archaeology into a fact.",
       "scope": [
-        "lib/yeah-acp.el",
-        "lib/yeah-events.el",
+        "lib/yeah-acp.el", "lib/yeah-events.el",
         "tests/checks/check-a-session-names-the-kernel-that-served-it.el"
       ],
       "source": null,
@@ -8797,8 +8799,7 @@
       "id": "a-run-does-not-finish-without-words-for-the-person",
       "text": "A lone `finish' that arrives with no nonempty assistant-message of the run, after a final block of thinking of at least `yeah-turn-delivery-thinking-min-chars' (512) characters, is refused with the truth and the run continues once: the refusal names the delivery the journal contradicts and tells the model to write the answer as the text of its message or put the answer into the finish summary. A second such finish delivers the final block of the thinking -- the reasoning the run wrote after its last tool result, bounded from its end by `yeah-turn-delivery-thinking-max-chars' (16384) -- as an assistant-message marked `from-thinking', and the finish record carries the same mark. The live session of 2026-12-11 (session-2-e8ed40) ended three runs as completed with zero assistant-message records, while every finish summary claimed a delivery the journal contradicts.",
       "scope": [
-        "lib/yeah-turn.el",
-        "lib/yeah-events.el",
+        "lib/yeah-turn.el", "lib/yeah-events.el",
         "tests/checks/check-a-run-that-finishes-without-words-delivers-its-thinking.el"
       ],
       "source": null,
@@ -8832,7 +8833,10 @@
       "archived": false,
       "risks": [],
       "requirements": [
-        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-body-of-a-skill-is-bounded.el" }
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-body-of-a-skill-is-bounded.el"
+        }
       ],
       "falsifier": "the body of a large skill is not bounded, or the cut is not named in the body or the header, or a small skill is cut or named cut",
       "register": "fact",
@@ -8853,7 +8857,10 @@
       "archived": false,
       "risks": [],
       "requirements": [
-        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-a-trickling-provider-ends-at-its-total-bound.el" }
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-trickling-provider-ends-at-its-total-bound.el"
+        }
       ],
       "falsifier": "a trickling provider holds the request past its total bound, or the abort names no reason, or a bound of zero still bounds, or the transport is not aborted",
       "register": "fact",
@@ -8864,8 +8871,7 @@
       "id": "every-whole-read-in-lib-is-registered",
       "text": "every read of a file in lib/ that names no byte window is a registered decision: the registry of the check names the module, the number of its whole reads and the reason each is accepted, a new whole read that nobody registered turns the check red, and a registry entry whose read is gone turns it red too",
       "scope": [
-        "lib/",
-        "tests/checks/check-every-whole-read-in-lib-is-registered.el"
+        "lib/", "tests/checks/check-every-whole-read-in-lib-is-registered.el"
       ],
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
@@ -8874,7 +8880,10 @@
       "archived": false,
       "risks": [],
       "requirements": [
-        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-every-whole-read-in-lib-is-registered.el" }
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-every-whole-read-in-lib-is-registered.el"
+        }
       ],
       "falsifier": "a module of lib/ holds a whole read the registry does not name, or the registry names a count a module does not hold",
       "register": "fact",
@@ -8895,11 +8904,77 @@
       "archived": false,
       "risks": [],
       "requirements": [
-        { "kind": "verifier", "spec": "./scripts/dev check tests/checks/check-the-doctor-names-the-memory-of-the-cgroup.el" }
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-doctor-names-the-memory-of-the-cgroup.el"
+        }
       ],
       "falsifier": "the report of the doctor names no cgroup, or a room near its high bound is not an action, or the numbers of the room are wrong",
       "register": "fact",
       "control": "python3 -c \"import pathlib; t = pathlib.Path('lib/yeah-doctor-ui.el').read_text(); s = t.index('      (let ((report (yeah-doctor-ui--cgroup-report)))'); e = t.index('(add \\\"Icons\\\"', s); pathlib.Path('lib/yeah-doctor-ui.el').write_text(t[:s] + t[e:])\"",
+      "waiver": null
+    },
+    {
+      "id": "the-site-is-one-frame",
+      "text": "Every page of the site carries the same frame: the three site tabs (*scratch*, *journal*, *compare*) with the tab of the current page selected, a Buffers menu that lists the site buffers and every window of the page, a File menu that holds files and not pages, and one public address for each named thing — the benchmark leads to #bench and only to #bench.",
+      "scope": [ "site" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-site-frame.el tests/checks/check-site-one-address.el"
+        }
+      ],
+      "falsifier": "a page whose tab bar lacks one of the three site tabs, or whose Buffers menu omits a site buffer or one of its windows, or whose File menu turns a page of the site, or a benchmark label that leads anywhere but #bench",
+      "register": "fact",
+      "control": "sed -i '/tab--site/d' site/journal/index.html",
+      "waiver": null
+    },
+    {
+      "id": "the-frame-is-honest-without-javascript",
+      "text": "The frame navigates and tells the truth without JavaScript: every menu is a native disclosure and every tab a real link, every window of every page is a section the frame tracks, Back and Forward walk the windows of the history, the Help menu names its targets honestly, and C-x C-f opens the File menu.",
+      "scope": [ "site" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-site-nojs.el tests/checks/check-site-windows.el tests/checks/check-site-history.el tests/checks/check-site-help.el"
+        }
+      ],
+      "falsifier": "a menu that is not a details element, or a tab without an href, or a window the selector of the frame walks past, or a history state that is replaced instead of pushed, or a Help label that contradicts its target, or find-file bound to the search",
+      "register": "fact",
+      "control": "sed -i 's|<section class=\"window window--fundamental\" id=\"paper-1\"|<article class=\"window window--fundamental\" id=\"paper-1\"|' site/journal/index.html",
+      "waiver": null
+    },
+    {
+      "id": "the-site-keeps-its-promises",
+      "text": "Every promise the site makes to a reader or to a machine holds: every internal link of the three pages resolves to a file, a page or an id that exists, and every page carries a complete social card with an absolute, versioned image.",
+      "scope": [ "site" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-site-links.el tests/checks/check-site-sharing.el"
+        }
+      ],
+      "falsifier": "one dangling anchor or missing file, or a page without og:image, or a social image that is relative or unversioned",
+      "register": "fact",
+      "control": "sed -i '/property=\"og:image\" content/d' site/comparisons/index.html",
       "waiver": null
     }
   ]
