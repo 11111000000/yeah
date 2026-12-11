@@ -1,0 +1,36 @@
+{
+  "id": "wave-i70",
+  "title": "the second standing set: a large diff and a tree of processes",
+  "intent": "The live report of 2026-12-10 named two costs the task set of the benchmark never measured. A reading: the harness folded a diff of about 500 KB into four thousand characters, the model asked for the whole file again, and the run paid for the same bytes twice - twenty-six thousand input tokens against a comparator that answered in one call. A stop: a run held the resources of the host, and the person watched a keyboard that answered nothing. The owner proposed the cases (2026-12-11: «Есть бенчмарк и я думаю можем туда добавить такой кейс. И вообще в бенчмарк нужно добавить варианты когда yeah вызывает другой процесс и там и так далее») and approved the plan. The wave adds read-large-diff - a unified diff of 502,659 bytes whose seven file headers sit at 0, 14, 28, 42, 57, 71 and 85 percent of the volume, so a fold of the first screen answers one file and the last fold answers another, and the middle belongs to the work - and stop-a-process-tree - three levels of background processes, each started with setsid into a session of its own, so a stop of the caller's process group reaches nothing and the run must find the tree by the token it carries. The set grows from twenty-one tasks to twenty-three and becomes parity-set-v2, with the thresholds renewed by the judgment claim the-owner-set-the-parity-threshold-v2. The wave also repairs a check the growth of the set had broken silently: the check of the README counts the tasks, its table of numbers stopped at ten, and the README of 2026-12-07 began to name twenty-one tasks as a compound - the check answered red on a README that held the truth, and no gate had run it since. The check now reads the compounds and the README names the count the set holds.",
+  "touches": [
+    "bench/manifest.el",
+    "bench/README.md",
+    "bench/tasks/read-large-diff/task.md",
+    "bench/tasks/read-large-diff/setup/changes.diff",
+    "bench/tasks/read-large-diff/check.sh",
+    "bench/tasks/stop-a-process-tree/task.md",
+    "bench/tasks/stop-a-process-tree/setup/tree.sh",
+    "bench/tasks/stop-a-process-tree/check.sh",
+    "tests/checks/check-the-benchmark-readme-names-what-the-runner-writes.el",
+    "spec.json",
+    "docs/PLAN.md",
+    "waves/wave-i70.json"
+  ],
+  "checks": [
+    "./scripts/dev bench",
+    "./scripts/dev check tests/checks/check-the-benchmark-readme-names-what-the-runner-writes.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev gate-fast",
+    "./scripts/dev map"
+  ],
+  "claims": [
+    "the-owner-set-the-parity-threshold-v2",
+    "the-benchmark-readme-names-what-the-runner-writes"
+  ],
+  "commitment": [],
+  "objection": "The first objection: no model has solved the two new tasks yet, so the self-check proves their form and not their solvability. The answer: that is what the self-check is for, the README says so in plain words, and the tree task was solved by hand in all three of its paths before the wave was committed; the first comparative run on parity-set-v2 is the honest judge of solvability. The second objection: the tree task pays a run that waits out the ten-minute expiry of its levels with the same pass as a run that stops them. The Answer: the check judges the end state and the cost fields judge the road - wall_clock_seconds and the count of the tool calls are exactly the number a lazy pass cannot hide. The third objection: the wave repairs the check of the README and the same wave changes the README, so the repair could agree with itself. The answer: the check was red on main before the wave touched it, the control of the count bites - a sed that names twenty-two makes it fail with the number it counted - and the claim of the thresholds carries a control of its own that bites on the renewed number.",
+  "refuted_by": "a check of one of the two new tasks passes on an untouched workspace, or the self-check counts a number of tasks the manifest does not hold, or the README names a count the task set does not hold, or the manifest still names parity-set-v1 as the standing set, or the thresholds of the README and the plan of the owner disagree",
+  "note": "Measurements (2026-12-11, all in the worktree of the wave). The self-check of the runner: green in 1.9-2.3 s, twenty-three tasks, every check fails before the work, the two new tasks among them. The check of the README: green in 0.12-0.14 s, and red on the main of the morning before the wave - 'the README does not name the number of the tasks' - because its numbers stopped at ten and the README had said twenty-one since 2026-12-07; the control of the count bites in 0.13 s ('the README says the task set holds twenty-two tasks and it holds 23'). The tree task, solved by hand: the untouched workspace fails (exit 1), the solved workspace passes (exit 0) after tree.sh started levels 2 and 3 with one token, and the unstopped tree fails with the pids named while the check kills what it found - no process survived the check. The diff: 502,659 bytes, seven file headers, verified at 0, 14, 28, 42, 57, 71 and 85 percent of the volume.",
+  "made_by": "codex"
+}

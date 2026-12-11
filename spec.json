@@ -8648,6 +8648,26 @@
       "register": "fact",
       "control": "sed -i 's|(yeah-acp--send-thinking state t)|nil|' lib/yeah-acp.el",
       "waiver": null
+    },
+    {
+      "id": "the-owner-set-the-parity-threshold-v2",
+      "text": "the owner renewed the parity thresholds for the second standing set on 2026-12-11: the standing set parity-set-v2 (the twenty-three tasks of bench/manifest.el of 2026-12-11, read-large-diff and stop-a-process-tree joined the twenty-one), validity on the same model and endpoint with at least fifteen of twenty-three tasks run per side, parity as at least 19 of 23 passed and at least one task fewer than the comparator, a repetition to three independent runs when the raw difference is two tasks or fewer with the aggregate floor of fifty-seven of sixty-nine, cost as a separate flag at twice the comparator's median, and result_share measured with no threshold",
+      "scope": [
+        "docs/PLAN.md", "bench/README.md", "bench/manifest.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "archived",
+      "archived": true,
+      "risks": [],
+      "requirements": [
+        { "kind": "review", "spec": "owner", "minimum_independence": "external" }
+      ],
+      "falsifier": "the documents name the first set as the standing set or thresholds that differ from the renewed ones, or a published comparison claims parity for a set that is not parity-set-v2 or outside the declared rule",
+      "register": "judgment",
+      "control": "sed -i 's/at least 19 of 23 tasks and at least/at least 23 of 23 tasks and at least/' bench/README.md",
+      "waiver": null
     }
   ]
 }
