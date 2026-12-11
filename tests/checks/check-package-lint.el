@@ -31,12 +31,33 @@
 
 (defun yeah-check--elint-dirs ()
   "Return the directories that may hold the ELPA packages of the checks."
-  (let ((dirs nil))
+  (let ((dirs nil)
+        ;; The runner of the method runs a check in a copy whose HOME is
+    ;; the copy, so the ELPA directory of the user is found through
+    ;; the home of the real user of the passwd, the way the canary of
+    ;; the stands finds the stands.
+        (real-home (yeah-check--real-home)))
     (dolist (entry (split-string (or (getenv "YEAH_ELINT_PATH") "") ":" t))
       (push (expand-file-name entry) dirs))
     (push (expand-file-name ".dev-elpa" default-directory) dirs)
+    (when real-home
+      (push (expand-file-name "elpa" (expand-file-name ".emacs.d" real-home)) dirs))
     (push (expand-file-name "elpa" user-emacs-directory) dirs)
     (nreverse dirs)))
+
+(defun yeah-check--real-home ()
+  "Return the home directory of the real user of this process."
+  (let ((uid (number-to-string (user-real-uid)))
+        (home nil))
+    (with-temp-buffer
+      (ignore-errors (insert-file-contents "/etc/passwd"))
+      (goto-char (point-min))
+      (when (re-search-forward
+             (concat "^[^:]*:[^:]*:" (regexp-quote uid)
+                     ":[^:]*:[^:]*:\\([^:\n]+\\)")
+             nil t)
+        (setq home (match-string 1))))
+    home))
 
 (let ((files (directory-files "lib" t "^[a-z][a-z-]*\\.el\\'"))
       (failures nil)

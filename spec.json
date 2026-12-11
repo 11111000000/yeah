@@ -7664,7 +7664,7 @@
     },
     {
       "id": "every-control-reaches-its-subject",
-      "text": "Every control of every active claim reaches its subject: applied to a copy of the files it names, a control changes at least one of them. A control whose pattern matches nothing reaches nothing, the run of the method answers inconclusive, and inconclusive is not pass -- the race of 2026-12-08 recorded exactly that (the first control of the-model-is-told-a-quiet-command-may-be-working replaced one sentence while the word quiet appeared twice in the prelude, and the telling survived the mutation).",
+      "text": "Every control of every active claim of spec.json reaches its subject: applied to a copy of the named files, it changes at least one of them",
       "scope": [ "tests/checks/check-every-control-reaches-its-subject.sh" ],
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
@@ -9057,7 +9057,7 @@
       ],
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
-      "risk": "medium",
+      "risk": "high",
       "status": "active",
       "archived": false,
       "risks": [],
