@@ -72,6 +72,28 @@
 provider failed and the agent was never measured; it is neither a pass nor a
 failure of the agent.")
 
+(defconst yeah-bench--cheap-model "glm-5.3-flash"
+  "The model the owner named for every live test run (2026-12-08).
+A live model run of the benchmark is a test run: the cheap model is the
+default, and a different model runs only when the owner names it for
+that run, by setting `YEAH_BENCH_MODEL_NAMED_BY_OWNER'.")
+
+(defun yeah-bench--validate-model ()
+  "Signal an error when the model of the run is not one the owner named.
+The default is the cheap model of the decision of 2026-12-08; another
+model is a model the owner names for that run, and naming it is the
+explicit act of setting `YEAH_BENCH_MODEL_NAMED_BY_OWNER'.  The model
+of the external harness is the business of the person who configures
+it: the fairness of the comparison asks the same model on both sides,
+and this door guards the side this repository drives."
+  (let ((model (or (getenv "YEAH_TEST_MODEL") yeah-bench--cheap-model)))
+    (unless (or (equal model yeah-bench--cheap-model)
+                (not (string-empty-p
+                      (or (getenv "YEAH_BENCH_MODEL_NAMED_BY_OWNER") ""))))
+      (error "the model %s is not the cheap model %s of the live runs; set YEAH_BENCH_MODEL_NAMED_BY_OWNER to name a model for this run"
+             model yeah-bench--cheap-model))
+    model))
+
 (defconst yeah-bench--outcomes '("ran" "skipped" "not-available")
   "The outcomes a harness may report before the check decides the status.")
 
@@ -967,11 +989,13 @@ recorded as a failure."
 (defun yeah-bench--run-bench ()
   "Measure every task with every configured harness.
 Return a plist (:measurements LIST :file FILE)."
-  (let* ((tasks (yeah-bench--selected-tasks (yeah-bench--manifest)))
+  (let* ((model (yeah-bench--validate-model))
+         (tasks (yeah-bench--selected-tasks (yeah-bench--manifest)))
          (timestamp (yeah-bench--timestamp))
          (file (yeah-bench--result-file timestamp))
          (session-root (expand-file-name timestamp (yeah-bench--results-directory)))
          (measurements nil))
+    (princ (format "the Yeah harness runs on the model %s\n" model))
     (make-directory (yeah-bench--results-directory) t)
     (dolist (task tasks)
       (dolist (harness (yeah-bench--harnesses))

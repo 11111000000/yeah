@@ -99,6 +99,7 @@ handover of its handle."
   (timed-out nil)
   (duration-ms nil)
   (output "")
+  (output-bytes 0)
   result
   (settled nil)
   (answered nil)
@@ -140,7 +141,33 @@ The output of a command can be anything: a command that prints a
 gigabyte holds the one thread the interface has the moment its whole
 buffer becomes a string.  The tail is what the tools keep -- the end
 of a log and the end of a diff are the parts that answer -- and the
-metadata of the job names the whole size and the cut.")
+metadata of the job names the whole size and the cut.
+
+The buffer is the tail while the job runs and not only when it ends:
+the filter that ingests the output of the two pipes trims the buffer
+to this bound as it inserts, so a command that floods the pipe spends
+the memory of the tail and not the memory of the flood.  The trim is
+amortized -- it runs when the buffer passes twice the bound and frees
+one bound of it -- so a stream of small chunks pays nothing per chunk.")
+
+(defun yeah-process--ingest (job buffer chunk)
+  "Append CHUNK to BUFFER, JOB's output buffer, and keep the tail.
+The whole size of the output is counted into the job even when the
+buffer is cut, so the answer of a flood names what was thrown away.
+The insert is at the end of the buffer and the trim keeps the last
+`yeah-process--output-tail' characters: the tools that read a live job
+read the same tail they would read after the settlement."
+  (when (buffer-live-p buffer)
+    (with-current-buffer buffer
+      (goto-char (point-max))
+      (insert chunk)
+      (when (> (buffer-size) (* 2 yeah-process--output-tail))
+        (delete-region
+         (point-min)
+         (- (point-max) yeah-process--output-tail)))
+      (setf (yeah-process--job-output-bytes job)
+            (+ (yeah-process--job-output-bytes job) (length chunk)))))
+  (yeah-process--arm-idle-timer job))
 
 (defun yeah-process--output (job)
   "Return the tail of JOB's combined standard output and error.
@@ -169,7 +196,11 @@ answers."
         :command (yeah-process--job-command job)
         :directory (yeah-process--job-directory job)
         :timeout-seconds (yeah-process--job-timeout job)
-        :idle-seconds (yeah-process--job-idle job)))
+        :idle-seconds (yeah-process--job-idle job)
+        :output-bytes (yeah-process--job-output-bytes job)
+        :output-cut (and (> (yeah-process--job-output-bytes job)
+                            yeah-process--output-tail)
+                         t)))
 
 (defun yeah-process--state-text (job)
   "Return the text that describes the state of JOB for the model.
@@ -379,10 +410,7 @@ optional IDLE seconds without output.  Return the job ID immediately."
                      :coding '(utf-8 . utf-8)
                      :noquery t
                      :filter (lambda (_process chunk)
-                               (when (buffer-live-p buffer)
-                                 (with-current-buffer buffer
-                                   (insert chunk)))
-                               (yeah-process--arm-idle-timer job))
+                               (yeah-process--ingest job buffer chunk))
                      :sentinel (lambda (_process _event) nil))))
               (setf (yeah-process--job-stderr-process job) stderr-process)
               (setf (yeah-process--job-process job)
@@ -395,10 +423,7 @@ optional IDLE seconds without output.  Return the job ID immediately."
                      :noquery t
                      :stderr stderr-process
                      :filter (lambda (_process chunk)
-                               (when (buffer-live-p buffer)
-                                 (with-current-buffer buffer
-                                   (insert chunk)))
-                               (yeah-process--arm-idle-timer job))
+                               (yeah-process--ingest job buffer chunk))
                      :sentinel (lambda (process _event)
                                  (yeah-process--sentinel job process)))))
             (puthash id job yeah-process--jobs)
@@ -479,8 +504,12 @@ only when the job has settled and this read reaches the end of its output."
                     :output-length length)))))
       (plist-put
        result :note
-       (format "bash %s: characters %d-%d of %d; %s; %s"
+       (format "bash %s: characters %d-%d of %d%s; %s; %s"
                id start end length
+               (if (plist-get (yeah-process--metadata job) :output-cut)
+                   (format " (the tail of %d characters)"
+                           (yeah-process--job-output-bytes job))
+                 "")
                (if complete
                    "the output is complete"
                  "read the rest with job-read")
@@ -559,7 +588,7 @@ without changing its status."
   (list
    (list :name "bash"
          :description (format
-                       "Run a command asynchronously with sh -c and bounded output. Do not read files through bash one-liners (`sed', `awk', `head', `tail', `cat', `python -c'): the `read' tool is one call and its result reaches you the same way. The command may run for at most %d seconds; the call waits for the job for at most %d seconds, and a command that is still running then answers with the id of its job. Every answer names the job and its state: read the job with `job-status' and `job-read', and wait for its end with `job-wait', instead of waiting for it with `sleep'. A command that stays quiet may still be working — a check that compiles prints nothing for minutes — so give a long check no idle bound: the idle bound stops a quiet command."
+                       "Run a command asynchronously with sh -c and bounded output. Do not read files through bash one-liners (`sed', `awk', `head', `tail', `cat', `python -c'): the `read' tool is one call and its result reaches you the same way. The command may run for at most %d seconds; the call waits for the job for at most %d seconds, and a command that is still running then answers with the id of its job. Every answer names the job and its state: read the job with `job-status' and `job-read', and wait for its end with `job-wait', instead of waiting for it with `sleep'. The tools keep the tail of the output of a command, and the job names the whole size of it. A command that stays quiet may still be working — a check that compiles prints nothing for minutes — so give a long check no idle bound: the idle bound stops a quiet command."
                        yeah-process--job-timeout-limit yeah-process--call-wait)
          :input (list (list :name "command" :type 'string)
                       (list :name "timeout" :type 'integer :duration t :optional t)

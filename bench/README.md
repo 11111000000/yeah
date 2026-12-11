@@ -20,12 +20,13 @@ changes the behaviour of Yeah.
 | `tasks/<id>/check.sh` | the command that judges the task, run in the workspace |
 | `results/` | the result files of the runs (not in git) |
 
-The task set of twenty-three tasks covers reading and aggregation (including
-a unified diff of about 500 KB), code changes and tests, commands and failures
-(including a tree of background processes a run must stop), documentation and
-context recall, Emacs introspection, and skills.  The `use-a-skill` task
-checks that the agent activates the matching Agent Skill and follows the
-read-only reference that defines the report.
+The task set of twenty-four tasks covers reading and aggregation (including
+a unified diff of about 500 KB), code changes and tests, commands and
+failures (including a tree of background processes a run must stop and a
+command whose output floods), documentation and context recall, Emacs
+introspection, and skills.  The `use-a-skill` task checks that the agent
+activates the matching Agent Skill and follows the read-only reference that
+defines the report.
 
 ## How to run it
 
@@ -92,7 +93,8 @@ text.
 |---|---|
 | `YEAH_TEST_KEY` | the provider key of the Yeah harness; without it the task is `skipped: no provider` |
 | `YEAH_TEST_HOST` | the provider host, for example `api.z.ai` |
-| `YEAH_TEST_MODEL` | the model, for example `glm-5.3-flash` (the model the live evidence was recorded with) |
+| `YEAH_TEST_MODEL` | the model of the Yeah harness; the default is the cheap model `glm-5.3-flash`, and the runner refuses a measurement on a different model unless the owner names it for that run |
+| `YEAH_BENCH_MODEL_NAMED_BY_OWNER` | set it to name a model other than `glm-5.3-flash` for one run; the decision of 2026-12-08 leaves the cheap model as the standing model of every live test |
 | `YEAH_TEST_ENDPOINT` | the chat endpoint of the provider, by default `/v1/chat/completions`; a provider whose OpenAI API lives under another path (`api.z.ai` serves `/api/paas/v4/chat/completions`) names it here |
 | `YEAH_BENCH_EXTERNAL_COMMAND` | the command template of the external harness |
 | `YEAH_BENCH_EXTERNAL_NAME` | the label of the external harness in the results (default `external`) |
@@ -167,23 +169,25 @@ table is the same information, for the eye.
 
 ## The thresholds
 
-The owner delegated the choice on 2026-12-07, and renewed it for the second
-set on 2026-12-11; the thresholds are declared (recorded as the judgment
-claim `the-owner-set-the-parity-threshold-v2`, the whole rule in
+The owner delegated the choice on 2026-12-07, renewed it for the second set
+on 2026-12-11 and for the third set the same day; the thresholds are
+declared (recorded as the judgment
+claim `the-owner-set-the-parity-threshold-v3`, the whole rule in
 `docs/PLAN.md` §13):
 
-- **The standing set** is the twenty-three tasks of `manifest.el` of
-  2026-12-11, `parity-set-v2`.  A changed set is a new version, and no
+- **The standing set** is the twenty-four tasks of `manifest.el` of
+  2026-12-11, `parity-set-v3`.  A changed set is a new version, and no
   comparison ever mixes versions; the comparisons of `parity-set-v1` stay
-  what they were, comparisons of their day.
+  what they were, comparisons of their day, and `parity-set-v2` was
+  declared and left behind the same day without a comparison.
 - **A comparison is valid** only on the same model and endpoint on both
-  sides, with at least fifteen of the twenty-three tasks actually run on
+  sides, with at least sixteen of the twenty-four tasks actually run on
   each side.  An invalid comparison is reported as invalid-for-parity.
-- **Parity holds** when Yeah passes at least 19 of 23 tasks and at least
+- **Parity holds** when Yeah passes at least 20 of 24 tasks and at least
   one task fewer than the comparator.
 - **The noise rule:** a raw difference of two tasks or fewer in either
   direction does not decide.  The comparison repeats to three independent
-  runs; the aggregate floor is fifty-seven of sixty-nine, within three tasks
+  runs; the aggregate floor is sixty of seventy-two, within three tasks
   of the comparator's aggregate.
 - **Cost is a separate verdict:** a median wall clock or median tokens per
   passed task above twice the comparator's median is recorded as a
@@ -193,7 +197,7 @@ claim `the-owner-set-the-parity-threshold-v2`, the whole rule in
 The runner itself still reports measurements and computes no verdict: the
 procedure above is applied to a published comparison, and the exit code of a
 run says that the apparatus did its work, not that parity holds.  Until a
-comparative run is published on `parity-set-v2`, parity is not claimed
+comparative run is published on `parity-set-v3`, parity is not claimed
 anywhere.
 
 The green verdict of the math-coding map says nothing about these

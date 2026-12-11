@@ -298,6 +298,42 @@ is `parity-set-v2`, recorded as the judgment claim
 Until a comparative run is published on `parity-set-v2`, parity is not
 claimed anywhere.
 
+Decided on 2026-12-11, later the same day — **the third standing set of
+the parity benchmark**.  The audit of the large-file paths of the same
+day measured a command that floods its pipe (one hundred megabytes of
+output in one and a half seconds on this host) and found the buffer of
+a job unbounded while the job runs; the wave of the fix bounds the
+buffer to its tail, and the owner asked for the boundary cases of the
+audit on the benchmark and for the cheap model on every live run
+(az: «Да исправляй при этом надёжно, и добавь на стенд эти граничные
+случаи, Убедитесь что на стенде используется дешёвая модель»).  The
+standing set is `parity-set-v3`, recorded as the judgment claim
+`the-owner-set-the-parity-threshold-v3`:
+
+- **The standing set** is the twenty-four tasks of `bench/manifest.el`
+  of 2026-12-11, named `parity-set-v3`: `run-a-huge-output` (a command
+  whose fifty-five megabytes of output carry one marker line at the
+  end) joined the twenty-three tasks of `parity-set-v2`.  `parity-set-v2`
+  was declared and left behind the same day without a comparison;
+  no comparison ever mixes versions.
+- **A comparison is valid** only on the same model and endpoint on both
+  sides, with at least sixteen of the twenty-four tasks actually run
+  (`passed` or `failed`) on each side.
+- **Parity holds** when Yeah passes at least 20 of the 24 tasks and at
+  least one task fewer than the comparator.
+- **The noise rule** and **the cost rule** keep the shape of the first
+  set: a raw difference of two tasks or fewer repeats to three
+  independent runs with the aggregate floor of sixty of seventy-two,
+  and cost stays a separate flag at twice the comparator's median.
+  `result_share` is measured with no threshold.
+- **The model of a live run is the cheap model** `glm-5.3-flash`, the
+  standing decision of 2026-12-08; the runner of the benchmark now
+  refuses a measurement on a different model unless the owner names it
+  for that run through `YEAH_BENCH_MODEL_NAMED_BY_OWNER`.
+
+Until a comparative run is published on `parity-set-v3`, parity is not
+claimed anywhere.
+
 ## 17. What is left, and who decides it
 
 The work of waves 24–38 is closed and bound to fresh evidence.  What follows is
@@ -945,6 +981,11 @@ wave of that plan takes them, and no agent may take them either.
   the twenty-one — and the rule is the one §13 states for the second
   set.**  Recorded as the judgment claim
   `the-owner-set-the-parity-threshold-v2`.
+  **Renewed again later the same day (az): the standing set is
+  `parity-set-v3`, the twenty-four tasks — `run-a-huge-output` joined
+  the twenty-three — and the rule is the one §13 states for the third
+  set.**  Recorded as the judgment claim
+  `the-owner-set-the-parity-threshold-v3`.
 - Whether a run that the provider silenced is a failure of the agent or a run
   that was never measured.  The runner of the benchmark knows a run that the
   provider failed from the error records of the journal; the silence of the
