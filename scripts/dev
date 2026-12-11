@@ -4,6 +4,7 @@
 # Subcommands:
 #   smoke                 — print "yeah-dev ok" and exit 0
 #   version               — print the version of the kernel (the VERSION file)
+#   release VERSION       — release a tag: bump the one source, commit, tag
 #   byte-compile-all      — byte-compile every file under lib/ and the package entry
 #   ert FILE...           — run ERT test files (tests/unit/*.el)
 #   check FILE...         — run the checks; every check has a limit of time
@@ -284,6 +285,9 @@ scripts/dev — Yeah development wrapper
 Subcommands:
   smoke                 — print "yeah-dev ok" and exit 0
   version               — print the version of the kernel (the VERSION file)
+  release VERSION       — release a tag: bump the one source, commit, tag
+                         [--dry-run] (the gate, the map and the push stay
+                         with the caller)
   byte-compile-all      — byte-compile lib/*.el (including lib/yeah.el), no warnings
   ert FILE...           — run ERT test files (tests/unit/*.el)
   check FILE...         — run the checks; every check has a limit of time
@@ -349,6 +353,72 @@ EOF
       exit 2
     fi
     echo "$version"
+    exit 0
+    ;;
+
+  release)
+    # scripts/dev release VERSION [MESSAGE...] [--dry-run]
+    # The release follows one procedure: a clean tree, the bump of the
+    # one source, a commit, an annotated tag.  The gate and the map are
+    # the caller's steps before the bump; the push of the main and the
+    # tag is the step the procedure names and the caller runs; this
+    # command never pushes.
+    dry_run=0
+    release_version=""
+    release_message=""
+    for arg in "$@"; do
+      case "$arg" in
+        --dry-run) dry_run=1 ;;
+        *)
+          if [ -z "$release_version" ]; then
+            release_version="$arg"
+          else
+            release_message="$release_message${release_message:+ }$arg"
+          fi
+          ;;
+      esac
+    done
+    if [ -z "$release_version" ] \
+       || ! printf '%s' "$release_version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+      echo "scripts/dev release: needs a version like 0.12.0" >&2
+      exit 2
+    fi
+    if [ ! -x "$(command -v git)" ]; then
+      echo "scripts/dev release: git is not on PATH" >&2
+      exit 3
+    fi
+    if [ -n "$(git status --porcelain)" ]; then
+      echo "scripts/dev release: the tree is dirty; commit or clean it first" >&2
+      exit 2
+    fi
+    current="$(./scripts/dev version)" || exit 3
+    if [ "$(printf '%s\n%s\n' "$current" "$release_version" | sort -V | head -1)" \
+         = "$release_version" ] && [ "$current" != "$release_version" ]; then
+      echo "scripts/dev release: $release_version does not advance the source $current" >&2
+      exit 2
+    fi
+    if [ "$dry_run" -eq 1 ]; then
+      echo "release $release_version (dry run)"
+      echo "  1. gate and map (the caller runs them first): ./scripts/dev gate-fast && ./scripts/dev map"
+      echo "  2. bump the source: $current -> $release_version in VERSION, README.md, site/index.html, lib/yeah.el"
+      echo "  3. commit: chore(release): v$release_version"
+      echo "  4. tag: v$release_version (annotated, message: ${release_message:-v$release_version})"
+      echo "  5. push: git push origin main v$release_version"
+      exit 0
+    fi
+    # The bump replaces every mention of the current source; the check
+    # of the one source holds the line: the newest version of every
+    # place is the source, and the history of older releases stays.
+    sed -i "s/$current/$release_version/g" VERSION README.md site/index.html lib/yeah.el
+    ./scripts/dev check tests/checks/check-the-version-has-one-source.el || {
+      echo "scripts/dev release: the bump broke the one source; the tree is left for the caller to inspect" >&2
+      exit 1
+    }
+    git add VERSION README.md site/index.html lib/yeah.el
+    git commit -m "chore(release): v$release_version" >/dev/null || exit 1
+    git tag -a "v$release_version" -m "${release_message:-v$release_version}" || exit 1
+    echo "released v$release_version"
+    echo "push: git push origin main v$release_version"
     exit 0
     ;;
 

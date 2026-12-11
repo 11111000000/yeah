@@ -100,6 +100,18 @@ reading is still open is decided by `docs/PLAN.md` §17.1 (the
   (green in 0.4 s with a fake model of the live shape; the control that
   disables the guard turns it red with the four failures of the live
   session: no refusal, one ask, no message, no mark).
+- The release of a tag is one procedure: AGENTS.md and
+  `docs/ENGINEERING.md` §13 name the steps (clean tree, green
+  `gate-fast` and the map on the record, the bump of the one source, a
+  `chore(release)` commit, the annotated tag, the push of the main and
+  the tag), and `scripts/dev release VERSION "message"` does the
+  mechanics -- it refuses a dirty tree and a version that does not
+  advance the source, verifies the check of the one source after the
+  bump, commits and tags, never pushes; `--dry-run` prints the plan.
+  Measured 2026-12-11:
+  `./scripts/dev check tests/checks/check-a-release-follows-one-procedure.el`
+  (green in 0.7 s; the control that removes the refusal of a dirty
+  tree turns it red).
 - Consecutive journal updates coalesce into one pending flush: a
   burst of records holds one render.  Measured 2026-12-10:
   `./scripts/dev check tests/checks/check-journal-updates-are-coalesced.el`

@@ -8929,6 +8929,32 @@
       "register": "fact",
       "control": "sed -i 's/v0\\.10\\.2/v0.10.3/' README.md",
       "waiver": null
+    },
+    {
+      "id": "a-release-follows-one-procedure",
+      "text": "The release of a tag is one procedure, written in AGENTS.md and docs/ENGINEERING.md: a clean tree, a green gate-fast with the map on the record, a version that advances the one source, the bump of every place the source lives, a chore(release) commit, an annotated tag whose message is the release note, and the push of the main and the tag together. `scripts/dev release VERSION [message]` does the mechanics -- it refuses a dirty tree and a version that does not advance the source, verifies the check of the one source after the bump, commits and tags, and never pushes; `--dry-run` prints the plan and touches nothing. The live session of 2026-12-11 (session-2-18cb68, turn 2) asked for a tag and spent 8 min 45 s on the archaeology of how the last one was cut, because the convention lived only in the git history.",
+      "scope": [
+        "AGENTS.md",
+        "docs/ENGINEERING.md",
+        "scripts/dev",
+        "tests/checks/check-a-release-follows-one-procedure.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-release-follows-one-procedure.el"
+        }
+      ],
+      "falsifier": "the documents name no procedure of the release, or the command proceeds on a dirty tree, or a version that does not advance the source is accepted, or the dry run touches anything",
+      "register": "fact",
+      "control": "sed -i 's/git status --porcelain/true/' scripts/dev",
+      "waiver": null
     }
   ]
 }
