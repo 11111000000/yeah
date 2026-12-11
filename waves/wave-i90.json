@@ -1,0 +1,27 @@
+{
+  "id": "wave-i90",
+  "title": "the sentinel of a settled race reads no killed buffer",
+  "intent": "The report of 2026-12-11 (from Igor Bykov, of a session between the previous one and the waves i86-i89): after a command, *Messages* carried «error in process sentinel: Selecting deleted buffer».  The road is the race of one git command: the timeout settles first and kills the output buffer, and the sentinel of the process that exited during the freeze still fires afterwards -- its read of the tail ran `with-current-buffer' on a killed buffer, and Emacs answered in Messages instead of the run answering in its records.  The diff test of that day is exactly the road: the git tool ran the diff, the machine froze, the timeout and the process exit queued together, and the late sentinel found no buffer.  The wave gives the tail a guard of its own: `yeah-git--tail-of' answers an empty string for a dead buffer, and the settled result of the race stays the answer that was already given.",
+  "touches": [
+    "lib/yeah-git.el",
+    "spec.json",
+    "tests/unit/test-yeah-git.el",
+    "tests/checks/check-a-git-sentinel-that-outlived-its-buffer-errors-nothing.el",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "waves/wave-i90.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-a-git-sentinel-that-outlived-its-buffer-errors-nothing.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [
+    "a-git-sentinel-that-outlived-its-buffer-errors-nothing"
+  ],
+  "commitment": [],
+  "objection": "The first objection: an empty tail lies -- the timeout result said nothing of the output the process had already written.  The answer: the settled result of the race is the timeout verdict, which already names the cut; the tail of a buffer nobody owns is not an answer the run was owed.  The second objection: the same race may live in other sentinels -- the audit of the same day read every sentinel of lib/ and every one but this one guards its buffer access (the filters check `buffer-live-p', the settle reads the tail through the guarded `yeah-process--output', the MCP sentinels touch no buffer); gptel is not part of this repository and its curl sentinel is named in the report as a suspect the kernel cannot fix here.",
+  "refuted_by": "the tail of a dead buffer signals, or a race that outlives its timeout settles without a structured result, or the sentinel still writes an error to Messages in the race",
+  "note": "Measurements.  The check: green in 0.27 s -- the dead buffer answers an empty string, the real race (a git log -p that outlives a 0.05 s timeout) settles as a structured result.  The control (the sed that removes the guard of the helper) turns it red in 0.26 s.  The unit suite of the file: 12 of 12 green.",
+  "made_by": "codex"
+}

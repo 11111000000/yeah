@@ -590,6 +590,16 @@ What stays open on this report:
   not a second nudge -- the ladder of waves i83-i85 already bounds the
   road; the bench task `read-large-diff` of `parity-set-v3` carries the
   end-to-end question the report asked.
+- the error in *Messages* after a command («error in process sentinel:
+  Selecting deleted buffer») came from the race of one git command: the
+  timeout settles first and kills the output buffer, the sentinel of
+  the process that exited during the freeze still fires and read the
+  tail with `with-current-buffer` on a killed buffer.
+  **Repaired on 2026-12-11 (wave i90).**  The tail of a dead buffer is
+  an empty string (`yeah-git--tail-of`), the settled result of the race
+  stays the answer that was already given, and every other sentinel of
+  `lib/` was audited the same day: each guards its buffer access, and
+  gptel's curl sentinel stays a suspect outside this repository.
 
 **The internal sandbox (new process, decided 2026-12-08).**
 
