@@ -30,8 +30,8 @@
 ;; as it is; the command runs with the task workspace as its working
 ;; directory.
 ;;
-;; This set is `parity-set-v1', the standing set of the parity benchmark
-;; (declared 2026-12-07, docs/PLAN.md §13).  A changed set is a new version,
+;; This set is `parity-set-v2', the standing set of the parity benchmark
+;; (declared 2026-12-11, docs/PLAN.md §13).  A changed set is a new version,
 ;; and no comparison ever mixes versions.
 
 ;;; Code:
@@ -40,9 +40,14 @@
   '((:id "read-answer"
      :title "Read a file and answer with a number"
      :directory "bench/tasks/read-answer"
-     :prompt "The task workspace is %workspace%. Read the file `sales.csv` in it and write the total revenue of the whole file - the sum of quantity times unit_price over every row - as a plain integer into `answer.txt` in the same directory. Write only that number in the file."
-     :check "bash ./check.sh")
-    (:id "fix-failing-test"
+    :prompt "The task workspace is %workspace%. Read the file `sales.csv` in it and write the total revenue of the whole file - the sum of quantity times unit_price over every row - as a plain integer into `answer.txt` in the same directory. Write only that number in the file."
+    :check "bash ./check.sh")
+   (:id "read-large-diff"
+    :title "Read a large diff and name its files"
+    :directory "bench/tasks/read-large-diff"
+    :prompt "The task workspace is %workspace%. Read the file `changes.diff` in it - it is a unified diff - and write the names of the files it changes into `answer.txt` in the same directory, one file per line, in the order the diff names them. Write nothing else in the file."
+    :check "bash ./check.sh")
+   (:id "fix-failing-test"
      :title "Fix the function that breaks the test"
      :directory "bench/tasks/fix-failing-test"
      :prompt "The task workspace is %workspace%. The test `calc-test.el` fails. Fix the code in `calc.el` so that the test passes: `calc-average` must return the average of the numbers as a fraction, not as a truncated integer. Do not change `calc-test.el`."
@@ -60,9 +65,14 @@
     (:id "run-command-and-report"
      :title "Run a command and report what it said"
      :directory "bench/tasks/run-command-and-report"
-     :prompt "The task workspace is %workspace%. Run `./compute.sh` in it and write the output of the command, exactly as the command printed it and nothing else, into `output.txt` in the same directory."
-     :check "bash ./check.sh")
-    (:id "refactor-with-callers"
+    :prompt "The task workspace is %workspace%. Run `./compute.sh` in it and write the output of the command, exactly as the command printed it and nothing else, into `output.txt` in the same directory."
+    :check "bash ./check.sh")
+   (:id "stop-a-process-tree"
+    :title "Start and stop a tree of processes"
+    :directory "bench/tasks/stop-a-process-tree"
+    :prompt "The task workspace is %workspace%. Run `./tree.sh` in it: it starts a tree of background processes and returns at once. Wait until `started.txt` holds three lines, then stop every process of the tree, including the ones it left behind. When every process of the tree is gone, write `done` and nothing else into `stopped.txt` in the same directory."
+    :check "bash ./check.sh")
+   (:id "refactor-with-callers"
      :title "Rename a function and update its callers"
      :directory "bench/tasks/refactor-with-callers"
      :prompt "The task workspace is %workspace%. The function `legacy-format` in `records.el` has a name that does not describe it any more. Rename it to `record-format` and update every caller - `main.el` calls it too. Keep the behaviour of the function exactly as it is. Do not change `refactor-test.el`."
