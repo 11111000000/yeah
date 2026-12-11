@@ -10,9 +10,10 @@ previous design was a dark, "hacker" page: a plum-and-black palette,
 monospace everywhere, a fake terminal header. It was competent and it was not
 about Emacs.
 
-The site is three files and a set of assets: `site/index.html`,
-`site/styles.css`, `site/script.js`, `site/assets/`. `site/README.md` says how
-to run and publish it.
+The site is three pages and a set of assets: `site/index.html`,
+`site/journal/index.html`, `site/comparisons/index.html`, one
+`site/styles.css`, one `site/script.js` they share, a `site/sitemap.xml`
+and `site/assets/`. `site/README.md` says how to run and publish it.
 
 ## The question
 
