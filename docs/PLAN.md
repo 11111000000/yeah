@@ -447,6 +447,13 @@ records).  The open work, in order:
   the run continues once; a second such `finish` delivers that final
   block as the message, marked as coming from thinking, and the run
   ends with the delivery named in its records.
+  **Repaired on 2026-12-11 (wave i75).**  A lone `finish` with no
+  delivered text and a substantial final block of thinking is refused
+  with the truth and the run continues once; a second such `finish`
+  delivers the final block as an assistant-message marked
+  `from-thinking`, the finish record carries the same mark, and the
+  tool-only run that ends with its summary is untouched (the guard
+  asks for at least 512 characters of final thinking).
 
 **The internal sandbox (new process, decided 2026-12-08).**
 

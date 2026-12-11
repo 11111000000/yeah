@@ -78,7 +78,12 @@ a second, so a silent second is past it and an instant answer is not."
                  "(funcall callback (list 'tool-call "
                  "(list (list :name \"finish\") "
                  "(list \"the road is done\") "
-                 "(lambda (_value) nil))))) "
+                 ;; The finish carries no continuation of its own: the
+                 ;; delivery guard of the run refuses a finish without
+                 ;; words, and a call with no continuation is answered
+                 ;; by the run itself -- the fake model of the check
+                 ;; has no provider to continue for it.
+                 "nil)))) "
                  "(yeah-acp-serve #'yeah-check--transport))")
          data-home silent-seconds)))
 
