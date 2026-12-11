@@ -767,6 +767,22 @@ list:
   A provider that is overloaded and answers with an HTTP status of the
   wire is a wait of its own: the run moves into `blocked-on-rate` and the
   answer of the provider moves it back.
+- **The freeze on a large read.** The live report of 2026-12-11 from
+  Igor Bykov: an attached session read a half-megabyte diff and the
+  interface froze for minutes (timer stopped, keyboard and mouse of
+  Emacs dead).  The audit of the same day measured what the kernel
+  held and what it did not: the batch benches of the day answer the
+  journal render of a 500 387-byte block in 0.01 s and one pass of the
+  projection over 26 425 records in 0.7 s (`emacs -Q --batch` over the
+  journal of session-59, 2026-12-11); markdown-mode was absent, so the
+  fontify path of the journal never ran at all.  Four repairs are
+  measured (waves i86-i89: the byte window of `buffer-read`, the
+  fresh-input-only approval, the display bound of a tool result, the
+  skip of an unchanged refresh), each with a control that bites.  What
+  stays open is in `docs/PLAN.md` §17.1: the live redisplay
+  measurement (a screen is owed to it), the `main-thread-stall`
+  record, the incremental projection, and the end-to-end question on
+  the bench task `read-large-diff` of `parity-set-v3`.
 - **The delegation.** A live turn of a parent with two children of a live
   provider was measured on 2026-11-23, and a child of a live provider ran
   on a model other than the model of its parent on 2026-11-24. A child that

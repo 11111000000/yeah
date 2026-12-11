@@ -1,0 +1,27 @@
+{
+  "id": "wave-i87",
+  "title": "the question of the approval is answered from fresh input only",
+  "intent": "The report of 2026-12-11 from Igor Bykov: the machine of an interactive session froze while an approval was pending; the person pressed the session-grant key blind -- the keyboard answered nothing -- and could not tell afterwards whether the press had landed on the question.  The approval view opened on whatever input state the machine happened to carry, so a keystroke struck before the question existed, or during a freeze the person could not see through, could answer the question that opened next.  The wave makes the open of an approval discard the input that predates it: `discard-input' runs before the view exists, the keys of the past answer nothing, and a question is answered only by a key the person struck after the question was on the screen.  The person's report stayed unknown about what the key did; the wave removes the accident the report names, whatever the answer was.",
+  "touches": [
+    "lib/yeah-approval-ui.el",
+    "spec.json",
+    "tests/unit/test-yeah-approval-ui.el",
+    "tests/checks/check-an-approval-answers-from-fresh-input-only.el",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "waves/wave-i87.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-an-approval-answers-from-fresh-input-only.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [
+    "an-approval-answers-from-fresh-input-only"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the discard eats typed-ahead text the person aimed at their own buffer, not at the approval.  The answer: it does, and the cost is a retyped line -- against a silent session-wide grant answered by a key the person could not see land, the trade is not close.  The second objection: the key struck during the freeze arrives after the open and looks fresh; the discard cannot catch it.  The answer: honest -- the discard covers the input the machine already held; the key that arrives later needs the stall record of the observability work (the plan names it) to be visible at all, and the approval view that shows what a key would grant before it grants it stays the next layer of the defence.",
+  "refuted_by": "an approval opens with the input of the past still queued, or that input reaches the callback as a decision",
+  "note": "Measurements.  The check: green in 0.26 s -- the keys of the past are gone after the open, the callback did not fire from them.  The control (the sed that turns the discard into `ignore') turns it red in 0.26 s: the input that predates the question survived the open.  The unit suite of the view: 4 of 4 green.",
+  "made_by": "codex"
+}
