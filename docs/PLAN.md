@@ -419,6 +419,31 @@ four turns, model zai_3/glm-5.3).  The open work, in order:
   question, the thinking is the road, and the summary of `finish` is a
   short report of the run.
 
+**The release that had no procedure (the live session of 2026-12-11).**
+
+The reading is `docs/SESSION-REVIEW-2026-12-11.md` and the analysis of
+session-2-18cb68 (turn 2: 8 min 45 s of archaeology, the tag never
+created).  The open work, in order:
+
+- the version has one source: the tag v0.11.0 bumped none of the four
+  places that carry the version (VERSION, README, site, the header of
+  lib/yeah.el), the files and the tags disagree, and a model asked to
+  release a tag pays the provider to re-derive the contradiction.
+  **Repaired on 2026-12-11 (wave i77).**  The VERSION file is the one
+  source: `scripts/dev version` prints it, the header of lib/yeah.el
+  carries it, and the newest version of the README and of the site is
+  it; a check walks every place.
+- the release is one procedure: AGENTS.md and ENGINEERING name the
+  steps (clean tree, gate and map, bump of the source, annotated tag
+  with the summary of the waves, push of the main and the tag), and
+  `scripts/dev release` does the mechanics and refuses a dirty tree
+  and a red gate.
+- one question, one call: the session of 2026-12-11 spent fifty-three
+  requests re-deriving what five had answered (`git log v0.11.0..HEAD`
+  five times, the tag format four times); the discipline rides the
+  system prompt, and the kernel refuses an exact repeat of a settled
+  call when the run changed nothing in between.
+
 **The answer that never left the thinking (the live session of
 2026-12-11).**
 

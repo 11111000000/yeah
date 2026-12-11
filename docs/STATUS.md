@@ -323,6 +323,16 @@ reading is still open is decided by `docs/PLAN.md` §17.1 (the
 
 ### The tools
 
+- The version of the kernel has one source: the VERSION file names
+  it, `scripts/dev version` prints it, the `Version` header of
+  `lib/yeah.el` carries it, and the newest version of README.md and of
+  `site/index.html` is it -- older mentions are history.  Measured
+  2026-12-11:
+  `./scripts/dev check tests/checks/check-the-version-has-one-source.el`
+  (green in 0.2 s; the control that breaks one place in the README
+  turns it red).  The tag v0.11.0 bumped none of the four places and
+  the files and the tags disagreed; the next release follows the
+  source.
 - Read, guarded edit and write (a version token of the file and a
   modification tick of the buffer), an asynchronous process and job tool,
   output artifacts, introspection, Elisp checks, diagnostics, a todo list and

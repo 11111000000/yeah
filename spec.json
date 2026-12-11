@@ -8901,6 +8901,34 @@
       "register": "fact",
       "control": "python3 -c \"import pathlib; t = pathlib.Path('lib/yeah-doctor-ui.el').read_text(); s = t.index('      (let ((report (yeah-doctor-ui--cgroup-report)))'); e = t.index('(add \\\"Icons\\\"', s); pathlib.Path('lib/yeah-doctor-ui.el').write_text(t[:s] + t[e:])\"",
       "waiver": null
+    },
+    {
+      "id": "the-version-has-one-source",
+      "text": "The VERSION file is the one source of the version of the kernel: `scripts/dev version` prints it, the `Version` header of lib/yeah.el carries it, and the newest version-shaped string of README.md and of site/index.html is it -- older mentions are history, and no file may be newer than the source. The tag v0.11.0 bumped none of the four places, the files and the tags disagreed, and the model asked to release a tag spent nine minutes on the archaeology of the contradiction (session-2-18cb68, 2026-12-11) without releasing it.",
+      "scope": [
+        "VERSION",
+        "README.md",
+        "site/index.html",
+        "lib/yeah.el",
+        "scripts/dev",
+        "tests/checks/check-the-version-has-one-source.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "low",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-version-has-one-source.el"
+        }
+      ],
+      "falsifier": "a file names a version that differs from the VERSION file, or a place carries a version newer than the source, or scripts/dev version prints something else",
+      "register": "fact",
+      "control": "sed -i 's/v0\\.10\\.2/v0.10.3/' README.md",
+      "waiver": null
     }
   ]
 }
