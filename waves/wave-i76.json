@@ -1,0 +1,20 @@
+{
+  "id": "wave-i76",
+  "title": "the live answer of a real model: the guard asks and the model answers",
+  "intent": "Wave i75 gave the kernel the delivery guard, and its check runs on a fake model of the live shape. The wave adds the check that does not fake the model: tests/live/live-answer-delivery.el asks a real model a plain question and holds the invariant against the provider that caused the reading -- whatever the provider shape does, the person must receive words. The live run of 2026-12-11 measured the guard on the cheap GLM of the tests (glm-5.3-flash of the second account, the Responses API): the first finish carried no words, the guard refused it with the truth (one nudge), and the model then wrote its answer as message text -- one assistant-message of its own, one finish, the run completed, the kernel needed no delivery from thinking. The evidence is recorded in docs/LIVE-EVIDENCE.md with the command, the model and the date.",
+  "touches": [
+    "tests/live/live-answer-delivery.el",
+    "docs/LIVE-EVIDENCE.md",
+    "waves/wave-i76.json",
+    "tests/checks/check-every-whole-read-in-lib-is-registered.el"
+  ],
+  "checks": [
+    "YEAH_TEST_HOST=api.z.ai YEAH_TEST_MODEL=glm-5.3-flash YEAH_TEST_ENDPOINT=/api/v1/responses YEAH_TEST_KEY=$ZAI2_API_KEY emacs -Q --batch -L ~/.emacs.d/elpa/gptel-20261104.2111 -L lib -l tests/live/live-answer-delivery.el"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: a live check costs money and is not part of the gate. The answer: it is not a claim and does not run in CI -- it is the evidence the method cannot fake, the same place every live run of this repository lives (docs/LIVE-EVIDENCE.md), and one call on the cheap model is the price of knowing the guard works against the provider that caused the reading. The second objection: the model answered after one nudge, so the delivery from thinking was not exercised live. The answer: the refusal alone moving the answer into the message is the better outcome of the design, and the mapping is checked offline by the claim of wave i75; the live invariant is the person receiving words, and it held. The third objection: one run is one sample. The answer: it is recorded as one sample with its command, model and date, and the next live session of the harness is the second.",
+  "refuted_by": "the live check ends without words for the person, or the recorded run does not carry its command, model and date",
+  "note": "Measurements. The live run, 2026-12-11 (glm-5.3-flash of the second account, Responses API, 7.0 s wall): state=completed, own-words=1, delivered=0, finishes=1, nudges=1 -- the guard refused the first finish without words, the model wrote its answer as message text after the truth, and the run completed. The offline check of the guard (wave i75): green in 0.4 s with the fake model of the live shape; its control is red with the four failures of the live session. The whole read of the kernel stamp is registered as the named decision it is: the digest of the source of the kernel, bounded by being source (check-every-whole-read-in-lib-is-registered, green). The unit suite: 716 of 716 green. The byte-compilation: clean.",
+  "made_by": "codex"
+}
