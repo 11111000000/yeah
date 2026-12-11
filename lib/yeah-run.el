@@ -30,6 +30,7 @@
 
 (require 'cl-lib)
 (require 'yeah-approval)
+(require 'yeah-debug)
 (require 'yeah-files)
 (require 'yeah-perm)
 (require 'yeah-tools)
@@ -253,20 +254,26 @@ the rest."
   (when (yeah-run-context-cancelled context)
     (signal 'user-error
             (list "yeah-run-context-start: the run was cancelled before it started")))
-  (let ((turn (yeah-turn-run
-               (yeah-run-context-session context)
-               prompt
-               (yeah-run-context-transport context)
-               (yeah-run-context-policy context)
-               (yeah-run-context-budget context)
-               (yeah-run-context-max-nudges context)
-               (lambda (finished)
-                 (when-let* ((done (yeah-run-context-on-done context)))
-                   (funcall done finished)))
-               (yeah-run-context-steer-source context)
-               (yeah-run-context-input context)
-               (yeah-run-context-deadline context)
-               (yeah-run-context-tools-registry context))))
+  (yeah-debug--arm-for-run)
+  (let ((turn (condition-case err
+                 (yeah-turn-run
+                  (yeah-run-context-session context)
+                  prompt
+                  (yeah-run-context-transport context)
+                  (yeah-run-context-policy context)
+                  (yeah-run-context-budget context)
+                  (yeah-run-context-max-nudges context)
+                  (lambda (finished)
+                    (unwind-protect
+                        (when-let* ((done (yeah-run-context-on-done context)))
+                          (funcall done finished))
+                      (yeah-debug--disarm-for-run)))
+                  (yeah-run-context-steer-source context)
+                  (yeah-run-context-input context)
+                  (yeah-run-context-deadline context)
+                  (yeah-run-context-tools-registry context))
+               (error (yeah-debug--disarm-for-run)
+                      (signal (car err) (cdr err))))))
     (setf (yeah-run-context-turn context) turn)
     turn))
 

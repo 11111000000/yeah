@@ -272,7 +272,10 @@ the journal of the session -- the number the next freeze report owes."
                                  yeah-product--control))))
         (yeah-events-write
          session "main-thread-stall"
-         :duration_ms (round (* 1000 (- now yeah-product--last-beat))))))
+         :duration_ms (round (* 1000 (- now yeah-product--last-beat))))
+        (message
+         "Yeah: интерфейс молчал %.1f с — M-x yeah-debrief назовёт это"
+         (- now yeah-product--last-beat))))
     (setq yeah-product--last-beat now)))
 
 (defun yeah-product-refresh ()
