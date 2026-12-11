@@ -9528,6 +9528,30 @@
       "register": "fact",
       "control": "sed -i 's/(> (- now yeah-product--last-beat)/(> 0/' lib/yeah-product.el",
       "waiver": null
+    },
+    {
+      "id": "the-model-reads-the-flight-recorder-through-tools",
+      "text": "The tools debug_recorder and debug_traces give the model the road the other agents have: the arm answers a structured result and needs no question, a signal between the arm and the read reaches the answer of debug_traces with its symbol, data and frames, and the journal of the bound run holds the error event of the same signal.  The bridge of the attached placement carries the same report back with one expression, (yeah-debug-traces-text), so the person answers a question instead of becoming the courier of a debug log.  A bogus action of the arm is refused by name, not answered with success.",
+      "scope": [
+        "lib/yeah-debug.el", "lib/yeah-builtins.el",
+        "tests/checks/check-the-model-reads-the-flight-recorder-through-tools.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-model-reads-the-flight-recorder-through-tools.el"
+        }
+      ],
+      "falsifier": "the arm needs a question or fails, or the traces answer carries no trace, or the bound run journals no error event, or the bridge road carries no report back, or a bogus action answers success",
+      "register": "fact",
+      "control": "sed -i 's/(yeah-result-ok (yeah-debug-traces-text)/(yeah-result-ok \"\"/' lib/yeah-debug.el",
+      "waiver": null
     }
   ]
 }

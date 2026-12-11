@@ -50,6 +50,7 @@
 
 (require 'cl-lib)
 (require 'yeah-events)
+(require 'yeah-result)
 (require 'yeah-todo)
 
 (defgroup yeah-debug nil
@@ -348,6 +349,35 @@ Each trace is a plist with `:file', `:time', `:symbol', `:count',
   (mapcar #'yeah-debug--parse-file
           (reverse (yeah-debug--spool-files))))
 
+(defun yeah-debug--report-text ()
+  "Return the text of the report of every trace, newest first.
+The header names the Emacs, the time, the count and the spool; the
+traces follow it.  One builder serves two roads: the file the person
+sends and the string the bridge carries back."
+  (let ((traces (yeah-debug-traces)))
+    (with-temp-buffer
+      (insert "Yeah flight recorder\n"
+              (format "emacs: %s\n" emacs-version)
+              (format "time: %s\n"
+                      (format-time-string "%Y-%m-%dT%H:%M:%SZ" nil t))
+              (format "traces: %d\n" (length traces))
+              (format "spool: %s\n" (yeah-debug-directory))
+              "\n")
+      (dolist (trace traces)
+        (goto-char (point-max))
+        (insert-file-contents (plist-get trace :file))
+        (insert "\n"))
+      (buffer-substring-no-properties (point-min) (point-max)))))
+
+;;;###autoload
+(defun yeah-debug-traces-text ()
+  "Return the report of every trace as one string.
+The bridge of the attached placement evaluates this one expression
+and the whole report travels back as one answer: the person sends
+nothing by hand, and the model reads the same text the file of
+`yeah-debug-dump-traces' carries."
+  (yeah-debug--report-text))
+
 ;;;###autoload
 (defun yeah-debug-dump-traces (&optional directory)
   "Write one report of every trace into DIRECTORY and return its path.
@@ -359,23 +389,66 @@ themselves: the person sends one file instead of a screenshot."
          (path (expand-file-name
                 (format-time-string "report-%Y%m%dT%H%M%SZ.txt" nil t)
                 target))
-         (traces (yeah-debug-traces)))
+         (text (yeah-debug--report-text)))
     (make-directory target t)
     (with-temp-file path
-      (insert "Yeah flight recorder\n"
-              (format "emacs: %s\n" emacs-version)
-              (format "time: %s\n"
-                      (format-time-string "%Y-%m-%dT%H:%M:%SZ" nil t))
-              (format "traces: %d\n" (length traces))
-              (format "spool: %s\n" (yeah-debug-directory))
-              "\n")
-      (dolist (trace traces)
-        (goto-char (point-max))
-        (insert-file-contents (plist-get trace :file))
-        (insert "\n")))
+      (insert text))
     (when (called-interactively-p 'interactive)
       (message "yeah-debug: the report is at %s" path))
     path))
+
+
+(defun yeah-debug-recorder-tool (action)
+  "Arm or disarm the flight recorder by ACTION and answer the run.
+ACTION is one of \"arm\", \"off\" or \"status\".  The tool is the road
+of the model: it changes the observation of the session and nothing
+else, so it needs no question of the person."
+  (unless (member action '("arm" "off" "status"))
+    (signal 'user-error
+            (list "debug_recorder: the action must be arm, off or status")))
+  (pcase action
+    ("arm" (yeah-debug-record-on)
+           (yeah-result-ok "The flight recorder is armed: every signaled
+error of this Emacs is captured, bounded and redacted. Ask the person
+to repeat what failed, then read the traces with debug_traces."
+                            (list :kind "debug" :armed t)))
+    ("off" (yeah-debug-record-off)
+           (yeah-result-ok "The flight recorder is disarmed; the spool
+keeps the traces it already holds."
+                            (list :kind "debug")))
+    ("status" (yeah-result-ok
+               (format "The flight recorder is %s; the spool holds %d trace(s)."
+                       (if yeah-debug--armed "armed" "disarmed")
+                       (length (yeah-debug--spool-files)))
+               (list :kind "debug"
+                     :armed (if yeah-debug--armed t :false))))))
+
+(defun yeah-debug-traces-tool ()
+  "Return the report of every trace of the flight recorder.
+The answer is the text of the report: the header and the traces,
+redacted already.  The spool is bounded, so the answer is bounded."
+  (yeah-result-ok (yeah-debug-traces-text)
+                   (list :kind "debug")))
+
+(defun yeah-debug-tools ()
+  "Return the tool specifications of the flight recorder."
+  (list
+   (list :name "debug_recorder"
+         :description
+         "Arm, disarm or ask the status of the flight recorder of this Emacs. Arm it before asking the person to repeat a failure, then read what it captured with debug_traces. The recorder observes errors without swallowing them and changes nothing but its own bounded spool."
+         :input (list (list :name "action" :type 'string))
+         :kind "other"
+         :risk "session"
+         :resource "debug-recorder"
+         :handler #'yeah-debug-recorder-tool)
+   (list :name "debug_traces"
+         :description
+         "Return the report of the flight recorder: the header and every captured trace, newest first, redacted and bounded. Read it after the person repeated a failure with the recorder armed."
+         :input nil
+         :kind "other"
+         :risk "read"
+         :resource "debug-recorder"
+         :handler #'yeah-debug-traces-tool)))
 
 (provide 'yeah-debug)
 ;;; yeah-debug.el ends here

@@ -820,6 +820,15 @@ list:
   `./scripts/dev check tests/checks/check-a-survived-stall-names-its-duration-in-the-journal.el`
   (green in 1.9 s; the control that zeroes the gap turns it red with
   no record; the unit suite of the file is 8 of 8).
+- The model reads the flight recorder itself: the tools
+  `debug_recorder' and `debug_traces' (wave i94) arm the recorder and
+  return its report without a question, and the report travels as one
+  string -- the same text the file of the dump carries -- so the
+  bridge of the attached placement brings it back with one
+  expression.  Measured 2026-12-11:
+  `./scripts/dev check tests/checks/check-the-model-reads-the-flight-recorder-through-tools.el`
+  (green in 0.35 s; the control that empties the traces answer turns
+  it red; the unit suite of the file is 8 of 8).
 - **The delegation.** A live turn of a parent with two children of a live
   provider was measured on 2026-11-23, and a child of a live provider ran
   on a model other than the model of its parent on 2026-11-24. A child that
