@@ -41,5 +41,20 @@
                  '("raw arguments")))
   (should (equal (yeah-approval--argument-lines nil) nil)))
 
+(ert-deftest yeah-approval-ui-open-discards-the-input-of-the-past ()
+  "A keystroke that predates the question cannot answer it."
+  (let ((answered nil)
+        (events (list ?s)))
+    (setq unread-command-events events)
+    (unwind-protect
+        (progn
+          (yeah-approval-open
+           (list :action "bash" :resource "ls"
+                 :arguments '(:command "ls"))
+           (lambda (_decision) (setq answered t)))
+          (should-not unread-command-events)
+          (should-not answered))
+      (setq unread-command-events nil))))
+
 (provide 'test-yeah-approval-ui)
 ;;; test-yeah-approval-ui.el ends here

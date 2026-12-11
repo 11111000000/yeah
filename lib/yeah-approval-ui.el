@@ -262,11 +262,21 @@ The refusal is forgotten: nothing is written into the rules."
   "Open an approval for REQUEST.
 CALLBACK is called with the answer of the person; the answers are the
 ones `yeah-approval-reply-kinds' returns, and this module writes none
-of them again."
+of them again.  The input the person typed before the question opened
+is discarded: a keystroke that predates the question belongs to the
+view it was aimed at, and a question with no answer may not become an
+effect -- least of all a session-wide grant answered by a key the
+person struck blind during the freeze of the machine (the report of
+2026-12-11, from Igor Bykov)."
   (unless (listp request)
     (signal 'user-error (list "yeah-approval-open: REQUEST must be a plist")))
   (unless (functionp callback)
     (signal 'user-error (list "yeah-approval-open: CALLBACK must be a function")))
+  ;; The discard runs before the view exists: no key of the past can
+  ;; answer a question it never saw.
+  (setq unread-command-events nil)
+  (while (input-pending-p)
+    (discard-input))
   (let ((buffer (get-buffer-create "*Yeah Approval*")))
     (with-current-buffer buffer
       (yeah-approval-mode)
