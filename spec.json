@@ -9215,6 +9215,54 @@
       "register": "fact",
       "control": "sed -i 's/(defcustom yeah-turn-delivery-min-text-chars 32/(defcustom yeah-turn-delivery-min-text-chars 0/' lib/yeah-turn.el",
       "waiver": null
+    },
+    {
+      "id": "a-second-finish-without-words-demands-the-composition",
+      "text": "A second finish that arrives without words for the person is refused with the synthesis demand: the model is told, in the words of the protocol, that the composition is already in its last thinking and must be written NOW as the plain text of the message, in the language of the person's question, with no finish and no tool calls -- the separation of the reasoning from the message is the shape the protocol promises, and a provider whose shape breaks it is answered with the demand that restores it. Only the finish that follows the synthesis demand without words is accepted, and the final block of the thinking is delivered with its head cleaned. The live session of 2026-12-11 (session-4-938e07) was refused once, finished again without words, and the person read the raw road.",
+      "scope": [
+        "lib/yeah-turn.el",
+        "tests/checks/check-a-run-that-finishes-without-words-delivers-its-thinking.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-run-that-finishes-without-words-delivers-its-thinking.el"
+        }
+      ],
+      "falsifier": "a second finish without words delivers the raw thinking directly, or the refusal names no synthesis demand, or the run fails instead of delivering after the demand is ignored",
+      "register": "fact",
+      "control": "sed -i 's/(let ((already-nudged (yeah-turn-delivery-nudged turn)))/(let ((already-nudged nil)))/' lib/yeah-turn.el",
+      "waiver": null
+    },
+    {
+      "id": "the-delivered-thinking-starts-at-its-heading",
+      "text": "The last-resort delivery -- the final block of the thinking a run hands to the person after the delivery refusal and the synthesis demand both failed -- is cleaned before it travels: it starts at the last top-level markdown heading of the composition, or, without a heading, at the paragraph boundary that opens the Cyrillic suffix of the text; the English meta-planning of the composition does not travel, and the head of the answer is not cut mid-word by the tail bound. The live session of 2026-12-11 (session-4-938e07) delivered the English words 'Keep paragraphs tight... Write it.' and the headless word 'обрано' ahead of the Russian report.",
+      "scope": [
+        "lib/yeah-turn.el",
+        "tests/checks/check-a-run-that-finishes-without-words-delivers-its-thinking.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-run-that-finishes-without-words-delivers-its-thinking.el"
+        }
+      ],
+      "falsifier": "the delivered thinking begins with the meta-planning of the composition, or the first word of the answer arrives with its head cut off, or the cleaner loses words it cannot classify",
+      "register": "fact",
+      "control": "sed -i 's/(yeah-turn--composed-answer$/(yeah-turn--final-thinking/' lib/yeah-turn.el",
+      "waiver": null
     }
   ]
 }

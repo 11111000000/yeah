@@ -518,9 +518,16 @@ records).  The open work, in order:
   now holds its head below the threshold and flushes whole; a nudged
   stray is journaled as `stray-text` and travels no wire, while a text
   the run accepts, however short, is an assistant-message the wire
-  delivers when the request settles.  The synthesis pass (ask the
-  model once, tools off, to write the answer as text) and the clean
-  head of the last-resort delivery remain open.
+  delivers when the request settles.
+  **Amended on 2026-12-11 (waves i84 and i85).**  The delivery refusal
+  became a ladder of two: the second finish without words is refused
+  with the synthesis demand -- the words of the protocol that ask for
+  the composed answer on the message channel -- and only the finish
+  that follows the demand without words delivers the final block of
+  the thinking, whose head is cleaned before it travels: the delivery
+  starts at the last top-level markdown heading, or at the paragraph
+  boundary that opens the Cyrillic suffix, so the English planning and
+  the mid-word cut head of the live session do not travel again.
 
 **The internal sandbox (new process, decided 2026-12-08).**
 

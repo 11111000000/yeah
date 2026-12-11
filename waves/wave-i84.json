@@ -1,0 +1,27 @@
+{
+  "id": "wave-i84",
+  "title": "the second finish without words demands the composition on the message channel",
+  "intent": "The live session of 2026-12-11 (session-4-938e07) showed the limit of the one-refusal guard of wave i75: the model was refused once, finished again without words, and the person read the raw road of its thinking. Codex never reaches that pass because the protocol separates the reasoning from the message as typed items; a provider whose shape breaks the contract is answered here with the demand that restores it. The wave turns the single delivery refusal into a ladder of two: the first finish without words is refused with the truth (write the answer as message text or into the summary); the second is refused with the synthesis demand -- the composition is already in the last thinking, write it NOW as the plain text of the message, in the language of the person's question, with no finish and no tool calls; the finish that follows the synthesis demand without words is accepted, and the kernel delivers the final block of the thinking with its head cleaned (wave i85). The budget of wrap-ups (2) holds exactly the two refusals; the live-session path of one refusal is unchanged for a model that answers the first ask.",
+  "touches": [
+    "lib/yeah-turn.el",
+    "spec.json",
+    "tests/checks/check-a-run-that-finishes-without-words-delivers-its-thinking.el",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "waves/wave-i84.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-a-run-that-finishes-without-words-delivers-its-thinking.el",
+    "./scripts/dev check tests/checks/check-a-stray-token-never-reaches-the-person.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [
+    "a-second-finish-without-words-demands-the-composition"
+  ],
+  "commitment": [],
+  "objection": "The first objection: a model that ignored the first refusal will ignore the second -- the demand spends a roundtrip on a lost cause. The answer: the live session's model obeyed the FIRST refusal in session-2-e8ed40 and answered after it; the shape that ignores words is rare and bounded -- the ladder costs one request against the raw road the person would otherwise read, and the run ends honestly if the demand is ignored too. The second objection: the synthesis demand names no real tools-off request -- the model could still call a tool. The answer: it can, and the run treats the call like any other; the demand works on the discipline of the prompt, which the live model of the release reads -- the protocol shape (tools truly off) is a synthesis pass of its own only if this proves not enough. The third objection: the wrap-up budget is shared with other refusals. The answer: yes -- a run that spent one wrap-up on a budget refusal has one delivery refusal left; a run that degenerate has bigger problems, and it ends with a report that names the reason either way.",
+  "refuted_by": "a second finish without words delivers the raw thinking directly, or the refusal names no synthesis demand, or the run fails instead of delivering after the demand is ignored",
+  "note": "Measurements. The check: green in 0.811 s on the tree of the wave -- the first scenario walks three asks (delivery refusal, synthesis refusal, kernel delivery marked from-thinking), the degenerate scenario journals three streamed strays as stray-text and delivers on the third finish, the clean-head scenario delivers from the heading. The control (the sed that forces the refusal branch to take the first-refusal road every time) turns it red in 0.9 s: the run fails instead of delivering, the journal holds no assistant-message, and the synthesis demand is never named. The unit suite: 717 of 717 green. The check of wave i83: green in 0.625 s.",
+  "made_by": "codex"
+}
