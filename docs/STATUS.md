@@ -415,6 +415,15 @@ reading is still open is decided by `docs/PLAN.md` §17.1 (the
 
 ### The road to the answer
 
+- The system prompt of a session names the discipline of the question:
+  one question, one call -- an answer a call of this run already gave
+  is read again instead of re-asked, and calls that do not depend on
+  each other travel in one block.  Measured 2026-12-11:
+  `./scripts/dev check tests/checks/check-the-session-prompt-names-the-discipline-of-one-question.el`
+  (green in 0.4 s; the control that breaks the opening rule turns it
+  red).  The live run that paid for its absence asked fifty-three
+  requests for a release that five had answered.
+
 - The system prompt of a session names where the answer of the person
   lives: the answer is the text of the message, written in the
   language of the question; the thinking is the road to the answer and

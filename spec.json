@@ -8955,6 +8955,30 @@
       "register": "fact",
       "control": "sed -i 's/git status --porcelain/true/' scripts/dev",
       "waiver": null
+    },
+    {
+      "id": "the-session-prompt-names-the-discipline-of-one-question",
+      "text": "The system prompt of a session tells the model the discipline of the question: one question, one call -- a call of this run that already answered the question is read again instead of re-asked, and calls that do not depend on each other travel in one block. The live run of 2026-12-11 (session-2-18cb68, turn 2) asked fifty-three requests for a release that five had answered (`git log v0.11.0..HEAD' five times, the format of the tag four times, eight reads of one line range of the site), and the person interrupted it before it created the tag.",
+      "scope": [
+        "lib/yeah-acp.el",
+        "tests/checks/check-the-session-prompt-names-the-discipline-of-one-question.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-session-prompt-names-the-discipline-of-one-question.el"
+        }
+      ],
+      "falsifier": "the system prompt names neither the rule of one question nor the reading of the answer already held, or says nothing of batching independent calls, or names no cost of the repeat",
+      "register": "fact",
+      "control": "sed -i 's/One question, one call/Ask as you wish/' lib/yeah-acp.el",
+      "waiver": null
     }
   ]
 }
