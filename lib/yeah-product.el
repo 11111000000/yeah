@@ -55,6 +55,15 @@
   :type 'number
   :group 'yeah-product)
 
+(defcustom yeah-product-stall-threshold 2.0
+  "Seconds of silence that name a stall of the main thread.
+The measure is the gap between two fires of the refresh timer: it
+fires every half second, a gap four times that long means the thread
+was frozen, and the fire that follows the thaw writes the duration
+into the journal."
+  :type 'number
+  :group 'yeah-product)
+
 (defcustom yeah-product-compose-on-open t
   "Open the prompt composer when a fresh session opens.
 A session with no person message yet has nothing to read: the composer
@@ -81,6 +90,12 @@ The projection of a long session is real work -- one pass over 26 425
 records measured 0.7 s on 2026-12-11 -- and the refresh timer fires
 whether the session moved or not: a session that holds the records it
 held before renders the same view again for nothing.")
+
+(defvar-local yeah-product--last-beat nil
+  "The time of the last fire of this buffer's refresh timer.
+The timer is the heartbeat of the interactive placement: it cannot
+fire while the main thread is frozen, and the gap between two fires
+is the stall the kernel survived.")
 
 (defvar-local yeah-product--profile nil
   "Permission profile of the current Yeah session.")
@@ -237,10 +252,28 @@ count changed moved; a session that holds its records stands still."
           (setq yeah-product--projection
                 (cons session
                       (length (yeah-session-records session))))
-          (yeah-journal-update
-           journal (yeah-product--view control
-                                       yeah-product--profile
-                                       yeah-product--root)))))))
+            (yeah-journal-update
+             journal (yeah-product--view control
+                                         yeah-product--profile
+                                         yeah-product--root)))))))
+
+(defun yeah-product--note-beat ()
+  "Note one fire of this buffer's refresh timer.
+A gap between two fires names a stall of the main thread: the timer
+cannot fire while the thread is frozen, and the fire that follows the
+thaw writes `main-thread-stall' with the duration of the silence into
+the journal of the session -- the number the next freeze report owes."
+  (let ((now (float-time)))
+    (when (and yeah-product--last-beat
+               (> (- now yeah-product--last-beat)
+                  yeah-product-stall-threshold))
+      (when-let* ((session (and yeah-product--control
+                                (yeah-control-session
+                                 yeah-product--control))))
+        (yeah-events-write
+         session "main-thread-stall"
+         :duration_ms (round (* 1000 (- now yeah-product--last-beat))))))
+    (setq yeah-product--last-beat now)))
 
 (defun yeah-product-refresh ()
   "Refresh the current Yeah session buffer."
@@ -363,6 +396,7 @@ resumes an existing session of the project instead of starting a new one."
                        (lambda ()
                          (when (buffer-live-p (yeah-journal-buffer journal))
                            (with-current-buffer (yeah-journal-buffer journal)
+                             (yeah-product--note-beat)
                              (yeah-product--refresh)))))))
     ;; A fresh session has nothing to read yet: the composer is the first
     ;; screen.  A resumed session opens the transcript the person left.

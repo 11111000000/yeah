@@ -642,10 +642,12 @@ what the bounds did not cover:
 
 What stays open on this report:
 
-- the live redisplay measurement (a screen is owed to it) and the
-  `main-thread-stall` record: a stall the kernel survived should name
-  its duration in the journal at the moment of recovery, so the next
-  freeze report carries numbers instead of minutes of silence;
+- the live redisplay measurement (a screen is owed to it); the
+  `main-thread-stall` record is built (wave i93, 2026-12-11): the
+  refresh timer is the heartbeat, the fire that follows the thaw
+  writes the duration of the silence into the journal, and the next
+  freeze report carries numbers instead of minutes of silence --
+  what stays open is the live screen the number is owed to;
 - the incremental projection: the refresh of wave i89 skips the idle
   burn, but a real change still rebuilds the view from all records --
   the 0.7 s per pass is the number that decides whether that wave is
