@@ -4554,6 +4554,44 @@ kernel would have taken is checked offline by the wave
 this run checks the invariant against the provider that caused the
 reading.
 
+The same live check against the kernel of waves i96-i101 (merge
+`2ba9d0e`, loaded from the working tree of `main`):
+
+```sh
+env -u YEAH_TEST_KEY YEAH_TEST_HOST=api.z.ai YEAH_TEST_MODEL=glm-5.3-flash \
+YEAH_TEST_ENDPOINT=/api/v1/responses \
+emacs -Q --batch -L ~/.emacs.d/elpa/gptel-20261104.2111 -L lib \
+  -l tests/live/live-answer-delivery.el
+# live answer: state=completed own-words=1 delivered=0 finishes=1 nudges=1
+# exit 0
+```
+
+Measured 2026-12-12: the run completed and the person received words.
+The `env -u` is not decoration: the `YEAH_TEST_KEY` of the environment
+answered `HTTP 200` with `token expired or incorrect` (measured by
+`curl` against both endpoints of `api.z.ai`, 2026-12-12), and the check
+fell back to its own `ZAI2_API_KEY` reading.
+
+The two-run session of the same evening -- one session object, two
+prompts, the driver held in `/tmp` (not part of the suite) -- measured
+the session road live:
+
+```sh
+# run 1: requests=2 in=5397 out=280; 1 nudge (the completion
+#   supervision, not the delivery ladder); own words; completed
+# run 2: requests=1 in=512 out=417; 0 nudges; own words; completed
+```
+
+Honest limits of the live reading: `glm-5.3-flash` answered in words
+after at most one refusal, so no delivery from thinking happened and
+the session memory of wave i101 was not exercised against the provider
+-- it holds its unit-level control
+(`tests/checks/check-a-session-remembers-its-provider-shape.el`,
+whose sed control answers red with the second run paying nudges
+again).  And the batch driver's journal carries no kernel stamp: the
+stamp of wave i74 is written when the service registers a session, and
+the driver opened the session itself.
+
 ## The live release of v0.12.0 — the procedure in one command (2026-12-11)
 
 The live run that paid for the absence of a release procedure
