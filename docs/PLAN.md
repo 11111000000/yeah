@@ -548,6 +548,30 @@ records).  The open work, in order:
   shape of the live session -- a final piece of the road too short for
   the fold to write, planning paragraphs of Latin ahead of the
   Russian report.
+  **Amended on 2026-12-12 (wave i96; the reading of session-2-de7533).**
+  The live session of 2026-12-12 (the run of 06:07 UTC) died one step
+  above the bottom the ladder promised: the budget demand spent the
+  ceiling of the wrap-ups, and the second `finish` without words met
+  the end-on-report path, which swallowed it whole -- the journal held
+  not even the record of the refused call -- and the run ended
+  unfinished with the whole answer in its thinking.  The person
+  received zero words for 57,352 input / 39,609 output tokens
+  (`journal-query`, 2026-12-12).  The bottom of the ladder delivers
+  now: a run whose wrap-up or nudge budget is spent, whose person has
+  received no words, and whose final block of thinking holds a
+  composed answer of at least 512 characters delivers that block as
+  the message, marked from-thinking, with the finish record naming the
+  harness's call, and the run ends completed; a run without such a
+  composition still fails and names the reason, exactly as before.
+  The control bites: `tests/checks/check-a-run-that-ends-without-words-delivers-its-thinking.el`
+  holds both live shapes -- the budget-ladder shape and the
+  thinking-only shape -- answers green in 0.74 s, and its sed control
+  turns it red with the failures of the live session.  The reading
+  also corrected one expectation of the plan: the budget refusal
+  already exempted a lone `finish` (`yeah-turn--output-budget-spent-p`
+  carries the exception since wave i49); the real dead end was the
+  wrap-up ceiling the demand and the ladder share, and the bottom is
+  what closes it.
   **The road of progress notes (2026-12-11, wave i91).**  The tool
   `say` gives the model the road the other agents have: one short
   sentence about the progress of the run, in the language of the

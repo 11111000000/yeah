@@ -1455,16 +1455,21 @@ The run ends as a failed run: a run that is asked to report and does not
 report does not finish, and a run that ends as if it had finished is a false
 success.  The record names REASON as the demand and the calls that were
 made, so that the reader of the journal sees the cause and not only the
-verdict."
-  (yeah-turn--write turn "unfinished"
-                    (yeah-turn--context
-                     turn nil (yeah-turn-turn-event-id turn))
-                    :payload (format "%s: the run made %d calls of the tools and the model did not report"
-                                     reason
-                                     (yeah-turn-calls turn))
-                    :reason reason)
-  (yeah-turn--fail turn
-                   (format "%s and the model did not report" reason)))
+verdict.  The exception is the bottom of the delivery ladder: a run
+whose composed answer sits whole in its final thinking does not end in
+silence -- the kernel delivers the composition, and the records say the
+delivery came from thinking (wave i96)."
+  (if (yeah-turn--thinking-bottom-p turn)
+      (yeah-turn--deliver-thinking-bottom turn)
+    (yeah-turn--write turn "unfinished"
+                      (yeah-turn--context
+                       turn nil (yeah-turn-turn-event-id turn))
+                      :payload (format "%s: the run made %d calls of the tools and the model did not report"
+                                       reason
+                                       (yeah-turn-calls turn))
+                      :reason reason)
+    (yeah-turn--fail turn
+                     (format "%s and the model did not report" reason))))
 
 (defun yeah-turn--refuse-calls (turn calls transport answerer reason text budget)
   "Refuse in TURN the batch that the model brought.
@@ -1769,6 +1774,43 @@ never loses words it cannot classify."
                    (mapcar (lambda (paragraph) (concat "\n\n" paragraph))
                            (cdr run)))
           text)))))
+
+(defun yeah-turn--thinking-bottom-p (turn)
+  "Return non-nil when TURN can end with its thinking delivered.
+The person has received no words of the run, and the final block of the
+thinking holds at least `yeah-turn-delivery-thinking-min-chars'
+characters: the composition the model wrote on the road to the answer it
+believed it was writing as its message.  A run whose composition is this
+substantial does not end in silence -- the kernel delivers it."
+  (and (not (yeah-turn--delivered-text-p turn))
+       (>= (length (yeah-turn--final-thinking turn))
+           (max 1 yeah-turn-delivery-thinking-min-chars))))
+
+(defun yeah-turn--deliver-thinking-bottom (turn)
+  "Deliver the final thinking of TURN as the answer, and end the run.
+The run reached its last resort -- the budget of its wrap-ups or of its
+nudges is spent, the person has received no words, and the final block
+of the thinking holds a composed answer.  The kernel delivers that block
+as the message, marked as coming from thinking, and the finish record
+says the call was the harness's.  The live session of 2026-12-12
+\(session-2-de7533, the run of 06:07 UTC) died exactly one step above
+this bottom: the ceiling of the wrap-ups, spent by the budget demand,
+swallowed the second `finish' of the model before the delivery could
+fire, and the run ended unfinished with the whole answer in its
+thinking.  The verdict is completed: the person holds the words, and
+the records carry the truth of the channel."
+  (yeah-turn--write turn "assistant-message"
+                    (yeah-turn--context
+                     turn nil (yeah-turn-turn-event-id turn))
+                    :payload (yeah-turn--composed-answer turn)
+                    :from-thinking t)
+  (yeah-turn--write turn "finish"
+                    (yeah-turn--context
+                     turn nil (yeah-turn-turn-event-id turn))
+                    :summary "the answer was delivered from the model's thinking"
+                    :from-thinking t :assisted t)
+  (yeah-turn--tick turn 'no-tool-calls)
+  (yeah-turn--mark-done turn))
 
 (defun yeah-turn--take-calls (turn answerer transport calls &optional info)
   "Take into TURN the batch that a response of the model brought, on TRANSPORT.
@@ -2591,13 +2633,22 @@ ended by the noise of the provider."
                  (not (yeah-turn--silent-p answer))
                  (not (yeah-turn--plan-p answer)))
             (yeah-turn--finish-assisted turn answer)
-          (yeah-turn--write turn "unfinished"
-                            (yeah-turn--context
-                             turn nil (yeah-turn-turn-event-id turn))
-                            :payload (yeah-turn--unfinished-payload turn)
-                            :reason "the nudge budget was spent")
-          (yeah-turn--tick turn 'error)
-          (yeah-turn--mark-done turn)))
+          (if (yeah-turn--thinking-bottom-p turn)
+              ;; The model answered only with its thinking: the nudge
+              ;; budget is spent, the content channel stayed silent, and
+              ;; the composition sits whole in the final block of the
+              ;; reasoning.  The bottom of the delivery ladder delivers
+              ;; it -- a run that holds its words does not end without
+              ;; them (wave i96; the live session of 2026-12-12,
+              ;; session-2-de7533).
+              (yeah-turn--deliver-thinking-bottom turn)
+            (yeah-turn--write turn "unfinished"
+                              (yeah-turn--context
+                               turn nil (yeah-turn-turn-event-id turn))
+                              :payload (yeah-turn--unfinished-payload turn)
+                              :reason "the nudge budget was spent")
+            (yeah-turn--tick turn 'error)
+            (yeah-turn--mark-done turn))))
        (t
         (yeah-turn--tick turn 'no-tool-calls)
         (yeah-turn--mark-done turn))))))
