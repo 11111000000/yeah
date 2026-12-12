@@ -20,7 +20,8 @@
     "tests/checks/check-the-debrief-warns-of-stale-byte-code.el",
     "docs/PLAN.md",
     "docs/STATUS.md",
-    "waves/wave-i95.json"
+    "waves/wave-i95.json",
+    "docs/MODULES.md"
   ],
   "checks": [
     "./scripts/dev check tests/checks/check-the-debrief-names-what-it-does-not-know.el",
@@ -43,6 +44,6 @@
   "commitment": [],
   "objection": "The first objection: a report that reads *Messages* and the journals reads private text.  The answer: every text goes through the redaction of the flight recorder before it reaches the report, the tail is capped at two kilobytes, the report stays on the disk of the person, and the standing capture of errors is off by default -- the run-scoped arm covers the common case without it.  The second objection: the run that arms a global hook entangles runs.  The answer: the arm counts nested runs in one depth, disarms only its own origin at the last one, and the check runs a real run and a real standing arm to show the run does not eat the environment's arm.  The third objection: the human report in Russian splits the audience.  The answer: the reader of the human report is the person whose Emacs just froze, and the full English detail is one argument away for the model -- one source, two projections, no two truths.",
   "refuted_by": "an empty evening is skipped instead of named, or the report or its *Messages* tail answers past its bound without redaction, or the copy dies with the clipboard or leaves no file, or the run leaves the recorder disarmed or eats the standing arm, or a stall leaves no hint that names the command, or a stale .elc passes without a warning",
-  "note": "Measurements (2026-12-12).  The six checks: the empty evening is named in 0.36 s, the bounds hold in 0.17 s, the copy survives the dead clipboard in 0.30 s, a real run arms and disarms in 0.30 s (and the standing arm of the environment survives it), the real stall leaves its hint in 1.9 s, the stale byte code is named in 0.22 s -- every control bites (each sed turns its check red, measured the same day).  The unit suite of the file: 11 of 11 green in 0.017 s on Emacs 30.2.  The byte-compilation: clean.  Checkdoc: clean.  The housekeeping of the map: twelve fine-grained claims of stable subsystems went dormant in the commit before this wave, and the active budget holds at 50.",
+  "note": "Measurements (2026-12-12).  The six checks: the empty evening is named in 0.36 s, the bounds hold in 0.17 s, the copy survives the dead clipboard in 0.30 s, a real run arms and disarms in 0.30 s (and the standing arm of the environment survives it), the real stall leaves its hint in 1.9 s, the stale byte code is named in 0.22 s -- every control bites (each sed turns its check red, measured the same day).  The unit suite of the file: 11 of 11 green in 0.017 s on Emacs 30.2.  The byte-compilation: clean.  Checkdoc: clean.  The housekeeping of the map: twelve fine-grained claims of stable subsystems went dormant in the commit before this wave, and the active budget holds at 50.  The gate of the merge caught the map before the merge: the module map did not name the new file, and the line is in.",
   "made_by": "codex"
 }
