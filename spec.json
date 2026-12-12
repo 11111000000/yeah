@@ -9696,6 +9696,30 @@
       "register": "fact",
       "control": "sed -i 's/(> (float-time/(>= (float-time/' lib/yeah-debrief.el",
       "waiver": null
+    },
+    {
+      "id": "a-run-that-ends-without-words-delivers-its-thinking",
+      "text": "a run that reaches its last resort -- the budget of its wrap-ups or of its nudges is spent, the person has received no words, and the final block of its thinking holds a composed answer -- delivers that block as the message, marked from-thinking, with the finish record naming the harness's call, and the run ends completed; a run whose thinking holds no such composition still ends as a failed run that names the reason",
+      "scope": [
+        "lib/yeah-turn.el",
+        "tests/checks/check-a-run-that-ends-without-words-delivers-its-thinking.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-run-that-ends-without-words-delivers-its-thinking.el"
+        }
+      ],
+      "falsifier": "the bottom is off and the run of the live shape ends failed with zero delivered words, the answer lost in the thinking",
+      "register": "fact",
+      "control": "sed -i 's/(yeah-turn--thinking-bottom-p turn)/nil/' lib/yeah-turn.el makes the check of the same file answer red with the failures of the live session",
+      "waiver": null
     }
   ]
 }

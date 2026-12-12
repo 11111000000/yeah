@@ -1,0 +1,31 @@
+{
+  "id": "wave-i96",
+  "title": "the bottom of the delivery ladder: a run that holds its words does not end without them",
+  "intent": "The live session of 2026-12-12 (session-2-de7533, the run of 06:07 UTC) died exactly one step above the bottom the ladder promised: the model composed its whole answer -- eight principles with their controls -- in the final block of its thinking, the budget demand had spent the ceiling of the wrap-ups, and the second finish the model brought was swallowed by the end-on-report path with not even a journal record of the refused call.  The run ended unfinished, the person received zero words, and 57,352 input / 39,609 output tokens paid for an answer nobody read (journal-query, 2026-12-12).  The wave gives the ladder its bottom: a run whose wrap-up or nudge budget is spent, whose person has received no words, and whose final block of thinking holds a composed answer delivers that block as the message, marked from-thinking, with the finish record naming the harness's call, and the run ends completed -- the person holds the words, and the records carry the truth of the channel.  A run whose thinking holds no such composition still ends as a failed run that names the reason, exactly as before.",
+  "made_by": "codex",
+  "claims": [
+    "a-run-that-ends-without-words-delivers-its-thinking"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-a-run-that-ends-without-words-delivers-its-thinking.el",
+    "./scripts/dev check tests/checks/check-a-run-that-finishes-without-words-delivers-its-thinking.el",
+    "./scripts/dev check tests/checks/check-a-run-that-spends-its-output-budget-asks-for-its-report.el",
+    "./scripts/dev check tests/checks/check-a-refused-call-of-a-spent-budget-is-seen-by-the-model.el",
+    "./scripts/dev check tests/checks/check-a-progress-note-is-not-an-answer.el",
+    "./scripts/dev check tests/checks/check-the-orchestrator-sees-the-thinking-of-a-run.el",
+    "./scripts/dev check tests/checks/check-the-budget-warns-before-it-refuses.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "touches": [
+    "lib/yeah-turn.el",
+    "tests/checks/check-a-run-that-ends-without-words-delivers-its-thinking.el",
+    "spec.json",
+    "docs/PLAN.md",
+    "waves/wave-i96.json"
+  ],
+  "objection": "The first objection: a completed verdict for a run whose model never called finish lies about the protocol.  The answer: the finish record carries assisted and from-thinking -- the precedent is the assisted finish of wave 39, whose journal says the call was the harness's; the state says the person holds the answer, the records say which channel it came from, and the orchestrator reads both.  The second objection: the bottom rewards a model that plans in thinking and never acts.  The answer: the guard demands the final block after the last tool result -- the composition the model wrote toward the answer, not the road of planning -- of at least 512 characters, with no delivered text and the ladder already walked; a run that never acted still carries no composition to deliver and still fails with its reason.  The third objection: the delivered block may carry planning words.  The answer: the delivery walks the cleaner of wave i85 -- the last top-level heading or the Cyrillic suffix -- and the live evidence of the defect is a composition, not a plan; the adversarial shape stays the control of the cleaner's own tests.",
+  "note": "Measurements (2026-12-12).  The check answers green in 0.74 s and its control -- the sed that turns the two bottom guards off -- answers red with nine failures, among them the run did not complete: failed and the journal holds 0 assistant-messages, the shape of the live run.  The six neighbour canaries of the ladder, the budget, the progress note, the wire and the warning answer green after the wave (0.33-1.29 s each), byte-compile-all is clean, and the unit tests pass under gate-fast.  The dead end the wave closes was measured on the live journal: the second finish of the run never reached the journal at all -- the refusal that ate it writes no record -- and the wrap-up ceiling of 2 was spent one step before the delivery could fire.",
+  "refuted_by": [],
+  "commitment": []
+}
