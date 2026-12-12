@@ -1,0 +1,28 @@
+{
+  "id": "wave-i97",
+  "title": "the delivery refusal names the progress note",
+  "intent": "The live session of 2026-12-12 (session-2-de7533, the run of 06:02 UTC) left the model blind at the first refusal of the delivery ladder: the model had sent the person a progress note with `say`, believed the note was its answer, called `finish`, and the refusal said only \"this run holds no message of yours\" -- the truth it named was not the truth the model needed, so the model could not learn why the note did not count and spent the next round repeating the same path (the say-then-finish shape cost the run its wrap-up budget one step before the delivery could fire).  The wave makes the refusal name the note: a note sent with `say` is a note about the work, the person saw it on the road, and it is not the answer.  One sentence of protocol truth replaces a round of guessing.",
+  "made_by": "codex",
+  "claims": [
+    "the-delivery-refusal-names-the-progress-note"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-refusal-names-the-progress-note.el",
+    "./scripts/dev check tests/checks/check-a-progress-note-is-not-an-answer.el",
+    "./scripts/dev check tests/checks/check-a-run-that-finishes-without-words-delivers-its-thinking.el",
+    "./scripts/dev check tests/checks/check-a-run-that-ends-without-words-delivers-its-thinking.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "touches": [
+    "lib/yeah-turn.el",
+    "tests/checks/check-the-refusal-names-the-progress-note.el",
+    "spec.json",
+    "docs/PLAN.md",
+    "waves/wave-i97.json"
+  ],
+  "objection": "The first objection: the sentence travels to models that never sent a note.  The answer: the sentence is true unconditionally -- a note, if one was sent, is not the answer -- and one sentence of always-true protocol is cheaper than a conditional composition of refusal texts; the note-sending shapes are the ones the ladder sees most.  The second objection: the mention teaches the model to distrust `say`.  The answer: the sentence says the person saw the note on the road -- the tool did its work; the refusal separates the road from the answer instead of discouraging the road.",
+  "note": "Measurements (2026-12-12).  The check answers green in 0.43 s: the note is journaled as one progress record, the first refusal names the note (\"note you sent with `say`\" and \"it is not the answer\"), and the run completes with the answer written as message text beside the finish.  The control -- the sed that flips \"it is not the answer\" to \"it is the answer\" -- answers red with the naming failure.  The three neighbour canaries of the note, the ladder and the bottom answer green after the wave, byte-compile-all is clean.",
+  "refuted_by": [],
+  "commitment": []
+}
