@@ -1,0 +1,30 @@
+{
+  "id": "wave-i99",
+  "title": "the thinking block keeps its sentence: the road survives the refusals and the splice is cut at the boundary",
+  "intent": "The live session of 2026-12-11 (session-3-ba4315) carried the provider shape whose reasoning is continuous across the rounds of a turn: every boundary between the requests joined the road mid-word («…где Yeah | пишется…», «…журнал, бу | фер…»).  Two logics of that family were open in the plan.  First: the reset of the final block landed on the tool-end of a refusal -- a refusal changes no world and no composition, so the road continues through it, and the reset cut the delivered answer into fragments.  Second: a block that opens mid-sentence opened the delivered answer on the fragment of the road.  The wave fixes both: the refusal does not reset the block, and a block that opens mid-sentence delivers from its first sentence boundary, with the cut never taking the answer below the substance threshold.  The amendment also matched the cleaner to its own contract: the docstring always promised the LAST top-level heading, and the implementation searched from the head -- a road that holds several compositions (the refusals no longer reset it) keeps every earlier heading, and the answer is titled by the composition that ends the road.",
+  "made_by": "codex",
+  "claims": [
+    "the-thinking-block-keeps-its-sentence"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-thinking-block-keeps-its-sentence.el",
+    "./scripts/dev check tests/checks/check-a-run-that-finishes-without-words-delivers-its-thinking.el",
+    "./scripts/dev check tests/checks/check-a-run-that-ends-without-words-delivers-its-thinking.el",
+    "./scripts/dev check tests/checks/check-a-session-remembers-its-provider-shape.el",
+    "./scripts/dev check tests/checks/check-the-refusal-names-the-progress-note.el",
+    "./scripts/dev check tests/checks/check-the-refusal-advises-only-deliverable-paths.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "touches": [
+    "lib/yeah-turn.el",
+    "tests/checks/check-the-thinking-block-keeps-its-sentence.el",
+    "spec.json",
+    "docs/PLAN.md",
+    "waves/wave-i99.json"
+  ],
+  "objection": "The first objection: keeping the road through the refusals grows the block across the whole ladder, and a road that holds several compositions delivers their sum.  The answer: the cleaner owns the sum now -- the last top-level heading titles the answer (the implementation matched the docstring), and the cyrillic walk and the sentence cut drop what precedes it; the check of the finish delivery holds the multi-composition shape green.  The second objection: the sentence-boundary cut loses words -- the head it drops may hold the start of the answer.  The answer: the cut fires only when the road proves the block opens mid-sentence -- the character before the block is no boundary -- and never takes the remainder below the substance threshold; a text with no boundary inside keeps its raw shape.  The third objection, reported as the contradiction it is: the plan claimed the reasoning advice of yeah-gptel redundant (\"the filter already hands every round to the same callback\") and owed its removal.  The source says otherwise: the parser of the responses backend only accumulates the road in info (gptel-openai-responses.el, the reasoning delta events), and gptel.el dispatches to the callback only the steering sentinel -- the advice is the only carrier of the live road on the supported gptel.  The advice stays; the duplication the plan reproduced offline (1407 characters journaled for a road of 1316) is owed a captured reproduction test before its per-round fix, and the redundancy claim of the plan is contradicted by the source, not silently obeyed.",
+  "note": "Measurements (2026-12-12).  The check answers green in 0.64 s: the road through the refusals holds the first round's words in the delivered answer, and the splice shape delivers from «ОТВЕТ-ЦЕЛИКОМ» with the fragment dropped.  Control one -- the sed that restores the refusal reset -- answers red with the road cut; control two -- the nil that turns the mid-sentence read off -- answers red with the fragment opening the answer.  The five neighbour canaries of the ladder, the bottom, the memory, the note and the contract answer green after the wave, byte-compile-all is clean.",
+  "refuted_by": [],
+  "commitment": []
+}

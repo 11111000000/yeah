@@ -1699,10 +1699,18 @@ the end is where the composition of the answer lives."
       (when (equal (yeah-turn-id turn) (plist-get record :run_id))
         (cond
          ((equal "tool-end" (plist-get record :type))
-          (unless (and skip-tool-call-id
-                       (equal skip-tool-call-id
-                              (plist-get record :tool_call_id)))
-            (setq blocks nil)))
+          (unless (or (and skip-tool-call-id
+                           (equal skip-tool-call-id
+                                  (plist-get record :tool_call_id)))
+                      ;; A refusal changes no world and no composition:
+                      ;; the road continues through it, and a reset here
+                      ;; would cut the continuous reasoning of the
+                      ;; provider inside a sentence -- the live session
+                      ;; of 2026-12-11 joined mid-word between the
+                      ;; requests («…журнал, бу | фер…», wave i99).
+                      (string-match-p "-refusal-"
+                                      (or (plist-get record :tool_call_id) "")))
+             (setq blocks nil)))
          ((equal "reasoning" (plist-get record :type))
           (push (plist-get record :payload) blocks)))))
     (let* ((text (apply #'concat (nreverse blocks)))
@@ -1729,6 +1737,35 @@ one."
       (cl-incf i))
     (if (zerop letters) 0.0 (/ (float cyrillic) letters))))
 
+(defun yeah-turn--block-opens-mid-sentence-p (turn &optional skip-tool-call-id)
+  "Return non-nil when the final block of TURN opens mid-sentence.
+The reasoning of a provider whose road is continuous across the rounds
+joins mid-sentence or mid-word between the requests: the reset of the
+block lands inside a sentence, and a delivered answer would open on a
+fragment -- the live session of 2026-12-11 (session-3-ba4315) joined
+«…где Yeah | пишется…» between its requests.  The road before the
+block holds the answer: the character that precedes the block in the
+road is a sentence or paragraph boundary only when the block opens
+clean.  A block that opens at the head of the road opens clean."
+  (let ((road nil)
+        (reset-point 0))
+    (dolist (record (yeah-session-records (yeah-turn-session turn)))
+      (when (equal (yeah-turn-id turn) (plist-get record :run_id))
+        (cond
+         ((equal "tool-end" (plist-get record :type))
+          (unless (or (and skip-tool-call-id
+                           (equal skip-tool-call-id
+                                  (plist-get record :tool_call_id)))
+                      (string-match-p "-refusal-"
+                                      (or (plist-get record :tool_call_id) "")))
+            (setq reset-point (length road))))
+         ((equal "reasoning" (plist-get record :type))
+          (setq road (concat road (plist-get record :payload)))))))
+    (and (> reset-point 0)
+         (> (length road) reset-point)
+         (not (string-match-p "[.!?…][ \t\n]*\\'"
+                              (substring road 0 reset-point))))))
+
 (defun yeah-turn--composed-answer (turn &optional skip-tool-call-id)
   "Return the final thinking of TURN as the answer, cleaned for delivery.
 Optional SKIP-TOOL-CALL-ID names the tool result that does not reset
@@ -1745,11 +1782,32 @@ the text -- the longest run of paragraphs whose letters are mostly
 Cyrillic.  A text that has neither keeps its raw shape: the delivery
 never loses words it cannot classify."
   (let* ((text (yeah-turn--final-thinking turn skip-tool-call-id))
+         ;; A block that opens mid-sentence opens on a fragment of the
+         ;; road the reset cut: the head is dropped at the first
+         ;; sentence boundary inside the block, and the cut never takes
+         ;; the answer below the substance threshold (wave i99).
+         (text (if (and (yeah-turn--block-opens-mid-sentence-p
+                         turn skip-tool-call-id)
+                        (string-match
+                         "\\`[^.!?…\n]*[.!?…][ \t\n]*" text)
+                        (>= (- (length text) (match-end 0))
+                            (max 1 yeah-turn-delivery-min-text-chars)))
+                   (substring text (match-end 0))
+                 text))
+         ;; The cleaner delivers from the last top-level heading, the
+         ;; way its docstring always said: a road that holds several
+         ;; compositions -- the refusals no longer reset the block
+         ;; (wave i99) -- keeps every earlier heading, and the answer
+         ;; is titled by the composition that ends the road.
          (heading (if (string-match-p "\\`# " text)
                       0
-                    (when (string-match "\n# " text)
-                      ;; the heading itself travels with the answer
-                      (1+ (match-beginning 0)))))
+                    (let ((pos 0) found)
+                      (while (string-match "\n# " text pos)
+                        (setq found (match-beginning 0)
+                              pos (match-end 0)))
+                      (when found
+                        ;; the heading itself travels with the answer
+                        (1+ found)))))
          (answer (if heading (substring text heading) text)))
     (if (and heading
              (>= (length answer)

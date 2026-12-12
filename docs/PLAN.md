@@ -638,6 +638,19 @@ of the same family that are still open:
   reset on the tool-end of a refusal (a refusal changes no world and
   no composition), and a head cut at a sentence or paragraph bound
   when the block starts mid-sentence.
+  **Repaired on 2026-12-12 (wave i99).**  The refusal does not reset
+  the block -- the road continues through the refusals, and the
+  delivered answer holds the words of every round the ladder walked;
+  the amendment also matched the cleaner to its own contract (the last
+  top-level heading, which the implementation never searched for --
+  it took the first match, and a road of several compositions kept
+  every earlier planning).  A block that opens mid-sentence delivers
+  from its first sentence boundary, and the cut never takes the answer
+  below the substance threshold.  The control bites:
+  `tests/checks/check-the-thinking-block-keeps-its-sentence.el` holds
+  both shapes -- the road through the refusals and the splice -- and
+  its two sed controls answer red with the road cut and with the
+  fragment opening the answer.
 - the reasoning advice of `yeah-gptel` tracks an absolute offset over
   an accumulator gptel resets after every round of its stream filter:
   on a round whose text is at least as long as the previous one the
@@ -650,6 +663,19 @@ of the same family that are still open:
   and `yeah-turn--write-reasoning-seen` keeps the road once).  The
   advice owes its removal or a per-round basis, with the offline
   reproduction as the control.
+  **The removal is contradicted by the source (2026-12-12, wave i99's
+  reading).**  The parser of the responses backend only accumulates
+  the road in info -- the reasoning delta events append to
+  `:reasoning` and dispatch nothing (gptel-openai-responses.el), and
+  gptel.el hands the callback only the steering sentinel `(reasoning .
+  t)`.  The advice is the only carrier of the live road on the
+  supported gptel; removing it would return the Thinking panel to
+  "waiting for the provider".  The advice stays.  What the wave owes
+  the plan is the captured reproduction: the 1407-for-1316
+  duplication lives in the prose of this file and in no test, and a
+  per-round fix without a failing test is a comment.  The
+  reproduction, the per-round basis and the coalescing of the wire
+  below stay open together.
 - the wire shows the road in fold slices: each reasoning record of the
   journal (~512 characters, cut mid-sentence by the fold) travels ACP
   as its own `agent_thought_chunk`, so the Thinking of the client

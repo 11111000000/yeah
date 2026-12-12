@@ -9792,6 +9792,30 @@
       "register": "fact",
       "control": "sed -i 's/(yeah-turn--provider-shape-known-p turn)/nil/' lib/yeah-turn.el makes the check of the same file answer red with the second run paying nudges again",
       "waiver": null
+    },
+    {
+      "id": "the-thinking-block-keeps-its-sentence",
+      "text": "a refusal of the delivery ladder does not reset the final block of the thinking -- the road of a provider whose reasoning is continuous across the rounds continues through the refusal -- and a block that opens mid-sentence delivers from its first sentence boundary, never on the fragment of the road, with the cut never taking the answer below the substance threshold",
+      "scope": [
+        "lib/yeah-turn.el",
+        "tests/checks/check-the-thinking-block-keeps-its-sentence.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-thinking-block-keeps-its-sentence.el"
+        }
+      ],
+      "falsifier": "the reset fires on the refusal tool-end and the mid-sentence open travels raw, and the delivered answer loses the first round's words or opens on a fragment",
+      "register": "fact",
+      "control": "sed -i 's/(string-match-p \"-refusal-\"/(string-match-p \"-never-\"/' lib/yeah-turn.el turns the refusal road red, and turning the mid-sentence read to nil turns the splice shape red",
+      "waiver": null
     }
   ]
 }
