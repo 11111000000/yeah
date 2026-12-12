@@ -54,6 +54,8 @@ export const ENV = {
   defaultAccount: "YEAH_ACP_DEFAULT_ACCOUNT",
   profile: "YEAH_ACP_PROFILE",
   dataHome: "YEAH_ACP_DATA_HOME",
+  /** Постоянный самописец ошибок: `1`/`true`/`on` — включён с запуска. */
+  debugRecord: "YEAH_DEBUG_RECORD",
   /** Путь сокета, на котором сервис слушает ACP. */
   socket: "YEAH_ACP_SOCKET",
 } as const;
@@ -167,6 +169,8 @@ const CORE_SETUP = `  (dolist (dir (list (getenv "${ENV.lib}") (getenv "${ENV.gp
       (setq gptel-model first-model)))
   (require 'yeah-perm)
   (require 'yeah-acp)
+  (require 'yeah-debug)
+  (yeah-debug-maybe-arm-from-environment)
   (dolist (rule (yeah-perm-profile (let ((profile (getenv "${ENV.profile}")))
                                      (if (and profile (not (string-empty-p profile)))
                                          profile

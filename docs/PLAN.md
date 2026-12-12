@@ -689,6 +689,26 @@ What stays open on this report:
   Igor Bykov -- arm the recorder in his Emacs through the bridge,
   let the error happen, read the trace, and fix the gptel sentinel
   the trace names.
+- the person who reports the next freeze should not assemble the
+  evidence by hand.  **Built on 2026-12-12 (wave i95).**  The
+  debrief (`lib/yeah-debrief.el', `M-x yeah-debrief') writes one
+  report -- the version of Emacs and the uptime, the loaded
+  libraries with a warning when a byte-compiled file is older than
+  its source, the bridge, the recorder and the journals, the newest
+  events in words, and the tail of *Messages*, bounded and
+  redacted -- and the file lands on the disk before the clipboard
+  is asked, so a half-alive Emacs still leaves the report behind.
+  The model reads the same text through the tool `debrief_text' at
+  two detail levels: the person and the agent hold one truth.  A
+  kernel run arms the recorder for its own length (nested runs
+  share one depth, the standing arm of `YEAH_DEBUG_RECORD' is the
+  operator's opt-in and survives the runs), and the stall the
+  heartbeat survives leaves one line in the minibuffer that names
+  its duration and the command.  An empty evening is named, not
+  skipped: «самописец не включался», «журналы не найдены» carry
+  their own next step.  What stays open: the live report of Igor
+  Bykov -- the gptel sentinel is still fixed only after a live
+  trace names it, and the debrief has not yet met a real evening.
 
 **The internal sandbox (new process, decided 2026-12-08).**
 

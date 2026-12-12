@@ -829,6 +829,28 @@ list:
   `./scripts/dev check tests/checks/check-the-model-reads-the-flight-recorder-through-tools.el`
   (green in 0.35 s; the control that empties the traces answer turns
   it red; the unit suite of the file is 8 of 8).
+- One command now hands the person the telemetry: the debrief
+  (`lib/yeah-debrief.el`, wave i95) writes one report -- the version
+  of Emacs and the uptime, the loaded libraries with a warning when
+  a byte-compiled file is older than its source, the bridge, the
+  recorder and the journals, the newest events in words, and the
+  tail of *Messages*, capped and redacted -- and the file lands on
+  the disk before the clipboard is asked, so a half-alive Emacs
+  still leaves the report behind.  The model reads the same text
+  through the tool `debrief_text' (detail `human' for the person,
+  `full' for the frames).  A kernel run arms the recorder for its
+  own length; the standing arm of `YEAH_DEBUG_RECORD' is the
+  operator's opt-in and survives the runs; a survived stall leaves
+  one line in the minibuffer that names its duration and the
+  command.  Measured 2026-12-12: the six checks of the wave answer
+  green in 0.36 s (the empty evening is named), 0.17 s (the bounds),
+  0.30 s (the copy survives the dead clipboard), 0.30 s (a real run
+  arms and disarms, and the standing arm survives it), 1.9 s (the
+  real stall leaves its hint) and 0.22 s (the stale .elc is named);
+  every control bites; the unit suite of the file is 11 of 11 on
+  Emacs 30.2; the byte-compilation and checkdoc are clean; twelve
+  fine-grained claims of stable subsystems went dormant, and the
+  active budget of the map holds at 50.
 - **The delegation.** A live turn of a parent with two children of a live
   provider was measured on 2026-11-23, and a child of a live provider ran
   on a model other than the model of its parent on 2026-11-24. A child that

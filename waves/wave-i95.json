@@ -1,0 +1,49 @@
+{
+  "id": "wave-i95",
+  "title": "the debrief: one command hands the person the telemetry",
+  "intent": "The freeze report of 2026-12-11 arrived as the words «повторилось, висело ~N секунд», and the kernel held every piece of the evidence -- the spool of the flight recorder, the stall records of the journal, the tail of *Messages* -- while the person held none of it: no command assembled the pieces, so «повторилось» stayed without its subject.  The wave gives the person that command.  M-x yeah-debrief opens one report: the version of Emacs and the uptime, the libraries that answer with a warning when a byte-compiled file is older than its source (the quiet defect of the install of 2026-12-07), the state of the bridge, the recorder and the journals, the newest events in words -- «Зависание, ~2.3 с, 12 минут назад» -- and the tail of *Messages*, bounded and redacted.  The file is written before the clipboard is asked, so a half-alive Emacs still leaves the report on the disk, and the model reads the same text through the tool `debrief_text' at two detail levels: the person and the agent hold one truth about one evening.  The history exists before the first error: a kernel run arms the recorder for its own length, and the standing arm of YEAH_DEBUG_RECORD stays the operator's opt-in -- privacy by default, observation by agreement.  The stall the heartbeat survives now leaves one line in the minibuffer that names its duration and the command, so the discovery of the debrief does not depend on the memory of the person whose interface just froze.",
+  "touches": [
+    "lib/yeah-debrief.el",
+    "lib/yeah-debug.el",
+    "lib/yeah-run.el",
+    "lib/yeah-product.el",
+    "lib/yeah-doctor-ui.el",
+    "lib/yeah-builtins.el",
+    "plugin/yeah-provider/server/launch.ts",
+    "spec.json",
+    "tests/unit/test-yeah-debrief.el",
+    "tests/checks/check-the-debrief-names-what-it-does-not-know.el",
+    "tests/checks/check-the-debrief-keeps-the-eyes-bounded.el",
+    "tests/checks/check-the-debrief-copy-survives-a-half-alive-emacs.el",
+    "tests/checks/check-the-recorder-arms-where-it-was-asked.el",
+    "tests/checks/check-a-stall-hint-names-the-debrief.el",
+    "tests/checks/check-the-debrief-warns-of-stale-byte-code.el",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "waves/wave-i95.json",
+    "docs/MODULES.md"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-debrief-names-what-it-does-not-know.el",
+    "./scripts/dev check tests/checks/check-the-debrief-keeps-the-eyes-bounded.el",
+    "./scripts/dev check tests/checks/check-the-debrief-copy-survives-a-half-alive-emacs.el",
+    "./scripts/dev check tests/checks/check-the-recorder-arms-where-it-was-asked.el",
+    "./scripts/dev check tests/checks/check-a-stall-hint-names-the-debrief.el",
+    "./scripts/dev check tests/checks/check-the-debrief-warns-of-stale-byte-code.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [
+    "the-debrief-names-what-it-does-not-know",
+    "the-debrief-keeps-the-eyes-bounded",
+    "the-debrief-copy-survives-a-half-alive-emacs",
+    "the-recorder-arms-where-it-was-asked",
+    "a-stall-hint-names-the-debrief",
+    "the-debrief-warns-of-stale-byte-code"
+  ],
+  "commitment": [],
+  "objection": "The first objection: a report that reads *Messages* and the journals reads private text.  The answer: every text goes through the redaction of the flight recorder before it reaches the report, the tail is capped at two kilobytes, the report stays on the disk of the person, and the standing capture of errors is off by default -- the run-scoped arm covers the common case without it.  The second objection: the run that arms a global hook entangles runs.  The answer: the arm counts nested runs in one depth, disarms only its own origin at the last one, and the check runs a real run and a real standing arm to show the run does not eat the environment's arm.  The third objection: the human report in Russian splits the audience.  The answer: the reader of the human report is the person whose Emacs just froze, and the full English detail is one argument away for the model -- one source, two projections, no two truths.",
+  "refuted_by": "an empty evening is skipped instead of named, or the report or its *Messages* tail answers past its bound without redaction, or the copy dies with the clipboard or leaves no file, or the run leaves the recorder disarmed or eats the standing arm, or a stall leaves no hint that names the command, or a stale .elc passes without a warning",
+  "note": "Measurements (2026-12-12).  The six checks: the empty evening is named in 0.36 s, the bounds hold in 0.17 s, the copy survives the dead clipboard in 0.30 s, a real run arms and disarms in 0.30 s (and the standing arm of the environment survives it), the real stall leaves its hint in 1.9 s, the stale byte code is named in 0.22 s -- every control bites (each sed turns its check red, measured the same day).  The unit suite of the file: 11 of 11 green in 0.017 s on Emacs 30.2.  The byte-compilation: clean.  Checkdoc: clean.  The housekeeping of the map: twelve fine-grained claims of stable subsystems went dormant in the commit before this wave, and the active budget holds at 50.  The gate of the merge caught the map before the merge: the module map did not name the new file, and the line is in.",
+  "made_by": "codex"
+}

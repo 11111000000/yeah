@@ -49,6 +49,7 @@
 ;;; Code:
 
 (require 'cl-lib)
+(require 'parse-time)
 (require 'yeah-events)
 (require 'yeah-result)
 (require 'yeah-todo)
@@ -98,6 +99,17 @@ A signal raised while the recorder writes a trace is the recorder's
 own: capturing it would recurse into the signal machinery before any
 handler unwinds, and the C stack dies of the recursion -- the guard
 that catches the error does not stop the recursion itself.")
+
+(defvar yeah-debug--armed-origin nil
+  "Who asked the recorder to run: `manual', `env' or `run'.
+The origin decides who may disarm: a run disarms only the arm it
+owns, and a standing arm of the environment survives the runs that
+came and went around it.")
+
+(defvar yeah-debug--run-depth 0
+  "How many kernel runs asked this recorder to observe them.
+Nested runs share one process, so the arm of the outermost run lives
+until the last of its runs is over.")
 
 (defun yeah-debug--default-directory ()
   "Return the default directory of the spool."
@@ -294,6 +306,7 @@ the answer of a handler and it never signals itself.  Return non-nil."
   (unless yeah-debug--armed
     (setq yeah-debug--previous-hook signal-hook-function
           yeah-debug--armed t
+          yeah-debug--armed-origin 'manual
           signal-hook-function #'yeah-debug--on-signal))
   (when (called-interactively-p 'interactive)
     (message "yeah-debug: the flight recorder is armed"))
@@ -309,10 +322,102 @@ holds.  Return nil."
     (when (eq signal-hook-function #'yeah-debug--on-signal)
       (setq signal-hook-function yeah-debug--previous-hook))
     (setq yeah-debug--armed nil
-          yeah-debug--previous-hook nil))
+          yeah-debug--previous-hook nil
+          yeah-debug--armed-origin nil))
   (when (called-interactively-p 'interactive)
     (message "yeah-debug: the flight recorder is disarmed"))
   nil)
+
+(defun yeah-debug--arm-for-run ()
+  "Arm the recorder for one kernel run.
+Nested runs share one arm: the depth counts them, and the arm of
+the outermost run lives until the last of its runs is over.  Return
+non-nil when the recorder is armed."
+  (cl-incf yeah-debug--run-depth)
+  (unless yeah-debug--armed
+    (yeah-debug-record-on)
+    (setq yeah-debug--armed-origin 'run))
+  yeah-debug--armed)
+
+(defun yeah-debug--disarm-for-run ()
+  "Disarm the recorder of a run when the last run is over.
+The disarm belongs to the runs only: a standing arm of the
+environment and a manual arm of the person survive the runs that
+came and went around them.  Return non-nil when this call disarmed
+the recorder."
+  (when (> yeah-debug--run-depth 0)
+    (cl-decf yeah-debug--run-depth))
+  (when (and (zerop yeah-debug--run-depth)
+             yeah-debug--armed
+             (eq yeah-debug--armed-origin 'run))
+    (yeah-debug-record-off)
+    t))
+
+(defconst yeah-debug--env-name "YEAH_DEBUG_RECORD"
+  "The environment variable that asks for the standing recorder.")
+
+(defconst yeah-debug--env-true-values '("1" "true" "on" "yes")
+  "The values of `YEAH_DEBUG_RECORD' that arm the standing recorder.")
+
+(defconst yeah-debug--env-false-values '("0" "false" "off" "no")
+  "The values of `YEAH_DEBUG_RECORD' that leave the recorder off.")
+
+;;;###autoload
+(defun yeah-debug-maybe-arm-from-environment ()
+  "Arm the recorder when `YEAH_DEBUG_RECORD' asks for it.
+The standing recorder is an opt-in of the operator: `1', `true',
+`on' and `yes' arm it, `0', `false', `off' and `no' leave it alone,
+and an unset or empty variable means nothing was asked.  Any other
+value is refused with the answers the variable accepts.  Return
+non-nil when the recorder is armed after the call."
+  (let ((value (getenv yeah-debug--env-name)))
+    (cond
+     ((or (null value) (string-empty-p value)) nil)
+     ((member (downcase value) yeah-debug--env-true-values)
+      (unless yeah-debug--armed
+        (yeah-debug-record-on)
+        (setq yeah-debug--armed-origin 'env))
+      t)
+     ((member (downcase value) yeah-debug--env-false-values) nil)
+     (t (signal 'user-error
+                (list (format
+                       "yeah-debug: %s must be 1/true/on/yes or 0/false/off/no, got %s"
+                       yeah-debug--env-name value)))))))
+
+(defun yeah-debug--ru-form (n one few many)
+  "Return the Russian plural form of N: ONE, FEW or MANY."
+  (let ((ten (mod n 10))
+        (hundred (mod n 100)))
+    (cond
+     ((and (>= hundred 11) (<= hundred 14)) many)
+     ((= ten 1) one)
+     ((memq ten '(2 3 4)) few)
+     (t many))))
+
+(defun yeah-debug--format-ago (time)
+  "Return TIME in human words: «12 минут назад».
+TIME is a time value or an ISO-8601 string; a time that does not
+parse is «когда-то» rather than a lie.  The words are Russian
+because the reader of the debrief is the person whose Emacs just
+froze, not the machine that logged the event."
+  (let ((seconds
+         (condition-case nil
+             (- (float-time)
+                (float-time (if (stringp time)
+                                (parse-iso8601-time-string time)
+                              time)))
+           (error nil))))
+    (cond
+     ((or (not (numberp seconds)) (< seconds 45)) "только что")
+     ((< seconds 5400)
+      (let ((minutes (max 1 (round (/ seconds 60)))))
+        (format "%d %s назад" minutes
+                (yeah-debug--ru-form minutes "минуту" "минуты" "минут"))))
+     ((< seconds 129600)
+      (let ((hours (max 1 (round (/ seconds 3600)))))
+        (format "%d %s назад" hours
+                (yeah-debug--ru-form hours "час" "часа" "часов"))))
+     (t "несколько дней назад"))))
 
 (defun yeah-debug--header-field (name)
   "Return the value of the header field NAME of the current buffer."

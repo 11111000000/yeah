@@ -31,6 +31,7 @@ here, and every name here is a file of `lib/'.
 - `yeah-journal-query.el` — the journal answers questions by the fields of its schema
 - `yeah-events.el` — the vocabulary of the session log
 - `yeah-debug.el` — the flight recorder of signaled errors
+- `yeah-debrief.el` — the debrief: one report of what just happened
 - `yeah-org.el` — the session as an Org file
 - `yeah-compact.el` — compaction over the session journal
 - `yeah-context.el` — context budgets and projections

@@ -201,6 +201,9 @@ Each check has `:name', `:status', `:detail' and optional `:action'."
            (if (or (featurep 'nerd-icons) (locate-library "nerd-icons"))
                "Optional nerd-icons are available"
              "Text labels will be used; nerd-icons is optional"))
+      (add "Debrief"
+           :ok
+           "M-x yeah-debrief reports recent errors and stalls as one copyable report")
       (nreverse checks))))
 
 (defun yeah-doctor-ui--status-label (status)

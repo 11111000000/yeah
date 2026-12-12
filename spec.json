@@ -7574,7 +7574,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -7771,7 +7771,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -7910,7 +7910,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -8784,7 +8784,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -9062,7 +9062,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -9226,7 +9226,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -9274,7 +9274,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -9298,7 +9298,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -9322,7 +9322,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -9346,7 +9346,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -9370,7 +9370,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -9395,7 +9395,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -9551,6 +9551,150 @@
       "falsifier": "the arm needs a question or fails, or the traces answer carries no trace, or the bound run journals no error event, or the bridge road carries no report back, or a bogus action answers success",
       "register": "fact",
       "control": "sed -i 's/(yeah-result-ok (yeah-debug-traces-text)/(yeah-result-ok \"\"/' lib/yeah-debug.el",
+      "waiver": null
+    },
+    {
+      "id": "the-debrief-names-what-it-does-not-know",
+      "text": "The debrief names what it does not know: an unarmed recorder, a missing journal, an empty event list and an empty *Messages* are written into the report the person reads, together with the next step of the person, and an empty evening is never silently skipped.",
+      "scope": [
+        "lib/yeah-debrief.el",
+        "tests/checks/check-the-debrief-names-what-it-does-not-know.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-debrief-names-what-it-does-not-know.el"
+        }
+      ],
+      "falsifier": "an empty evening reports nothing, or skips the blank it cannot fill, or names no next step",
+      "register": "fact",
+      "control": "sed -i 's/самописец не включался/самописец молчит/' lib/yeah-debrief.el",
+      "waiver": null
+    },
+    {
+      "id": "the-debrief-keeps-the-eyes-bounded",
+      "text": "The debrief keeps the eyes of the person bounded: the *Messages* tail is cut at its cap and redacted with the rules of the flight recorder, and the whole human report is cut at its own cap, so a huge evening cannot freeze the reader of its own report.",
+      "scope": [
+        "lib/yeah-debrief.el",
+        "tests/checks/check-the-debrief-keeps-the-eyes-bounded.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-debrief-keeps-the-eyes-bounded.el"
+        }
+      ],
+      "falsifier": "the *Messages* tail or the human report answers past its bound, or the tail reaches the report without redaction",
+      "register": "fact",
+      "control": "sed -i 's/(defconst yeah-debrief--messages-cap 2048/(defconst yeah-debrief--messages-cap 999999/' lib/yeah-debrief.el",
+      "waiver": null
+    },
+    {
+      "id": "the-debrief-copy-survives-a-half-alive-emacs",
+      "text": "The copy of the debrief survives a half-alive Emacs: the file is written to the disk before the clipboard is asked for anything, a dead kill ring does not stop the command, and the answer names the path of the file.",
+      "scope": [
+        "lib/yeah-debrief.el",
+        "tests/checks/check-the-debrief-copy-survives-a-half-alive-emacs.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-debrief-copy-survives-a-half-alive-emacs.el"
+        }
+      ],
+      "falsifier": "the copy dies with the clipboard, or the file is missing or empty",
+      "register": "fact",
+      "control": "sed -i 's/(yeah-debrief--write-file text)/(ignore text)/' lib/yeah-debrief.el",
+      "waiver": null
+    },
+    {
+      "id": "the-recorder-arms-where-it-was-asked",
+      "text": "The flight recorder arms where it was asked: a real kernel run arms it for its own length -- observed from inside the transport -- and disarms it when the turn is over, while the standing arm of YEAH_DEBUG_RECORD survives the runs that come and go around it.",
+      "scope": [
+        "lib/yeah-debug.el", "lib/yeah-run.el",
+        "tests/checks/check-the-recorder-arms-where-it-was-asked.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-recorder-arms-where-it-was-asked.el"
+        }
+      ],
+      "falsifier": "the run leaves the recorder disarmed, or the disarm never comes, or a run eats the standing arm of the environment",
+      "register": "fact",
+      "control": "sed -i 's/(yeah-debug--arm-for-run)/(ignore)/' lib/yeah-run.el",
+      "waiver": null
+    },
+    {
+      "id": "a-stall-hint-names-the-debrief",
+      "text": "A stall the heartbeat survives leaves one line in the minibuffer that names its duration and the command that explains the evening, so the discovery of M-x yeah-debrief does not depend on the memory of the person whose interface just froze.",
+      "scope": [
+        "lib/yeah-product.el",
+        "tests/checks/check-a-stall-hint-names-the-debrief.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-stall-hint-names-the-debrief.el"
+        }
+      ],
+      "falsifier": "the stall writes its record and leaves no hint, or the hint names neither the duration nor the command",
+      "register": "fact",
+      "control": "sed -i '/M-x yeah-debrief назовёт это/,+1d' lib/yeah-product.el",
+      "waiver": null
+    },
+    {
+      "id": "the-debrief-warns-of-stale-byte-code",
+      "text": "The debrief warns of stale byte code: a source newer than its compiled file is named in the library section of the report, the quiet defect of an install whose merge updated the source and left the old .elc to answer.",
+      "scope": [
+        "lib/yeah-debrief.el",
+        "tests/checks/check-the-debrief-warns-of-stale-byte-code.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-debrief-warns-of-stale-byte-code.el"
+        }
+      ],
+      "falsifier": "a source newer than its .elc answers fresh, or equal timestamps answer stale",
+      "register": "fact",
+      "control": "sed -i 's/(> (float-time/(>= (float-time/' lib/yeah-debrief.el",
       "waiver": null
     }
   ]

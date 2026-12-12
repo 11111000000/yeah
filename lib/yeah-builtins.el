@@ -28,6 +28,7 @@
 (require 'yeah-fetch)
 (require 'yeah-say)
 (require 'yeah-debug)
+(require 'yeah-debrief)
 
 (defun yeah-builtins-specs ()
   "Return all built-in tool specifications in stable registration order."
@@ -47,6 +48,7 @@
           (yeah-fetch-tools)
           (yeah-say-tools)
           (yeah-debug-tools)
+          (yeah-debrief-tools)
 
           (list (list :name "finish"
                       :description
