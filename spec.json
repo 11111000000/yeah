@@ -9768,6 +9768,30 @@
       "register": "fact",
       "control": "sed -i 's/The summary is not the road/The summary is a road the guard also counts/' lib/yeah-turn.el makes the check of the same file answer red",
       "waiver": null
+    },
+    {
+      "id": "a-session-that-proved-its-shape-skips-the-ladder",
+      "text": "when the session already proved the provider shape whose prose lives in thinking -- a delivery from thinking happened -- the next run of the same session skips the ladder's asking: a finish without words and a substantial final block of thinking delivers the composition at once, in one request, and the memory lives on the session object, not in a global",
+      "scope": [
+        "lib/yeah-turn.el",
+        "tests/checks/check-a-session-remembers-its-provider-shape.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-session-remembers-its-provider-shape.el"
+        }
+      ],
+      "falsifier": "the memory is off and the second run of the same session walks the ladder again, paying the full asking for the same discovery",
+      "register": "fact",
+      "control": "sed -i 's/(yeah-turn--provider-shape-known-p turn)/nil/' lib/yeah-turn.el makes the check of the same file answer red with the second run paying nudges again",
+      "waiver": null
     }
   ]
 }

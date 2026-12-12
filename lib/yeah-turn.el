@@ -1801,6 +1801,7 @@ swallowed the second `finish' of the model before the delivery could
 fire, and the run ended unfinished with the whole answer in its
 thinking.  The verdict is completed: the person holds the words, and
 the records carry the truth of the channel."
+  (yeah-turn--remember-provider-shape turn)
   (yeah-turn--write turn "assistant-message"
                     (yeah-turn--context
                      turn nil (yeah-turn-turn-event-id turn))
@@ -1813,6 +1814,21 @@ the records carry the truth of the channel."
                     :from-thinking t :assisted t)
   (yeah-turn--tick turn 'no-tool-calls)
   (yeah-turn--mark-done turn))
+
+(defun yeah-turn--provider-shape-known-p (turn)
+  "Return non-nil when the session of TURN already proved its shape.
+The proof is a delivery from thinking: a run whose content channel
+stayed silent while its final block of thinking held the composition.
+The shape of the provider is deterministic for the session, so the next
+run skips the ladder's asking and synthesizes at once -- the session
+remembers, and no global carries it (wave i101; the live session of
+2026-12-11 paid 13 of its 16 requests for the ladder's re-walking)."
+  (plist-get (yeah-turn-session turn) :delivery-shape-thinking))
+
+(defun yeah-turn--remember-provider-shape (turn)
+  "Remember on the session of TURN that its prose lives in thinking.
+The proof is a delivery from thinking this run made."
+  (plist-put (yeah-turn-session turn) :delivery-shape-thinking t))
 
 (defun yeah-turn--take-calls (turn answerer transport calls &optional info)
   "Take into TURN the batch that a response of the model brought, on TRANSPORT.
@@ -1899,6 +1915,7 @@ lost either."
                                  nil))
        ((and (yeah-turn--finish-alone-p new)
              (not (yeah-turn--delivered-text-p turn))
+             (not (yeah-turn--provider-shape-known-p turn))
              (not (and (yeah-turn-delivery-nudged turn)
                        (yeah-turn-delivery-synthesized turn)))
              (>= (length (yeah-turn--final-thinking turn))
@@ -2326,7 +2343,8 @@ the results of every batch together."
              (finish-call-id
               (and finish-slot (plist-get finish-slot :tool-call-id)))
              (from-thinking
-              (and (yeah-turn-delivery-nudged turn)
+              (and (or (yeah-turn-delivery-nudged turn)
+                       (yeah-turn--provider-shape-known-p turn))
                    (not (yeah-turn--delivered-text-p turn))
                    (>= (length (yeah-turn--final-thinking
                                 turn finish-call-id))
@@ -2338,6 +2356,9 @@ the results of every batch together."
         ;; composed as its answer -- is delivered as the message, marked
         ;; as coming from thinking, and the finish record says the same.
         (when from-thinking
+          ;; The shape of the provider is proven: the session remembers,
+          ;; and the next run skips the ladder's asking (wave i101).
+          (yeah-turn--remember-provider-shape turn)
           (yeah-turn--write turn "assistant-message"
                             (yeah-turn--context
                              turn nil (yeah-turn-turn-event-id turn))

@@ -1,0 +1,31 @@
+{
+  "id": "wave-i101",
+  "title": "the session remembers its provider shape: the ladder is walked once",
+  "intent": "The live session of 2026-12-12 (session-2-de7533) paid for the same discovery on every run: the shape of the provider whose prose lives in thinking is deterministic for the session, but the ladder of the delivery refusals is a fact of the run -- delivery-nudged and delivery-synthesized are fields of the turn -- so every run started from the first step and paid its full asking.  The session's own analysis counted 13 of its 16 requests as steps of the ladder (journal-query, 2026-12-11): ~150 thousand input tokens spent on re-walking one and the same road.  The wave gives the session the memory: the first delivery from thinking proves the shape, the session remembers it on the session object -- no global carries it, per the standing rule -- and the next run of the same session skips the ladder's asking.  A finish without words and a substantial final block of thinking delivers the composition at once, in one request; a model that writes its answer as message text still completes the ordinary way, and a session that never proved the shape walks the ladder exactly as before.",
+  "made_by": "codex",
+  "claims": [
+    "a-session-that-proved-its-shape-skips-the-ladder"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-a-session-remembers-its-provider-shape.el",
+    "./scripts/dev check tests/checks/check-a-run-that-ends-without-words-delivers-its-thinking.el",
+    "./scripts/dev check tests/checks/check-a-run-that-finishes-without-words-delivers-its-thinking.el",
+    "./scripts/dev check tests/checks/check-the-refusal-names-the-progress-note.el",
+    "./scripts/dev check tests/checks/check-the-refusal-advises-only-deliverable-paths.el",
+    "./scripts/dev check tests/checks/check-a-progress-note-is-not-an-answer.el",
+    "./scripts/dev check tests/checks/check-a-run-that-spends-its-output-budget-asks-for-its-report.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "touches": [
+    "lib/yeah-turn.el",
+    "tests/checks/check-a-session-remembers-its-provider-shape.el",
+    "spec.json",
+    "docs/PLAN.md",
+    "waves/wave-i101.json"
+  ],
+  "objection": "The first objection: one degenerate run may be a one-off, and the memory would silence a model that could have answered in words.  The answer: the memory is written only by a delivery from thinking -- the proof is not a suspicion but a delivered composition of at least 512 characters after the content channel stayed silent; and the model that CAN answer in words is not silenced -- a finish with delivered words completes the ordinary way, the memory changes nothing for it.  The second objection: the flag dies with the process, and a service restart makes the next run walk the ladder again.  The answer: true, and honest -- the memory lives on the session object, the journal is the disk record and says nothing of shapes it has not been asked to carry; the cost of one re-walking after a restart is bounded by the ladder itself, and a journaled session record is the road if the owner asks for durability.  The third objection: the memory on the session object is mutable state.  The answer: the standing rule forbids new GLOBAL mutable state; the session object is the run context of this session -- the same place its records, its header and its cwd live, and the same place wave i74 stamped the kernel.",
+  "note": "Measurements (2026-12-12).  The check answers green in 0.51 s: the first run walks the ladder in 3 asks and delivers the composition; the second run of the same session is one request long -- 4 asks total, zero nudges in the second run, both deliveries marked from-thinking, and the flag readable from the session object.  The control -- the sed that turns the shape read off -- answers red with the second run paying 2 nudges and 5 asks.  The six neighbour canaries of the ladder, the bottom, the refusal contract, the note and the budget answer green after the wave, byte-compile-all is clean.",
+  "refuted_by": [],
+  "commitment": []
+}
