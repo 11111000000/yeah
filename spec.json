@@ -9744,6 +9744,30 @@
       "register": "fact",
       "control": "sed -i 's/it is not the answer/it is the answer/' lib/yeah-turn.el makes the check of the same file answer red",
       "waiver": null
+    },
+    {
+      "id": "the-refusal-advises-only-deliverable-paths",
+      "text": "the refusal of a finish without words advises only paths the delivery predicate accepts -- the message text is the road, and the summary is named as the road it is not -- and a model that follows the refusal literally, writing the answer as the text of its message beside the finish, is accepted on the spot",
+      "scope": [
+        "lib/yeah-turn.el",
+        "tests/checks/check-the-refusal-advises-only-deliverable-paths.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-refusal-advises-only-deliverable-paths.el"
+        }
+      ],
+      "falsifier": "the refusal advises the summary path the guard does not count and the literal follower is refused again, paying a full provider round for the contradiction",
+      "register": "fact",
+      "control": "sed -i 's/The summary is not the road/The summary is a road the guard also counts/' lib/yeah-turn.el makes the check of the same file answer red",
+      "waiver": null
     }
   ]
 }

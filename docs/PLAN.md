@@ -592,6 +592,17 @@ records).  The open work, in order:
   live shape -- the note, the composition in thinking, the finish that
   claims a delivery -- answers green in 0.43 s, and its sed control
   turns it red.
+  **Amended on 2026-12-12 (wave i98).**  The first refusal still
+  advised the road the guard does not count: "put the answer itself
+  into the summary of `finish` and call it again", while
+  `yeah-turn--delivered-text-p` counts only the words of an
+  assistant-message -- the contradiction the live session of
+  2026-12-12 paid for in full provider rounds.  The refusal advises
+  the deliverable road only now -- the message text, and the summary
+  named as the road it is not -- and a model that follows the refusal
+  literally is accepted on the spot.  The control bites:
+  `tests/checks/check-the-refusal-advises-only-deliverable-paths.el`
+  answers green in 0.40 s and its sed control turns it red.
 
 **The remaining cuts of the thinking delivery (the reading of session-3-ba4315, 2026-12-11).**
 
