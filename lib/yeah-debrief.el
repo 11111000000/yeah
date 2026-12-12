@@ -298,7 +298,7 @@ limit of the human report."
                           yeah-debrief--human-cap))))
 
 (defun yeah-debrief--full-text ()
-  "Return the full report: every frame the spool holds.
+  "Return the full report: every frame of every trace, in one text.
 The text is English because its reader is the model; the spool is
 bounded by its ring and redacted before this report sees it."
   (let* ((journals (yeah-debrief--journal-paths))

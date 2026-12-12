@@ -340,7 +340,7 @@ non-nil when the recorder is armed."
   yeah-debug--armed)
 
 (defun yeah-debug--disarm-for-run ()
-  "Disarm the recorder of the runs when the last run is over.
+  "Disarm the recorder of a run when the last run is over.
 The disarm belongs to the runs only: a standing arm of the
 environment and a manual arm of the person survive the runs that
 came and went around them.  Return non-nil when this call disarmed
