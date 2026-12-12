@@ -1746,7 +1746,9 @@ fragment -- the live session of 2026-12-11 (session-3-ba4315) joined
 «…где Yeah | пишется…» between its requests.  The road before the
 block holds the answer: the character that precedes the block in the
 road is a sentence or paragraph boundary only when the block opens
-clean.  A block that opens at the head of the road opens clean."
+clean.  A block that opens at the head of the road opens clean.
+Optional SKIP-TOOL-CALL-ID names a tool result that does not reset the
+block, as in `yeah-turn--final-thinking'."
   (let ((road nil)
         (reset-point 0))
     (dolist (record (yeah-session-records (yeah-turn-session turn)))
