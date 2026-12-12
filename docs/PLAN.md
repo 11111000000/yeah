@@ -603,6 +603,23 @@ records).  The open work, in order:
   literally is accepted on the spot.  The control bites:
   `tests/checks/check-the-refusal-advises-only-deliverable-paths.el`
   answers green in 0.40 s and its sed control turns it red.
+  **Amended on 2026-12-12 (wave i101).**  The ladder is a fact of the
+  run -- `delivery-nudged` and `delivery-synthesized` are fields of the
+  turn -- so every run of one session paid the full asking for the same
+  discovery: the session's own analysis counted 13 of its 16 requests
+  as steps of the ladder (`journal-query`, 2026-12-11).  The session
+  remembers its provider shape now: the first delivery from thinking
+  writes the proof on the session object -- no global carries it --
+  and the next run of the same session skips the ladder's asking; a
+  finish without words and a substantial final block of thinking
+  delivers the composition at once, in one request.  A model that
+  answers in words still completes the ordinary way, and a session
+  that never proved the shape walks the ladder exactly as before.
+  The control bites:
+  `tests/checks/check-a-session-remembers-its-provider-shape.el` holds
+  one session and two runs -- the first walks the ladder in three
+  asks, the second delivers in one -- answers green in 0.51 s, and its
+  sed control turns it red with the second run paying nudges again.
 
 **The remaining cuts of the thinking delivery (the reading of session-3-ba4315, 2026-12-11).**
 
