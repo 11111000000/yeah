@@ -1613,9 +1613,10 @@ the answer of the session reads: one number, one source."
 yours, and your finish summary is a report about the answer, not the
 answer.  A note you sent with `say` is a note about the work -- the
 person saw it on the road, and it is not the answer.  Write the answer
-now as the text of your message -- not in your thinking -- or put the
-answer itself into the summary of `finish' and call it again.  The
-thinking is the road to the answer; the person reads the message."
+now as the text of your message -- not in your thinking -- and call
+`finish' again.  The summary is not the road: the guard counts only the
+words of your message.  The thinking is the road to the answer; the
+person reads the message."
   "The truth a finish without words is answered with.
 The live session of 2026-12-11 (session-2-e8ed40) ended three runs whose
 summaries claimed this delivery while the journal held no
