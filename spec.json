@@ -9816,6 +9816,30 @@
       "register": "fact",
       "control": "sed -i 's/(string-match-p \"-refusal-\"/(string-match-p \"-never-\"/' lib/yeah-turn.el turns the refusal road red, and turning the mid-sentence read to nil turns the splice shape red",
       "waiver": null
+    },
+    {
+      "id": "a-budget-overshoot-still-delivers-the-answer",
+      "text": "a run whose single round settles output tokens many times over its budget -- the warning cannot fire inside a round -- still ends with the answer delivered: the overshoot costs one round, the ladder walks its steps, and the bottom of the delivery ladder carries the composition out of the thinking; the run never pays a second request that carries tokens over the budget",
+      "scope": [
+        "lib/yeah-turn.el",
+        "tests/checks/check-a-budget-overshoot-still-delivers-the-answer.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-budget-overshoot-still-delivers-the-answer.el"
+        }
+      ],
+      "falsifier": "the bottom is off and the overshoot run ends failed with zero delivered words, the answer lost in the thinking",
+      "register": "fact",
+      "control": "sed -i 's/(yeah-turn--thinking-bottom-p turn)/nil/' lib/yeah-turn.el makes the check of the same file answer red with the run failed and the answer lost",
+      "waiver": null
     }
   ]
 }
