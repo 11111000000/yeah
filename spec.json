@@ -9720,6 +9720,30 @@
       "register": "fact",
       "control": "sed -i 's/(yeah-turn--thinking-bottom-p turn)/nil/' lib/yeah-turn.el makes the check of the same file answer red with the failures of the live session",
       "waiver": null
+    },
+    {
+      "id": "the-delivery-refusal-names-the-progress-note",
+      "text": "the refusal of a finish without words names the progress note the model sent with say -- the note is about the work, the person saw it, and it is not the answer -- so a model that believed the note was its answer learns why it did not count instead of repeating the path",
+      "scope": [
+        "lib/yeah-turn.el",
+        "tests/checks/check-the-refusal-names-the-progress-note.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-refusal-names-the-progress-note.el"
+        }
+      ],
+      "falsifier": "the refusal stays blind about the note and the model repeats the say-finish path",
+      "register": "fact",
+      "control": "sed -i 's/it is not the answer/it is the answer/' lib/yeah-turn.el makes the check of the same file answer red",
+      "waiver": null
     }
   ]
 }

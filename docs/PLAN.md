@@ -579,6 +579,19 @@ records).  The open work, in order:
   as an assistant-message marked `:progress`, the wire carries it as
   part of the transcript, and the delivery guard counts it as a note
   about the work, never the answer of the work.
+  **Amended on 2026-12-12 (wave i97; the reading of session-2-de7533).**
+  The refusal of a finish without words stayed blind about the note:
+  the live model had sent the person a progress note with `say`,
+  believed the note was its answer, and the refusal's "this run holds
+  no message of yours" gave it nothing to correct -- the model spent
+  the next round repeating the same path, one step before the wrap-up
+  ceiling ate the ladder.  The refusal names the note now: a note sent
+  with `say` is a note about the work, the person saw it on the road,
+  and it is not the answer.  The control bites:
+  `tests/checks/check-the-refusal-names-the-progress-note.el` holds the
+  live shape -- the note, the composition in thinking, the finish that
+  claims a delivery -- answers green in 0.43 s, and its sed control
+  turns it red.
 
 **The remaining cuts of the thinking delivery (the reading of session-3-ba4315, 2026-12-11).**
 
