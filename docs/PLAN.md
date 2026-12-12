@@ -572,6 +572,20 @@ records).  The open work, in order:
   carries the exception since wave i49); the real dead end was the
   wrap-up ceiling the demand and the ladder share, and the bottom is
   what closes it.
+  **The bound of a long-thinking run (2026-12-12, wave i102).**  The
+  warning of the output budget rides between the settled requests and
+  cannot fire inside a round: the live session of 2026-12-12 measured
+  one request at 14,706 output tokens -- the 0.8 share was crossed
+  inside the round, the warning arrived on the next settlement at
+  31,350 of 32,768 (95.7 percent), and the last round overshot the
+  budget to 39,609.  The bound the kernel owes a long-thinking run is
+  one round, and the check holds it:
+  `tests/checks/check-a-budget-overshoot-still-delivers-the-answer.el`
+  spends the whole budget four times over inside one round, walks the
+  ladder, and holds the answer delivered (green in 0.44 s; the bottom
+  guards turned off answer red with the run failed).  Whether the
+  kernel also reserves a share of the budget for the delivery is the
+  owner's question now (§17.2).
   **The road of progress notes (2026-12-11, wave i91).**  The tool
   `say` gives the model the road the other agents have: one short
   sentence about the progress of the run, in the language of the
@@ -1410,6 +1424,15 @@ wave of that plan takes them, and no agent may take them either.
   order the wire carried them.  If the owner wants the verdict folded into
   the answer or the words dropped when a verdict exists, that is a change of
   what a client sees twice.
+- The delivery reserve of the output budget: a long-thinking round
+  cannot be warned inside itself, so the warning share (0.8) is crossed
+  inside the round and the round overshoots the budget (measured
+  2026-12-12: one request at 14,706 output tokens; the warning at
+  95.7 percent; the overshoot to 39,609 of 32,768 -- session-2-de7533).
+  The bottom of the delivery ladder (wave i96) already delivers the
+  answer over such an overshoot; whether the kernel also reserves a
+  share of the budget for the delivery -- and what fraction and floor
+  -- is the owner's decision.  **Open** (§18.5).
 - The budget of the completion supervision of a child of a delegation.  The
   default of the kernel is positive since wave 39, and the default of the child
   is still zero: a child that only talks and never calls `finish` ends as a

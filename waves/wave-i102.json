@@ -1,0 +1,28 @@
+{
+  "id": "wave-i102",
+  "title": "one round over the budget: the overshoot bound and the delivered answer",
+  "intent": "The live session of 2026-12-12 (session-2-de7533) measured the road of a long-thinking run against the budget of its output tokens: one request settled 14,706 tokens -- the warning share (0.8) was crossed inside the round, so the warning arrived on the next settlement at 31,350 of 32,768 tokens (95.7 percent), and the last round overshot the budget to 39,609.  The warning rides between the settled requests and cannot fire inside a round; the bound the kernel owes a long-thinking run is therefore one round.  The wave holds that bound where it lives -- in a check -- and holds the answer: a run whose single round spends the whole budget four times over walks its ladder and the bottom of the delivery ladder (wave i96) carries the composition out of the thinking; the run never pays a second request that carries tokens over the budget.  The choice the measurement leaves open -- accept the one-round bound or reserve a share of the budget for the delivery -- is the owner's, and it is recorded in the decisions of the owner.",
+  "made_by": "codex",
+  "claims": [
+    "a-budget-overshoot-still-delivers-the-answer"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-a-budget-overshoot-still-delivers-the-answer.el",
+    "./scripts/dev check tests/checks/check-a-run-that-ends-without-words-delivers-its-thinking.el",
+    "./scripts/dev check tests/checks/check-a-run-that-spends-its-output-budget-asks-for-its-report.el",
+    "./scripts/dev check tests/checks/check-the-budget-warns-before-it-refuses.el",
+    "./scripts/dev check tests/checks/check-the-thinking-block-keeps-its-sentence.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "touches": [
+    "tests/checks/check-a-budget-overshoot-still-delivers-the-answer.el",
+    "spec.json",
+    "docs/PLAN.md",
+    "waves/wave-i102.json"
+  ],
+  "objection": "The first objection: a check that holds a bound is not a repair -- the overshoot still costs the tokens.  The answer: true, and stated -- the wave does not claim the tokens back; it claims the answer and the bound, which are what the person and the orchestrator read; the tokens are the owner's question now.  The second objection: the reserve would be the better design.  The answer: possibly -- and that is exactly why the choice is recorded as the owner's: a reserve changes what every run pays, the fraction and its floor are numbers the owner names, and the measurement the wave adds is the ground the decision stands on.",
+  "note": "Measurements (2026-12-12).  The check answers green in 0.44 s: one request settles output 40 of a budget of 10 (four times over), the ladder walks its two steps, the bottom delivers the composition, and the journal holds exactly one usage record over the budget.  The control -- the bottom guards turned to nil -- answers red with the run failed and the answer lost.  The five neighbour canaries of the bottom, the sentence, the memory, the budget demand and the warning answer green after the wave, byte-compile-all is clean.",
+  "refuted_by": [],
+  "commitment": []
+}
