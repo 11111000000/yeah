@@ -9838,7 +9838,7 @@
       ],
       "falsifier": "the bottom is off and the overshoot run ends failed with zero delivered words, the answer lost in the thinking",
       "register": "fact",
-      "control": "turning the mid-delivery bottom guards to nil makes the check of the same file answer red with the run failed and the answer lost",
+      "control": "sed -i 's/(yeah-turn--thinking-bottom-p turn)/nil/' lib/yeah-turn.el makes the check of the same file answer red with the run failed and the answer lost",
       "waiver": null
     }
   ]
