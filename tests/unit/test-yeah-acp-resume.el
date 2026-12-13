@@ -46,13 +46,18 @@
    :sessionId))
 
 (defun yeah-acp-resume-test--finish-transport (summary)
-  "Return a transport whose run finishes with SUMMARY."
+  "Return a transport whose run finishes with SUMMARY.
+The words of the answer travel beside the finish as the streamed text
+of the ask (wave i106 made the delivery guard refuse a finish the run
+ends without words)."
   (lambda (_prompt callback)
     (funcall callback
              (list 'tool-call
                    (list (list :name "finish")
                          (list summary)
-                         (lambda (_value) nil))))))
+                         (lambda (_value) nil)))
+             (list :yeah-streamed-text
+                   "Вот полный ответ человеку, длиннее порога случайных обрывков."))))
 
 (defun yeah-acp-resume-test--prompt (session-id text)
   "Prompt SESSION-ID with TEXT and return the parsed response."

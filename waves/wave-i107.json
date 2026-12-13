@@ -1,0 +1,31 @@
+{
+  "id": "wave-i107",
+  "title": "the delivery guard judges every batch that carries finish, and silence cannot end a run",
+  "intent": "The reading of session-2-885f36 (2026-12-13) that studied the session's own delivery found the answer lost three times: a batch that sent todo_update beside finish slid past a guard that knew only the lone finish (turn 9); a finish without words and without thinking was accepted because the threshold of the thinking stood on the guard's entry (turn 6); and the budget nudges taught the model to put the answer into the summary of finish (turns 1 and 9 obeyed).  The wave makes the guard judge every batch that carries finish, fires the first refusal whenever the run ends without words -- thinking or no thinking -- keeps the thinking threshold on the synthesis ladder alone, so planning words never travel as the answer, and rewrites the four budget texts to name the message channel.  The refusal names the option the person actually has: a substantial summary may travel as the message.",
+  "made_by": "codex",
+  "claims": [
+    "a-finish-in-a-batch-without-a-message-is-refused",
+    "a-finish-without-words-or-thinking-is-refused",
+    "the-budget-nudge-names-the-message-channel"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-turn-batch-finish.el",
+    "./scripts/dev check tests/checks/check-a-finish-in-a-batch-without-a-message-is-refused.el",
+    "./scripts/dev check tests/checks/check-a-finish-without-words-or-thinking-is-refused.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "touches": [
+    "lib/yeah-turn.el",
+    "tests/unit/test-yeah-turn-batch-finish.el",
+    "tests/checks/check-a-finish-in-a-batch-without-a-message-is-refused.el",
+    "tests/checks/check-a-finish-without-words-or-thinking-is-refused.el",
+    "spec.json",
+    "lib/yeah-turn.el",
+    "docs/PLAN.md",
+    "docs/STATUS.md"
+  ],
+  "objection": "The first objection: refusing a batch punishes the tidy-up tool that rode beside finish.  The answer: the refusal is the result of every call of the batch, the model reads it once, rewrites the answer as the message and finishes again -- the live ladder cost two extra rounds in turn 8 of the same session and delivered 13060 characters the person actually read; a swallowed batch costs a lost answer.  The second objection: a finish without thinking and without a message may be a legitimate no-op end.  The answer: a run the person asked a question of owes words; a run with nothing to say has the assisted-finish path, and the guard bounds itself by the wrap-up budget, so the ladder cannot loop.  The third objection: renaming the summary in the budget texts loses the report the summary carries.  The answer: the texts now demand the answer first and a short report second -- the report survives; the answer arrives.",
+  "note": "Measurements (2026-12-13).  The unit suite of the wave answers 3/3 green in 0.3 s; the two checks answer green in 2.2 s together; byte-compile-all is clean.  Each control answers red by its own assertion: nil-ing the batch predicate in the guard loses both the refusal and the message (the check names the batch that slid through); restoring the thinking threshold on the guard's entry accepts the silent finish (the check names the accepted silence); replacing the message-channel phrase in the nudges breaks the unit matcher.  Journal facts the wave repairs, each with its command: session-2-885f36.jsonl records 2454-2474 (turn 9: stray-text 'Всё провер' at 06:04:38 over a finish beside todo_update), records 1868-1880 (turn 6: zero reasoning records after the last tool-end, finish accepted at 04:16:12), nudges 550/2431 (the old wording 'call finish with a summary'), assistant-message 1459 (133 planning characters delivered from-thinking at 17:14:06).",
+  "refuted_by": [],
+  "commitment": []
+}

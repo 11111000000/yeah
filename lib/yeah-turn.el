@@ -1341,9 +1341,7 @@ The exception is a batch whose CALLS carry `finish': the run is ending, and
 the budget of the calls does not stand in the way of the end."
   (and (> (yeah-turn-max-calls turn) 0)
        (>= (yeah-turn-calls turn) (yeah-turn-max-calls turn))
-       (not (cl-find-if (lambda (call)
-                          (equal "finish" (yeah-turn--tool-name (nth 0 call))))
-                        calls))))
+       (not (yeah-turn--batch-carries-finish-p calls))))
 
 (defun yeah-turn--output-budget-spent-p (turn calls)
   "Return non-nil when TURN has spent the budget of its output tokens.
@@ -1353,9 +1351,7 @@ whose CALLS carry `finish': the run is ending, and the budget of the
 output does not stand in the way of the end."
   (and (> (yeah-turn-max-output turn) 0)
        (>= (yeah-turn-output-tokens turn) (yeah-turn-max-output turn))
-       (not (cl-find-if (lambda (call)
-                          (equal "finish" (yeah-turn--tool-name (nth 0 call))))
-                        calls))))
+       (not (yeah-turn--batch-carries-finish-p calls))))
 
 (defun yeah-turn--output-warning-p (turn)
   "Return non-nil when TURN should warn the model of its output budget.
@@ -1379,9 +1375,9 @@ answer to, so that the model sees the size of its own thinking and
 wraps the work up while it still can."
   (format (concat "The budget of the output tokens of this run is nearly "
                   "spent: %d of %d tokens.  Wrap the work up: do not start "
-                  "more work than you can finish, and call `finish' with "
-                  "a summary of what you have established when the work "
-                  "is done.")
+                  "more work than you can finish, and write the answer as "
+                  "the text of your message, then call `finish' with a "
+                  "short report of the run.")
           (yeah-turn-output-tokens turn)
           (yeah-turn-max-output turn)))
 
@@ -1423,10 +1419,10 @@ list holds and does not have to read the list again to answer."
          (items (and session
                      (yeah-todo-items-of-run session (yeah-turn-id turn)))))
     (format (concat "Every task of your list is done (%s).  Do not call more "
-                    "tools without naming the work that is left: call "
-                    "`finish' now with a summary of what you have established "
-                    "and what remains undone, or add a task for the work that "
-                    "is left and do it.")
+                    "tools without naming the work that is left: write the "
+                    "answer as the text of your message, then call `finish' "
+                    "now with a short report of what remains undone, or add "
+                    "a task for the work that is left and do it.")
             (if items
                 (mapconcat #'yeah-todo--describe items "; ")
               "none"))))
@@ -1434,9 +1430,9 @@ list holds and does not have to read the list again to answer."
 (defun yeah-turn--report-text (turn)
   "Return the question that asks the model of TURN for its report."
   (format (concat "The budget of the calls of this run is spent: %d calls.  "
-                  "Do not call more tools.  Call `finish' now with a summary "
-                  "of what you have established, what you have changed, and "
-                  "what remains undone.")
+                  "Do not call more tools.  Write the answer as the text of "
+                  "your message, then call `finish' now with a short report "
+                  "of what you have changed and what remains undone.")
           (yeah-turn-max-calls turn)))
 
 (defun yeah-turn--output-report-text (turn)
@@ -1444,9 +1440,10 @@ list holds and does not have to read the list again to answer."
 The question names the tokens the run spent, so that the model sees the
 size of its own thinking and not only the refusal of the call."
   (format (concat "The budget of the output tokens of this run is spent: "
-                  "%d tokens.  Do not call more tools.  Call `finish' now "
-                  "with a summary of what you have established, what you "
-                  "have changed, and what remains undone.")
+                  "%d tokens.  Do not call more tools.  Write the answer as "
+                  "the text of your message, then call `finish' now with a "
+                  "short report of what you have changed and what remains "
+                  "undone.")
           (yeah-turn-output-tokens turn)))
 
 (defun yeah-turn--end-on-report (turn reason)
@@ -1612,9 +1609,10 @@ the answer of the session reads: one number, one source."
   "The person has received no answer text: this run holds no message of
 yours, and your finish summary is a report about the answer, not the
 answer.  A note you sent with `say` is a note about the work -- the
-person saw it on the road, and it is not the answer.  Write the answer
-now as the text of your message -- not in your thinking -- and call
-`finish' again.  The summary is not the road: the guard counts only the
+person saw it on the road, and it is not the answer.  If your summary
+already holds the answer, send that same text as your message.  Write
+the answer now as the text of your message -- not in your thinking --
+and call `finish' again.  The summary is not the road: the guard counts only the
 words of your message.  The thinking is the road to the answer; the
 person reads the message."
   "The truth a finish without words is answered with.
@@ -1659,6 +1657,20 @@ passes.")
 CALLS are the calls the model asks for now."
   (and (= 1 (length calls))
        (equal "finish" (yeah-turn--tool-name (nth 0 (car calls))))))
+
+(defun yeah-turn--batch-carries-finish-p (calls)
+  "Return non-nil when the batch carries a call of the finish tool.
+CALLS are the calls the model asked for.  A batch that carries
+`finish' is a batch the run is ending with, whether the model sent
+the call alone or beside the tools that tidy
+up its list: the delivery guard judges every such batch, because the
+person is owed the words of the answer on every road that ends the
+run.  The live session of 2026-12-13 (session-2-885f36) sent
+`todo_update' beside `finish' and the batch slid past the guard that
+knew only the lone finish -- the answer stayed in the summary."
+  (cl-find-if (lambda (call)
+                (equal "finish" (yeah-turn--tool-name (nth 0 call))))
+              calls))
 
 (defun yeah-turn--delivered-text-p (turn)
   "Return non-nil when TURN has delivered substantive text to the person.
@@ -1973,13 +1985,11 @@ lost either."
                                  "a repeat of a command the run already answered"
                                  yeah-turn-bash-repeat-refusal
                                  nil))
-       ((and (yeah-turn--finish-alone-p new)
+       ((and (yeah-turn--batch-carries-finish-p new)
              (not (yeah-turn--delivered-text-p turn))
              (not (yeah-turn--provider-shape-known-p turn))
              (not (and (yeah-turn-delivery-nudged turn)
-                       (yeah-turn-delivery-synthesized turn)))
-             (>= (length (yeah-turn--final-thinking turn))
-                 (max 1 yeah-turn-delivery-thinking-min-chars)))
+                       (yeah-turn-delivery-synthesized turn))))
         ;; The run is about to end and the person has received no words:
         ;; the model composed its answer in thinking, and the finish
         ;; summary would report the answer instead of answering.  The
@@ -1993,9 +2003,21 @@ lost either."
         ;; (wave i84): the second finish without words is refused with
         ;; the words of the protocol, and a model that finishes a third
         ;; time without writing anything has said all it will say.
-        (let ((already-nudged (yeah-turn-delivery-nudged turn)))
+        (let* ((already-nudged (yeah-turn-delivery-nudged turn))
+               ;; The synthesis demand and the last-resort delivery
+               ;; both speak of a composition the thinking holds: the
+               ;; ladder may climb only while the final block of the
+               ;; thinking holds at least
+               ;; `yeah-turn-delivery-thinking-min-chars' characters --
+               ;; below the threshold the kernel repeats the first
+               ;; refusal instead of promising a composition nobody
+               ;; recorded.  The live session of 2026-12-13
+               ;; (session-2-885f36) delivered a planning fragment of
+               ;; 133 characters through the unguarded ladder.
+               (composable (>= (length (yeah-turn--final-thinking turn))
+                               (max 1 yeah-turn-delivery-thinking-min-chars))))
           (setf (yeah-turn-delivery-nudged turn) t)
-          (if already-nudged
+          (if (and already-nudged composable)
               (progn
                 (setf (yeah-turn-delivery-synthesized turn) t)
                 (yeah-turn--refuse-calls turn new transport answerer

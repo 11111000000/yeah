@@ -64,7 +64,9 @@ refusal says it is a repeat."
                              (list (list :name "finish")
                                    (list "done")
                                    (lambda (_v)
-                                     (funcall callback "done")))))))))
+                                     (funcall callback "done"))))
+                       (list :yeah-streamed-text
+                             "Вот полный ответ человеку, длиннее порога обрывков."))))))
          (answerer (lambda (_request)
                      (list :effect :deny :reply :reject
                            :reason "the probe is not allowed")))

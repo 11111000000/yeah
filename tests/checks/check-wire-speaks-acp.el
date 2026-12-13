@@ -272,11 +272,11 @@ and the failures the client found."
 
 (defun yeah-check--finish-transport (answer)
   "Return the body of a fake transport that ends the run with ANSWER.
-The model of the check answers with the `finish' tool and nothing else:
-the answer of the agent is then the summary of the run, and the summary is
-what the client must see."
-  (format "(funcall callback (list 'tool-call (list (list :name \"finish\") (list %S) (lambda (_value) nil))))"
-          answer))
+The words of the answer travel beside the finish as the streamed text
+of the ask (wave i106 made the delivery guard refuse a finish the run
+ends without words), and the client must see them as the message."
+  (format "(funcall callback (list 'tool-call (list (list :name \"finish\") (list %S) (lambda (_value) nil))) (list :yeah-streamed-text %S))"
+          answer answer))
 
 (defun yeah-check--drive-answer (data-home answer)
   "Drive one client against the server of DATA-HOME and return what it saw.
@@ -409,7 +409,7 @@ found."
                           yeah-check--failures)))))))
         ;; --- the answer of a finished run reaches the client ---
         (let* ((answer-home (make-temp-file "yeah-acp-answer" t))
-               (answer "the answer of the agent")
+               (answer "the answer of the agent, whole and above the stray threshold")
                (socket (expand-file-name "yeah-acp.sock" answer-home)))
           (unwind-protect
               (progn
