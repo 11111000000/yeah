@@ -1,0 +1,28 @@
+{
+  "id": "wave-i109",
+  "title": "the allocator of waves: a stub on a branch is a claim in force",
+  "intent": "The week of 2026-12-13 ran three agents against one main: the wave numbers collided twice (the reading held i105, then i106, and both were merged away by parallel work), and the merges of the parallel agents stopped the shared service under live sessions.  The wave gives the agents an allocator: scripts/dev wave-next counts the waves of the working tree and the wave stubs of every local branch, so a stub committed at once is a claim in force and a number is never re-issued; the archived numeric series wave-01..wave-199 stays history.  The claim carries a check over a fixture repository with a stub on another branch, and a control that makes the allocator answer a constant.",
+  "made_by": "codex",
+  "claims": [
+    "the-wave-allocator-names-the-next-free-wave"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-wave-allocator-names-the-next-free-wave.sh"
+  ],
+  "touches": [
+    "scripts/lib/wave-next.sh",
+    "scripts/dev",
+    "tests/checks/check-the-wave-allocator-names-the-next-free-wave.sh",
+    "spec.json",
+    "waves/wave-i109.json",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "ELISP_BEST_PRACTICES.md",
+    "docs/SERVICE-STOP-VS-CLIENTS.md",
+    "docs/SUBAGENT-PROTOCOL.md"
+  ],
+  "objection": "The first objection: the allocator cannot see branches that are not local -- a stub pushed nowhere is invisible.  The answer: the convention of the wave is to commit the stub at once on the branch, and the branches of this host are local; a collision that survives is resolved at the merge by renumbering, which this very week proved cheap (two renumberings, zero lost claims).  The second objection: a shell script for what a convention could do.  The answer: the convention without a tool is a memory, and the week showed memory is not evidence -- the allocator is one screen of shell with a check whose control bites.",
+  "note": "Measurements (2026-12-13).  The check answers green in 0.4 s over a fixture repository whose other branch stubs wave-i107; the control (echo of a constant) answers red by its own assertion; the allocator answers 109 on the working tree at the time of the wave.  The wave also lands the week's process artifacts: the traps of the log (ELISP_BEST_PRACTICES.md 11.31-11.35), the design proposal of the drain (docs/SERVICE-STOP-VS-CLIENTS.md) for the owner, and the protocol of the sub-agents (docs/SUBAGENT-PROTOCOL.md).",
+  "refuted_by": [],
+  "commitment": []
+}

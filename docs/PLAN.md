@@ -641,6 +641,18 @@ records).  The open work, in order:
   `the-sidebar-names-its-keys-within-its-width` -- green in 0.44 s,
   each control red by its own assertion (the deleted binding, the
   widened hint).
+  **The allocator of waves (2026-12-13, wave i109).**  The week ran
+  three agents against one main and the wave numbers collided twice.
+  `scripts/dev wave-next` counts the waves of the working tree and
+  the wave stubs of every local branch: a stub committed at once is
+  a claim in force, and a collision that still happens is resolved
+  at the merge by renumbering -- the number is an address, not an
+  identity.  Claim: `the-wave-allocator-names-the-next-free-wave` --
+  green in 0.4 s over a fixture with a stub on another branch, the
+  control red by its own assertion.  The same commit lands the
+  week's process artifacts: the traps of the log (11.31-11.35), the
+  drain design for the owner (docs/SERVICE-STOP-VS-CLIENTS.md), and
+  the protocol of the sub-agents (docs/SUBAGENT-PROTOCOL.md).
   **The prompt knows the runtime (2026-12-13, wave i108).**  The
   reading of session-2-885f36 found the model paying for the rules of
   its own runtime out of its own budget: the answer left in the

@@ -615,6 +615,17 @@ reading is still open is decided by `docs/PLAN.md` §17.1 (the
   tests/checks/check-the-session-prompt-names-the-self-discipline.el`
   (green in 0.5 s; the control -- the insert removed -- answers red
   by its own assertion).
+- The allocator of waves (2026-12-13, wave i109): `scripts/dev
+  wave-next` counts the waves of the working tree and the wave stubs
+  of every local branch, so the parallel agents stop re-issuing each
+  other's numbers; a collision at the merge is resolved by
+  renumbering.  Measured by `./scripts/dev check
+  tests/checks/check-the-wave-allocator-names-the-next-free-wave.sh`
+  (green in 0.4 s; the control -- the echo of a constant -- answers
+  red by its own assertion).  The same commit lands the week's traps
+  in ELISP_BEST_PRACTICES.md 11.31-11.35, the drain design proposal
+  (docs/SERVICE-STOP-VS-CLIENTS.md) and the sub-agent protocol
+  (docs/SUBAGENT-PROTOCOL.md).
 
 - The frames of the site are of a live run again (2026-12-13): the
   demonstration on `glm-5.3-flash` -- resumed on the third GLM account
