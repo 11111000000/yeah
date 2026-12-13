@@ -12,13 +12,13 @@
 ;; The site is a GNU Emacs frame, and a frame is one thing: the reader who
 ;; turns from the main page to the journal must stay inside the same
 ;; frame, not land in a page that draws a smaller one.  This check reads
-;; the three HTML pages of the site and holds them to the contract of the
+;; the four HTML pages of the site and holds them to the contract of the
 ;; frame:
 ;;
-;;   1. every page carries the same three site tabs -- *scratch*,
-;;      *journal* and *compare* -- with the hrefs of the pages they name,
+;;   1. every page carries the same four site tabs -- *scratch*,
+;;      *journal*, *compare* and *benchmark* -- with the hrefs of the pages they name,
 ;;      and exactly one of them is selected: the tab of the page itself;
-;;   2. the Buffers menu of every page lists the three buffers of the
+;;   2. the Buffers menu of every page lists the four buffers of the
 ;;      site and every window (`data-buffer') of that page, so the menu
 ;;      is the map of the whole site and not of one page;
 ;;   3. the File menu of every page opens the pages of the site --
@@ -26,7 +26,7 @@
 ;;      it always held (the owner's decision of 2026-12-11);
 ;;   4. the footer of the main page is the plain-language map: Comparison
 ;;      points at the comparison page, and Benchmark points at the
-;;      benchmark window of the page, not at another site;
+;;      benchmark page, not at another site or a window of the main page;
 ;;   5. the hero of the main page offers one primary door, not eight
 ;;      equal ones;
 ;;   6. the tabs sit on two lines: the tab bar holds the pages and the
@@ -40,7 +40,7 @@
 ;; check fails by its own assertion.  A frame check
 ;; that cannot see a broken frame is a comment.
 ;;
-;; Exit codes: 0 -- the three pages are one frame; 1 -- they are not.
+;; Exit codes: 0 -- the four pages are one frame; 1 -- they are not.
 
 ;;; Code:
 
@@ -125,8 +125,8 @@ inside `save-match-data', so a loop that walks a page with
     (when (string-empty-p page)
       (yeah-check--fail "the page %s is not to be read" file))
     (let ((tabs (yeah-check--site-tabs page)))
-      (unless (= (length tabs) 3)
-        (yeah-check--fail "%s: the tab bar carries %d site tabs, not 3"
+      (unless (= (length tabs) 4)
+        (yeah-check--fail "%s: the tab bar carries %d site tabs, not 4"
                           label (length tabs)))
       (when (equal (mapcar (lambda (tab) (cdr (assq 'buffer tab))) tabs)
                    (mapcar #'car expected))
@@ -157,9 +157,10 @@ inside `save-match-data', so a loop that walks a page with
         ;; The pages of the site are opened like files: the owner put
         ;; them back behind Open … on 2026-12-11.
         (dolist (page-href (cdr (assoc file
-                                       '(("index.html" "journal/" "comparisons/")
-                                         ("journal/index.html" "../" "../comparisons/")
-                                         ("comparisons/index.html" "../" "../journal/")))))
+                                       '(("index.html" "journal/" "comparisons/" "benchmark/")
+                                         ("journal/index.html" "../" "../comparisons/" "../benchmark/")
+                                         ("comparisons/index.html" "../" "../journal/" "../benchmark/")
+                                         ("benchmark/index.html" "../" "../journal/" "../comparisons/")))))
           (unless (string-match-p (concat "href=\"" (regexp-quote page-href) "\"") file-menu)
             (yeah-check--fail "%s: the File menu does not open the page %s" label page-href)))
         ;; The two lines of tabs: the tab bar holds the pages, the tab
@@ -171,29 +172,38 @@ inside `save-match-data', so a loop that walks a page with
         (when (string-match-p "class=\"tab tab--site\"[^>]*data-target" page)
           (yeah-check--fail "%s: a site tab carries a window target" label))))))
 
-;; The three pages, their site tabs and the tab of the page itself.
+;; The four pages, their site tabs and the tab of the page itself.
 (yeah-check--page-tabs "index.html"
                        '(("*scratch*" . "#top")
                          ("*journal*" . "journal/")
-                         ("*compare*" . "comparisons/"))
+                         ("*compare*" . "comparisons/")
+                         ("*benchmark*" . "benchmark/"))
                        "*scratch*")
 (yeah-check--page-tabs "journal/index.html"
                        '(("*scratch*" . "../")
                          ("*journal*" . "#top")
-                         ("*compare*" . "../comparisons/"))
+                         ("*compare*" . "../comparisons/")
+                         ("*benchmark*" . "../benchmark/"))
                        "*journal*")
 (yeah-check--page-tabs "comparisons/index.html"
                        '(("*scratch*" . "../")
                          ("*journal*" . "../journal/")
-                         ("*compare*" . "#top"))
+                         ("*compare*" . "#top")
+                         ("*benchmark*" . "../benchmark/"))
                        "*compare*")
+(yeah-check--page-tabs "benchmark/index.html"
+                       '(("*scratch*" . "../")
+                         ("*journal*" . "../journal/")
+                         ("*compare*" . "../comparisons/")
+                         ("*benchmark*" . "#top"))
+                       "*benchmark*")
 
 ;; The footer of the main page: the map without the metaphor.
 (let ((page (yeah-check--page "index.html")))
   (unless (string-match-p "<a href=\"comparisons/\">Comparison</a>" page)
     (yeah-check--fail "index: the footer has no Comparison"))
-  (unless (string-match-p "<a href=\"#bench\">Benchmark</a>" page)
-    (yeah-check--fail "index: the footer Benchmark does not point at #bench"))
+  (unless (string-match-p "<a href=\"benchmark/\">Benchmark</a>" page)
+    (yeah-check--fail "index: the footer Benchmark does not point at benchmark/"))
   (when (string-match-p "<a href=\"https://github\\.com/11111000000/yeah/blob/main/bench/README\\.md\"[^>]*>Benchmark</a>" page)
     (yeah-check--fail "index: the footer Benchmark still points at GitHub"))
   (let ((primary (let ((start 0)
@@ -209,7 +219,7 @@ inside `save-match-data', so a loop that walks a page with
   (message "site-frame: %s" failure))
 (if yeah-check--failures
     (kill-emacs 1)
-  (message "site-frame: the three pages are one frame")
+  (message "site-frame: the four pages are one frame")
   (kill-emacs 0))
 
 ;;; check-site-frame.el ends here.
