@@ -371,6 +371,19 @@ in 10 seconds, the bound is 0.100» (exit 1).  Байт-компиляция `li
 
 ### 17.1 The open work of the code
 
+**The float-time boundary of the debrief warn flakes (2026-12-13, found
+by the gate of the fonts branch).**  The control of
+`the-debrief-warns-of-stale-byte-code` changes `>` to `>=` in the
+comparison of `float-time`; the check under the control answered exit 0
+once and exit 1 three times in a row immediately after (measured by
+hand: verifier green, control applied, four runs in sequence).  The
+constructed case lands on the boundary of the comparison, and the
+sub-second resolution of the clock decides which side it reads from.
+The owed work: a check whose case decides its verdict by construction --
+an mtime minutes away from the boundary, not seconds -- so the control
+bites every time.  Until then the claim can answer `inconclusive` and
+turn a gate unknown through no fault of the change the gate guards.
+
 **The bytes and the channel of an answer (the live session of 2026-12-10).**
 
 The reading is `docs/SESSION-REVIEW-2026-12-10.md` (session-2-4ac805,

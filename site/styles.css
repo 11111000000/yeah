@@ -13,6 +13,63 @@
  * photographs of the real frame; docs/SITE-DESIGN.md records the evidence.
  */
 
+/* The type is IBM Plex (SIL OFL 1.1, checked in with its license in
+ * assets/fonts/): the sans for the prose, the mono for code and chrome.
+ * Plex Mono ships no ligatures, so every character stays its own glyph --
+ * what a person reads is what a person would copy.  `font-display: swap'
+ * keeps the page readable while the faces travel; the system stacks that
+ * follow each family keep every fallback the frame had before.
+ */
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("assets/fonts/ibm-plex-sans-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("assets/fonts/ibm-plex-sans-500.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("assets/fonts/ibm-plex-sans-600.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("assets/fonts/ibm-plex-sans-700.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("assets/fonts/ibm-plex-mono-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("assets/fonts/ibm-plex-mono-600.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("assets/fonts/ibm-plex-mono-700.woff2") format("woff2");
+}
+
 /* ------------------------------------------------------------------ *
  * Faces
  * ------------------------------------------------------------------ */
@@ -71,9 +128,9 @@
 
   /* Type.  Emacs keeps two families: fixed-pitch for code and chrome,
      variable-pitch for prose (the Info manual and the welcome screen). */
-  --font-mono: "DejaVu Sans Mono", "JetBrains Mono", ui-monospace, SFMono-Regular,
+  --font-mono: "IBM Plex Mono", "DejaVu Sans Mono", "JetBrains Mono", ui-monospace, SFMono-Regular,
                "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
-  --font-proportional: -apple-system, BlinkMacSystemFont, "Segoe UI", "DejaVu Sans",
+  --font-proportional: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", "DejaVu Sans",
                        Roboto, "Helvetica Neue", Arial, sans-serif;
 
   /* The frame measures itself in these; the chrome heights are fixed so the

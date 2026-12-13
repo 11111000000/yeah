@@ -6,6 +6,17 @@ There is no build step, framework or runtime dependency: four pages
 `benchmark/index.html`), one `styles.css`, one `script.js`, a `sitemap.xml`
 and the checked-in assets are the whole site.
 
+## The fonts
+
+The type of the frame is IBM Plex -- Sans for the prose, Mono for the
+code and the chrome -- shipped as seven woff2 files in
+`assets/fonts/` under the SIL Open Font License 1.1; the license text
+travels with them (`assets/fonts/OFL-IBM-Plex.txt`). The system stacks
+in `styles.css` stay behind the shipped families as fallbacks, and
+`font-display: swap` keeps every page readable while the faces load.
+The reasons for the choice are in `docs/SITE-DESIGN.md` (§ *The type,
+2026-12-13*).
+
 ## Preview
 
 ```sh
