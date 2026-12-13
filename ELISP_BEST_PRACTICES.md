@@ -804,3 +804,88 @@ list
   And a test that reads `signal-hook-function` reads it outside
   `should`: the ERT of Emacs 29 binds its own signal hook around every
   `should` form, and a reading inside the form reads the hook of ERT.
+
+### §11.31 — a scripted rewrite of a hand-formatted JSON rewrites the file
+
+- **Date:** 2026-12-13 (wave i107, twice in one afternoon)
+- **Symptom:** `json.dump` over `spec.json` produced a 990-line diff
+  where 29 lines were the change: the dump rewrote the compact inline
+  arrays of the whole file into one-element-per-line form.
+- **Cause:** the file is hand-formatted; `json.dump` prints its own
+  canonical layout and knows nothing of the file's conventions.
+- **Fix:** never rewrite the specification whole.  Read it for
+  validation with `json.loads`, edit it as text at the insertion
+  point, keep the surrounding formatting, then `json.loads` the
+  result again.  The diff of a registration is the registration.
+- **Convention:** the diff is part of the review: a change of 29
+  lines that shows 990 is a rewrite, not a registration.
+
+### §11.32 — a scripted edit can put bytes into source no reader survives
+
+- **Date:** 2026-12-13 (wave i107)
+- **Symptom:** a Python replacement wrote a literal `\u0000` escape
+  and then a stray double quote into a docstring of `lib/yeah-turn.el`;
+  the file stopped reading ("Invalid read syntax", "End of file
+  during parsing") and every require of it failed.
+- **Cause:** the edit ran before any reader saw the file; the escape
+  and the stray quote travelled straight into the source.
+- **Fix:** after every scripted edit of an .el file, the file is read
+  by Emacs before anything else runs: `emacs --batch -Q -L lib -l
+  <file>` costs a second and answers the read syntax at once.  A
+  mechanical paren-depth counter (strings and comments skipped) finds
+  the missing closers the eye forgives.
+- **Convention:** a scripted edit is not finished when the bytes are
+  written; it is finished when Emacs reads the file.
+
+### §11.33 — a control's restore wipes the work it was not committed for
+
+- **Date:** 2026-12-13 (wave i108)
+- **Symptom:** a control was applied to prove it bites, and the
+  restore (`git checkout -- lib/yeah-acp.el`) erased the uncommitted
+  B1–B3 of the same file -- twenty minutes of work, redone.
+- **Cause:** the checkout restores to HEAD, and the work had never
+  been committed; the control's restore cannot know the difference
+  between "the control" and "the work".
+- **Fix:** commit before any control.  The commit is the savepoint the
+  restore returns to; the control's red output is recorded first, the
+  restore second, the green re-run third.
+- **Convention:** uncommitted code and controls never meet: the
+  commit is cheap, the redo is not.
+
+### §11.34 — a control that names its subject too broadly "fixes" the check
+
+- **Date:** 2026-12-13 (wave i107)
+- **Symptom:** the control of the batch predicate replaced
+  `yeah-turn--batch-carries-finish-p` with `yeah-turn--finish-alone-p`
+  everywhere -- including the definition it renamed -- so the renamed
+  definition carried the batch logic under the old name, the check
+  stayed green, and the control did not bite.
+- **Cause:** the pattern matched the definition and the call site;
+  the definition carried the very logic the control meant to remove.
+- **Fix:** a control names one subject narrowly: the call site in the
+  guard (`s/(yeah-turn--batch-carries-finish-p new)/nil/`), not the
+  symbol.  And the bite is proven by running the check under the
+  control before trusting it -- a control that never failed the check
+  is a comment in sed form.
+- **Convention:** the control edits the use, not the definition; the
+  proof of the bite is a run, not a reading.
+
+### §11.35 — the shape of a batch is rest args, and sed's `\n` is a newline
+
+- **Date:** 2026-12-13 (wave i107)
+- **Symptom (a):** a fake transport sent a batch as
+  `(list 'tool-call (list spec1 spec2))` -- one flat call whose tail
+  was garbage -- and the run dispatched only the first tool, then
+  waited forever.  The event is `(tool-call spec1 spec2 ...)`: the
+  batch is the rest after the tag, one call spec
+  `((:name ...) args continuation)` per element.
+- **Symptom (b):** a control written as `sed 's/\\n%s\\n//'` matched
+  nothing: in a sed pattern `\n` is a newline, not the two characters
+  backslash-n that the Elisp source carries.
+- **Fix:** read the dispatch site before writing the fake
+  (`(cdr answer)` at `yeah-turn--take-calls` is the truth); in sed,
+  match a literal backslash with `\\\\` -- or pick a pattern without
+  escapes at all.
+- **Convention:** the fake transport is a contract test; the contract
+  is read out of the dispatcher, never guessed from a single-call
+  example.
