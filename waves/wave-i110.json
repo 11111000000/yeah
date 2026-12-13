@@ -1,0 +1,28 @@
+{
+  "id": "wave-i110",
+  "title": "the ladder completes itself: a substantial summary is the delivery",
+  "intent": "The reading of session-2-885f36 (2026-12-13) watched the model write summaries of hundreds of characters beside its finish, read them in the client, and pay two refusal rounds to hear the same words again (turn 8: three finish attempts at 05:58-06:01 before the 13060-character draft travelled).  The wave completes the ladder: a finish whose summary holds at least `yeah-turn-delivery-summary-min-chars\\u0027 characters delivers the summary as the message of the run, marked from-summary on the assistant-message and on the finish record -- one ask, no refusal; a thin summary stays on the ladder.  The events vocabulary names the new field.  The live canary of the delivery (tests/live/live-answer-delivery.el) was attempted as the evidence of the wave and found broken on this host for both provider environments -- the run fails instantly before any model answer, identically on main, and deletes its journal before anyone reads it; the failure is left open in the plan as its own investigation.",
+  "made_by": "codex",
+  "claims": [
+    "a-substantial-summary-finish-delivers-the-message"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-turn-summary-promotion.el",
+    "./scripts/dev check tests/checks/check-a-substantial-summary-finish-delivers-the-message.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "touches": [
+    "lib/yeah-turn.el",
+    "lib/yeah-events.el",
+    "tests/unit/test-yeah-turn-summary-promotion.el",
+    "tests/checks/check-a-substantial-summary-finish-delivers-the-message.el",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "spec.json",
+    "waves/wave-i110.json"
+  ],
+  "objection": "The first objection: the promotion kills the ladder -- a model that answers in the summary is never taught the channel.  The answer: the threshold keeps the ladder for every thin or planning summary; only a composition of at least 512 characters -- a summary the person demonstrably reads anyway -- is delivered at once, and the refusal for the thin ones still names the channel.  The second objection: the summary is a report, not an answer.  The answer: sometimes it is the answer -- the live session of turn 9 wrote its improved plan beside the finish -- and the journal now says which happened instead of lying about delivery.  The third objection: the mark is a new field of the journal.  The answer: the vocabulary carries it, and the reader of a promotion sees exactly what moved -- the model wrote the words where it stood, and the kernel delivered them.",
+  "note": "Measurements (2026-12-13).  The unit suite of the wave answers 2/2 green in 0.5 s; the check answers green in 1.6 s; the control (the call site renamed to nil) answers red by its own assertion.  byte-compile-all is clean.  The live canary of the delivery was attempted on this host and failed identically on main and on the wave for both provider environments (GLM and MiniMax): the run fails instantly before any model answer and the check deletes its journal -- left open in docs/PLAN.md as its own investigation.",
+  "refuted_by": [],
+  "commitment": []
+}

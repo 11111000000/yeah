@@ -614,7 +614,20 @@ reading is still open is decided by `docs/PLAN.md` §17.1 (the
   (2 tests, green) and `./scripts/dev check
   tests/checks/check-the-session-prompt-names-the-self-discipline.el`
   (green in 0.5 s; the control -- the insert removed -- answers red
-  by its own assertion).
+  by its own assertion).- The ladder completes itself (2026-12-13, wave i110): a finish
+  whose summary holds at least 512 characters delivers the summary
+  as the message of the run, marked from-summary on the message and
+  the finish record -- one ask, no refusal; a thin summary stays on
+  the ladder.  Measured by `./scripts/dev ert
+  tests/unit/test-yeah-turn-summary-promotion.el` (2 tests, green in
+  0.5 s) and `./scripts/dev check
+  tests/checks/check-a-substantial-summary-finish-delivers-the-message.el`
+  (green in 1.6 s; the control -- the promotion call renamed to nil
+  -- answers red by its own assertion).  Open beside it: the live
+  canary of the delivery fails instantly on this host for both
+  provider environments, identically on main, and deletes its
+  journal before anyone reads the failure.
+
 - The allocator of waves (2026-12-13, wave i109): `scripts/dev
   wave-next` counts the waves of the working tree and the wave stubs
   of every local branch, so the parallel agents stop re-issuing each

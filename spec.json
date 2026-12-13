@@ -9659,7 +9659,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -10171,6 +10171,36 @@
       "falsifier": "the allocator answers a number a local branch already stubbed, or the archived numeric series wave-01..wave-199 moves the count",
       "register": "fact",
       "control": "sed -i 's/echo \"$next\"/echo 1/' scripts/lib/wave-next.sh",
+      "waiver": null
+    },
+    {
+      "id": "a-substantial-summary-finish-delivers-the-message",
+      "text": "a finish whose summary holds at least `yeah-turn-delivery-summary-min-chars' characters delivers the summary as the message of the run, marked from-summary on the assistant-message and on the finish record -- one ask, no refusal; a summary below the threshold stays on the ladder of refusals.  The live session of session-2-885f36 (2026-12-13) wrote summaries of hundreds of characters beside its finish and paid two refusal rounds to hear the same words again",
+      "scope": [
+        "lib/yeah-turn.el",
+        "lib/yeah-events.el",
+        "tests/unit/test-yeah-turn-summary-promotion.el",
+        "tests/checks/check-a-substantial-summary-finish-delivers-the-message.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-turn-summary-promotion.el"
+        },
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-substantial-summary-finish-delivers-the-message.el"
+        }
+      ],
+      "falsifier": "a finish whose summary holds at least the threshold ends the run without an assistant-message record, or a summary below the threshold is delivered without the ladder's refusal",
+      "register": "fact",
+      "control": "sed -i 's/(yeah-turn--maybe-promote-summary turn new)/nil/' lib/yeah-turn.el",
       "waiver": null
     }
   ]
