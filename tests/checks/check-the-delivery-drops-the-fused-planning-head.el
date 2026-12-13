@@ -14,7 +14,7 @@
 ;; sentences while a Cyrillic-dominant suffix remains.
 ;;
 ;; Control (must answer exit 1):
-;;   sed -i 's/(yeah-turn--strip-latin-head answer)/answer/' lib/yeah-turn.el
+;;   sed -i 's/(< share 0.3)/nil/' lib/yeah-turn.el
 ;;
 ;; Exit codes: 0 -- the fused head is cut; 1 -- the person reads the
 ;; planning first.

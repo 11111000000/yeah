@@ -1,0 +1,22 @@
+{
+  "id": "wave-i114",
+  "title": "the fused-head control reaches the cleaner itself",
+  "intent": "The changed-claims run found `the-delivery-drops-the-fused-planning-head' inconclusive: its control mutated the first call site, `(yeah-turn--strip-latin-head answer)', but the refactored delivery reaches the cleaner a second time through the paragraph walk, and the second call still cut the live-shaped answer.  The verifier therefore stayed green under the declared control, and a control that cannot make its check red is not a control.  The wave moves the mutation to the cleaner's own cut predicate: replacing `(< share 0.3)' with `nil' stops the cleaner from classifying any leading sentence as Latin planning, on either road into the function.",
+  "made_by": "codex",
+  "claims": [
+    "the-delivery-drops-the-fused-planning-head"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-delivery-drops-the-fused-planning-head.el",
+    "./scripts/dev ert tests/unit/test-yeah-turn-delivery-tail.el"
+  ],
+  "touches": [
+    "tests/checks/check-the-delivery-drops-the-fused-planning-head.el",
+    "spec.json",
+    "waves/wave-i114.json"
+  ],
+  "objection": "The first objection: the control changes a predicate rather than deleting the cleaner, so it may only change a path.  The answer: this is deliberate -- the predicate is the decision the claim names, and `nil' is the smallest mutation that makes both call sites keep the planning.  The second objection: the verifier had stayed green under the old control for at least one run.  The answer: that is exactly why the run marked it inconclusive instead of pass; a green subject under a declared red control is an inconclusive claim, never an established one.",
+  "note": "Measurements (2026-12-13).  With the old control applied, the check answered green and the unit suite answered 4/4 green -- the control no longer reached the subject.  With the new control applied, the same check answered red by its own assertion (`the delivery opens with planning words'), and the untouched tree was restored before the evidence run.",
+  "refuted_by": [],
+  "commitment": []
+}
