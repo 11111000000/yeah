@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Yeah — the benchmark measures; it does not cheer</title>
-<meta name="description" content="The benchmark apparatus of Yeah: twenty-one tasks of parity-set-v1, declared thresholds, the runs measured so far — statuses, tokens, wall clock — and no verdict until a comparative run is published on the standing set.">
+<meta name="description" content="The benchmark apparatus of Yeah: twenty-four tasks of parity-set-v3, declared thresholds, the runs measured so far — statuses, tokens, wall clock — and no verdict until a comparative run is published on the standing set.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#d9d9d9">
 <meta property="og:type" content="article">
@@ -153,7 +153,7 @@
       <span class="header-line__left">
         <span class="header-line__item">The Benchmark</span>
         <span class="header-line__sep" aria-hidden="true">·</span>
-        <span class="header-line__item">parity-set-v1 · 21 tasks</span>
+        <span class="header-line__item">parity-set-v3 · 24 tasks</span>
       </span>
       <span class="header-line__right">
         <span class="header-line__item">thresholds: declared</span>
@@ -174,7 +174,7 @@
           <p class="comment">;; The check of the task decides the outcome; the runner never invents a pass.</p>
           <h1 id="bench-title" class="headline">The benchmark measures; it does not cheer.</h1>
           <p class="lead lead--wide">
-            Twenty-one tasks of the work a person actually asks an agent for, handed the same
+            Twenty-four tasks of the work a person actually asks an agent for, handed the same
             way to Yeah and to any other harness. Every task carries its own
             <code>check.sh</code>, run in a fresh workspace: the check decides the outcome,
             and the runner only writes down what happened — the tokens, the calls of the
@@ -202,15 +202,15 @@
 
           <div class="ref-table-wrap">
             <table class="ref-table">
-              <caption class="visually-hidden">The declared parity thresholds (2026-12-07)</caption>
+              <caption class="visually-hidden">The declared parity thresholds (2026-12-11)</caption>
               <thead>
                 <tr><th scope="col">Threshold</th><th scope="col">The rule</th></tr>
               </thead>
               <tbody>
-                <tr><th scope="row">The standing set</th><td>The twenty-one tasks of this page, <code>parity-set-v1</code> (2026-12-07). A changed set is a new version, and no comparison ever mixes versions.</td></tr>
-                <tr><th scope="row">Validity</th><td>Same model and endpoint on both sides; at least fourteen of the twenty-one tasks actually run (<code>passed</code> or <code>failed</code>) on each side. Anything else is invalid-for-parity.</td></tr>
-                <tr><th scope="row">Parity</th><td>Yeah passes at least 17 of 21 tasks and at least one task fewer than the comparator. Parity with a weak harness is not success.</td></tr>
-                <tr><th scope="row">Noise</th><td>A raw difference of two tasks or fewer does not decide: three independent runs, and the aggregate keeps the floor — 51 of 63, within three tasks of the comparator.</td></tr>
+                <tr><th scope="row">The standing set</th><td>The twenty-four tasks of this page, <code>parity-set-v3</code> (2026-12-11). A changed set is a new version, and no comparison ever mixes versions; the comparisons of <code>parity-set-v1</code> below are measurements of their day.</td></tr>
+                <tr><th scope="row">Validity</th><td>Same model and endpoint on both sides; at least sixteen of the twenty-four tasks actually run (<code>passed</code> or <code>failed</code>) on each side. Anything else is invalid-for-parity.</td></tr>
+                <tr><th scope="row">Parity</th><td>Yeah passes at least 20 of 24 tasks and at least one task fewer than the comparator. Parity with a weak harness is not success.</td></tr>
+                <tr><th scope="row">Noise</th><td>A raw difference of two tasks or fewer does not decide: three independent runs, and the aggregate keeps the floor — 60 of 72, within three tasks of the comparator.</td></tr>
                 <tr><th scope="row">Cost</th><td>A separate verdict: a median wall clock or median tokens per passed task above twice the comparator's median is a <code>cost-flag</code>, never a parity failure.</td></tr>
               </tbody>
             </table>
@@ -244,7 +244,7 @@
                 </tr>
                 <tr>
                   <th scope="row">2026-12-02</th>
-                  <td>Two spot runs of task 3 of the standing set, <code>write-new-file</code> — Yeah only, a live provider.</td>
+                  <td>Two spot runs of <code>write-new-file</code> on the standing set of its day — Yeah only, a live provider.</td>
                   <td>Both <strong>passed</strong>: 30.6&nbsp;s and 38.8&nbsp;s of wall clock, 10 and 16 calls of the tools, 31&nbsp;310 and 40&nbsp;077 tokens in total.</td>
                 </tr>
                 <tr>
@@ -315,7 +315,7 @@
             The pilot predates <code>parity-set-v1</code>: it stays a measurement, and no
             verdict is claimed for it. Two runs of one task already show the noise that
             the noise rule exists for. The next number this page waits for is a full
-            twenty-one-task comparative run on the standing set.
+            twenty-four-task comparative run on the standing set.
           </p>
         </div>
 
@@ -330,12 +330,12 @@
       <section class="window window--org" id="tasks" data-mode="Org" data-buffer="*tasks*" aria-labelledby="tasks-title">
         <div class="window__body">
           <p class="comment">;; Every check fails on an untouched workspace — proven before any model is asked anything.</p>
-          <h2 id="tasks-title" class="headline">The twenty-one tasks</h2>
+          <h2 id="tasks-title" class="headline">The twenty-four tasks</h2>
           <p class="prose">
             The set covers reading and aggregation, code changes and tests, commands and
             failures, documentation and context recall, Emacs introspection, and skills.
             Every check fails on an untouched workspace — the self-check proves that
-            before any model is asked anything (measured 2026-12-06).
+            before any model is asked anything (measured 2026-12-13).
           </p>
           <div class="ref-table-wrap">
             <table class="ref-table">
@@ -344,27 +344,30 @@
               </thead>
               <tbody>
                 <tr><th scope="row">1</th><td>Read a file and answer with a number.</td></tr>
-                <tr><th scope="row">2</th><td>Fix the function that breaks the test.</td></tr>
-                <tr><th scope="row">3</th><td>Write a new file that a test expects.</td></tr>
-                <tr><th scope="row">4</th><td>Change what an existing function does.</td></tr>
-                <tr><th scope="row">5</th><td>Run a command and report what it said.</td></tr>
-                <tr><th scope="row">6</th><td>Rename a function and update its callers.</td></tr>
-                <tr><th scope="row">7</th><td>Diagnose a command that fails.</td></tr>
-                <tr><th scope="row">8</th><td>Document two functions.</td></tr>
-                <tr><th scope="row">9</th><td>Find the Emacs function that does the job.</td></tr>
-                <tr><th scope="row">10</th><td>Implement a module and a second function, with tests.</td></tr>
-                <tr><th scope="row">11</th><td>Change a constant that two files share.</td></tr>
-                <tr><th scope="row">12</th><td>Rename a function everywhere it lives.</td></tr>
-                <tr><th scope="row">13</th><td>Write the function the test waits for.</td></tr>
-                <tr><th scope="row">14</th><td>Fix the off-by-one of <code>take</code>.</td></tr>
-                <tr><th scope="row">15</th><td>Aggregate two quarters into totals.</td></tr>
-                <tr><th scope="row">16</th><td>Count a marker across the notes.</td></tr>
-                <tr><th scope="row">17</th><td>Remember the code after the reading.</td></tr>
-                <tr><th scope="row">18</th><td>Move the port of the service.</td></tr>
-                <tr><th scope="row">19</th><td>Sort the scores as numbers.</td></tr>
-                <tr><th scope="row">20</th><td>Write the section the README lacks.</td></tr>
-                <tr><th scope="row">21</th><td>Use the skill that defines the report.</td></tr>
-              </tbody>
+                <tr><th scope="row">2</th><td>Read a 500 KB diff and name its seven files.</td></tr>
+                <tr><th scope="row">3</th><td>Fix the function that breaks the test.</td></tr>
+                <tr><th scope="row">4</th><td>Write a new file that a test expects.</td></tr>
+                <tr><th scope="row">5</th><td>Change what an existing function does.</td></tr>
+                <tr><th scope="row">6</th><td>Run a command and report what it said.</td></tr>
+                <tr><th scope="row">7</th><td>Start a tree of processes, then stop all of them.</td></tr>
+                <tr><th scope="row">8</th><td>Run a flooding command and report its final marker.</td></tr>
+                <tr><th scope="row">9</th><td>Rename a function and update its callers.</td></tr>
+                <tr><th scope="row">10</th><td>Diagnose a command that fails.</td></tr>
+                <tr><th scope="row">11</th><td>Document two functions.</td></tr>
+                <tr><th scope="row">12</th><td>Find the Emacs function that does the job.</td></tr>
+                <tr><th scope="row">13</th><td>Implement a module and a second function, with tests.</td></tr>
+                <tr><th scope="row">14</th><td>Change a constant that two files share.</td></tr>
+                <tr><th scope="row">15</th><td>Rename a function everywhere it lives.</td></tr>
+                <tr><th scope="row">16</th><td>Write the function the test waits for.</td></tr>
+                <tr><th scope="row">17</th><td>Fix the off-by-one of <code>take</code>.</td></tr>
+                <tr><th scope="row">18</th><td>Aggregate two quarters into totals.</td></tr>
+                <tr><th scope="row">19</th><td>Count a marker across the notes.</td></tr>
+                <tr><th scope="row">20</th><td>Remember the code after the reading.</td></tr>
+                <tr><th scope="row">21</th><td>Move the port of the service.</td></tr>
+                <tr><th scope="row">22</th><td>Sort the scores as numbers.</td></tr>
+                <tr><th scope="row">23</th><td>Write the section the README lacks.</td></tr>
+                <tr><th scope="row">24</th><td>Use the skill that defines the report.</td></tr>
+            </tbody>
             </table>
           </div>
         </div>
