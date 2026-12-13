@@ -74,7 +74,8 @@ Interactive use leaves it nil and opens through `yeah-product'.")
 CURRENT-P marks the session the journal is reading."
   (let* ((id (format "%s" (plist-get session :id)))
          (title (yeah-sidebar--short-title (plist-get session :title)))
-         (state (format "%s" (or (plist-get session :status) "unknown")))
+         (status (plist-get session :status))
+         (state (format "%s" (or status "unknown")))
          (mtime (plist-get session :mtime))
          (when (if (or (numberp mtime) (consp mtime))
                    (format-time-string "%m-%d %H:%M" mtime t)
@@ -84,7 +85,10 @@ CURRENT-P marks the session the journal is reading."
          (text
           (concat
            (propertize prefix 'face 'yeah-faces-dimmed)
-           (propertize state 'face (yeah-sidebar--state-face state))
+           (propertize state 'face (yeah-sidebar--state-face status)
+                 'help-echo
+                 (when (memq status '(running awaiting-approval))
+                   "the journal ends mid-run; the run may be dead - open the session to see"))
            "  "
            (propertize title 'face title-face)
            "  "

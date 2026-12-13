@@ -582,6 +582,18 @@ reading is still open is decided by `docs/PLAN.md` §17.1 (the
   to idle, the render turned to a no-op -- answers red by its own
   assertion) and `./scripts/dev ert tests/unit/*.el` (758 tests,
   green).
+- The close of a live journal is honest and the composer has a frame
+  (2026-12-13, wave i104): closing the journal of a live attached run
+  cancels the run and names the reason, so the journal ends with a
+  cancel record and a session never reads `running` after its run is
+  gone; a running session in the list or the sidebar names "the run
+  may be dead" in the tooltip of its state.  The composer draws a
+  display-only frame around its prompt -- an overlay, not text, riding
+  on the semantic face `yeah-faces-frame`; an erased buffer takes the
+  frame back.  Measured by
+  `./scripts/dev check tests/checks/check-the-journal-closes-its-live-run-honestly.el tests/checks/check-the-composer-shows-its-own-frame.el`
+  (green in 0.6 s; each control -- the close that cancels nothing, the
+  frame call turned to a no-op -- answers red by its own assertion).
 - Ask, steer, cancel, recover, withdrawal, a diff review, an Org export and
   `M-x yeah-doctor`. Icons are optional decoration; every label stays
   readable text without them.

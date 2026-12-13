@@ -65,8 +65,12 @@ A session's name is a line, not a whole prompt."
                    'help-echo (format "%s" (or (plist-get session :title)
                                                 (plist-get session :id))))
                   (yeah-session-list--time (plist-get session :mtime))
-                  (propertize (format "%s" state)
-                              'face (yeah-session-list--status-face state))
+                  (propertize
+                   (format "%s" state)
+                   'face (yeah-session-list--status-face state)
+                   'help-echo
+                   (when (memq state '(running awaiting-approval))
+                     "the journal ends mid-run; the run may be dead - open the session to see"))
                   (format "%s" (or (plist-get session :model) "-"))
                   (format "%s" (or (plist-get session :placement) "-"))))))
 

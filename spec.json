@@ -7886,7 +7886,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -8608,7 +8608,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -9911,6 +9911,55 @@
       "falsifier": "the sidebar is empty, replaces the transcript window, refreshes itself on a timer, or RET opens nothing",
       "register": "fact",
       "control": "sed -i 's/(yeah-sidebar--render buffer)/(ignore buffer)/' lib/yeah-sidebar.el leaves the sidebar empty, and the check answers red by its own assertion",
+      "waiver": null
+    },
+    {
+      "id": "the-journal-closes-its-live-run-honestly",
+      "text": "closing the journal of a live attached run ends the run honestly: the driver cancels the live turn and names the reason, so the journal ends with a cancel record and never reads running again; a session that still reads running in the list or the sidebar names the question its record cannot answer",
+      "scope": [
+        "lib/yeah-product.el", "lib/yeah-session-list.el",
+        "lib/yeah-sidebar.el",
+        "tests/checks/check-the-journal-closes-its-live-run-honestly.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-journal-closes-its-live-run-honestly.el"
+        }
+      ],
+      "falsifier": "a journal closed while its run is live ends with no terminal record and reads running forever, and a running session in the list wears the lie silently",
+      "register": "fact",
+      "control": "sed -i 's/(when (yeah-control-active-turn control)/(when nil/' lib/yeah-product.el makes the close of the journal cancel nothing, and the check answers red by its own assertion",
+      "waiver": null
+    },
+    {
+      "id": "the-composer-shows-its-own-frame",
+      "text": "the composer draws a display-only frame around its prompt: an overlay, not text, so what the person copies keeps its own shape, and an erased buffer takes the frame back when it is shown again",
+      "scope": [
+        "lib/yeah-compose.el", "lib/yeah-faces.el",
+        "tests/checks/check-the-composer-shows-its-own-frame.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-composer-shows-its-own-frame.el"
+        }
+      ],
+      "falsifier": "the composer shows a naked buffer with no frame, or the frame is text the person would copy by accident",
+      "register": "fact",
+      "control": "sed -i 's/(yeah-compose--ensure-frame)/(ignore)/' lib/yeah-compose.el leaves the composer frameless, and the check answers red by its own assertion",
       "waiver": null
     }
   ]

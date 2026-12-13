@@ -1,0 +1,34 @@
+{
+  "id": "wave-i104",
+  "title": "the honest close of a live journal and the frame of the input",
+  "intent": "The reading of 2026-12-13 that divided the projection into surfaces found one session updated four days ago that still read `running`: the attached driver of the product had no close at all, so a journal closed while its run was live ended with no terminal record, and the projection read `running` forever.  The wave gives the driver a close: closing the journal of a live run cancels the turn and names the reason, the journal ends with a cancel record, and a session that still reads `running` in the list or the sidebar carries the question its record cannot answer -- 'the run may be dead' -- in the tooltip of its state, never the lie of liveness.  The composer, the one window the screenshots showed as a naked buffer, draws a display-only frame around its prompt: an overlay on the semantic face `yeah-faces-frame`, never text, so what the person copies keeps its own shape and an erased buffer takes the frame back.",
+  "made_by": "codex",
+  "claims": [
+    "the-journal-closes-its-live-run-honestly",
+    "the-composer-shows-its-own-frame"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-journal-closes-its-live-run-honestly.el",
+    "./scripts/dev check tests/checks/check-the-composer-shows-its-own-frame.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "touches": [
+    "lib/yeah-product.el",
+    "lib/yeah-compose.el",
+    "lib/yeah-faces.el",
+    "lib/yeah-session-list.el",
+    "lib/yeah-sidebar.el",
+    "tests/checks/check-the-journal-closes-its-live-run-honestly.el",
+    "tests/checks/check-the-composer-shows-its-own-frame.el",
+    "docs/UI-VIEWS.md",
+    "docs/STATUS.md",
+    "docs/PLAN.md",
+    "spec.json",
+    "waves/wave-i104.json"
+  ],
+  "objection": "The first objection: closing the transcript should not kill the run -- a person may close the buffer by accident.  The answer: burying (`q`) never closes the journal; killing the buffer is an explicit act, the service placement already refuses to die with a live turn, and the attached run that outlives its window writes into a journal nobody reads -- the cancel and its reason are the honest shape of that end.  The second objection: a box is decoration.  The answer: the box is the boundary between the input and the rest of the screen, the one thing every input surface shows; it rides on a semantic face with no hard-coded color, and it is an overlay, so the text a person copies keeps its own shape.  The third objection: the tooltip 'may be dead' admits the UI cannot know.  The answer: stated, not hidden -- the projection is a reading of records, liveness is the owner's knowledge, and the wording asks the question instead of answering it wrongly.",
+  "note": "Measurements (2026-12-13).  The two checks answer green in 568 ms together; the controls answer red by their own assertions: the close that cancels nothing loses the cancel with its reason and touches the control of a quiet journal, the frame call turned to a no-op leaves the composer with no overlay.  byte-compile-all is clean; the full unit suite answers green.  The residual truth stated: a journal whose Emacs died hard (SIGKILL, power loss) can carry no terminal record -- no software writes then; the close of this wave covers every graceful path.",
+  "refuted_by": [],
+  "commitment": []
+}
