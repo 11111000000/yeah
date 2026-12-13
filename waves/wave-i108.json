@@ -1,0 +1,28 @@
+{
+  "id": "wave-i108",
+  "title": "the system prompt knows the runtime: the self-discipline before the first word",
+  "intent": "The reading of session-2-885f36 (2026-12-13) found the model paying for the rules of its own runtime out of its own budget: the answer left in the thinking twice, a batch slid past the delivery guard, a budget nudge taught the wrong channel, three dead services cost the session its continuity.  The wave puts the self-discipline into the system prompt of every session before the conventions of the project -- the conventions are cut at the limit of the harness, and the block must survive the cut.  The number of the stray threshold is read from the defcustom of the turn when the prompt is built, so the prompt never names a number the machine no longer keeps; a check holds the block, the number, and the order.  The full reading lives in docs/SELF-KNOWLEDGE.md; the prompt keeps the compact ~850 characters, because every line of the prompt is paid for on every request.",
+  "made_by": "codex",
+  "claims": [
+    "the-session-prompt-names-the-self-knowledge-of-the-kernel"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-acp-self-discipline.el",
+    "./scripts/dev check tests/checks/check-the-session-prompt-names-the-self-discipline.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "touches": [
+    "lib/yeah-acp.el",
+    "tests/unit/test-yeah-acp-self-discipline.el",
+    "tests/checks/check-the-session-prompt-names-the-self-discipline.el",
+    "docs/SELF-KNOWLEDGE.md",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "spec.json",
+    "waves/wave-i108.json"
+  ],
+  "objection": "The first objection: the prompt already carries the answer discipline -- the block repeats it.  The answer: the disciplines speak of the contract; the block speaks of the runtime the contract lives in -- the stray threshold, the batch exemption that was, the ladder, the refusal, the three bodies of the code, the dead service.  The live session paid for each of these from its own budget after the fact.  The second objection: the block grows the prompt and the prompt is paid on every request.  The answer: the block is ~850 characters against a window of tens of thousands, and the session it grounds spent 358 thousand input tokens learning these rules from refusals -- the block is the cheaper teacher.  The third objection: the numbers drift from the code.  The answer: the only number in the block is read from the defcustom when the prompt is built, and the check answers red when the insert is removed.",
+  "note": "Measurements (2026-12-13).  The unit suite of the wave answers 2/2 green; the check answers green in 0.5 s and its control (the insert removed from the prompt builder) answers red by its own assertion.  byte-compile-all is clean.",
+  "refuted_by": [],
+  "commitment": []
+}
