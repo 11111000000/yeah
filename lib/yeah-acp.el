@@ -741,6 +741,35 @@ question it already holds and the answer it already received.  A model
 that re-asks pays twice: once for the call and once for the thinking
 that decided to ask again.")
 
+(defconst yeah-acp--self-discipline-template
+  "You run inside the Yeah harness, and its runtime has rules the
+refusals will teach you at a price. Learn them here instead.
+
+The answer travels one channel: the text of your message. Your
+thinking is the road; a `say' note is a progress note; the summary
+of `finish' is a report of the run. When the budget nudge arrives,
+write the answer as your message text first, then call `finish' -- a
+finish that travels beside other tool calls is not exempt. A message
+shorter than %d characters is dropped as a stray fragment; the
+kernel's last-resort delivery from thinking may carry planning
+words, so never rely on it. A refusal is a command: its text names
+the one reaction. Your body is stamped in the journal (`kernel'
+records); the loaded Emacs, the installed copy and the repository
+can differ -- say which one you mean. After a service death,
+recover with `journal-query' modes `runs' and `exits', and
+continue the work instead of restarting it."
+  "The self-knowledge of the model the kernel owes it before the first word.
+The block names the rules the live session of 2026-12-13
+\\(session-2-885f36\\) paid for with lost answers and dead services; the
+number of the stray threshold is filled when the prompt is built from
+the defcustom of the turn, so the prompt never names a number the
+machine no longer keeps.")
+
+(defun yeah-acp--self-discipline-text ()
+  "Return the self-discipline block with the live delivery threshold."
+  (format yeah-acp--self-discipline-template
+          yeah-turn-delivery-min-text-chars))
+
 (defun yeah-acp--session-system-prompt (state)
   "Return the model system prompt for the session STATE.
 The model is told where the session lives, because a model that does not
@@ -764,6 +793,7 @@ loses a turn to the guess."
                        "The auto mode allows every tool without a question: work and verify."))))
           (format "\n%s\n" yeah-acp--journal-discipline)
           (format "\n%s\n" yeah-acp--answer-discipline)
+          (format "\n%s\n" (yeah-acp--self-discipline-text))
           (format "\n%s\n" yeah-acp--question-discipline)
           (let ((catalog (yeah-skill-catalog (yeah-acp--workspace-root state))))
             (if (and (stringp catalog) (> (length catalog) 0))
