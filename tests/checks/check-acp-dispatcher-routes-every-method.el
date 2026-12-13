@@ -119,7 +119,9 @@
                          (list 'tool-call
                                (list (list :name "finish")
                                      (list "the answer")
-                                     (lambda (_value) nil))))))
+                                     (lambda (_value) nil)))
+                         (list :yeah-streamed-text
+                               "Вот полный ответ человеку, длиннее порога обрывков."))))
         (setq failure (yeah-check--run cwd)))
     (yeah-acp--reset-for-test)
     (delete-directory home t t))

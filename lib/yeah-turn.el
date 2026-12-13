@@ -1659,9 +1659,10 @@ CALLS are the calls the model asks for now."
        (equal "finish" (yeah-turn--tool-name (nth 0 (car calls))))))
 
 (defun yeah-turn--batch-carries-finish-p (calls)
-  "Return non-nil when any call of CALLS is a call of `finish'.
-A batch that carries `finish' is a batch the run is ending with,
-whether the model sent the call alone or beside the tools that tidy
+  "Return non-nil when the batch carries a call of the finish tool.
+CALLS are the calls the model asked for.  A batch that carries
+`finish' is a batch the run is ending with, whether the model sent
+the call alone or beside the tools that tidy
 up its list: the delivery guard judges every such batch, because the
 person is owed the words of the answer on every road that ends the
 run.  The live session of 2026-12-13 (session-2-885f36) sent
