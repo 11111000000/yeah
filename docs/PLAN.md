@@ -641,6 +641,22 @@ records).  The open work, in order:
   `the-sidebar-names-its-keys-within-its-width` -- green in 0.44 s,
   each control red by its own assertion (the deleted binding, the
   widened hint).
+  **The ladder completes itself (2026-12-13, wave i110).**  The
+  reading of session-2-885f36 watched the model write summaries of
+  hundreds of characters beside its finish, read them in the client,
+  and pay two refusal rounds to hear the same words again.  A finish
+  whose summary holds at least
+  `yeah-turn-delivery-summary-min-chars' characters delivers the
+  summary as the message of the run, marked from-summary on the
+  message and on the finish record; a thin summary stays on the
+  ladder.  The events vocabulary names the field.  Claim:
+  `a-substantial-summary-finish-delivers-the-message` -- the unit
+  suite 2/2 in 0.5 s, the check green in 1.6 s, the control red by
+  its own assertion.  Open beside it: the live canary of the
+  delivery (tests/live/live-answer-delivery.el) fails instantly on
+  this host for both provider environments -- identically on main --
+  and deletes its journal before anyone reads the failure; the
+  transport of the live tests owes its own investigation.
   **The allocator of waves (2026-12-13, wave i109).**  The week ran
   three agents against one main and the wave numbers collided twice.
   `scripts/dev wave-next` counts the waves of the working tree and

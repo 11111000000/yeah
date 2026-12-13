@@ -53,7 +53,7 @@
      :optional (:model))
     (:type "assistant-message"
      :required (:payload)
-     :optional (:from-thinking :progress))
+     :optional (:from-thinking :progress :from-summary))
     (:type "stray-text"
      :required (:payload)
      :optional (:road))
@@ -129,7 +129,7 @@
      :required (:payload :reason))
     (:type "finish"
      :required (:summary)
-     :optional (:assisted :from-thinking))
+     :optional (:assisted :from-thinking :from-summary))
     (:type "session-mode"
      :required (:mode))
     (:type "session-model"
