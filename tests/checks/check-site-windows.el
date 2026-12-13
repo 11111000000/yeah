@@ -52,7 +52,8 @@
   "Remember a failure of this check."
   (push (apply #'format format args) yeah-check--failures))
 
-(dolist (file '("index.html" "journal/index.html" "comparisons/index.html"))
+(dolist (file '("index.html" "journal/index.html" "comparisons/index.html"
+                "benchmark/index.html"))
   (let ((page (yeah-check--page file))
         (names nil)
         (start 0))

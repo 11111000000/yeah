@@ -71,7 +71,8 @@
   "Remember a failure of this check."
   (push (apply #'format format args) yeah-check--failures))
 
-(dolist (file '("index.html" "journal/index.html" "comparisons/index.html"))
+(dolist (file '("index.html" "journal/index.html" "comparisons/index.html"
+                "benchmark/index.html"))
   (let ((page (yeah-check--page file))
         (menus 0) (details 0) (titles 0) (buttons 0))
     (when (string-empty-p page)
