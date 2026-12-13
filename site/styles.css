@@ -1702,6 +1702,10 @@ details.fold-group[open] > summary { margin-bottom: 1.1rem; }
 .cmp-chart__row--zero .cmp-chart__track { background: color-mix(in srgb, var(--fl-comment) 14%, transparent); }
 .cmp-chart__val { font-family: var(--font-mono); font-size: 0.78rem; color: var(--face-prose); }
 
+/* The benchmark chart: fractions in the value column and model names in
+   the name column -- wider than the one-digit comparison chart. */
+.bench-chart .cmp-chart__row { grid-template-columns: 22ch 1fr 6ch; }
+
 /* The verdicts: fifteen folded entries, one per agent, in the rhythm
    of an outline — a summary line and prose underneath. */
 .cmp-verdicts { margin-top: 1.2rem; }
@@ -1733,6 +1737,8 @@ details.fold-group[open] > summary { margin-bottom: 1.1rem; }
 
 @media (max-width: 720px) {
   .cmp-chart__row { grid-template-columns: 14ch 1fr 3ch; gap: 0.4rem; }
+  .bench-chart .cmp-chart__row { grid-template-columns: 15ch 1fr 6ch; }
+  .bench-chart .cmp-chart__name { white-space: normal; }
   .cmp-svg-title { font-size: 18px; }
   .cmp-verdict summary { flex-direction: column; gap: 0.15rem; }
 }

@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yeah — the benchmark measures; it does not cheer</title>
+<meta name="description" content="The benchmark apparatus of Yeah: twenty-one tasks of parity-set-v1, declared thresholds, the runs measured so far — statuses, tokens, wall clock — and no verdict until a comparative run is published on the standing set.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#d9d9d9">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://11111000000.github.io/yeah/benchmark/">
+<meta property="og:title" content="Yeah — the benchmark measures; it does not cheer">
+<meta property="og:description" content="Twenty-one tasks, declared thresholds, the runs measured so far. The check of the task decides the outcome; the runner never invents a pass.">
+<meta property="og:image" content="https://11111000000.github.io/yeah/assets/og.png?v=3">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Yeah vs the Emacs agents: the social card of the site, a GNU Emacs frame with the name Yeah, Emacs Agent Harness.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Yeah — the benchmark measures; it does not cheer">
+<meta name="twitter:description" content="Twenty-one tasks, declared thresholds, the runs measured so far. The check of the task decides the outcome; the runner never invents a pass.">
+<meta name="twitter:image" content="https://11111000000.github.io/yeah/assets/og.png?v=3">
+
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../styles.css">
+
+<script>
+  (function () {
+    try {
+      if (window.localStorage.getItem("yeah-theme") === "dark") {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    } catch (error) { /* private mode: the default theme stands */ }
+  })();
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<div class="frame" id="frame">
+
+  <!-- ============================ 1. MENU BAR ============================ -->
+  <header class="menu-bar">
+    <div class="menu-bar__inner">
+      <a class="wordmark" href="../" aria-label="Yeah — back to the site">
+        <span class="wordmark__paren" aria-hidden="true">(</span>
+        <span class="wordmark__mark" aria-hidden="true"></span>
+        <span class="wordmark__name">Yeah</span>
+        <span class="wordmark__paren" aria-hidden="true">)</span>
+      </a>
+
+      <nav class="menus" aria-label="Main menu">
+        <details class="menu" data-menu="file">
+          <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">F</span>ile</summary>
+          <ul class="menu__list" role="menu" aria-label="File">
+            <li role="none"><a role="menuitem" href="../">Open Site…</a></li>
+            <li role="none"><a role="menuitem" href="../journal/">Open Journal…</a></li>
+            <li role="none"><a role="menuitem" href="../comparisons/">Open Comparison…</a></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/bench/README.md" rel="noopener">Open File (bench README)</a></li>
+            <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah" rel="noopener">Open Directory (repository)</a></li>
+          </ul>
+        </details>
+
+        <details class="menu" data-menu="edit">
+          <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">E</span>dit</summary>
+          <ul class="menu__list" role="menu" aria-label="Edit">
+            <li role="none"><button type="button" role="menuitem" disabled>Read only</button></li>
+          </ul>
+        </details>
+
+        <details class="menu" data-menu="options">
+          <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">O</span>ptions</summary>
+          <ul class="menu__list" role="menu" aria-label="Options">
+            <li role="none"><button type="button" role="menuitem" data-action="theme-light">Theme: Emacs Default</button></li>
+            <li role="none"><button type="button" role="menuitem" data-action="theme-dark">Theme: Modus Vivendi</button></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><button type="button" role="menuitem" data-action="isearch">Incremental Search…</button></li>
+            <li role="none"><button type="button" role="menuitem" data-action="zoom-in">Zoom In</button></li>
+            <li role="none"><button type="button" role="menuitem" data-action="zoom-out">Zoom Out</button></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><button type="button" role="menuitem" data-action="toggle-chrome">Toggle Frame Chrome</button></li>
+          </ul>
+        </details>
+
+        <details class="menu" data-menu="buffers">
+          <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">B</span>uffers</summary>
+          <ul class="menu__list" role="menu" aria-label="Buffers">
+            <li role="none"><a role="menuitem" href="../">*scratch*</a></li>
+            <li role="none"><a role="menuitem" href="../journal/">*journal*</a></li>
+            <li role="none"><a role="menuitem" href="../comparisons/">*compare*</a></li>
+            <li role="none"><a role="menuitem" href="#top">*benchmark*</a></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><a role="menuitem" href="#runs">*runs*</a></li>
+            <li role="none"><a role="menuitem" href="#pilot">*pilot*</a></li>
+            <li role="none"><a role="menuitem" href="#tasks">*tasks*</a></li>
+            <li role="none"><a role="menuitem" href="#fairness">*fairness*</a></li>
+            <li role="none"><a role="menuitem" href="#record">*record*</a></li>
+            <li role="none"><a role="menuitem" href="#run">*run*</a></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><button type="button" role="menuitem" data-action="next-buffer">Next Buffer</button></li>
+            <li role="none"><button type="button" role="menuitem" data-action="previous-buffer">Previous Buffer</button></li>
+            <li role="none"><button type="button" role="menuitem" data-action="switch-to-buffer">Select Named Buffer…</button></li>
+          </ul>
+        </details>
+
+        <details class="menu" data-menu="help">
+          <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">H</span>elp</summary>
+          <ul class="menu__list" role="menu" aria-label="Help">
+            <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/docs/SITE-STYLE.md" rel="noopener">C-h style</a></li>
+            <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/docs/SITE-DESIGN.md" rel="noopener">C-h design</a></li>
+            <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/bench/README.md" rel="noopener">C-h method</a></li>
+          </ul>
+        </details>
+      </nav>
+
+      <div class="menu-bar__right">
+        <button type="button" class="theme-button" data-action="toggle-theme" aria-label="Change theme">
+          <span class="theme-button__swatch" aria-hidden="true"></span>
+          <span class="theme-button__label" data-theme-label>Emacs default</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================ 2. TAB BAR ============================ -->
+  <!-- The tab bar: the pages of the site.  The tab line below: the
+       buffers the window of this page displays. -->
+  <div class="tab-bar" role="tablist" aria-label="Pages of the site">
+    <div class="tab-bar__tabs">
+      <a class="tab tab--site" role="tab" href="../" data-buffer="*scratch*" aria-selected="false"><span class="tab__name">*scratch*</span></a>
+      <a class="tab tab--site" role="tab" href="../journal/" data-buffer="*journal*" aria-selected="false"><span class="tab__name">*journal*</span></a>
+      <a class="tab tab--site" role="tab" href="../comparisons/" data-buffer="*compare*" aria-selected="false"><span class="tab__name">*compare*</span></a>
+      <a class="tab tab--site" role="tab" href="#top" data-buffer="*benchmark*" aria-selected="true"><span class="tab__name">*benchmark*</span></a>
+      <button type="button" class="tab tab--new" data-action="new-buffer" title="Switch to buffer" aria-label="Switch to buffer">+</button>
+    </div>
+  </div>
+
+  <div class="tab-line" role="tablist" aria-label="Windows of this page">
+    <div class="tab-line__tabs">
+      <a class="tab" role="tab" href="#top" data-target="#top" data-buffer="*benchmark*" aria-selected="true"><span class="tab__name">*benchmark*</span></a>
+      <a class="tab" role="tab" href="#runs" data-target="#runs" data-buffer="*runs*" aria-selected="false"><span class="tab__name">*runs*</span></a>
+      <a class="tab" role="tab" href="#pilot" data-target="#pilot" data-buffer="*pilot*" aria-selected="false"><span class="tab__name">*pilot*</span></a>
+      <a class="tab" role="tab" href="#tasks" data-target="#tasks" data-buffer="*tasks*" aria-selected="false"><span class="tab__name">*tasks*</span></a>
+      <a class="tab" role="tab" href="#fairness" data-target="#fairness" data-buffer="*fairness*" aria-selected="false"><span class="tab__name">*fairness*</span></a>
+      <a class="tab" role="tab" href="#record" data-target="#record" data-buffer="*record*" aria-selected="false"><span class="tab__name">*record*</span></a>
+      <a class="tab" role="tab" href="#run" data-target="#run" data-buffer="*run*" aria-selected="false"><span class="tab__name">*run*</span></a>
+    </div>
+  </div>
+
+  <!-- ============================ 3. HEADER LINE ============================ -->
+  <div class="header-line">
+    <div class="frame-width header-line__inner">
+      <span class="header-line__left">
+        <span class="header-line__item">The Benchmark</span>
+        <span class="header-line__sep" aria-hidden="true">·</span>
+        <span class="header-line__item">parity-set-v1 · 21 tasks</span>
+      </span>
+      <span class="header-line__right">
+        <span class="header-line__item">thresholds: declared</span>
+      </span>
+    </div>
+  </div>
+
+  <!-- ============================ 4. THE BUFFER ============================ -->
+  <main id="main" class="buffer">
+    <div class="fringe" aria-hidden="true"></div>
+
+    <div class="buffer__content">
+      <span id="top" class="anchor"></span>
+
+      <!-- ---------- *benchmark*: the apparatus ---------- -->
+      <section class="window window--org" id="bench" data-mode="Org" data-buffer="*benchmark*" aria-labelledby="bench-title">
+        <div class="window__body">
+          <p class="comment">;; The check of the task decides the outcome; the runner never invents a pass.</p>
+          <h1 id="bench-title" class="headline">The benchmark measures; it does not cheer.</h1>
+          <p class="lead lead--wide">
+            Twenty-one tasks of the work a person actually asks an agent for, handed the same
+            way to Yeah and to any other harness. Every task carries its own
+            <code>check.sh</code>, run in a fresh workspace: the check decides the outcome,
+            and the runner only writes down what happened — the tokens, the calls of the
+            tools, the requests to the model, the share of the results the model actually
+            read, and the wall clock. <strong>The thresholds are declared</strong>, and
+            until a comparative run is published on the standing set, this page publishes
+            no verdict.
+          </p>
+
+          <div class="ref-table-wrap">
+            <table class="ref-table">
+              <caption class="visually-hidden">The statuses a benchmark run records</caption>
+              <thead>
+                <tr><th scope="col">Status</th><th scope="col">What it means</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row"><code>passed</code></th><td>The harness ran, and the check of the task exited 0.</td></tr>
+                <tr><th scope="row"><code>failed</code></th><td>The harness ran, and the check of the task exited non-zero.</td></tr>
+                <tr><th scope="row"><code>blocked</code></th><td>The harness ran, but the provider stopped the run — overload, the network, or the balance of the account — so the agent was never measured. Never a pass, never a failure of the agent.</td></tr>
+                <tr><th scope="row"><code>skipped</code></th><td>The harness could not run for a reason that is not the task's fault — no provider, for example. Never a pass, never a failure of the agent.</td></tr>
+                <tr><th scope="row"><code>not-available</code></th><td>The harness or the check is not installed and cannot run.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="ref-table-wrap">
+            <table class="ref-table">
+              <caption class="visually-hidden">The declared parity thresholds (2026-12-07)</caption>
+              <thead>
+                <tr><th scope="col">Threshold</th><th scope="col">The rule</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">The standing set</th><td>The twenty-one tasks of this page, <code>parity-set-v1</code> (2026-12-07). A changed set is a new version, and no comparison ever mixes versions.</td></tr>
+                <tr><th scope="row">Validity</th><td>Same model and endpoint on both sides; at least fourteen of the twenty-one tasks actually run (<code>passed</code> or <code>failed</code>) on each side. Anything else is invalid-for-parity.</td></tr>
+                <tr><th scope="row">Parity</th><td>Yeah passes at least 17 of 21 tasks and at least one task fewer than the comparator. Parity with a weak harness is not success.</td></tr>
+                <tr><th scope="row">Noise</th><td>A raw difference of two tasks or fewer does not decide: three independent runs, and the aggregate keeps the floor — 51 of 63, within three tasks of the comparator.</td></tr>
+                <tr><th scope="row">Cost</th><td>A separate verdict: a median wall clock or median tokens per passed task above twice the comparator's median is a <code>cost-flag</code>, never a parity failure.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="mode-line mode-line--inactive">
+          <span class="mode-line__name">*benchmark*</span>
+          <span>All</span>
+          <span>Org</span>
+        </div>
+      </section>
+
+      <!-- ---------- *runs*: the measured runs and the chart ---------- -->
+      <section class="window window--org" id="runs" data-mode="Org" data-buffer="*runs*" aria-labelledby="runs-title">
+        <div class="window__body">
+          <p class="comment">;; The bars are fractions of their own set; the chart repeats the table and decides nothing.</p>
+          <h2 id="runs-title" class="headline">The runs that have been measured and published</h2>
+
+          <div class="ref-table-wrap">
+            <table class="ref-table">
+              <caption class="visually-hidden">The runs that have been measured and published</caption>
+              <thead>
+                <tr><th scope="col">When</th><th scope="col">What ran</th><th scope="col">The numbers</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">2026-11-24</th>
+                  <td>The parity pilot: Yeah against <code>pi</code> on the ten-task set of its day, MiniMax-M3.1-Flash on both sides.</td>
+                  <td>Yeah passed <strong>9 of 10</strong>; <code>pi</code> passed 10 of 10. The loss is named: <code>refactor-with-callers</code>.</td>
+                </tr>
+                <tr>
+                  <th scope="row">2026-12-02</th>
+                  <td>Two spot runs of task 3 of the standing set, <code>write-new-file</code> — Yeah only, a live provider.</td>
+                  <td>Both <strong>passed</strong>: 30.6&nbsp;s and 38.8&nbsp;s of wall clock, 10 and 16 calls of the tools, 31&nbsp;310 and 40&nbsp;077 tokens in total.</td>
+                </tr>
+                <tr>
+                  <th scope="row">2026-12-07</th>
+                  <td>The first comparison on <code>parity-set-v1</code>: three independent runs, <code>glm-4.5-air</code> of the third Z.ai account on both sides, Yeah against <code>pi</code>.</td>
+                  <td>Yeah passed <strong>63 of 63</strong>; <code>pi</code> passed 63 of 63. The floor of 51 of 63 is met and the difference is 0: <strong>parity holds by the declared rule</strong> — with both sides at the ceiling of the set and the dialect of the endpoints named in the live evidence.</td>
+                </tr>
+                <tr>
+                  <th scope="row">2026-12-07</th>
+                  <td>The second comparison on <code>parity-set-v1</code>: three independent runs, <code>glm-5.3-flash</code> of the first Z.ai account on both sides, Yeah against <code>pi</code>.</td>
+                  <td>Yeah passed <strong>61 of 63</strong>; <code>pi</code> passed 63 of 63. The floor of 51 of 63 is met and the difference of 2 is within the tolerance of three: <strong>parity holds by the declared rule</strong> — with the margin measured. Both losses are <code>change-existing-behaviour</code>, both the finish coin of the cheap model; the median wall per passed task is 22.9&nbsp;s against 11.5&nbsp;s, under the 2× bar of the <code>cost-flag</code>.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="cmp-chart bench-chart" role="img" aria-label="Horizontal bar chart of the measured runs: the pilot — Yeah 9 of 10, pi 10 of 10; parity-set-v1 with glm-4.5-air — Yeah 63 of 63, pi 63 of 63; parity-set-v1 with glm-5.3-flash — Yeah 61 of 63, pi 63 of 63.">
+            <div class="cmp-chart__row cmp-chart__row--yeah"><span class="cmp-chart__name">pilot · Yeah</span><span class="cmp-chart__track"><span class="cmp-chart__bar" style="width: 90%"></span></span><span class="cmp-chart__val">9/10</span></div>
+            <div class="cmp-chart__row"><span class="cmp-chart__name">pilot · pi</span><span class="cmp-chart__track"><span class="cmp-chart__bar" style="width: 100%"></span></span><span class="cmp-chart__val">10/10</span></div>
+            <div class="cmp-chart__row cmp-chart__row--yeah"><span class="cmp-chart__name">glm-4.5-air · Yeah</span><span class="cmp-chart__track"><span class="cmp-chart__bar" style="width: 100%"></span></span><span class="cmp-chart__val">63/63</span></div>
+            <div class="cmp-chart__row"><span class="cmp-chart__name">glm-4.5-air · pi</span><span class="cmp-chart__track"><span class="cmp-chart__bar" style="width: 100%"></span></span><span class="cmp-chart__val">63/63</span></div>
+            <div class="cmp-chart__row cmp-chart__row--yeah"><span class="cmp-chart__name">glm-5.3-flash · Yeah</span><span class="cmp-chart__track"><span class="cmp-chart__bar" style="width: 96.8%"></span></span><span class="cmp-chart__val">61/63</span></div>
+            <div class="cmp-chart__row"><span class="cmp-chart__name">glm-5.3-flash · pi</span><span class="cmp-chart__track"><span class="cmp-chart__bar" style="width: 100%"></span></span><span class="cmp-chart__val">63/63</span></div>
+          </div>
+
+          <p class="prose">
+            One axis, two sets: the pilot of 2026-11-24 ran ten tasks once, the comparisons
+            of 2026-12-07 ran the twenty-one tasks of <code>parity-set-v1</code> three times
+            on each side. The bars are fractions of their own set — the chart repeats the
+            table above, and a bar decides nothing.
+          </p>
+
+          <p class="note"><span class="face-comment">;;</span> The honest limits: the numbers above are summaries of the runner's records of 2026-11-24, 2026-12-02 and 2026-12-07 — the per-run records stay out of git by convention — and the losses are published with them, as the gate of 1.0 asks. The thresholds are declared (<code>docs/PLAN.md</code> §13); both comparisons of 2026-12-07 hold by that rule — <code>glm-4.5-air</code> of the third account at the ceiling of the set, <code>glm-5.3-flash</code> of the first account with the margin measured — and the endpoint dialect is named in the live evidence in both. The green verdict of the claim map says nothing about the benchmark, and a benchmark result says nothing about the map. The methodology, whole: <a href="https://github.com/11111000000/yeah/blob/main/bench/README.md" rel="noopener">bench/README.md</a>.</p>
+        </div>
+
+        <div class="mode-line mode-line--inactive">
+          <span class="mode-line__name">*runs*</span>
+          <span>All</span>
+          <span>Org</span>
+        </div>
+      </section>
+
+      <!-- ---------- *pilot*: task by task ---------- -->
+      <section class="window window--org" id="pilot" data-mode="Org" data-buffer="*pilot*" aria-labelledby="pilot-title">
+        <div class="window__body">
+          <p class="comment">;; The pilot predates the standing set; it stays a measurement.</p>
+          <h2 id="pilot-title" class="headline">Every task of the pilot, both harnesses</h2>
+          <div class="ref-table-wrap">
+            <table class="ref-table">
+              <thead>
+                <tr><th scope="col">Task</th><th scope="col">Yeah</th><th scope="col"><code>pi</code></th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">read-answer</th><td>passed</td><td>passed</td></tr>
+                <tr><th scope="row">fix-failing-test</th><td>passed</td><td>passed</td></tr>
+                <tr><th scope="row">write-new-file</th><td>passed</td><td>passed</td></tr>
+                <tr><th scope="row">change-existing-behaviour</th><td>passed</td><td>passed</td></tr>
+                <tr><th scope="row">run-command-and-report</th><td>passed</td><td>passed</td></tr>
+                <tr><th scope="row">refactor-with-callers</th><td><span class="face-error">failed</span></td><td>passed</td></tr>
+                <tr><th scope="row">diagnose-a-failure</th><td>passed</td><td>passed</td></tr>
+                <tr><th scope="row">write-documentation</th><td>passed</td><td>passed</td></tr>
+                <tr><th scope="row">emacs-introspection</th><td>passed</td><td>passed</td></tr>
+                <tr><th scope="row">implement-with-tests</th><td>passed</td><td>passed</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="prose">
+            The pilot predates <code>parity-set-v1</code>: it stays a measurement, and no
+            verdict is claimed for it. Two runs of one task already show the noise that
+            the noise rule exists for. The next number this page waits for is a full
+            twenty-one-task comparative run on the standing set.
+          </p>
+        </div>
+
+        <div class="mode-line mode-line--inactive">
+          <span class="mode-line__name">*pilot*</span>
+          <span>All</span>
+          <span>Org</span>
+        </div>
+      </section>
+
+      <!-- ---------- *tasks*: the standing set ---------- -->
+      <section class="window window--org" id="tasks" data-mode="Org" data-buffer="*tasks*" aria-labelledby="tasks-title">
+        <div class="window__body">
+          <p class="comment">;; Every check fails on an untouched workspace — proven before any model is asked anything.</p>
+          <h2 id="tasks-title" class="headline">The twenty-one tasks</h2>
+          <p class="prose">
+            The set covers reading and aggregation, code changes and tests, commands and
+            failures, documentation and context recall, Emacs introspection, and skills.
+            Every check fails on an untouched workspace — the self-check proves that
+            before any model is asked anything (measured 2026-12-06).
+          </p>
+          <div class="ref-table-wrap">
+            <table class="ref-table">
+              <thead>
+                <tr><th scope="col">№</th><th scope="col">The task</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">1</th><td>Read a file and answer with a number.</td></tr>
+                <tr><th scope="row">2</th><td>Fix the function that breaks the test.</td></tr>
+                <tr><th scope="row">3</th><td>Write a new file that a test expects.</td></tr>
+                <tr><th scope="row">4</th><td>Change what an existing function does.</td></tr>
+                <tr><th scope="row">5</th><td>Run a command and report what it said.</td></tr>
+                <tr><th scope="row">6</th><td>Rename a function and update its callers.</td></tr>
+                <tr><th scope="row">7</th><td>Diagnose a command that fails.</td></tr>
+                <tr><th scope="row">8</th><td>Document two functions.</td></tr>
+                <tr><th scope="row">9</th><td>Find the Emacs function that does the job.</td></tr>
+                <tr><th scope="row">10</th><td>Implement a module and a second function, with tests.</td></tr>
+                <tr><th scope="row">11</th><td>Change a constant that two files share.</td></tr>
+                <tr><th scope="row">12</th><td>Rename a function everywhere it lives.</td></tr>
+                <tr><th scope="row">13</th><td>Write the function the test waits for.</td></tr>
+                <tr><th scope="row">14</th><td>Fix the off-by-one of <code>take</code>.</td></tr>
+                <tr><th scope="row">15</th><td>Aggregate two quarters into totals.</td></tr>
+                <tr><th scope="row">16</th><td>Count a marker across the notes.</td></tr>
+                <tr><th scope="row">17</th><td>Remember the code after the reading.</td></tr>
+                <tr><th scope="row">18</th><td>Move the port of the service.</td></tr>
+                <tr><th scope="row">19</th><td>Sort the scores as numbers.</td></tr>
+                <tr><th scope="row">20</th><td>Write the section the README lacks.</td></tr>
+                <tr><th scope="row">21</th><td>Use the skill that defines the report.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="mode-line mode-line--inactive">
+          <span class="mode-line__name">*tasks*</span>
+          <span>All</span>
+          <span>Org</span>
+        </div>
+      </section>
+
+      <!-- ---------- *fairness*: the apparatus ---------- -->
+      <section class="window window--org" id="fairness" data-mode="Org" data-buffer="*fairness*" aria-labelledby="fairness-title">
+        <div class="window__body">
+          <p class="comment">;; A measurement that hurts one participant says nothing about the agents.</p>
+          <h2 id="fairness-title" class="headline">The fairness of the apparatus</h2>
+          <p class="prose">
+            A measurement that hurts one participant because of the apparatus says nothing
+            about the agents. Two rules are built into the runner, both found by the pilot
+            of 2026-11-15 and fixed before its numbers were taken:
+          </p>
+          <ul>
+            <li>A harness is offered exactly the tools it may use — a model that is offered a tool the permission layer refuses spends its turns on refusals, and the measurement would speak about the harness, not the agent.</li>
+            <li>A harness gets the end of its standard input at once — a harness that reads its input would otherwise wait for the whole turn timeout and be counted as a failure it never had a chance to avoid.</li>
+          </ul>
+          <p class="prose">
+            The prompt holds the literal <code>%workspace%</code>; the runner replaces it
+            with the absolute path of the task workspace, so every harness gets the same
+            reproducible text and nothing else.
+          </p>
+        </div>
+
+        <div class="mode-line mode-line--inactive">
+          <span class="mode-line__name">*fairness*</span>
+          <span>All</span>
+          <span>Org</span>
+        </div>
+      </section>
+
+      <!-- ---------- *record*: what a run writes down ---------- -->
+      <section class="window window--org" id="record" data-mode="Org" data-buffer="*record*" aria-labelledby="record-title">
+        <div class="window__body">
+          <p class="comment">;; One JSON line per task and harness.</p>
+          <h2 id="record-title" class="headline">What a run writes down</h2>
+          <p class="prose">
+            One JSON line per task and harness: the status, the exit of the check, and the
+            cost of the run — input tokens, output tokens, calls of the tools, requests to
+            the model, the wall clock, and <code>result_share</code>: the share of the
+            characters of the tool results that the model actually read, an upper bound
+            that counts the marker of the fold, and <code>null</code> for a harness whose
+            journal the runner does not read.
+          </p>
+        </div>
+
+        <div class="mode-line mode-line--inactive">
+          <span class="mode-line__name">*record*</span>
+          <span>All</span>
+          <span>Org</span>
+        </div>
+      </section>
+
+      <!-- ---------- *run*: run it yourself ---------- -->
+      <section class="window window--org" id="run" data-mode="Org" data-buffer="*run*" aria-labelledby="run-title">
+        <div class="window__body">
+          <p class="comment">;; The self-check runs with no model, no credentials, no network.</p>
+          <h2 id="run-title" class="headline">Run it yourself</h2>
+          <div class="snippet">
+            <div class="snippet__head">
+              <span class="snippet__prompt" aria-hidden="true">$</span>
+              <span>;; the self-check: no model, no credentials, no network</span>
+              <button class="copy" type="button" data-copy-target="bench-selfcheck" hidden>copy</button>
+            </div>
+            <pre class="code"><code id="bench-selfcheck">./scripts/dev bench</code></pre>
+          </div>
+          <div class="snippet">
+            <div class="snippet__head">
+              <span class="snippet__prompt" aria-hidden="true">$</span>
+              <span>;; a measurement: credentials for Yeah, a command template for any other harness</span>
+              <button class="copy" type="button" data-copy-target="bench-run" hidden>copy</button>
+            </div>
+            <pre class="code"><code id="bench-run">YEAH_TEST_KEY=… YEAH_TEST_HOST=api.minimax.io YEAH_TEST_MODEL=MiniMax-M3.1-Flash \
+  ./scripts/dev bench --run
+
+YEAH_BENCH_EXTERNAL_COMMAND="opencode run --cwd %workspace% %prompt%" \
+YEAH_BENCH_EXTERNAL_NAME=opencode ./scripts/dev bench --run</code></pre>
+          </div>
+        </div>
+
+        <div class="mode-line mode-line--inactive">
+          <span class="mode-line__name">*run*</span>
+          <span>All</span>
+          <span>Org</span>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ============================ 5. MODE LINE ============================ -->
+  <div class="mode-line mode-line--frame">
+    <span class="mode-line__name" data-buffer-name>*benchmark*</span>
+    <span data-mode>Org</span>
+    <span class="mode-line__right">
+      <span data-position>Top</span>
+      <span data-line>L1</span>
+    </span>
+  </div>
+
+  <!-- ============================ 6. ECHO AREA ============================ -->
+  <div class="echo-area">
+    <label class="visually-hidden" for="minibuffer">Minibuffer</label>
+    <input id="minibuffer" class="echo-area__input" type="text" autocomplete="off" spellcheck="false">
+    <span class="echo-area__left">
+      <span class="echo-area__prompt" data-minibuffer-prompt aria-hidden="true">M-x </span>
+      <span class="echo-area__message" data-message></span>
+    </span>
+  </div>
+</div>
+
+<script src="../script.js"></script>
+</body>
+</html>
