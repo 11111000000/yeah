@@ -109,6 +109,8 @@ here, and every name here is a file of `lib/'.
 - `yeah-faces.el` — semantic presentation primitives
 - `yeah-markdown.el` — optional Markdown fontification
 - `yeah-doctor-ui.el` — actionable Yeah diagnostics
+- `yeah-mode-line.el` — the pulse of a session: state, model, usage
+- `yeah-sidebar.el` — the session sidebar beside the transcript
 
 ## Families that are easy to confuse
 
