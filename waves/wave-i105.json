@@ -1,0 +1,30 @@
+{
+  "id": "wave-i105",
+  "title": "the list keeps its word: g refreshes, and the sidebar names its keys inside its own width",
+  "intent": "The follow-up audit of the live interface (2026-12-13, the screenshots that checked the waves i103 and i104 with real journals) confirmed the header, the mode line and the sidebar green, and found two small broken promises beside them.  The empty state of the session list promised 'g refreshes when one exists' while g was bound to nothing -- the list had no refresh command at all, so a session that appeared on disk appeared in the open list only after closing and reopening it.  The sidebar header carried the long hint 'RET open · g refresh · q close' inside a 34-column window and was truncated to 'RET open · g refres' -- the word of q was gone.  The wave keeps both promises: the list binds g to yeah-session-list-refresh, which rebuilds the columns and the entries of the live buffer and keeps the empty state honest, and the sidebar header carries a compact hint that fits its default width with the full reading in the tooltip.",
+  "made_by": "codex",
+  "claims": [
+    "the-session-list-refreshes-on-demand",
+    "the-sidebar-names-its-keys-within-its-width"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-session-list-refreshes-on-demand.el",
+    "./scripts/dev check tests/checks/check-the-sidebar-names-its-keys-within-its-width.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "touches": [
+    "lib/yeah-session-list.el",
+    "lib/yeah-sidebar.el",
+    "tests/checks/check-the-session-list-refreshes-on-demand.el",
+    "tests/checks/check-the-sidebar-names-its-keys-within-its-width.el",
+    "spec.json",
+    "docs/STATUS.md",
+    "docs/PLAN.md",
+    "waves/wave-i105.json"
+  ],
+  "objection": "The first objection: a refresh binding is a narrow answer, and the honest fix was to make the list live -- refresh it when a journal changes.  The answer: the surfaces stand on refresh-on-demand by the decision the sidebar already made (no timer, no poll), and the list follows the same law; a watcher would be a second behaviour of watching.  The second objection: the compact hint 'RET open · g · q' is terser than the words it replaced, and a person who does not know g reads less.  The answer: the full reading survives in the tooltip of the hint, and the width it must fit is the width the sidebar itself chose -- a header truncated by its own window names nothing at all.",
+  "note": "Measurements (2026-12-13).  Both checks answer green in 0.44 s together (186 and 189 ms); each control bites: the deleted g binding answers 'g is not bound to the refresh command' (exit 1) and the widened hint answers 'the sidebar header is 45 columns wide, the window is 34' (exit 1).  The screenshots after the wave (Xvfb, emacs -Q, real journals of sessions/): the journal header fits 92 columns with the full key hints, the mode line reads 'completed  1.7M in / 527K out', the sidebar lists 8 sessions with their states and marks the current one, the session list carries no dead Model/Placement columns.",
+  "refuted_by": [],
+  "commitment": []
+}

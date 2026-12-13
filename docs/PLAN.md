@@ -624,6 +624,23 @@ records).  The open work, in order:
   by accident.  Claims: `the-journal-closes-its-live-run-honestly`,
   `the-composer-shows-its-own-frame` -- green in 0.6 s, each control
   red by its own assertion.
+  **The list keeps its word (2026-12-13, wave i105).**  The follow-up
+  audit that re-shot the interface after the waves i103 and i104
+  confirmed the header, the mode line and the sidebar green, and
+  found two broken promises beside them.  The empty state of the
+  session list promised `g refreshes` with no command behind it -- g
+  was bound to nothing, and a session that appeared on disk appeared
+  in the open list only after a close and a reopen.  The sidebar
+  header carried `RET open · g refresh · q close` inside its own
+  34-column window and truncated to `RET open · g refres`, losing the
+  word of q.  The wave binds g to `yeah-session-list-refresh` -- the
+  command rebuilds the columns and the entries of the live buffer and
+  keeps the empty state honest -- and compacts the sidebar hint to
+  `RET open · g · q` with the full reading in its tooltip.  Claims:
+  `the-session-list-refreshes-on-demand`,
+  `the-sidebar-names-its-keys-within-its-width` -- green in 0.44 s,
+  each control red by its own assertion (the deleted binding, the
+  widened hint).
   **The road of progress notes (2026-12-11, wave i91).**  The tool
   `say` gives the model the road the other agents have: one short
   sentence about the progress of the run, in the language of the

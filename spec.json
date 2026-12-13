@@ -9961,6 +9961,54 @@
       "register": "fact",
       "control": "sed -i 's/(yeah-compose--ensure-frame)/(ignore)/' lib/yeah-compose.el leaves the composer frameless, and the check answers red by its own assertion",
       "waiver": null
+    },
+    {
+      "id": "the-session-list-refreshes-on-demand",
+      "text": "the session list refreshes on demand: g re-reads the index of the project into the live buffer, so the empty state's promise 'g refreshes' is a command, not a wish",
+      "scope": [
+        "lib/yeah-session-list.el",
+        "tests/checks/check-the-session-list-refreshes-on-demand.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "low",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-session-list-refreshes-on-demand.el"
+        }
+      ],
+      "falsifier": "the list promises 'g refreshes' while g is bound to nothing, or the refresh keeps the stale entries or columns of the last read",
+      "register": "fact",
+      "control": "sed -i '/kbd \"g\") #.yeah-session-list-refresh/d' lib/yeah-session-list.el leaves g unbound, and the check answers red by its own assertion",
+      "waiver": null
+    },
+    {
+      "id": "the-sidebar-names-its-keys-within-its-width",
+      "text": "the sidebar header names its keys inside its own window width: the compact hint fits the default 34 columns and the full reading rides in the tooltip",
+      "scope": [
+        "lib/yeah-sidebar.el",
+        "tests/checks/check-the-sidebar-names-its-keys-within-its-width.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "low",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-sidebar-names-its-keys-within-its-width.el"
+        }
+      ],
+      "falsifier": "the sidebar header is truncated by its own window, or a key the hint names (RET, g, q) is lost at the default width",
+      "register": "fact",
+      "control": "sed -i 's/RET open · g · q/RET open · g refresh · q close/' lib/yeah-sidebar.el widens the hint to 45 columns inside a 34-column window, and the check answers red by its own assertion",
+      "waiver": null
     }
   ]
 }
