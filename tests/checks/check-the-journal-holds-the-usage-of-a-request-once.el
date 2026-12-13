@@ -121,6 +121,13 @@
                               (plist-get (car usages) :input))
                       yeah-check--failures))))
           ;; 3: the answer carries the tokens of the request once.
+          (message "usage-once DEBUG: answer=%S service-alive=%S client-alive=%S"
+                   answer
+                   (and (fboundp 'yeah-service-live-p)
+                        (ignore-errors (yeah-service-live-p name)))
+                   (and client (ignore-errors
+                                 (process-live-p
+                                  (yeah-client-connection client)))))
           (let ((usage (plist-get (plist-get answer :result) :usage)))
             (unless usage
               (push "the answer to the prompt carried no usage" yeah-check--failures))

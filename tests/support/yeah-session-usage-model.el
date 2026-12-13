@@ -35,11 +35,20 @@
 
 (defun yeah-session-usage-model--finish ()
   "Return the answer that ends the run of the fake model.
-The answer is a call of the `finish' tool: a supervised run does not end
-with words (wave 53)."
+The answer is a call of the `finish' tool whose summary is
+substantial: wave i110 delivers a summary above
+`yeah-turn-delivery-summary-min-chars' characters as the message of
+the run, so the fake model of the checks answers the way a real
+model does -- the words and the finish in one ask -- and the usage
+checks exercise the honest path."
   (list 'tool-call
         (list (list :name "finish")
-              (list "the model of the check is done")
+              (list (concat
+                     "The model of the check has finished the task the "
+                     "prompt named: the work is done, the tools ran, "
+                     "and this summary is the answer the person reads "
+                     "-- long enough to be a delivery, and honest "
+                     "about what happened."))
               (lambda (_value) nil))))
 
 (defun yeah-session-usage-model--tokens (prompt)
@@ -65,17 +74,33 @@ tokens of a provider that said nothing.
 A prompt that says `thinking' makes the model send its reasoning first, with
 the same info: the transport of gptel hands the info of a request to every
 shape of it, and the reasoning and the answer that follows it carry the same
-tokens."
-  (cond
-   ((and (stringp prompt) (string-match-p "quiet" prompt))
-    (funcall callback (yeah-session-usage-model--finish)))
-   ((and (stringp prompt) (string-match-p "thinking" prompt))
-    (let ((info (list :yeah-usage (yeah-session-usage-model--tokens prompt))))
-      (funcall callback (cons 'reasoning "the model thinks about it") info)
-      (funcall callback (yeah-session-usage-model--finish) info)))
-   (t
-    (funcall callback (yeah-session-usage-model--finish)
-              (list :yeah-usage (yeah-session-usage-model--tokens prompt))))))
+tokens.
+
+The words of the answer travel beside the finish as the streamed text of
+the ask (wave i107 made the delivery guard refuse a finish the run ends
+without words), the way a real provider writes the answer and the call in
+one response."
+  (let ((answer-info (list :yeah-usage
+                           (yeah-session-usage-model--tokens prompt))))
+    (cond
+     ((and (stringp prompt) (string-match-p "quiet" prompt))
+      (funcall callback
+               (yeah-session-usage-model--finish)
+               (list :yeah-streamed-text
+                     "The model of the check has finished the task the prompt named: the work is done, the tools ran, and this summary is the answer the person reads.")))
+     ((and (stringp prompt) (string-match-p "thinking" prompt))
+      (funcall callback (cons 'reasoning "the model thinks about it") answer-info)
+      (funcall callback
+               (yeah-session-usage-model--finish)
+               (append answer-info
+                       (list :yeah-streamed-text
+                             "Вот полный ответ человеку, длиннее порога обрывков."))))
+     (t
+      (funcall callback
+               (yeah-session-usage-model--finish)
+               (append answer-info
+                       (list :yeah-streamed-text
+                             "Вот полный ответ человеку, длиннее порога обрывков.")))))))
 
 (provide 'yeah-session-usage-model)
 ;;; yeah-session-usage-model.el ends here

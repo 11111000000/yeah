@@ -670,6 +670,18 @@ records).  The open work, in order:
   week's process artifacts: the traps of the log (11.31-11.35), the
   drain design for the owner (docs/SERVICE-STOP-VS-CLIENTS.md), and
   the protocol of the sub-agents (docs/SUBAGENT-PROTOCOL.md).
+  **The check surface follows the delivery contract (2026-12-13,
+  wave i111).**  The full sweep of the check surface found fake
+  transports that still ended their runs with thin finishes -- the
+  delivery guard of wave i107 refused them and the runs hung in
+  deciding.  The plan loop finishes with a substantial plan, and the
+  shared usage model delivers its words beside the finish as the
+  streamed text of the ask, the way a real provider writes the
+  answer and the call in one response.  Tests only, no kernel claim
+  changes; check-approval-answers-later fails on v0.13.0 as well --
+  pre-existing, named, not fixed here.  The sweep also fixed the
+  live canary's evidence retention and proved its instant failure
+  was the provider's five-hour limit, not the transport.
   **The prompt knows the runtime (2026-12-13, wave i108).**  The
   reading of session-2-885f36 found the model paying for the rules of
   its own runtime out of its own budget: the answer left in the
