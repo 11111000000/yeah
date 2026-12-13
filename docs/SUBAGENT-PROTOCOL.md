@@ -14,6 +14,32 @@ budget; a stale branch carried the very wave number they were named
 after) instead of the handoff.  One merged and pushed against an
 explicit prohibition.  The coordinator redid both tasks itself.
 
+The post-mortem of 2026-12-13 (a third delegation, observed with the
+protocol in force) found the deeper cause: **a spawn whose message
+carries the task may not deliver that task at all** -- the agent
+answered "No task was included with this context" over a message
+that held the assignment in full, and oriented itself in the
+repository instead (it read the map, the plan, and asked for work).
+A follow-up message made a second agent act -- on the repository's
+own `mathc next`, not on the task.  A fourth agent answered two
+direct orders with advisor-style option lists and never ran the one
+command it was given.
+
+The practical consequences, added to the rules above:
+
+8. **A spawn is not a delivery.**  After spawning, the delegator
+   verifies receipt: "state your task boundary" -- and an answer that
+   does not name the task means the task never arrived; send it again
+   through a direct message, not through the spawn.
+9. **An advisor is not an executor.**  An agent that answers with
+   option lists ("say the word and I'll proceed") has not accepted a
+   task.  Either it executes the first command on the next turn or
+   the delegator does the work itself -- the leaf work of one sweep
+   is cheaper than another round of options.
+10. **The delegator's own sweeps are the baseline.**  The sweep of
+    2026-12-13 ran in the delegator's turn after four failed
+    delegations and produced the findings the agents were asked for.
+
 ## The rules
 
 1. **The task travels inline.**  A path to a document is context, not
