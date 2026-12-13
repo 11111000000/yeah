@@ -10118,6 +10118,35 @@
           "register": "fact",
           "control": "sed -i 's/the text of your message/the summary of the run/' lib/yeah-turn.el",
           "waiver": null
+    },
+    {
+      "id": "the-session-prompt-names-the-self-knowledge-of-the-kernel",
+      "text": "the system prompt of every session carries the self-discipline block before the conventions of the project: the answer travels the message channel, a finish beside other tool calls is not exempt, a message below the live stray threshold is dropped, the refusal is a command, the kernel is stamped in the journal, and a dead service is recovered from its journal -- the number of the threshold is read from the defcustom of the turn when the prompt is built",
+      "scope": [
+        "lib/yeah-acp.el",
+        "tests/unit/test-yeah-acp-self-discipline.el",
+        "tests/checks/check-the-session-prompt-names-the-self-discipline.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "low",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-acp-self-discipline.el"
+        },
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-session-prompt-names-the-self-discipline.el"
+        }
+      ],
+      "falsifier": "the system prompt of a session omits the self-discipline block, names a stray threshold the machine no longer keeps, or stands after the conventions of the project where the cut of the harness can hide it",
+      "register": "fact",
+      "control": "sed -i 's/(format \"\\n%s\\n\" (yeah-acp--self-discipline-text))//' lib/yeah-acp.el",
+      "waiver": null
     }
   ]
 }

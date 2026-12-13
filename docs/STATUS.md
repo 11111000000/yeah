@@ -602,7 +602,20 @@ reading is still open is decided by `docs/PLAN.md` §17.1 (the
   full reading in the tooltip.  Measured by
   `./scripts/dev check tests/checks/check-the-session-list-refreshes-on-demand.el tests/checks/check-the-sidebar-names-its-keys-within-its-width.el`
   (green in 0.44 s; each control -- the deleted g binding, the widened
-  hint -- answers red by its own assertion).
+  hint -- answers red by its own assertion).- The prompt knows the runtime (2026-12-13, wave i108): the system
+  prompt of every session carries the self-discipline block before
+  the conventions of the project -- the answer travels the message
+  channel, a finish beside other tool calls is not exempt, a message
+  below the stray threshold is dropped, a refusal is a command, the
+  kernel is stamped in the journal, a dead service is recovered from
+  its journal.  The stray threshold is read from the defcustom of
+  the turn when the prompt is built.  Measured by
+  `./scripts/dev ert tests/unit/test-yeah-acp-self-discipline.el`
+  (2 tests, green) and `./scripts/dev check
+  tests/checks/check-the-session-prompt-names-the-self-discipline.el`
+  (green in 0.5 s; the control -- the insert removed -- answers red
+  by its own assertion).
+
 - The frames of the site are of a live run again (2026-12-13): the
   demonstration on `glm-5.3-flash` -- resumed on the third GLM account
   after the first ran out of its weekly budget mid-run -- walked the

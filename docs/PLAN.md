@@ -641,6 +641,19 @@ records).  The open work, in order:
   `the-sidebar-names-its-keys-within-its-width` -- green in 0.44 s,
   each control red by its own assertion (the deleted binding, the
   widened hint).
+  **The prompt knows the runtime (2026-12-13, wave i108).**  The
+  reading of session-2-885f36 found the model paying for the rules of
+  its own runtime out of its own budget: the answer left in the
+  thinking twice, a batch slid past the delivery guard, a budget
+  nudge taught the wrong channel.  The wave puts the self-discipline
+  into the system prompt before the conventions of the project (the
+  conventions are cut at the limit of the harness; the block must
+  survive the cut).  The stray threshold is read from the defcustom
+  of the turn when the prompt is built, so the prompt never names a
+  number the machine no longer keeps.  The full reading lives in
+  docs/SELF-KNOWLEDGE.md.  Claim:
+  `the-session-prompt-names-the-self-knowledge-of-the-kernel` --
+  green in 0.5 s, the control red by its own assertion.
   **The sidebar of the product finds its journals (2026-12-13, wave
   i106).**  The live demonstration of the day -- resumed on the third
   GLM account after the first ran out of its weekly budget mid-run --
