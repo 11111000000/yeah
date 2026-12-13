@@ -167,6 +167,11 @@ run twice."
   ;; of the thinking is delivered with its head cleaned (wave i85) --
   ;; a run that ignored the explicit demand has said all it will say.
   (delivery-synthesized nil)
+  ;; SUMMARY-PROMOTED says the kernel delivered the finish's own
+  ;; summary as the message of the run (wave i110): the finish record
+  ;; carries the mark, so the reader of the journal sees a promotion,
+  ;; not a silent leap.
+  (summary-promoted nil)
   ;; OUTPUT-WARNING-GIVEN says the run already told the model the budget
   ;; of its output tokens is nearly spent: the warning rides once, with
   ;; the results of the batch that crossed the threshold, and a model
@@ -286,6 +291,21 @@ run twice."
   "Prompt sent as a visible completion nudge when enabled for a run."
   :type 'string
   :group 'yeah)
+
+(defcustom yeah-turn-delivery-summary-min-chars 512
+  "The threshold of a summary the run may end on without a refusal.
+A finish whose summary holds at least this many characters is the
+answer the model wrote where it stood: the kernel delivers the
+summary as the message of the run instead of sending the model
+around the ladder of refusals to say the same words again.  The
+live session of 2026-12-13 (session-2-885f36) wrote summaries of
+hundreds of characters beside its finish -- the person read them in
+the client while the journal swore the person had received no
+words; the promotion makes the journal tell the truth (wave i110).
+A summary below the threshold is not an answer: the guard refuses
+it the way it refuses an empty finish."
+  :type 'natnum
+  :group 'yeah-turn)
 
 (defcustom yeah-turn-delivery-thinking-min-chars 512
   "Characters a final block of thinking must hold to earn the delivery guard.
@@ -1902,6 +1922,40 @@ remembers, and no global carries it (wave i101; the live session of
 The proof is a delivery from thinking this run made."
   (plist-put (yeah-turn-session turn) :delivery-shape-thinking t))
 
+(defun yeah-turn--summary-of-batch (calls)
+  "Return the summary string the batch CALLS hands to `finish', or nil.
+A call of `finish' carries its summary as the first element of its
+arguments; a batch without `finish' answers nil."
+  (let ((summary nil))
+    (dolist (call calls)
+      (when (equal "finish" (yeah-turn--tool-name (nth 0 call)))
+        (let ((args (nth 1 call)))
+          (when (and (consp args) (stringp (car args)))
+            (setq summary (car args))))))
+    summary))
+
+(defun yeah-turn--maybe-promote-summary (turn calls)
+  "Deliver the substantial summary of the batch CALLS as the message.
+A finish whose summary holds at least
+`yeah-turn-delivery-summary-min-chars' characters is the answer the
+model wrote where it stood: the kernel journals it as the message of
+the run and lets the finish end the run on it.  The live session of
+2026-12-13 (session-2-885f36) wrote a summary of hundreds of
+characters beside its finish -- the person read it in the client
+while the journal swore the person had received no words; the
+promotion makes the journal tell the truth (wave i110)."
+  (when (and (yeah-turn--batch-carries-finish-p calls)
+             (not (yeah-turn--delivered-text-p turn)))
+    (let ((summary (yeah-turn--summary-of-batch calls)))
+      (when (and (stringp summary)
+                 (>= (length summary)
+                     yeah-turn-delivery-summary-min-chars))
+        (setf (yeah-turn-summary-promoted turn) t)
+        (apply #'yeah-turn--write turn "assistant-message"
+               (yeah-turn--context
+                turn nil (yeah-turn-turn-event-id turn))
+               (list :payload summary :from-summary t))))))
+
 (defun yeah-turn--take-calls (turn answerer transport calls &optional info)
   "Take into TURN the batch that a response of the model brought, on TRANSPORT.
 CALLS run at once when the turn can take them, and wait when another batch
@@ -1952,6 +2006,8 @@ lost either."
              (unless (yeah-turn--substance-p streamed)
                (list :road "streamed")))))
   (let ((new (yeah-turn--accept-calls turn calls)))
+    (when (and new (eq (yeah-turn-state turn) 'deciding))
+      (yeah-turn--maybe-promote-summary turn new))
     (cond
      ((null new)
       nil)
@@ -2455,7 +2511,9 @@ the results of every batch together."
                     (plist-get finish-slot :request-event-id))
                  (yeah-turn--context turn nil (yeah-turn-turn-event-id turn)))
                (append (list :summary (yeah-result-model-text finish))
-                       (when from-thinking (list :from-thinking t))))
+                       (when from-thinking (list :from-thinking t))
+                       (when (yeah-turn-summary-promoted turn)
+                         (list :from-summary t))))
         (yeah-turn--tick turn 'tool-end)
         (yeah-turn--tick turn 'budget-ok)
         (yeah-turn--tick turn 'no-tool-calls)
