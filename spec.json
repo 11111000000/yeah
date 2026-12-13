@@ -9515,7 +9515,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -10146,6 +10146,31 @@
       "falsifier": "the system prompt of a session omits the self-discipline block, names a stray threshold the machine no longer keeps, or stands after the conventions of the project where the cut of the harness can hide it",
       "register": "fact",
       "control": "sed -i 's/(yeah-acp--self-discipline-text)/(yeah-acp--removed-discipline-text)/' lib/yeah-acp.el",
+      "waiver": null
+    },
+    {
+      "id": "the-wave-allocator-names-the-next-free-wave",
+      "text": "the allocator of waves names the next free number: it walks the waves of the working tree and the wave stubs of every local branch, and prints one above the highest -- a number a parallel branch claimed early is never re-issued.  The archived numeric series of the first two hundred waves does not join the count",
+      "scope": [
+        "scripts/lib/wave-next.sh",
+        "scripts/dev",
+        "tests/checks/check-the-wave-allocator-names-the-next-free-wave.sh"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "low",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-wave-allocator-names-the-next-free-wave.sh"
+        }
+      ],
+      "falsifier": "the allocator answers a number a local branch already stubbed, or the archived numeric series wave-01..wave-199 moves the count",
+      "register": "fact",
+      "control": "sed -i 's/echo \"$next\"/echo 1/' scripts/lib/wave-next.sh",
       "waiver": null
     }
   ]
