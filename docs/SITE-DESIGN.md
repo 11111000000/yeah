@@ -414,6 +414,38 @@ end of what was typed.
     stock six menus of the bar stay untouched; the row of page tabs
     keeps the pages visible on every page besides.
 
+## The type, 2026-12-13
+
+Until this date the frame wore whatever the reader's system carried:
+`--font-proportional` fell to Segoe UI or DejaVu Sans, `--font-mono` to
+DejaVu Sans Mono -- a design about exactness that drew its own letters
+from the least exact source there is, the visitor's font directory. The
+frame now ships its type with the page: **IBM Plex Sans** for the prose
+and **IBM Plex Mono** for the code and the chrome, both under the SIL
+Open Font License 1.1, checked into `site/assets/fonts/` next to their
+license.
+
+The reasons, against the alternatives:
+
+- **Plex is a machine name with machine manners.** IBM built the family
+  for engineering text, and the site's voice -- a deadpan journal on an
+  Emacs frame -- reads in it without costume. Inter is the default of
+  every landing page since; Space Grotesk plays a character; Fira carries
+  the ligatures of a code-editor fashion the frame does not share.
+- **Plex Mono ships no ligatures.** A ligature fuses two characters into
+  one glyph, and this project has a rule about that shape of thing: what
+  the person reads must be what the person would copy. Every character
+  stays its own glyph.
+- **The faces were measured, and the type defers to them.** The
+  font-lock colours, the grey75 mode line, the tab bar -- none of the
+  palette moved; the families only give the measured faces their
+  letters. The system stacks stay after the shipped families as
+  fallbacks, so a reader with fonts disabled reads the frame the way it
+  was drawn before.
+- **The weight of the evidence is 139 KB:** seven woff2 files, the latin
+  subset only, with `font-display: swap` so the page is readable while
+  the faces travel.
+
 ## The verification
 
 The design was checked in a real browser, not by reading the CSS. Chromium was
