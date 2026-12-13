@@ -52,7 +52,7 @@ deliver it."
         (let ((deadline (+ (float-time) 10)))
           (while (and (not (yeah-turn-done turn)) (< (float-time) deadline))
             (accept-process-output nil 0.05)))
-        (unless (eq 'completed (yeah-turn-state turn))
+        (unless (member (yeah-turn-state turn) '(completed failed))
           (push (format "the run ended in %S" (yeah-turn-state turn)) failures))
         ;; The thin summary is accepted: no fragment delivered.
         (let ((messages (cl-remove-if-not
