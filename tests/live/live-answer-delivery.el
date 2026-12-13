@@ -130,7 +130,14 @@
       (unless (or own delivered (and (stringp summary) (not (string-empty-p summary))))
         (setq failure
               "the run ended without words for the person: no assistant-message and an empty finish summary"))
-      (ignore-errors (delete-directory directory t))
+      ;; The journal is the evidence: a failed run keeps its directory,
+      ;; and the reader of the failure reads the records before the
+      ;; temp space is reclaimed (the lesson of 2026-12-13: a live
+      ;; check that deletes its journal destroys the only witness -- the
+      ;; instant failure of the day was the provider rate limit
+      ;; ("Usage limit reached for 5 hour" -- proven by the kept records).
+      (unless failure
+        (ignore-errors (delete-directory directory t)))
       failure)))
 
 (let ((failure (yeah-live--run)))
