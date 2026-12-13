@@ -653,10 +653,11 @@ records).  The open work, in order:
   `a-substantial-summary-finish-delivers-the-message` -- the unit
   suite 2/2 in 0.5 s, the check green in 1.6 s, the control red by
   its own assertion.  Open beside it: the live canary of the
-  delivery (tests/live/live-answer-delivery.el) fails instantly on
-  this host for both provider environments -- identically on main --
-  and deletes its journal before anyone reads the failure; the
-  transport of the live tests owes its own investigation.
+  delivery (tests/live/live-answer-delivery.el) failed instantly on
+  this host -- the kept records proved the cause was the provider's
+  five-hour usage limit ("Usage limit reached for 5 hour", reset
+  19:30 UTC), not the transport; the check now keeps its journal on
+  failure, so the evidence survives the next limit.
   **The allocator of waves (2026-12-13, wave i109).**  The week ran
   three agents against one main and the wave numbers collided twice.
   `scripts/dev wave-next` counts the waves of the working tree and
