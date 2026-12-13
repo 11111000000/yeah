@@ -683,6 +683,12 @@ records).  The open work, in order:
   week's process artifacts: the traps of the log (11.31-11.35), the
   drain design for the owner (docs/SERVICE-STOP-VS-CLIENTS.md), and
   the protocol of the sub-agents (docs/SUBAGENT-PROTOCOL.md).
+  **The cleaner drops the fused planning head (2026-12-13, wave
+  i112).**  The live session of session-4-f960f0 delivered the
+  auto-portrait with the English planning sentence fused to the
+  Cyrillic answer's head.  The cleaner cuts leading Latin sentences
+  while a Cyrillic-dominant suffix remains.  Claim:
+  `the-delivery-drops-the-fused-planning-head`.
   **The check surface follows the delivery contract (2026-12-13,
   wave i111).**  The full sweep of the check surface found fake
   transports that still ended their runs with thin finishes -- the

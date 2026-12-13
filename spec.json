@@ -10202,6 +10202,35 @@
       "register": "fact",
       "control": "sed -i 's/(yeah-turn--maybe-promote-summary turn new)/nil/' lib/yeah-turn.el",
       "waiver": null
+    },
+    {
+      "id": "the-delivery-drops-the-fused-planning-head",
+      "text": "the cleaner of the delivery drops leading Latin planning sentences fused with the Cyrillic answer inside one paragraph: leading sentences whose letters are mostly Latin are cut while a Cyrillic-dominant suffix of at least the delivery threshold remains.  The live session of session-4-f960f0 (2026-12-13) delivered the auto-portrait with the English planning sentence fused to its head",
+      "scope": [
+        "lib/yeah-turn.el",
+        "tests/checks/check-the-delivery-drops-the-fused-planning-head.el",
+        "tests/unit/test-yeah-turn-delivery-tail.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "low",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-turn-delivery-tail.el"
+        },
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-delivery-drops-the-fused-planning-head.el"
+        }
+      ],
+      "falsifier": "a delivered answer opens with a Latin planning sentence fused to the Cyrillic body",
+      "register": "fact",
+      "control": "sed -i 's/(yeah-turn--strip-latin-head answer)/answer/' lib/yeah-turn.el",
+      "waiver": null
     }
   ]
 }
