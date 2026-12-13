@@ -76,8 +76,9 @@ main page, and the secondary pages are not required to repeat it."
         (yeah-check--fail "%s: the label `%s' leads to %s, not to %S"
                           file label href addresses)))))
 
-(dolist (file '("index.html" "journal/index.html" "comparisons/index.html"))
-  (yeah-check--one-address file "Benchmark" '("#bench"))
+(dolist (file '("index.html" "journal/index.html" "comparisons/index.html"
+                "benchmark/index.html"))
+  (yeah-check--one-address file "Benchmark" '("#bench" "benchmark/" "../benchmark/"))
   (yeah-check--one-address file "Journal" '("journal/" "../journal/" "#top"))
   (yeah-check--one-address file "Comparison" '("comparisons/" "../comparisons/"))
   (yeah-check--one-address file "the journal" '("journal/" "../journal/"))

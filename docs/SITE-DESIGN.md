@@ -10,8 +10,9 @@ previous design was a dark, "hacker" page: a plum-and-black palette,
 monospace everywhere, a fake terminal header. It was competent and it was not
 about Emacs.
 
-The site is three pages and a set of assets: `site/index.html`,
-`site/journal/index.html`, `site/comparisons/index.html`, one
+The site is four pages and a set of assets: `site/index.html`,
+`site/journal/index.html`, `site/comparisons/index.html`,
+`site/benchmark/index.html`, one
 `site/styles.css`, one `site/script.js` they share, a `site/sitemap.xml`
 and `site/assets/`. `site/README.md` says how to run and publish it.
 
@@ -103,14 +104,16 @@ that work on them; `lisp/menu-bar.el` names them:
 ```
 
 The site has the same shape, read at the level of the whole site: the
-three buffers of the frame are the pages (`*scratch*` is `/`, `*journal*`
-is `site/journal/`, `*compare*` is `site/comparisons/`), and the second
+four buffers of the frame are the pages (`*scratch*` is `/`, `*journal*`
+is `site/journal/`, `*compare*` is `site/comparisons/`, `*benchmark*` is
+`site/benchmark/`), and the second
 group of the menu holds the windows of the current page — on `/` the
-eighteen windows from `*diff*` to `*about*` (the `*scratch*` window is the
+seventeen windows from `*diff*` to `*about*` (the `*scratch*` window is the
 page itself and lives in the first group), on the journal the `*paper*`
 window, on the comparison the six windows from `*taxonomy*` to
-`*conclusion*`. A separator, and then `Next Buffer`, `Previous Buffer`
-and `Select Named Buffer…`; the first two walk the three buffers of the
+`*conclusion*`, on the benchmark the six windows from `*runs*` to
+`*run*`. A separator, and then `Next Buffer`, `Previous Buffer`
+and `Select Named Buffer…`; the first two walk the four buffers of the
 site, and a turn of a buffer is a turn of the page — the honest reading
 of what `switch-to-buffer` does to a window. The voice of the prose that
 fills this frame is `docs/SITE-STYLE.md`; the journal of the site
@@ -302,12 +305,12 @@ end of what was typed.
 2. **Light is the default** (§ *Two facts that settled the direction*).
 3. **The menu bar is the one of Emacs 30.2:** File, Edit, Options, Buffers,
    Tools, Help — with the mnemonics of the real ones, and the same six menus
-   on every page of the site. The Buffers menu lists the three buffers of
+   on every page of the site. The Buffers menu lists the four buffers of
    the site, the windows of the current page, and the three commands that
-   work on them. The File menu holds files, not pages: the journal and the
-   comparison are buffers, and they were pages filed under File until the
-   site learned better — the pun is retired, and the Buffers menu is the
-   map of the site.
+   work on them. The Buffers menu is the map of the site. The File menu
+   still opens a page the way it opens a file — `Open Site…`,
+   `Open Journal…`, `Open Comparison…`, and now `Open Benchmark…` —
+   the owner's door of 2026-12-11, carried to the fourth page.
 4. **The tab bar is a mode the site turns on,** and a tab is a window
    configuration labelled by the buffer of its selected window. The site has
    one window per tab, so the reading of the label is exact.

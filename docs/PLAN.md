@@ -1401,6 +1401,9 @@ None of these may be decided by an agent.  Each of them is recorded with
 
 **Open since 2026-12-08 (the visual follow-ups):**
 
+- The promotion of `/benchmark/` to its own page — decided by the owner on
+  2026-12-13 by direct request and implemented on `feat/site-benchmark-tab`
+  (see `docs/site-waves/wave-4-owner-decisions.md` §2, the decision record).
 - `site/assets/og.png` is a drawn graphic from 2026-11-30 that reads
   `v0.4.0`; the core is at v0.10.2.  Redrawing it is design work of the
   owner, not a wave of the code.

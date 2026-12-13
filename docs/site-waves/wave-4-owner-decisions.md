@@ -61,6 +61,17 @@ and add the page to `sitemap.xml` and the footer map. Estimated at 2–4 hours,
 mostly because the tables must move without breaking the anchors the text
 relies on.
 
+**Status (2026-12-13).** `feat/site-benchmark-tab` implements the promoted
+shape: `/benchmark/` exists, the tab bar, Buffers menu, File menu, footer map
+and `sitemap.xml` name it, and the frame claims now describe four site tabs.
+
+**Decision (2026-12-13).** The owner ordered the promotion directly: the
+benchmark section becomes its own tab-bar tab beside the comparison, a whole
+page of its own, with the table and a chart. The trigger is the owner's
+instruction of 2026-12-13 — the comparison paper already cites the benchmark
+as a first-class noun, and the citation needed the address. The wave is
+settled by that decision.
+
 ## 3. The search of the whole site
 
 **Fact (verified 2026-12-11).** `C-s` searches the current document only. The

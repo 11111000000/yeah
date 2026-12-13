@@ -4781,3 +4781,68 @@ that measurement stays open in `docs/PLAN.md` §17.1, with the
 `main-thread-stall` record and the incremental projection.  The
 end-to-end question the report asked lives on the bench task
 `read-large-diff` of `parity-set-v3`.
+
+## The benchmark becomes its own page (2026-12-13)
+
+The promotion moved the `*benchmark*` window from the main page to
+`site/benchmark/index.html`. The frame still has one anatomy: every page
+carries the same four site tabs, the same site buffers in its Buffers menu,
+the sibling pages in its File menu, and the benchmark has one public address,
+`/benchmark/`, not two (`#bench` on the main page and a page elsewhere).
+
+The eight frame canaries answer green in 1.4 s:
+
+```sh
+./scripts/dev check tests/checks/check-site-frame.el tests/checks/check-site-nojs.el tests/checks/check-site-windows.el tests/checks/check-site-history.el tests/checks/check-site-help.el tests/checks/check-site-links.el tests/checks/check-site-sharing.el tests/checks/check-site-one-address.el
+# site-frame: the four pages are one frame
+# site-nojs: the frame navigates without JavaScript
+# site-windows: the frame sees every window
+# site-history: Back and Forward walk the windows
+# site-help: the labels and the targets agree
+# site-links: every internal link of the site resolves
+# site-sharing: every page of the site shares a card
+# site-one-address: each named thing of the site has one address
+# check:  1422 ms total for 8 file(s)
+# exit 0
+```
+
+The control of the frame claim bites: removing the site tabs of the journal
+page makes the frame check answer 1, and restoring the page makes it answer 0.
+
+```sh
+cp site/journal/index.html /tmp/journal-before-control.html
+sed -i '/tab--site/d' site/journal/index.html
+./scripts/dev check tests/checks/check-site-frame.el
+# site-frame: journal: the tab bar carries 0 site tabs, not 4
+# exit 1
+mv /tmp/journal-before-control.html site/journal/index.html
+```
+
+The old three-tab claim is archived, and the dormant claim
+`the-four-page-site-is-one-frame` carries the new wording and the same bite
+for the weekly full run. The ordinary map still answers green over its 52
+active claims:
+
+```sh
+./scripts/dev map
+# verdict: green
+# coverage: active 52, dormant 34, archived 331
+# exit 0
+```
+
+The merge-level gate answers green after the specification settles; the
+changed claim of the controls runs again in 4.9 s:
+
+```sh
+./scripts/dev gate-fast --limit 900
+# every-control-reaches-its-subject: pass
+# every-control-reaches-its-subject: negative control proven
+# partial run: 1 of 52 claim(s) executed; 51 left current
+# machine time: 4.9 s in 1 claim(s)
+# verdict: green
+# exit 0
+```
+
+The promotion is an owner decision, recorded on 2026-12-13 in
+`docs/site-waves/wave-4-owner-decisions.md` §2: the owner ordered it directly,
+and this branch carries its implementation.
