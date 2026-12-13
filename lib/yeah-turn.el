@@ -2532,12 +2532,15 @@ the results of every batch together."
           ;; The shape of the provider is proven: the session remembers,
           ;; and the next run skips the ladder's asking (wave i101).
           (yeah-turn--remember-provider-shape turn)
-          (yeah-turn--write turn "assistant-message"
-                            (yeah-turn--context
-                             turn nil (yeah-turn-turn-event-id turn))
-                            :payload (yeah-turn--composed-answer
-                                      turn finish-call-id)
-                            :from-thinking t))
+          (let ((composed (yeah-turn--composed-answer
+                           turn finish-call-id)))
+            (when (>= (length composed)
+                      yeah-turn-delivery-min-text-chars)
+              (yeah-turn--write turn "assistant-message"
+                                (yeah-turn--context
+                                 turn nil (yeah-turn-turn-event-id turn))
+                                :payload composed
+                                :from-thinking t))))
         (apply #'yeah-turn--write
                turn "finish"
                (if finish-slot
