@@ -23,6 +23,28 @@ views; the header line names the current one.  The journal keeps every
 record in both views — the view is a projection, not a filter of the
 log itself.
 
+## The surfaces of a session
+
+One projection speaks through three surfaces, and each surface has one
+job.  A feature that cannot say which surface it belongs to is a
+feature that will put its text on all of them until none of them is
+readable.
+
+| Surface | Its job | What it carries |
+|---|---|---|
+| Header line | identity | the brand, the short title, the current view, the hint that opens the menu |
+| Mode line | pulse | the live indicator and its elapsed time, the state, the model, the token usage in human units |
+| Sidebar | navigation | the sessions of the project with their state and recency, the marker of the session the journal reads |
+
+The header fits the width it is asked to fit: the identity and the
+menu hint survive every usable window, the full key hints ride only
+when the window is wide enough to hold them, and the metadata the
+header once printed as columns (project, placement, profile, model)
+rides in the tooltip of the title.  The sidebar is a side window
+(`l` in a journal toggles it, RET opens a session, `g` refreshes, `q`
+closes it): it never takes the place of the transcript, and it never
+polls -- it refreshes on demand and on the note an open journal leaves.
+
 ## Record → block
 
 | Journal record | Block kind | Chat view |
@@ -57,7 +79,7 @@ its type — so an unknown event is visible, not invisible.
   assistant answer is fontified in the chat view; the journal view stays
   raw, because it is the audit of what was recorded.
 - `yeah-journal-spinner` — when non-nil (default), a live run shows an
-  animated indicator and its elapsed time in the header line; the
+  animated indicator and its elapsed time in the mode line; the
   indicator stops when the run stops.  It is a display, not a poll: no
   process is watched and no log is read.
 - `yeah-product-compose-on-open` — when non-nil (default), a session

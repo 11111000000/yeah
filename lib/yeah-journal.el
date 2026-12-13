@@ -24,7 +24,9 @@
 (require 'transient)
 (require 'yeah-compose)
 (require 'yeah-faces)
+(require 'yeah-mode-line)
 (require 'yeah-markdown)
+(require 'yeah-sidebar)
 
 (defgroup yeah-journal nil
   "The shared Yeah session journal."
@@ -92,9 +94,6 @@ It is a display, not a poll: no process is watched and no log is read."
 
 (defvar-local yeah-journal--spinner-start nil
   "The float time the live run was first seen, or nil.")
-
-(defvar-local yeah-journal--header-base nil
-  "The header line without the live-indicator prefix.")
 
 (defvar-local yeah-journal--view-level nil
   "The view of this journal buffer: `chat' or `journal'.
@@ -420,47 +419,67 @@ of the run into quiet lines, the journal view shows every block."
          (shown (truncate-string-to-width full width nil nil "…")))
     (propertize shown 'face face 'help-echo full)))
 
-(defun yeah-journal--header (view)
-  "Return a header-line format for VIEW."
+(defvar yeah-journal--default-header-width 80
+  "The width a header built without a window still owes.
+A journal rendered in batch has no window to measure, and a header
+that only fits an unmeasured infinity is a header that fits nothing.")
+
+(defun yeah-journal--header-width ()
+  "Return the width the header of the selected journal window fits."
+  (if (and (fboundp 'window-width) (window-live-p (selected-window)))
+      (max 20 (window-width))
+    yeah-journal--default-header-width))
+
+(defun yeah-journal--header (view &optional width)
+  "Return a header-line format for VIEW within WIDTH columns.
+WIDTH defaults to the honest 80 of a batch render.  The identity of
+the session -- the brand, the title, the current view -- and the hint
+that opens the menu survive every usable width; the full key hints
+and the length of the title yield before they do.  The metadata the
+old header printed as columns rides in the tooltip of the title."
   (let* ((session (plist-get view :session))
-         (status (plist-get view :status))
-         (usage (plist-get view :usage))
          (title (or (plist-get session :title) "Yeah"))
          (project (or (plist-get session :project) ""))
+         (placement (or (plist-get session :placement) ""))
          (profile (or (plist-get session :profile) ""))
          (model (or (plist-get session :model) ""))
-         (placement (or (plist-get session :placement) ""))
-         (state (or (plist-get status :state) "idle"))
-         (reported (plist-get usage :reported-p))
-         (input (plist-get usage :input))
-         (output (plist-get usage :output))
-         (usage-text
-          (if reported
-              (format "%s in / %s out" (or input "?") (or output "?"))
-            "usage unknown")))
+         (width (or width yeah-journal--default-header-width))
+         (view-name (symbol-name (yeah-journal--view-level)))
+         (full-hints "a ask · s steer · c stop · v view · ? menu")
+         (short-hints "? menu")
+         (brand (propertize "Yeah" 'face 'mode-line-emphasis))
+         (view-part (propertize view-name 'face 'mode-line-emphasis))
+         (fixed (+ (string-width "Yeah") 2
+                   (string-width view-name) 2
+                   (string-width short-hints) 2))
+         (title-budget (max 4 (min 36 (- width fixed))))
+         (title-part (yeah-journal--compact title title-budget 'bold))
+         (title-help
+          (string-join
+           (cl-remove-if
+            #'string-empty-p
+            (list (format "title: %s" title)
+                  (format "project: %s" project)
+                  (format "placement: %s" placement)
+                  (format "profile: %s" profile)
+                  (format "model: %s" model)))
+           "\n"))
+         (hints
+          (propertize
+           (if (<= (+ fixed (string-width title-part)
+                      (- (string-width full-hints)
+                         (string-width short-hints)))
+                   width)
+               full-hints
+             short-hints)
+           'face 'shadow)))
+    (add-text-properties 0 (length title-part)
+                         (list 'help-echo title-help)
+                         title-part)
     (append
      (list
-      (propertize "Yeah" 'face 'mode-line-emphasis)
-      "  "
-      (yeah-journal--compact title 36 'bold)
-      "  "
-      (yeah-journal--compact state 18 'mode-line)
-      "  "
-      (yeah-journal--compact usage-text 21 'help-key-binding))
-     (when (not (string-empty-p placement))
-       (list "  " (yeah-journal--compact placement 10 'font-lock-constant-face)))
-     (when (not (string-empty-p project))
-       (list "  " (yeah-journal--compact project 24 'dired-header)))
-     (when (not (string-empty-p profile))
-       (list "  " (yeah-journal--compact profile 16 'font-lock-type-face)))
-     (when (not (string-empty-p model))
-       (list "  " (yeah-journal--compact model 24 'font-lock-string-face)))
-     (list "  " (propertize
-                 (symbol-name (yeah-journal--view-level))
-                 'face 'mode-line-emphasis))
-     (list "  " (yeah-journal--compact
-                 "a ask · s steer · c stop · v view · ? menu"
-                 42 'shadow)))))
+      brand "  " title-part "  " view-part "  ")
+     (list hints))))
 
 (defun yeah-journal--save-window-state (buffer)
   "Return a saved point/window state for BUFFER."
@@ -577,7 +596,10 @@ FOLD hides the body of the machinery heading that begins it."
                do (apply-block block index)))
     (setf (yeah-journal-view journal) view)
     (with-current-buffer (yeah-journal-buffer journal)
-      (setq header-line-format (yeah-journal--header view))
+      (setq header-line-format
+            '(:eval (yeah-journal--header
+                     (yeah-journal-view (yeah-journal--current))
+                     (yeah-journal--header-width))))
       (force-mode-line-update))
     (yeah-journal--spinner-sync journal)
     journal))
@@ -625,17 +647,6 @@ FOLD hides the body of the machinery heading that begins it."
            (minutes (/ seconds 60)))
       (format "%d:%02d" minutes (% seconds 60)))))
 
-(defun yeah-journal--header-live (glyph elapsed)
-  "Return the header line prefixed with the live GLYPH and ELAPSED."
-  (append
-   (list (propertize glyph 'face 'yeah-faces-running)
-         " "
-         (if elapsed
-             (propertize elapsed 'face 'yeah-faces-metadata)
-           "")
-         "  ")
-   yeah-journal--header-base))
-
 (defun yeah-journal--spinner-tick (journal)
   "Move the live indicator of JOURNAL one frame, or stop it."
   (let ((buffer (yeah-journal-buffer journal)))
@@ -647,24 +658,34 @@ FOLD hides the body of the machinery heading that begins it."
                                             :status)
                                  :state))))
             (yeah-journal--spinner-stop journal)
-          (setq yeah-journal--spinner-frame
-                (1+ yeah-journal--spinner-frame)
-                header-line-format
-                (yeah-journal--header-live
-                 (yeah-journal--spinner-glyph)
-                 (yeah-journal--spinner-elapsed)))
-          (force-mode-line-update))))))
+         (setq yeah-journal--spinner-frame
+                (1+ yeah-journal--spinner-frame))
+         (force-mode-line-update))))))
+
+(defun yeah-journal--mode-line ()
+  "Return the mode-line format of this journal buffer.
+The pulse of the run: the live indicator and its elapsed time while
+the run is alive, then the state, the model and the human usage."
+  (let ((journal yeah-journal--current))
+    (if journal
+        (yeah-mode-line-journal
+         (yeah-journal-view journal)
+         (when yeah-journal--spinner-timer
+           (yeah-journal--spinner-glyph))
+         (when (and yeah-journal--spinner-timer
+                    yeah-journal--spinner-start)
+           (yeah-journal--spinner-elapsed)))
+      (yeah-mode-line-plain "journal"))))
 
 (defun yeah-journal--spinner-stop (journal)
-  "Stop the live indicator of JOURNAL and restore its plain header."
+  "Stop the live indicator of JOURNAL."
   (let ((buffer (yeah-journal-buffer journal))
         timer)
     (when (buffer-live-p buffer)
       (with-current-buffer buffer
         (setq timer yeah-journal--spinner-timer
               yeah-journal--spinner-timer nil
-              yeah-journal--spinner-start nil
-              header-line-format yeah-journal--header-base)
+              yeah-journal--spinner-start nil)
         (force-mode-line-update)))
     (when (timerp timer)
       (cancel-timer timer))))
@@ -672,7 +693,6 @@ FOLD hides the body of the machinery heading that begins it."
 (defun yeah-journal--spinner-sync (journal)
   "Start or stop the live indicator of JOURNAL from its view's state."
   (with-current-buffer (yeah-journal-buffer journal)
-    (setq yeah-journal--header-base header-line-format)
     (let ((live (and yeah-journal-spinner
                      (not noninteractive)
                      (yeah-journal--state-live-p
@@ -681,10 +701,6 @@ FOLD hides the body of the machinery heading that begins it."
                                  :state)))))
       (cond
        ((and live yeah-journal--spinner-timer)
-        (setq header-line-format
-              (yeah-journal--header-live
-               (yeah-journal--spinner-glyph)
-               (yeah-journal--spinner-elapsed)))
         (force-mode-line-update))
        (live
         (unless yeah-journal--spinner-start
@@ -706,7 +722,10 @@ FOLD hides the body of the machinery heading that begins it."
         (setf (yeah-journal-blocks journal) (make-hash-table :test 'equal))
         (insert "# Yeah session\n\n")
         (setf (yeah-journal-view journal) view)
-        (setq header-line-format (yeah-journal--header view))
+        (setq header-line-format
+              '(:eval (yeah-journal--header
+                       (yeah-journal-view (yeah-journal--current))
+                       (yeah-journal--header-width))))
         (force-mode-line-update)))
     (yeah-journal--apply-view journal view)
     (yeah-journal--restore-window-state buffer state nil)
@@ -835,6 +854,9 @@ BUFFER-NAME names the transcript buffer.  Return the journal."
     (when view
       (setf (yeah-journal-view journal) view)
       (yeah-journal-full-render journal view))
+    (when-let* ((session (and view (plist-get view :session))))
+      (yeah-sidebar-note-current
+       (plist-get session :project) (plist-get session :id)))
     (with-current-buffer buffer
       (setq buffer-read-only t))
     journal))
@@ -965,6 +987,7 @@ children toggle."
     (define-key map (kbd "TAB") #'yeah-journal-toggle-fold)
     (define-key map (kbd "RET") #'yeah-journal--open-current-block)
     (define-key map (kbd "?") #'yeah-journal-menu)
+    (define-key map (kbd "l") #'yeah-sidebar-toggle)
     map)
   "Keymap for `yeah-journal-mode'.")
 
@@ -980,12 +1003,15 @@ children toggle."
     ["Refresh" yeah-journal-refresh]
     ["Toggle chat/journal view" yeah-journal-toggle-view]
     ["Export" yeah-journal-export]
+    ["Sidebar" yeah-sidebar-toggle]
     "-"
     ["Diff" yeah-journal-diff]
     ["Bury" yeah-journal-bury]))
 
 (define-derived-mode yeah-journal-mode special-mode "Yeah"
   "A read-only journal of one Yeah session."
+  (require 'yeah-mode-line)
+  (setq-local mode-line-format '(:eval (yeah-journal--mode-line)))
   (setq-local outline-regexp "^\\*+ ")
   (outline-minor-mode 1)
   (visual-line-mode 1)

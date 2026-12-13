@@ -3222,7 +3222,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -7648,7 +7648,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -8927,7 +8927,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "low",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -8951,7 +8951,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -8996,7 +8996,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -9108,7 +9108,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -9131,7 +9131,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -9154,7 +9154,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -9177,7 +9177,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -9839,6 +9839,78 @@
       "falsifier": "the bottom is off and the overshoot run ends failed with zero delivered words, the answer lost in the thinking",
       "register": "fact",
       "control": "sed -i 's/(yeah-turn--thinking-bottom-p turn)/nil/' lib/yeah-turn.el makes the check of the same file answer red with the run failed and the answer lost",
+      "waiver": null
+    },
+    {
+      "id": "the-header-fits-the-window-and-keeps-the-hints",
+      "text": "the header line of a journal session fits the width it is asked to fit: the identity of the session (brand, short title, current view) and the hint that opens the menu survive every usable width, long metadata yields before they do, and token usage reads in human units",
+      "scope": [
+        "lib/yeah-journal.el",
+        "tests/checks/check-the-header-fits-the-window-and-keeps-the-hints.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-header-fits-the-window-and-keeps-the-hints.el"
+        }
+      ],
+      "falsifier": "a worst-case session in an 80-column window overflows the header, the menu hint or the view falls off the right edge, or usage shows raw token counts",
+      "register": "fact",
+      "control": "sed -i 's/(or width yeah-journal--default-header-width)/240/' lib/yeah-journal.el makes the header ignore the width it was asked to fit, and the check answers red with its own words",
+      "waiver": null
+    },
+    {
+      "id": "the-mode-line-names-the-run",
+      "text": "every Yeah window carries a mode line that names the run: the live indicator and its elapsed time while a run is alive, the state, the model and the human token usage of the session; a stopped run stops the indicator",
+      "scope": [
+        "lib/yeah-mode-line.el",
+        "tests/checks/check-the-mode-line-names-the-run.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-mode-line-names-the-run.el"
+        }
+      ],
+      "falsifier": "a journal window shows the default Emacs mode line with no state, model or usage, or the spinner keeps ticking after the run stops",
+      "register": "fact",
+      "control": "sed -i 's/(or state \"idle\")/\"idle\"/' lib/yeah-mode-line.el makes every state read idle, and the check answers red by its own assertion that the state of a running journal is lost",
+      "waiver": null
+    },
+    {
+      "id": "the-sidebar-lists-the-sessions-of-the-project",
+      "text": "the sidebar is a side window of the journal that lists the sessions of the project with their state and recency, marks the current session, opens a session on RET and refreshes on demand, never by a poll",
+      "scope": [
+        "lib/yeah-sidebar.el",
+        "tests/checks/check-the-sidebar-lists-the-sessions-of-the-project.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-sidebar-lists-the-sessions-of-the-project.el"
+        }
+      ],
+      "falsifier": "the sidebar is empty, replaces the transcript window, refreshes itself on a timer, or RET opens nothing",
+      "register": "fact",
+      "control": "sed -i 's/(yeah-sidebar--render buffer)/(ignore buffer)/' lib/yeah-sidebar.el leaves the sidebar empty, and the check answers red by its own assertion",
       "waiver": null
     }
   ]

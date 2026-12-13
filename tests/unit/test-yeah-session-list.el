@@ -23,3 +23,32 @@
 
 (provide 'test-yeah-session-list)
 ;;; test-yeah-session-list.el ends here
+
+(ert-deftest yeah-session-list-a-title-is-a-line-not-a-prompt ()
+  "The list shows the first line of a session, at most forty columns."
+  (should (equal "Первая строка"
+                 (yeah-session-list--short-title
+                  "Первая строка\nвторая строка")))
+  (let ((short (yeah-session-list--short-title (make-string 200 ?y))))
+    (should (<= (string-width short) 40))
+    (should (string-suffix-p "…" short))))
+
+(ert-deftest yeah-session-list-a-status-gets-its-semantic-face ()
+  (should (eq 'yeah-faces-running
+              (yeah-session-list--status-face 'running)))
+  (should (eq 'yeah-faces-success
+              (yeah-session-list--status-face 'completed)))
+  (should (eq 'yeah-faces-warning
+              (yeah-session-list--status-face 'unfinished))))
+
+(ert-deftest yeah-session-list-dead-columns-are-hidden ()
+  "A column that holds nothing but dashes does not ride."
+  (let ((format-without
+         (yeah-session-list--format
+          (list (list :id "a" :model "" :placement ""))))
+        (format-with
+         (yeah-session-list--format
+          (list (list :id "a" :model "glm" :placement "attached")
+                (list :id "b" :model "" :placement "")))))
+    (should (equal 3 (length format-without)))
+    (should (equal 5 (length format-with)))))

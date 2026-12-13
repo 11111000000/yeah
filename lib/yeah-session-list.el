@@ -14,6 +14,8 @@
 
 (require 'cl-lib)
 (require 'tabulated-list)
+(require 'yeah-faces)
+(require 'yeah-mode-line)
 (require 'yeah-sessions)
 
 (defgroup yeah-session-list nil
@@ -35,15 +37,38 @@ accepted and names seconds since the epoch."
       (format-time-string "%Y-%m-%d %H:%M" mtime t)
     ""))
 
+(defun yeah-session-list--short-title (title)
+  "Return the first line of TITLE, at most 40 columns.
+A session's name is a line, not a whole prompt."
+  (let* ((text (format "%s" (or title "")))
+         (first (if (string-match "\\`\\([^\n]*\\)" text)
+                    (match-string 1 text)
+                  text)))
+    (truncate-string-to-width (string-trim first) 40 nil nil "…")))
+
+(defun yeah-session-list--status-face (state)
+  "Return the semantic face of a session list STATE."
+  (cond
+   ((memq state '(running awaiting-approval)) 'yeah-faces-running)
+   ((eq state 'completed) 'yeah-faces-success)
+   ((memq state '(error unfinished cancelled)) 'yeah-faces-warning)
+   (t 'yeah-faces-metadata)))
+
 (defun yeah-session-list--entry (session)
   "Return the tabulated-list entry for SESSION."
-  (list (plist-get session :id)
-        (vector (format "%s" (or (plist-get session :title)
-                                  (plist-get session :id)))
-                (yeah-session-list--time (plist-get session :mtime))
-                (format "%s" (or (plist-get session :status) "unknown"))
-                (format "%s" (or (plist-get session :model) "-"))
-                (format "%s" (or (plist-get session :placement) "-")))))
+  (let ((state (or (plist-get session :status) 'unknown)))
+    (list (plist-get session :id)
+          (vector (propertize
+                   (yeah-session-list--short-title
+                    (or (plist-get session :title)
+                        (plist-get session :id)))
+                   'help-echo (format "%s" (or (plist-get session :title)
+                                                (plist-get session :id))))
+                  (yeah-session-list--time (plist-get session :mtime))
+                  (propertize (format "%s" state)
+                              'face (yeah-session-list--status-face state))
+                  (format "%s" (or (plist-get session :model) "-"))
+                  (format "%s" (or (plist-get session :placement) "-"))))))
 
 (defun yeah-session-list-open-session ()
   "Open the selected session through the list's callback."
@@ -63,32 +88,53 @@ accepted and names seconds since the epoch."
     map)
   "Keymap for `yeah-session-list-mode'.")
 
+(defun yeah-session-list--format (sessions)
+  "Return the tabulated-list format for SESSIONS.
+The Model and Placement columns ride only when a journal of this
+project carries them: a column that holds nothing but dashes is a
+column that answers no question."
+  (let ((base [("Session" 30 t) ("Updated" 18 nil) ("Status" 14 nil)])
+        (model (seq-some (lambda (session)
+                           (not (string-empty-p
+                                 (format "%s" (or (plist-get session :model) "")))))
+                         sessions))
+        (placement (seq-some (lambda (session)
+                               (not (string-empty-p
+                                     (format "%s" (or (plist-get session :placement) "")))))
+                               sessions)))
+    (vconcat base
+             (when model [("Model" 20 nil)])
+             (when placement [("Placement" 12 nil)]))))
+
 (define-derived-mode yeah-session-list-mode tabulated-list-mode "Yeah-Sessions"
   "List the sessions of one Yeah project."
-  (setq-local tabulated-list-format
-              [("Session" 30 t)
-               ("Updated" 18 nil)
-               ("Status" 14 nil)
-               ("Model" 20 nil)
-               ("Placement" 12 nil)])
+  (setq-local mode-line-format (yeah-mode-line-plain "sessions"))
   (setq-local tabulated-list-padding 1))
 
 ;;;###autoload
 (defun yeah-session-list-open (root &optional on-open)
   "Open the session list for ROOT.
+ROOT is the project root: its sessions live under ROOT/sessions.
 ON-OPEN is called with the id of a selected session."
   (unless (stringp root)
     (signal 'user-error (list "yeah-session-list-open: ROOT must be a string")))
-  (let ((buffer (get-buffer-create "*Yeah Sessions*")))
+  (let* ((buffer (get-buffer-create "*Yeah Sessions*"))
+         (sessions (yeah-sessions-index root)))
     (with-current-buffer buffer
       (yeah-session-list-mode)
       (setq yeah-session-list--root (file-truename (directory-file-name root))
-            yeah-session-list--open on-open)
+            yeah-session-list--open on-open
+            tabulated-list-format (yeah-session-list--format sessions))
       (setq tabulated-list-entries
-            (mapcar #'yeah-session-list--entry
-                    (yeah-sessions-index root)))
+            (mapcar #'yeah-session-list--entry sessions))
       (tabulated-list-init-header)
-      (tabulated-list-print t))
+      (tabulated-list-print t)
+      (when (null sessions)
+        (goto-char (point-max))
+        (insert (propertize
+                 (format "\nNo Yeah sessions under %s -- g refreshes when one exists.\n"
+                         (file-truename root))
+                 'face 'yeah-faces-metadata))))
     (pop-to-buffer buffer)
     buffer))
 

@@ -18,6 +18,7 @@
 (require 'ring)
 (require 'subr-x)
 (require 'text-mode)
+(require 'yeah-mode-line)
 (require 'project)
 (require 'yeah-faces)
 
@@ -251,6 +252,7 @@ only what follows it and the mention keeps its marker."
 
 (define-derived-mode yeah-compose-mode text-mode "Yeah-Compose"
   "Compose a prompt for a Yeah session."
+  (setq-local mode-line-format '(:eval (yeah-mode-line-plain "compose")))
   (setq-local comment-start nil)
   (setq-local comment-end nil)
   (visual-line-mode 1)

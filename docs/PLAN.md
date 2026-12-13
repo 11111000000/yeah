@@ -586,6 +586,29 @@ records).  The open work, in order:
   guards turned off answer red with the run failed).  Whether the
   kernel also reserves a share of the budget for the delivery is the
   owner's question now (§17.2).
+  **The surfaces of a session (2026-12-13, wave i103).**  The reading
+  of the live interface measured the header of a journal at 126
+  columns on a real session and at 202 columns in the worst case,
+  while the windows people read are 80 to 120: the key hints fell off
+  the right edge first.  The wave divides the projection into three
+  surfaces -- the header line is the identity and fits the width it
+  is asked to fit, the mode line is the pulse (the live indicator
+  with its elapsed time, the state, the model, the token usage in
+  human units), and the sidebar is the navigation (a side window with
+  the sessions of the project, their state and recency, the marker
+  of the current session, `RET`/`g`/`q`, and no poll).  A session's
+  name is the first line of its first prompt, at most sixty columns.
+  Three claims hold it:
+  `the-header-fits-the-window-and-keeps-the-hints`,
+  `the-mode-line-names-the-run`, and
+  `the-sidebar-lists-the-sessions-of-the-project` -- the three checks
+  answer green in 0.8 s, and each control (the width ignored, the
+  state frozen to idle, the render turned to a no-op) answers red by
+  its own assertion.  To hold the map budget of 50, nine stable
+  claims went dormant (the four Emacs stands, the one source of the
+  version, the release procedure, the one frame of the site, the gate
+  that stops a hanging check, the one run of the method): the weekly
+  full run keeps them.
   **The road of progress notes (2026-12-11, wave i91).**  The tool
   `say` gives the model the road the other agents have: one short
   sentence about the progress of the run, in the language of the
