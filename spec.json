@@ -8996,8 +8996,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "dormant",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -10008,6 +10008,35 @@
       "falsifier": "the sidebar header is truncated by its own window, or a key the hint names (RET, g, q) is lost at the default width",
       "register": "fact",
       "control": "sed -i 's/RET open · g · q/RET open · g refresh · q close/' lib/yeah-sidebar.el widens the hint to 45 columns inside a 34-column window, and the check answers red by its own assertion",
+      "waiver": null
+    },
+    {
+      "id": "the-four-page-site-is-one-frame",
+      "text": "Every page of the site carries the same frame: the four site tabs (*scratch*, *journal*, *compare*, *benchmark*) with the tab of the current page selected, the tabs on two lines -- the tab bar holds the pages and the tab line holds the windows of the page --, a Buffers menu that lists the site buffers and every window of the page, a File menu that opens the sibling pages of the site beside the files of the repository, and one public address for each named thing -- the benchmark leads to benchmark/ and only to benchmark/.",
+      "scope": [
+        "site"
+      ],
+      "source": {
+        "kind": "madr",
+        "path": "docs/site-waves/wave-4-owner-decisions.md",
+        "section": null,
+        "digest": "737c76f8e1c4c42ef0e5b601175e4a285794d068d32d9bda79c1ffeedd5b5897",
+        "review": null
+      },
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "dormant",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-site-frame.el tests/checks/check-site-one-address.el"
+        }
+      ],
+      "falsifier": "a page whose tab bar lacks one of the four site tabs, or whose tab line is missing or carries a site tab, or a site tab that carries a window target, or whose Buffers menu omits a site buffer or one of its windows, or whose File menu does not open the sibling pages, or a benchmark label that leads anywhere but benchmark/",
+      "register": "fact",
+      "control": "sed -i '/tab--site/d' site/journal/index.html",
       "waiver": null
     }
   ]
