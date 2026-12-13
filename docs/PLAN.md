@@ -660,7 +660,7 @@ records).  The open work, in order:
   Claim: `the-sidebar-lists-the-sessions-of-the-project` (amended) --
   green in 0.37 s, the control red by its own assertion.
   **The guard judges every batch, and silence cannot end a run
-  (2026-12-13, wave i106).**  The reading of session-2-885f36 -- the
+  (2026-12-13, wave i107).**  The reading of session-2-885f36 -- the
   session the person named "Познай себя" -- found its own answer lost
   three times and proved each loss in the journal.  Turn 9 sent
   `todo_update` beside `finish` and the batch slid past a guard that

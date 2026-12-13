@@ -628,7 +628,7 @@ reading is still open is decided by `docs/PLAN.md` §17.1 (the
   (green in 0.37 s; the control answers 'the sidebar of a product
   project lists no session from the data home', exit 1).
   hint -- answers red by its own assertion).- The delivery guard judges every batch, and silence cannot end a run
-  (2026-12-13, wave i106): the reading of session-2-885f36 ("Познай
+  (2026-12-13, wave i107): the reading of session-2-885f36 ("Познай
   себя") found the session's own answer lost three times and proved
   each loss in the journal -- a `todo_update` beside `finish` slid
   past a guard that knew only the lone finish, a silent finish was
