@@ -20,7 +20,7 @@
     "tests/checks/check-a-finish-in-a-batch-without-a-message-is-refused.el",
     "tests/checks/check-a-finish-without-words-or-thinking-is-refused.el",
     "spec.json",
-    "waves/wave-i106.json",
+    "lib/yeah-turn.el",
     "docs/PLAN.md",
     "docs/STATUS.md"
   ],
