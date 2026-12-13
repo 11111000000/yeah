@@ -34,7 +34,9 @@
                            (list (list :name "finish")
                                  (list "done")
                                  (lambda (_value)
-                                   (funcall callback "the run is done")))))))
+                                   (funcall callback "the run is done"))))
+                     (list :yeah-streamed-text
+                           "Вот полный ответ человеку, длиннее порога обрывков."))))
          (turn (yeah-turn-run session "look at the project"
                               transport nil nil nil nil nil nil nil
                               nil nil nil nil guidance)))

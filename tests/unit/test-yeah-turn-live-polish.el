@@ -56,7 +56,9 @@ not the summary of the run."
                                (list (list :name "finish")
                                      (list "a long summary of the work")
                                      (lambda (_v)
-                                       (funcall callback "done")))))
+                                       (funcall callback "done"))))
+                         (list :yeah-streamed-text
+                                           "Вот полный ответ человеку, длиннее порога обрывков."))
               (funcall callback "done"))))
          (answerer (yeah-turn-polish-test--seen seen))
          (turn (yeah-turn-run session "the task" transport answerer)))
@@ -87,7 +89,9 @@ not the summary of the run."
                                (list (list :name "finish")
                                      (list "done")
                                      (lambda (_v)
-                                       (funcall callback "the answer")))))
+                                       (funcall callback "the answer"))))
+                         (list :yeah-streamed-text
+                                           "Вот полный ответ человеку, длиннее порога обрывков."))
               (funcall callback "done"))))
          (answerer (lambda (_request) (list :effect :allow :reply :once))))
     (let ((gptel-model 'fake-live-model))
@@ -168,7 +172,9 @@ failure of the agent: the agent that switches backends does not fall."
                              (list (list :name "finish")
                                    (list "the answer")
                                    (lambda (_value) nil)))
-                       (list :yeah-model "backup/model")))))
+                       (list :yeah-model "backup/model"
+                             :yeah-streamed-text
+                             "Вот полный ответ человеку, длиннее порога обрывков.")))))
          (answerer (lambda (_request) (list :effect :allow :reply :once))))
     (let ((yeah-model-backends
            (list (list :name "backup/model" :backend 'backup
@@ -238,7 +244,9 @@ while it waits."
                        (list 'tool-call
                              (list (list :name "finish")
                                    (list "the answer")
-                                   (lambda (_value) nil)))))))
+                                   (lambda (_value) nil)))
+                       (list :yeah-streamed-text
+                             "Вот полный ответ человеку, длиннее порога обрывков.")))))
          (answerer (lambda (_request) (list :effect :allow :reply :once))))
     (let ((yeah-turn-retry-delays '(0.02)))
       (let ((turn (yeah-turn-run session "the task" transport answerer)))
@@ -272,7 +280,9 @@ while it waits."
                        (list 'tool-call
                              (list (list :name "finish")
                                    (list "the answer")
-                                   (lambda (_value) nil)))))))
+                                   (lambda (_value) nil)))
+                       (list :yeah-streamed-text
+                             "Вот полный ответ человеку, длиннее порога обрывков.")))))
          (answerer (lambda (_request) (list :effect :allow :reply :once))))
     (let ((yeah-turn-retry-delays nil))
       (let ((turn (yeah-turn-run session "the task" transport answerer)))

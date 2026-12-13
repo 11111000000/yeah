@@ -189,7 +189,7 @@ keywords."
   (yeah-acp-test--with-server
     (let* ((emitted nil)
            (session-id (yeah-acp-test--new-session
-                        (yeah-acp-test--answer-then-finish "the answer"))))
+                        (yeah-acp-test--answer-then-finish "the answer to the question of the person, whole and above the stray threshold"))))
       (setq yeah-acp--output-function (lambda (text) (push text emitted)))
       (should-not
        (yeah-acp-handle-message

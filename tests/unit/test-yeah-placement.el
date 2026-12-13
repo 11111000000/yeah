@@ -82,7 +82,9 @@ calls the `finish' tool, and the journal says that the run finished."
                                          (list 'tool-call
                                                (list (list :name "finish")
                                                      (list "the answer")
-                                                     (lambda (_value) nil))))))))
+                                                     (lambda (_value) nil)))
+                                         (list :yeah-streamed-text
+                                               "Вот полный ответ человеку, длиннее порога обрывков."))))))
     (unwind-protect
         (progn
           (yeah-placement-await (yeah-run-context-turn context))
@@ -90,7 +92,8 @@ calls the `finish' tool, and the journal says that the run finished."
           (let* ((session (yeah-run-context-session context))
                  (records (yeah-session-records session)))
             (should (equal '("header" "user-message" "turn-start"
-                             "request-started" "tool-request"
+                             "request-started" "assistant-message"
+                             "tool-request"
                              "permission-request" "permission-decision"
                              "tool-end" "finish" "turn-end" "usage-summary")
                            (mapcar (lambda (record) (plist-get record :type))

@@ -56,7 +56,15 @@ and the model of the parent goes on where it left off."
                       (funcall callback
                                (yeah-delegate-async-test--parent-answer
                                 asked callback)))))
-      (yeah-delegate-async-test--finish "the parent is done"))))
+      ;; The words of the parent travel beside the finish as the
+      ;; streamed text of the ask (wave i106 made the delivery guard
+      ;; refuse a finish the run ends without words).
+      (progn
+        (funcall callback
+                 (yeah-delegate-async-test--finish "the parent is done")
+                 (list :yeah-streamed-text
+                       "Родительский ран завершён: оба ребёнка отчитались, работа проверена."))
+        nil))))
 
 (defun yeah-delegate-async-test--parent-transport (asked)
   "Return the transport of the parent run.

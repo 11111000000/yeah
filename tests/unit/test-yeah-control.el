@@ -431,11 +431,13 @@ starts the work over."
                                (yeah-control-test--answer
                                 "probe" nil
                                 (lambda (_value)
-                                  (funcall callback
-                                           (if (= round 1)
-                                               ""
+                                  (if (= round 1)
+                                      (funcall callback "")
+                                    (funcall callback
                                              (yeah-control-test--finish
-                                              "the work is done")))))))
+                                              "the work is done")
+                                             (list :yeah-streamed-text
+                                                   "Вот полный ответ человеку, длиннее порога обрывков.")))))))
                     nil 60000 2)))
               (should (yeah-turn-done turn)))
             (dolist (record (yeah-session-records session))
@@ -688,7 +690,9 @@ that never came."
                                    (list 'tool-call
                                          (list (list :name "finish")
                                                (list "the work is done")
-                                               (lambda (_value) nil)))))
+                                               (lambda (_value) nil)))
+                                   (list :yeah-streamed-text
+                                         "Вот полный ответ человеку, длиннее порога обрывков.")))
                         nil 60000 2)))
             (let ((deadline (+ (float-time) 5)))
               (while (and (not (yeah-turn-done turn))
