@@ -211,8 +211,9 @@ stays closed -- navigation follows the person, not the other way."
   (setq header-line-format
         (list (propertize "Yeah sessions" 'face 'mode-line-emphasis)
               "  "
-              (propertize "RET open · g refresh · q close"
-                          'face 'shadow))))
+              (propertize "RET open · g · q"
+                          'face 'shadow
+                          'help-echo "RET open · g refresh · q close"))))
 
 (provide 'yeah-sidebar)
 ;;; yeah-sidebar.el ends here

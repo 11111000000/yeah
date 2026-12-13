@@ -89,6 +89,7 @@ A session's name is a line, not a whole prompt."
 (defvar yeah-session-list-mode-map
   (let ((map (make-sparse-keymap)))
     (define-key map (kbd "RET") #'yeah-session-list-open-session)
+    (define-key map (kbd "g") #'yeah-session-list-refresh)
     map)
   "Keymap for `yeah-session-list-mode'.")
 
@@ -115,6 +116,33 @@ column that answers no question."
   (setq-local mode-line-format (yeah-mode-line-plain "sessions"))
   (setq-local tabulated-list-padding 1))
 
+(defun yeah-session-list--populate (sessions)
+  "Fill the current list buffer with SESSIONS.
+The list never keeps the stale shape of the last read: the columns
+and the entries are rebuilt, and the empty state names the root it
+searched when the project holds no sessions yet."
+  (let ((inhibit-read-only t))
+    (erase-buffer)
+    (setq tabulated-list-format (yeah-session-list--format sessions)
+          tabulated-list-entries (mapcar #'yeah-session-list--entry sessions))
+    (tabulated-list-init-header)
+    (tabulated-list-print t)
+    (when (null sessions)
+      (goto-char (point-max))
+      (insert (propertize
+               (format "\nNo Yeah sessions under %s -- g refreshes when one exists.\n"
+                       (file-truename yeah-session-list--root))
+               'face 'yeah-faces-metadata)))))
+
+(defun yeah-session-list-refresh ()
+  "Re-read the session index of this list's project.
+The empty state promises `g refreshes'; this command is the promise
+kept."
+  (interactive)
+  (unless (derived-mode-p 'yeah-session-list-mode)
+    (user-error "Not in a Yeah session list"))
+  (yeah-session-list--populate (yeah-sessions-index yeah-session-list--root)))
+
 ;;;###autoload
 (defun yeah-session-list-open (root &optional on-open)
   "Open the session list for ROOT.
@@ -127,18 +155,8 @@ ON-OPEN is called with the id of a selected session."
     (with-current-buffer buffer
       (yeah-session-list-mode)
       (setq yeah-session-list--root (file-truename (directory-file-name root))
-            yeah-session-list--open on-open
-            tabulated-list-format (yeah-session-list--format sessions))
-      (setq tabulated-list-entries
-            (mapcar #'yeah-session-list--entry sessions))
-      (tabulated-list-init-header)
-      (tabulated-list-print t)
-      (when (null sessions)
-        (goto-char (point-max))
-        (insert (propertize
-                 (format "\nNo Yeah sessions under %s -- g refreshes when one exists.\n"
-                         (file-truename root))
-                 'face 'yeah-faces-metadata))))
+            yeah-session-list--open on-open)
+      (yeah-session-list--populate sessions))
     (pop-to-buffer buffer)
     buffer))
 

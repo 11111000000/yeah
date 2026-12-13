@@ -594,6 +594,15 @@ reading is still open is decided by `docs/PLAN.md` §17.1 (the
   `./scripts/dev check tests/checks/check-the-journal-closes-its-live-run-honestly.el tests/checks/check-the-composer-shows-its-own-frame.el`
   (green in 0.6 s; each control -- the close that cancels nothing, the
   frame call turned to a no-op -- answers red by its own assertion).
+- The list keeps its word (2026-12-13, wave i105): the session list
+  binds `g` to a real refresh command (the empty state promised `g
+  refreshes` with g bound to nothing), the refreshed buffer rebuilds
+  its columns and entries from the index, and the sidebar header
+  carries a compact hint that fits its own 34-column window with the
+  full reading in the tooltip.  Measured by
+  `./scripts/dev check tests/checks/check-the-session-list-refreshes-on-demand.el tests/checks/check-the-sidebar-names-its-keys-within-its-width.el`
+  (green in 0.44 s; each control -- the deleted g binding, the widened
+  hint -- answers red by its own assertion).
 - Ask, steer, cancel, recover, withdrawal, a diff review, an Org export and
   `M-x yeah-doctor`. Icons are optional decoration; every label stays
   readable text without them.
