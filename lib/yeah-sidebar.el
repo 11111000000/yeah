@@ -175,7 +175,7 @@ and on `g' -- never on a timer."
           (current-buffer))))))
 
 (defun yeah-sidebar-note-current (root id)
-  "Note that the journal of ROOT now reads session ID.
+  "Set the session ID that the journal of ROOT is showing.
 The note refreshes a sidebar that is already open; a closed sidebar
 stays closed -- navigation follows the person, not the other way."
   (when-let* ((buffer (get-buffer "*Yeah Sidebar*")))
