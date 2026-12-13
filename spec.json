@@ -10145,7 +10145,7 @@
       ],
       "falsifier": "the system prompt of a session omits the self-discipline block, names a stray threshold the machine no longer keeps, or stands after the conventions of the project where the cut of the harness can hide it",
       "register": "fact",
-      "control": "sed -i 's/(format \"\\n%s\\n\" (yeah-acp--self-discipline-text))//' lib/yeah-acp.el",
+      "control": "sed -i 's/yeah-acp--self-discipline-text/yeah-acp--removed-discipline-text/' lib/yeah-acp.el",
       "waiver": null
     }
   ]
