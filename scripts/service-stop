@@ -67,5 +67,18 @@ if [ -n "$live" ]; then
   exit 3
 fi
 
+# Клиенты сервиса (волна i112): сервис публикует число подключённых
+# клиентов в $data_home/clients (lib/yeah-acp.el, таймер раз в секунду).
+# Смерть под подключённым клиентом -- потерянный ответ человека
+# (session-4-f960f0, 2026-12-13 13:19).  YEAH_STOP_FORCE=1 снимает
+# щит для того, кто знает, что делает.
+clients_file="${data_home}/clients"
+if [ -z "${YEAH_STOP_FORCE:-}" ] && [ -f "$clients_file" ] \
+   && grep -qE '[1-9]' "$clients_file" 2>/dev/null; then
+  echo "service-stop: the service serves $(cat "$clients_file") connected client(s)"
+  echo "service-stop: settle them or run with YEAH_STOP_FORCE=1 to stop anyway"
+  exit 3
+fi
+
 pkill -f "$pattern"
 exit 0
