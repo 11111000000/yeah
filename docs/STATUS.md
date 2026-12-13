@@ -639,6 +639,17 @@ reading is still open is decided by `docs/PLAN.md` §17.1 (the
   in ELISP_BEST_PRACTICES.md 11.31-11.35, the drain design proposal
   (docs/SERVICE-STOP-VS-CLIENTS.md) and the sub-agent protocol
   (docs/SUBAGENT-PROTOCOL.md).
+- The check surface follows the delivery contract (2026-12-13,
+  wave i111): the plan-mode loop finishes with a substantial plan
+  and the shared usage model delivers its words beside the finish as
+  the streamed text of the ask.  Measured by `./scripts/dev check
+  tests/checks/check-a-plan-mode-session-plans-and-finishes.el
+  tests/checks/check-the-journal-holds-the-usage-of-a-request-once.el
+  tests/checks/check-the-orchestrator-sees-the-usage-of-the-turn.el
+  tests/checks/check-the-prompt-response-carries-the-usage-of-the-turn.el`
+  (all green) and `./scripts/dev ert tests/unit/*.el` (765 tests,
+  green in 22 s).  Named, not fixed: check-approval-answers-later
+  fails on v0.13.0 too -- its own investigation.
 
 - The frames of the site are of a live run again (2026-12-13): the
   demonstration on `glm-5.3-flash` -- resumed on the third GLM account

@@ -1,0 +1,27 @@
+{
+  "id": "wave-i111",
+  "title": "the check surface follows the delivery contract",
+  "intent": "The full sweep of the check surface (check-all, 2026-12-13) found fake transports that still ended their runs with thin finishes: the delivery guard of wave i107 refused them, and the runs hung in deciding (the plan-mode loop, the usage checks whose shared fake model answered \"the model of the check is done\").  The wave brings the check surface onto the delivery contract: the plan loop finishes with a substantial plan (delivered as the message), and the shared usage model delivers its words beside the finish as the streamed text of the ask -- the way a real provider writes the answer and the call in one response.  Tests only: no kernel claim changes.  Beside it the sweep fixed the live canary\\u0027s evidence retention (a failed live run keeps its journal) and recorded the true cause of its instant failure: the provider account\\u0027s five-hour limit.",
+  "made_by": "codex",
+  "claims": [],
+  "checks": [
+    "./scripts/dev check tests/checks/check-a-plan-mode-session-plans-and-finishes.el",
+    "./scripts/dev check tests/checks/check-the-journal-holds-the-usage-of-a-request-once.el",
+    "./scripts/dev check tests/checks/check-the-orchestrator-sees-the-usage-of-the-turn.el",
+    "./scripts/dev check tests/checks/check-the-prompt-response-carries-the-usage-of-the-turn.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "touches": [
+    "tests/checks/check-a-plan-mode-session-plans-and-finishes.el",
+    "tests/support/yeah-session-usage-model.el",
+    "tests/live/live-answer-delivery.el",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "waves/wave-i111.json"
+  ],
+  "objection": "The first objection: fixing checks to match a changed kernel is teaching the watch to sleep.  The answer: the change of the contract was itself a claimed wave (i107) with biting controls; the check surface here is brought onto the new contract, and the checks whose subject is the refusal still assert refusals -- the sweep proved the guards bite.  The second objection: three failing checks are pre-existing and were left red (check-approval-answers-later fails on v0.13.0 too).  The answer: stated, not hidden -- their failure predates the wave, is named in the plan as its own investigation, and was not silently fixed by changing their assertions.",
+  "note": "Measurements (2026-12-13).  The four touched checks answer green; the full unit suite answers 765/765 green in 22 s; byte-compile-all is clean.  The full check-all sweep of the surface runs ~290 checks; its run of the day timed out at the wrapper limit of 25 minutes with the failures named above -- the remainder after the timeout is re-run at the next sweep.  check-approval-answers-later fails on v0.13.0 as well: pre-existing, named, not fixed here.",
+  "refuted_by": [],
+  "commitment": []
+}
