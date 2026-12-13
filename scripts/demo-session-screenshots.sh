@@ -452,11 +452,31 @@ HOME=$HOME_DIR "$EMACSCLIENT" --no-wait --eval "$(cat "$DEMO/final-view.el")" >/
 sleep 3
 shot "07-yeah-final"
 
-# --- 10. The rendered page (Chromium, headless) ---
+# --- 10. The sidebar beside the journal (the `l' key of the journal) ---
+# The sidebar is the navigation surface the waves i103 and i105 gave the
+# session: a side window that lists the sessions of the project, marks
+# the one this journal reads and opens one on RET.  The frame shows the
+# journal and its sidebar -- two different things a person looks at
+# together, the rule of the set.
+cat > "$DEMO/sidebar.el" <<EL
+(progn
+  (let ((buffer (get-buffer "*Yeah: project*")))
+    (when buffer
+      (delete-other-windows)
+      (switch-to-buffer buffer)
+      (goto-char (point-max))
+      (yeah-sidebar-toggle "$DEMO/project")))
+  nil)
+EL
+HOME=$HOME_DIR "$EMACSCLIENT" --no-wait --eval "$(cat "$DEMO/sidebar.el")" >/dev/null 2>&1
+sleep 2
+shot "08-yeah-sidebar"
+
+# --- 11. The rendered page (Chromium, headless) ---
 chromium --headless --disable-gpu --no-sandbox --hide-scrollbars --window-size=1440,900 \
-  --screenshot="$SHOTS/08-site-preview.png" \
+  --screenshot="$SHOTS/09-site-preview.png" \
   "file://$PROJECT/index.html" >/dev/null 2>&1
-echo "shot: 08-site-preview"
+echo "shot: 09-site-preview"
 
 kill $EMACS_PID 2>/dev/null || true
 echo "done"

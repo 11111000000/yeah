@@ -133,6 +133,46 @@
               (kill-buffer buffer)))))
     (delete-directory root :recursive)))
 
+;; The product stores the journals of a project in its data home --
+;; `projects/<hash>/' of `yeah-data-home' -- and a sidebar that looks
+;; under the project tree lists nothing.  The live run of 2026-12-13
+;; showed `sessions 0' beside a session that had just finished; this
+;; scenario holds the resolution: the sidebar of a project without a
+;; literal `sessions/' asks the product for the durable directory and
+;; finds the journals there.  The product's directory function is
+;; stubbed, the way a check of the approval stubs the risk of a tool.
+(let* ((project (make-temp-file "yeah-sidebar-product" t))
+       (home (make-temp-file "yeah-sidebar-home" t))
+       (hash (secure-hash 'sha256 project))
+       (sessions (expand-file-name (format "projects/%s/sessions" hash) home)))
+  (make-directory sessions t)
+  (yeah-check--write-journal (expand-file-name "demo.jsonl" sessions)
+                             "demo" "the live session")
+  (defalias 'yeah-product-session-root
+    (lambda (&optional _project-root)
+      (expand-file-name (format "projects/%s/" hash) home)))
+  (unwind-protect
+      (let ((buffer (yeah-sidebar-toggle project)))
+        (unwind-protect
+            (let ((text (yeah-check--flat buffer)))
+              (unless (string-match-p "the live session" text)
+                (push "the sidebar of a product project lists no session from the data home"
+                      yeah-check--failures))
+              (goto-char (point-min))
+              (when (search-forward "the live session" nil t)
+                (goto-char (line-beginning-position))
+                (unless (equal "demo"
+                               (get-text-property (point) 'yeah-sidebar--id))
+                  (push "the session of the data home does not carry its id"
+                        yeah-check--failures))))
+          (when (get-buffer-window buffer)
+            (delete-window (get-buffer-window buffer)))
+          (when (buffer-live-p buffer)
+            (kill-buffer buffer))))
+    (fmakunbound 'yeah-product-session-root)
+    (delete-directory home :recursive)
+    (delete-directory project :recursive)))
+
 (dolist (failure yeah-check--failures)
   (message "sidebar-lists: %s" failure))
 (if yeah-check--failures

@@ -9,7 +9,7 @@
 # frames of the site a picture of a visual the code no longer carries.
 # The honest verdict is the pair of clocks: the time of the last commit
 # that touched the rendering, and the newest mtime of the frames
-# (`site/assets/screenshots/0[1-8]*.png', written by
+# (`site/assets/screenshots/0[1-9]*.png', written by
 # `scripts/demo-session-screenshots.sh').
 #
 # The control bites by construction: the canary copies a frame to a
@@ -33,7 +33,7 @@ verdict() {
   # verdict RENDER_TIME FRAMES_DIR -- 0 when the newest frame in the
   # directory is at least as new as RENDER_TIME.
   local render_time="$1" dir="$2" frame newest=0 mtime
-  for frame in "$dir"/0[1-8]*.png; do
+  for frame in "$dir"/0[1-9]*.png; do
     [ -e "$frame" ] || continue
     mtime=$(stat -c %Y "$frame")
     [ "$mtime" -gt "$newest" ] && newest=$mtime
