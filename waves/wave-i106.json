@@ -1,0 +1,31 @@
+{
+  "id": "wave-i106",
+  "title": "the sidebar of the product finds its journals",
+  "intent": "The live demonstration of 2026-12-13 -- resumed on the third GLM account after the first ran out of its weekly budget mid-run -- produced the sidebar frame and it honestly showed `sessions 0' beside a session that had just finished. The reading found the defect: the sidebar took the project root, and the journals of the product live in the data home (`projects/<hash>/sessions' of `yeah-data-home'), so the sidebar of a product journal could never list a session. The wave resolves the durable directory in the sidebar: a root that carries a literal `sessions/' stays a session root, anything else asks the product; the note of the current session resolves the same way, so the marker follows. The check gained the product scenario (the product's directory function stubbed, the way a check stubs the risk of a tool), the claim's falsifier names the defect, and the frames of the site are re-shot from the live run.",
+  "made_by": "codex",
+  "claims": [
+    "the-sidebar-lists-the-sessions-of-the-project"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-sidebar-lists-the-sessions-of-the-project.el",
+    "bash tests/checks/check-the-site-frames-show-the-current-visual.sh",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "touches": [
+    "lib/yeah-sidebar.el",
+    "tests/checks/check-the-sidebar-lists-the-sessions-of-the-project.el",
+    "tests/checks/check-the-site-frames-show-the-current-visual.sh",
+    "scripts/demo-session-screenshots.sh",
+    "site/index.html",
+    "site/assets/screenshots/",
+    "spec.json",
+    "docs/STATUS.md",
+    "docs/PLAN.md",
+    "waves/wave-i106.json"
+  ],
+  "objection": "The first objection: the resolution is a heuristic -- a project that happens to carry a literal `sessions/' is read there, and only the rest asks the product.  The answer: a literal `sessions/' beside the project is a session root by the contract `yeah-sessions-index' has served since before the sidebar existed, and the product path is the one the heuristic was missing; the claim's own check holds both branches.  The second objection: the frames of the site were re-shot the same day the defect was fixed, and a reader cannot tell which code drew them.  The answer: the clock canary exists exactly for this -- a commit that touches the rendering makes every older frame stale, and the frames on the site are now newer than the fix that drew them.",
+  "note": "Measurements (2026-12-13).  The sidebar check answers green in 0.37 s with the product scenario added; the control -- the sed that removes the resolution -- answers 'the sidebar of a product project lists no session from the data home' (exit 1).  The live demonstration on the third GLM account (glm-5.3-flash) finished honestly: 53 records, five tools through five permission requests, one retry, four main-thread stalls named, `finish' at 08:17, 15,830 in / 3,930 out; the frame of the sidebar after the fix lists the session of the project and marks it current.  Frame 05 was skipped by the demo itself: the run crossed `running' between two polls, and a frame that would lie is skipped, not staged.",
+  "refuted_by": [],
+  "commitment": []
+}

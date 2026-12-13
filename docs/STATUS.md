@@ -603,6 +603,30 @@ reading is still open is decided by `docs/PLAN.md` §17.1 (the
   `./scripts/dev check tests/checks/check-the-session-list-refreshes-on-demand.el tests/checks/check-the-sidebar-names-its-keys-within-its-width.el`
   (green in 0.44 s; each control -- the deleted g binding, the widened
   hint -- answers red by its own assertion).
+- The frames of the site are of a live run again (2026-12-13): the
+  demonstration on `glm-5.3-flash` -- resumed on the third GLM account
+  after the first ran out of its weekly budget mid-run -- walked the
+  Game of Life from the composer to the rendered page, and the demo
+  script gained the sidebar frame (08) and the renumbered preview (09);
+  the canary of the frames counts 01--09.  The same run caught a real
+  defect: the sidebar of the product read `sessions 0` beside a finished
+  session, because it looked under the project tree while the journals
+  of the product live in the data home of Yeah (fixed in wave i106
+  below).  Measured by
+  `bash tests/checks/check-the-site-frames-show-the-current-visual.sh`
+  (green: the frames of 08:3x are newer than the rendering) and the
+  site suite (faces, frame, windows, help, history, links, nojs, one
+  address, sharing, version, diagrams -- green).
+- The sidebar of the product finds its journals (2026-12-13, wave
+  i106): the sidebar resolves the durable directory of a project -- a
+  root with a literal `sessions/` stays, anything else asks the product
+  -- so `l` beside a product journal lists the sessions of the data
+  home and marks the one the journal reads; the note of the current
+  session resolves the same way.  The claim's falsifier names the
+  defect and its control removes the resolution.  Measured by
+  `./scripts/dev check tests/checks/check-the-sidebar-lists-the-sessions-of-the-project.el`
+  (green in 0.37 s; the control answers 'the sidebar of a product
+  project lists no session from the data home', exit 1).
 - Ask, steer, cancel, recover, withdrawal, a diff review, an Org export and
   `M-x yeah-doctor`. Icons are optional decoration; every label stays
   readable text without them.

@@ -9908,9 +9908,9 @@
           "spec": "./scripts/dev check tests/checks/check-the-sidebar-lists-the-sessions-of-the-project.el"
         }
       ],
-      "falsifier": "the sidebar is empty, replaces the transcript window, refreshes itself on a timer, or RET opens nothing",
+      "falsifier": "the sidebar is empty, replaces the transcript window, refreshes itself on a timer, RET opens nothing, or the sidebar of a product journal looks under the project tree and lists nothing, because the journals of the product live in the data home of Yeah",
       "register": "fact",
-      "control": "sed -i 's/(yeah-sidebar--render buffer)/(ignore buffer)/' lib/yeah-sidebar.el leaves the sidebar empty, and the check answers red by its own assertion",
+      "control": "sed -i 's/(root (yeah-sidebar--session-root raw))/(root raw)/' lib/yeah-sidebar.el makes the sidebar of a product journal look under the project tree again, and the check answers red by its own assertion",
       "waiver": null
     },
     {

@@ -826,14 +826,16 @@
           <h2 id="screenshots-title" class="headline">A session, from install to a working page.</h2>
           <p class="lead lead--wide">
             The pictures below are frames of a real Yeah session, driven by
-            <code>glm-5.3-flash</code> through the harness.  A person follows
-            the site instructions, installs Yeah into a clean Emacs, opens a
-            project, and asks the agent for an interactive Conway's Game of
-            Life -- a single file, no libraries, no build step.  Emacs runs on
-            a virtual display, so the pictures are the editor as the person
-            sees it.  Every tool that changes the world goes through a
-            permission prompt; the person answers it, and the harness keeps the
-            answer as a rule.
+            <code>glm-5.3-flash</code> through the harness on 2026-12-13.  A
+            person follows the site instructions, installs Yeah into a clean
+            Emacs, opens a project, and asks the agent for an interactive
+            Conway's Game of Life -- a single file, no libraries, no build
+            step.  Emacs runs on a virtual display, so the pictures are the
+            editor as the person sees it.  Every tool that changes the world
+            goes through a permission prompt; the person answers it, and the
+            harness keeps the answer as a rule.  The first attempt of this
+            run died of the first GLM account's weekly budget mid-sentence;
+            the third account finished it.
           </p>
 
           <div class="shots">
@@ -850,7 +852,7 @@
                 <img class="shot__img" src="assets/screenshots/02-yeah-open.png"
                      alt="A fresh Yeah session opens the composer first: the task is typed in, and the session sits beside it.">
               </a>
-              <figcaption class="shot__caption"><span class="face-comment">;; 2</span> <code>M-x yeah-attached</code> opens the session — and a fresh one starts in the composer: the input is the first thing on the screen, the task typed in. The header line names the placement, the profile and the model.</figcaption>
+              <figcaption class="shot__caption"><span class="face-comment">;; 2</span> <code>M-x yeah-attached</code> opens the session — and a fresh one starts in the composer: the input is the first thing on the screen, the task typed in. The composer draws a display-only frame around the prompt (<code>the-composer-shows-its-own-frame</code>, wave i104), so what the person copies keeps its own shape.</figcaption>
             </figure>
 
             <figure class="shot">
@@ -858,7 +860,7 @@
                 <img class="shot__img" src="assets/screenshots/03-yeah-prompt.png"
                      alt="The Yeah buffer showing the user's prompt; the bookkeeping of the run is dim one-liners.">
               </a>
-              <figcaption class="shot__caption"><span class="face-comment">;; 3</span> Typed in the composer, sent with <code>C-c C-c</code>: the prompt lands in the journal, and the machinery of the run reads as dim one-liners, not Lisp. <code>v</code> flips to the journal view with every block.</figcaption>
+              <figcaption class="shot__caption"><span class="face-comment">;; 3</span> Typed in the composer, sent with <code>C-c C-c</code>: the prompt lands in the journal, and the machinery of the run reads as dim one-liners, not Lisp. The header line is the identity — brand, title, view, the one hint that opens the menu — and it fits the width it is asked to fit: a header that measured 202 columns in the worst case now fits 80 (<code>check-the-header-fits-the-window-and-keeps-the-hints.el</code>, green 2026-12-13).</figcaption>
             </figure>
 
             <figure class="shot">
@@ -866,15 +868,7 @@
                 <img class="shot__img" src="assets/screenshots/04-yeah-approval.png"
                      alt="The approval opens beside the session and asks the person to allow a write.">
               </a>
-              <figcaption class="shot__caption"><span class="face-comment">;; 4</span> A write needs a person: the approval opens beside the session, names the resource and shows what would land on disk. <code>s</code> allows it for the session.</figcaption>
-            </figure>
-
-            <figure class="shot">
-              <a class="shot__open" href="assets/screenshots/05-yeah-approved.png" title="Open at full size">
-                <img class="shot__img" src="assets/screenshots/05-yeah-approved.png"
-                     alt="The run after the approval: the write landed, the reasoning streams by, and a model that reports instead of acting gets a nudge.">
-              </a>
-              <figcaption class="shot__caption"><span class="face-comment">;; 5</span> The run after the approval: the write landed, the reasoning streams by — and a model that reports instead of acting gets a nudge back to the tools.</figcaption>
+              <figcaption class="shot__caption"><span class="face-comment">;; 4</span> A tool that changes the world needs a person: the approval opens beside the session, names the risk the tool declares (<code>risk: read</code> — an undeclared risk reads <code>unknown</code>, never safe), prints its arguments as <code>key: value</code> lines and offers every kernel answer as a button beside its key.</figcaption>
             </figure>
 
             <figure class="shot">
@@ -882,7 +876,15 @@
                 <img class="shot__img" src="assets/screenshots/06-yeah-work.png"
                      alt="The journal view of the same session: every request, every tool result, append-only.">
               </a>
-              <figcaption class="shot__caption"><span class="face-comment">;; 6</span> The journal view, <code>v</code>: every request, every tool result of the run, append-only — the verification reads as data, not prose.</figcaption>
+              <figcaption class="shot__caption"><span class="face-comment">;; 5</span> The journal view, <code>v</code>: every request, every tool result of the run, append-only — the verification reads as data, not prose. The header names the view it is showing, so a person always knows which projection of the journal is on the screen.</figcaption>
+            </figure>
+
+            <figure class="shot">
+              <a class="shot__open" href="assets/screenshots/06-yeah-work.png" title="Open at full size">
+                <img class="shot__img" src="assets/screenshots/06-yeah-work.png"
+                     alt="The journal view of the same session: every request, every tool result, append-only.">
+              </a>
+              <figcaption class="shot__caption"><span class="face-comment">;; 6</span> The journal view, <code>v</code>: every request, every tool result of the run, append-only — the verification reads as data, not prose. The header names the view it is showing, so a person always knows which projection of the journal is on the screen.</figcaption>
             </figure>
 
             <figure class="shot">
@@ -890,19 +892,27 @@
                 <img class="shot__img" src="assets/screenshots/07-yeah-final.png"
                      alt="The Yeah session completed next to the produced index.html.">
               </a>
-              <figcaption class="shot__caption"><span class="face-comment">;; 7</span> The turn ends <em>completed</em>; the produced <code>index.html</code> sits in the other window.</figcaption>
+              <figcaption class="shot__caption"><span class="face-comment">;; 6</span> The turn ends <em>completed</em>: the pulse reads <code>completed · glm-5.3-flash · 16K in / 3.9K out</code>, and the produced <code>index.html</code> sits in the other window.</figcaption>
+            </figure>
+
+            <figure class="shot">
+              <a class="shot__open" href="assets/screenshots/08-yeah-sidebar.png" title="Open at full size">
+                <img class="shot__img" src="assets/screenshots/08-yeah-sidebar.png"
+                     alt="The sidebar beside the transcript: the session of the project, marked as the one the journal reads.">
+              </a>
+              <figcaption class="shot__caption"><span class="face-comment">;; 7</span> The sidebar, <code>l</code>: the sessions of the project beside the transcript, the session this journal reads marked <code>»</code>. <code>RET</code> opens, <code>g</code> refreshes, <code>q</code> closes — and no timer polls anything. The journals of the product live in the data home of Yeah, not in the project tree; the sidebar looks there (<code>the-sidebar-lists-the-sessions-of-the-project</code>, amended in wave i106 — the live run caught the sidebar reading <code>sessions 0</code> beside a finished session).</figcaption>
             </figure>
 
             <figure class="shot shot--wide">
-              <a class="shot__open" href="assets/screenshots/08-site-preview.png" title="Open at full size">
-                <img class="shot__img" src="assets/screenshots/08-site-preview.png"
-                     alt="The produced page rendered in a browser: a dark canvas Game of Life, the Step, Run, Pause, Clear and Random buttons, and the generation counter.">
+              <a class="shot__open" href="assets/screenshots/09-site-preview.png" title="Open at full size">
+                <img class="shot__img" src="assets/screenshots/09-site-preview.png"
+                     alt="The site itself, rendered in a browser: the page you are reading.">
               </a>
               <figcaption class="shot__caption"><span class="face-comment">;; 8</span> The page the session wrote, rendered: a canvas Game of Life, a glider alive on load, the controls and the generation counter.</figcaption>
             </figure>
           </div>
 
-          <p class="note"><span class="face-comment">;;</span> The harness records every step as an append-only event. The pictures above are frames of that journal as the editor shows it; the full run lives in the session log of the project.</p>
+          <p class="note"><span class="face-comment">;;</span> The harness records every step as an append-only event. The pictures above are frames of that journal as the editor shows it; the frames are re-shot whenever the rendering moves — a commit that touches it makes every older frame a picture of a visual the code no longer carries (<code>the-site-frames-show-the-current-visual</code>).</p>
         </div>
 
         <div class="mode-line mode-line--inactive">

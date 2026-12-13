@@ -641,6 +641,24 @@ records).  The open work, in order:
   `the-sidebar-names-its-keys-within-its-width` -- green in 0.44 s,
   each control red by its own assertion (the deleted binding, the
   widened hint).
+  **The sidebar of the product finds its journals (2026-12-13, wave
+  i106).**  The live demonstration of the day -- resumed on the third
+  GLM account after the first ran out of its weekly budget mid-run --
+  produced the sidebar frame, and the frame honestly showed `sessions
+  0` beside a session that had just finished.  The reading found the
+  defect: the sidebar took the project root, and the journals of the
+  product live in the data home (`projects/<hash>/sessions` of
+  `yeah-data-home`), so the sidebar of a product journal could never
+  list a session.  The wave resolves the durable directory in the
+  sidebar -- a root that carries a literal `sessions/` stays a session
+  root, anything else asks the product -- and the note of the current
+  session resolves the same way.  The claim's falsifier names the
+  defect and its control removes the resolution; the check gained the
+  product scenario with the product's directory function stubbed.  The
+  frames of the site are of the live run again, and the demo script
+  gained the sidebar frame (08) and the renumbered preview (09).
+  Claim: `the-sidebar-lists-the-sessions-of-the-project` (amended) --
+  green in 0.37 s, the control red by its own assertion.
   **The road of progress notes (2026-12-11, wave i91).**  The tool
   `say` gives the model the road the other agents have: one short
   sentence about the progress of the run, in the language of the

@@ -69,6 +69,23 @@ Interactive use leaves it nil and opens through `yeah-product'.")
    ((memq state '(error unfinished cancelled)) 'yeah-faces-warning)
    (t 'yeah-faces-metadata)))
 
+(defun yeah-sidebar--session-root (root)
+  "Return the durable session directory of ROOT.
+The journals of a project live in the `sessions/' directory of the
+durable root.  The product stores the journals of a project in its data
+home --
+`projects/<hash>/' of `yeah-data-home' -- not in the project tree,
+and a sidebar that looks under the project lists nothing: the live
+run of 2026-12-13 showed `sessions 0' beside a session that had just
+finished.  A root that already carries a literal `sessions/' is a
+session root and is returned unchanged; anything else asks the
+product for the durable directory, when the product is loaded."
+  (if (file-directory-p (expand-file-name "sessions" root))
+      root
+    (if (fboundp 'yeah-product-session-root)
+        (yeah-product-session-root root)
+      root)))
+
 (defun yeah-sidebar--line (session current-p)
   "Return one sidebar line for SESSION.
 CURRENT-P marks the session the journal is reading."
@@ -157,12 +174,13 @@ and on `g' -- never on a timer."
   (let ((window (yeah-sidebar--window)))
     (if (window-live-p window)
         (delete-window window)
-      (let* ((root (or root
+      (let* ((raw (or root
                        (bound-and-true-p yeah-product--root)
                        (when (fboundp 'project-current)
                          (when-let* ((project (project-current nil default-directory)))
                            (project-root project)))
                        default-directory))
+             (root (yeah-sidebar--session-root raw))
              (buffer (yeah-sidebar--buffer root))
              (count 0))
         (with-current-buffer buffer
@@ -185,7 +203,9 @@ stays closed -- navigation follows the person, not the other way."
   (when-let* ((buffer (get-buffer "*Yeah Sidebar*")))
     (with-current-buffer buffer
       (setq yeah-sidebar--current id)
-      (when (and root (equal yeah-sidebar--root (expand-file-name root)))
+      (when (and root (not (string-empty-p root))
+                 (equal yeah-sidebar--root
+                        (expand-file-name (yeah-sidebar--session-root root))))
         (yeah-sidebar--render buffer)
         (force-mode-line-update)))))
 
