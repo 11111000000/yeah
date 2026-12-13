@@ -18,7 +18,7 @@
 ;; cut.
 ;;
 ;; Control (must answer exit 1):
-;;   sed -i 's/yeah-acp--self-discipline-text/yeah-acp--removed-discipline-text/' lib/yeah-acp.el
+;;   sed -i 's/(yeah-acp--self-discipline-text)/(yeah-acp--removed-discipline-text)/' lib/yeah-acp.el
 ;;
 ;; Exit codes: 0 -- the prompt knows the runtime; 1 -- the model is
 ;; sent blind.
