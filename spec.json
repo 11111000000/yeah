@@ -10036,6 +10036,88 @@
       "register": "fact",
       "control": "sed -i '/tab--site/d' site/journal/index.html",
       "waiver": null
+    },
+{
+          "id": "a-finish-in-a-batch-without-a-message-is-refused",
+          "text": "a batch that carries `finish' beside any other call is judged by the delivery guard exactly as a lone finish is: without message text it is refused with the truth about the missing words, and the run completes only after the words travel the message channel.  The live session of session-2-885f36 (2026-12-13) sent todo_update beside finish and the batch slid past a guard that knew only the lone finish",
+          "scope": [
+                "lib/yeah-turn.el",
+                "tests/unit/test-yeah-turn-batch-finish.el",
+                "tests/checks/check-a-finish-in-a-batch-without-a-message-is-refused.el"
+          ],
+          "source": null,
+          "owner": "p.b.kosov@yandex.ru",
+          "risk": "medium",
+          "status": "active",
+          "archived": false,
+          "risks": [],
+          "requirements": [
+                {
+                      "kind": "verifier",
+                      "spec": "./scripts/dev ert tests/unit/test-yeah-turn-batch-finish.el"
+                },
+                {
+                      "kind": "verifier",
+                      "spec": "./scripts/dev check tests/checks/check-a-finish-in-a-batch-without-a-message-is-refused.el"
+                }
+          ],
+          "falsifier": "a batch that carries finish beside another tool ends the run over a summary while no assistant-message record of the run holds the answer",
+          "register": "fact",
+          "control": "sed -i 's/(yeah-turn--batch-carries-finish-p new)/nil/' lib/yeah-turn.el",
+          "waiver": null
+    },
+{
+          "id": "a-finish-without-words-or-thinking-is-refused",
+          "text": "the first refusal of the delivery guard fires whenever the run ends without words -- thinking or no thinking -- and the threshold of `yeah-turn-delivery-thinking-min-chars' gates only the synthesis ladder, so the kernel never delivers a short planning fragment as the answer.  The live session of session-2-885f36 (2026-12-13) accepted a silent finish and delivered a planning fragment of 133 characters through the unguarded ladder",
+          "scope": [
+                "lib/yeah-turn.el",
+                "tests/unit/test-yeah-turn-batch-finish.el",
+                "tests/checks/check-a-finish-without-words-or-thinking-is-refused.el"
+          ],
+          "source": null,
+          "owner": "p.b.kosov@yandex.ru",
+          "risk": "medium",
+          "status": "active",
+          "archived": false,
+          "risks": [],
+          "requirements": [
+                {
+                      "kind": "verifier",
+                      "spec": "./scripts/dev ert tests/unit/test-yeah-turn-batch-finish.el"
+                },
+                {
+                      "kind": "verifier",
+                      "spec": "./scripts/dev check tests/checks/check-a-finish-without-words-or-thinking-is-refused.el"
+                }
+          ],
+          "falsifier": "a finish with a summary, no message text, and no final block of the thinking ends the run as completed, or the kernel delivers a fragment shorter than the thinking threshold as the message",
+          "register": "fact",
+          "control": "sed -i 's/(not (yeah-turn--delivered-text-p turn))/(and (not (yeah-turn--delivered-text-p turn)) (>= (length (yeah-turn--final-thinking turn)) 512))/' lib/yeah-turn.el",
+          "waiver": null
+    },
+{
+          "id": "the-budget-nudge-names-the-message-channel",
+          "text": "the four texts the budgets speak when they wrap the run up -- the output warning, the tasks-done demand, the calls report and the output report -- name the text of the message as the channel of the answer and never teach the model to put the answer into the summary of `finish'.  The live session of session-2-885f36 obeyed the old wording twice and the answer stayed in the summary",
+          "scope": [
+                "lib/yeah-turn.el",
+                "tests/unit/test-yeah-turn-batch-finish.el"
+          ],
+          "source": null,
+          "owner": "p.b.kosov@yandex.ru",
+          "risk": "low",
+          "status": "active",
+          "archived": false,
+          "risks": [],
+          "requirements": [
+                {
+                      "kind": "verifier",
+                      "spec": "./scripts/dev ert tests/unit/test-yeah-turn-batch-finish.el"
+                }
+          ],
+          "falsifier": "a budget nudge tells the model to call `finish' with a summary of what was established instead of writing the answer as the message",
+          "register": "fact",
+          "control": "sed -i 's/the text of your message/the summary of the run/' lib/yeah-turn.el",
+          "waiver": null
     }
   ]
 }

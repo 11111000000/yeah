@@ -659,6 +659,26 @@ records).  The open work, in order:
   gained the sidebar frame (08) and the renumbered preview (09).
   Claim: `the-sidebar-lists-the-sessions-of-the-project` (amended) --
   green in 0.37 s, the control red by its own assertion.
+  **The guard judges every batch, and silence cannot end a run
+  (2026-12-13, wave i106).**  The reading of session-2-885f36 -- the
+  session the person named "Познай себя" -- found its own answer lost
+  three times and proved each loss in the journal.  Turn 9 sent
+  `todo_update` beside `finish` and the batch slid past a guard that
+  knew only the lone finish; turn 6 ended a finish without words and
+  without thinking because the threshold of the thinking stood on the
+  guard's entry; turns 1 and 9 obeyed budget nudges that taught the
+  model to put the answer into the summary.  The wave makes the guard
+  judge every batch that carries `finish`, fires the first refusal
+  whenever the run ends without words, keeps the thinking threshold
+  on the synthesis ladder alone (the unguarded ladder once delivered
+  133 planning characters as the answer), rewrites the four budget
+  texts to name the message channel, and lets the refusal offer the
+  summary that already holds the answer.  Claims:
+  `a-finish-in-a-batch-without-a-message-is-refused`,
+  `a-finish-without-words-or-thinking-is-refused`,
+  `the-budget-nudge-names-the-message-channel` -- the unit suite 3/3
+  in 0.3 s, the two checks green in 2.2 s, each control red by its
+  own assertion.
   **The road of progress notes (2026-12-11, wave i91).**  The tool
   `say` gives the model the road the other agents have: one short
   sentence about the progress of the run, in the language of the

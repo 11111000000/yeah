@@ -627,6 +627,25 @@ reading is still open is decided by `docs/PLAN.md` §17.1 (the
   `./scripts/dev check tests/checks/check-the-sidebar-lists-the-sessions-of-the-project.el`
   (green in 0.37 s; the control answers 'the sidebar of a product
   project lists no session from the data home', exit 1).
+  hint -- answers red by its own assertion).- The delivery guard judges every batch, and silence cannot end a run
+  (2026-12-13, wave i106): the reading of session-2-885f36 ("Познай
+  себя") found the session's own answer lost three times and proved
+  each loss in the journal -- a `todo_update` beside `finish` slid
+  past a guard that knew only the lone finish, a silent finish was
+  accepted because the threshold of the thinking stood on the guard's
+  entry, and the budget nudges taught the model to answer in the
+  summary.  The guard now judges every batch that carries `finish`,
+  the first refusal fires whenever the run ends without words, the
+  thinking threshold gates only the synthesis ladder (which once
+  delivered 133 planning characters as the answer), and the four
+  budget texts name the message channel.  Measured by
+  `./scripts/dev ert tests/unit/test-yeah-turn-batch-finish.el` (3
+  tests, green in 0.3 s) and
+  `./scripts/dev check tests/checks/check-a-finish-in-a-batch-without-a-message-is-refused.el tests/checks/check-a-finish-without-words-or-thinking-is-refused.el`
+  (green in 2.2 s; each control -- the batch predicate nilled, the
+  thinking threshold restored, the message phrase replaced -- answers
+  red by its own assertion).
+
 - Ask, steer, cancel, recover, withdrawal, a diff review, an Org export and
   `M-x yeah-doctor`. Icons are optional decoration; every label stays
   readable text without them.
