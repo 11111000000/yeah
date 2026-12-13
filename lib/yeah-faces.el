@@ -73,6 +73,13 @@ display can show the resulting glyph.  With `never', use text alone."
   "Face for successful completion."
   :group 'yeah-faces)
 
+(defface yeah-faces-frame
+  '((t :box (:line-width 1 :style flat-button)))
+  "Face of the display-only frame around an input area.
+The box rides on the face's own foreground: a theme that changes the
+foreground changes the frame with it, and no color is hard-coded."
+  :group 'yeah-faces)
+
 (defface yeah-faces-warning
   '((t :inherit warning))
   "Face for warnings, refusals and interruptions."

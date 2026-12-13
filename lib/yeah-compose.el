@@ -18,9 +18,9 @@
 (require 'ring)
 (require 'subr-x)
 (require 'text-mode)
-(require 'yeah-mode-line)
 (require 'project)
 (require 'yeah-faces)
+(require 'yeah-mode-line)
 
 (defgroup yeah-compose nil
   "Prompt composition for Yeah."
@@ -58,6 +58,22 @@
 
 (defvar-local yeah-compose--context nil
   "Explicit file and buffer context attached to this prompt.")
+
+(defvar-local yeah-compose--frame-overlay nil
+  "The display-only frame around the prompt of this composer.")
+
+(defun yeah-compose--ensure-frame ()
+  "Draw the display-only frame around the prompt of this composer.
+The frame is an overlay, not text: what the person copies keeps its
+own shape, and an erased buffer takes the frame back when this is
+called again (wave i104)."
+  (when (and (derived-mode-p 'yeah-compose-mode)
+             (or (null yeah-compose--frame-overlay)
+                 (not (overlay-buffer yeah-compose--frame-overlay))))
+    (setq yeah-compose--frame-overlay
+          (make-overlay (point-min) (point-max)
+                        nil 'front-advance 'rear-advance))
+    (overlay-put yeah-compose--frame-overlay 'face 'yeah-faces-frame)))
 
 (defvar-local yeah-compose--sent nil
   "Non-nil after this composer has sent its prompt.")
@@ -178,7 +194,8 @@ only what follows it and the mention keeps its marker."
       (let ((next (min (1- (length items)) (1+ index))))
         (setq yeah-compose--history-index next)
         (erase-buffer)
-        (insert (or (yeah-compose--history-nth next) ""))))))
+        (insert (or (yeah-compose--history-nth next) ""))
+        (yeah-compose--ensure-frame)))))
 
 (defun yeah-compose-history-next ()
   "Insert the next prompt from history."
@@ -193,8 +210,9 @@ only what follows it and the mention keeps its marker."
         (erase-buffer)
         (insert (if (< next (length items))
                      (or (yeah-compose--history-nth next) "")
-                   ""))))))
-
+                   ""))
+        (yeah-compose--ensure-frame)))))
+ 
 (defun yeah-compose-prompt ()
   "Return the current prompt text."
   (unless (derived-mode-p 'yeah-compose-mode)
@@ -255,6 +273,7 @@ only what follows it and the mention keeps its marker."
   (setq-local mode-line-format '(:eval (yeah-mode-line-plain "compose")))
   (setq-local comment-start nil)
   (setq-local comment-end nil)
+  (yeah-compose--ensure-frame)
   (visual-line-mode 1)
   (add-hook 'completion-at-point-functions
             #'yeah-compose--completion-at-point nil t)

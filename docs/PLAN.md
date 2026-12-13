@@ -609,6 +609,21 @@ records).  The open work, in order:
   version, the release procedure, the one frame of the site, the gate
   that stops a hanging check, the one run of the method): the weekly
   full run keeps them.
+  **The honest close and the frame of the input (2026-12-13, wave
+  i104).**  The reading that measured the surfaces found a session
+  updated four days ago that still read `running`: the attached
+  driver had no close at all, so a journal closed mid-run ended
+  without a terminal record.  The wave gives the driver a close --
+  closing the journal of a live run cancels the turn and names the
+  reason, the journal ends with a cancel record, and a session that
+  still reads `running` in the list or the sidebar carries "the run
+  may be dead" in the tooltip of its state instead of the lie of
+  liveness.  The composer, the one window that was a naked buffer,
+  draws a display-only frame around its prompt -- an overlay on the
+  semantic face `yeah-faces-frame`, never text the person would copy
+  by accident.  Claims: `the-journal-closes-its-live-run-honestly`,
+  `the-composer-shows-its-own-frame` -- green in 0.6 s, each control
+  red by its own assertion.
   **The road of progress notes (2026-12-11, wave i91).**  The tool
   `say` gives the model the road the other agents have: one short
   sentence about the progress of the run, in the language of the

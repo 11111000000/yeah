@@ -95,8 +95,17 @@ for a new prompt, `s` for steering, the menu (`?`) carries both, and
 `M-x yeah-ask` works from anywhere.  The header line of every journal
 buffer names these keys.
 
-The composer carries the same visual language: the explicit context is
-a pill in its header line (the kind with its icon, the value truncated
+Closing a journal that holds a live run ends the run honestly: the
+attached driver cancels the live turn and names the reason, so the
+journal ends with a cancel record and never reads `running` again.  A
+session that still reads `running` in the list or the sidebar carries
+the question its record cannot answer -- "the run may be dead" -- in
+the tooltip of its state, never the lie of liveness.
+
+The composer carries the same visual language: a display-only frame
+(`yeah-faces-frame`) rides on an overlay around the prompt -- the text
+the person copies keeps its own shape, and an erased buffer takes the
+frame back; the explicit context is a pill in its header line (the kind with its icon, the value truncated
 into a tooltip), and an `@`-mention in the prompt text completes to the
 files of the project and the live buffers (`C-M-i`, bounded at two
 hundred candidates).  The completion replaces only what follows the

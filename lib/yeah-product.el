@@ -213,6 +213,13 @@ PROFILE and ROOT enrich the session metadata without changing the journal."
    :export (lambda (callback)
              (yeah-product-export)
              (when (functionp callback) (funcall callback t)))
+   :close (lambda ()
+            ;; The journal is the window of the run; when the person
+            ;; closes it while the run is live, the run ends honestly:
+            ;; the cancel record lands in the journal, and the session
+            ;; never reads `running' again (wave i104).
+            (when (yeah-control-active-turn control)
+              (yeah-control-cancel control "the journal closed")))
    :capabilities '(:ask :steer :cancel :export)))
 
 (defun yeah-product-render (&optional buffer)
