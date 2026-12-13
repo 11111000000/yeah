@@ -1800,6 +1800,40 @@ block, as in `yeah-turn--final-thinking'."
          (not (string-match-p "[.!?…][ \t\n]*\\'"
                               (substring road 0 reset-point))))))
 
+(defun yeah-turn--strip-latin-head (text)
+  "Return TEXT without the Latin planning sentences at its head.
+The planning may fuse with the answer inside one paragraph: the live
+session of 2026-12-13 (session-4-f960f0) delivered \"Then finish with
+a short summary in Russian (the run report).Автопортрет...\" -- the
+English sentence and the Cyrillic answer in one block, no blank line
+between them, so the walk of the paragraphs held the planning and the
+answer together.  Leading sentences whose letters are mostly Latin
+are cut while a Cyrillic-dominant suffix of at least
+`yeah-turn-delivery-min-text-chars' characters remains; a text whose
+head is not Latin planning keeps its shape, and the delivery never
+loses words it cannot classify."
+  (let ((cut 0)
+        (tries 0)
+        (result text)
+        (keep-going t))
+    (while (and keep-going (< tries 6))
+      (setq tries (1+ tries))
+      (if (not (string-match "\\`[^.!?…\n]*[.!?…][ \t\n]*" result))
+          (setq keep-going nil)
+        (let* ((sentence (substring result 0 (match-end 0)))
+               (rest (substring result (match-end 0)))
+               (share (yeah-turn--cyrillic-share sentence)))
+          (if (and (< share 0.3)
+                   (>= (length rest)
+                       (max 1 yeah-turn-delivery-min-text-chars))
+                   (>= (yeah-turn--cyrillic-share rest) 0.5))
+              (setq cut (+ cut (match-end 0))
+                    result rest)
+            (setq keep-going nil)))))
+    (if (> cut 0)
+        (substring text cut)
+      text)))
+
 (defun yeah-turn--composed-answer (turn &optional skip-tool-call-id)
   "Return the final thinking of TURN as the answer, cleaned for delivery.
 Optional SKIP-TOOL-CALL-ID names the tool result that does not reset
@@ -1846,7 +1880,7 @@ never loses words it cannot classify."
     (if (and heading
              (>= (length answer)
                  (max 1 yeah-turn-delivery-thinking-min-chars)))
-        answer
+        (yeah-turn--strip-latin-head answer)
       ;; No heading to anchor on: walk the paragraphs from the end and
       ;; hold the suffix whose letters are mostly Cyrillic.  The first
       ;; paragraph that breaks the run is where the planning stopped,
@@ -1863,10 +1897,11 @@ never loses words it cannot classify."
           (setq run (cons (car rev) run))
           (setq rev (cdr rev)))
         (if run
-            (apply #'concat
-                   (car run)
-                   (mapcar (lambda (paragraph) (concat "\n\n" paragraph))
-                           (cdr run)))
+            (yeah-turn--strip-latin-head
+             (apply #'concat
+                    (car run)
+                    (mapcar (lambda (paragraph) (concat "\n\n" paragraph))
+                            (cdr run))))
           text)))))
 
 (defun yeah-turn--thinking-bottom-p (turn)

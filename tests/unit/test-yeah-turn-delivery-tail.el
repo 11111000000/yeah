@@ -169,3 +169,25 @@ closing paragraph out of the answer entirely."
 
 (provide 'test-yeah-turn-delivery-tail)
 ;;; test-yeah-turn-delivery-tail.el ends here
+
+(ert-deftest yeah-delivery-tail-strips-the-fused-latin-planning-head ()
+  "Planning may fuse with the answer inside one paragraph: the live
+session of 2026-12-13 (session-4-f960f0) delivered \"Then finish with
+a short summary in Russian (the run report).Автопортрет...\" -- the
+English sentence and the Cyrillic body without a blank line between.
+The cleaner cuts the Latin sentence and delivers from the Cyrillic
+answer (wave i112)."
+  (let* ((root (make-temp-file "yeah-dtail-fused-" t))
+         (session (yeah-session-open "session-dtail-fused" root))
+         (turn (yeah-turn--make :session session :id "t-fused"))
+         (raw "Then finish with a short summary in Russian (the run report).Автопортрет, составленный по показаниям приборов — всё ниже прочитано из журнала этой сессии. Кто говорит: ум zai_3. Ответ готов и длиннее порога обрывков, чтобы доставка состоялась с первого запроса."))
+    (unwind-protect
+        (progn
+          (yeah-turn--write-reasoning-seen turn raw)
+          (yeah-turn--flush-reasoning turn)
+          (let ((delivered (yeah-turn--composed-answer turn)))
+            (should (string-prefix-p "Автопортрет" delivered))
+            (should-not (string-match-p "Then finish" delivered))
+            (should (>= (length delivered)
+                        yeah-turn-delivery-min-text-chars))))
+      (ignore-errors (delete-directory root t)))))
