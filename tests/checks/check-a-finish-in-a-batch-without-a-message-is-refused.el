@@ -1,0 +1,129 @@
+;;; check-a-finish-in-a-batch-without-a-message-is-refused.el --- the batch faces the guard -*- lexical-binding: t; no-byte-compile: t -*-
+;;
+;; Copyright (C) 2026  Petr Kosov
+;;
+;; This file is part of Yeah.
+
+;;; Commentary:
+;;
+;; The live session of 2026-12-13 (session-2-885f36) sent
+;; `todo_update' beside `finish' in one batch, the delivery guard knew
+;; only the lone finish, and the run ended over an answer that lived
+;; in the reasoning -- the person read a report instead of the answer.
+;; This check holds the repair of wave i105: a batch that carries
+;; `finish' and no message text is refused, the refusal is on the
+;; record, and the run completes only after the words travel the
+;; message channel.
+;;
+;; The verdict is decided by construction: the control replaces the
+;; batch predicate with the lone-finish one, and the check then fails
+;; by its own assertion, because the batch slides through and no
+;; refusal is recorded.
+;;
+;; Control (must answer exit 1):
+;;   sed -i 's/(yeah-turn--batch-carries-finish-p new)/nil/' lib/yeah-turn.el
+;;
+;; Exit codes: 0 -- the batch is refused until the words are written;
+;; 1 -- a batch ended the run in silence.
+
+;;; Code:
+
+(require 'cl-lib)
+(require 'yeah-perm)
+(require 'yeah-session)
+(require 'yeah-tools)
+(require 'yeah-turn)
+
+(defun yeah-check--batch-transport ()
+  "Return a transport that plays the live session's shape.
+The first ask sends the tidy-up tool beside the finish and no words;
+the second ask writes the answer as the message; the third ask ends
+the run with a finish that follows the delivered words."
+  (let ((asks 0))
+    (lambda (_prompt callback)
+      (setq asks (1+ asks))
+      (cond
+       ((= asks 1)
+        (funcall callback
+                 (list 'tool-call
+                       (list (list :name "probe")
+                             (list)
+                             nil)
+                       (list (list :name "finish")
+                             (list "the summary claims the answer")
+                             nil))))
+       ((= asks 2)
+        (funcall callback
+                 "Вот полный ответ человеку, длиннее тридцати двух знаков."))
+       (t
+        (funcall callback
+                 (list 'tool-call
+                       (list (list :name "finish")
+                             (list "a short report of the run")
+                             nil))))))))
+
+(defun yeah-check--records (root name)
+  "Return the records of the log of session NAME under ROOT."
+  (with-temp-buffer
+    (insert-file-contents (expand-file-name (format "sessions/%s.jsonl" name) root))
+    (mapcar (lambda (line) (json-parse-string line :object-type 'plist))
+            (split-string (buffer-string) "\n" t))))
+
+(defun yeah-check--some-record (records type)
+  "Return the first record of TYPE in RECORDS, or nil."
+  (cl-find-if (lambda (record) (equal type (plist-get record :type))) records))
+
+(defun yeah-check--wait-for (predicate &optional timeout)
+  "Wait until PREDICATE holds, up to TIMEOUT seconds."
+  (let ((deadline (+ (float-time) (or timeout 20))))
+    (while (and (not (funcall predicate)) (< (float-time) deadline))
+      (accept-process-output nil 0.05))
+    (funcall predicate)))
+
+(let* ((root (make-temp-file "yeah-batch-refusal" t))
+       (failures nil)
+       (turn nil))
+  (yeah-tools-register
+   (list :name "probe" :description "A tool that runs." :input nil
+         :handler (lambda () "the probe ran")))
+  (yeah-perm-rules-reset-for-test)
+  (yeah-perm-rules-add (yeah-perm-rule-make "probe" "*" 'allow))
+  (unwind-protect
+      (progn
+        (setq turn (yeah-turn-run (yeah-session-open "batch-refusal" root)
+                                  "answer the person"
+                                  (yeah-check--batch-transport)
+                                  nil 60000 3))
+        (yeah-check--wait-for (lambda () (yeah-turn-done turn)))
+        (unless (eq 'completed (yeah-turn-state turn))
+          (push (format "the run ended in %S: the ladder of the refusal must deliver the words"
+                        (yeah-turn-state turn))
+                failures))
+        (let ((records (yeah-check--records root "batch-refusal")))
+          (let ((refusal (cl-find-if
+                          (lambda (record)
+                            (and (equal "finish" (plist-get record :tool))
+                                 (eq (plist-get record :ok) :false)
+                                 (string-match-p "The person has received no answer text"
+                                                 (or (plist-get record :payload) ""))))
+                          records)))
+            (unless refusal
+              (push "the refused finish of the batch is not in the log: the batch slid through the guard"
+                    failures)))
+          (let ((message (cl-find-if
+                          (lambda (record)
+                            (and (equal "assistant-message" (plist-get record :type))
+                                 (>= (length (or (plist-get record :payload) ""))
+                                     yeah-turn-delivery-min-text-chars)))
+                          records)))
+            (unless message
+              (push "the words of the answer never reached the message channel" failures)))))
+    (yeah-tools-unregister "probe")
+    (ignore-errors (delete-directory root t)))
+  (dolist (failure failures)
+    (message "batch-refusal: %s" failure))
+  (if failures
+      (kill-emacs 1)
+    (kill-emacs 0)))
+
+;;; check-a-finish-in-a-batch-without-a-message-is-refused.el ends here
