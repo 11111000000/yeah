@@ -278,6 +278,13 @@ run_checks() {
 }
 
 case "$cmd" in
+  wave-next)
+    # The next free wave number: the working tree plus the wave stubs
+    # of every local branch.  Claim the number by committing the stub
+    # at once; a collision at the merge is resolved by renumbering.
+    sh scripts/lib/wave-next.sh "$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+    ;;
+
   help|--help|-h)
     cat <<'EOF'
 scripts/dev — Yeah development wrapper
@@ -301,6 +308,8 @@ Subcommands:
   gate-fast             — the gate of the development loop: only the changed
                           claims, one attempt, five minutes, every line
                           stamped with the time it arrived
+  wave-next             — the next free wave number (the working tree plus
+                          the wave stubs of every local branch)
   help                  — this text
 
 Exit codes:
