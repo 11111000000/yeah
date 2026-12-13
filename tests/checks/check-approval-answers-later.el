@@ -97,7 +97,8 @@ BODY is called with a function that says how many times the tool ran."
                       60000 0)))
                 (should (member "permission-request" seen))
                 (should-not (member "permission-decision" seen))
-                (should (equal '("header" "user-message" "tool-request"
+                (should (equal '("header" "user-message" "turn-start"
+                                 "request-started" "tool-request"
                                  "permission-request")
                                seen))
                 (should (yeah-turn-done turn))
