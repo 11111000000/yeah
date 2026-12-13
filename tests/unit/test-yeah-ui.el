@@ -341,3 +341,20 @@ shows the run as finished."
     (should (eq :event (plist-get block :kind)))
     (should (equal (plist-get block :text) "frobnicate event"))
     (should-not (string-match-p "mystery" (plist-get block :text)))))
+
+(ert-deftest yeah-ui-a-session-title-is-a-line-not-a-prompt ()
+  "A session without a title names itself by the first line of the
+person's first words, not by the whole prompt."
+  (let* ((view (yeah-ui-view
+                (list (list :type "user-message" :id 1
+                            :payload "Первый абзац названия.\n\nДальше идёт очень длинное тело запроса, которое не должно попадать в заголовок сессии."))))
+         (title (plist-get (plist-get view :session) :title)))
+    (should (equal title "Первый абзац названия."))))
+
+(ert-deftest yeah-ui-a-long-first-line-is-cut-to-sixty-columns ()
+  (let* ((view (yeah-ui-view
+                (list (list :type "user-message" :id 1
+                            :payload (make-string 200 ?x)))))
+         (title (plist-get (plist-get view :session) :title)))
+    (should (<= (string-width title) 60))
+    (should (string-suffix-p "…" title))))

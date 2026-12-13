@@ -1,0 +1,43 @@
+{
+  "id": "wave-i103",
+  "title": "the surfaces of a session: the header fits, the mode line names the run, the sidebar navigates",
+  "intent": "The screenshots of 2026-12-13 read the live interface as a person sees it and found one disease behind three symptoms: every fact of a session was printed on one horizontal strip.  The header of a journal measured 126 columns on a real session (wave42-1) and 202 columns in the worst case, while the windows people read are 80 to 120 columns -- the key hints fell off the right edge first, the usage showed raw token counts, the mode line was the default Emacs one with no state, model or usage, and the sessions of a project lived only in a separate window that competed with the transcript.  The wave divides the projection into three surfaces, each with one job: the header line is the identity (brand, short title, current view, the menu hint, metadata in the tooltip) and fits the width it is asked to fit; the mode line is the pulse (the live indicator with its elapsed time, the state, the model, the token usage in human units); the sidebar is the navigation (a side window with the sessions of the project, their state and recency, the marker of the current session, RET to open, g to refresh, q to close, and never a poll).  A session's name becomes the first line of its first prompt, at most sixty columns, not the whole prompt.",
+  "made_by": "codex",
+  "claims": [
+    "the-header-fits-the-window-and-keeps-the-hints",
+    "the-mode-line-names-the-run",
+    "the-sidebar-lists-the-sessions-of-the-project"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-header-fits-the-window-and-keeps-the-hints.el",
+    "./scripts/dev check tests/checks/check-the-mode-line-names-the-run.el",
+    "./scripts/dev check tests/checks/check-the-sidebar-lists-the-sessions-of-the-project.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "touches": [
+    "lib/yeah-journal.el",
+    "lib/yeah-mode-line.el",
+    "lib/yeah-sidebar.el",
+    "lib/yeah-session-list.el",
+    "lib/yeah-ui.el",
+    "lib/yeah-compose.el",
+    "lib/yeah-approval-ui.el",
+    "tests/unit/test-yeah-journal.el",
+    "tests/unit/test-yeah-sidebar.el",
+    "tests/unit/test-yeah-session-list.el",
+    "tests/unit/test-yeah-ui.el",
+    "tests/checks/check-the-header-fits-the-window-and-keeps-the-hints.el",
+    "tests/checks/check-the-mode-line-names-the-run.el",
+    "tests/checks/check-the-sidebar-lists-the-sessions-of-the-project.el",
+    "docs/UI-VIEWS.md",
+    "docs/STATUS.md",
+    "docs/PLAN.md",
+    "spec.json",
+    "waves/wave-i103.json"
+  ],
+  "objection": "The first objection: truncation hides information, and a header that hides is a header that lies.  The answer: nothing is hidden -- the metadata the header printed as columns rides in the tooltip of the title, the pulse rides in the mode line below, and the check holds the menu hint and the view name at every usable width; what the wave removes is not the information but the claim that one strip can hold all of it.  The second objection: the sidebar is the agent-pattern feature Emacs does not need.  The answer: Emacs has had the shape all along -- a side window is a native Emacs frame, the list is keyboard-first, and the sidebar steals no column from the transcript; the familiarity is for the person, the mechanism is Emacs.  The third objection: nine claims went dormant to hold the map budget.  The answer: they went dormant by the recorded practice of b777cc2, each with a reason, reversible in git, and the weekly full run keeps their evidence while the fast map holds the budget of 50.",
+  "note": "Measurements (2026-12-13).  The three checks answer green in 804 ms together; the controls answer red by their own assertions: the width ignored makes the header wider than 80 and 40 columns, the state frozen to idle loses the state of a running and a completed journal, the render turned to a no-op leaves the sidebar with no sessions, no marker and no opener.  The unit suite answers 758 of 758 green in 21 s and byte-compile-all is clean.  The header of the wave42-1 session, measured with string-width before the wave at 126 columns, now renders within the width it is asked to fit; the worst case measured at 202 columns before the wave now fits 80 and 40.",
+  "refuted_by": [],
+  "commitment": []
+}

@@ -554,12 +554,23 @@ key."
                      :text text))
     (when (and (eq kind :user)
                (not (plist-get (yeah-ui--projection-session projection) :title)))
-      (setf (plist-get (yeah-ui--projection-session projection) :title) text))
+      (setf (plist-get (yeah-ui--projection-session projection) :title)
+            (yeah-ui--short-title text)))
     (yeah-ui--close-activity projection)
     (setf (yeah-ui--projection-state projection)
           (if (eq kind :assistant) 'completed 'running))
     (when (eq kind :user)
       (setf (yeah-ui--projection-error projection) nil))))
+
+(defun yeah-ui--short-title (text)
+  "Return the first line of TEXT as a session title.
+A session's name is a line, not a whole prompt: the first line of
+the person's words, trimmed, at most sixty columns."
+  (let* ((string (format "%s" (or text "")))
+         (first (if (string-match "\\`\\([^\n]*\\)" string)
+                    (match-string 1 string)
+                  string)))
+    (truncate-string-to-width (string-trim first) 60 nil nil "…")))
 
 (defun yeah-ui--simple-event (projection record index kind fields state)
   "Add a block of KIND with FIELDS for RECORD at INDEX into PROJECTION.

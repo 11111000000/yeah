@@ -80,41 +80,57 @@
         (with-current-buffer (yeah-journal-buffer journal)
           (should (string-match-p "Not finished" (buffer-string)))
           (should (string-match-p "the nudge budget was spent" (buffer-string)))
-          (should (string-match-p "unfinished" (format "%s" header-line-format))))
+          (should (string-match-p "unfinished"
+                                  (format "%s" (yeah-journal--mode-line)))))
       (yeah-journal-close journal))))
 
-(ert-deftest yeah-journal-header-keeps-status-before-long-metadata ()
+(ert-deftest yeah-journal-header-fits-and-the-mode-line-carries-the-pulse ()
+  "The header names the session and fits the window; the mode line
+names the run."
   (let* ((project "Очень-длинный-путь-проекта-который-не-помещается-в-окне")
-         (view (list :session (list :title "Очень длинное название сессии"
+         (view (list :session (list :title (make-string 120 ?З)
                                     :project project
                                     :placement "attached"
                                     :profile "build"
                                     :model "provider/model-with-a-long-name")
-                     :status (list :state "running")
-                     :usage (list :input nil :output nil :reported-p nil)))
-         (header (yeah-journal--header view))
-         (project-part
-          (seq-find (lambda (part)
-                      (eq (get-text-property 0 'face part) 'dired-header))
-                    header))
-         (state-index
-          (cl-position-if (lambda (part)
-                            (eq (get-text-property 0 'face part) 'mode-line))
-                          header))
-         (project-index
-          (cl-position-if (lambda (part)
-                            (eq (get-text-property 0 'face part) 'dired-header))
-                          header)))
-    (should project-part)
-    (should (< state-index project-index))
-    (should (string-suffix-p "…" (substring-no-properties project-part)))
-    (should (equal project (get-text-property 0 'help-echo project-part)))
+                     :status (list :state 'running)
+                     :usage (list :input 1719980 :output 527244 :reported-p t)))
+         (header (yeah-journal--header view 80))
+         (header-text
+          (mapconcat (lambda (part)
+                       (if (stringp part) (substring-no-properties part) ""))
+                     header ""))
+         (mode-line (yeah-mode-line-journal view)))
+    ;; the header fits the width it was asked to fit
+    (should (<= (string-width header-text) 80))
+    ;; the identity and the menu hint survive
+    (should (string-match-p "Yeah" header-text))
+    (should (string-match-p "chat" header-text))
+    (should (string-match-p "? menu" header-text))
+    (should (string-match-p "…" header-text))
+    (should (string-match-p "З" header-text))
+    ;; the full hints do not fit 80 columns: the short hint rides
+    (should (string-match-p "? menu" header-text))
+    (should-not (string-match-p "a ask" header-text))
+    ;; the pulse rides in the mode line, in human units
     (should (string-match-p "running"
                             (mapconcat (lambda (part)
                                          (if (stringp part)
                                              (substring-no-properties part)
                                            ""))
-                                       header "")))))
+                                       mode-line "")))
+    (should (string-match-p "model-with-a-long-name"
+                            (mapconcat (lambda (part)
+                                         (if (stringp part)
+                                             (substring-no-properties part)
+                                           ""))
+                                       mode-line "")))
+    (should (string-match-p "1.7M in / 527K out"
+                            (mapconcat (lambda (part)
+                                         (if (stringp part)
+                                             (substring-no-properties part)
+                                           ""))
+                                       mode-line "")))))
 
 (ert-deftest yeah-journal-update-preserves-a-reading-place ()
   (let* ((journal (yeah-journal-open
@@ -256,7 +272,13 @@
             (should (string-match-p "\\* User" text))
             (should (string-match-p "\\* Yeah" text)))
           ;; the header names the view and the keys of the input
-          (let ((header (format "%s" header-line-format)))
+          (let ((header
+                 (mapconcat
+                  (lambda (part)
+                    (if (stringp part) (substring-no-properties part) ""))
+                  (yeah-journal--header
+                   (yeah-journal-view (yeah-journal--current)) 120)
+                  "")))
             (should (string-match-p "chat" header))
             (should (string-match-p "a ask" header))
             (should (string-match-p "v view" header))))
@@ -357,7 +379,7 @@ and `v' brings it back in the journal view."
       (yeah-journal-close journal))))
 
 (ert-deftest yeah-journal-a-live-run-shows-an-indicator-and-stops-with-it ()
-  "A live run is announced in the header line and stops when it ends."
+  "A live run is announced in the mode line and stops when it ends."
   (let* ((running
           (list :session (list :title "t" :project "" :placement "attached"
                                :profile "build" :model "m")
@@ -375,13 +397,14 @@ and `v' brings it back in the journal view."
         (with-current-buffer (yeah-journal-buffer journal)
           (should yeah-journal--spinner-timer)
           (yeah-journal--spinner-tick journal)
-          (should-not (equal header-line-format yeah-journal--header-base))
-          (should (string-match-p "0:0" (format "%s" header-line-format)))
-          ;; the run ends: the indicator stops and the plain header returns
+          (should (string-match-p "0:0"
+                                  (format "%s" (yeah-journal--mode-line))))
+          ;; the run ends: the indicator stops and the state completes
           (yeah-journal-update journal done)
           (yeah-journal--flush-pending journal)
           (should-not yeah-journal--spinner-timer)
-          (should (string-match-p "completed" (format "%s" header-line-format))))
+          (should (string-match-p "completed"
+                                  (format "%s" (yeah-journal--mode-line)))))
       (yeah-journal-close journal))))
 
 (ert-deftest yeah-journal-icons-reach-the-transcript-when-available ()

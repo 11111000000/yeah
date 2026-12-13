@@ -558,12 +558,30 @@ reading is still open is decided by `docs/PLAN.md` §17.1 (the
   clock a record writes on the message headings, the measured duration of a
   tool call on its line, the machinery of a tool call folded in the chat view
   (`TAB` shows it), the Markdown of an answer fontified in the chat view, a
-  live run announced with its elapsed time in the header line, and the
+  live run announced with its elapsed time in the mode line, and the
   approval question carrying its declared risk, readable arguments and
   buttons.  The ACP surface is untouched: these are Emacs projections of the
   same journal.  Measured by
   `./scripts/demo-session-screenshots.sh` (the frames of the site, 2026-12-08)
   and `./scripts/dev ert tests/unit/test-yeah-journal.el`.
+- The surfaces of a session are divided (2026-12-13, wave i103): the
+  header line is the identity -- brand, short title, current view, the
+  hint that opens the menu -- and it fits the width it is asked to fit
+  (a worst-case header that measured 202 columns now fits 80 and 40;
+  the control that ignores the width turns the check red by its own
+  words).  The mode line is the pulse: the live indicator with its
+  elapsed time, the state, the model and the token usage in human
+  units (1.7M in / 527K out).  The sidebar is the navigation: a side
+  window that lists the sessions of the project with their state and
+  recency, marks the session the journal reads, opens one on RET
+  (`l` in a journal toggles it) and refreshes on demand, never by a
+  poll.  A session's name is the first line of its first prompt, at
+  most sixty columns, not the whole prompt.  Measured by
+  `./scripts/dev check tests/checks/check-the-header-fits-the-window-and-keeps-the-hints.el tests/checks/check-the-mode-line-names-the-run.el tests/checks/check-the-sidebar-lists-the-sessions-of-the-project.el`
+  (green in 0.8 s; each control -- the width ignored, the state frozen
+  to idle, the render turned to a no-op -- answers red by its own
+  assertion) and `./scripts/dev ert tests/unit/*.el` (758 tests,
+  green).
 - Ask, steer, cancel, recover, withdrawal, a diff review, an Org export and
   `M-x yeah-doctor`. Icons are optional decoration; every label stays
   readable text without them.

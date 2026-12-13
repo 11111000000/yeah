@@ -26,6 +26,7 @@
 (require 'yeah-approval)
 (require 'yeah-diff)
 (require 'yeah-faces)
+(require 'yeah-mode-line)
 (require 'yeah-risk)
 
 (defgroup yeah-approval-ui nil
@@ -254,6 +255,7 @@ The refusal is forgotten: nothing is written into the rules."
 
 (define-derived-mode yeah-approval-mode special-mode "Yeah-Approval"
   "Approve or refuse one Yeah tool call."
+  (setq-local mode-line-format (yeah-mode-line-plain "approval"))
   (setq-local buffer-read-only t)
   (visual-line-mode 1))
 
