@@ -25,6 +25,10 @@
     (should (string-match-p
              (number-to-string yeah-turn-delivery-min-text-chars)
              text))
+    (should (string-match-p
+             "When the person reports that thinking leaked" text))
+    (should (string-match-p
+             "corrected answer as message text immediately" text))
     (should (<= (length text) 1200))))
 
 (ert-deftest yeah-acp-session-prompt-carries-the-self-discipline ()

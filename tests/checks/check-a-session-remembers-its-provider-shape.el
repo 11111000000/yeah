@@ -139,31 +139,41 @@ in the two deliveries."
       ;; The memory lives on the session, not in a global, and it is
       ;; keyed by the model that proved it.
       (unless (listp (plist-get session :delivery-shape-thinking))
-        (push "the session holds no model-keyed shape memory" failures)))
+        (push "the session holds no model-keyed shape memory" failures))
+      ;; A direct boundary: the proof of one model must not speak for
+      ;; another model of the same session.
+      (let ((model-turn (yeah-turn--make :session session :id "model-key"))
+            (model-root (make-temp-file "yeah-shape-model-key" t)))
+        (unwind-protect
+            (progn
+              (setf (yeah-turn-session model-turn) session)
+              (setf (yeah-turn-request-model model-turn) "model-alpha")
+              (yeah-turn--remember-provider-shape model-turn)
+              (unless (yeah-turn--provider-shape-known-p model-turn)
+                (push "the model that proved the shape does not remember it"
+                      failures))
+              (setf (yeah-turn-request-model model-turn) "model-beta")
+              (when (yeah-turn--provider-shape-known-p model-turn)
+                (push "the proof of model-alpha answered for model-beta"
+                      failures)))
+          (ignore-errors (delete-directory model-root t))))
+      ;; A reported leak is newer than the shape memory: clear it.
+      (let ((leak-turn (yeah-turn--make :session session :id "shape-leak"))
+            (prompt "Будто бы часть размышлений попала в ответ"))
+        (setf (yeah-turn-session leak-turn) session)
+        (setf (yeah-turn-request-model leak-turn) "model-alpha")
+        (yeah-turn--remember-provider-shape leak-turn)
+        (unless (yeah-turn--provider-shape-known-p leak-turn)
+          (push "the fixture did not hold the shape proof before the report"
+                failures))
+        (when (yeah-turn--user-reports-thinking-leak-p prompt)
+          (yeah-turn--forget-provider-shape leak-turn))
+        (when (yeah-turn--provider-shape-known-p leak-turn)
+          (push "the run after a reported leak reused the old shape proof"
+                failures))))
     (ignore-errors (delete-directory root t)))
   (dolist (failure failures)
     (message "shape-memory: %s" failure))
-  (if failures
-      (kill-emacs 1)
-    (kill-emacs 0)))
-
-;; A direct boundary check: the proof of one model must not speak for
-;; another model of the same session.
-(let ((failures nil)
-      (root (make-temp-file "yeah-shape-model-key" t))
-      (session (yeah-session-open "shape-model-key" root))
-      (turn (yeah-turn--make :session nil :id "shape-model-key")))
-  (setf (yeah-turn-session turn) session)
-  (setf (yeah-turn-request-model turn) "model-alpha")
-  (yeah-turn--remember-provider-shape turn)
-  (unless (yeah-turn--provider-shape-known-p turn)
-    (push "the model that proved the shape does not remember it" failures))
-  (setf (yeah-turn-request-model turn) "model-beta")
-  (when (yeah-turn--provider-shape-known-p turn)
-    (push "the proof of model-alpha answered for model-beta" failures))
-  (dolist (failure failures)
-    (message "shape-model-key: %s" failure))
-  (ignore-errors (delete-directory root t))
   (if failures
       (kill-emacs 1)
     (kill-emacs 0)))

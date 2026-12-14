@@ -59,6 +59,14 @@
                    prompt)
             (push "the block does not name the live stray threshold of the turn"
                   failures))
+          (unless (string-match-p
+                   "When the person reports that thinking leaked" prompt)
+            (push "the block does not teach the response to a reported leak"
+                  failures))
+          (unless (string-match-p
+                   "corrected answer as message text immediately" prompt)
+            (push "the block does not name the message channel after a leak"
+                  failures))
           (let ((block (string-match-p "You run inside the Yeah harness"
                                        prompt))
                 (conventions (string-match-p "The conventions of the project"

@@ -78,6 +78,33 @@ the delivery never loses words it cannot classify."
           (should (equal (yeah-turn--composed-answer turn) raw)))
       (delete-directory root t))))
 
+(ert-deftest yeah-delivery-tail-cleaner-drops-planning-before-and-after-bold-answer ()
+  "The live shape of session-2-b027d5 has planning on both sides of
+a bold-headed Russian composition.  The cleaner holds that middle
+composition, carries its bold heading back into the answer, and drops
+the planning before and after it."
+  (let* ((root (make-temp-file "yeah-dtail-bold-" t))
+         (session (yeah-session-open "session-dtail-bold" root))
+         (turn (yeah-turn--make :session session :id "t-dtail-bold"))
+         (head "The guidance says \"write it NOW as the plain text of your message... Do not call finish and do not call any tool.\" So this turn: answer text only, no tool call.\n\nActually, re-reading: the kernel may deliver raw thinking. I'll write the answer as the entire message text, no tool calls. If a nudge comes asking to finish, I'll call finish then.**Кто я**")
+         (answer-1 "Меня зовут Yeah — Emacs Agent Harness, ядро на Elisp.")
+         (answer-2 "Моя память — append-only журнал; действия проходят через права и реестр инструментов.")
+         (answer-3 "Я умею читать себя журналом и обязан отвечать словами, а не мыслями.")
+         (tail "Now the arithmetic for cache: I'll compute with calc after seeing fields.\n\nLet me make the call.")
+         (road (concat head "\n\n" answer-1 "\n\n" answer-2 "\n\n" answer-3 "\n\n" tail)))
+    (unwind-protect
+        (progn
+          (yeah-turn--write-reasoning-seen turn road)
+          (yeah-turn--flush-reasoning turn)
+          (let* ((delivered (yeah-turn--composed-answer turn))
+                 (expected (concat "**Кто я**\n\n" answer-1 "\n\n" answer-2 "\n\n" answer-3)))
+            (should (string-prefix-p "**Кто я**" delivered))
+            (should (string-suffix-p answer-3 delivered))
+            (should (equal delivered expected))
+            (should-not (string-match-p "e guidance" delivered))
+            (should-not (string-match-p "Let me make the call" delivered))))
+      (delete-directory root t))))
+
 (ert-deftest yeah-delivery-tail-synthesis-holds-the-folded-tail ()
   "A tail of the road the fold still holds at the settlement of a
 lone `finish' reaches the delivered answer: the run flushes the fold
