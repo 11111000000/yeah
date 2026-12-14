@@ -65,6 +65,23 @@ reading is still open is decided by `docs/PLAN.md` §17.1 (the
   `./scripts/dev check tests/checks/check-an-empty-answer-names-its-budget.el`
   (green in 20.48 s; the method's control that removes the budget from
   the refusal text answers red).
+- A run that cannot fit its output budget hands its work off
+  (2026-12-14, wave i119): the warned budget refuses every tool that
+  does not end the run and names the handoff road, the `handoff' tool
+  validates the four contract fields under write-time limits, the
+  journal records the transfer with the frozen chain fields, and the
+  run ends in the terminal state `handed-off' -- a transition, not a
+  failure.  The controller queues the next micro-run by itself as an
+  ordinary ask, bounded by `yeah-control-default-max-micro-runs'
+  (default 4), and the queue names the chain.  Measured 2026-12-14:
+  `./scripts/dev check tests/checks/check-a-run-that-cannot-fit-hands-its-work-off.el`
+  and `./scripts/dev check tests/checks/check-handoff-continuation.el`
+  (green in 0.68 s and 0.49 s; the discriminator controls -- zero
+  warning fraction, the handoff tick replaced, a hidden event type, a
+  cut continuation call, a raised chain limit -- each answer red and
+  green again after the revert).  782 unit tests green
+  (`./scripts/dev ert tests/unit/*.el`, 24.9 s); gate-fast and map
+  answered green with the claim-budget advisory on record.
 - The wait of the provider yields to the first thought: a request that
   answers within `yeah-acp-wait-marker-delay` (3 s by default) never
   says the provider was waited for, and a request that stays silent

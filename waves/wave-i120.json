@@ -1,0 +1,8 @@
+{
+  "id": "wave-i120",
+  "intent": "The controller continues a handed-off run without the person: the completion callback queues the next micro-run as an ordinary ask in the persistent FIFO, before the next ask starts, with the frozen chain keys (micro-run depth, parent input, handoff id, original prompt).  The chain is bounded by `yeah-control-default-max-micro-runs' (the owner decision of the plan, default 4), a withdrawn continuation stops it, and a restart loses nothing because the queue is a file.  The queue names a micro-run for what it is and a handed-off turn reads as a transition.",
+  "claims": [],
+  "check": "./scripts/dev check tests/checks/check-handoff-continuation.el",
+  "promise": "one submission from the person becomes a bounded chain of micro-runs the controller walks by itself",
+  "notes": "2026-12-14: the end-to-end canary is green in 0.49 s -- one submission, one handoff, one automatic continuation, and the journal holds the chain (two queued, two taken, handed-off then completed, the answer delivered).  Six control-track unit tests green; the frozen keys survive the queue round-trip and the continuation auto-starts (the ordering proof: the run carries the continuation input).  The discriminator bit the wiring control (cutting the callback call reds the canary), the chain-limit control (4 to 99 reds two limit tests) and the continuation tests.  Owner decisions of the plan section 9 remain open: the limit default of four is recorded as a defcustom the owner changes, the restart behaviour follows the persistent queue, and the degree of autonomy is the automatic continuation the canary drives.  The live GLM test of a real chain of at least two micro-runs is the open criterion and needs the live-model step."
+}

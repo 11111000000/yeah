@@ -1,0 +1,10 @@
+{
+  "id": "wave-i119",
+  "intent": "A run that cannot fit its output budget ends itself with the built-in handoff tool instead of reporting unfinished work.  The tool validates the four contract fields, the turn layer refuses every tool that does not end the run after the output warning, the handoff event carries the frozen chain fields (summary, next step, state, remaining risk, depth, parent input) under write-time limits, and the run ends in the terminal state handed-off, which is a transition and not a failure.",
+  "claims": [
+    "a-run-that-cannot-fit-hands-its-work-off"
+  ],
+  "check": "./scripts/dev check tests/checks/check-a-run-that-cannot-fit-hands-its-work-off.el",
+  "promise": "a run at the edge of its output budget passes the task on instead of lying about being done",
+  "notes": "2026-12-14: the canary is green in 0.68 s; the kernel unit tests (test-yeah-turn-handoff, 4 tests) green in 0.19 s and the FSM/state suites green with the handed-off state and the 33rd transition.  The event write validates shape and limits (3 unit tests), and the runs query reads the chain from the frozen fields (canary check-handoff-event green in 0.36 s).  Byte-compilation clean; 782 unit tests green.  The prompt rules of the ACP surface and of the gptel guidance name the handoff road, compressed to keep the self-discipline block inside its 1200-character budget.  The controls bit in the discriminator run: zero warning fraction, the handoff tick replaced by the no-tool-calls tick, a hidden event type -- each reds its check and green again after the revert."
+}

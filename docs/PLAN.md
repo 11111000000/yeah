@@ -1726,11 +1726,13 @@ the operating model of the service placement (section 17.2 and
 `docs/PASEO-INTEGRATION-PLAN.md` section 5); `finish-assisted` waits in
 section 17.2. No agent decides them silently.
 
-**Wave i119 — the agent divides a large task itself.** The next
-architectural line is the explicit self-handoff of a run that cannot fit
-its output budget: the model calls the built-in `handoff` tool, the
-journal records the transfer, and the controller automatically queues
-the next micro-run with the original task and the bounded handoff state.
-The detailed contract, limits, acceptance criteria, and split into the
-kernel and controller waves live in
-`docs/AGENT-MICRO-RUNS-PLAN.md`.
+**Wave i119 — closed on 2026-12-14.** The explicit self-handoff of a
+run that cannot fit its output budget: the model calls the built-in
+`handoff` tool, the journal records the transfer with the frozen chain
+fields, the run ends in the terminal state `handed-off`, and the
+controller automatically queues the next micro-run with the original
+task, bounded by `yeah-control-default-max-micro-runs` (default 4, the
+owner decision of `docs/AGENT-MICRO-RUNS-PLAN.md` §9).  The wave
+narrative and its claims live in `waves/wave-i119.json` and
+`waves/wave-i120.json`; the live GLM test of a real chain of at least
+two micro-runs is the open criterion (plan §18, T-series).
