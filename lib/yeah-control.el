@@ -15,6 +15,13 @@
 ;; enters the queue, starts a run, is recovered or is withdrawn is named in
 ;; the log by its id.  The editor's view of the queue is therefore a
 ;; projection of the records and not a second, invisible state.
+;;
+;; A run that ends `handed-off' continues itself: the controller queues
+;; the next micro-run of the chain as an ordinary ask, with the frozen
+;; chain metadata the queue already persists.  The chain is bounded, a
+;; withdrawn continuation stops it, and a service restart loses
+;; nothing -- the continuation is in the queue, and the queue is a
+;; file (wave i119).
 
 ;;; Code:
 
@@ -52,6 +59,82 @@ of zero gives no run a deadline; the deadline of a frozen input still
 wins over this default."
   :type 'integer
   :group 'yeah-control)
+
+(defcustom yeah-control-default-max-micro-runs 4
+  "How many micro-runs one chain of handoffs may hold.
+The first run of a chain is depth zero, and a continuation the limit
+refuses is never enqueued: the person decides what happens next.  The
+default of four is the default the plan of wave i119 proposed
+(`docs/AGENT-MICRO-RUNS-PLAN.md', section 9); it is an owner decision
+and this variable is where the owner changes it."
+  :type 'natnum
+  :group 'yeah-control)
+
+(defun yeah-control--continuation-frozen (input handoff)
+  "Return the frozen plist of the micro-run that continues INPUT.
+HANDOFF is the settled handoff plist the ended run carried.  The
+original prompt travels in the frozen data, so a continuation of a
+continuation always carries the task the person asked, not the one
+the last handoff named.  Return nil when the chain limit refuses the
+continuation: a chain the limit stops is not enqueued, and the person
+decides what happens next.  Control: remove the limit check and the
+limit test of the unit suite reds with a continuation at the limit."
+  (let* ((frozen (plist-get input :frozen))
+         (depth (or (plist-get frozen :micro-run-depth) 0))
+         (next (1+ depth)))
+    (when (< next yeah-control-default-max-micro-runs)
+      (list :micro-run-depth next
+            :parent-input-id (plist-get input :id)
+            :handoff-id (plist-get handoff :handoff-id)
+            :original-prompt
+            (or (plist-get frozen :original-prompt)
+                (plist-get input :prompt))))))
+
+(defun yeah-control--continuation-prompt (original-prompt handoff depth)
+  "Return the prompt of the micro-run DEPTH that continues the task.
+ORIGINAL-PROMPT is the task the person asked, and HANDOFF carries what
+the previous micro-run did and left.  The prompt holds the original
+task verbatim: a continuation answers the question of the person, not
+the summary of the last handoff.  Control: losing the original prompt
+in the builder reds the unit test that matches it verbatim."
+  (format
+   "Continue the task the person asked.  This is micro-run %d of a \
+bounded chain of micro-runs.\n\nThe task:\n%s\n\nWhat the previous \
+micro-run did:\n%s\n\nThe state it left:\n%s\n\nThe next step, \
+exactly:\n%s\n\nWork on the task.  When it is done, end the run with \
+`finish' and a report.  If the remaining output budget cannot hold \
+the work, call `handoff' with an exact next step and a compact state."
+   depth
+   original-prompt
+   (plist-get handoff :summary)
+   (plist-get handoff :state)
+   (plist-get handoff :next_step)))
+
+(defun yeah-control--queue-continuation (control input turn)
+  "Queue the continuation of the run of CONTROL that handed off.
+INPUT is the input the handing-off run started from, and TURN is that
+run.  The continuation is an ordinary ask in the persistent FIFO, and
+it is enqueued BEFORE the next ask is started: the start finds it in
+the queue, and a run the person never waited for does not sit idle
+(wave i119).  At the chain limit nothing is enqueued.  A withdrawn
+continuation never runs, so the chain stops -- the withdraw path of
+the queue is the cancel of the chain.  Control: skipping the enqueue
+when the depth is past zero reds the controller test of the unit
+suite; enqueueing after the next ask starts reds the ordering test,
+which asserts the continuation runs."
+  (when (and (yeah-turn-done turn)
+             (eq (yeah-turn-state turn) 'handed-off)
+             (yeah-turn-handoff-data turn))
+    (let* ((handoff (yeah-turn-handoff-data turn))
+           (frozen (yeah-control--continuation-frozen input handoff)))
+      (when frozen
+        (yeah-control-submit
+         control
+         (yeah-control--continuation-prompt
+          (plist-get frozen :original-prompt)
+          handoff
+          (plist-get frozen :micro-run-depth))
+         frozen)))))
 
 (defun yeah-control-new (session &optional transport answerer budget max-nudges frozen tools guidance-fn)
   "Return a controller for SESSION without starting any work.
@@ -234,6 +317,7 @@ Return the active turn or nil when the queue holds no ask."
                 (lambda (finished)
                   (setf (yeah-control-active-turn control) nil)
                   (yeah-control--release-steering control)
+                  (yeah-control--queue-continuation control input finished)
                   (yeah-control--notify-completion control input finished)
                   (yeah-control--start-next control))
                 (lambda (_turn)
