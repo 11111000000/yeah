@@ -85,11 +85,11 @@ frozen chain fields; otherwise it ends completed."
                       (expand-file-name "sessions/handoff-chain.jsonl" root)))
                (first (cl-find-if
                        (lambda (entry)
-                         (equal "run-the-first" (plist-get entry :turn_id)))
+                         (equal "run-the-first-turn-1" (plist-get entry :turn_id)))
                        runs))
                (second (cl-find-if
                         (lambda (entry)
-                          (equal "run-the-second" (plist-get entry :turn_id)))
+                          (equal "run-the-second-turn-1" (plist-get entry :turn_id)))
                         runs))
                (text (yeah-journal-query--runs-text
                       (expand-file-name "sessions/handoff-chain.jsonl" root)
