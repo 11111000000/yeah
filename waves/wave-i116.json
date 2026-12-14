@@ -7,5 +7,6 @@
   ],
   "check": "./scripts/dev check tests/checks/check-approval-answers-later.el tests/checks/check-a-session-remembers-its-provider-shape.el",
   "promise": "an async answer cannot outrun its request record, and a shape proof cannot cross a model boundary",
-  "notes": "2026-12-14: approval check 6/6 in 0.43 s, shape check green in 0.48 s; async control red in four async tests by removing the request write."
+  "notes": "2026-12-14: approval check 6/6 in 0.43 s, shape check green in 0.48 s; async control red in four async tests by removing the request write.  made_by added 2026-12-14 by the owner's word: the work was made by codex.",
+  "made_by": "codex"
 }

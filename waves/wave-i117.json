@@ -8,5 +8,6 @@
   ],
   "check": "./scripts/dev check tests/checks/check-the-delivery-drops-the-fused-planning-head.el tests/checks/check-the-session-prompt-names-the-self-discipline.el tests/checks/check-a-session-remembers-its-provider-shape.el",
   "promise": "a thinking fallback carries the composition, not planning before or after it; a reported leak earns back the ladder",
-  "notes": "2026-12-14: live journal session-2-b027d5 is the fixture; cleaner check green in 0.29 s and red under the disabled selector; discipline and shape checks green with reported-leak wording and controls."
+  "notes": "2026-12-14: live journal session-2-b027d5 is the fixture; cleaner check green in 0.29 s and red under the disabled selector; discipline and shape checks green with reported-leak wording and controls.  made_by added 2026-12-14 by the owner's word: the work was made by codex.",
+  "made_by": "codex"
 }

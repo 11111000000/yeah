@@ -6,5 +6,6 @@
   ],
   "check": "./scripts/dev ert tests/unit/test-yeah-acp-publisher.el",
   "promise": "a stopped server never lets its clients publisher overwrite the count its stop read",
-  "notes": "2026-12-14: check green in 2.25 s; control red by assertion (the stale tick wrote 0 instead of 1)."
+  "notes": "2026-12-14: check green in 2.25 s; control red by assertion (the stale tick wrote 0 instead of 1).  made_by added 2026-12-14 by the owner's word: the work was made by codex.",
+  "made_by": "codex"
 }

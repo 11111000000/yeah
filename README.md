@@ -4,7 +4,7 @@
 Emacs instead of beside it: the model is reached through
 [gptel](https://github.com/karthink/gptel), every effect is a permissioned
 Elisp function, and the history of a session is an append-only JSONL journal.
-`buffers > files` · `two emacses, one door` · `asks first` · `append-only` · `100% elisp` · `23.8% self-made`
+`buffers > files` · `two emacses, one door` · `asks first` · `append-only` · `100% elisp` · `4.9% self-made`
 
 > **Status: v0.13.0 — a kernel, not a finished product.** The tools work, the
 > wire speaks ACP and MCP, and a live model completes a coding task through

@@ -179,4 +179,4 @@ last=""` была сделана и 2026-12-03, и сегодня — списо
 | `retry` | 1, ход продолжился | `grep -c '"type":"retry"' "$J"` | 2026-12-08 |
 | ретрай → следующий запрос | 5 с (10:37:52 → 10:37:57) | журнал, поля `timestamp` | 2026-12-08 |
 | gate-fast живой сессии | green, exit 0, 11.6 с | `./scripts/dev gate-fast` (idle=900, без поллинга) | 2026-12-08 |
-| доля self-made | 5/21 = 23.8% | `sh scripts/fixed-point-share` | 2026-12-08 |
+| доля self-made | 5/103 = 4.9% | `sh scripts/fixed-point-share` | 2026-12-14 |
