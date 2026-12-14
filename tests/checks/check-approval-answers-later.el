@@ -86,8 +86,12 @@ BODY is called with a function that says how many times the tool ran."
                       session "do it"
                       (yeah-check--transport)
                       (lambda (_request)
-                        ;; The question is asked now: the request is
-                        ;; already in the log and nothing is decided yet.
+                        ;; A synchronous answerer does not own a
+                        ;; permission-request record yet: the kernel
+                        ;; cannot know before its answer whether the
+                        ;; decision will be a person pair or an automatic
+                        ;; allow.  The request travels beside the
+                        ;; decision on this road.
                         (setq seen (yeah-check--types session))
                         (list :effect :allow :reply :once))
                       ;; The run is not supervised: the subject of this
@@ -95,14 +99,17 @@ BODY is called with a function that says how many times the tool ran."
                       ;; and the words of the model end a run that asked
                       ;; for no supervision (wave 53).
                       60000 0)))
-                (should (member "permission-request" seen))
+                (should-not (member "permission-request" seen))
                 (should-not (member "permission-decision" seen))
                 (should (equal '("header" "user-message" "turn-start"
-                                 "request-started" "tool-request"
-                                 "permission-request")
+                                 "request-started" "tool-request")
                                seen))
                 (should (yeah-turn-done turn))
                 (should (equal '("allow") (yeah-check--decisions session)))
+                (should (member "permission-request"
+                                (yeah-check--types session)))
+                (should (member "permission-decision"
+                                (yeah-check--types session)))
                 (should (= 1 (funcall ran)))))
           (ignore-errors (delete-directory root t t)))))))
 
@@ -130,14 +137,30 @@ BODY is called with a function that says how many times the tool ran."
                 (should (yeah-turn-done turn))
                 (should (equal '("defer" "allow")
                                (yeah-check--decisions session)))
-                ;; the request was in the log before the question was asked,
-                ;; and the question waited: the deferral and the answer are
-                ;; two decisions, the second one under the first.
-                (should (equal '("header" "user-message" "tool-request"
-                                 "permission-request" "permission-decision"
-                                 "permission-decision" "tool-end"
-                                 "assistant-message")
-                               (yeah-check--types session)))))
+                (let ((types (yeah-check--types session)))
+                  ;; the request was in the log before the async question
+                  ;; was handed to the answerer, and the question waited:
+                  ;; the deferral and the answer are two decisions, the
+                  ;; second one under the first.
+                  (should (equal '("header" "user-message" "turn-start"
+                                   "request-started" "tool-request"
+                                   "permission-request")
+                                  (cl-subseq types 0 6)))
+                  (should (= 2 (cl-count-if
+                                (lambda (type)
+                                  (equal type "permission-decision"))
+                                types)))
+                  (should (< (cl-position "permission-request" types
+                                          :test #'equal)
+                             (cl-position "permission-decision" types
+                                          :test #'equal)
+                             (cl-position "tool-end" types
+                                          :test #'equal)
+                             (cl-position "request-started" types
+                                          :test #'equal :from-end t)
+                             (cl-position "assistant-message" types
+                                          :test #'equal)))
+                  (should (member "turn-end" types)))))
           (ignore-errors (delete-directory root t t)))))))
 
 (ert-deftest yeah-check--a-second-answer-is-ignored ()
