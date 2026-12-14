@@ -34,6 +34,7 @@
     blocked-on-rate
     interrupted
     completed
+    handed-off
     failed)
   "The current states of the Yeah tick FSM.
 
@@ -47,6 +48,11 @@ was removed on 2026-11-20 (wave 77): the kernel has no event that puts a
 run into it.  The run waits for the person in `awaiting-user-permission',
 and it waits for the provider in `blocked-on-rate'.  A state for the
 input of the person comes back with the mechanism that asks for it.
+
+`handed-off' entered the list with the micro-runs of wave i119: a run
+that called `handoff' ended its own budget honestly and passed the task
+to the next micro-run.  It is terminal and it is not a failure -- the
+chain, not the run, owns the completion of the work.
 
 Changes must preserve valid, bounded and recoverable transitions and be
 reflected in `docs/ARCHITECTURE.md', `docs/PLAN.md' and the relevant checks.")
@@ -77,6 +83,7 @@ Idempotent."
   (puthash 'blocked-on-rate         '(:category :wait   :terminal nil) yeah-state--table)
   (puthash 'interrupted             '(:category :term   :terminal t)   yeah-state--table)
   (puthash 'completed               '(:category :term   :terminal t)   yeah-state--table)
+  (puthash 'handed-off              '(:category :term   :terminal t)   yeah-state--table)
   (puthash 'failed                  '(:category :term   :terminal t)   yeah-state--table)
   (dolist (state yeah-state-list)
     (unless (gethash state yeah-state--table)
@@ -84,7 +91,8 @@ Idempotent."
 
 (defun yeah-state-terminal-p (state)
   "Non-nil if STATE is a terminal state of the FSM.
-Terminal states are `interrupted', `completed', `failed'.
+Terminal states are `interrupted', `completed', `failed' and `handed-off':
+a run that handed its task off ended, and the chain owns the work.
 All other states are non-terminal."
   (declare (pure t) (side-effect-free t))
   (unless (yeah-state-p state)

@@ -10294,6 +10294,32 @@
       "register": "fact",
       "control": "sed -i 's/%d of %d tokens/%d tokens/' lib/yeah-turn.el",
       "waiver": null
+    },
+    {
+      "id": "a-run-that-cannot-fit-hands-its-work-off",
+      "text": "a run that cannot fit its output budget hands its work to the next micro-run: the warned budget refuses work that is not an exit and names the handoff road, a handoff call is exempt from the spent budget, a batch that carries finish beside handoff ends with the finish, the journal records the transfer with the frozen fields (summary, next step, state, remaining risk, depth, parent input), and the run ends in the state handed-off",
+      "scope": [
+        "lib/yeah-builtins.el", "lib/yeah-events.el", "lib/yeah-loop.el",
+        "lib/yeah-state.el", "lib/yeah-turn.el", "lib/yeah-acp.el",
+        "lib/yeah-gptel.el",
+        "tests/checks/check-a-run-that-cannot-fit-hands-its-work-off.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "high",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-run-that-cannot-fit-hands-its-work-off.el"
+        }
+      ],
+      "falsifier": "a model that calls handoff after the output-budget warning has its call refused or the run ends completed or failed, or the journal holds no handoff record with the frozen fields",
+      "register": "fact",
+      "control": "sed -i \"s/(yeah-turn--tick turn 'handoff)/(yeah-turn--tick turn 'no-tool-calls)/\" lib/yeah-turn.el",
+      "waiver": null
     }
   ]
 }

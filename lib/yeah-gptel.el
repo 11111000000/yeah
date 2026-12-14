@@ -75,6 +75,10 @@
    "command. "
    "Call `project-digest' to learn what a project is before you read its "
    "files one by one: it answers in one call what dozens of reads answer. "
+   "When the warning of the output budget says the task will not finish "
+   "in what remains, do not start another tool: call `handoff' with a "
+   "short summary, one exact next step, the state the next run needs, "
+   "and the remaining risk. "
    "When the work is done and verified, call the `finish' tool with a summary. "
    "A text answer that only describes what you will do is not a completion: "
    "it is answered with a nudge naming the tools you have not called yet.\n")

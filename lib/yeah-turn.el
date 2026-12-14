@@ -177,6 +177,13 @@ run twice."
   ;; the results of the batch that crossed the threshold, and a model
   ;; that heard it once does not need to hear it with every result.
   (output-warning-given nil)
+  ;; HANDOFF-GIVEN says the run already ended itself with `handoff': the
+  ;; tool is allowed once per run, and a second call is the model asking
+  ;; for a transition it already made.  HANDOFF-DATA holds the settled
+  ;; plist of that one call -- the controller reads it to build the
+  ;; continuation, and no global state carries the chain.
+  (handoff-given nil)
+  (handoff-data nil)
   ;; COMPACTION-RETRIES counts the tries of the summary of the context that
   ;; the provider dropped.  The summary is a request like any other, and the
   ;; request of the model is asked again when the provider drops it.
@@ -893,7 +900,7 @@ defer and the detail is the id of the question that waits."
     (cond
      ((null spec)
       (list "deny" (format "there is no tool named %s" name) nil nil))
-     ((equal name "finish")
+     ((or (equal name "finish") (equal name "handoff"))
       (list "allow" nil nil nil))
      ((yeah-approval-async-answerer-p answerer)
       (yeah-turn--ask-later turn slot answerer))
@@ -1379,7 +1386,7 @@ The exception is a batch whose CALLS carry `finish': the run is ending, and
 the budget of the calls does not stand in the way of the end."
   (and (> (yeah-turn-max-calls turn) 0)
        (>= (yeah-turn-calls turn) (yeah-turn-max-calls turn))
-       (not (yeah-turn--batch-carries-finish-p calls))))
+       (not (yeah-turn--batch-carries-exit-p calls))))
 
 (defun yeah-turn--output-budget-spent-p (turn calls)
   "Return non-nil when TURN has spent the budget of its output tokens.
@@ -1389,7 +1396,7 @@ whose CALLS carry `finish': the run is ending, and the budget of the
 output does not stand in the way of the end."
   (and (> (yeah-turn-max-output turn) 0)
        (>= (yeah-turn-output-tokens turn) (yeah-turn-max-output turn))
-       (not (yeah-turn--batch-carries-finish-p calls))))
+       (not (yeah-turn--batch-carries-exit-p calls))))
 
 (defun yeah-turn--output-warning-p (turn)
   "Return non-nil when TURN should warn the model of its output budget.
@@ -1415,12 +1422,16 @@ wraps the work up while it still can."
                   "spent: %d of %d tokens.  Wrap the work up: do not start "
                   "more work than you can finish, and write the answer as "
                   "the text of your message, then call `finish' with a "
-                  "short report of the run.")
+                  "short report of the run.  If the task will not fit "
+                  "the budget that is left, do not start another tool: "
+                  "call `handoff' with an exact next step and the "
+                  "compact state the next run continues from.  If the "
+                  "task is done, call `finish'.")
           (yeah-turn-output-tokens turn)
           (yeah-turn-max-output turn)))
 
 (defconst yeah-turn--report-exempt-tools
-  '("finish" "todo_add" "todo_update" "todo_list")
+  '("finish" "handoff" "todo_add" "todo_update" "todo_list")
   "The tools a model may call when every task of its list is done.
 The run that asks for the report must let the model answer: the tool that
 ends the run and the tools of the list itself are the answer, and a model
@@ -1693,6 +1704,22 @@ exact, and no mutating call of the run happened between the answer and
 the question; a repeat that follows a change is a new question and
 passes.")
 
+(defconst yeah-turn-handoff-demand
+  "You heard the warning of the output budget and asked for another
+tool.  Do not start new work: the budget cannot hold it.  Call
+`handoff' with an exact next step (`next_step') and the compact state
+(`state') the next run continues from, plus what was done (`summary')
+and what may go wrong (`remaining_risk') -- the handoff is a
+transition, not a failure.  If the task is done instead, call `finish'
+with a short report."
+  "The demand a run makes after it warned of its output budget and the
+model asked for a tool that does not end the run (wave i119).
+After the warning the only acceptable calls are the ones that end the
+run: `handoff' passes the task to the next micro-run, `finish' ends it.
+Control: zero `yeah-turn-output-warning-fraction' (no warning is ever
+given) or remove the guard branch, and the warning test of the unit
+suite reds.")
+
 (defun yeah-turn--finish-alone-p (calls)
   "Return non-nil when the batch is exactly one call of `finish'.
 CALLS are the calls the model asks for now."
@@ -1712,6 +1739,24 @@ knew only the lone finish -- the answer stayed in the summary."
   (cl-find-if (lambda (call)
                 (equal "finish" (yeah-turn--tool-name (nth 0 call))))
               calls))
+
+(defun yeah-turn--batch-carries-handoff-p (calls)
+  "Return non-nil when the batch carries a call of the handoff tool.
+CALLS are the calls the model asked for.  The call ends the run by
+passing the task on, whichever position of the batch it takes: a model
+that tidies its list beside the handoff still hands the task off."
+  (cl-find-if (lambda (call)
+                (equal "handoff" (yeah-turn--tool-name (nth 0 call))))
+              calls))
+
+(defun yeah-turn--batch-carries-exit-p (calls)
+  "Return non-nil when the batch carries the call that ends the run.
+CALLS are the calls the model asked for; the exit is `finish' or
+`handoff'.  The budgets of the calls and of the output do not stand in
+the way of an end, and after the output warning the only acceptable
+work is the work that ends the run."
+  (or (yeah-turn--batch-carries-finish-p calls)
+      (yeah-turn--batch-carries-handoff-p calls)))
 
 (defun yeah-turn--delivered-text-p (turn)
   "Return non-nil when TURN has delivered substantive text to the person.
@@ -2168,6 +2213,21 @@ lost either."
                                  "the budget of the output tokens was spent"
                                  (yeah-turn--output-report-text turn)
                                  (yeah-turn-max-output turn)))
+       ((and (yeah-turn-output-warning-given turn)
+             (not (yeah-turn--batch-carries-exit-p new)))
+        ;; The warning rode with the results the model already read, and
+        ;; the model asked for another tool anyway (wave i119).  The
+        ;; refusal is supervision, not a fault of the permission system:
+        ;; it rides the budget of the demands, and the only work it lets
+        ;; through is the work that ends the run -- `handoff' passes the
+        ;; task to the next micro-run, `finish' ends it.  Control: set
+        ;; `yeah-turn-output-warning-fraction' to zero so no warning is
+        ;; ever given, or delete this branch, and the warning test of the
+        ;; unit suite reds.
+        (yeah-turn--refuse-calls turn new transport answerer
+                                 "the output budget warned of its end"
+                                 yeah-turn-handoff-demand
+                                 nil))
        ((yeah-turn--settled-repeat-p turn new)
         ;; The run already answered this exact reading command, and no
         ;; call of the run changed the world in between: the answer is
@@ -2533,6 +2593,83 @@ CALLS is the batch and RESULTS its settled results, in the same order."
       (setq i (1+ i)))
     finish))
 
+(defun yeah-turn--handoff-result (calls results)
+  "Return the result of the `handoff' member of the batch.
+CALLS is the batch and RESULTS its settled results, in the same order."
+  (let ((handoff nil) (i 0))
+    (dolist (call calls)
+      (when (equal "handoff" (yeah-turn--tool-name (nth 0 call)))
+        (setq handoff (aref results i)))
+      (setq i (1+ i)))
+    handoff))
+
+(defun yeah-turn--handoff-slot (prepared)
+  "Return the handoff slot of the batch PREPARED, or nil."
+  (cl-find-if (lambda (slot)
+                (equal "handoff" (plist-get slot :name)))
+              prepared))
+
+(defun yeah-turn--handoff-depth (turn)
+  "Return the micro-run depth the frozen input of TURN names, or 0.
+The first run of a chain carries no depth: it is depth zero."
+  (or (plist-get (plist-get (yeah-turn-input turn) :frozen)
+                 :micro-run-depth)
+      0))
+
+(defun yeah-turn--settle-handoff (turn calls prepared results)
+  "End TURN with the handoff its batch carried.
+CALLS is the batch, PREPARED its slots, RESULTS their settled results.
+The handoff is a transition, not a failure: the run writes the handoff
+event, ends in the terminal state `handed-off', and the controller of
+the session queues the next micro-run from what the event carries.  A
+second handoff of one run, or a handoff whose call failed -- a field
+over its limit -- ends the run with the reason instead of a silent
+success: an invalid handoff is not a transition (wave i119).  Control:
+removing the `handoff-given' check reds the double-handoff test;
+making the event type unknown to the journal reds the event test."
+  (let* ((slot (yeah-turn--handoff-slot prepared))
+         (call-id (and slot (plist-get slot :tool-call-id)))
+         (result (yeah-turn--handoff-result calls results))
+         (args (and slot (plist-get slot :args))))
+    (cond
+     ((yeah-turn-handoff-given turn)
+      (yeah-turn--fail turn "the model called handoff twice in one run"))
+     ((not (and slot args (>= (length args) 4)
+                (yeah-result-success-p result)))
+      (yeah-turn--fail
+       turn
+       (if (and result (not (yeah-result-success-p result)))
+           (format "the handoff did not settle: %s"
+                   (yeah-turn--reason-text
+                    (yeah-result-model-text result)))
+         "the handoff carried no contract fields")))
+     (t
+      ;; The fold flushes before the boundary: the road the run thought
+      ;; belongs to the run that thought it, not to the record that
+      ;; hands the task on.
+      (yeah-turn--flush-reasoning turn)
+      (let ((summary (nth 0 args))
+            (next-step (nth 1 args))
+            (state (nth 2 args))
+            (risk (nth 3 args))
+            (depth (yeah-turn--handoff-depth turn))
+            (parent (or (plist-get (yeah-turn-input turn) :id) "")))
+        (yeah-turn--write
+         turn "handoff"
+         (yeah-turn--context turn call-id
+                             (plist-get slot :request-event-id))
+         :summary summary :next_step next-step :state state
+         :remaining_risk risk :depth depth :parent_input_id parent)
+        (setf (yeah-turn-handoff-given turn) t)
+        (setf (yeah-turn-handoff-data turn)
+              (list :summary summary :next_step next-step :state state
+                    :remaining_risk risk :depth depth
+                    :handoff-id call-id))
+        (yeah-turn--tick turn 'tool-end)
+        (yeah-turn--tick turn 'budget-ok)
+        (yeah-turn--tick turn 'handoff)
+        (yeah-turn--mark-done turn))))))
+
 (defun yeah-turn--settle-batch (turn transport calls prepared runnable
                                       results refused settled)
   "Record the settled batch of TURN, on TRANSPORT, in the order of the batch.
@@ -2659,6 +2796,11 @@ the results of every batch together."
         (yeah-turn--tick turn 'budget-ok)
         (yeah-turn--tick turn 'no-tool-calls)
         (yeah-turn--mark-done turn)))
+     ((yeah-turn--batch-carries-handoff-p calls)
+      ;; The run ends as a transition: the handoff branch runs after the
+      ;; finish branch, so a batch that carries both ends with the
+      ;; answer -- a run cannot hand off and finish at once (wave i119).
+      (yeah-turn--settle-handoff turn calls prepared results))
      ((yeah-turn-pending-calls turn)
       ;; A batch that arrived while this one was running waits no longer:
       ;; it runs now.  The state stays `awaiting-tool', and the results of
