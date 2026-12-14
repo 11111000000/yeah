@@ -55,6 +55,16 @@ reading is still open is decided by `docs/PLAN.md` §17.1 (the
   `./scripts/dev check tests/checks/check-a-run-that-spends-its-output-budget-asks-for-its-report.el`
   (green in 0.4 s; the control that removes the guard turns it red: the
   run does not end and the model calls the tool forty times).
+- The silence that follows a spent-output refusal asks for the wrap-up
+  (2026-12-14, wave i118): the refusal names the spend and the budget,
+  the kernel remembers that the warning was spent, and a later empty
+  answer is nudged to write the answer and call `finish' instead of
+  being sent back to work it can no longer afford.  A silence under the
+  warning share keeps the ordinary continuation nudge.  Measured
+  2026-12-14:
+  `./scripts/dev check tests/checks/check-an-empty-answer-names-its-budget.el`
+  (green in 20.48 s; the method's control that removes the budget from
+  the refusal text answers red).
 - The wait of the provider yields to the first thought: a request that
   answers within `yeah-acp-wait-marker-delay` (3 s by default) never
   says the provider was waited for, and a request that stays silent
@@ -811,6 +821,14 @@ reading is still open is decided by `docs/PLAN.md` §17.1 (the
   goes into message text immediately.  Measured 2026-12-14:
   `./scripts/dev check tests/checks/check-the-session-prompt-names-the-self-discipline.el`
   (green in 0.10 s; removing the self-discipline block answers red).
+- A silence after the spent-budget refusal demands wrap-up (2026-12-14):
+  session-2-828a19 spent its output on thinking, met the refusal, went
+  silent, and the old nudge asked it to continue work.  The refusal now
+  names tokens and budget, marks that the warning was spent, and a later
+  silence takes the wrap-up demand.  Measured 2026-12-14:
+  `./scripts/dev check tests/checks/check-an-empty-answer-names-its-budget.el`
+  (green in 20.47 s; removing the budget numbers in the control answers
+  red).
 - The journal folds the reasoning stream: the unseen deltas of one
   stream land in records of `yeah-turn-reasoning-fold-limit` (512)
   characters, the end of the stream and of the run flushes the tail,

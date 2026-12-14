@@ -10154,7 +10154,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "low",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -10269,6 +10269,30 @@
       "falsifier": "the async answerer reads the session journal before its question and fails to find permission-request, or a second answer changes the decision",
       "register": "fact",
       "control": "sed -i 's/(yeah-turn--write-permission-request turn slot)/(yeah-turn--fresh-permission-id turn)/' lib/yeah-turn.el",
+      "waiver": null
+    },
+    {
+      "id": "a-silence-after-budget-refusal-names-its-budget",
+      "text": "a silence after the output-budget refusal is nudged with the spent tokens, their budget and the demand to write the answer and finish, while a silence under the warning share keeps the ordinary continuation nudge",
+      "scope": [
+        "lib/yeah-turn.el",
+        "tests/checks/check-an-empty-answer-names-its-budget.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "high",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-an-empty-answer-names-its-budget.el"
+        }
+      ],
+      "falsifier": "a model that burns its output on thinking and then answers silence is nudged back into work instead of being told to wrap up, or the refusal does not name the tokens and the budget",
+      "register": "fact",
+      "control": "sed -i 's/%d of %d tokens/%d tokens/' lib/yeah-turn.el",
       "waiver": null
     }
   ]

@@ -1476,13 +1476,16 @@ list holds and does not have to read the list again to answer."
 (defun yeah-turn--output-report-text (turn)
   "Return the question that asks the model of TURN for its report.
 The question names the tokens the run spent, so that the model sees the
-size of its own thinking and not only the refusal of the call."
+size of its own thinking and not only the refusal of the call.  It also
+names the budget, because a model that burned its output on thinking must
+see that no further work is affordable (wave i118)."
   (format (concat "The budget of the output tokens of this run is spent: "
-                  "%d tokens.  Do not call more tools.  Write the answer as "
+                  "%d of %d tokens.  Do not call more tools.  Write the answer as "
                   "the text of your message, then call `finish' now with a "
                   "short report of what you have changed and what remains "
                   "undone.")
-          (yeah-turn-output-tokens turn)))
+          (yeah-turn-output-tokens turn)
+          (yeah-turn-max-output turn)))
 
 (defun yeah-turn--end-on-report (turn reason)
   "End TURN when the run asked for the report and the model did not give one.
@@ -2154,7 +2157,13 @@ lost either."
         ;; The budget of the output tokens of the run is spent: the spend
         ;; of a run can be its thinking, and the run asks for the report
         ;; the same way the budget of the calls does.  The model reads the
-        ;; refusal as the result of the call it asked for.
+        ;; refusal as the result of the call it asked for.  (Wave i118:
+        ;; the silence that follows this refusal is answered with the
+        ;; wrap-up demand of the budget -- see `yeah-turn--nudge-text'.)
+        ;; Record the warning before the refusal: the nudge that answers
+        ;; a later silence must know that the budget has already been
+        ;; spent (wave i118).
+        (setf (yeah-turn-output-warning-given turn) t)
         (yeah-turn--refuse-calls turn new transport answerer
                                  "the budget of the output tokens was spent"
                                  (yeah-turn--output-report-text turn)
@@ -2713,12 +2722,15 @@ come back.  That silence is not the model refusing to act: the model has
 acted, and the run must not spend its nudge budget on the noise."
   (> (yeah-turn-calls turn) (yeah-turn-nudge-calls turn)))
 
-(defun yeah-turn--send-nudge (turn answer transport answerer spend)
+(defun yeah-turn--send-nudge (turn answer transport answerer spend &optional context)
   "Nudge the model of TURN after it answered ANSWER.
 TRANSPORT carries the question to the provider, and ANSWERER answers the
 requests of permission.
 SPEND says whether the nudge spends the budget of the run: the budget pays
-for the nudges that no effect answered."
+for the nudges that no effect answered.
+CONTEXT names the road the nudge rides on: `refusal' is the demand the run
+makes after a refusal of the budget of the output -- that nudge answers the
+refusal, and it names the budget (wave i118)."
   (yeah-turn--tick turn 'nudge)
   (cl-incf (yeah-turn-nudges turn))
   (when (yeah-turn--silent-p answer)
@@ -2740,7 +2752,7 @@ for the nudges that no effect answered."
     (when (yeah-turn--plan-p answer)
       (setf (yeah-turn-nudge-unanswered turn) t)))
   (setf (yeah-turn-nudge-calls turn) (yeah-turn-calls turn))
-  (let ((nudge (yeah-turn--nudge-text turn answer)))
+  (let ((nudge (yeah-turn--nudge-text turn answer context)))
     (yeah-turn--write turn "nudge"
                       (yeah-turn--context
                        turn nil (yeah-turn-turn-event-id turn))
@@ -2907,8 +2919,19 @@ ended by the noise of the provider."
        ((and acted premature)
         ;; The provider is noisy and the model has acted since the last
         ;; nudge: the run asks again, and the noise does not spend the
-        ;; budget.
-        (yeah-turn--send-nudge turn answer transport answerer nil))
+        ;; budget.  A silence after a refusal of the output budget is
+        ;; not the noise of a working provider: the model has no tokens
+        ;; left, and the nudge must demand the wrap-up, not more work
+        ;; (wave i118).
+        (if (and (yeah-turn--silent-p answer)
+                 (yeah-turn-output-warning-given turn)
+                 (>= (yeah-turn-output-tokens turn)
+                     (yeah-turn-max-output turn)))
+            ;; The budget is spent, not merely near its end: the model
+            ;; cannot start more work, so this silence asks for the
+            ;; wrap-up and names the numbers (wave i118).
+            (yeah-turn--send-nudge turn answer transport answerer nil 'refusal)
+          (yeah-turn--send-nudge turn answer transport answerer nil)))
        ((and (< (yeah-turn-nudge-spent turn) (yeah-turn-max-nudges turn))
              premature)
         (yeah-turn--send-nudge turn answer transport answerer t))
@@ -3380,7 +3403,7 @@ model continues instead of starting the task over."
      ;; the demand reached it.
      "Make this call now: `finish', with the summary argument. Your next answer must be the call of `finish', not another report.\n\n")))
 
-(defun yeah-turn--nudge-text (turn &optional answer)
+(defun yeah-turn--nudge-text (turn &optional answer context)
   "Return the nudge text for TURN after the model answered ANSWER.
 The nudge asks for the call and, when a tool of the run takes a path,
 the exact call to make: a model that describes its next step is answered
@@ -3397,16 +3420,40 @@ of the work instead — the tools the run called and what they returned —
 and it does not name an unused tool as the next call, because a model
 that is told to repeat a call starts the work over.
 
+A silence past the warning share of the output budget is not a road to
+more work: the budget of the output tokens bounds the spend of the run,
+and a model that burned its output on thinking and then went silent has
+neither the tokens for a new batch of work nor the attention to plan
+one.  The nudge of such a silence demands the wrap-up and names the
+tokens and the budget: the live run of 2026-12-14 was refused at 46,427
+tokens of 49,152, answered the refusal by emptying a draft of a wave
+into the chat, went silent, and was nudged back into work it could no
+longer afford.
+
 A result that reports itself in words is neither: the run is supervised,
 so the words are not the end of it.  The nudge of such an answer asks
 for the call of `finish' or for the work that is left."
   (cond
+   ((and (yeah-turn--silent-p answer) (eq context 'refusal))
+    (concat (yeah-turn--output-warning-text turn)
+            "\n\nYour last answer was empty: your thinking went to the "
+            "budget, and the message stayed empty.  Do not start new "
+            "work: write the answer as the text of your message and "
+            "call `finish' now with a short report of what you have "
+            "changed and what remains undone.\n\n"))
    ((yeah-turn--silent-p answer)
-    (concat "Your last answer was empty: you have said nothing, and the task is not done.\n\n"
-            (yeah-turn--work-state-text turn)
-            (concat "Continue the work from there: do not repeat the calls you have "
-                    "already made with the same arguments. "
-                    "When the work is done, call `finish' with a summary.\n\n")))
+    (if (yeah-turn--output-warning-p turn)
+        (concat (yeah-turn--output-warning-text turn)
+                "\n\nYour last answer was empty: your thinking went to the "
+                "budget, and the message stayed empty.  Do not start new "
+                "work: write the answer as the text of your message and "
+                "call `finish' now with a short report of what you have "
+                "changed and what remains undone.\n\n")
+      (concat "Your last answer was empty: you have said nothing, and the task is not done.\n\n"
+              (yeah-turn--work-state-text turn)
+              (concat "Continue the work from there: do not repeat the calls you have "
+                      "already made with the same arguments. "
+                      "When the work is done, call `finish' with a summary.\n\n"))))
    ((yeah-turn--plan-p answer)
     (yeah-turn--nudge-plan-text turn answer))
    (t

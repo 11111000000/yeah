@@ -837,6 +837,15 @@ records).  The open work, in order:
   thinking leaked clears the model-keyed proof before the next ask, so
   the run cannot reuse the shortcut that produced the report.
 
+**A silence after the budget refusal names its limit (2026-12-14, wave
+i118).**  The live session of session-2-828a19 burned its output on
+thinking, met the spent-budget refusal, answered it with silence, and
+was nudged back into work it could no longer afford.  The spent-budget
+refusal now names tokens and budget, records that the warning was spent,
+and a later silence takes the wrap-up demand instead of the ordinary
+continuation nudge.  A silence under the warning share keeps the old
+road.
+
 **The remaining cuts of the thinking delivery (the reading of session-3-ba4315, 2026-12-11).**
 
 The session exposed, beside the two cuts repaired above, three logics
