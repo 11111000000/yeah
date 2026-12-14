@@ -28,10 +28,11 @@
      idle           user-prompt     . deciding)
      ;; the model is asked and answers
      (deciding       stream-end      . post-decide)
-     ;; the answer of the model is read: it ends the run, it calls tools, or
-     ;; the model is asked again
-     (post-decide    no-tool-calls   . completed)
-     (post-decide    tool-call       . awaiting-tool)
+    ;; the answer of the model is read: it ends the run, it calls tools, or
+    ;; the model is asked again
+    (post-decide    no-tool-calls   . completed)
+    (post-decide    handoff         . handed-off)
+    (post-decide    tool-call       . awaiting-tool)
      (post-decide    continue        . deciding)
      (post-decide    nudge           . deciding)
      ;; the tools of the model run and settle
@@ -72,8 +73,8 @@ Each cell has the shape (FROM LABEL . TO).  The runtime
 transition table is built from this list at load time so that
 the count can be checked.")
 
-(unless (= 32 (length yeah-loop--raw-transitions))
-  (error "Yeah-loop: transition count drift; expected 32, got %d"
+(unless (= 33 (length yeah-loop--raw-transitions))
+  (error "Yeah-loop: transition count drift; expected 33, got %d"
          (length yeah-loop--raw-transitions)))
 
 (defvar yeah-loop-transitions yeah-loop--raw-transitions

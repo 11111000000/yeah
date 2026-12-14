@@ -15,16 +15,19 @@
 
 (yeah-state--init-table)
 
-(ert-deftest yeah-state-list-has-exactly-11-states ()
-  "The state list must contain exactly the 11 states of the machine.
+(ert-deftest yeah-state-list-has-exactly-12-states ()
+  "The state list must contain exactly the 12 states of the machine.
 Every one of them is a state the machine can be in: the table of
-`lib/yeah-loop.el' leads into each of them and out of each of them."
+`lib/yeah-loop.el' leads into each of them and out of each of them.
+`handed-off' is the terminal state of a run that passed its task to the
+next micro-run (wave i119).  Control: drop it from `yeah-state-list'
+and this test reds before the metadata check does."
   (let ((expected '(idle deciding post-decide awaiting-tool
                     awaiting-user-permission
                     accumulating compacting blocked-on-rate
-                    interrupted completed failed))
+                    interrupted completed handed-off failed))
         (got yeah-state-list))
-    (should (= (length got) 11))
+    (should (= (length got) 12))
     (should (equal got expected))))
 
 (ert-deftest yeah-state-p-recognises-all-states ()
@@ -45,10 +48,14 @@ plausible names that are not in the contract."
                 nil t :idle "idle"))
     (should-not (yeah-state-p bad))))
 
-(ert-deftest yeah-state-terminal-p-returns-t-for-three-states ()
-  "`interrupted', `completed', `failed' are the terminal states."
+(ert-deftest yeah-state-terminal-p-returns-t-for-four-states ()
+  "`interrupted', `completed', `handed-off' and `failed' are terminal.
+Control: remove the `handed-off' metadata row from
+`yeah-state--init-table' and the loader itself stops -- the check
+cannot silently pass."
   (should (yeah-state-terminal-p 'interrupted))
   (should (yeah-state-terminal-p 'completed))
+  (should (yeah-state-terminal-p 'handed-off))
   (should (yeah-state-terminal-p 'failed)))
 
 (ert-deftest yeah-state-terminal-p-returns-nil-for-eight-states ()
