@@ -18,9 +18,12 @@
     accumulating compacting blocked-on-rate)
   "The states a run can live in and not be finished.")
 
-(ert-deftest yeah-loop-transition-count-is-32 ()
-  "The transition table has exactly 32 entries."
-  (should (= 32 (yeah-loop-transition-count))))
+(ert-deftest yeah-loop-transition-count-is-33 ()
+  "The transition table has exactly 33 entries.
+The entry of wave i119 is `handoff': post-decide moves to `handed-off'.
+Control: removing the transition reds the handoff test below and the
+count check alike."
+  (should (= 33 (yeah-loop-transition-count))))
 
 (ert-deftest yeah-loop-tick-idle-on-user-prompt ()
   "user-prompt from idle goes to deciding."
@@ -31,12 +34,19 @@
   (should (eq (yeah-loop-tick 'deciding 'stream-end) 'post-decide)))
 
 (ert-deftest yeah-loop-tick-post-decide-fans-out ()
-  "post-decide has four legal labels: no-tool-calls, tool-call,
-continue and nudge."
+  "post-decide has five legal labels: no-tool-calls, handoff,
+tool-call, continue and nudge."
   (should (eq (yeah-loop-tick 'post-decide 'no-tool-calls) 'completed))
+  (should (eq (yeah-loop-tick 'post-decide 'handoff)       'handed-off))
   (should (eq (yeah-loop-tick 'post-decide 'tool-call)     'awaiting-tool))
   (should (eq (yeah-loop-tick 'post-decide 'continue)       'deciding))
   (should (eq (yeah-loop-tick 'post-decide 'nudge)          'deciding)))
+
+(ert-deftest yeah-loop-tick-post-decide-on-handoff ()
+  "handoff from post-decide goes to the terminal handed-off state.
+Control: drop the cell `(post-decide handoff . handed-off)' from
+`yeah-loop--raw-transitions' and this test reds with a user-error."
+  (should (eq (yeah-loop-tick 'post-decide 'handoff) 'handed-off)))
 
 (ert-deftest yeah-loop-tick-deciding-on-error ()
   "error from deciding goes to failed: the model answered with
