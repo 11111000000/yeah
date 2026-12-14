@@ -2256,6 +2256,29 @@ ended -- when its last session is closed."
       ;; nothing to serve, and a server that serves nobody is a leftover.
       (yeah-life-socket-close life)
       (error "Yeah-acp-serve-socket: the owner of the server is gone"))
+    ;; The clients of the service are counted and published next to the
+    ;; data home once a second (wave i112): the stop of the service
+    ;; (scripts/service-stop) reads the count and refuses to kill a
+    ;; service that clients are attached to -- the deaths of 2026-12-13
+    ;; killed attached sessions under parallel merges.
+    (let ((clients-file (and (boundp 'yeah-data-home) yeah-data-home
+                             (expand-file-name "clients" yeah-data-home)))
+          (publish (lambda ()
+                     (when clients-file
+                       (let ((n (cl-count-if
+                                 (lambda (process)
+                                   (and (process-live-p process)
+                                        (string-prefix-p
+                                         "yeah-wire-socket "
+                                         (process-name process))))
+                                 (process-list))))
+                         (ignore-errors
+                           (write-region (number-to-string n)
+                                         nil clients-file nil 0)))))))
+      (funcall publish)
+      (let ((publisher (run-with-timer 1 1 publish)))
+        ;; The timer is cancelled when the serve loop returns.
+        nil))
     (unwind-protect
         (yeah-wire-socket-serve
          service
