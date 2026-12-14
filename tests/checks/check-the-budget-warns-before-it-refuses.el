@@ -102,12 +102,29 @@ warning share and under the budget -- and the third finishes the run."
                             (lambda ()
                               (yeah-check--answer counter seen callback))))))
              (when usage (list usage))))
-     (t
+     ((= round 3)
+     ;; The first wrap-up was only a `finish': the kernel correctly
+     ;; refuses it and asks for the answer in the message.
       (funcall callback
                (list 'tool-call
                      (list (list :name "finish")
                            (list "the run is done")
-                           (lambda (_value) nil))))))))
+                           (lambda (_value)
+                             (run-at-time
+                              0 nil
+                              (lambda ()
+                                (yeah-check--answer counter seen callback))))))))
+     ((= round 4)
+     ;; The model obeys the demand after the refusal settles: it writes
+     ;; the answer as message text.  The kernel asks for `finish'.
+      (funcall callback
+               (list 'tool-call
+                     (list (list :name "finish")
+                           (list "the run is done")
+                           (lambda (_value) nil)))
+               (list :yeah-usage (list :input 100 :output 10)
+                     :yeah-streamed-text "The run is done, and the check can verify it."))))))
+
 
 (defun yeah-check--transport (counter seen)
   "Return a transport whose model works, reads and finishes.
@@ -130,14 +147,17 @@ COUNTER counts the answers; SEEN collects the results the model reads."
          (seen (cons 0 nil))
          (turn nil))
     (yeah-check--probe)
-    (setq turn (yeah-turn-run session "do the thing"
-                               (yeah-check--transport counter seen)
-                               nil 60000 2 nil nil nil nil nil nil nil nil
-                               nil yeah-check--budget))
+    (setq yeah-turn-default-max-wrap-ups 3)
+    (setq turn
+          (yeah-turn-run session "do the thing"
+                           (yeah-check--transport counter seen)
+                           nil 60000 2 nil nil nil nil nil nil nil nil
+                           nil yeah-check--budget))
     (let ((deadline (+ (float-time) 20)))
       (while (and (not (yeah-turn-done turn))
                   (< (float-time) deadline))
         (accept-process-output nil 0.02)))
+    (setq yeah-turn-default-max-wrap-ups 2)
     (let ((result (list :calls (cdr counter)
                         :seen (reverse (cdr seen))
                         :state (yeah-turn-state turn)

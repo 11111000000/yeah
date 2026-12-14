@@ -1,0 +1,10 @@
+{
+  "id": "wave-i118",
+  "intent": "The live session session-2-828a19 burned its output on thinking, met the spent-budget refusal, answered it with silence, and was nudged back into work it could no longer afford.  The wave makes the spent-budget refusal name tokens and budget, records that the warning was spent, and sends a later silence to the wrap-up demand instead of the ordinary continuation nudge.  A silence under the warning share keeps the continuation nudge.",
+  "claims": [
+    "a-silence-after-budget-refusal-names-its-budget"
+  ],
+  "check": "./scripts/dev check tests/checks/check-an-empty-answer-names-its-budget.el",
+  "promise": "a model without output tokens is told to wrap up, not to start more work",
+  "notes": "2026-12-14: target check green in 20.48 s; budget-warning and provider-noise checks green in 0.42 s and 0.52 s after the fixture models obey the warning and wrap up.  Byte-compilation clean; 768/768 unit tests green in 23.89 s.  gate-fast answered green at 15:44 UTC (MATHC_WORKERS=4): active claims 50, dormant 46, high-risk open 0, with the stable wave-allocator claim dormant to hold the map budget.  mathc proved the new negative control."
+}
