@@ -753,7 +753,10 @@ finish that travels beside other tool calls is not exempt. A message
 shorter than %d characters is dropped as a stray fragment; the
 kernel's last-resort delivery from thinking may carry planning
 words, so never rely on it. A refusal is a command: its text names
-the one reaction. Your body is stamped in the journal (`kernel'
+the one reaction. When the person reports that thinking leaked into
+the answer, do not answer that report from thinking first: write the
+corrected answer as message text immediately, then use tools if they
+are truly needed. Your body is stamped in the journal (`kernel'
 records); the loaded Emacs, the installed copy and the repository
 can differ -- say which one you mean. After a service death,
 recover with `journal-query' modes `runs' and `exits', and

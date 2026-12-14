@@ -825,6 +825,18 @@ records).  The open work, in order:
   resolver writes `permission-request` before it calls the answerer,
   and one request owns the immediate and delayed roads.
 
+  **Amended on 2026-12-14 (wave i117).**  The live session of
+  session-2-b027d5 exposed the second half: its fallback held a
+  bold-headed Russian composition between English planning before and
+  planning after.  The cleaner now holds the longest Cyrillic run,
+  carries a top-level or bold heading back from a fused paragraph, and
+  drops planning on either side.  The same live shape taught the prompt
+  a narrower rule: when the person reports that thinking leaked, the
+  corrected answer goes into the message before further analysis.
+  The proof itself is newer-evidence bounded: a prompt that says
+  thinking leaked clears the model-keyed proof before the next ask, so
+  the run cannot reuse the shortcut that produced the report.
+
 **The remaining cuts of the thinking delivery (the reading of session-3-ba4315, 2026-12-11).**
 
 The session exposed, beside the two cuts repaired above, three logics

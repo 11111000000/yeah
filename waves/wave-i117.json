@@ -1,0 +1,12 @@
+{
+  "id": "wave-i117",
+  "intent": "The live session session-2-b027d5 reproduced the next half of the thinking-delivery defect.  Its fallback held a bold-headed Russian composition between planning roads, and the cleaner delivered the raw 16384-character block with \"e guidance says…\" before **Кто я** and \"Let me make the call.\" after it.  The same session then answered the user's screenshot report from thinking again.  The wave selects the strongest Cyrillic run, carries a top-level or bold heading back from a fused paragraph, drops planning on either side, clears a thinking-shape proof when the person reports a leak, and teaches the prompt to answer that report in message text immediately.",
+  "claims": [
+    "the-delivery-drops-the-fused-planning-head",
+    "the-session-prompt-names-the-self-knowledge-of-the-kernel",
+    "a-session-that-proved-its-shape-skips-the-ladder"
+  ],
+  "check": "./scripts/dev check tests/checks/check-the-delivery-drops-the-fused-planning-head.el tests/checks/check-the-session-prompt-names-the-self-discipline.el tests/checks/check-a-session-remembers-its-provider-shape.el",
+  "promise": "a thinking fallback carries the composition, not planning before or after it; a reported leak earns back the ladder",
+  "notes": "2026-12-14: live journal session-2-b027d5 is the fixture; cleaner check green in 0.29 s and red under the disabled selector; discipline and shape checks green with reported-leak wording and controls."
+}

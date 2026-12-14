@@ -9771,7 +9771,7 @@
     },
     {
       "id": "a-session-that-proved-its-shape-skips-the-ladder",
-      "text": "when the model of the current run already proved the provider shape whose prose lives in thinking -- a delivery from thinking happened -- the next run of the same model skips the ladder's asking: a finish without words and a substantial final block of thinking delivers the composition at once, in one request; the model-keyed memory lives on the session object, not in a global",
+      "text": "when the model of the current run already proved the provider shape whose prose lives in thinking, the next run of the same model skips the ladder's asking -- unless the person reports that thinking leaked into the answer; a reported leak clears the model-keyed proof on the session object so the next run earns the shortcut again",
       "scope": [
         "lib/yeah-turn.el",
         "tests/checks/check-a-session-remembers-its-provider-shape.el"
@@ -9790,7 +9790,7 @@
       ],
       "falsifier": "the memory is off and the second run of the same session walks the ladder again, paying the full asking for the same discovery",
       "register": "fact",
-      "control": "sed -i 's/(yeah-turn--provider-shape-known-p turn)/nil/' lib/yeah-turn.el makes the check of the same file answer red with the second run paying nudges again",
+      "control": "sed -i 's/(plist-put (yeah-turn-session turn) :delivery-shape-thinking nil)/(ignore)/' lib/yeah-turn.el",
       "waiver": null
     },
     {
@@ -10118,7 +10118,7 @@
     },
     {
       "id": "the-session-prompt-names-the-self-knowledge-of-the-kernel",
-      "text": "the system prompt of every session carries the self-discipline block before the conventions of the project: the answer travels the message channel, a finish beside other tool calls is not exempt, a message below the live stray threshold is dropped, the refusal is a command, the kernel is stamped in the journal, and a dead service is recovered from its journal -- the number of the threshold is read from the defcustom of the turn when the prompt is built",
+      "text": "the system prompt of every session carries the self-discipline block before the conventions of the project: the answer travels the message channel, a finish beside other tool calls is not exempt, a message below the live stray threshold is dropped, a report that thinking leaked demands the corrected answer as message text immediately, the refusal is a command, the kernel is stamped in the journal, and a dead service is recovered from its journal -- the threshold is read from the defcustom of the turn when the prompt is built",
       "scope": [
         "lib/yeah-acp.el", "tests/unit/test-yeah-acp-self-discipline.el",
         "tests/checks/check-the-session-prompt-names-the-self-discipline.el"
@@ -10199,7 +10199,7 @@
     },
     {
       "id": "the-delivery-drops-the-fused-planning-head",
-      "text": "the cleaner of the delivery drops leading Latin planning sentences fused with the Cyrillic answer inside one paragraph: leading sentences whose letters are mostly Latin are cut while a Cyrillic-dominant suffix of at least the delivery threshold remains.  The live session of session-4-f960f0 (2026-12-13) delivered the auto-portrait with the English planning sentence fused to its head",
+      "text": "the cleaner of last-resort thinking delivery holds the strongest Cyrillic composition: it drops planning before the answer, carries a top-level or bold heading back from a fused paragraph, and drops planning after the answer -- the live session of session-2-b027d5 (2026-12-14) delivered a 16384-character raw block that opened mid-word with \"e guidance says…\", opened the answer at **Кто я**, and ended with \"Let me make the call.\"",
       "scope": [
         "lib/yeah-turn.el",
         "tests/checks/check-the-delivery-drops-the-fused-planning-head.el",
@@ -10207,7 +10207,7 @@
       ],
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
-      "risk": "low",
+      "risk": "high",
       "status": "active",
       "archived": false,
       "risks": [],
@@ -10223,7 +10223,7 @@
       ],
       "falsifier": "a delivered answer opens with a Latin planning sentence fused to the Cyrillic body",
       "register": "fact",
-      "control": "sed -i 's/(< share 0.3)/nil/' lib/yeah-turn.el",
+      "control": "sed -i 's/(yeah-turn--select-cyrillic-composition answer)/answer/' lib/yeah-turn.el",
       "waiver": null
     },
     {

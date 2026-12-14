@@ -788,6 +788,29 @@ reading is still open is decided by `docs/PLAN.md` §17.1 (the
   model that delivered from thinking.  Measured 2026-12-14:
   `./scripts/dev check tests/checks/check-a-session-remembers-its-provider-shape.el`
   (green in 0.48 s; the model-key boundary answers red by assertion).
+- A reported thinking leak invalidates the shape proof (2026-12-14):
+  session-2-b027d5 reused its thinking-only shortcut on the next run,
+  after the user had already reported the leak with a screenshot; a
+  prompt that names the leak now clears the model-keyed proof before
+  the next request.  Measured 2026-12-14:
+  `./scripts/dev check tests/checks/check-a-session-remembers-its-provider-shape.el`
+  (green; the control that ignores the report answers red with the old
+  proof still held).
+- The last-resort cleaner drops planning on both sides (2026-12-14):
+  session-2-b027d5 delivered a raw 16384-character block that opened
+  with "e guidance says…" before **Кто я** and ended with "Let me make
+  the call."; the cleaner now holds the strongest Cyrillic run, carries
+  a bold or top-level heading back from a fused paragraph, and drops
+  planning before and after it.  Measured 2026-12-14:
+  `./scripts/dev check tests/checks/check-the-delivery-drops-the-fused-planning-head.el`
+  (green in 0.29 s; disabling the new selector answers red with both
+  planning roads).
+- A reported thinking leak demands the message channel (2026-12-14):
+  session-2-b027d5 answered the user's screenshot report from thinking
+  again, so the self-discipline block now says the corrected answer
+  goes into message text immediately.  Measured 2026-12-14:
+  `./scripts/dev check tests/checks/check-the-session-prompt-names-the-self-discipline.el`
+  (green in 0.10 s; removing the self-discipline block answers red).
 - The journal folds the reasoning stream: the unseen deltas of one
   stream land in records of `yeah-turn-reasoning-fold-limit` (512)
   characters, the end of the stream and of the run flushes the tail,

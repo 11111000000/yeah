@@ -1852,6 +1852,66 @@ loses words it cannot classify."
         (substring text cut)
       text)))
 
+(defun yeah-turn--select-cyrillic-composition (text)
+  "Return the strongest Cyrillic composition inside TEXT.
+Split TEXT into paragraphs and hold the longest contiguous run whose
+letters lean Cyrillic; a paragraph of the composition may carry many
+Latin identifiers.  The live tail of session-2-b027d5 (2026-12-14)
+held a Russian composition between two planning roads: English
+meta-planning before it and more English planning after it.  The old
+suffix walk stopped at that later planning and kept the raw 16 KiB
+block whole.  A longest run drops both roads.
+
+When the paragraph immediately before the run ends with a Markdown
+heading -- the bold heading of this live composition, or a top-level
+heading of an older one -- that heading travels with the answer.  The
+run must hold at least the substance threshold; a text with no such
+run keeps its raw shape, because the cleaner never loses words it
+cannot classify."
+  (let* ((paragraphs (split-string text "\n\n+" t))
+         (best-start nil)
+         (best-length 0)
+         (start nil)
+         (length 0))
+    (cl-loop
+     for paragraph in paragraphs
+     for index from 0
+     do (if (>= (yeah-turn--cyrillic-share paragraph) 0.25)
+            (progn
+              (unless start
+                (setq start index))
+              (setq length (1+ length)))
+          (when (and start (> length best-length))
+            (setq best-start start
+                  best-length length))
+          (setq start nil
+                length 0)))
+    (when (and start (> length best-length))
+      (setq best-start start
+            best-length length))
+    (if (or (null best-start) (< best-length 1))
+        text
+      (let* ((end (+ best-start best-length))
+             (body (apply #'concat
+                          (nth best-start paragraphs)
+                          (mapcar (lambda (paragraph)
+                                    (concat "\n\n" paragraph))
+                                  (seq-subseq paragraphs (1+ best-start)
+                                              end))))
+             (anchor "")
+             (before (and (> best-start 0)
+                          (nth (1- best-start) paragraphs))))
+        (when (and before
+                   (string-match
+                    "\\(?:^# [^\n]+\\|\\*\\*[^*]+\\*\\*\\)[ \t\n]*\\'"
+                    before))
+          (setq anchor (substring before (match-beginning 0))))
+        (if (and (string-match-p "[^ \t\n]" anchor)
+                 (>= (+ (length anchor) (length body))
+                     (max 1 yeah-turn-delivery-min-text-chars)))
+            (concat anchor "\n\n" body)
+          body)))))
+
 (defun yeah-turn--composed-answer (turn &optional skip-tool-call-id)
   "Return the final thinking of TURN as the answer, cleaned for delivery.
 Optional SKIP-TOOL-CALL-ID names the tool result that does not reset
@@ -1895,32 +1955,14 @@ never loses words it cannot classify."
                         ;; the heading itself travels with the answer
                         (1+ found)))))
          (answer (if heading (substring text heading) text)))
-    (if (and heading
-             (>= (length answer)
-                 (max 1 yeah-turn-delivery-thinking-min-chars)))
-        (yeah-turn--strip-latin-head answer)
-      ;; No heading to anchor on: walk the paragraphs from the end and
-      ;; hold the suffix whose letters are mostly Cyrillic.  The first
-      ;; paragraph that breaks the run is where the planning stopped,
-      ;; and the delivery opens at the paragraph that opens the run.
-      ;; The composition of the live session of 2026-12-11
-      ;; (session-3-ba4315) carried its planning ahead of the answer:
-      ;; paragraphs of English meta-planning at a share of 0.04 and
-      ;; 0.00 Cyrillic, then the Russian report at 0.57--1.00 -- a walk
-      ;; from the head saw no Cyrillic run at all and delivered the raw
-      ;; text whole, mid-sentence and with the planning in it.
-      (let ((rev (nreverse (split-string text "\n\n+" t)))
-            (run nil))
-        (while (and rev (> (yeah-turn--cyrillic-share (car rev)) 0.5))
-          (setq run (cons (car rev) run))
-          (setq rev (cdr rev)))
-        (if run
-            (yeah-turn--strip-latin-head
-             (apply #'concat
-                    (car run)
-                    (mapcar (lambda (paragraph) (concat "\n\n" paragraph))
-                            (cdr run))))
-          text)))))
+  ;; A top-level heading may anchor an older composition, but it does
+  ;; not protect the answer from later planning: the live session of
+  ;; 2026-12-14 ended its raw block with "Let me make the call."  The
+  ;; selector holds the strongest Cyrillic run, carries a bold or
+  ;; heading anchor back into the answer, and drops planning on either
+  ;; side.
+  (yeah-turn--strip-latin-head
+   (yeah-turn--select-cyrillic-composition answer))))
 
 (defun yeah-turn--thinking-bottom-p (turn)
   "Return non-nil when TURN can end with its thinking delivered.
@@ -1990,6 +2032,24 @@ The proof is a delivery from thinking this run made."
      (if (listp memory)
          (cons entry (cl-remove model memory :key #'car :test #'equal))
        (list entry)))))
+
+(defun yeah-turn--user-reports-thinking-leak-p (prompt)
+  "Return non-nil when PROMPT says that thinking leaked into the answer.
+Such a report is stronger than the shape memory: the model may have
+changed its channel after a correction, and the next run must earn the
+shortcut again instead of repeating the defect."
+  (and (stringp prompt)
+       (let ((case-fold-search t))
+         (string-match-p
+          "thinking leaked\\|размышления попали\\|размышлений попала\\|часть размышлений"
+          prompt))))
+
+(defun yeah-turn--forget-provider-shape (turn)
+  "Forget every thinking-shape proof held by the session of TURN.
+A report that thinking leaked invalidates the old proof: the user has
+seen the failure, and the next run must walk the delivery ladder again
+instead of trusting a model-keyed shortcut."
+  (plist-put (yeah-turn-session turn) :delivery-shape-thinking nil))
 
 (defun yeah-turn--summary-of-batch (calls)
   "Return the summary string the batch CALLS hands to `finish', or nil.
@@ -3490,6 +3550,11 @@ transport was given")))
                  :started-at (float-time)
                  :pending-permissions (make-hash-table :test 'equal)
                  :guidance guidance)))
+      ;; A user-reported leak is newer evidence than the shape memory.
+      ;; Clear the proof before the first ask, so the corrected answer
+      ;; cannot reuse the very shortcut that produced the report.
+      (when (yeah-turn--user-reports-thinking-leak-p prompt)
+        (yeah-turn--forget-provider-shape turn))
       (when deadline
         (unless (and (numberp deadline) (> deadline 0))
           (signal 'user-error
