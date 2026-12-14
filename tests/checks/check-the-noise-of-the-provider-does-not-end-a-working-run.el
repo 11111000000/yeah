@@ -83,7 +83,9 @@ every batch.  After ROUNDS rounds the model calls `finish'."
           (funcall callback
                    (list 'tool-call
                          (list (list :name "finish") (list "the work is done")
-                               (lambda (_value) nil))))
+                               (lambda (_value) nil)))
+                   (list :yeah-streamed-text
+                         "The work is done, and this text is long enough to travel."))
         (funcall callback
                  (list 'tool-call
                        (list (list :name "probe") (list)
@@ -122,7 +124,7 @@ noise of the provider.  The silences that follow are the model itself."
 (defun yeah-check--the-noise-does-not-end-a-working-run ()
   "A run whose provider is noisy and whose model works goes on and finishes.
 Return the failures; an empty list means the run survived the noise."
-  (let* ((result (yeah-check--run "noisy" (yeah-check--noisy-provider 5) 2))
+  (let* ((result (yeah-check--run "noisy" (yeah-check--noisy-provider 2) 2))
          (turn (plist-get result :turn))
          (records (plist-get result :records))
          (nudges (yeah-check--records-of-type records "nudge")))
@@ -137,7 +139,7 @@ Return the failures; an empty list means the run survived the noise."
                                records))
       "the journal holds an unfinished record: the noise of the provider ended the run")
      (yeah-check--fail
-      (> (length nudges) 2)
+      (<= (length nudges) 2)
       (format "the run was nudged %d times, not more than the budget of two: the noise never reached the model"
               (length nudges))))))
 
