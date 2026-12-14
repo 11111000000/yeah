@@ -9851,7 +9851,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -9996,7 +9996,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "low",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -10224,6 +10224,27 @@
       "falsifier": "a delivered answer opens with a Latin planning sentence fused to the Cyrillic body",
       "register": "fact",
       "control": "sed -i 's/(< share 0.3)/nil/' lib/yeah-turn.el",
+      "waiver": null
+    },
+    {
+      "id": "the-service-publisher-dies-with-its-server",
+      "text": "the one-second publisher of connected socket clients is cancelled when the serve loop returns, so it cannot write a stale count after the server is gone",
+      "scope": [ "lib/yeah-acp.el", "tests/unit/test-yeah-acp-publisher.el" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "high",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-acp-publisher.el"
+        }
+      ],
+      "falsifier": "the publisher survives its serve loop and rewrites the clients file after its last count, so the stop reads a count from a server that is already gone",
+      "register": "fact",
+      "control": "sed -i 's/(cancel-timer publisher)/nil/' lib/yeah-acp.el",
       "waiver": null
     }
   ]

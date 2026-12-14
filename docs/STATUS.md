@@ -767,6 +767,13 @@ reading is still open is decided by `docs/PLAN.md` §17.1 (the
   the plugin made itself never re-raises.  Measured 2026-12-09:
   `bash tests/checks/check-the-merge-stop-refuses-a-live-turn.sh`,
   `bash tests/checks/check-the-plugin-raises-a-dead-service.sh`.
+- The publisher of the service's connected clients dies with the server
+  (2026-12-14): the count that `scripts/service-stop` reads is written
+  by a timer owned by the serve loop, not by an orphan that keeps
+  ticking after the loop returns.  Measured 2026-12-14:
+  `./scripts/dev ert tests/unit/test-yeah-acp-publisher.el` (green in
+  2.25 s; the control that leaves the timer alive turns it red with the
+  stale count 0).
 - The journal folds the reasoning stream: the unseen deltas of one
   stream land in records of `yeah-turn-reasoning-fold-limit` (512)
   characters, the end of the stream and of the run flushes the tail,

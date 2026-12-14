@@ -1,0 +1,10 @@
+{
+  "id": "wave-i115",
+  "intent": "The clients-publisher feature of wave i112 created a timer in an inner let and dropped it immediately: the compiler warned about both the unused clients file and the unused timer, the timer survived the serve loop, and nothing could cancel it.  The wave moves the publisher into its own start and stop helpers, starts it in the server's own unwind-protect, cancels it before the exit record, and binds the lifecycle with a test whose control lets the surviving timer write the stale count 0.",
+  "claims": [
+    "the-service-publisher-dies-with-its-server"
+  ],
+  "check": "./scripts/dev ert tests/unit/test-yeah-acp-publisher.el",
+  "promise": "a stopped server never lets its clients publisher overwrite the count its stop read",
+  "notes": "2026-12-14: check green in 2.25 s; control red by assertion (the stale tick wrote 0 instead of 1)."
+}
