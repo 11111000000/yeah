@@ -1725,3 +1725,12 @@ integration with Paseo waits on the adapter of the orchestrator and on
 the operating model of the service placement (section 17.2 and
 `docs/PASEO-INTEGRATION-PLAN.md` section 5); `finish-assisted` waits in
 section 17.2. No agent decides them silently.
+
+**Wave i119 — the agent divides a large task itself.** The next
+architectural line is the explicit self-handoff of a run that cannot fit
+its output budget: the model calls the built-in `handoff` tool, the
+journal records the transfer, and the controller automatically queues
+the next micro-run with the original task and the bounded handoff state.
+The detailed contract, limits, acceptance criteria, and split into the
+kernel and controller waves live in
+`docs/AGENT-MICRO-RUNS-PLAN.md`.
