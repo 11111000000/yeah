@@ -9771,7 +9771,7 @@
     },
     {
       "id": "a-session-that-proved-its-shape-skips-the-ladder",
-      "text": "when the session already proved the provider shape whose prose lives in thinking -- a delivery from thinking happened -- the next run of the same session skips the ladder's asking: a finish without words and a substantial final block of thinking delivers the composition at once, in one request, and the memory lives on the session object, not in a global",
+      "text": "when the model of the current run already proved the provider shape whose prose lives in thinking -- a delivery from thinking happened -- the next run of the same model skips the ladder's asking: a finish without words and a substantial final block of thinking delivers the composition at once, in one request; the model-keyed memory lives on the session object, not in a global",
       "scope": [
         "lib/yeah-turn.el",
         "tests/checks/check-a-session-remembers-its-provider-shape.el"
@@ -9972,7 +9972,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "low",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -10245,6 +10245,30 @@
       "falsifier": "the publisher survives its serve loop and rewrites the clients file after its last count, so the stop reads a count from a server that is already gone",
       "register": "fact",
       "control": "sed -i 's/(cancel-timer publisher)/nil/' lib/yeah-acp.el",
+      "waiver": null
+    },
+    {
+      "id": "an-async-answer-finds-its-request",
+      "text": "the journal holds permission-request before the asynchronous resolver invokes the answerer, so a delayed or immediate async answer cannot be asked before its audit record",
+      "scope": [
+        "lib/yeah-turn.el", "lib/yeah-approval.el",
+        "tests/checks/check-approval-answers-later.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "high",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-approval-answers-later.el"
+        }
+      ],
+      "falsifier": "the async answerer reads the session journal before its question and fails to find permission-request, or a second answer changes the decision",
+      "register": "fact",
+      "control": "sed -i 's/(yeah-turn--write-permission-request turn slot)/(yeah-turn--fresh-permission-id turn)/' lib/yeah-turn.el",
       "waiver": null
     }
   ]

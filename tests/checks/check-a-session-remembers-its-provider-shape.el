@@ -10,11 +10,10 @@
 ;;; Commentary:
 ;;
 ;; The live session of 2026-12-12 (session-2-de7533) paid for the same
-;; discovery on every run: the shape of the provider whose prose lives
-;; in thinking is deterministic for the session, but the ladder of the
-;; delivery refusals is a fact of the run, so every run started from
-;; the first step and paid its full asking -- 13 of the session's 16
-;; requests were steps of the ladder (journal-query, 2026-12-11).
+;; discovery on every run, and wave i101 remembered the proof on the
+;; whole session.  That memory was too broad: a session can change its
+;; model during a fallback, and the proof of one model must not answer
+;; for another.  Wave i116 keys the memory by the model that made it.
 ;;
 ;; Wave i101 gives the session the memory: the first delivery from
 ;; thinking proves the shape, the session remembers it on the session
@@ -137,13 +136,34 @@ in the two deliveries."
                    (string-match-p "THE-FINAL-COMPOSITION"
                                    (or (plist-get bottom2 :payload) "")))
         (push "the second run did not deliver its composition" failures))
-      ;; The memory lives on the session, not in a global: the flag is
-      ;; readable from the session object itself.
-      (unless (plist-get session :delivery-shape-thinking)
-        (push "the session holds no memory of its provider shape" failures)))
+      ;; The memory lives on the session, not in a global, and it is
+      ;; keyed by the model that proved it.
+      (unless (listp (plist-get session :delivery-shape-thinking))
+        (push "the session holds no model-keyed shape memory" failures)))
     (ignore-errors (delete-directory root t)))
   (dolist (failure failures)
     (message "shape-memory: %s" failure))
+  (if failures
+      (kill-emacs 1)
+    (kill-emacs 0)))
+
+;; A direct boundary check: the proof of one model must not speak for
+;; another model of the same session.
+(let ((failures nil)
+      (root (make-temp-file "yeah-shape-model-key" t))
+      (session (yeah-session-open "shape-model-key" root))
+      (turn (yeah-turn--make :session nil :id "shape-model-key")))
+  (setf (yeah-turn-session turn) session)
+  (setf (yeah-turn-request-model turn) "model-alpha")
+  (yeah-turn--remember-provider-shape turn)
+  (unless (yeah-turn--provider-shape-known-p turn)
+    (push "the model that proved the shape does not remember it" failures))
+  (setf (yeah-turn-request-model turn) "model-beta")
+  (when (yeah-turn--provider-shape-known-p turn)
+    (push "the proof of model-alpha answered for model-beta" failures))
+  (dolist (failure failures)
+    (message "shape-model-key: %s" failure))
+  (ignore-errors (delete-directory root t))
   (if failures
       (kill-emacs 1)
     (kill-emacs 0)))

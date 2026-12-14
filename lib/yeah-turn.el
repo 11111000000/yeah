@@ -923,13 +923,36 @@ earlier deferral."
           (plist-get slot :resource)
           effect reply reason scope)))
 
+(defun yeah-turn--write-permission-request (turn slot)
+  "Write the permission request of SLOT into the journal of TURN.
+Return the id of the request record.  The asynchronous resolver calls
+the answerer only after this record exists: a question cannot run
+ahead of its own audit trail (wave i116)."
+  (yeah-turn--write
+   turn "permission-request"
+   (yeah-turn--context
+    turn (plist-get slot :tool-call-id)
+    (plist-get slot :request-event-id))
+   :action (plist-get slot :name)
+   :resource (plist-get slot :resource)
+   :arguments (yeah-mask-text
+               (yeah-turn--arguments
+                (plist-get slot :args)))))
+
 (defun yeah-turn--ask-later (turn slot answerer)
   "Ask the deferred ANSWERER whether the tool of SLOT may run in TURN.
 The answer arrives whenever it arrives: the question waits under a fresh
-id and the tool waits with it.  Return the deferral of the question."
+id and the tool waits with it.  The request is journaled before the
+resolver hands the question to the answerer.  Return the deferral of
+the question."
   (let ((request-id (yeah-turn--fresh-permission-id turn))
         (answer nil)
         (resume nil))
+    ;; The request precedes the call of the answerer.  An immediate
+    ;; answer therefore also finds the request; a delayed answer cannot
+    ;; open a window in which work was asked for without a record.
+    (plist-put slot :permission-request-event-id
+               (yeah-turn--write-permission-request turn slot))
     (push (yeah-approval-resolve
            answerer
            (yeah-approval-request
@@ -943,8 +966,8 @@ id and the tool waits with it.  Return the deferral of the question."
                (setq answer decision))))
           (yeah-turn-settlements turn))
     (if answer
-        ;; The answer came before the question was written down: it is an
-        ;; ordinary answer, not a deferral.
+        ;; The answer arrived while the request was being prepared: it is
+        ;; an ordinary answer, not a deferral.
         (yeah-turn--decision-of answer (plist-get slot :name))
       (progn
         (setq resume
@@ -1061,27 +1084,22 @@ ANSWERER answers the question of the slot when it is asked."
          (auto (nth 4 decision))
          (permission-request
           (lambda ()
-            (yeah-turn--write turn "permission-request"
-                              (yeah-turn--context
-                               turn (plist-get slot :tool-call-id)
-                               (plist-get slot :request-event-id))
-                              :action (plist-get slot :name)
-                              :resource (plist-get slot :resource)
-                              :arguments (yeah-mask-text
-                                          (yeah-turn--arguments
-                                           (plist-get slot :args)))))))
+            (or (plist-get slot :permission-request-event-id)
+                (let ((request-id
+                       (yeah-turn--write-permission-request turn slot)))
+                  (plist-put slot :permission-request-event-id request-id)
+                  request-id)))))
     (cond
-     ;; The question waits for an answer.  It is registered before the
-     ;; tool starts, so that the answer finds it whenever it arrives,
-     ;; and its request and its defer decision land as the pair the
-     ;; reader of the journal expects for a question that waits.
+     ;; The question waits for an answer.  The asynchronous request was
+     ;; written before the resolver called the answerer: register the
+     ;; waiter, then journal the deferral, so one question owns one
+     ;; request record.
      ((equal "defer" effect)
       (puthash detail (plist-get slot :resume)
                (yeah-turn-pending-permissions turn))
       (when (eq (yeah-turn-state turn) 'awaiting-tool)
         (yeah-turn--tick turn 'permission-ask))
       (let ((request-id (funcall permission-request)))
-        (plist-put slot :permission-request-event-id request-id)
         (plist-put slot :decision-event-id
                    (yeah-turn--write-decision
                     turn slot "defer" nil nil request-id nil))
@@ -1104,10 +1122,10 @@ ANSWERER answers the question of the slot when it is asked."
       (plist-put slot :refused nil)
       (plist-put slot :deferred nil))
      (t
-      ;; A deny, or an allow the person answered: the question and its
-      ;; answer travel as the pair.
+      ;; A deny, or an allow the person answered: the asynchronous path
+      ;; already owns its request; a synchronous question writes the
+      ;; request beside its answer as the pair.
       (let ((request-id (funcall permission-request)))
-        (plist-put slot :permission-request-event-id request-id)
         (plist-put slot :decision-event-id
                    (yeah-turn--write-decision
                     turn slot effect reply
@@ -1943,19 +1961,35 @@ the records carry the truth of the channel."
   (yeah-turn--mark-done turn))
 
 (defun yeah-turn--provider-shape-known-p (turn)
-  "Return non-nil when the session of TURN already proved its shape.
+  "Return non-nil when the model of TURN already proved its shape.
 The proof is a delivery from thinking: a run whose content channel
 stayed silent while its final block of thinking held the composition.
-The shape of the provider is deterministic for the session, so the next
-run skips the ladder's asking and synthesizes at once -- the session
-remembers, and no global carries it (wave i101; the live session of
-2026-12-11 paid 13 of its 16 requests for the ladder's re-walking)."
-  (plist-get (yeah-turn-session turn) :delivery-shape-thinking))
+The proof belongs to the model that made it, not to the whole session:
+a session may change its model during a fallback.  The memory lives on
+the session object -- no global carries it -- and stays useful only for
+the same model (wave i116; the live session of 2026-12-13 changed its
+channel shape within one session)."
+  (let ((memory (plist-get (yeah-turn-session turn)
+                           :delivery-shape-thinking))
+         (model (or (yeah-turn-request-model turn) "unknown")))
+    (if (listp memory)
+        (cdr (assoc model memory #'equal))
+      ;; A boolean left by an older process is kept for the run that
+      ;; made it; the next delivery rewrites it as a model-keyed one.
+      memory)))
 
 (defun yeah-turn--remember-provider-shape (turn)
-  "Remember on the session of TURN that its prose lives in thinking.
+  "Remember on the model of TURN that its prose lives in thinking.
 The proof is a delivery from thinking this run made."
-  (plist-put (yeah-turn-session turn) :delivery-shape-thinking t))
+  (let* ((session (yeah-turn-session turn))
+         (model (or (yeah-turn-request-model turn) "unknown"))
+         (memory (plist-get session :delivery-shape-thinking))
+         (entry (cons model t)))
+    (plist-put
+     session :delivery-shape-thinking
+     (if (listp memory)
+         (cons entry (cl-remove model memory :key #'car :test #'equal))
+       (list entry)))))
 
 (defun yeah-turn--summary-of-batch (calls)
   "Return the summary string the batch CALLS hands to `finish', or nil.

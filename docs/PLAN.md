@@ -816,6 +816,14 @@ records).  The open work, in order:
   one session and two runs -- the first walks the ladder in three
   asks, the second delivers in one -- answers green in 0.51 s, and its
   sed control turns it red with the second run paying nudges again.
+  **Amended on 2026-12-14 (wave i116).**  The live session of
+  session-4-f960f0 contradicted the session-wide reading: its shape
+  changed inside one session.  The proof is model-keyed now -- a model
+  fallback cannot spend the proof of the model that made it -- while
+  the memory stays on the session object.  The same wave returned the
+  audit order of permissions to the active map: the asynchronous
+  resolver writes `permission-request` before it calls the answerer,
+  and one request owns the immediate and delayed roads.
 
 **The remaining cuts of the thinking delivery (the reading of session-3-ba4315, 2026-12-11).**
 

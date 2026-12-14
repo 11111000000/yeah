@@ -774,6 +774,20 @@ reading is still open is decided by `docs/PLAN.md` §17.1 (the
   `./scripts/dev ert tests/unit/test-yeah-acp-publisher.el` (green in
   2.25 s; the control that leaves the timer alive turns it red with the
   stale count 0).
+- The approval journal precedes an asynchronous question (2026-12-14):
+  the resolver writes `permission-request` before it calls the answerer,
+  an immediate answer reuses that one record, and the second half of
+  `check-approval-answers-later` follows the whole modern turn shape.
+  Measured 2026-12-14:
+  `./scripts/dev check tests/checks/check-approval-answers-later.el`
+  (6/6 in 0.43 s; the control that removes the request write answers
+  red in four async tests).
+- The proof of the delivery shape belongs to one model (2026-12-14):
+  the session's memory is a model-keyed list, not a session-wide
+  boolean, so a fallback to another model cannot reuse the proof of the
+  model that delivered from thinking.  Measured 2026-12-14:
+  `./scripts/dev check tests/checks/check-a-session-remembers-its-provider-shape.el`
+  (green in 0.48 s; the model-key boundary answers red by assertion).
 - The journal folds the reasoning stream: the unseen deltas of one
   stream land in records of `yeah-turn-reasoning-fold-limit` (512)
   characters, the end of the stream and of the run flushes the tail,
