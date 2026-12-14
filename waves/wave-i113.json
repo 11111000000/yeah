@@ -1,0 +1,21 @@
+{
+  "id": "wave-i113",
+  "title": "the min-chars canary is bound, and the accidental service name goes away",
+  "intent": "The re-run of the changed claims exposed a red that had not bitten the intended subject: commit 3cab640 added the min-chars threshold canary twice under two names, and the copy named `check-the-service-publishes-its-connected-clients.el' carried the min-chars body verbatim.  The name promised a service-canary subject that no code in the file touched, the real thin-summary canary stayed unbound, and `every-check-is-bound-or-listed' answered red.  The wave deletes the misnamed duplicate and lists the unbound thin-summary canary in the wholesale manifest, leaving the service-clients subject free for the claim that will actually implement it.",
+  "made_by": "codex",
+  "claims": [],
+  "checks": [
+    "bash tests/checks/check-every-check-is-bound.sh",
+    "./scripts/dev check tests/checks/check-a-thin-summary-finish-does-not-deliver-a-fragment.el",
+    "./scripts/dev check tests/checks/check-a-substantial-summary-finish-delivers-the-message.el"
+  ],
+  "touches": [
+    "tests/checks/MANIFEST",
+    "tests/checks/check-the-service-publishes-its-connected-clients.el",
+    "waves/wave-i113.json"
+  ],
+  "objection": "The first objection: deleting a check weakens the service guard.  The answer: the deleted file did not guard the service -- it ran the min-chars transport and asserted nothing about connected clients -- so keeping it taught the bound-checker to call a delivery test by the wrong name.  The second objection: listing a canary instead of binding it lets it go unclaimed.  The answer: the wholesale manifest is the recorded home for stable canaries that are not the sole verifier of a claim; the thin-summary canary rides beside the active summary-promotion claim and stays in the wholesale sweep.",
+  "note": "Measurements (2026-12-13).  `check-every-check-is-bound.sh` answered red on the tree as found, naming the misnamed service file and the unbound thin-summary canary; after the deletion and the manifest entry it answered green.  The two summary canaries answered green in 604 ms together.  A trial amendment that bound the thin canary as a second verifier of the summary-promotion claim made that claim inconclusive under its own control, because the control removes summary promotion and cannot make the below-threshold refusal red; the recorded amendment restored the claim definition before the final run.",
+  "refuted_by": [],
+  "commitment": []
+}

@@ -383,6 +383,12 @@ The owed work: a check whose case decides its verdict by construction --
 an mtime minutes away from the boundary, not seconds -- so the control
 bites every time.  Until then the claim can answer `inconclusive` and
 turn a gate unknown through no fault of the change the gate guards.
+  **Repaired on 2026-12-13 (wave i112).**  The check now writes the
+  two probes and sets their mtimes itself: the fresh case gives both
+  files the same second, and the stale case puts the source a full
+  minute ahead.  Four verifier runs answered green; the control
+  answered red by its own assertion, with no clock resolution left to
+  decide the verdict.
 
 **The bytes and the channel of an answer (the live session of 2026-12-10).**
 

@@ -39,6 +39,7 @@ tests/checks/check-a-session-runs-in-its-own-directory.el
 tests/checks/check-a-skill-loads-progressively-and-is-recorded.el
 tests/checks/check-a-stale-socket-does-not-stop-a-service.el
 tests/checks/check-a-stall-fallback-continues-the-answer.el
+tests/checks/check-a-thin-summary-finish-does-not-deliver-a-fragment.el
 tests/checks/check-a-text-answer-does-not-end-a-supervised-run.el
 tests/checks/check-a-todo-tool-of-an-allowed-run-reaches-its-journal.el
 tests/checks/check-a-tool-call-after-the-stream-end-survives.el

@@ -1,0 +1,21 @@
+{
+  "id": "wave-i112",
+  "title": "the debrief staleness case decides its verdict by construction",
+  "intent": "The gate of the fonts branch exposed a flake at the boundary of `yeah-debrief--stale-bytecode-p`: the control changed strict `>` to `>=`, but the check built its fresh and stale cases with writes 0.01 seconds apart, so the sub-second resolution of the filesystem clock could decide which side of the comparison a run read.  The wave removes the clock from the verdict.  The check writes its two probes and then sets their mtimes explicitly: both files receive the same whole second for the fresh case, and the source receives a whole second one minute later than the compiled file for the stale case.  The control still changes `>` to `>=` and still bites on the same-second case by construction.",
+  "made_by": "codex",
+  "claims": [],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-debrief-warns-of-stale-byte-code.el",
+    "./scripts/dev ert tests/unit/test-yeah-debrief.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "touches": [
+    "tests/checks/check-the-debrief-warns-of-stale-byte-code.el",
+    "docs/PLAN.md",
+    "waves/wave-i112.json"
+  ],
+  "objection": "The first objection: explicit timestamps test the helper with an artificial clock.  The answer: the subject of this check is the comparison between the mtimes Emacs will later see, and setting those mtimes is the honest way to place the case exactly on either side of the boundary; the artificial part was hoping that a sleep would stay on the intended side.  The second objection: no new claim is needed for a test-only fix.  The answer: the existing claim keeps its verifier and control, and this wave repairs the evidence instrument that makes its verdict stable.",
+  "note": "Measurements (2026-12-13).  The repaired verifier answered green four times in a row (315-586 ms).  With the control `s/(> (float-time/(>= (float-time/` applied, the same check answered red with `equal timestamps answered stale`; the source was restored before the rest of the tree was measured.  The debrief unit suite answered 11/11 green in 0.03 s, and byte-compilation of lib/ was clean.",
+  "refuted_by": [],
+  "commitment": []
+}
