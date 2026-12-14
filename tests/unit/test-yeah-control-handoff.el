@@ -102,9 +102,10 @@ without the person.  The enqueue happens before the next ask is
 started -- the proof is the run itself, which carries the continuation
 input.  The queue reads back from its file, so a restart loses
 nothing.  Control: skipping the enqueue in
-`yeah-control--queue-continuation' reds this test with no run at all;
-enqueueing after the next ask starts reds it with a run the queue
-never carried."
+`yeah-control--queue-continuation' reds this test with no run at all.
+The wiring of the callback itself is the canary's business
+(check-handoff-continuation reds when the call is cut); this test
+holds the helper and the queue semantics."
   (let* ((root (make-temp-file "yeah-control-handoff-queue-" t))
          (session (yeah-session-open "session-handoff-queue" root))
          (seen nil)
