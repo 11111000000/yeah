@@ -99,11 +99,21 @@ PROJECTION is the projection the block joins."
   "Return the quiet one-line summary of a bookkeeping RECORD."
   (let ((type (plist-get record :type)))
     (pcase type
-      ("input-queued" "prompt queued")
+      ;; A continuation of a chain of micro-runs is named for what it
+      ;; is: the person sees the automatic continuation, the queue
+      ;; hides nothing (wave i119).
+      ("input-queued"
+       (if (plist-get (plist-get record :frozen) :micro-run-depth)
+           (format "micro-run %s queued"
+                   (plist-get (plist-get record :frozen) :micro-run-depth))
+         "prompt queued"))
       ("input-taken" "prompt taken")
       ("input-recovered" "prompt recovered")
       ("turn-start" "turn started")
-      ("turn-end" (format "turn %s" (or (plist-get record :state) "ended")))
+      ("turn-end"
+       (if (equal "handed-off" (plist-get record :state))
+           "turn handed off to the next micro-run"
+         (format "turn %s" (or (plist-get record :state) "ended"))))
       ("usage-summary"
        (format "%s in / %s out total%s"
                (or (plist-get record :input) "?")
