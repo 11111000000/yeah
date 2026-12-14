@@ -2167,6 +2167,34 @@ of the next start covers that case with `session-orphaned'.")
 The transport closed, the last session closed, or the owner of the
 life socket is gone: nobody killed the process.")
 
+(defun yeah-acp--start-clients-publisher ()
+  "Publish the count of the connected socket clients once a second.
+Return the publisher timer; the caller owns it and stops it with
+`yeah-acp--stop-clients-publisher' when the server ends."
+  (let ((publish (lambda ()
+                   (let ((clients-file (and (boundp 'yeah-data-home)
+                                            yeah-data-home
+                                            (expand-file-name "clients"
+                                                              yeah-data-home))))
+                     (when clients-file
+                       (let ((n (cl-count-if
+                                 (lambda (process)
+                                   (and (process-live-p process)
+                                        (string-prefix-p
+                                         "yeah-wire-socket "
+                                         (process-name process))))
+                                 (process-list))))
+                         (ignore-errors
+                           (write-region (number-to-string n)
+                                         nil clients-file nil 0))))))))
+    (funcall publish)
+    (run-with-timer 1 1 publish)))
+
+(defun yeah-acp--stop-clients-publisher (publisher)
+  "Stop the PUBLISHER timer of a served socket."
+  (when publisher
+    (cancel-timer publisher)))
+
 (defun yeah-acp--abort-live-turns (reason)
   "Close every live turn of the service with a `turn-end' of state aborted.
 REASON names why.  A service that a signal stops mid-turn leaves its
@@ -2261,25 +2289,8 @@ ended -- when its last session is closed."
     ;; (scripts/service-stop) reads the count and refuses to kill a
     ;; service that clients are attached to -- the deaths of 2026-12-13
     ;; killed attached sessions under parallel merges.
-    (let ((clients-file (and (boundp 'yeah-data-home) yeah-data-home
-                             (expand-file-name "clients" yeah-data-home)))
-          (publish (lambda ()
-                     (when clients-file
-                       (let ((n (cl-count-if
-                                 (lambda (process)
-                                   (and (process-live-p process)
-                                        (string-prefix-p
-                                         "yeah-wire-socket "
-                                         (process-name process))))
-                                 (process-list))))
-                         (ignore-errors
-                           (write-region (number-to-string n)
-                                         nil clients-file nil 0)))))))
-      (funcall publish)
-      (let ((publisher (run-with-timer 1 1 publish)))
-        ;; The timer is cancelled when the serve loop returns.
-        nil))
-    (unwind-protect
+    (let ((publisher (yeah-acp--start-clients-publisher)))
+      (unwind-protect
         (yeah-wire-socket-serve
          service
          (lambda (line respond &optional connection)
@@ -2291,10 +2302,13 @@ ended -- when its last session is closed."
          family
          #'yeah-acp--connection-closed
          (and watch (lambda () (not (yeah-life-alive-p watch)))))
-      (yeah-acp--announce-exit yeah-acp--clean-reason)
-      (when (and life (not (yeah-life-alive-p watch)))
-        ;; The owner is gone: the file of its life is a leftover.
-        (yeah-life-socket-close life)))))
+        ;; The publisher belongs to the server: it does not tick after
+        ;; the serve loop has returned.
+        (yeah-acp--stop-clients-publisher publisher)
+        (yeah-acp--announce-exit yeah-acp--clean-reason)
+        (when (and life (not (yeah-life-alive-p watch)))
+          ;; The owner is gone: the file of its life is a leftover.
+          (yeah-life-socket-close life))))))
 
 (defvar yeah-acp--exit-announced nil
   "Non-nil when the exit of the service is already in the journals.

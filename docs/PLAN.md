@@ -695,6 +695,16 @@ records).  The open work, in order:
   Cyrillic answer's head.  The cleaner cuts leading Latin sentences
   while a Cyrillic-dominant suffix remains.  Claim:
   `the-delivery-drops-the-fused-planning-head`.
+  **The publisher of the clients dies with the server (2026-12-14,
+  wave i115).**  The clients count of wave i112 started its timer in an
+  inner `let`, dropped the timer at once, and left no road back to it:
+  the compiler warned about the unused timer, and the timer would have
+  ticked after the serve loop returned.  The wave owns the publisher in
+  the server's own `unwind-protect`, cancels it before the exit record,
+  and proves the point with a server that disappears before the stop:
+  a surviving publisher would overwrite the stop's last count with
+  zero.  Claim: `the-service-publisher-dies-with-its-server` -- green
+  in 2.25 s, the control red by the stale zero it writes.
   **The check surface follows the delivery contract (2026-12-13,
   wave i111).**  The full sweep of the check surface found fake
   transports that still ended their runs with thin finishes -- the
