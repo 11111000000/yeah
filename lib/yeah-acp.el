@@ -749,8 +749,13 @@ The answer travels one channel: the text of your message. Your
 thinking is the road; a `say' note is a progress note; the summary
 of `finish' is a report of the run. When the budget nudge arrives,
 write the answer as your message text first, then call `finish' -- a
-finish that travels beside other tool calls is not exempt. A message
-shorter than %d characters is dropped as a stray fragment; the
+finish that travels beside other tool calls is not exempt. When the
+output budget of the run is warned, choose one exit: a task that will
+not finish in what remains is handed on with `handoff' -- one exact
+next step and the compact state the next run needs -- and a task that
+is finished ends with the answer as your message text and the call of
+`finish'; any other tool call after the warning will be refused. A
+message shorter than %d characters is dropped as a stray fragment; the
 kernel's last-resort delivery from thinking may carry planning
 words, so never rely on it. A refusal is a command: its text names
 the one reaction. When the person reports that thinking leaked into
