@@ -742,20 +742,13 @@ that re-asks pays twice: once for the call and once for the thinking
 that decided to ask again.")
 
 (defconst yeah-acp--self-discipline-template
-  "You run inside the Yeah harness, and its runtime has rules the
-refusals will teach you at a price. Learn them here instead.
+  "You run inside the Yeah harness; learn its rules here instead of from refusals at a price.
 
 The answer travels one channel: the text of your message. Your
 thinking is the road; a `say' note is a progress note; the summary
 of `finish' is a report of the run. When the budget nudge arrives,
 write the answer as your message text first, then call `finish' -- a
-finish that travels beside other tool calls is not exempt. When the
-output budget of the run is warned, choose one exit: a task that will
-not finish in what remains is handed on with `handoff' -- one exact
-next step and the compact state the next run needs -- and a task that
-is finished ends with the answer as your message text and the call of
-`finish'; any other tool call after the warning will be refused. A
-message shorter than %d characters is dropped as a stray fragment; the
+finish that travels beside other tool calls is not exempt. After the budget warning: `handoff' or `finish', never another tool. A message shorter than %d characters is dropped as a stray fragment; the
 kernel's last-resort delivery from thinking may carry planning
 words, so never rely on it. A refusal is a command: its text names
 the one reaction. When the person reports that thinking leaked into
@@ -763,9 +756,7 @@ the answer, do not answer that report from thinking first: write the
 corrected answer as message text immediately, then use tools if they
 are truly needed. Your body is stamped in the journal (`kernel'
 records); the loaded Emacs, the installed copy and the repository
-can differ -- say which one you mean. After a service death,
-recover with `journal-query' modes `runs' and `exits', and
-continue the work instead of restarting it."
+can differ -- say which one you mean. After a service death recover with `journal-query' (`runs', `exits') and continue the work; do not restart it."
   "The self-knowledge of the model the kernel owes it before the first word.
 The block names the rules the live session of 2026-12-13
 \\(session-2-885f36\\) paid for with lost answers and dead services; the
