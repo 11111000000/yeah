@@ -104,6 +104,9 @@
      :optional (:short-id :role :model))
     (:type "child-end"
      :required (:child :role :ok :summary))
+    (:type "handoff"
+     :required (:summary :next_step :state :remaining_risk
+               :depth :parent_input_id))
     (:type "input-queued"
      :required (:input_id :input_kind :prompt)
      :optional (:frozen))
@@ -195,6 +198,40 @@ excluding `:id' and `:type', for readers that validate complete records."
                 (list (format "yeah-events: %S has missing fields %S and unknown fields %S"
                               type missing unknown)))))))
 
+(defconst yeah-events--handoff-limits
+  '((:summary . 2048)
+    (:next_step . 1024)
+    (:state . 4096)
+    (:remaining_risk . 512))
+  "The length limits of the handoff fields, field by field.
+A handoff that truncates itself silently hands the next run a lie, so
+an over-limit field is an error on the write, never a cut (wave i119).")
+
+(defun yeah-events--check-handoff (fields)
+  "Validate the shape and the limits of the handoff FIELDS.
+The four texts are strings, `:depth' is an integer, `:parent_input_id'
+a string; a field over its limit breaks the write.  Control: remove a
+limit from `yeah-events--handoff-limits' and the over-limit test of the
+unit suite reds."
+  (dolist (key '(:summary :next_step :state :remaining_risk))
+    (let ((value (plist-get fields key)))
+      (unless (stringp value)
+        (signal 'user-error
+                (list (format "yeah-events: handoff %S must be a string" key))))))
+  (unless (integerp (plist-get fields :depth))
+    (signal 'user-error
+            (list "yeah-events: handoff :depth must be an integer")))
+  (unless (stringp (plist-get fields :parent_input_id))
+    (signal 'user-error
+            (list "yeah-events: handoff :parent_input_id must be a string")))
+  (dolist (limit yeah-events--handoff-limits)
+    (let* ((key (car limit))
+           (value (plist-get fields key)))
+      (when (> (length value) (cdr limit))
+        (signal 'user-error
+                (list (format "yeah-events: handoff %S exceeds %d characters"
+                              key (cdr limit))))))))
+
 (defun yeah-events--context (context)
   "Validate CONTEXT and return its non-nil correlation fields in canonical order."
   (dolist (key (yeah-events--keys context))
@@ -232,6 +269,8 @@ listeners or the write.")
 (defun yeah-events--write (session type context fields)
   "Append TYPE with FIELDS and CONTEXT to SESSION and notify observers."
   (yeah-events--check type fields)
+  (when (equal type "handoff")
+    (yeah-events--check-handoff fields))
   (let* ((normalized (yeah-events--context context))
          (id (yeah-session-append session (cons :type (cons type fields))
                                   normalized)))

@@ -249,6 +249,14 @@ paid twenty-one python heredocs for."
                                        :output
                                        (+ (plist-get entry :output)
                                           (or (plist-get record :output) 0)))))
+               ("handoff"
+                ;; The handoff of wave i119: the run passed its task to
+                ;; the next micro-run, and the chain reads from the
+                ;; fields the event froze, not from a memory of it.
+                (setq entry (plist-put entry :micro-run-depth
+                                       (plist-get record :depth)))
+                (setq entry (plist-put entry :parent-input
+                                       (plist-get record :parent_input_id))))
                ("finish" (setq entry (plist-put entry :terminal "finish")))
                ("turn-end"
                 (setq entry (plist-put entry
@@ -296,14 +304,19 @@ carry the reasons of the deaths; the analysis of the live session of
      (format "%d turns in %s:\n" (length run-list) path)
      (mapconcat
       (lambda (entry)
-        (format "%s: %s → %s, %d requests, %d in / %d out, %s"
+        (format "%s: %s → %s, %d requests, %d in / %d out, %s%s"
                 (plist-get entry :turn_id)
                 (plist-get entry :first)
                 (plist-get entry :last)
                 (plist-get entry :requests)
                 (plist-get entry :input)
                 (plist-get entry :output)
-                (or (plist-get entry :terminal) "no terminal record")))
+                (or (plist-get entry :terminal) "no terminal record")
+                (if (plist-get entry :micro-run-depth)
+                    (format " · micro-run %s (parent %s)"
+                            (plist-get entry :micro-run-depth)
+                            (or (plist-get entry :parent-input) "?"))
+                  "")))
       run-list "\n"))))
 
 (defun yeah-journal-query--exits-text (path exits)
