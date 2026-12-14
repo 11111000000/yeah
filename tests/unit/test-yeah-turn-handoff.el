@@ -1,0 +1,305 @@
+;;; test-yeah-turn-handoff.el --- the handoff ends a run as a transition -*- lexical-binding: t; no-byte-compile: t; -*-
+;;
+;; Copyright (C) 2026  Petr Kosov
+;;
+;; This file is part of Yeah.
+
+;;; Commentary:
+
+;; Wave i119: a run that cannot fit its output budget ends itself with
+;; `handoff' and the chain continues.  The tests here hold the kernel
+;; half of that contract: the run ends in the terminal state
+;; `handed-off', the journal carries the handoff event with the frozen
+;; chain fields, the tool refuses a field over its limit, and the
+;; warning of the output budget refuses every tool that does not end
+;; the run.
+;;
+;; The event vocabulary of `handoff' belongs to the journal track of
+;; the wave; these tests bind it locally, so the kernel half is tested
+;; against the frozen contract and not against a stub of the journal.
+
+;;; Code:
+
+(require 'ert)
+(require 'cl-lib)
+(require 'yeah-builtins)
+(require 'yeah-events)
+(require 'yeah-perm)
+(require 'yeah-session)
+(require 'yeah-tools)
+(require 'yeah-turn)
+
+(defconst yeah-handoff-test--vocabulary-entry
+  '((:type "handoff"
+     :required (:summary :next_step :state :remaining_risk
+               :depth :parent_input_id)))
+  "The frozen contract of the handoff event, as the journal track owns it.")
+
+(defun yeah-handoff-test--records (session type)
+  "Return the records of TYPE the journal of SESSION holds, in order."
+  (cl-loop
+   for r in (plist-get session :records)
+   when (equal (plist-get r :type) type)
+   collect r))
+
+(defun yeah-handoff-test--wait (turn)
+  "Wait until TURN is done, or ten seconds pass."
+  (let ((deadline (+ (float-time) 10)))
+    (while (and (not (yeah-turn-done turn))
+                (< (float-time) deadline))
+      (accept-process-output nil 0.02))))
+
+(defun yeah-handoff-test--register-handoff ()
+  "Make sure the real handoff tool of the built-ins is registered.
+The registry of a fresh kernel already holds the built-ins: the
+registration is idempotent and the tool is never unregistered, for it
+belongs to the built-ins the way `finish' does."
+  (unless (yeah-tools-get "handoff")
+    (let ((spec (cl-find-if
+                 (lambda (s) (equal "handoff" (plist-get s :name)))
+                 (yeah-builtins-specs))))
+      (should spec)
+      (yeah-tools-register spec)))
+  "handoff")
+
+(defun yeah-handoff-test--register-probe ()
+  "Register a fake `probe' tool and return its name."
+  (when (yeah-tools-get "probe")
+    (yeah-tools-unregister "probe"))
+  (yeah-tools-register
+   (list :name "probe" :description "A tool that runs." :input nil
+         :handler (lambda () "the probe ran")))
+  "probe")
+
+(ert-deftest yeah-turn-handoff-ends-run-as-handed-off ()
+  "A run whose model calls `handoff' ends in `handed-off', not in
+failure: the event carries the contract fields, the chain metadata
+travels from the frozen input, and the tool result is not refused by
+the delivery guard though no message text was ever delivered.
+Control: removing the `handoff' transition from `yeah-loop' reds the
+state check; removing the event write reds the event check; making the
+delivery guard judge handoff batches reds the tool-end check."
+  (let* ((root (make-temp-file "yeah-handoff-end-" t))
+         (session (yeah-session-open "session-handoff-end" root))
+         (asks 0)
+         (turn nil)
+         (yeah-perm--rules (list (yeah-perm-rule-make "*" "*" 'allow))))
+    (unwind-protect
+        (let ((yeah-events--vocabulary
+               (append yeah-events--vocabulary
+                       yeah-handoff-test--vocabulary-entry)))
+          (yeah-handoff-test--register-handoff)
+          (setq turn
+                (yeah-turn-run
+                 session "do the large task"
+                 (lambda (_prompt callback)
+                   (setq asks (1+ asks))
+                   ;; One ask, one handoff: the model hands the task on.
+                   (funcall callback
+                            (list 'tool-call
+                                  (list (list :name "handoff")
+                                        (list "the survey of the module is done"
+                                              "write the report of the module"
+                                              "the module map: lib/yeah-turn.el owns the loop"
+                                              "the report may name a file that moves")
+                                        nil))))
+                 nil 60000 3
+                 ;; The frozen input of a continuation: depth 2 of a
+                 ;; chain that started at an input the queue named.
+                 nil nil
+                 (list :id "input-parent"
+                       :kind 'ask
+                       :prompt "do the large task"
+                       :frozen (list :micro-run-depth 2))))
+          (yeah-handoff-test--wait turn)
+          (should (eq (yeah-turn-state turn) 'handed-off))
+          (should (yeah-turn-done turn))
+          ;; The turn-end names the transition, not a failure.
+          (let ((end (car (yeah-handoff-test--records session "turn-end"))))
+            (should end)
+            (should (equal "handed-off" (plist-get end :state))))
+          ;; The event carries the contract and the chain metadata.
+          (let ((event (car (yeah-handoff-test--records session "handoff"))))
+            (should event)
+            (should (equal "the survey of the module is done"
+                           (plist-get event :summary)))
+            (should (equal "write the report of the module"
+                           (plist-get event :next_step)))
+            (should (equal 2 (plist-get event :depth)))
+            (should (equal "input-parent" (plist-get event :parent_input_id))))
+          ;; The controller reads the settled handoff from the turn.
+          (let ((data (yeah-turn-handoff-data turn)))
+            (should data)
+            (should (equal "the survey of the module is done"
+                           (plist-get data :summary)))
+            (should (equal "write the report of the module"
+                           (plist-get data :next_step)))
+            (should (equal 2 (plist-get data :depth)))
+            (should (equal (format "%s-call-1" "input-parent")
+                           (plist-get data :handoff-id))))
+          ;; The handoff is not refused by the delivery guard: the tool
+          ;; settled successfully though no message text was delivered.
+          (let ((end (car (yeah-handoff-test--records session "tool-end"))))
+            (should end)
+            (should-not (eq (plist-get end :ok) :false))))
+      (ignore-errors (delete-directory root t)))))
+
+(ert-deftest yeah-turn-handoff-refuses-work-after-warning ()
+  "After the warning of the output budget the only work the run takes
+is the work that ends it: another tool is refused, and the refusal
+demands `handoff'.  The handoff that follows ends the run as a
+transition.  Control: set `yeah-turn-output-warning-fraction' to zero
+and no warning is ever given -- the guard never fires and this test
+reds with the second probe running."
+  (let* ((root (make-temp-file "yeah-handoff-guard-" t))
+         (session (yeah-session-open "session-handoff-guard" root))
+         (asks 0)
+         (turn nil)
+         (turn-callback nil)
+         (yeah-perm--rules (list (yeah-perm-rule-make "*" "*" 'allow)))
+         ;; ANSWER is the fake model: the continue of a tool call asks
+         ;; it again where the result was delivered, the way a provider
+         ;; reads the result where it asked for the work.
+         (answer nil))
+    (unwind-protect
+        (let ((yeah-events--vocabulary
+               (append yeah-events--vocabulary
+                       yeah-handoff-test--vocabulary-entry)))
+          (yeah-handoff-test--register-handoff)
+          (yeah-handoff-test--register-probe)
+          (setq answer
+                (lambda ()
+                  (setq asks (1+ asks))
+                  (cond
+                   ;; The first ask: a tool whose result crosses the
+                   ;; warning share of a small budget (90 of 100).  The
+                   ;; continue asks again where the result lands.
+                   ((= asks 1)
+                    (funcall turn-callback
+                             (list 'tool-call
+                                   (list (list :name "probe")
+                                         (list)
+                                         (lambda (_value)
+                                           (run-at-time
+                                            0 nil
+                                            (lambda () (funcall answer))))))
+                             (list :yeah-usage
+                                   (list :input 10 :output 90))))
+                   ;; The second ask: the model asks for another tool
+                   ;; after the warning -- the guard refuses it, and a
+                   ;; refusal whose calls carry no continue asks the
+                   ;; model again with the demand.
+                   ((= asks 2)
+                    (funcall turn-callback
+                             (list 'tool-call
+                                   (list (list :name "probe")
+                                         (list)
+                                         nil))))
+                   ;; The third ask: the handoff ends the run.
+                   (t
+                    (funcall turn-callback
+                             (list 'tool-call
+                                   (list (list :name "handoff")
+                                         (list "the first probe ran"
+                                               "stop"
+                                               "nothing is pending"
+                                               "none")
+                                         nil)))))))
+          (setq turn
+                (yeah-turn-run
+                 session "do the large task"
+                 (lambda (_prompt callback)
+                   (setq turn-callback callback)
+                   (funcall answer))
+                 nil 60000 3 nil nil nil nil nil nil nil nil nil 100))
+          (yeah-handoff-test--wait turn)
+          (should (eq (yeah-turn-state turn) 'handed-off))
+          (should (= asks 3))
+          ;; The refusal of the second probe is on the record and it
+          ;; demands the handoff.
+          (let ((refused (cl-find-if
+                          (lambda (record)
+                            (and (equal "probe" (plist-get record :tool))
+                                 (eq (plist-get record :ok) :false)))
+                          (yeah-handoff-test--records session "tool-end"))))
+            (should refused)
+            (should (string-match-p
+                     "handoff"
+                     (or (plist-get refused :payload) ""))))
+          ;; The demand is on the record as a nudge too.
+          (should (cl-find-if
+                   (lambda (record)
+                     (and (equal "nudge" (plist-get record :type))
+                          (string-match-p
+                           "handoff"
+                           (or (plist-get record :payload) ""))))
+                   (yeah-handoff-test--records session "nudge")))
+          ;; The handoff of the third ask ended the run.
+          (should (yeah-handoff-test--records session "handoff")))
+      (yeah-tools-unregister "probe")
+      (ignore-errors (delete-directory root t)))))
+
+(ert-deftest yeah-turn-handoff-twice-fails-the-run ()
+  "A second handoff of one run is not a transition: the run fails with
+the reason instead of writing a second event.  Control: remove the
+`handoff-given' check from `yeah-turn--settle-handoff' and this test
+reds with a second event on the record."
+  (let* ((root (make-temp-file "yeah-handoff-twice-" t))
+         (session (yeah-session-open "session-handoff-twice" root))
+         (turn (yeah-turn--make :session session :id "t-twice"))
+         (args (list "summary" "step" "state" "risk"))
+         (calls (list (list (list :name "handoff") args nil)))
+         (prepared (list (list :index 0 :name "handoff"
+                               :args args :tool-call-id "t-twice-call-1"
+                               :request-event-id 1)))
+         (results (make-vector 1 (yeah-result-ok "handed"))))
+    (unwind-protect
+        (let ((yeah-events--vocabulary
+               (append yeah-events--vocabulary
+                       yeah-handoff-test--vocabulary-entry)))
+          ;; The first settle is the transition.
+          (yeah-turn--settle-handoff turn calls prepared results)
+          (should (yeah-turn-handoff-given turn))
+          (should (yeah-turn-handoff-data turn))
+          ;; The second settle is a fault, not a transition.
+          (yeah-turn--settle-handoff turn calls prepared results)
+          (should (eq (yeah-turn-state turn) 'failed))
+          (should (= 1 (length (yeah-handoff-test--records session
+                                                           "handoff")))))
+      (ignore-errors (delete-directory root t)))))
+
+(ert-deftest yeah-turn-handoff-tool-rejects-over-limit-fields ()
+  "The handoff tool refuses a field over its limit before anything is
+written: a handoff that truncates itself silently hands the next run a
+lie.  Control: remove a limit check from `yeah-handoff-tool' and the
+matching form of this test reds."
+  (should (condition-case err
+              (progn
+                (yeah-handoff-tool (make-string 2049 ?x) "step" "state" "risk")
+                nil)
+            (user-error t)))
+  (should (condition-case err
+              (progn
+                (yeah-handoff-tool "summary" (make-string 1025 ?x) "state" "risk")
+                nil)
+            (user-error t)))
+  (should (condition-case err
+              (progn
+                (yeah-handoff-tool "summary" "step" (make-string 4097 ?x) "risk")
+                nil)
+            (user-error t)))
+  (should (condition-case err
+              (progn
+                (yeah-handoff-tool "summary" "step" "state" (make-string 513 ?x))
+                nil)
+            (user-error t)))
+  (should (condition-case err
+              (progn
+                (yeah-handoff-tool "" "step" "state" "risk")
+                nil)
+            (user-error t)))
+  ;; A handoff inside its limits answers and does not signal.
+  (should (equal "The run handed its task to the next micro-run."
+                 (yeah-handoff-tool "summary" "step" "state" "risk"))))
+
+;;; test-yeah-turn-handoff.el ends here
