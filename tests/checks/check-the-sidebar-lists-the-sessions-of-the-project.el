@@ -55,7 +55,11 @@
 (let ((root (make-temp-file "yeah-sidebar-check" t)))
   (unwind-protect
       (let* ((dir (expand-file-name "sessions" root))
-             (opened nil))
+             (opened nil)
+             ;; The sidebar names a UTC date, and the fixture journals
+             ;; are written now; a date frozen into the check died at
+             ;; the next midnight.
+             (today (format-time-string "%m-%d" nil t)))
         (make-directory dir)
         (yeah-check--write-journal (expand-file-name "one.jsonl" dir)
                                    "one" "первый вопрос")
@@ -76,7 +80,7 @@
                 (unless (string-match-p "completed" text)
                   (push "the sidebar does not show the state of a session"
                         yeah-check--failures))
-                (unless (string-match-p "12-13" text)
+                (unless (string-match-p today text)
                   (push "the sidebar does not show the recency of a session"
                         yeah-check--failures))
                 (unless (eq side 'left)
