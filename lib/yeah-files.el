@@ -140,15 +140,29 @@ nothing holds every path: a run without a workspace has no boundary."
     canonical))
 
 (defun yeah-files--canonical-directory (directory)
-  "Return the canonical name of readable DIRECTORY or `default-directory'."
+  "Return the canonical name of readable DIRECTORY or `default-directory'.
+
+A relative DIRECTORY is joined against `default-directory', and a
+symlink is resolved to its target; a refusal therefore names both
+the canonical path and the path the caller passed, because the two
+can be different places and the live sessions of 2026-12-15 lost
+calls to refusals that named only one of them."
   (let ((actual (or directory default-directory)))
     (unless (and (stringp actual) (> (length actual) 0))
       (user-error "Directory must be a nonempty string, got %S" directory))
-    (let ((canonical (file-truename actual)))
+    (let* ((canonical (file-truename (expand-file-name actual)))
+           ;; The canonical name may differ from the passed one: a
+           ;; symlink target, a relative path joined against the
+           ;; `default-directory' of a batch process.  When it does,
+           ;; the refusal shows both, or the model sees a path it
+           ;; never typed and argues with it.
+           (named (if (string= canonical (directory-file-name actual))
+                      canonical
+                    (format "%s (the tool received %S)" canonical actual))))
       (unless (file-directory-p canonical)
-        (user-error "not a readable directory: %s" canonical))
+        (user-error "Directory does not exist or is not a directory: %s" named))
       (unless (file-readable-p canonical)
-        (user-error "not a readable directory: %s" canonical))
+        (user-error "Directory exists but is not readable: %s" named))
       canonical)))
 
 (defcustom yeah-files-discover-max-files 20000
