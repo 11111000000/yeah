@@ -4878,3 +4878,24 @@ limits.  The second fact is the price of honesty: the journal holds
 the 3 that settled -- the model corrected itself through the explicit
 errors, but a refusal that named the actual size would have paid
 less.  Recorded as a candidate improvement, not silently applied.
+
+## The acceptance run of the fixed chain (2026-12-15)
+
+The same protocol, the same task, the same 12,000-token per-run
+budget -- on the fixed code (`def897a` validation, limits in the
+prompts, the honesty paragraph of the last depth, `32a48eb` demand).
+Driver: `tests/live/live-handoff-chain.el` (a912d5c), session
+`live-handoff-acceptance`.  Measured from the journal fields:
+
+- 4 micro-runs, 4 settled handoffs, **1 failed handoff attempt**
+  (the baseline held 52); depth 1-3 continuations queued by the
+  controller, the 4th handoff stopped the chain honestly at its limit.
+- states: 3 × `handed-off`, the last run ended `handed-off` with an
+  exact next step -- no false completion (the baseline's last run
+  claimed `completed` at 15 of 84 report sections; the acceptance run
+  transferred at **83 of 84**).
+- tokens in 160,499 / out 57,884 (baseline out 154,817); wall 797 s
+  (baseline 2,148 s); report 37,933 bytes (baseline 21,422).
+
+The deltas of the loop: retries −98%, wall −63%, output tokens −63%,
+coverage ×5.5, and the ending became honest.
