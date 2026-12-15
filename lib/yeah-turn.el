@@ -521,17 +521,32 @@ that only knows the integer would never see the busy provider of the wire."
            (string-to-number status))
           (t nil))))
 
+(defun yeah-turn--quota-error-p (reason)
+  "Return non-nil when REASON says the quota of the account is spent.
+A provider that answers `rate_limit_exceeded' with a limit-exhausted or
+quota text has spent the account, not the road: no ask returns the quota,
+and the reset the answer names is hours away.  The live run of 2026-12-15
+met one, and the kernel spent two retries on it before it fell."
+  (and (stringp reason)
+       (string-match-p "\\(?:limit exhausted\\|quota\\)" (downcase reason))))
+
 (defun yeah-turn--retryable-p (info)
   "Return non-nil when the failure described by INFO may be asked again.
 The failure is retryable when the provider never answered (the transport
 failed and there is no HTTP status) or when the provider was busy.  A refusal
 of the provider (an HTTP status of the client, a refusal of the model) is not
-retryable: the run says why it stopped."
+retryable: the run says why it stopped.  A spent quota is a refusal of its
+own: the answer names a reset hours away, and no ask brings it back, so a
+limit-exhausted text is not a retry -- not even under a busy status."
   (let ((status (yeah-turn--status-code info)))
     (or (and (listp info)
              (plist-get info :error)
-             (null status))
-        (and status (memq status yeah-turn--busy-statuses)))))
+             (null status)
+             (not (yeah-turn--quota-error-p (plist-get info :error))))
+        (and status
+             (memq status yeah-turn--busy-statuses)
+             (not (yeah-turn--quota-error-p
+                   (and (listp info) (plist-get info :error))))))))
 
 (defun yeah-turn--retry-delay (turn)
   "Return the seconds before the next ask of TURN, or nil for at once.
