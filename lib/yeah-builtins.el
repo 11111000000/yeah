@@ -59,8 +59,14 @@ that truncates itself silently hands the next run a lie."
             (list (format "yeah-handoff: %s must not be empty" name))))
   (when (> (length value) limit)
     (signal 'user-error
-            (list (format "yeah-handoff: %s exceeds %d characters"
-                          name limit)))))
+            (list (format "yeah-handoff: %s exceeds %d characters (now %d): keep only the exact %s"
+                          name limit (length value)
+                          (pcase name
+                            (`next_step "next step")
+                            (`summary "summary")
+                            (`state "state")
+                            (`remaining_risk "remaining risk")
+                            (_ "value")))))))
 
 (defun yeah-handoff-tool (summary next_step state remaining_risk)
   "End this run and pass the task to the next micro-run.
