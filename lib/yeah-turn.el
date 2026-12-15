@@ -1424,9 +1424,10 @@ wraps the work up while it still can."
                   "the text of your message, then call `finish' with a "
                   "short report of the run.  If the task will not fit "
                   "the budget that is left, do not start another tool: "
-                  "call `handoff' with an exact next step and the "
-                  "compact state the next run continues from.  If the "
-                  "task is done, call `finish'.")
+                  "call `handoff' with an exact next step (under 1024 "
+                  "characters) and the compact state (under 4096) the "
+                  "next run continues from.  If the task is done, call "
+                  "`finish'.")
           (yeah-turn-output-tokens turn)
           (yeah-turn-max-output turn)))
 
@@ -1707,11 +1708,11 @@ passes.")
 (defconst yeah-turn-handoff-demand
   "You heard the warning of the output budget and asked for another
 tool.  Do not start new work: the budget cannot hold it.  Call
-`handoff' with an exact next step (`next_step') and the compact state
-(`state') the next run continues from, plus what was done (`summary')
-and what may go wrong (`remaining_risk') -- the handoff is a
-transition, not a failure.  If the task is done instead, call `finish'
-with a short report."
+`handoff' with an exact next step (`next_step', under 1024 characters)
+and the compact state (`state', under 4096) the next run continues
+from, plus what was done (`summary') and what may go wrong
+(`remaining_risk') -- the handoff is a transition, not a failure.  If
+the task is done instead, call `finish' with a short report."
   "The demand a run makes after it warned of its output budget and the
 model asked for a tool that does not end the run (wave i119).
 After the warning the only acceptable calls are the ones that end the
@@ -2616,17 +2617,23 @@ The first run of a chain carries no depth: it is depth zero."
                  :micro-run-depth)
       0))
 
-(defun yeah-turn--settle-handoff (turn calls prepared results)
+(defun yeah-turn--settle-handoff (turn transport calls prepared results)
   "End TURN with the handoff its batch carried.
 CALLS is the batch, PREPARED its slots, RESULTS their settled results.
 The handoff is a transition, not a failure: the run writes the handoff
 event, ends in the terminal state `handed-off', and the controller of
 the session queues the next micro-run from what the event carries.  A
-second handoff of one run, or a handoff whose call failed -- a field
-over its limit -- ends the run with the reason instead of a silent
-success: an invalid handoff is not a transition (wave i119).  Control:
-removing the `handoff-given' check reds the double-handoff test;
-making the event type unknown to the journal reds the event test."
+second successful handoff of one run cannot happen -- the first ends
+the run -- and a handoff whose call failed, a field over its limit,
+does not end the run either: the model reads the error where it made
+the call, corrects the fields, and hands off again (the live run of
+2026-12-15 died exactly there -- a real model put its whole progress
+into `next_step' and the limit answered).  The chain starts only from
+a settled handoff, so an invalid one cannot continue it.  Control:
+restoring the `yeah-turn--fail' in the failed branch reds the retry
+test of the unit suite; removing the `handoff-given' check reds the
+double-handoff test; making the event type unknown to the journal reds
+the event test."
   (let* ((slot (yeah-turn--handoff-slot prepared))
          (call-id (and slot (plist-get slot :tool-call-id)))
          (result (yeah-turn--handoff-result calls results))
@@ -2636,13 +2643,11 @@ making the event type unknown to the journal reds the event test."
       (yeah-turn--fail turn "the model called handoff twice in one run"))
      ((not (and slot args (>= (length args) 4)
                 (yeah-result-success-p result)))
-      (yeah-turn--fail
-       turn
-       (if (and result (not (yeah-result-success-p result)))
-           (format "the handoff did not settle: %s"
-                   (yeah-turn--reason-text
-                    (yeah-result-model-text result)))
-         "the handoff carried no contract fields")))
+      ;; The tool refused the handoff and its error travels as the
+      ;; result of the call: the run continues on the road every
+      ;; refused call takes, and the model corrects the fields.
+      (yeah-turn--tick turn 'tool-end)
+      (yeah-turn--maybe-compact turn transport))
      (t
       ;; The fold flushes before the boundary: the road the run thought
       ;; belongs to the run that thought it, not to the record that
@@ -2800,7 +2805,7 @@ the results of every batch together."
       ;; The run ends as a transition: the handoff branch runs after the
       ;; finish branch, so a batch that carries both ends with the
       ;; answer -- a run cannot hand off and finish at once (wave i119).
-      (yeah-turn--settle-handoff turn calls prepared results))
+      (yeah-turn--settle-handoff turn transport calls prepared results))
      ((yeah-turn-pending-calls turn)
       ;; A batch that arrived while this one was running waits no longer:
       ;; it runs now.  The state stays `awaiting-tool', and the results of
