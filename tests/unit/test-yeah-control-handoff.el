@@ -93,7 +93,14 @@ number.  Control: losing the original prompt in
              (regexp-quote "the third run is the one that failed") prompt))
     (should (string-match-p
              (regexp-quote "sum the output tokens of the third run") prompt))
-    (should (string-match-p "micro-run 2" prompt))))
+    (should (string-match-p "micro-run 2" prompt))
+    ;; The continuation knows the handoff limits before it writes:
+    ;; all four limits and the advice to restructure, not to trim.
+    (should (string-match-p "summary <= 2048" prompt))
+    (should (string-match-p "next_step <= 1024" prompt))
+    (should (string-match-p "state <= 4096" prompt))
+    (should (string-match-p "remaining_risk <= 512" prompt))
+    (should (string-match-p "restructure" prompt))))
 
 (ert-deftest yeah-control-handoff-continuation-is-an-ordinary-ask ()
   "A handed-off run queues exactly one continuation ask with the

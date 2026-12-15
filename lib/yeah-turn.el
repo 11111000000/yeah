@@ -1424,10 +1424,15 @@ wraps the work up while it still can."
                   "the text of your message, then call `finish' with a "
                   "short report of the run.  If the task will not fit "
                   "the budget that is left, do not start another tool: "
-                  "call `handoff' with an exact next step (under 1024 "
-                  "characters) and the compact state (under 4096) the "
-                  "next run continues from.  If the task is done, call "
-                  "`finish'.")
+                  "call `handoff' with an exact next step (`next_step', "
+                  "1024 characters at most) and the compact state "
+                  "(`state', 4096 at most) the next run continues from; "
+                  "every field is a nonempty string and the limits are "
+                  "summary 2048, next_step 1024, state 4096, "
+                  "remaining_risk 512 characters -- to fit the state, "
+                  "restructure it (dump the bulk to a file and pass the "
+                  "path), do not trim word by word.  If the task is "
+                  "done, call `finish'.")
           (yeah-turn-output-tokens turn)
           (yeah-turn-max-output turn)))
 
@@ -1708,11 +1713,14 @@ passes.")
 (defconst yeah-turn-handoff-demand
   "You heard the warning of the output budget and asked for another
 tool.  Do not start new work: the budget cannot hold it.  Call
-`handoff' with an exact next step (`next_step', under 1024 characters)
-and the compact state (`state', under 4096) the next run continues
-from, plus what was done (`summary') and what may go wrong
-(`remaining_risk') -- the handoff is a transition, not a failure.  If
-the task is done instead, call `finish' with a short report."
+`handoff' with an exact next step (`next_step', 1024 characters at
+most) and the compact state (`state', 4096 at most) the next run
+continues from, plus what was done (`summary', 2048 at most) and what
+may go wrong (`remaining_risk', 512 at most) -- every field is a
+nonempty string, and to fit the state, restructure it (dump the bulk
+to a file and pass the path), do not trim word by word.  The handoff
+is a transition, not a failure.  If the task is done instead, call
+`finish' with a short report."
   "The demand a run makes after it warned of its output budget and the
 model asked for a tool that does not end the run (wave i119).
 After the warning the only acceptable calls are the ones that end the

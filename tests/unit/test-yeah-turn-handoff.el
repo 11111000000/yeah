@@ -338,13 +338,15 @@ restoring the `yeah-turn--fail' in the failed branch of
 
 (ert-deftest yeah-turn-handoff-tool-rejects-over-limit-fields ()
   "The handoff tool refuses a field over its limit before anything is
-written, and the error names both the limit and the actual size: a
-model that retries blindly cannot tell how much to cut without the
-latter.  Control: remove a limit check from `yeah-handoff-tool' and
-the matching form of this test reds; make the message drop the actual
+written, and one error names every broken field: each entry carries
+the field, its actual size, its limit and the cut, so a model that
+retries blindly knows how much to cut -- and a run that broke two
+fields learns both in one refusal instead of opening them one by one.
+Control: remove a limit check from `yeah-handoff-tool' and the
+matching form of this test reds; make the message drop the actual
 size and the matching `should' on it reds too."
   (cl-macrolet
-      ((check-over-limit (call limit actual &rest context)
+      ((check-over-limit (call limit actual field &rest context)
          `(should
            (condition-case err
                (progn ,call nil)
@@ -353,27 +355,46 @@ size and the matching `should' on it reds too."
                                    (error-message-string err))
                    (string-match-p ,(format "\\b%d\\b" actual)
                                    (error-message-string err))
+                   (string-match-p ,field (error-message-string err))
                    ,@(mapcar (lambda (piece) `(string-match-p ,piece
                                                                (error-message-string err)))
                              context)))))))
     (check-over-limit
      (yeah-handoff-tool (make-string 2049 ?x) "step" "state" "risk")
-     2048 2049 "summary")
+     2048 2049 "summary" "cut 1")
     (check-over-limit
      (yeah-handoff-tool "summary" (make-string 1025 ?x) "state" "risk")
-     1024 1025 "next_step" "next step")
+     1024 1025 "next_step" "cut 1")
     (check-over-limit
      (yeah-handoff-tool "summary" "step" (make-string 4097 ?x) "risk")
-     4096 4097 "state")
+     4096 4097 "state" "cut 1")
     (check-over-limit
      (yeah-handoff-tool "summary" "step" "state" (make-string 513 ?x))
-     512 513 "remaining_risk" "remaining risk"))
-  ;; The empty-field refusal is a different error: it names the field,
-  ;; not a limit or a size.
+     512 513 "remaining_risk" "cut 1"))
+  ;; Two broken fields, one error: both entries travel in the text.
+  (let ((text (condition-case err
+                  (progn (yeah-handoff-tool
+                          "summary"
+                          (make-string 1729 ?x)
+                          (make-string 5201 ?x)
+                          "risk")
+                         nil)
+                (user-error (error-message-string err)))))
+    (should (string-match-p "state 5201 > 4096 (cut 1105)" text))
+    (should (string-match-p "next_step 1729 > 1024 (cut 705)" text))
+    (should (string-match-p (regexp-quote "; ") text)))
+  ;; The empty-field refusal is part of the same report: it names the
+  ;; field and the contract, not a limit or a size.
   (should (condition-case err
               (progn (yeah-handoff-tool "" "step" "state" "risk") nil)
             (user-error
-             (string-match-p "summary must not be empty"
+             (string-match-p "summary: must be a nonempty string"
+                             (error-message-string err)))))
+  ;; A non-string field lands in the same report too.
+  (should (condition-case err
+              (progn (yeah-handoff-tool "summary" "step" '(a b) "risk") nil)
+            (user-error
+             (string-match-p "state: must be a nonempty string"
                              (error-message-string err)))))
   ;; A handoff inside its limits answers and does not signal.
   (should (equal "The run handed its task to the next micro-run."
