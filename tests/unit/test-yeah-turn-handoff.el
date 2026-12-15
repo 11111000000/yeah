@@ -336,6 +336,163 @@ restoring the `yeah-turn--fail' in the failed branch of
           (should (yeah-turn-handoff-data turn)))
       (ignore-errors (delete-directory root t)))))
 
+(ert-deftest yeah-turn-handoff-check-only-continues-the-run ()
+  "A handoff whose fields carry check_only true is a dry run, not an
+exit: the tool validates the fields, the result travels like the
+result of every ordinary tool, and the run continues -- no handoff
+event is written and handoff-given stays nil, so the handoff that
+follows still settles the transition.  Control: removing the
+check_only branch from `yeah-turn--settle-handoff' reds this test --
+the run ends at the first ask and the second never comes."
+  (let* ((root (make-temp-file "yeah-handoff-check-" t))
+         (session (yeah-session-open "session-handoff-check" root))
+         (asks 0)
+         (turn nil)
+         (callback nil)
+         (yeah-perm--rules (list (yeah-perm-rule-make "*" "*" 'allow))))
+    (unwind-protect
+        (let ((yeah-events--vocabulary
+               (append yeah-events--vocabulary
+                       yeah-handoff-test--vocabulary-entry)))
+          (yeah-handoff-test--register-handoff)
+          (setq answer
+                (lambda ()
+                  (setq asks (1+ asks))
+                  (cond
+                   ;; The first ask: a dry run whose fields pass.  The
+                   ;; continue asks again where the answer lands, the
+                   ;; way a provider reads it.
+                   ((= asks 1)
+                    (funcall callback
+                             (list 'tool-call
+                                   (list (list :name "handoff")
+                                         (list "the survey of the module is done"
+                                               "write the report of the module"
+                                               "the module map: lib/yeah-turn.el owns the loop"
+                                               "the report may name a file that moves"
+                                               t)
+                                         (lambda (_value)
+                                           (run-at-time
+                                            0 nil
+                                            (lambda () (funcall answer))))))))
+                   ;; The second ask: the real handoff ends the run.
+                   (t
+                    (funcall callback
+                             (list 'tool-call
+                                   (list (list :name "handoff")
+                                         (list "the survey of the module is done"
+                                               "write the report of the module"
+                                               "the module map: lib/yeah-turn.el owns the loop"
+                                               "the report may name a file that moves")
+                                         nil)))))))
+          (setq turn
+                (yeah-turn-run
+                 session "do the large task"
+                 (lambda (_prompt cb)
+                   (setq callback cb)
+                   (funcall answer))
+                 nil 60000 3))
+          (yeah-handoff-test--wait turn)
+          (should (eq (yeah-turn-state turn) 'handed-off))
+          (should (= asks 2))
+          ;; The dry run ran as an ordinary tool: ok, with the answer
+          ;; of a validation that passed.
+          (let ((dry (cl-find-if
+                      (lambda (record)
+                        (and (equal "handoff" (plist-get record :tool))
+                             (eq (plist-get record :ok) t)))
+                      (yeah-handoff-test--records session "tool-end"))))
+            (should dry)
+            (should (equal "the handoff would settle: OK"
+                           (plist-get dry :payload))))
+          ;; Exactly one handoff event is on the record -- the dry run
+          ;; wrote none -- and the transition it settled is the real
+          ;; one.
+          (should (= 1 (length (yeah-handoff-test--records session
+                                                           "handoff"))))
+          (should (yeah-turn-handoff-given turn))
+          (should (yeah-turn-handoff-data turn)))
+      (ignore-errors (delete-directory root t)))))
+
+(ert-deftest yeah-turn-handoff-check-only-over-limit-continues-the-run ()
+  "A dry run whose fields break the limits answers with the same
+refusal a real handoff would meet -- one error names every cut -- and
+the run stays alive: the error travels as the result of the call, no
+handoff event is written, and the handoff that follows settles.  This
+is the road the defect of the live runs walked: the run learns the
+cuts before it spends its exit.  Control: removing the check_only
+branch from `yeah-turn--settle-handoff' reds this test -- the failed
+dry run would end the run as a failed handoff instead of continuing."
+  (let* ((root (make-temp-file "yeah-handoff-check-bad-" t))
+         (session (yeah-session-open "session-handoff-check-bad" root))
+         (asks 0)
+         (turn nil)
+         (callback nil)
+         (yeah-perm--rules (list (yeah-perm-rule-make "*" "*" 'allow))))
+    (unwind-protect
+        (let ((yeah-events--vocabulary
+               (append yeah-events--vocabulary
+                       yeah-handoff-test--vocabulary-entry)))
+          (yeah-handoff-test--register-handoff)
+          (setq answer
+                (lambda ()
+                  (setq asks (1+ asks))
+                  (cond
+                   ;; The first ask: a dry run whose next_step is over
+                   ;; its limit.  The continue asks again where the
+                   ;; error lands.
+                   ((= asks 1)
+                    (funcall callback
+                             (list 'tool-call
+                                   (list (list :name "handoff")
+                                         (list "the survey of the module is done"
+                                               (make-string 1025 ?x)
+                                               "the module map: lib/yeah-turn.el owns the loop"
+                                               "the report may name a file that moves"
+                                               t)
+                                         (lambda (_value)
+                                           (run-at-time
+                                            0 nil
+                                            (lambda () (funcall answer))))))))
+                   ;; The second ask: the corrected handoff ends the run.
+                   (t
+                    (funcall callback
+                             (list 'tool-call
+                                   (list (list :name "handoff")
+                                         (list "the survey of the module is done"
+                                               "write the report of the module"
+                                               "the module map: lib/yeah-turn.el owns the loop"
+                                               "the report may name a file that moves")
+                                         nil)))))))
+          (setq turn
+                (yeah-turn-run
+                 session "do the large task"
+                 (lambda (_prompt cb)
+                   (setq callback cb)
+                   (funcall answer))
+                 nil 60000 3))
+          (yeah-handoff-test--wait turn)
+          ;; The run survived the failed dry run and ended as a
+          ;; transition on the corrected call.
+          (should (eq (yeah-turn-state turn) 'handed-off))
+          (should (= asks 2))
+          ;; The refusal of the dry run is on the record with the field
+          ;; its limit broke.
+          (let ((failed (cl-find-if
+                         (lambda (record)
+                           (and (equal "handoff" (plist-get record :tool))
+                                (eq (plist-get record :ok) :false)))
+                         (yeah-handoff-test--records session "tool-end"))))
+            (should failed)
+            (should (string-match-p "next_step"
+                                    (or (plist-get failed :payload) ""))))
+          ;; Exactly one handoff event is on the record -- the failed
+          ;; dry run wrote none -- and the transition settled.
+          (should (= 1 (length (yeah-handoff-test--records session
+                                                           "handoff"))))
+          (should (yeah-turn-handoff-data turn)))
+      (ignore-errors (delete-directory root t)))))
+
 (ert-deftest yeah-turn-handoff-tool-rejects-over-limit-fields ()
   "The handoff tool refuses a field over its limit before anything is
 written, and one error names every broken field: each entry carries
@@ -398,6 +555,21 @@ size and the matching `should' on it reds too."
                              (error-message-string err)))))
   ;; A handoff inside its limits answers and does not signal.
   (should (equal "The run handed its task to the next micro-run."
-                 (yeah-handoff-tool "summary" "step" "state" "risk"))))
+                 (yeah-handoff-tool "summary" "step" "state" "risk")))
+  ;; The same fields with check_only true validate and answer the dry
+  ;; run: nothing ends, no exit is taken.
+  (should (equal "the handoff would settle: OK"
+                 (yeah-handoff-tool "summary" "step" "state" "risk" t)))
+  ;; The dry run keeps every check of the real handoff: an over-limit
+  ;; field still signals, and the report names the field and the cut.
+  (should (condition-case err
+              (progn (yeah-handoff-tool
+                      "summary" (make-string 1025 ?x) "state" "risk" t)
+                     nil)
+            (user-error
+             (and (string-match-p "next_step 1025 > 1024 (cut 1)"
+                                  (error-message-string err))
+                  (string-match-p "yeah-handoff: "
+                                  (error-message-string err)))))))
 
 ;;; test-yeah-turn-handoff.el ends here
