@@ -1,0 +1,68 @@
+#!/usr/bin/env sh
+# live-task-launch — one live agent, one worktree, one branch.
+#
+# The discipline of the self-improvement loop: every agent run works in
+# its own git worktree on its own branch, so two agents never share a
+# tree and a review always has a clean diff.  Read-only analysis tasks
+# may pass --no-worktree to run in the current checkout.
+#
+# Usage:
+#   scripts/live-task-launch <task-file> <session-name> <branch-name> [--no-worktree] [--budget N]
+#
+# Environment:
+#   YEAH_LIVE_KEY   the provider key (required)
+#   YEAH_LIVE_DRIVER the driver elisp file (default /tmp/yeah-live-task.el)
+#   YEAH_LIVE_GPTEL  the gptel package directory (auto-discovered)
+#
+# The script creates ~/.paseo/worktrees/<branch-name> on a new branch
+# off main, copies the task file into /tmp/yeah-live-tasks/, and
+# launches the driver detached.  It never pushes and never merges.
+
+set -eu
+
+task_file=${1:?usage: live-task-launch <task-file> <session-name> <branch-name> [--no-worktree] [--budget N]}
+session=${2:?usage: live-task-launch <task-file> <session-name> <branch-name> [--no-worktree] [--budget N]}
+branch=${3:?usage: live-task-launch <task-file> <session-name> <branch-name> [--no-worktree] [--budget N]}
+shift 3
+no_worktree=0
+budget=
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --no-worktree) no_worktree=1 ;;
+    --budget) budget=${2:?--budget needs a number}; shift ;;
+    *) echo "live-task-launch: unknown option: $1" >&2; exit 2 ;;
+  esac
+  shift
+done
+
+: "${YEAH_LIVE_KEY:?live-task-launch: set YEAH_LIVE_KEY}"
+driver=${YEAH_LIVE_DRIVER:-/tmp/yeah-live-task.el}
+[ -f "$driver" ] || { echo "live-task-launch: no driver at $driver" >&2; exit 2; }
+[ -f "$task_file" ] || { echo "live-task-launch: no task file at $task_file" >&2; exit 2; }
+
+mkdir -p /tmp/yeah-live-tasks
+cp "$task_file" "/tmp/yeah-live-tasks/$session.txt"
+task_copy="/tmp/yeah-live-tasks/$session.txt"
+
+if [ "$no_worktree" -eq 1 ]; then
+  cwd=$(pwd)
+else
+  wt="$HOME/.paseo/worktrees/$branch"
+  git worktree add "$wt" -b "$branch" main >/dev/null
+  cwd="$wt"
+fi
+
+gptel=${YEAH_LIVE_GPTEL:-$(ls -d "$HOME"/.emacs.d/elpa/gptel-* 2>/dev/null | sort | tail -1)}
+: "${gptel:?live-task-launch: no gptel package found}"
+
+env YEAH_LIVE_KEY="$YEAH_LIVE_KEY" \
+    YEAH_LIVE_NAME="$session" \
+    YEAH_LIVE_TASK_FILE="$task_copy" \
+    YEAH_LIVE_CWD="$cwd" \
+    ${budget:+YEAH_LIVE_BUDGET="$budget"} \
+    setsid nohup emacs -Q --batch \
+      -L "$cwd/lib" -L "$gptel" \
+      -l "$driver" \
+      > "/tmp/yeah-live-$session.log" 2>&1 < /dev/null &
+
+echo "live-task-launch: $session launched on $branch at $cwd (log: /tmp/yeah-live-$session.log)"
