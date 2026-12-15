@@ -1,0 +1,9 @@
+{
+  "id": "wave-i125",
+  "made_by": "yeah",
+  "intent": "Cycle 1 of the self-improvement loop, run by live Yeah agents on glm-5.3-flash: (1) a service death without an open session now says its word in a service log at the data-home root -- timestamp, pid, reason, sessions-open count, signal and exit code when known; a death that cannot be logged never stops the announcement, and the two checks that shared one text now name which check fell and both paths, with relative directories expanded (the root cause of the lost calls of the live drivers); (2) the two 'unproven' ids of wave i124 were re-checked and the claim refuted: both carry state in Paseo and map to complete kernel journals -- the honest gap is only that the kernel never records the Paseo id itself; (3) the editor projection of a handoff chain is accepted by a canary -- 'micro-run 1 queued', 'turn handed off to the next micro-run', empty pending after the chain.",
+  "claims": [],
+  "check": "./scripts/dev check tests/checks/check-the-editor-sees-the-handoff-chain.el",
+  "promise": "a death no session holds is still a word in the kernel, the map and the tools tell the truth about directories, and the editor sees the chain",
+  "notes": "2026-12-15: three live agents (c1a service log, c1b ids re-check, c1c editor projection).  c1a crossed its budget twice and the chain carried it (2 handoffs); its first deliverable was a broken canary and the review caught it (require list). c1b refuted the i124 claim with a full search ledger.  c1c failed honestly on the first attempt (31.5k tokens of reading, no writing) and succeeded on a leaner brief -- budget discipline entered the task briefs.  The module-map gate caught the new lib file before the merge: the gates bite on yeah-made code too."
+}
