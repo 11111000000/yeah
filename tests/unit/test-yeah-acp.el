@@ -996,5 +996,67 @@ text the model reads says so."
           (should (string-match-p "were cut at the limit" text)))
       (ignore-errors (delete-directory root t)))))
 
+(ert-deftest yeah-acp-the-finish-of-a-run-with-delivered-words-is-not-a-second-answer ()
+  "The summary of a finish that arrives after words the person holds
+stays off the message channel.  The live session session-2-e70a20
+\(2026-12-15) showed the person the answer and then the report of the
+finish as two answers: the run wrote the answer as its
+assistant-message, and the branch of `finish' carried the summary of
+the report as another agent_message_chunk.  A run whose journal holds
+delivered words beside the finish (a message of at least
+`yeah-turn-delivery-min-text-chars' characters) owes no second answer."
+  (let* ((records (list (list :type "assistant-message"
+                              :payload (make-string
+                                        (+ yeah-turn-delivery-min-text-chars 1)
+                                        ?a))
+                        (list :type "finish"
+                              :summary "the report of the work, not the answer")))
+         (update (yeah-acp--update-for
+                  "finish"
+                  (list :summary "the report of the work, not the answer")
+                  14 records nil)))
+    (should (null update))))
+
+(ert-deftest yeah-acp-the-finish-beside-a-promoted-summary-is-not-a-second-answer ()
+  "A run that ended on its own summary (wave i110) journaled the summary
+as its assistant-message, marked from-summary: the finish record rides
+beside it on the wire, and its summary is that same text, so a chunk of
+it would be the answer twice.  The finish of such a run is no message."
+  (let ((update (yeah-acp--update-for
+                 "finish"
+                 (list :summary "the promoted summary, whole and delivered"
+                       :from-summary t)
+                 15 nil nil)))
+    (should (null update))))
+
+(ert-deftest yeah-acp-a-progress-note-beside-the-finish-is-not-delivered-words ()
+  "A note about the progress of the work (wave i86) is part of the road
+and never the answer: a finish behind a progress note alone keeps the
+summary on the message channel, because the person holds no answer yet."
+  (let* ((records (list (list :type "assistant-message"
+                              :progress t
+                              :payload (make-string 200 ?p))
+                        (list :type "finish"
+                              :summary "the only words of the run")))
+         (update (yeah-acp--update-for
+                  "finish"
+                  (list :summary "the only words of the run")
+                  17 records nil)))
+    (should (equal "agent_message_chunk"
+                   (plist-get update :sessionUpdate)))))
+
+(ert-deftest yeah-acp-the-finish-alone-still-carries-the-summary-as-the-answer ()
+  "A run whose only words live in the summary of its finish -- the
+model that answers only through the finish tool -- has no other message:
+the summary stays the agent_message_chunk, the channel of the last hope."
+  (let ((update (yeah-acp--update-for
+                 "finish"
+                 (list :summary "the only words of the run, whole")
+                 16 nil nil)))
+    (should (equal "agent_message_chunk"
+                   (plist-get update :sessionUpdate)))
+    (should (equal "the only words of the run, whole"
+                   (plist-get (plist-get update :content) :text)))))
+
 (provide 'test-yeah-acp)
 ;;; test-yeah-acp.el ends here
