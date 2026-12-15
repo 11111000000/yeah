@@ -338,34 +338,43 @@ restoring the `yeah-turn--fail' in the failed branch of
 
 (ert-deftest yeah-turn-handoff-tool-rejects-over-limit-fields ()
   "The handoff tool refuses a field over its limit before anything is
-written: a handoff that truncates itself silently hands the next run a
-lie.  Control: remove a limit check from `yeah-handoff-tool' and the
-matching form of this test reds."
+written, and the error names both the limit and the actual size: a
+model that retries blindly cannot tell how much to cut without the
+latter.  Control: remove a limit check from `yeah-handoff-tool' and
+the matching form of this test reds; make the message drop the actual
+size and the matching `should' on it reds too."
+  (cl-macrolet
+      ((check-over-limit (call limit actual &rest context)
+         `(should
+           (condition-case err
+               (progn ,call nil)
+             (user-error
+              (and (string-match-p ,(format "\\b%d\\b" limit)
+                                   (error-message-string err))
+                   (string-match-p ,(format "\\b%d\\b" actual)
+                                   (error-message-string err))
+                   ,@(mapcar (lambda (piece) `(string-match-p ,piece
+                                                               (error-message-string err)))
+                             context)))))))
+    (check-over-limit
+     (yeah-handoff-tool (make-string 2049 ?x) "step" "state" "risk")
+     2048 2049 "summary")
+    (check-over-limit
+     (yeah-handoff-tool "summary" (make-string 1025 ?x) "state" "risk")
+     1024 1025 "next_step" "next step")
+    (check-over-limit
+     (yeah-handoff-tool "summary" "step" (make-string 4097 ?x) "risk")
+     4096 4097 "state")
+    (check-over-limit
+     (yeah-handoff-tool "summary" "step" "state" (make-string 513 ?x))
+     512 513 "remaining_risk" "remaining risk"))
+  ;; The empty-field refusal is a different error: it names the field,
+  ;; not a limit or a size.
   (should (condition-case err
-              (progn
-                (yeah-handoff-tool (make-string 2049 ?x) "step" "state" "risk")
-                nil)
-            (user-error t)))
-  (should (condition-case err
-              (progn
-                (yeah-handoff-tool "summary" (make-string 1025 ?x) "state" "risk")
-                nil)
-            (user-error t)))
-  (should (condition-case err
-              (progn
-                (yeah-handoff-tool "summary" "step" (make-string 4097 ?x) "risk")
-                nil)
-            (user-error t)))
-  (should (condition-case err
-              (progn
-                (yeah-handoff-tool "summary" "step" "state" (make-string 513 ?x))
-                nil)
-            (user-error t)))
-  (should (condition-case err
-              (progn
-                (yeah-handoff-tool "" "step" "state" "risk")
-                nil)
-            (user-error t)))
+              (progn (yeah-handoff-tool "" "step" "state" "risk") nil)
+            (user-error
+             (string-match-p "summary must not be empty"
+                             (error-message-string err)))))
   ;; A handoff inside its limits answers and does not signal.
   (should (equal "The run handed its task to the next micro-run."
                  (yeah-handoff-tool "summary" "step" "state" "risk"))))
