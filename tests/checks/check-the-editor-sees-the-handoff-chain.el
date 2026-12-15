@@ -34,6 +34,7 @@
 
 (require 'cl-lib)
 (require 'yeah-control)
+(require 'yeah-events)
 (require 'yeah-input)
 (require 'yeah-session)
 (require 'yeah-turn)
@@ -88,7 +89,8 @@
                            (list (list :name "handoff")
                                  (list "the survey of the module is done"
                                        "write the report of the module"
-                                       "the module map: lib/yeah-turn.el owns the loop")
+                                       "the module map: lib/yeah-turn.el owns the loop"
+                                       "the report may name a file that moves")
                                  nil))))
            (t
             (funcall callback
