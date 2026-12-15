@@ -1,0 +1,11 @@
+{
+  "id": "wave-i121",
+  "made_by": "yeah",
+  "intent": "The live loop of 2026-12-15 used the merged handoff architecture on real GLM tasks and fixed what it caught in itself: the handoff limit errors now name the actual size and the limit (7207bbf), one error names every broken field with the cut delta and the limits entered the tool description, the budget warning, the demand and the continuation prompt (def897a), the spent-output demand names both exits -- handoff and finish (32a48eb), the last micro-run of a chain is told the chain ends with it (0a0bc23), and the acceptance driver of criterion 10 lives in tests/live (a912d5c).  Every fix was written by the kernel itself on glm-5.3-flash in live sessions (journals live-task-1..7, live-handoff-acceptance).",
+  "claims": [
+    "a-run-that-cannot-fit-hands-its-work-off"
+  ],
+  "check": "./scripts/dev check tests/checks/check-a-run-that-cannot-fit-hands-its-work-off.el",
+  "promise": "yeah finds its own defects in live runs and fixes itself through its own kernel",
+  "notes": "2026-12-15: the acceptance run on the fixed code -- 4 micro-runs, 4 settled handoffs, 1 failed attempt against the baseline's 52, 83 of 84 report sections covered, honest handed-off ending at the chain limit, wall 797 s against 2,148 s (docs/LIVE-EVIDENCE.md).  made_by carries the marker the fixed-point share measures: the fixes were written through the kernel, the journals are the evidence."
+}

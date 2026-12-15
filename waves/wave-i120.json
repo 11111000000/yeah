@@ -1,5 +1,6 @@
 {
   "id": "wave-i120",
+  "made_by": "codex",
   "intent": "The controller continues a handed-off run without the person: the completion callback queues the next micro-run as an ordinary ask in the persistent FIFO, before the next ask starts, with the frozen chain keys (micro-run depth, parent input, handoff id, original prompt).  The chain is bounded by `yeah-control-default-max-micro-runs' (the owner decision of the plan, default 4), a withdrawn continuation stops it, and a restart loses nothing because the queue is a file.  The queue names a micro-run for what it is and a handed-off turn reads as a transition.",
   "claims": [],
   "check": "./scripts/dev check tests/checks/check-handoff-continuation.el",

@@ -1,5 +1,6 @@
 {
   "id": "wave-i119",
+  "made_by": "codex",
   "intent": "A run that cannot fit its output budget ends itself with the built-in handoff tool instead of reporting unfinished work.  The tool validates the four contract fields, the turn layer refuses every tool that does not end the run after the output warning, the handoff event carries the frozen chain fields (summary, next step, state, remaining risk, depth, parent input) under write-time limits, and the run ends in the terminal state handed-off, which is a transition and not a failure.",
   "claims": [
     "a-run-that-cannot-fit-hands-its-work-off"
