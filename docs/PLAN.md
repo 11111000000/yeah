@@ -1735,4 +1735,24 @@ task, bounded by `yeah-control-default-max-micro-runs` (default 4, the
 owner decision of `docs/AGENT-MICRO-RUNS-PLAN.md` §9).  The wave
 narrative and its claims live in `waves/wave-i119.json` and
 `waves/wave-i120.json`; the live GLM test of a real chain of at least
-two micro-runs is the open criterion (plan §18, T-series).
+two micro-runs was the open criterion and is **closed on 2026-12-15**:
+the live chain ran twice that day -- the baseline run and the
+acceptance run on the fixed code (`docs/LIVE-EVIDENCE.md`, "The
+acceptance run of the fixed chain (2026-12-15)", both 2026-12-15), 4
+micro-runs with 4 settled handoffs against the baseline's 52 failed
+attempts, and the transfer was honest at the chain limit.
+
+**Wave i122 — closed on 2026-12-15.** The live canary of the delivery
+(`tests/live/live-answer-delivery.el`) ran against the real provider
+twice on 2026-12-15 and held the invariant of wave i75: the terminal
+state was `completed`, the `assistant-message` carried the answer with
+`from-thinking` absent (the model's own words, 0 records delivered from
+thinking), and the ladder paid exactly one refusal round per run -- the
+nudge that names the `finish` tool -- before the finish settled.  The
+command, the numbers with their `journal-query` sources and the
+verdict live in `docs/LIVE-EVIDENCE.md`, "The live canary of the
+delivery (2026-12-15)"; the wave record is `waves/wave-i122.json`.  No
+code changed: a green canary closes as a measurement, not a repair.
+The count of the refusal rounds (1 per run) is **material for the
+owner's decision** on tightening the block of wave i108 (§17.1) and is
+left to the owner; this wave does not decide it.
