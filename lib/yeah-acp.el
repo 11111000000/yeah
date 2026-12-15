@@ -56,6 +56,7 @@
 (require 'yeah-turn)
 (require 'yeah-wire)
 (require 'yeah-wire-socket)
+(require 'yeah-service-log)
 
 (defgroup yeah-acp nil
   "Yeah ACP v1 agent."
@@ -2361,7 +2362,10 @@ leaves its journals with pending calls and no terminal record: the
 run of 2026-12-08 10:59 died that way, and the journal of its last
 turn ends with three tool-requests and no word.  The exit of the
 service is the word those journals were missing.  Errors of one
-journal do not stop the others, and the write happens once."
+journal do not stop the others, and the write happens once.  The
+death is also said in the service log of the data home (default,
+owner may change), so a service that dies with no open session
+leaves its word too, with the count of the sessions it held."
   (unless yeah-acp--exit-announced
     (setq yeah-acp--exit-announced t)
     (let ((sessions nil))
@@ -2369,6 +2373,8 @@ journal do not stop the others, and the write happens once."
                  (when-let* ((session (plist-get state :session)))
                    (push session sessions)))
                yeah-acp--sessions)
+      (ignore-errors
+        (yeah-service-log-exit reason (list :sessions-open (length sessions))))
       (dolist (session sessions)
         (ignore-errors
           (yeah-events-write session "service-exit" :reason reason))))))

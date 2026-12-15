@@ -39,6 +39,7 @@
                     records))
 
 (let* ((root (make-temp-file "yeah-killturn-" t))
+       (yeah-data-home root)
        (session (yeah-session-open "session-2-killturn" root))
        (control (yeah-control-new session)))
   (unwind-protect
