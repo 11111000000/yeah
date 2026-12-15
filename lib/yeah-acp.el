@@ -1183,9 +1183,31 @@ carry is left out of the update."
       (plist-put update :reason reason))
     update))
 
-(defun yeah-acp--update-for (type fields id &optional queue-events)
+(defun yeah-acp--delivered-words-p (records)
+  "Return non-nil when RECORDS hold words the person already received.
+RECORDS are the records of the session in append order.  An
+`assistant-message' of at least `yeah-turn-delivery-min-text-chars'
+characters beside the finish of the same run is the answer the person
+read; a note of the progress (wave i86) is part of the road and never
+the answer.  The finish whose summary would ride behind it carries the
+report of the run, not a second answer.  A journal that holds no such
+record -- the model that answers only through the finish tool -- leaves
+the summary as the answer, the channel of the last hope."
+  (cl-some
+   (lambda (record)
+     (and (equal "assistant-message" (plist-get record :type))
+          (not (plist-get record :progress))
+          (stringp (plist-get record :payload))
+          (>= (length (plist-get record :payload))
+              yeah-turn-delivery-min-text-chars)))
+   records))
+
+(defun yeah-acp--update-for (type fields id &optional records queue-events)
   "Return the ACP update for the journal event TYPE with FIELDS, or nil.
-ID names the record.  QUEUE-EVENTS says that the client understands
+ID names the record.  RECORDS names the projection of the session the
+event belongs to, when the caller holds one: the finish of a run that
+already delivered its words checks the road beside it against RECORDS.
+QUEUE-EVENTS says that the client understands
 Yeah's own queue events; a client that does not know them refuses the
 whole update, so they travel only where they were asked for.  The
 pending queue of a session is visible in the log: the events that move
@@ -1212,13 +1234,25 @@ editor learns the queue from the journal and keeps no state of its own."
      (yeah-acp--content-chunk "agent_thought_chunk"
                               "waiting for the provider"))
     ("finish"
-     ;; The summary of a finished run is the answer of the agent: the model
-     ;; writes it for the human, and the editor shows it as the answer of the
-     ;; run.  A client that speaks ACP expects the words of the agent as the
-     ;; message of the agent, and a model that answers only through the
-     ;; `finish' tool says nothing else.
-     (yeah-acp--content-chunk "agent_message_chunk"
-                              (plist-get fields :summary)))
+     ;; The summary of a finish is the report the model writes about the
+     ;; run, and the answer of the run travels its own road since waves
+     ;; i75 and i110: as the assistant-message the model wrote, as the
+     ;; words the kernel delivered from the final block of thinking, or
+     ;; as the promoted summary the kernel journaled as the message of
+     ;; the run (marked `from-summary').  The wire that carried the
+     ;; answer owes no second copy of it: a summary the run ends beside
+     ;; delivered words is the road of the run, not its answer, so it
+     ;; stays off the message channel -- the person holds the answer,
+     ;; and the report lives in the journal the replay reads.  The live
+     ;; session session-2-e70a20 (2026-12-15) read the answer and the
+     ;; report of the finish as two answers.  A run whose only words
+     ;; live in the summary -- the model that answers through the finish
+     ;; tool and wrote no message the journal holds -- keeps the old road:
+     ;; the summary is the message, the channel of the last hope.
+     (unless (or (plist-get fields :from-summary)
+                 (and records (yeah-acp--delivered-words-p records)))
+       (yeah-acp--content-chunk "agent_message_chunk"
+                                (plist-get fields :summary))))
     ("tool-request"
      (yeah-acp--tool-call
       (or (plist-get fields :tool_call_id) id)
@@ -1387,8 +1421,13 @@ the marker at once, the way the wire behaved before."
   :group 'yeah)
 
 (defun yeah-acp--observe-event (state session type fields id)
-  "Send the ACP update of TYPE for journal events of STATE's SESSION."
+  "Send the ACP update of TYPE for journal events of STATE's SESSION.
+The records of SESSION name the road the run already travelled: the
+finish that arrives behind delivered words reads them before it decides
+whether its summary is a report or the answer."
   (when (eq session (plist-get state :session))
+    (let ((records (and (fboundp 'yeah-session-project)
+                        (ignore-errors (yeah-session-project session)))))
     ;; The thinking of the run is a state, not a transcript: the request
     ;; that began says the model is with the provider, and the tool that
     ;; was called, the answer that arrived and the end of the run say it
@@ -1399,8 +1438,7 @@ the marker at once, the way the wire behaved before."
       (yeah-acp--send-thinking state t))
      ((member type '("tool-request" "assistant-message" "finish"
                      "turn-end" "error" "retry"))
-      (yeah-acp--send-thinking state nil)))
-    ;; The wait marker yields to the first thought: any journal event of
+      (yeah-acp--send-thinking state nil)))    ;; The wait marker yields to the first thought: any journal event of
     ;; the request -- a reasoning delta, an answer, a tool call -- says
     ;; the wire spoke, and a marker that names a wait nobody waits any
     ;; more is a lie dressed as a thought.  The marker is bound by
@@ -1409,7 +1447,7 @@ the marker at once, the way the wire behaved before."
     (when-let* ((timer (plist-get state :wait-marker-timer)))
       (cancel-timer timer)
       (plist-put state :wait-marker-timer nil))
-    (let ((update (yeah-acp--update-for type fields id
+    (let ((update (yeah-acp--update-for type fields id records
                                          (yeah-acp--queue-events-p state))))
       ;; The stream already carried this answer to the client, chunk by
       ;; chunk: the record of the whole answer does not repeat it, and a
@@ -1453,7 +1491,7 @@ the marker at once, the way the wire behaved before."
       ;; The tokens of the turn: the orchestrator counts them, and the update
       ;; of the context above carries the size of the window and not them.
       (yeah-acp--send-usage-of-turn state fields))
-    (yeah-acp--send-outcome state type fields)))
+    (yeah-acp--send-outcome state type fields))))
 
 ;;;; Replay and the life of a session
 
@@ -1473,6 +1511,7 @@ the session, in the order the journal holds them."
                        (plist-get record :type)
                        (yeah-session-record-fields record)
                        (plist-get record :id)
+                       (yeah-session-project session)
                        queue-events)))
           (when update
             (yeah-acp--send-update (plist-get state :id) update output)

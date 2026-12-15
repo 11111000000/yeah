@@ -10102,7 +10102,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "low",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -10319,6 +10319,27 @@
       "falsifier": "a model that calls handoff after the output-budget warning has its call refused or the run ends completed or failed, or the journal holds no handoff record with the frozen fields",
       "register": "fact",
       "control": "sed -i \"s/(yeah-turn--tick turn 'handoff)/(yeah-turn--tick turn 'no-tool-calls)/\" lib/yeah-turn.el",
+      "waiver": null
+    },
+    {
+      "id": "a-finish-beside-delivered-words-is-not-a-second-answer",
+      "text": "A finish whose run already delivered substantive words beside it (an assistant-message without :progress whose payload is at least yeah-turn-delivery-min-text-chars, or a promoted summary marked :from-summary) sends no agent_message_chunk of its summary: the wire distinguishes the answer from the report of the run.  A finish that is the only words of the run keeps the summary as the message.",
+      "scope": [ "lib/yeah-acp.el", "tests/unit/test-yeah-acp.el" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-acp.el"
+        }
+      ],
+      "falsifier": "a finish beside a substantive assistant-message travels agent_message_chunk",
+      "register": "fact",
+      "control": "sed -i 's/(and records (yeah-acp--delivered-words-p records))/(and records nil)/' lib/yeah-acp.el",
       "waiver": null
     }
   ]
