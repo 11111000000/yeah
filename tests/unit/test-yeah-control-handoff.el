@@ -102,6 +102,34 @@ number.  Control: losing the original prompt in
     (should (string-match-p "remaining_risk <= 512" prompt))
     (should (string-match-p "restructure" prompt))))
 
+(ert-deftest yeah-control-handoff-continuation-prompt-is-honest-at-the-last-depth ()
+  "The prompt of the last micro-run of the chain says the run is the
+last one and demands an honest ending; the prompt of an earlier depth
+does not carry the paragraph.  A live chain of 2026-12-15 died here:
+its last run reported `completed' with 15 of 84 files covered, because
+nothing told it the chain ends.  Control: dropping the honesty
+paragraph from `yeah-control--continuation-prompt' reds the first
+shoulds; adding it to every depth reds the last."
+  (let* ((original "cover the whole report")
+         (handoff (list :summary "read the plan"
+                        :state "the map of the report is in notes.md"
+                        :next_step "cover the files the plan lists"))
+         (last (yeah-control--continuation-prompt
+                original
+                handoff
+                (1- yeah-control-default-max-micro-runs)))
+         (early (yeah-control--continuation-prompt original handoff 1)))
+    (should (string-match-p "LAST micro-run" last))
+    (should (string-match-p
+             (regexp-quote
+              (format "%d of %d"
+                      (1- yeah-control-default-max-micro-runs)
+                      yeah-control-default-max-micro-runs))
+             last))
+    (should (string-match-p "what remains undone" last))
+    (should (string-match-p "Do not report the task" last))
+    (should-not (string-match-p "LAST micro-run" early))))
+
 (ert-deftest yeah-control-handoff-continuation-is-an-ordinary-ask ()
   "A handed-off run queues exactly one continuation ask with the
 frozen chain keys, and the queue auto-starts it: the continuation runs

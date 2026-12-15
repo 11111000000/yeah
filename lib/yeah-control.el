@@ -95,10 +95,15 @@ limit test of the unit suite reds with a continuation at the limit."
 ORIGINAL-PROMPT is the task the person asked, and HANDOFF carries what
 the previous micro-run did and left.  The prompt holds the original
 task verbatim: a continuation answers the question of the person, not
-the summary of the last handoff.  Control: losing the original prompt
-in the builder reds the unit test that matches it verbatim."
+the summary of the last handoff.  A prompt of the last depth of the
+chain also says the run is the last one, so it never reports
+`completed' with the work half covered.  Control: losing the original
+prompt in the builder reds the unit test that matches it verbatim;
+dropping the last-run honesty paragraph reds the test that demands it
+at the last depth only."
   (format
-   "Continue the task the person asked.  This is micro-run %d of a \
+   (concat
+    "Continue the task the person asked.  This is micro-run %d of a \
 bounded chain of micro-runs.\n\nThe task:\n%s\n\nWhat the previous \
 micro-run did:\n%s\n\nThe state it left:\n%s\n\nThe next step, \
 exactly:\n%s\n\nWork on the task.  When it is done, end the run with \
@@ -108,11 +113,19 @@ state; the limits are summary <= 2048, next_step <= 1024, \
 state <= 4096, remaining_risk <= 512 characters, all four nonempty \
 strings -- to fit the state, restructure it (dump the bulk to a file \
 and pass the path), do not trim word by word."
+    (when (= depth (1- yeah-control-default-max-micro-runs))
+      "\n\nYou are the LAST micro-run of the chain (%d of %d).  The \
+chain ends with you: if the work will not fit your budget, call \
+`handoff' -- the person continues it -- or end with an honest answer \
+that names exactly what remains undone.  Do not report the task \
+complete while any part of it is not done."))
    depth
    original-prompt
    (plist-get handoff :summary)
    (plist-get handoff :state)
-   (plist-get handoff :next_step)))
+   (plist-get handoff :next_step)
+   depth
+   yeah-control-default-max-micro-runs))
 
 (defun yeah-control--queue-continuation (control input turn)
   "Queue the continuation of the run of CONTROL that handed off.
