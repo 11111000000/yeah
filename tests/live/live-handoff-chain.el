@@ -169,7 +169,7 @@ Return the list of the failures; the empty list is the pass."
              (length queued-micro) in-total out-total report-size)
     failures))
 
-(let* ((key (or (getenv "YEAH_LIVE_KEY") (getenv "ZAI_API_KEY")))
+(let* ((key (getenv "YEAH_LIVE_KEY"))
        (host (or (getenv "YEAH_LIVE_HOST") "api.z.ai"))
        (endpoint (or (getenv "YEAH_LIVE_ENDPOINT") "/api/v1/responses"))
        (model (or (getenv "YEAH_LIVE_MODEL") "glm-5.3-flash"))
