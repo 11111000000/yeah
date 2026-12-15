@@ -57,6 +57,7 @@
 (require 'yeah-wire)
 (require 'yeah-wire-socket)
 (require 'yeah-service-log)
+(require 'yeah-exit-writer)
 
 (defgroup yeah-acp nil
   "Yeah ACP v1 agent."
@@ -2376,6 +2377,7 @@ leaves its word too, with the count of the sessions it held."
       (ignore-errors
         (yeah-service-log-exit reason (list :sessions-open (length sessions))))
       (dolist (session sessions)
+        (ignore-errors (yeah-exit-writer-close-runs session))
         (ignore-errors
           (yeah-events-write session "service-exit" :reason reason))))))
 
