@@ -47,39 +47,47 @@
 (defconst yeah-handoff--risk-limit 512
   "Maximum characters of the remaining risk a handoff names.")
 
-(defun yeah-handoff--check (name value limit)
-  "Signal a user-error when VALUE breaks the handoff contract of NAME.
+(defun yeah-handoff--check (name value limit violations)
+  "Add every break of the handoff contract of NAME to VIOLATIONS.
 The value must be a nonempty string no longer than LIMIT: a handoff
-that truncates itself silently hands the next run a lie."
-  (unless (stringp value)
-    (signal 'user-error
-            (list (format "yeah-handoff: %s must be a string" name))))
-  (when (string-empty-p value)
-    (signal 'user-error
-            (list (format "yeah-handoff: %s must not be empty" name))))
-  (when (> (length value) limit)
-    (signal 'user-error
-            (list (format "yeah-handoff: %s exceeds %d characters (now %d): keep only the exact %s"
-                          name limit (length value)
-                          (pcase name
-                            (`next_step "next step")
-                            (`summary "summary")
-                            (`state "state")
-                            (`remaining_risk "remaining risk")
-                            (_ "value")))))))
+that truncates itself silently hands the next run a lie.  Nothing is
+signaled here: `yeah-handoff-tool' collects every field first and
+signals one error that names them all, so a run does not open the
+fields one by one."
+  (cond
+   ((not (stringp value))
+    (push (format "%s: must be a nonempty string" name) violations))
+   ((string-empty-p value)
+    (push (format "%s: must be a nonempty string" name) violations))
+   ((> (length value) limit)
+    (push (format "%s %d > %d (cut %d)"
+                  name (length value) limit (- (length value) limit))
+          violations)))
+  violations)
 
 (defun yeah-handoff-tool (summary next_step state remaining_risk)
   "End this run and pass the task to the next micro-run.
 SUMMARY says what this run did, NEXT_STEP names one minimal next step,
 STATE carries what the continuation needs, and REMAINING_RISK names
 what may go wrong.  This is a transition, not a failure: the run ends
-because its budget cannot hold the rest of the work."
-  (dolist (spec `((summary ,summary ,yeah-handoff--summary-limit)
-                  (next_step ,next_step ,yeah-handoff--next-step-limit)
-                  (state ,state ,yeah-handoff--state-limit)
-                  (remaining_risk ,remaining_risk ,yeah-handoff--risk-limit)))
-    (yeah-handoff--check (nth 0 spec) (nth 1 spec) (nth 2 spec)))
-  "The run handed its task to the next micro-run.")
+because its budget cannot hold the rest of the work.  Every break of
+the contract of every field is collected into one error, each in the
+form \"field N > LIMIT (cut M)\", so a run fixes all the fields in one
+retry instead of opening them one by one."
+  (let ((violations nil))
+    (dolist (spec `((summary ,summary ,yeah-handoff--summary-limit)
+                    (next_step ,next_step ,yeah-handoff--next-step-limit)
+                    (state ,state ,yeah-handoff--state-limit)
+                    (remaining_risk ,remaining_risk ,yeah-handoff--risk-limit)))
+      (setq violations
+            (yeah-handoff--check (nth 0 spec) (nth 1 spec) (nth 2 spec)
+                                 violations)))
+    (when violations
+      (signal 'user-error
+              (list (format "yeah-handoff: %s"
+                            (mapconcat #'identity (nreverse violations)
+                                       "; ")))))
+    "The run handed its task to the next micro-run."))
 
 (defun yeah-builtins-specs ()
   "Return all built-in tool specifications in stable registration order."
@@ -111,7 +119,7 @@ because its budget cannot hold the rest of the work."
                       :concurrency 'exclusive)
                  (list :name "handoff"
                        :description
-                       "End this run and pass the task to the next micro-run. Call it when the task will not fit the remaining output budget: the next run continues with a fresh budget. Give what this run did (summary), one minimal next step (next_step), the compact state the continuation needs (state), and what may go wrong (remaining_risk). A handoff is a transition, not a failure."
+                       "End this run and pass the task to the next micro-run. Call it when the task will not fit the remaining output budget: the next run continues with a fresh budget. Give what this run did (summary), one minimal next step (next_step), the compact state the continuation needs (state), and what may go wrong (remaining_risk). Limits: summary <= 2048, next_step <= 1024, state <= 4096, remaining_risk <= 512 characters; all four are nonempty strings; to fit the state, restructure (dump the bulk to a file and pass the path), do not trim word by word. A handoff is a transition, not a failure."
                        :input (list (list :name "summary" :type 'string)
                                     (list :name "next_step" :type 'string)
                                     (list :name "state" :type 'string)

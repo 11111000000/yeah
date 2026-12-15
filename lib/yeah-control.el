@@ -103,7 +103,11 @@ bounded chain of micro-runs.\n\nThe task:\n%s\n\nWhat the previous \
 micro-run did:\n%s\n\nThe state it left:\n%s\n\nThe next step, \
 exactly:\n%s\n\nWork on the task.  When it is done, end the run with \
 `finish' and a report.  If the remaining output budget cannot hold \
-the work, call `handoff' with an exact next step and a compact state."
+the work, call `handoff' with an exact next step and a compact \
+state; the limits are summary <= 2048, next_step <= 1024, \
+state <= 4096, remaining_risk <= 512 characters, all four nonempty \
+strings -- to fit the state, restructure it (dump the bulk to a file \
+and pass the path), do not trim word by word."
    depth
    original-prompt
    (plist-get handoff :summary)
