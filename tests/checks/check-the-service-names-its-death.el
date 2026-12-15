@@ -48,7 +48,7 @@
   (let* ((root (make-temp-file "yeah-death-" t))
          (session (yeah-session-open "session-2-namethedeath" root)))
     (unwind-protect
-        (progn
+        (let ((yeah-data-home root))
           (puthash "conn-1" (list :session session) yeah-acp--sessions)
           (yeah-acp--announce-killed-exit)
           (let ((exits (yeah-check--journal-exits session)))
@@ -69,7 +69,7 @@
   (let* ((root (make-temp-file "yeah-clean-" t))
          (session (yeah-session-open "session-2-cleanend" root)))
     (unwind-protect
-        (progn
+        (let ((yeah-data-home root))
           (puthash "conn-2" (list :session session) yeah-acp--sessions)
           (yeah-acp--announce-exit yeah-acp--clean-reason)
           (let ((exits (yeah-check--journal-exits session)))

@@ -80,7 +80,7 @@
   (let* ((root (make-temp-file "yeah-exit-" t))
          (session (yeah-session-open "session-2-exitdemo" root)))
     (unwind-protect
-        (progn
+        (let ((yeah-data-home root))
           (puthash "conn-1" (list :session session) yeah-acp--sessions)
           (yeah-acp--announce-exit "the service stopped")
           (yeah-acp--announce-exit "the service stopped again")
