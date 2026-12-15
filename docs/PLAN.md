@@ -905,8 +905,12 @@ of the same family that are still open:
   journal (~512 characters, cut mid-sentence by the fold) travels ACP
   as its own `agent_thought_chunk`, so the Thinking of the client
   reads as a row of cut fragments, and the summary of `finish` travels
-  as a second message chunk right after the synthesized answer.  The
-  fold is a compactness device for the journal; the wire owes
+  as a second message chunk right after the synthesized answer (the
+  second message chunk was **Repaired on 2026-12-15, wave i123**:
+  `a-finish-beside-delivered-words-is-not-a-second-answer` -- a finish
+  beside delivered words or a promoted summary sends no message chunk
+  of its summary; the fold slices of the reasoning records and the
+  coalescing of the wire stay open).  The fold is a compactness device for the journal; the wire owes
   coalescing, or the client owes the road whole.
 
 **The freeze on a large read (the live report of 2026-12-11, Igor Bykov).**
@@ -1756,3 +1760,36 @@ code changed: a green canary closes as a measurement, not a repair.
 The count of the refusal rounds (1 per run) is **material for the
 owner's decision** on tightening the block of wave i108 (§17.1) and is
 left to the owner; this wave does not decide it.
+
+**Wave i123 — closed on 2026-12-15.**  The wire of ACP learned the
+difference between the answer and the report of the run.  The live
+session session-2-e70a20 (2026-12-15) showed the person the answer of
+the model and then the summary of the `finish` as a second message on
+the same channel: the finish branch of `yeah-acp--update-for` carried
+the summary of every finish as another `agent_message_chunk`, and the
+comment that called the summary "the answer of the agent" dated from
+before the waves i75 and i110 moved the answer to its own road.  The
+wave adds the guard `yeah-acp--delivered-words-p`: when the records of
+the session already hold a substantive assistant-message (no
+`:progress` note -- the road is never the answer, wave i86 -- and a
+payload of at least `yeah-turn-delivery-min-text-chars`) or a promoted
+summary (`:from-summary`, wave i110), the finish sends no message
+chunk at all; the report of the run stays in the journal, which the
+replay reads.  Suppression was chosen over a thought chunk: a thought
+chunk is the road the client renders as the thinking of the model, and
+the report of the run is neither the thinking nor the answer -- it is
+the bookkeeping at the end of the road, and the journal already holds
+it.  The channel of the last hope keeps its old road: the finish that
+is the only words of the run (the model that answers through the
+finish tool) still carries its summary as the message.  The red unit
+came first: two failures at 2026-12-15 08:37 UTC (the finish beside
+delivered words, the finish beside a promoted summary), the fix at
+08:41 UTC with the full acp suite green.  Claim:
+`a-finish-beside-delivered-words-is-not-a-second-answer` -- verifier
+`./scripts/dev ert tests/unit/test-yeah-acp.el`, control
+`sed -i 's/(and records (yeah-acp--delivered-words-p records))/(and
+records nil)/' lib/yeah-acp.el` (the broken guard returns the summary
+to the message channel -- red).  To hold the map budget of 50, the
+stable low-risk claim `the-version-has-one-source` went dormant (the
+weekly full run keeps it; the precedent of the sidebar claim of
+2026-12-14).  Wave record: `waves/wave-i123.json`.
