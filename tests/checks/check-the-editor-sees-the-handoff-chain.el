@@ -37,6 +37,13 @@
 (require 'yeah-events)
 (require 'yeah-input)
 (require 'yeah-session)
+(require 'cl-lib)
+(require 'yeah-builtins)
+(require 'yeah-control)
+(require 'yeah-events)
+(require 'yeah-perm)
+(require 'yeah-session)
+(require 'yeah-tools)
 (require 'yeah-turn)
 (require 'yeah-ui)
 
