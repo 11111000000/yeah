@@ -70,9 +70,9 @@ The five differences that matter, each one measured:
    substrate (D9).
 4. **The journal is append-only JSONL.** Context, approvals and cost are
    projections of events; compaction adds, it never erases.
-5. **Yeah develops Yeah.** 5 of 21 waves were made through the kernel
-   itself — 23.8%, measured 2026-12-08 (`sh scripts/fixed-point-share`),
-   not claimed.
+5. **Yeah develops Yeah.** 9 of 110 waves were made through the kernel
+   itself — 8.2%, measured 2026-12-15, after wave i125
+   (`sh scripts/fixed-point-share`), not claimed.
 
 A difference that is not measured is a slogan. The field study of how
 the community reacts to all this is
@@ -299,8 +299,8 @@ the number agree: the package now names its floor honestly.
   characters), and the benchmark grew from ten tasks to twenty-one.
 - **The measurement release (0.9.0).** Every wave from i12 on names its
   maker, and `scripts/fixed-point-share` counts the share of the waves
-  made through Yeah: 5 of 21 marked waves, 23.8% (2026-12-08,
-  `sh scripts/fixed-point-share`) — the first wave made through the kernel
+  made through Yeah: 9 of 110 marked waves, 8.2% (2026-12-15,
+  after wave i125, `sh scripts/fixed-point-share`) — the first wave made through the kernel
   (wave i20, a live session that edited, verified and finished) grew into
   a road of live sessions that carry their own waves, and the journals of
   the sessions are the evidence.
