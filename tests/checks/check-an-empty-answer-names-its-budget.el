@@ -131,6 +131,14 @@ quarter of the budget: its nudge must stay the ordinary one."
       (push (format "the nudge of a silence past the warning share does not demand the wrap-up: %S"
                     warned-text)
             failures))
+    (unless (string-match-p "call `handoff'" warned-text)
+      (push (format "the nudge of a silence past the warning share does not name the handoff road of an unfinished task: %S"
+                    warned-text)
+            failures))
+    (unless (string-match-p "the text of your message" warned-text)
+      (push (format "the nudge of a silence past the warning share does not name the message channel: %S"
+                    warned-text)
+            failures))
     (unless (and (not (string-match-p "nearly spent" calm-text))
                  (string-match-p "you have said nothing" calm-text))
       (push (format "the nudge of a silence under the warning share is not the ordinary one: %S"

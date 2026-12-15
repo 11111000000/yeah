@@ -1495,12 +1495,19 @@ list holds and does not have to read the list again to answer."
 The question names the tokens the run spent, so that the model sees the
 size of its own thinking and not only the refusal of the call.  It also
 names the budget, because a model that burned its output on thinking must
-see that no further work is affordable (wave i118)."
+see that no further work is affordable (wave i118).  The demand names
+both of the exits of the micro-run architecture: an unfinished task is
+handed to the next run by `handoff', a finished one ends in `finish' --
+a demand that knows only `finish' leaves a model with work left no way
+out but the blind call (the live run of 2026-12-15)."
   (format (concat "The budget of the output tokens of this run is spent: "
-                  "%d of %d tokens.  Do not call more tools.  Write the answer as "
-                  "the text of your message, then call `finish' now with a "
-                  "short report of what you have changed and what remains "
-                  "undone.")
+                  "%d of %d tokens.  Do not call more tools.  If the task "
+                  "is not done, call `handoff' now -- hand over the work "
+                  "with a compact `state' and one exact `next_step' the "
+                  "next run continues from.  If the task is done, write "
+                  "the answer as the text of your message, then call "
+                  "`finish' now with a short report of what you have "
+                  "changed and what remains undone.")
           (yeah-turn-output-tokens turn)
           (yeah-turn-max-output turn)))
 

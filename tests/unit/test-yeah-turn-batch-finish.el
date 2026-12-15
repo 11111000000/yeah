@@ -175,4 +175,26 @@ stops teaching the model to put the answer into the summary."
                                   (yeah-turn--tasks-text turn))))
       (ignore-errors (delete-directory root t)))))
 
+(ert-deftest yeah-turn-output-report-text-names-both-exits ()
+  "The spent-output demand names `handoff' beside `finish'.
+The budget of the output tokens can be spent while the task is not
+done, and the micro-run architecture gives such a run the handoff:
+the demand that refuses the call must name both of the exits -- the
+live run of 2026-12-15 read a demand that knew only `finish' and
+retried a blind `handoff' against it."
+  (let* ((root (make-temp-file "yeah-batch-exits-" t))
+         (session (yeah-session-open "session-exits" root))
+         (turn (yeah-turn--make :session session :id "t-exits")))
+    (unwind-protect
+        (progn
+          (setf (yeah-turn-output-tokens turn) 30000)
+          (setf (yeah-turn-max-output turn) 32768)
+          (let ((text (yeah-turn--output-report-text turn)))
+            (should (string-match-p "spent: 30000 of 32768 tokens" text))
+            (should (string-match-p "Do not call more tools" text))
+            (should (string-match-p "call `handoff'" text))
+            (should (string-match-p "call `finish' now" text))
+            (should (string-match-p "the text of your message" text))))
+      (ignore-errors (delete-directory root t)))))
+
 ;;; test-yeah-turn-batch-finish.el ends here
