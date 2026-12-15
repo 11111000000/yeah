@@ -258,14 +258,82 @@ reds with a second event on the record."
                (append yeah-events--vocabulary
                        yeah-handoff-test--vocabulary-entry)))
           ;; The first settle is the transition.
-          (yeah-turn--settle-handoff turn calls prepared results)
+          (yeah-turn--settle-handoff turn nil calls prepared results)
           (should (yeah-turn-handoff-given turn))
           (should (yeah-turn-handoff-data turn))
           ;; The second settle is a fault, not a transition.
-          (yeah-turn--settle-handoff turn calls prepared results)
+          (yeah-turn--settle-handoff turn nil calls prepared results)
           (should (eq (yeah-turn-state turn) 'failed))
           (should (= 1 (length (yeah-handoff-test--records session
                                                            "handoff")))))
+      (ignore-errors (delete-directory root t)))))
+
+(ert-deftest yeah-turn-handoff-over-limit-continues-the-run ()
+  "A handoff whose call fails -- a field over its limit -- does not
+end the run: the model reads the error where it made the call,
+corrects the fields, and the second handoff settles.  The live run of
+2026-12-15 died on exactly this road before the change.  Control:
+restoring the `yeah-turn--fail' in the failed branch of
+`yeah-turn--settle-handoff' reds this test with a failed run."
+  (let* ((root (make-temp-file "yeah-handoff-retry-" t))
+         (session (yeah-session-open "session-handoff-retry" root))
+         (asks 0)
+         (turn nil)
+         (callback nil)
+         (yeah-perm--rules (list (yeah-perm-rule-make "*" "*" 'allow))))
+    (unwind-protect
+        (let ((yeah-events--vocabulary
+               (append yeah-events--vocabulary
+                       yeah-handoff-test--vocabulary-entry)))
+          (yeah-handoff-test--register-handoff)
+          (setq answer
+                (lambda ()
+                  (setq asks (1+ asks))
+                  (cond
+                   ;; The first ask: a handoff whose next_step is over
+                   ;; its limit.  The continue asks again where the
+                   ;; error lands, the way a provider reads it.
+                   ((= asks 1)
+                    (funcall callback
+                             (list 'tool-call
+                                   (list (list :name "handoff")
+                                         (list "the survey of the module is done"
+                                               (make-string 1025 ?x)
+                                               "the module map: lib/yeah-turn.el owns the loop"
+                                               "the report may name a file that moves")
+                                         (lambda (_value)
+                                           (run-at-time
+                                            0 nil
+                                            (lambda () (funcall answer))))))))
+                   ;; The second ask: the corrected handoff ends the run.
+                   (t
+                    (funcall callback
+                             (list 'tool-call
+                                   (list (list :name "handoff")
+                                         (list "the survey of the module is done"
+                                               "write the report of the module"
+                                               "the module map: lib/yeah-turn.el owns the loop"
+                                               "the report may name a file that moves")
+                                         nil)))))))
+          (setq turn
+                (yeah-turn-run
+                 session "do the large task"
+                 (lambda (_prompt cb)
+                   (setq callback cb)
+                   (funcall answer))
+                 nil 60000 3))
+          (yeah-handoff-test--wait turn)
+          (should (eq (yeah-turn-state turn) 'handed-off))
+          (should (= asks 2))
+          ;; The failed call is on the record with its error.
+          (should (cl-find-if
+                   (lambda (record)
+                     (and (equal "handoff" (plist-get record :tool))
+                          (eq (plist-get record :ok) :false)))
+                   (yeah-handoff-test--records session "tool-end")))
+          ;; The corrected call settled the transition.
+          (should (yeah-handoff-test--records session "handoff"))
+          (should (yeah-turn-handoff-data turn)))
       (ignore-errors (delete-directory root t)))))
 
 (ert-deftest yeah-turn-handoff-tool-rejects-over-limit-fields ()
