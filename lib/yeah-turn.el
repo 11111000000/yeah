@@ -2669,6 +2669,16 @@ the event test."
          (result (yeah-turn--handoff-result calls results))
          (args (and slot (plist-get slot :args))))
     (cond
+     ((and (>= (length args) 5) (nth 4 args))
+      ;; A check_only call is a dry run, not an exit: the tool has
+      ;; validated the fields and its answer travels like the result of
+      ;; every ordinary tool -- no handoff event is written, no
+      ;; handoff-given is set, and the run continues.  The fifth
+      ;; argument alone does not decide: the registry pads the args of
+      ;; a call that omitted check_only to the declared length, so the
+      ;; truth of the argument itself is the test.
+      (yeah-turn--tick turn 'tool-end)
+      (yeah-turn--maybe-compact turn transport))
      ((yeah-turn-handoff-given turn)
       (yeah-turn--fail turn "the model called handoff twice in one run"))
      ((not (and slot args (>= (length args) 4)
