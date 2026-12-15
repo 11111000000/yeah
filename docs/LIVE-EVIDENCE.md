@@ -4846,3 +4846,35 @@ changed claim of the controls runs again in 4.9 s:
 The promotion is an owner decision, recorded on 2026-12-13 in
 `docs/site-waves/wave-4-owner-decisions.md` §2: the owner ordered it directly,
 and this branch carries its implementation.
+
+## The live chain of micro-runs (2026-12-15)
+
+Wave i120's open criterion ran on the cheap model of GLM
+(`glm-5.3-flash`, account `zai_3`, the Responses endpoint): a batch
+Emacs loaded the merged `lib`, registered the built-ins (the handoff
+tool included), opened a controller over the durable session
+`live-handoff-i120-zai3` of the project data home, and gave the model
+one task -- a detailed report of every `lib/*.el` file, written
+incrementally to `/tmp/yeah-live-lib-report.md`.  The per-run output
+budget was bound to 12,000 tokens (the warning crosses at 9,600).
+
+The chain walked its whole bound: **4 micro-runs -- 3 × `handed-off`,
+1 × `completed` -- 3 settled handoffs, 3 continuations queued by the
+controller with frozen depths 1, 2, 3**, and the person never
+submitted anything after the first ask.  Measured from the fields of
+the journal (`~/.local/share/yeah/projects/<hash>/sessions/live-handoff-i120-zai3.jsonl`):
+tokens in 334,369 / out 154,817; wall 2,148 s; the report on disk
+21,422 bytes.  Driver: `emacs -Q --batch -L lib -L
+~/.emacs.d/elpa/gptel-20261104.2111 -l /tmp/yeah-live-handoff.el`
+(with `YEAH_LIVE_KEY`, `YEAH_LIVE_NAME`).
+
+Two live facts shaped the code on the road.  The first attempt died
+honestly: the model put its whole progress into `next_step`, the
+1,024-character limit answered, and the run failed -- the fix rode on
+`fix/live-handoff-retry` (834a17f): a failed handoff call now travels
+like every refused call, and the warning and the demand name the
+limits.  The second fact is the price of honesty: the journal holds
+**52 failed handoff attempts** (mostly `state exceeds 4096`) before
+the 3 that settled -- the model corrected itself through the explicit
+errors, but a refusal that named the actual size would have paid
+less.  Recorded as a candidate improvement, not silently applied.
