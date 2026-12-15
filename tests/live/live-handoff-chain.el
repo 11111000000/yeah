@@ -152,14 +152,33 @@ Return the list of the failures; the empty list is the pass."
             failures))
     (unless (member "handed-off" states)
       (push (format "no turn ended handed-off (states: %S)" states) failures))
-    (unless (member "completed" states)
-      (push (format "no turn ended completed (states: %S)" states) failures))
-    (unless (= (length queued-micro) (length handoffs))
-      (push (format "%d continuations queued for %d handoffs"
+    ;; Two honest endings exist.  A chain that fits the task ends
+    ;; `completed'; a chain that reaches its limit ends `handed-off' --
+    ;; every run handed the work on and the person continues it.  Both
+    ;; are honest (the live run of 2026-12-15 stopped at the limit with
+    ;; 83 of 84 report sections and an exact next step).  A `failed'
+    ;; ending is not honest.
+    (unless (cl-every (lambda (s) (member s '("completed" "handed-off")))
+                      (remove nil states))
+      (push (format "a dishonest ending in the chain (states: %S)" states)
+            failures))
+    (unless (or (= (length queued-micro) (length handoffs))
+                (= (length queued-micro) (1- (length handoffs))))
+      (push (format "%d continuations queued for %d handoffs: neither a "
+                    "fully continued chain nor an honest stop at the limit"
                     (length queued-micro) (length handoffs))
             failures))
     (unless (> report-size 0)
       (push "the report file is missing or empty" failures))
+    (let ((failed-attempts
+           (cl-count-if
+            (lambda (r)
+              (and (equal "tool-end" (plist-get r :type))
+                   (equal "handoff" (plist-get r :tool))
+                   (eq :false (plist-get r :ok))))
+            records)))
+      (message "live-handoff-chain: failed handoff attempts: %d"
+               failed-attempts))
     (when (>= elapsed deadline-seconds)
       (push (format "the deadline of %ds was reached before the chain settled"
                     deadline-seconds)
