@@ -1,0 +1,11 @@
+{
+  "id": "wave-i122",
+  "made_by": "yeah",
+  "intent": "The live canary of the delivery ran twice on 2026-12-15 on glm-5.3-flash through the real GLM provider: tests/live/live-answer-delivery.el asks the model a plain Russian question and holds the invariant of wave i75 against the world -- whatever the provider shape does, the person receives words: an assistant-message of the model's own, an assistant-message the kernel delivered from thinking, or a finish summary that holds them.  Both runs ended exit 0 with the model answering in its own words (assistant-message with from-thinking absent, delivered-from-thinking 0), the ladder paid one refusal round in each run (the nudge that names the finish tool), and the code was not touched -- the invariant held, so the wave closes as a measurement, not a repair.",
+  "claims": [
+    "a-real-run-ends-with-words-for-the-person"
+  ],
+  "check": "YEAH_TEST_KEY=\"$YEAH_ACP_ACCOUNT_ZAI_3_KEY\" emacs -Q --batch -L lib -L ~/.emacs.d/elpa/gptel-20261104.2111 -l tests/live/live-answer-delivery.el  (2026-12-15 08:18:42 UTC, exit 0 in 32.3 s; second run 08:23, exit 0 in 7.2 s)",
+  "promise": "the live delivery invariant is watched by a canary that runs against the real provider, and a red canary is an honest refusal, never a false success",
+  "notes": "2026-12-15: two live runs (the second from an instrumented copy of the driver in /tmp that keeps the session journal; the stock driver deletes its directory on success).  Numbers from the journal fields, measured with journal-query on 2026-12-15: terminal state completed (turn-end id 20), assistant-message 1 with from-thinking absent (own words), delivered-from-thinking 0, nudges 1 per run (the finish-tool refusal round of the ladder), tokens in 11108 / out 342 over 2 requests (usage-summary id 21, model glm-5.3-flash).  Honesty of the source: the wave ran outside Yeah -- a batch driver over lib (the precedent of wave i10, the practice bows to the honest source of the numbers), and the measurement run that kept its journal is itself a modified copy, so the stock-driver numbers are the log line, not the journal.  The count of refusal rounds is material for the owner's decision on tightening the block of wave i108; this wave does not decide it."
+}

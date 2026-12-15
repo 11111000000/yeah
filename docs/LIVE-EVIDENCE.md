@@ -4899,3 +4899,45 @@ Driver: `tests/live/live-handoff-chain.el` (a912d5c), session
 
 The deltas of the loop: retries −98%, wall −63%, output tokens −63%,
 coverage ×5.5, and the ending became honest.
+
+## The live canary of the delivery (2026-12-15)
+
+`tests/live/live-answer-delivery.el` holds the invariant of wave i75
+against the world: whatever the provider shape does -- write the answer
+as message text, put it into the finish summary, or compose it in
+thinking -- the person must receive words.  The canary asks a real model
+(glm-5.3-flash over api.z.ai) a plain Russian question and reads the
+records of the session it drove.
+
+What was run (2026-12-15):
+
+```sh
+YEAH_TEST_KEY="$YEAH_ACP_ACCOUNT_ZAI_3_KEY" emacs -Q --batch -L lib \
+  -L ~/.emacs.d/elpa/gptel-20261104.2111 \
+  -l tests/live/live-answer-delivery.el > /tmp/live-answer-i122.log 2>&1
+# EXIT=0 in 32.3 s, log: "state=completed own-words=1 delivered=0 finishes=1 nudges=1"
+```
+
+A second run the same hour (08:23 UTC, exit 0 in 7.2 s) came from an
+instrumented copy of the driver in /tmp that keeps the session journal
+(the stock driver deletes its directory on success; the lesson of
+2026-12-13 says the journal is the witness, so the second run kept it).
+The numbers below are from that journal, measured with `journal-query`
+on the file `…/sessions/live-answer.jsonl` on 2026-12-15:
+
+- terminal state: `completed` (`turn-end`, id 20);
+- `assistant-message`: 1, with `from-thinking` **absent** -- the model
+  answered in its own words; records delivered from thinking: 0;
+- `nudge`: 1 -- the ladder paid one refusal round: the model answered
+  in text, the harness demanded the call of `finish`, and the next
+  request carried the demand; the answer itself was never swallowed;
+- tokens: in 11,108 / out 342 over 2 requests, model `glm-5.3-flash`
+  (`usage-summary`, id 21).
+
+Verdict: **green**.  The invariant held on the live provider twice on
+2026-12-15 (the stock-driver run at 08:18:42 UTC and the journal-keeping
+run at 08:23 UTC), and no code changed -- the wave is a measurement,
+not a repair (`waves/wave-i122.json`).  The run went outside Yeah (a
+batch driver over lib, the precedent of wave i10); the count of refusal
+rounds is material for the owner's decision on the tightening of the
+block of wave i108 and is left to the owner.
