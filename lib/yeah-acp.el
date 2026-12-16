@@ -778,12 +778,27 @@ step, keep the person informed: one short sentence through the `say'
 tool between the steps, in the language of their question -- a progress
 note is part of the transcript and never counts as the answer; the
 answer itself is written as the text of your message when the work is
-done."
+done.
+
+The fast path of the answer: when you know the answer, give it at
+once -- write the complete answer as your message text and call
+`finish' in the same turn.  If you composed the answer inside your
+thinking, stop and emit that same composition as your message: the
+same words, not a summary of them and not a report about them.  A
+bare word is not a message: write the answer as a sentence that
+carries it."
   "The discipline of the answer the model owes the person.
 The wire carries two channels: the thought is the road, and the message
 is the answer.  A model that answers inside its thinking leaves the
 printed answer to the summary of `finish', and the person reads a
-report about the work instead of the work's answer.")
+report about the work instead of the work's answer.
+
+The fast path is the contract of the first turn: an answer the model
+already holds deserves one round-trip, not several.  The live probes
+of 2026-12-16 paid three nudges for a two-character answer because
+the model composed in its thinking and sent a fragment; the kernel
+completes a correct answer in one ask (the fast-path unit test proves
+it), and the model that knows the answer owes it the same speed.")
 
 (defconst yeah-acp--question-discipline
   "One question, one call.  When a call of this run already answered the

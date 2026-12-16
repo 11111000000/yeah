@@ -65,6 +65,16 @@ reading is still open is decided by `docs/PLAN.md` §17.1 (the
   `./scripts/dev check tests/checks/check-an-empty-answer-names-its-budget.el`
   (green in 20.48 s; the method's control that removes the budget from
   the refusal text answers red).
+- The guard tax of a live session is measured from the journal
+  (2026-12-16, the Paseo session session-5-1032be): 9 nudge records
+  over 65 request-started records -- 14% of the round-trips are
+  demands to act or deliver, not work; 4 of the 6 delivered
+  assistant-messages carry `from-thinking' -- the rescue road carried
+  67% of the answers.  Commands: `journal-query type=nudge
+  mode=count` and `journal-query type=assistant-message
+  mode=records` over the journal of the session.  The fast path
+  contract (feat/fast-path-contract) targets the tax: a correct first
+  answer must cost one round-trip and zero nudges.
 - The map of 2026-12-16: the full gate recomputed the unknown of the
   morning (the publisher claim's verdict was stale, not red; its ERT
   answers green in 2.2 s) and answered green -- 0 claims refuted, the
