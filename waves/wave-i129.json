@@ -1,0 +1,12 @@
+{
+  "id": "wave-i129",
+  "made_by": "yeah",
+  "intent": "The disciplines of the ACP path reach the product path and the discipline blocks say what the kernel keeps.  The live runs answered through both roads: the product path (yeah-product-open, lib/yeah-product.el) built its prompt from yeah-gptel-prelude alone, without the answer discipline, the self discipline or the journal discipline the ACP path (yeah-acp--session-system-prompt) adds -- a session of the product answered a Russian question with an English summary (2026-12-10) through exactly that hole.  The wave extracts the shared discipline into one function both roads call, and the self-discipline block names the threshold the kernel actually keeps (the delivery threshold of the turn) instead of a number written by hand.",
+  "claims": [
+    "the-product-prompt-carries-the-answer-discipline",
+    "the-self-discipline-names-the-live-threshold"
+  ],
+  "check": "./scripts/dev check tests/checks/check-the-product-prompt-carries-the-answer-discipline.el && ./scripts/dev ert tests/unit/test-yeah-acp.el",
+  "promise": "a session opened through either road hears the same discipline: the answer is the text of the message in the language of the question, the summary of finish is a report, and the stray threshold named in the prompt is the one the kernel keeps",
+  "notes": "2026-12-16: the hole was measured by the coordinator run from the code, not from the journals; the discipline text of lib/yeah-acp.el (758-845) is the source of truth, and the product path gains it without a second copy of the words."
+}

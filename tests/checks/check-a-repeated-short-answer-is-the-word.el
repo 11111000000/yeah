@@ -84,6 +84,17 @@
             (push (format "the run ended %S, expected completed"
                           (yeah-turn-state turn))
                   failures))
+          ;; The repeat is what earned the trust: one sighting of a
+          ;; short word is a stray, two askings of it are the answer.
+          ;; The control of the claim sets the threshold to 1; the
+          ;; run then completes on the first ask and this assertion
+          ;; fails -- the canary, not only the unit suite, holds the
+          ;; negative half.
+          (unless (>= asks 2)
+            (push (format "the run completed after %d ask(s): a lone "
+                          "short word was promoted as the answer"
+                          asks)
+                  failures))
           (unless (cl-find-if
                    (lambda (r)
                      (and (equal "OK" (plist-get r :payload))

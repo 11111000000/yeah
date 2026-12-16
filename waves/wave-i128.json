@@ -1,0 +1,13 @@
+{
+  "id": "wave-i128",
+  "made_by": "yeah",
+  "intent": "The prelude and the disciplines name what the journals of 2026-12-16 measured: 487 nudges over all sessions (72 empty answers, 82 output-budget, 85 repeated finish/act re-asks), 9 155 permission-requests (finish 1 058, bash 3 836, read 1 741), 118 stray-text records whose first sample is the word OK, 418 reads of lib/yeah-turn.el and 463 touches of spec.json in tool requests, 273 journal-query calls with a full path against 399 without.  The prompt now carries the rules the model could not learn from refusals alone: the contract of finish (the answer travels as the text of the message and a second finish re-asks only name the rest), the reactions to the budget nudges (handoff or finish, never another tool), the default path of journal-query (the journal of the running session when the path is empty), the ban on reading spec.json and wt-*/ whole (the map answers in one call), and the one change of text in yeah-gptel-prelude, which both the ACP session path and the product path share.",
+  "claims": [
+    "the-prelude-names-the-contract-of-finish-and-the-budget-nudges",
+    "the-session-prompt-names-the-default-of-journal-query",
+    "the-prelude-bans-reading-spec-json-and-worktrees-whole"
+  ],
+  "check": "./scripts/dev check tests/checks/check-the-prelude-names-finish-contract-and-budget-reactions.el && ./scripts/dev check tests/checks/check-the-session-prompt-names-the-default-of-journal-query.el && ./scripts/dev check tests/checks/check-the-prelude-bans-reading-spec-json-and-worktrees-whole.el",
+  "promise": "the next run of a model spends fewer rounds on refused finishes, budget-nudge misreactions, empty-path journal queries and whole reads of spec.json and wt-*/",
+  "notes": "2026-12-16: planned by the coordinator run that measured the friction (grep over ~/.local/share/yeah/projects/*/sessions/*.jsonl, 2026-12-16).  The rules are text in the prompt; the claims bite the text, not the behaviour, and the live number of the economy is the next session review, not this wave."
+}
