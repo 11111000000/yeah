@@ -18,6 +18,7 @@
 (require 'yeah-control)
 (require 'yeah-delegate)
 (require 'yeah-digest)
+(require 'yeah-disciplines)
 (require 'yeah-doctor-ui)
 (require 'yeah-events)
 (require 'yeah-input)
@@ -357,7 +358,10 @@ The files of the project you are working in:
 %s
 The tree is a map, not a task: read the files it names.
 " tree)
-              ""))))
+              ""))
+          (format "
+%s
+" (yeah-disciplines-text))))
 
 (defun yeah-product-open (&optional project-root transport answerer budget nudges frozen profile session-id)
   "Open or create an interactive Yeah session for PROJECT-ROOT with BUDGET.

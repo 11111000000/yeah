@@ -42,6 +42,7 @@
 (require 'yeah-acp-vocabulary)
 (require 'yeah-control)
 (require 'yeah-context)
+(require 'yeah-disciplines)
 (require 'yeah-events)
 (require 'yeah-life)
 (require 'yeah-model)
@@ -839,20 +840,13 @@ number of the stray threshold is filled when the prompt is built from
 the defcustom of the turn, so the prompt never names a number the
 machine no longer keeps.")
 
-(defun yeah-acp--self-discipline-text ()
-  "Return the self-discipline block with the live delivery threshold."
-  (format yeah-acp--self-discipline-template
-          yeah-turn-delivery-min-text-chars))
+(defalias 'yeah-acp--self-discipline-text 'yeah-discipline-self-text
+  "The self-discipline block now lives in `yeah-disciplines'; this
+alias keeps the old name loadable for code and controls that name it.")
 
-(defun yeah-acp--disciplines-text ()
-  "Return the discipline blocks one session hears before its conventions.
-The product path tells the same four disciplines the ACP path tells:
-one function keeps the two roads from growing a second copy of the
-words -- a discipline that lives twice drifts twice."
-  (concat (format "%s\n" yeah-acp--journal-discipline)
-          (format "%s\n" yeah-acp--answer-discipline)
-          (format "%s\n" (yeah-acp--self-discipline-text))
-          (format "%s\n" yeah-acp--question-discipline)))
+(defalias 'yeah-acp--disciplines-text 'yeah-disciplines-text
+  "The discipline blocks now live in `yeah-disciplines'; this alias
+keeps the old name loadable for code and controls that name it.")
 
 (defun yeah-acp--session-system-prompt (state)
   "Return the model system prompt for the session STATE.

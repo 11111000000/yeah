@@ -8290,7 +8290,7 @@
       "id": "the-session-prompt-names-the-journal-discipline",
       "text": "The system prompt of a session tells the model the discipline of its own numbers: a number or a claim about the session it is answering comes from the journal of that session, verified through `journal-query`, and not from the claim of a document -- the journal of the run in front of the model is the evidence of what the run actually did.  The live session of 2026-12-10 (session-2-f0236e) said its journal was cleaned while its own journal held eighty pairs of permission records: the model quoted the claim of a wave and did not measure the session it was answering, and the turn before it had even counted the pairs.",
       "scope": [
-        "lib/yeah-acp.el",
+        "lib/yeah-disciplines.el", "lib/yeah-acp.el",
         "tests/checks/check-the-session-prompt-names-the-journal-discipline.el"
       ],
       "source": null,
@@ -8307,7 +8307,7 @@
       ],
       "falsifier": "the system prompt of a session names no tool of the journal, or no journal of the session as the source of its own numbers, or says nothing of what the journal is evidence of",
       "register": "fact",
-      "control": "sed -i 's/the evidence of what the run actually did/a guess about what the run did/' lib/yeah-acp.el",
+      "control": "sed -i 's/the evidence of what the run actually did/a guess about what the run did/' lib/yeah-disciplines.el",
       "waiver": null
     },
     {
@@ -8602,7 +8602,7 @@
       "id": "the-session-prompt-names-the-answer-and-its-language",
       "text": "The system prompt of a session tells the model where the answer of the person lives: the answer is the text of the message, written in the language of the question; the thinking is the road to the answer and not the answer itself; the summary of the `finish' tool is a short report of the run and not the place for the answer. The live session of 2026-12-10 (session-2-4ac805) was asked in Russian what Yeah is -- the model wrote its whole answer as thinking, the client printed only the finish summary, and the first summary was English over a Russian question.",
       "scope": [
-        "lib/yeah-acp.el",
+        "lib/yeah-disciplines.el", "lib/yeah-acp.el",
         "tests/checks/check-the-session-prompt-names-the-answer-and-its-language.el"
       ],
       "source": null,
@@ -8619,7 +8619,7 @@
       ],
       "falsifier": "the system prompt of a session names neither the message as the answer nor the language of the question, or says nothing of the road the thinking is, or leaves the summary of finish as the place for the answer",
       "register": "fact",
-      "control": "sed -i 's/the text of your message/a place of your choice/' lib/yeah-acp.el",
+      "control": "sed -i 's/the text of your message/a place of your choice/' lib/yeah-disciplines.el",
       "waiver": null
     },
     {
@@ -8993,7 +8993,7 @@
       "id": "the-session-prompt-names-the-discipline-of-one-question",
       "text": "The system prompt of a session tells the model the discipline of the question: one question, one call -- a call of this run that already answered the question is read again instead of re-asked, and calls that do not depend on each other travel in one block. The live run of 2026-12-11 (session-2-18cb68, turn 2) asked fifty-three requests for a release that five had answered (`git log v0.11.0..HEAD' five times, the format of the tag four times, eight reads of one line range of the site), and the person interrupted it before it created the tag.",
       "scope": [
-        "lib/yeah-acp.el",
+        "lib/yeah-disciplines.el", "lib/yeah-acp.el",
         "tests/checks/check-the-session-prompt-names-the-discipline-of-one-question.el"
       ],
       "source": null,
@@ -9010,7 +9010,7 @@
       ],
       "falsifier": "the system prompt names neither the rule of one question nor the reading of the answer already held, or says nothing of batching independent calls, or names no cost of the repeat",
       "register": "fact",
-      "control": "sed -i 's/One question, one call/Ask as you wish/' lib/yeah-acp.el",
+      "control": "sed -i 's/One question, one call/Ask as you wish/' lib/yeah-disciplines.el",
       "waiver": null
     },
     {
@@ -10144,7 +10144,7 @@
       "id": "the-session-prompt-names-the-self-knowledge-of-the-kernel",
       "text": "the system prompt of every session carries the self-discipline block before the conventions of the project: the answer travels the message channel, a finish beside other tool calls is not exempt, a message below the live stray threshold is dropped, a report that thinking leaked demands the corrected answer as message text immediately, the refusal is a command, the kernel is stamped in the journal, and a dead service is recovered from its journal -- the threshold is read from the defcustom of the turn when the prompt is built",
       "scope": [
-        "lib/yeah-acp.el", "tests/unit/test-yeah-acp-self-discipline.el",
+        "lib/yeah-disciplines.el", "lib/yeah-acp.el", "tests/unit/test-yeah-acp-self-discipline.el",
         "tests/checks/check-the-session-prompt-names-the-self-discipline.el"
       ],
       "source": null,
