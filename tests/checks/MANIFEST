@@ -1,7 +1,3 @@
-tests/checks/check-the-chat-view-never-shows-a-raw-plist.el
-tests/checks/check-the-demo-ships-its-own-kernel.sh
-tests/checks/check-the-site-frames-show-the-current-visual.sh
-tests/checks/check-package-lint.el
 tests/checks/check-a-big-output-answers-with-its-tail.el
 tests/checks/check-a-chaos-provider-ends-honestly.el
 tests/checks/check-a-check-that-is-killed-leaves-no-server.el
@@ -23,6 +19,7 @@ tests/checks/check-a-read-of-a-large-file-is-a-window.el
 tests/checks/check-a-refactoring-tool-names-the-strategy-that-answered.el
 tests/checks/check-a-refusal-names-its-cause.el
 tests/checks/check-a-refused-call-of-a-spent-budget-is-seen-by-the-model.el
+tests/checks/check-a-repeated-short-answer-is-the-word.el
 tests/checks/check-a-run-of-a-controller-ends-at-its-deadline.el
 tests/checks/check-a-run-that-calls-a-refused-tool-ends.el
 tests/checks/check-a-run-that-did-not-finish-is-not-a-success.el
@@ -39,8 +36,8 @@ tests/checks/check-a-session-runs-in-its-own-directory.el
 tests/checks/check-a-skill-loads-progressively-and-is-recorded.el
 tests/checks/check-a-stale-socket-does-not-stop-a-service.el
 tests/checks/check-a-stall-fallback-continues-the-answer.el
-tests/checks/check-a-thin-summary-finish-does-not-deliver-a-fragment.el
 tests/checks/check-a-text-answer-does-not-end-a-supervised-run.el
+tests/checks/check-a-thin-summary-finish-does-not-deliver-a-fragment.el
 tests/checks/check-a-todo-tool-of-an-allowed-run-reaches-its-journal.el
 tests/checks/check-a-tool-call-after-the-stream-end-survives.el
 tests/checks/check-a-tool-call-carries-its-kind.el
@@ -82,6 +79,8 @@ tests/checks/check-git-tools.el
 tests/checks/check-gptel-hooks-live-in-one-module.sh
 tests/checks/check-gptel-is-the-only-call-site.el
 tests/checks/check-gptel-request-shape.el
+tests/checks/check-handoff-continuation.el
+tests/checks/check-handoff-event.el
 tests/checks/check-input-queue-events.el
 tests/checks/check-interactive-journey.el
 tests/checks/check-interface-renders-events.el
@@ -90,6 +89,7 @@ tests/checks/check-journal-survives-a-record-it-cannot-write.el
 tests/checks/check-journal-updates-are-coalesced.el
 tests/checks/check-model-turn-runs.el
 tests/checks/check-one-answer-settles-the-batch.el
+tests/checks/check-package-lint.el
 tests/checks/check-product-installs.el
 tests/checks/check-ptc-sandbox-restricts.el
 tests/checks/check-registry-async.el
@@ -125,12 +125,15 @@ tests/checks/check-the-body-of-a-skill-is-bounded.el
 tests/checks/check-the-bridge-edits-the-buffer-of-the-person.el
 tests/checks/check-the-budget-of-the-nudges-pays-for-the-nudges-that-no-effect-answered.el
 tests/checks/check-the-budget-warns-before-it-refuses.el
+tests/checks/check-the-chat-view-never-shows-a-raw-plist.el
 tests/checks/check-the-check-levels-diagram-shows-the-four-levels.el
 tests/checks/check-the-client-reads-the-port-of-a-service-that-is-gone.el
 tests/checks/check-the-code-packages-diagram-names-every-module-of-the-kernel.el
 tests/checks/check-the-compaction-carries-the-fold.el
 tests/checks/check-the-compaction-makes-the-context-smaller.el
 tests/checks/check-the-compaction-waits-for-an-answer.el
+tests/checks/check-the-debrief-tool-writes-its-file.el
+tests/checks/check-the-demo-ships-its-own-kernel.sh
 tests/checks/check-the-dev-gate-asks-the-method-for-changed-claims.sh
 tests/checks/check-the-diagram-pipeline-renders-both-themes.sh
 tests/checks/check-the-digest-names-resolvable-paths.el
@@ -140,6 +143,7 @@ tests/checks/check-the-dispatch-uses-coerced-args.el
 tests/checks/check-the-doctor-names-the-memory-of-the-cgroup.el
 tests/checks/check-the-documentation-points-at-files-that-exist.el
 tests/checks/check-the-edges-of-a-picture-carry-their-kind.el
+tests/checks/check-the-editor-sees-the-handoff-chain.el
 tests/checks/check-the-emacs-layer-diagram-shows-the-bridge-and-the-scopes.el
 tests/checks/check-the-fixed-point-diagram-shows-the-loop-of-the-delegation.el
 tests/checks/check-the-grep-of-a-directory-is-bounded.el
@@ -194,6 +198,7 @@ tests/checks/check-the-service-path-gives-a-run-a-deadline.el
 tests/checks/check-the-sessions-of-a-run-live-in-one-place.el
 tests/checks/check-the-silence-bound-covers-flash.el
 tests/checks/check-the-silence-bound-names-what-was-delivered.el
+tests/checks/check-the-site-frames-show-the-current-visual.sh
 tests/checks/check-the-site-shows-the-current-version.el
 tests/checks/check-the-site-shows-the-diagrams.el
 tests/checks/check-the-state-diagram-comes-from-the-code.sh
@@ -230,7 +235,3 @@ tests/checks/check-wire-speaks-acp.el
 tests/checks/check-wire-speaks-over-stdio.el
 tests/checks/check-yeah-opens-the-service.el
 tests/checks/lib
-tests/checks/check-handoff-continuation.el
-tests/checks/check-handoff-event.el
-tests/checks/check-the-editor-sees-the-handoff-chain.el
-tests/checks/check-a-repeated-short-answer-is-the-word.el
