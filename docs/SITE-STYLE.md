@@ -17,7 +17,7 @@ not by funny words.
 1. **Deadpan over exclamation.** The joke is the format: abstracts,
    `n =`, taxonomies, DOIs, impact factors. Never explain the joke; the
    reader is the control group.
-2. **Every joke carries a fact.** `8.2% self-made` is funny because
+2. **Every joke carries a fact.** `9.0% self-made` is funny because
    `sh scripts/fixed-point-share` measures it. A joke without a
    measurement is a slogan, and a slogan is refused.
 3. **Honest limits are punchlines, not footnotes.** «Not a sandbox. The

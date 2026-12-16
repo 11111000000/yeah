@@ -4,7 +4,7 @@
 Emacs instead of beside it: the model is reached through
 [gptel](https://github.com/karthink/gptel), every effect is a permissioned
 Elisp function, and the history of a session is an append-only JSONL journal.
-`buffers > files` · `two emacses, one door` · `asks first` · `append-only` · `100% elisp` · `4.9% self-made`
+`buffers > files` · `two emacses, one door` · `asks first` · `append-only` · `100% elisp` · `9.0% self-made`
 
 > **Status: v0.14.2 — a kernel, not a finished product.** The tools work, the
 > wire speaks ACP and MCP, and a live model completes a coding task through
@@ -70,8 +70,8 @@ The five differences that matter, each one measured:
    substrate (D9).
 4. **The journal is append-only JSONL.** Context, approvals and cost are
    projections of events; compaction adds, it never erases.
-5. **Yeah develops Yeah.** 9 of 110 waves were made through the kernel
-   itself — 8.2%, measured 2026-12-15, after wave i125
+5. **Yeah develops Yeah.** 10 of 111 waves were made through the kernel
+   itself — 9.0%, measured 2026-12-16, after wave i126
    (`sh scripts/fixed-point-share`), not claimed.
 
 A difference that is not measured is a slogan. The field study of how
@@ -299,8 +299,8 @@ the number agree: the package now names its floor honestly.
   characters), and the benchmark grew from ten tasks to twenty-one.
 - **The measurement release (0.9.0).** Every wave from i12 on names its
   maker, and `scripts/fixed-point-share` counts the share of the waves
-  made through Yeah: 9 of 110 marked waves, 8.2% (2026-12-15,
-  after wave i125, `sh scripts/fixed-point-share`) — the first wave made through the kernel
+  made through Yeah: 10 of 111 marked waves, 9.0% (2026-12-16,
+  after wave i126, `sh scripts/fixed-point-share`) — the first wave made through the kernel
   (wave i20, a live session that edited, verified and finished) grew into
   a road of live sessions that carry their own waves, and the journals of
   the sessions are the evidence.
