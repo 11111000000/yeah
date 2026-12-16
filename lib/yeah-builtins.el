@@ -65,7 +65,8 @@ fields one by one."
           violations)))
   violations)
 
-(defun yeah-handoff-tool (summary next_step state remaining_risk)
+(defun yeah-handoff-tool (summary next_step state remaining_risk
+                                   &optional check_only)
   "End this run and pass the task to the next micro-run.
 SUMMARY says what this run did, NEXT_STEP names one minimal next step,
 STATE carries what the continuation needs, and REMAINING_RISK names
@@ -73,7 +74,11 @@ what may go wrong.  This is a transition, not a failure: the run ends
 because its budget cannot hold the rest of the work.  Every break of
 the contract of every field is collected into one error, each in the
 form \"field N > LIMIT (cut M)\", so a run fixes all the fields in one
-retry instead of opening them one by one."
+retry instead of opening them one by one.
+With CHECK_ONLY non-nil nothing ends: the fields are validated by the
+same limits and the answer is \"the handoff would settle: OK\" when
+they pass, or the same validation error when they do not -- a dry run
+that lets a run learn the cuts before it spends its exit."
   (let ((violations nil))
     (dolist (spec `((summary ,summary ,yeah-handoff--summary-limit)
                     (next_step ,next_step ,yeah-handoff--next-step-limit)
@@ -87,7 +92,9 @@ retry instead of opening them one by one."
               (list (format "yeah-handoff: %s"
                             (mapconcat #'identity (nreverse violations)
                                        "; ")))))
-    "The run handed its task to the next micro-run."))
+    (if check_only
+        "the handoff would settle: OK"
+      "The run handed its task to the next micro-run.")))
 
 (defun yeah-builtins-specs ()
   "Return all built-in tool specifications in stable registration order."
@@ -119,14 +126,20 @@ retry instead of opening them one by one."
                       :concurrency 'exclusive)
                  (list :name "handoff"
                        :description
-                       "End this run and pass the task to the next micro-run. Call it when the task will not fit the remaining output budget: the next run continues with a fresh budget. Give what this run did (summary), one minimal next step (next_step), the compact state the continuation needs (state), and what may go wrong (remaining_risk). Limits: summary <= 2048, next_step <= 1024, state <= 4096, remaining_risk <= 512 characters; all four are nonempty strings; to fit the state, restructure (dump the bulk to a file and pass the path), do not trim word by word. A handoff is a transition, not a failure."
+                       "End this run and pass the task to the next micro-run. Call it when the task will not fit the remaining output budget: the next run continues with a fresh budget. Give what this run did (summary), one minimal next step (next_step), the compact state the continuation needs (state), and what may go wrong (remaining_risk). Limits: summary <= 2048, next_step <= 1024, state <= 4096, remaining_risk <= 512 characters; all four are nonempty strings; to fit the state, restructure (dump the bulk to a file and pass the path), do not trim word by word. A handoff is a transition, not a failure. Pass check_only true to validate the fields without ending the run."
                        :input (list (list :name "summary" :type 'string)
                                     (list :name "next_step" :type 'string)
                                     (list :name "state" :type 'string)
-                                    (list :name "remaining_risk" :type 'string))
+                                    (list :name "remaining_risk" :type 'string)
+                                    (list :name "check_only" :type 'boolean
+                                          :optional t))
                        :kind "other"
                        :risk "read"
-                       :handler #'yeah-handoff-tool
+                       :handler (lambda (summary next_step state
+                                          remaining_risk &optional check_only)
+                                  (yeah-handoff-tool summary next_step state
+                                                     remaining_risk
+                                                     check_only))
                       :concurrency 'exclusive))))
 
 (provide 'yeah-builtins)

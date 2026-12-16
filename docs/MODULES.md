@@ -94,6 +94,7 @@ here, and every name here is a file of `lib/'.
 - `yeah-service.el` — a service Emacs running the Yeah harness
 - `yeah-service-ui.el` — drive a service Emacs from the editor
 - `yeah-service-log.el` — the chronology of service deaths at the data-home root
+- `yeah-exit-writer.el` — closes runs that a service death left without a turn-end
 - `yeah-client.el` — an ACP client for the editor
 - `yeah-bridge.el` — the emacsclient bridge
 - `yeah-acp.el` — ACP v1 agent over newline JSON-RPC

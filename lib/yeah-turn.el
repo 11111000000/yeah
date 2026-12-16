@@ -177,6 +177,15 @@ run twice."
   ;; the results of the batch that crossed the threshold, and a model
   ;; that heard it once does not need to hear it with every result.
   (output-warning-given nil)
+  ;; READ-SINCE-WRITE counts the settled calls of the run that read the
+  ;; world without touching it, since the last call that may have
+  ;; changed it.  WRITE-DROUGHT-FLAGGED says the write-drought demand
+  ;; of the current drought already rode to the model: one demand per
+  ;; drought, a write opens the next one (the class «death on reads»:
+  ;; the live run of 2026-12-15 made 98 reading calls, wrote nothing,
+  ;; -- and the whole run was lost).
+  (read-since-write 0)
+  (write-drought-flagged nil)
   ;; HANDOFF-GIVEN says the run already ended itself with `handoff': the
   ;; tool is allowed once per run, and a second call is the model asking
   ;; for a transition it already made.  HANDOFF-DATA holds the settled
@@ -462,6 +471,16 @@ session-2-f0236e, met the refusal at 39,936 tokens of a budget of
 was refused.  A fraction of zero warns nobody; a fraction of one or
 more never warns before the budget is spent."
   :type 'number
+  :group 'yeah)
+
+(defcustom yeah-turn-write-drought-requests 20
+  "Reading calls a run may make without a write before the
+write-drought demand rides with the next result.  The class «death on
+reads» is measured, not guessed: the live run of 2026-12-15 made 98
+reading calls, wrote nothing, and the whole run was lost.  The demand
+is one line -- make a minimal write or hand off -- and it rides once
+per drought; a write resets the count and opens the next drought."
+  :type 'natnum
   :group 'yeah)
 
 (defcustom yeah-turn-default-max-wrap-ups 2
@@ -1307,6 +1326,43 @@ answered."
           (not (member (plist-get slot :kind)
                        yeah-turn--read-only-kinds)))
       (cl-incf (yeah-turn-mutating-calls turn))))))
+
+(defun yeah-turn--note-write-drought (turn slot)
+  "Feed the write-drought counters of TURN from the settled SLOT.
+The classification mirrors `yeah-turn--note-settled-call': a reading
+bash command and a call of a read-only kind feed the drought; anything
+that may have changed the world resets it and reopens the demand."
+  (let ((command (yeah-turn--bash-command-of-slot slot)))
+    (cond
+     ((and command (yeah-turn--settled-reading-p command))
+      (cl-incf (yeah-turn-read-since-write turn)))
+     ((or command
+          (not (member (plist-get slot :kind)
+                       yeah-turn--read-only-kinds)))
+      (setf (yeah-turn-read-since-write turn) 0
+            (yeah-turn-write-drought-flagged turn) nil))
+     (t
+      (cl-incf (yeah-turn-read-since-write turn))))))
+
+(defun yeah-turn--write-drought-line (turn)
+  "Return the write-drought demand of TURN, once per drought.
+When the run crossed `yeah-turn-write-drought-requests' reads since
+its last write and this drought was not flagged yet, flag it, write
+the demand as a nudge, and return the text the next result carries.
+nil when there is no drought to name.  Control: removing the threshold
+check reds the drought test of the unit suite."
+  (when (and (>= (yeah-turn-read-since-write turn)
+                 yeah-turn-write-drought-requests)
+             (not (yeah-turn-write-drought-flagged turn)))
+    (setf (yeah-turn-write-drought-flagged turn) t)
+    (let ((text (format "You have made %d reading calls since your last write: make a minimal write now -- a skeleton file and a commit -- or call `handoff' with the state as it stands."
+                        (yeah-turn-read-since-write turn))))
+      (yeah-turn--write
+       turn "nudge"
+       (yeah-turn--context
+        turn nil (yeah-turn-turn-event-id turn))
+       :payload text)
+      text)))
 
 (defun yeah-turn--settled-repeat-p (turn calls)
   "Return non-nil when the batch asks a command TURN answered already.
@@ -2454,8 +2510,14 @@ delivered only after the entire batch has settled."
                                :payload text
                                :budget (yeah-turn-max-output turn))
                               text)))
+                 (drought (yeah-turn--write-drought-line turn))
+                 (notice (cond ((and warning drought)
+                                (concat warning "\n\n" drought))
+                               (warning warning)
+                               (drought drought)
+                               (t warning)))
                  (steered steering))
-            (yeah-turn--deliver-results results steered warning))))))))
+            (yeah-turn--deliver-results results steered notice))))))))
 
 ;;;; Compaction
 
@@ -2669,6 +2731,16 @@ the event test."
          (result (yeah-turn--handoff-result calls results))
          (args (and slot (plist-get slot :args))))
     (cond
+     ((and (>= (length args) 5) (nth 4 args))
+      ;; A check_only call is a dry run, not an exit: the tool has
+      ;; validated the fields and its answer travels like the result of
+      ;; every ordinary tool -- no handoff event is written, no
+      ;; handoff-given is set, and the run continues.  The fifth
+      ;; argument alone does not decide: the registry pads the args of
+      ;; a call that omitted check_only to the declared length, so the
+      ;; truth of the argument itself is the test.
+      (yeah-turn--tick turn 'tool-end)
+      (yeah-turn--maybe-compact turn transport))
      ((yeah-turn-handoff-given turn)
       (yeah-turn--fail turn "the model called handoff twice in one run"))
      ((not (and slot args (>= (length args) 4)
@@ -2763,6 +2835,7 @@ the results of every batch together."
       ;; command is remembered with the mutations of its moment, and a
       ;; call that may have written counts as one.
       (yeah-turn--note-settled-call turn slot)
+      (yeah-turn--note-write-drought turn slot)
       (yeah-turn--remember-work turn (plist-get slot :name) result)))
   ;; Every call of the batch has settled and every call of it is logged:
   ;; the budget of the refusals is spent, and the run ends here.  The calls
