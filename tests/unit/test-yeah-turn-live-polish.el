@@ -200,9 +200,10 @@ failure of the agent: the agent that switches backends does not fall."
                          (nreverse overrides)))
           (should (= 4 calls)))))))
 
-(ert-deftest yeah-turn-polish-does-not-fall-back-twice ()
-  "One fallback is the whole road the kernel owns: a third backend is a
-decision the owner did not give it."
+(ert-deftest yeah-turn-polish-a-run-out-of-backends-fails ()
+  "A run out of untried backends ends with its reason: the walk visits
+every backend once, and a world with no untried account left has no
+road to walk."
   (let* ((root (make-temp-file "yeah-polish" t))
          (session (yeah-session-open "polish-once" root))
          (calls 0)
@@ -221,10 +222,75 @@ decision the owner did not give it."
       (let ((turn (yeah-turn-run session "the task" transport answerer)))
         (cl-loop until (yeah-turn-done turn) do (sit-for 0.05))
         (should (eq 'failed (yeah-turn-state turn)))
-        ;; three attempts on the model of the session, one fallback,
-        ;; three attempts on the fallback, and then the run ends with
-        ;; its reason
+        ;; three attempts on the model of the session, one hop to the
+        ;; only account, three attempts there -- and no untried
+        ;; backend left, so the run ends with its reason
         (should (= 6 calls))))))
+
+(ert-deftest yeah-turn-polish-the-fallback-walks-the-untried-backends ()
+  "The walk visits every backend once: a backend that fails after the
+first hop does not end the run while an untried account still holds
+quota.  The live run of 2026-12-16 16:21 UTC fell from a spent account
+to the backend of the service -- spent too -- and ended failed with two
+more accounts configured; the owner decided on 2026-12-16 that the
+walk does not stop after one hop.  The last account answers, so the
+honest run completes; a run that forgot what it tried would cycle
+between the failing accounts until its deadline and answer with more
+calls than the walk made."
+  (let* ((root (make-temp-file "yeah-polish-walk" t))
+         (session (yeah-session-open "polish-walk" root))
+         (calls 0)
+         (models nil)
+         (transport
+          (lambda (_prompt callback)
+            (setq calls (1+ calls))
+            (push (or yeah-model--override "session/model") models)
+            (if (equal yeah-model--override "fourth/model")
+                (funcall callback
+                         (list 'tool-call
+                               (list (list :name "finish")
+                                     (list "the answer")
+                                     (lambda (_value) nil)))
+                         (list :yeah-model "fourth/model"
+                               :yeah-streamed-text
+                               "Вот полный ответ человеку, длиннее порога обрывков."))
+              (funcall callback
+                       (cons 'error "the provider did not answer")
+                       (list :error "the provider did not answer")))))
+         (answerer (lambda (_request) (list :effect :allow :reply :once))))
+    (let ((yeah-model-backends
+           (list (list :name "backup/model" :backend 'backup
+                       :model 'backup)
+                 (list :name "third/model" :backend 'third
+                       :model 'third)
+                 (list :name "fourth/model" :backend 'fourth
+                       :model 'fourth)))
+          (gptel-model 'session/model)
+          (yeah-turn-retry-delays nil))
+      (let ((turn (yeah-turn-run session "the task" transport answerer
+                                 nil nil nil nil 15)))
+        (cl-loop until (yeah-turn-done turn) do (sit-for 0.05))
+        (should (eq 'completed (yeah-turn-state turn)))
+        (let* ((records (yeah-turn-polish-test--records root "polish-walk"))
+               (hops (cl-loop for r in records
+                              when (equal (plist-get r :type)
+                                          "model-fallback")
+                              collect (cons (plist-get r :from)
+                                            (plist-get r :to)))))
+          ;; Three attempts on the model of the session, a hop to the
+          ;; first account, three attempts there, a hop to the second
+          ;; account, three attempts there, and a hop to the third
+          ;; account -- where the answer finally came.
+          (should (equal '(("session/model" . "backup/model")
+                           ("backup/model" . "third/model")
+                           ("third/model" . "fourth/model"))
+                         hops))
+          (should (equal '("session/model" "session/model" "session/model"
+                           "backup/model" "backup/model" "backup/model"
+                           "third/model" "third/model" "third/model"
+                           "fourth/model")
+                         (nreverse models)))
+          (should (= 10 calls)))))))
 
 (ert-deftest yeah-turn-polish-a-retry-waits-before-it-asks-again ()
   "A dropped request is not asked again at once: the wait of the retry

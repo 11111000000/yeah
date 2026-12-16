@@ -350,6 +350,12 @@ Emacs still leaves the report on the disk."
                   nil 'no-message))
   yeah-debrief-file)
 
+(defun yeah-debrief--write-tool-file (text)
+  "Write the tool report to `yeah-debrief-file' and return the path.
+The tool road of the debrief keeps the promise the report text
+makes: the writer is one, and it runs before the answer travels."
+  (yeah-debrief--write-file text))
+
 ;;;###autoload
 (defun yeah-debrief-copy ()
   "Copy the debrief to the kill ring; the file is written first.
@@ -403,8 +409,19 @@ person copies, so there are not two truths about one evening."
   (when (and detail (not (member detail '("human" "full"))))
     (signal 'user-error
             (list "debrief_text: the detail must be human or full")))
-  (yeah-result-ok (yeah-debrief-text detail)
-                  (list :kind "debug" :detail (or detail "human"))))
+  ;; The report the tool returns is the same text the person reads,
+  ;; and that text promises «Файл уже записан» (the human report says
+  ;; so).  A promise the tool road never kept is the lie the live
+  ;; session of 2026-12-16 09:01 UTC paid for: debrief_text answered
+  ;; with the promise, and the read of the same path answered «File
+  ;; does not exist».  The write happens before the answer travels,
+  ;; and the metadata names the path, so the promise and the action
+  ;; are one step.
+  (let* ((text (yeah-debrief-text detail))
+         (path (yeah-debrief--write-tool-file text)))
+    (yeah-result-ok text
+                    (list :kind "debug" :detail (or detail "human")
+                          :file path))))
 
 (defun yeah-debrief-tools ()
   "Return the tool specification of the debrief."

@@ -25,7 +25,10 @@
                   (&optional prompt &key callback buffer position context dry-run
                             stream in-place system schema transforms fsm))
 (declare-function gptel-abort "gptel-request" (buffer))
+(declare-function gptel-fsm-info "gptel-request" (fsm))
+(declare-function gptel--fsm-transition "gptel-request" (fsm &optional event))
 (declare-function gptel-make-tool "gptel" (&rest slots))
+(defvar gptel--request-alist)
 (defvar gptel-backend nil)
 (defvar gptel-model nil)
 (defvar gptel-tools nil)
@@ -379,6 +382,39 @@ was given a symbol."
       (and (symbolp model) (symbol-name model))
       (and (stringp model) model)))
 
+(defun yeah-gptel--abort-request (fsm &optional buffer)
+  "Abort the gptel request whose state machine is FSM.
+`gptel-abort' matches a request by its buffer: two requests issued from
+one buffer answer one abort with the death of the first of them -- the
+cancel of one session stopped the request of another session in the
+live service of 2026-12-16 16:06:47 UTC (session-2-61c28a answered
+«cancelled by ACP client» and session-6-f3babf lost its request to
+«the model request was aborted» in the same second, both served from
+one buffer).  The abort here is scoped to the state machine: the same
+steps `gptel-abort' runs, for the entry FSM names.  A request the
+internals of the installed gptel cannot see falls back to the abort of
+BUFFER, the road the kernel owned before."
+  (let ((entry (and (boundp 'gptel--request-alist)
+                    (fboundp 'gptel-fsm-info)
+                    (cl-find-if
+                     (lambda (candidate)
+                       (eq (cadr candidate) fsm))
+                     gptel--request-alist))))
+    (if entry
+        (let ((proc (car entry))
+              (info (gptel-fsm-info fsm))
+              (abort-fn (cddr entry)))
+          (with-demoted-errors "yeah-gptel abort: %S"
+            (when-let* ((cb (plist-get info :callback))
+                        ((functionp cb)))
+              (funcall cb 'abort info)))
+          (funcall abort-fn)
+          (setf (alist-get proc gptel--request-alist nil 'remove) nil)
+          (when (fboundp 'gptel--fsm-transition)
+            (gptel--fsm-transition fsm 'ABRT)))
+      (when (and (buffer-live-p buffer) (fboundp 'gptel-abort))
+        (gptel-abort buffer)))))
+
 (defun yeah-gptel--stall-info (reason chunks)
   "Return the info of a request the silence bound stopped.
 REASON is the text of the bound, and CHUNKS are the answer chunks the
@@ -494,6 +530,7 @@ answer travels as it arrives: it is the road, not the answer."
     (let* ((buffer (current-buffer))
           (settled nil)
           (timer nil)
+          (fsm nil)
           (total-timer nil)
           (settle-timer nil)
           (pending-answer nil)
@@ -515,14 +552,12 @@ answer travels as it arrives: it is the road, not the answer."
                             (setq settled t)
                             (when timer (cancel-timer timer))
                             (when total-timer (cancel-timer total-timer))
-                            (funcall callback
-                                     (cons 'error reason)
-                                     (yeah-gptel--stalled-request-info
-                                      reason chunks model-name))
+                           (funcall callback
+                                    (cons 'error reason)
+                                    (yeah-gptel--stalled-request-info
+                                     reason chunks model-name))
                             (ignore-errors
-                              (when (and (fboundp 'gptel-abort)
-                                         (buffer-live-p buffer))
-                                (gptel-abort buffer))))))))
+                              (yeah-gptel--abort-request fsm buffer)))))))
                (when (and total-bound new-leg)
                  (when total-timer (cancel-timer total-timer))
                  (setq total-timer
@@ -537,12 +572,10 @@ answer travels as it arrives: it is the road, not the answer."
                                         total-bound)))
                               (funcall callback
                                        (cons 'error why)
-                                       (yeah-gptel--stalled-request-info
+                                      (yeah-gptel--stalled-request-info
                                         why chunks model-name)))
                             (ignore-errors
-                              (when (and (fboundp 'gptel-abort)
-                                         (buffer-live-p buffer))
-                                (gptel-abort buffer))))))))))
+                              (yeah-gptel--abort-request fsm buffer)))))))))
             (deliver
             (lambda (response info)
                (unless settled
@@ -684,13 +717,14 @@ answer travels as it arrives: it is the road, not the answer."
         (funcall arm t)
         (yeah-gptel--install-reasoning-advice)
         (condition-case err
-            (gptel-request prompt
-                           :callback (lambda (response info)
-                                       (funcall deliver response info))
-                           :system system
-                           :stream stream
-                           :context context
-                           :dry-run dry-run)
+            (setq fsm (gptel-request prompt
+                                     :callback (lambda (response info)
+                                                 (funcall deliver response
+                                                          info))
+                                     :system system
+                                     :stream stream
+                                     :context context
+                                     :dry-run dry-run))
           (error
            (setq settled t)
            (when timer (cancel-timer timer))

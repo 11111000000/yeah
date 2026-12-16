@@ -1,0 +1,15 @@
+{
+  "id": "wave-i130",
+  "made_by": "paseo-root",
+  "intent": "The six findings of the live reading of 2026-12-16 (the analysis of the fresh runs session-2-61c28a, session-5-1032be and session-6-f3babf) are closed: (1) the debrief tool writes the file it promises and names the path in the metadata -- the promise «Файл уже записан» is now true on the tool road (e45c7f6); (2) the fallback walk visits every untried backend once, where the live run of 16:21 UTC stopped after one hop on a backend that was spent too (a67cfce, 68a465f); (3) the cancel of one session stops only its own request -- the abort is scoped to the state machine, where gptel-abort matched by buffer and the cancel of session-2-61c28a killed the request of session-6-f3babf (ef4ad1e); (4) an oversized handoff state is dumped by the kernel itself and the refusal names the file it wrote, and an identical byte-for-byte retry is refused with the road named -- the gap the live run of 16:32 UTC paid for when it read /tmp/yeah-i129-plan.md the previous micro-run promised and never wrote (3f23352).  Five claims carry the fixes; five narrow claims went dormant to hold the map budget of 50.  The finding of the unknown map after the afternoon merges is answered by the gate this wave runs; the finding of the unstable systemd-resolved on the host is answered outside this repository.",
+  "claims": [
+    "the-debrief-tool-writes-the-file-it-promises",
+    "the-model-fallback-walks-the-untried-backends",
+    "a-cancel-stops-only-the-request-it-names",
+    "an-oversized-handoff-state-points-at-a-file-the-kernel-wrote",
+    "an-identical-handoff-retry-is-refused-with-the-road"
+  ],
+  "check": "./scripts/dev gate-fast --limit 900",
+  "promise": "every fix of the six findings carries a check whose control bites, and the merge gate answers green on the claims the change touched",
+  "notes": "2026-12-16: the finding of the map unknown after the afternoon merges (i127-i129, fast-path, the two turn fixes of the live agent) is answered by running the merge gate before the merge; the DNS finding belongs to the host (AngaraConfig), not to this repository."
+}

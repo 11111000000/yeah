@@ -234,3 +234,4 @@ tests/checks/check-handoff-continuation.el
 tests/checks/check-handoff-event.el
 tests/checks/check-the-editor-sees-the-handoff-chain.el
 tests/checks/check-a-repeated-short-answer-is-the-word.el
+tests/checks/check-the-debrief-tool-writes-its-file.el

@@ -123,23 +123,32 @@ backend: the symbol of such a name is the symbol the backend knows."
 
 (defun yeah-model-fallback-for (name)
   "Return the name of the model to fall back to after NAME failed, or nil.
-The fallback is a model of another backend: a name with a route falls back
-to a model of the backend of the service, and a name of the backend of the
-service falls back to the first name a route holds.  Nil names the world
-with one account, where no fallback exists and a provider that never
-answers ends the run with its reason."
+The fallback is a model of another backend: the backend of an account
+is the backend its route names, and the backend of the service is
+another backend than any account.  Nil names the world with one
+backend, where no fallback exists and a provider that never answers
+ends the run with its reason."
   (when (stringp name)
-    (let ((route (yeah-model-route name)))
-      (cl-find-if
-       (lambda (candidate)
-         (and (stringp candidate)
-              (not (equal candidate name))
-              ;; The fallback is a model of another backend: a name with
-              ;; a route answers for an account, and a name no route holds
-              ;; answers for the backend of the service.
-              (not (eq (and (yeah-model-route candidate) t)
-                       (and route t)))))
-       (yeah-model-names)))))
+    (cl-find-if
+     (lambda (candidate)
+       (and (stringp candidate)
+            (not (equal candidate name))
+            (yeah-model-other-backend-p candidate name)))
+     (yeah-model-names))))
+
+(defun yeah-model-backend-key (name)
+  "Return the key of the backend NAME runs on.
+A name a route holds runs on the backend of its account; a name no
+route holds runs on the one backend of the service.  Two names run on
+one backend only when both are routed to the same account."
+  (if-let* ((route (and (stringp name) (yeah-model-route name))))
+      (list 'account (plist-get route :backend))
+    (list 'service)))
+
+(defun yeah-model-other-backend-p (candidate name)
+  "Return non-nil when CANDIDATE runs on another backend than NAME."
+  (not (equal (yeah-model-backend-key candidate)
+              (yeah-model-backend-key name))))
 
 (provide 'yeah-model)
 ;;; yeah-model.el ends here

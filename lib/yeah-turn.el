@@ -216,6 +216,12 @@ run twice."
   ;; model reads escalates with every refusal.
   (handoff-fail-count 0)
   (handoff-fail-field nil)
+  ;; HANDOFF-LAST-ARGS holds the arguments of the last handoff call
+  ;; this run made and the tool refused: a call that repeats them byte
+  ;; for byte is refused with the road named instead of the same error
+  ;; again -- the live run of 2026-12-15 spent twelve identical
+  ;; attempts on one field without changing a byte.
+  (handoff-last-args nil)
   ;; COMPACTION-RETRIES counts the tries of the summary of the context that
   ;; the provider dropped.  The summary is a request like any other, and the
   ;; request of the model is asked again when the provider drops it.
@@ -304,6 +310,15 @@ run twice."
   ;; failure of the agent, and the fallback is the road that serves the
   ;; decision: an agent that switches does not fall.
   (model-override nil)
+  ;; MODELS-TRIED holds the models this run already asked, newest
+  ;; first: the walk of the backends visits every backend once, and a
+  ;; backend that failed after the first hop does not end the run
+  ;; while an untried account still holds quota.  The live run of
+  ;; 2026-12-16 16:21 UTC fell from a spent account to the backend of
+  ;; the service -- spent too -- and ended failed with two more
+  ;; accounts configured; the owner decided on 2026-12-16 that the
+  ;; walk does not stop after one hop.
+  (models-tried nil)
   (model-fsm nil)
   (input nil)
   (deadline-timer nil)
@@ -696,25 +711,46 @@ provider moves it back."
 
 (defun yeah-turn--fallback-model (turn)
   "Return the model TURN falls back to when its backend stays silent, or nil.
-The fallback is asked once: a run that has already fallen back answers nil,
-because a third backend is a decision the owner did not give the kernel.
-The model of the last request names the backend that failed, and the model
-nobody gave the run answers for a run that has not asked yet."
-  (unless (yeah-turn-model-override turn)
-    (yeah-model-fallback-for
-     (or (yeah-turn-request-model turn) (yeah-model-default)))))
+The walk visits every backend once: a model this run already tried is
+never asked again, and a run out of untried backends answers nil.
+The model in force names the backend that failed -- the name the
+transport reported, or the override of the walk when it reported
+none -- and the model nobody gave the run answers for a run that has
+not asked yet."
+  (let* ((from (or (yeah-turn-model-override turn)
+                   (yeah-turn-request-model turn)
+                   (yeah-model-default)))
+         (tried (yeah-turn-models-tried turn))
+         (override (yeah-turn-model-override turn)))
+    (cl-find-if
+     (lambda (candidate)
+       (and (stringp candidate)
+            (not (member candidate tried))
+            (not (equal candidate from))
+            (not (equal candidate override))
+            ;; The walk visits backends, not names: two names of one
+            ;; account are one backend, and an account and the backend
+            ;; of the service are two.
+            (yeah-model-other-backend-p candidate from)))
+     (yeah-model-names))))
 
 (defun yeah-turn--fall-back (turn reason transport answerer &optional info)
   "Ask the rest of TURN on the model of another backend, after REASON.
 TRANSPORT and ANSWERER carry the run.  The budget of the retries of the
 backend that failed is spent; the run writes what it did into the journal,
-asks the rest of its question on the fallback, and the fallback holds for
-the rest of the run -- the model of the session answers again only for the
-runs that come after this one.  INFO is the report of the failed request:
-an answer it delivered is journaled as the retry journals it, so the
-fallback continues the answer too."
-  (let* ((from (or (yeah-turn-request-model turn) (yeah-model-default)))
-         (to (yeah-turn--fallback-model turn)))
+  asks the rest of its question on the fallback, and the fallback holds for
+  the rest of the run -- the model of the session answers again only for the
+  runs that come after this one.  INFO is the report of the failed request:
+  an answer it delivered is journaled as the retry journals it, so the
+  fallback continues the answer too."
+  (let* ((from (or (yeah-turn-model-override turn)
+                   (yeah-turn-request-model turn)
+                   (yeah-model-default)))
+         ;; The model that failed joins the tried set before the next
+         ;; candidate is picked: the walk visits every backend once.
+         (to (progn
+              (cl-pushnew from (yeah-turn-models-tried turn) :test #'equal)
+              (yeah-turn--fallback-model turn))))
     (setf (yeah-turn-model-override turn) to
           (yeah-turn-retries turn) 0)
     (when-let* ((partial (yeah-turn--partial-answer-info info)))
@@ -2793,6 +2829,12 @@ scheduler, so the handoff handler can read how many times this run
 already failed to hand off and escalate its refusal text accordingly.
 The value is bound, never set, by the handler (wave i121 notes).")
 
+(defvar yeah-turn--handoff-last-args-dyn nil
+  "Dynamic copy of the run's last failed handoff arguments at dispatch.
+`yeah-turn--dispatch-batch' binds it from the turn, so the handoff
+handler can refuse a call that repeats a failed call byte for byte.
+The value is bound, never set, by the handler.")
+
 (defun yeah-turn--handoff-slot (prepared)
   "Return the handoff slot of the batch PREPARED, or nil."
   (cl-find-if (lambda (slot)
@@ -2850,6 +2892,7 @@ the event test."
       ;; run of 2026-12-16 trimmed a field fourteen times before the
       ;; person stopped it.
       (cl-incf (yeah-turn-handoff-fail-count turn))
+      (setf (yeah-turn-handoff-last-args turn) args)
       (yeah-turn--tick turn 'tool-end)
       (yeah-turn--maybe-compact turn transport))
      (t
@@ -3054,9 +3097,11 @@ CALLS is that batch, and the turn continues when the tools have settled."
        (let ((name (plist-get slot :name)))
          (unless (member name (yeah-turn-tools-used turn))
            (push name (yeah-turn-tools-used turn)))))
-     (let ((yeah-process--current-run-id (yeah-turn-id turn))
-           (yeah-run-context--facts (yeah-turn--facts turn))
-           (yeah-turn--handoff-fail-dyn (yeah-turn-handoff-fail-count turn)))
+    (let ((yeah-process--current-run-id (yeah-turn-id turn))
+          (yeah-run-context--facts (yeah-turn--facts turn))
+          (yeah-turn--handoff-fail-dyn (yeah-turn-handoff-fail-count turn))
+          (yeah-turn--handoff-last-args-dyn
+           (yeah-turn-handoff-last-args turn)))
        (yeah-todo-with-run (yeah-turn-session turn) (yeah-turn-id turn)
          (yeah-scheduler-run
           (mapcar (lambda (slot) (yeah-turn--call-spec turn slot)) runnable)
@@ -3935,11 +3980,19 @@ termination of process descendants."
     ;; finished can be cancelled in any state it lives in.
     (yeah-turn--tick turn 'interrupt)
     (yeah-turn--mark-done turn)
+    ;; The abort is scoped to the state machine of this run: two
+    ;; requests that share one buffer must not answer one cancel with
+    ;; one death -- the live service of 2026-12-16 16:06:47 UTC
+    ;; cancelled session-2-61c28a and the request of session-6-f3babf
+    ;; answered «the model request was aborted» in the same second.
     (when-let* ((fsm (yeah-turn-model-fsm turn)))
-      (when (and (fboundp 'gptel-fsm-info) (fboundp 'gptel-abort))
-        (let ((buffer (plist-get (gptel-fsm-info fsm) :buffer)))
-          (when (buffer-live-p buffer)
-            (gptel-abort buffer)))))
+      (let ((buffer (and (fboundp 'gptel-fsm-info)
+                         (plist-get (gptel-fsm-info fsm) :buffer))))
+        (cond
+         ((fboundp 'yeah-gptel--abort-request)
+          (funcall #'yeah-gptel--abort-request fsm buffer))
+         ((and (buffer-live-p buffer) (fboundp 'gptel-abort))
+          (gptel-abort buffer)))))
     (when (yeah-turn-id turn)
       (yeah-process-cancel-run (yeah-turn-id turn)))
     t))
