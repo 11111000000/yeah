@@ -132,15 +132,20 @@ shoulds; adding it to every depth reds the last."
 
 (ert-deftest yeah-control-handoff-continuation-is-an-ordinary-ask ()
   "A handed-off run queues exactly one continuation ask with the
-frozen chain keys, and the queue auto-starts it: the continuation runs
-without the person.  The enqueue happens before the next ask is
-started -- the proof is the run itself, which carries the continuation
-input.  The queue reads back from its file, so a restart loses
-nothing.  Control: skipping the enqueue in
-`yeah-control--queue-continuation' reds this test with no run at all.
-The wiring of the callback itself is the canary's business
-(check-handoff-continuation reds when the call is cut); this test
-holds the helper and the queue semantics."
+frozen chain keys, and the continuation is started exactly once: the
+enqueue leaves the controller idle (NO-AUTO-START), and the callback's
+single `yeah-control--start-next' starts it -- the run carries the
+continuation input, which is the proof of the enqueue-before-start
+order.  The live session of 2026-12-16 caught the race: submit's own
+auto-start started the continuation inside the enqueue, the callback's
+start-next answered \"a turn is already active\", and the settle of the
+handed-off run recorded a phantom error after its own turn-end.  The
+queue reads back from its file, so a restart loses nothing.  Control:
+let submit auto-start the continuation again (drop NO-AUTO-START) and
+this test reds -- the enqueue must leave no run behind; cutting the
+enqueue reds it with no input carried; the callback wiring itself is
+the canary's business (check-handoff-continuation reds when the call
+is cut)."
   (let* ((root (make-temp-file "yeah-control-handoff-queue-" t))
          (session (yeah-session-open "session-handoff-queue" root))
          (seen nil)
@@ -157,9 +162,19 @@ holds the helper and the queue semantics."
         (let ((yeah-input-directory root))
           (yeah-control--queue-continuation
            control input (yeah-control-handoff--turn session "handoff-1"))
-          ;; The continuation started: the run the controller holds is
-          ;; the continuation the queue carried, and its prompt is the
-          ;; continuation prompt of the chain.
+          ;; The enqueue is all queue-continuation does: no run may
+          ;; start inside it -- the start belongs to the callback's
+          ;; single start-next (the race control).
+          (should (= 1 (length (yeah-control-pending control))))
+          (should (null (yeah-control-active-turn control)))
+          (should (null (cl-find-if
+                         (lambda (r)
+                           (and (equal "error" (plist-get r :type))
+                                (string-match-p "already active"
+                                                (or (plist-get r :payload) ""))))
+                         (plist-get session :records))))
+          ;; The callback's start-next starts the queued continuation.
+          (yeah-control--start-next control)
           (let ((run (yeah-control-active-turn control)))
             (should run)
             (should seen)
