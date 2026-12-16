@@ -25,6 +25,7 @@
                   (&optional prompt &key callback buffer position context dry-run
                             stream in-place system schema transforms fsm))
 (declare-function gptel-abort "gptel-request" (buffer))
+(declare-function gptel-fsm-info "gptel-request" (fsm))
 (declare-function gptel--fsm-transition "gptel-request" (fsm &optional event))
 (declare-function gptel-make-tool "gptel" (&rest slots))
 (defvar gptel--request-alist)
