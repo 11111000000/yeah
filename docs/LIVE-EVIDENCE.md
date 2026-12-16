@@ -4941,3 +4941,21 @@ not a repair (`waves/wave-i122.json`).  The run went outside Yeah (a
 batch driver over lib, the precedent of wave i10); the count of refusal
 rounds is material for the owner's decision on the tightening of the
 block of wave i108 and is left to the owner.
+
+## The quota fallback accepted live (2026-12-16)
+
+Three GLM accounts, the first spent (reset 17:25 UTC, the second and
+third alive at the start).  Driver: the multi-account routes of the
+service plus the production transport binding (`yeah-model--current`
+from `yeah-acp.el` -- the batch driver of the morning missed this
+binding and its first runs landed back on the spent account).  The
+run started on the spent account, met the quota error once, made
+**0 retries** (the classification of 51e45fc with the live wire
+shape), fell back to `zai_2/glm-5.3-flash`, and **completed**.
+Session `live-quota-fallback-v9`.
+
+Two live lessons the morning fixed in `51e45fc` and the loop
+confirmed: the quota travels as a plist (`:code/:message/:type`) -- a
+check that reads a string reads nothing; and the fallback road must
+be open for a spent quota -- an account that is spent hours away is
+not a dropped request.
