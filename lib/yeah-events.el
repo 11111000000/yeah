@@ -53,7 +53,7 @@
      :optional (:model))
     (:type "assistant-message"
      :required (:payload)
-     :optional (:from-thinking :progress :from-summary))
+     :optional (:from-thinking :progress :from-summary :short))
     (:type "stray-text"
      :required (:payload)
      :optional (:road))

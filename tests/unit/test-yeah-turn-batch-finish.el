@@ -41,6 +41,8 @@
 
 (defun yeah-batch-finish-test--register-probe ()
   "Register a fake `probe' tool and return its name."
+  (when (gethash "probe" yeah-tools--registry)
+    (yeah-tools-unregister "probe"))
   (yeah-tools-register
    (list :name "probe" :description "A tool that runs." :input nil
          :handler (lambda () "the probe ran")))

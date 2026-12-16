@@ -8802,7 +8802,8 @@
       "id": "a-the-kernel-record-names-its-version",
       "text": "The kernel record the service writes into the journal of a session names its release: beside the sha256 :digest of every yeah-*.el file of the loaded lib/ (sorted order, computed once per process) the record carries the trimmed :version of the VERSION file at the root the process was loaded from, the short :commit of HEAD that git answers there, and the :files count of the kernel files. The reading of 2026-12-15 (docs/SELF-KNOWLEDGE.md) could not say which release a digest belonged to -- a digest of a lib/ directory is a fingerprint without a name; a record that names its version turns that archaeology into a fact.",
       "scope": [
-        "lib/yeah-acp.el", "tests/checks/check-a-kernel-record-names-its-version.el"
+        "lib/yeah-acp.el",
+        "tests/checks/check-a-kernel-record-names-its-version.el"
       ],
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
@@ -9898,8 +9899,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -9922,8 +9923,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -10363,6 +10364,30 @@
       "falsifier": "a finish beside a substantive assistant-message travels agent_message_chunk",
       "register": "fact",
       "control": "sed -i 's/(and records (yeah-acp--delivered-words-p records))/(and records nil)/' lib/yeah-acp.el",
+      "waiver": null
+    },
+    {
+      "id": "a-repeated-short-answer-is-the-word-of-the-model",
+      "text": "a short answer the model repeats on two asks and more is its deliberate word: the kernel journals it as an assistant-message marked short, a finish beside it is not refused for missing words, the thinking is not delivered over it, and the run ends completed; a short text seen once stays a stray and the thinking road keeps its guard",
+      "scope": [
+        "lib/yeah-turn.el",
+        "tests/checks/check-a-repeated-short-answer-is-the-word.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-repeated-short-answer-is-the-word.el"
+        }
+      ],
+      "falsifier": "a model that answers a single word on every ask is nudged until its budget dies and the person receives the model's thinking instead of the word, or a one-off stray token is promoted as an answer",
+      "register": "fact",
+      "control": "sed -i \"s/(>= count 2)/(>= count 1)/\" lib/yeah-turn.el",
       "waiver": null
     }
   ]
