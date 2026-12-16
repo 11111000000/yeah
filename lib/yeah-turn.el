@@ -216,6 +216,12 @@ run twice."
   ;; model reads escalates with every refusal.
   (handoff-fail-count 0)
   (handoff-fail-field nil)
+  ;; HANDOFF-LAST-ARGS holds the arguments of the last handoff call
+  ;; this run made and the tool refused: a call that repeats them byte
+  ;; for byte is refused with the road named instead of the same error
+  ;; again -- the live run of 2026-12-15 spent twelve identical
+  ;; attempts on one field without changing a byte.
+  (handoff-last-args nil)
   ;; COMPACTION-RETRIES counts the tries of the summary of the context that
   ;; the provider dropped.  The summary is a request like any other, and the
   ;; request of the model is asked again when the provider drops it.
@@ -2823,6 +2829,12 @@ scheduler, so the handoff handler can read how many times this run
 already failed to hand off and escalate its refusal text accordingly.
 The value is bound, never set, by the handler (wave i121 notes).")
 
+(defvar yeah-turn--handoff-last-args-dyn nil
+  "Dynamic copy of the run's last failed handoff arguments at dispatch.
+`yeah-turn--dispatch-batch' binds it from the turn, so the handoff
+handler can refuse a call that repeats a failed call byte for byte.
+The value is bound, never set, by the handler.")
+
 (defun yeah-turn--handoff-slot (prepared)
   "Return the handoff slot of the batch PREPARED, or nil."
   (cl-find-if (lambda (slot)
@@ -2880,6 +2892,7 @@ the event test."
       ;; run of 2026-12-16 trimmed a field fourteen times before the
       ;; person stopped it.
       (cl-incf (yeah-turn-handoff-fail-count turn))
+      (setf (yeah-turn-handoff-last-args turn) args)
       (yeah-turn--tick turn 'tool-end)
       (yeah-turn--maybe-compact turn transport))
      (t
@@ -3084,9 +3097,11 @@ CALLS is that batch, and the turn continues when the tools have settled."
        (let ((name (plist-get slot :name)))
          (unless (member name (yeah-turn-tools-used turn))
            (push name (yeah-turn-tools-used turn)))))
-     (let ((yeah-process--current-run-id (yeah-turn-id turn))
-           (yeah-run-context--facts (yeah-turn--facts turn))
-           (yeah-turn--handoff-fail-dyn (yeah-turn-handoff-fail-count turn)))
+    (let ((yeah-process--current-run-id (yeah-turn-id turn))
+          (yeah-run-context--facts (yeah-turn--facts turn))
+          (yeah-turn--handoff-fail-dyn (yeah-turn-handoff-fail-count turn))
+          (yeah-turn--handoff-last-args-dyn
+           (yeah-turn-handoff-last-args turn)))
        (yeah-todo-with-run (yeah-turn-session turn) (yeah-turn-id turn)
          (yeah-scheduler-run
           (mapcar (lambda (slot) (yeah-turn--call-spec turn slot)) runnable)

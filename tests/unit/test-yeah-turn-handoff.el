@@ -643,4 +643,75 @@ size and the matching `should' on it reds too."
                   (string-match-p "yeah-handoff: "
                                   (error-message-string err)))))))
 
+(ert-deftest yeah-turn-handoff-oversized-state-names-a-file-the-kernel-wrote ()
+  "An oversized state is saved by the kernel itself, and the refusal
+names that file: the live run of 2026-12-16 16:32 UTC was told to read
+/tmp/yeah-i129-plan.md the previous micro-run promised and never
+wrote -- the read answered «No such file or directory».  A pointer the
+kernel wrote is a pointer that exists.
+Control: making `yeah-handoff--dump-state' return a path without the
+write reds the existence should; binding the dump directory away reds
+the path should."
+  (let* ((tmp (make-temp-file "yeah-handoff-dump-" t))
+         (state (make-string 5000 ?x))
+         (text (condition-case err
+                   (progn (let ((yeah-handoff--dump-directory tmp))
+                            (yeah-handoff-tool "summary" "step" state "risk"))
+                          nil)
+                 (user-error (error-message-string err)))))
+    (unwind-protect
+        (progn
+          (should (string-match-p "the kernel saved the state you tried to hand off at "
+                                  text))
+          (let* ((path (progn (string-match "at \\(\\S-+\\): pass the path" text)
+                              (match-string 1 text))))
+            (should (string-prefix-p tmp path))
+            (should (file-exists-p path))
+            (with-temp-buffer
+              (insert-file-contents path)
+              (should (equal (buffer-string) state)))))
+      (ignore-errors (delete-directory tmp t)))))
+
+(ert-deftest yeah-turn-handoff-identical-retry-is-refused-with-the-road ()
+  "A handoff call that repeats the previous failed call byte for byte
+is refused with the road named: the same arguments cannot settle
+twice -- the live run of 2026-12-15 spent twelve identical attempts on
+one field (state=5023 three times, 4235 three times, 4150 three
+times).  Control: removing the equality check from `yeah-handoff-tool'
+reds the byte-for-byte should; unbinding the dynamic never reds the
+plain size refusal instead."
+  (let* ((tmp (make-temp-file "yeah-handoff-retry-" t))
+         (state (make-string 5000 ?x))
+         (args (list "summary" "step" state "risk")))
+    (unwind-protect
+        (progn
+          ;; The first attempt fails on the size and the kernel dumps
+          ;; the state; the dynamic carries the failed args.
+          (let ((first (condition-case err
+                           (progn (let ((yeah-handoff--dump-directory tmp))
+                                    (apply #'yeah-handoff-tool args))
+                                  nil)
+                         (user-error (error-message-string err)))))
+            (should (string-match-p "state 5000 > 4096" first)))
+          (let ((yeah-turn--handoff-last-args-dyn args)
+                (yeah-handoff--dump-directory tmp))
+            (let ((second (condition-case err
+                              (progn (apply #'yeah-handoff-tool args) nil)
+                            (user-error (error-message-string err)))))
+              (should (string-match-p "byte for byte" second))
+              (should (string-match-p "the kernel saved the state" second))))
+          ;; Different arguments hear the ordinary refusal, not the
+          ;; byte-for-byte word.
+          (let ((yeah-turn--handoff-last-args-dyn args)
+                (yeah-handoff--dump-directory tmp))
+            (let ((changed (condition-case err
+                               (progn (yeah-handoff-tool "summary" "step"
+                                                         (make-string 4200 ?y)
+                                                         "risk")
+                                      nil)
+                             (user-error (error-message-string err)))))
+              (should (string-match-p "state 4200 > 4096" changed))
+              (should-not (string-match-p "byte for byte" changed)))))
+      (ignore-errors (delete-directory tmp t)))))
+
 ;;; test-yeah-turn-handoff.el ends here

@@ -40,6 +40,18 @@
 Defined in `yeah-turn' and only read here: the escalation of a refusal
 grows with the count (wave i121 notes).")
 
+(defvar yeah-turn--handoff-last-args-dyn nil
+  "The arguments of the last handoff call this run made and failed.
+Bound by `yeah-turn' at dispatch from the turn, read here and never
+set: a call that repeats a failed call byte for byte cannot settle,
+and the refusal names the road instead of the same error again.")
+
+(defconst yeah-handoff--dump-directory "/tmp"
+  "Where the kernel saves an oversized handoff field for the model.
+The dump is the kernel's own action: the model passes the path with a
+two-line summary instead of the content, and the next micro-run reads
+the file the kernel is known to have written.")
+
 (defconst yeah-handoff--summary-limit 2048
   "Maximum characters of the summary of a handoff.")
 
@@ -84,6 +96,19 @@ With CHECK_ONLY non-nil nothing ends: the fields are validated by the
 same limits and the answer is \"the handoff would settle: OK\" when
 they pass, or the same validation error when they do not -- a dry run
 that lets a run learn the cuts before it spends its exit."
+  ;; A call that repeats the previous failed call byte for byte is
+  ;; refused before the fields are read: the live run of 2026-12-15
+  ;; spent twelve identical attempts on one field (state=5023 three
+  ;; times, 4235 three times, 4150 three times) -- the same arguments
+  ;; cannot settle twice, and the refusal must name the road, not the
+  ;; same error again.
+  (when (and (boundp 'yeah-turn--handoff-last-args-dyn)
+             yeah-turn--handoff-last-args-dyn
+             (equal (list summary next_step state remaining_risk)
+                    yeah-turn--handoff-last-args-dyn))
+    (signal 'user-error
+            (list (format "yeah-handoff: this call repeats the previous handoff of this run byte for byte -- the same arguments cannot settle twice; change the content%s"
+                          (or (yeah-handoff--state-pointer state) "")))))
   (let ((violations nil))
     (dolist (spec `((summary ,summary ,yeah-handoff--summary-limit)
                     (next_step ,next_step ,yeah-handoff--next-step-limit)
@@ -97,19 +122,47 @@ that lets a run learn the cuts before it spends its exit."
       ;; live run of 2026-12-16 trimmed one field fourteen times, and a
       ;; count in the error tells the model, with a number, that
       ;; trimming will not converge -- restructure into a file.
-      (let ((base (mapconcat #'identity (nreverse violations) "; "))
-            (fails (if (boundp 'yeah-turn--handoff-fail-dyn)
-                       yeah-turn--handoff-fail-dyn
-                     0)))
+      (let* ((base (mapconcat #'identity (nreverse violations) "; "))
+             (fails (if (boundp 'yeah-turn--handoff-fail-dyn)
+                        yeah-turn--handoff-fail-dyn
+                      0))
+             ;; The kernel saves the oversized state itself: a pointer
+             ;; the model was told to write but never wrote is the gap
+             ;; the live run of 2026-12-16 16:32 UTC paid for -- the
+             ;; next micro-run read /tmp/yeah-i129-plan.md and the file
+             ;; did not exist.  A dump the kernel wrote exists.
+             (pointer (yeah-handoff--state-pointer state)))
         (if (>= fails 2)
             (signal 'user-error
-                    (list (format "yeah-handoff: %s -- this field failed %d times in this run: trimming word by word will not converge; restructure -- write the full content of the field into a file and pass the path with a two-line summary"
-                                  base fails)))
+                    (list (format "yeah-handoff: %s -- this field failed %d times in this run: trimming word by word will not converge; restructure -- write the full content of the field into a file and pass the path with a two-line summary%s"
+                                  base fails (or pointer ""))))
           (signal 'user-error
-                  (list (format "yeah-handoff: %s" base))))))
+                  (list (format "yeah-handoff: %s%s" base (or pointer "")))))))
     (if check_only
         "the handoff would settle: OK"
       "The run handed its task to the next micro-run.")))
+
+(defun yeah-handoff--dump-state (state)
+  "Save an oversized handoff STATE to a file and return the path.
+The file is the kernel's work, not the model's promise: a path the
+error names is a path the kernel wrote."
+  (let ((path (format "%s/yeah-handoff-state-%d-%d.txt"
+                      yeah-handoff--dump-directory
+                      (emacs-pid)
+                      (floor (float-time)))))
+    (with-temp-buffer
+      (insert state)
+      (write-region (point-min) (point-max) path nil 'no-message))
+    path))
+
+(defun yeah-handoff--state-pointer (state)
+  "Return the pointer sentence for an oversized handoff STATE, or nil.
+An oversized state is saved to a file the kernel wrote, and the error
+the model reads names that file with the two-line road to it."
+  (and (stringp state)
+       (> (length state) yeah-handoff--state-limit)
+       (format "; the kernel saved the state you tried to hand off at %s: pass the path with a two-line summary instead of the content"
+               (yeah-handoff--dump-state state))))
 
 (defun yeah-builtins-specs ()
   "Return all built-in tool specifications in stable registration order."
