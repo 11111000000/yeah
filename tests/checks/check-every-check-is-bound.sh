@@ -9,6 +9,8 @@
 # canary nobody runs, and this script fails on it.
 set -u
 cd "$(dirname "$0")/../.."
+# The glob answers directories too: tests/checks/lib carries the stand
+# script the stand claims run, and the manifest names it as its entry.
 fail=0
 for f in tests/checks/*; do
   base="tests/checks/$(basename "$f")"
