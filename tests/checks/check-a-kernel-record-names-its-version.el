@@ -153,34 +153,39 @@ world it happens to run in."
                   (push (format "the record counts %S files, the stamp counted %S"
                                 (plist-get record :files) (plist-get stamp :files))
                         failures))))
-            ;; The fields survive the JSON of the journal on disk.
-(let* ((path (plist-get session :path))
-                   (on-disk (and path (file-readable-p path)
-                                 (with-temp-buffer
-                                   (insert-file-contents path)
-                                   (ignore-errors
-                                     (json-read-from-string
+              ;; The fields survive the JSON of the journal on disk:
+              ;; one JSON record per line, read line by line.
+              (let* ((path (plist-get session :path))
+                     (on-disk (and path (file-readable-p path)
+                                   (with-temp-buffer
+                                     (insert-file-contents path)
+                                     (split-string
                                       (buffer-substring-no-properties
-                                       (point-min) (point-max)))))))
-              (unless on-disk
-                (push "the journal of the session is unreadable" failures))
-              (when on-disk
-                (let ((line (cl-find-if
-                             (lambda (line)
-                               (and (consp line) (listp (cdr line))
-                                    (equal "kernel"
-                                           (cdr (assq 'type (cdr line))))))
-                             on-disk)))
-                  (unless line
-                    (push "the journal on disk holds no kernel record" failures))
-                  (when line
-                    (let ((payload (cdr line)))
-                      (unless (equal (cdr (assq 'version payload))
-                                     yeah-check--control-version)
-                        (push (format "the journal on disk names version %S, the substituted VERSION is %s"
-                                      (cdr (assq 'version payload))
-                                      yeah-check--control-version)
-                              failures))))))  ; unless, let payload, when, let line, when on-disk
+                                       (point-min) (point-max))
+                                      "\n" t)))))
+                (unless on-disk
+                  (push "the journal of the session is unreadable" failures))
+                (when on-disk
+                  (let ((line (cl-find-if
+                               (lambda (line)
+                                 (and (consp line) (listp line)
+                                      (equal "kernel"
+                                             (cdr (assq 'type line)))))
+                               (delq nil
+                                     (mapcar (lambda (l)
+                                               (ignore-errors
+                                                 (json-read-from-string l)))
+                                             on-disk)))))
+                    (unless line
+                      (push "the journal on disk holds no kernel record" failures))
+                    (when line
+                      (let ((payload line))
+                        (unless (equal (cdr (assq 'version payload))
+                                       yeah-check--control-version)
+                          (push (format "the journal on disk names version %S, the substituted VERSION is %s"
+                                        (cdr (assq 'version payload))
+                                        yeah-check--control-version)
+                                failures)))))))  ; unless, let payload, when, let line, when on-disk
              ;; The stamp was computed with the lib of the tree under
              ;; test; the next process must not inherit it.
              (setq yeah-acp--kernel-stamp nil))
