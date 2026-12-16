@@ -39,7 +39,12 @@
   "A limit-exhausted answer without an HTTP status is not a dropped request.
 The quota of the account is spent, and no ask returns it: the run ends
 failed after one request, and the journal holds the reason the provider
-named, not a retry it could not answer."
+named, not a retry it could not answer.  The LIVE shape of the answer
+is a plist of `:code', `:message' and `:type' under `(error . PLIST)' --
+the transport puts no `:error' into the info, and the reason travels as
+the plist itself; the first version of the fix fed the check a string
+and proved nothing about this road (the live run of 2026-12-16 spent
+two retries with the fix on board)."
   (let* ((root (make-temp-file "yeah-quota" t))
          (session (yeah-session-open "quota-no-status" root))
          (calls 0)
@@ -48,9 +53,11 @@ named, not a retry it could not answer."
             (setq calls (1+ calls))
             (funcall callback
                      (cons 'error
-                           "rate_limit_exceeded: Weekly/Monthly Limit Exhausted. Your limit will reset at 2026-12-16")
-                     (list :error
-                           "rate_limit_exceeded: Weekly/Monthly Limit Exhausted. Your limit will reset at 2026-12-16"))))
+                           (list :code "rate_limit_exceeded"
+                                 :message "Weekly/Monthly Limit Exhausted. Your limit will reset at 2026-12-16"
+                                 :param :null
+                                 :type "rate_limit_exceeded"))
+                     (list :yeah-model "glm-5.3-flash"))))
          (answerer (lambda (_request) (list :effect :allow :reply :once))))
     (let ((yeah-turn-retry-delays nil))
       (let ((turn (yeah-turn-run session "the task" transport answerer)))

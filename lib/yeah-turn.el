@@ -545,9 +545,27 @@ that only knows the integer would never see the busy provider of the wire."
 A provider that answers `rate_limit_exceeded' with a limit-exhausted or
 quota text has spent the account, not the road: no ask returns the quota,
 and the reset the answer names is hours away.  The live run of 2026-12-15
-met one, and the kernel spent two retries on it before it fell."
-  (and (stringp reason)
-       (string-match-p "\\(?:limit exhausted\\|quota\\)" (downcase reason))))
+met one, and the kernel spent two retries on it before it fell.
+
+REASON may be a string or the plist the provider answered with: the
+live wire of 2026-12-16 carried the quota as a plist of
+`:code', `:message' and `:type' -- a check that only reads strings
+reads nothing (the unit test that fed a string proved nothing about
+the road)."
+  (let ((texts (cond
+                ((stringp reason) (list reason))
+                ((listp reason)
+                 (delq nil
+                       (list (plist-get reason :message)
+                             (plist-get reason :error)
+                             (and (stringp (plist-get reason :code))
+                                  (plist-get reason :code)))))
+                (t nil))))
+    (and texts
+         (cl-some (lambda (text)
+                    (string-match-p "\\(?:limit exhausted\\|quota\\)"
+                                    (downcase text)))
+                  texts))))
 
 (defun yeah-turn--retryable-p (info)
   "Return non-nil when the failure described by INFO may be asked again.
@@ -3388,21 +3406,34 @@ renders Thinking see the same bounded text."
      ((and (consp answer) (eq (car answer) 'tool-call))
       (yeah-turn--take-calls turn answerer transport (cdr answer) info))
      ((and (consp answer) (eq (car answer) 'error))
-      (if (and (yeah-turn--retryable-p info)
+      (let ((reason (cdr answer)))
+        (cond
+         ;; A spent quota of an account is not a dropped request: no ask
+         ;; returns the quota, so the retry road is closed for it.  The
+         ;; fallback road is open -- the owner decided that an agent with
+         ;; another backend does not fall (2026-12-05) -- and without a
+         ;; spare backend the run says why it stopped.
+         ((yeah-turn--quota-error-p reason)
+          (if (yeah-turn--fallback-model turn)
+              (yeah-turn--fall-back turn reason transport answerer info)
+            (yeah-turn--fail turn (format "%s" reason))))
+         ((and (yeah-turn--retryable-p info)
                (< (yeah-turn-retries turn) (yeah-turn-max-retries turn)))
           ;; The provider dropped the request, and it is asked again: the
           ;; model is told what the run has done (wave 47), so the retry
           ;; continues the work instead of starting it over.
-          (yeah-turn--retry turn (cdr answer) transport answerer
+          (yeah-turn--retry turn reason transport answerer
                              (yeah-turn--status-code info) info)
-        (if (and (yeah-turn--retryable-p info)
-                 (yeah-turn--fallback-model turn))
-            ;; The budget of the retries of this backend is spent, and the
-            ;; run has a model of another backend to ask: the owner decided
-            ;; that a run the provider silenced is a failure of the agent,
-            ;; and the agent that switches backends does not fall.
-            (yeah-turn--fall-back turn (cdr answer) transport answerer info)
-          (yeah-turn--fail turn (format "%s" (cdr answer))))))
+          nil)
+         ((and (yeah-turn--retryable-p info)
+               (yeah-turn--fallback-model turn))
+          ;; The budget of the retries of this backend is spent, and the
+          ;; run has a model of another backend to ask: the owner decided
+          ;; that a run the provider silenced is a failure of the agent,
+          ;; and the agent that switches backends does not fall.
+          (yeah-turn--fall-back turn reason transport answerer info))
+         (t
+          (yeah-turn--fail turn (format "%s" reason))))))
      (t
       (yeah-turn--fail turn (format "the model answered with %S" answer))))))
 
