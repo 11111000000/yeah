@@ -69,11 +69,51 @@
   "Map ACP session ids to their Yeah session state.")
 
 (defvar yeah-acp--kernel-stamp nil
-  "The digest of the kernel this process serves, or nil before the first stamp.
-The stamp is computed once, from the files of `lib/' as the process finds
-them on its load path, and every session the process opens names it: a
-reader of a journal then knows which kernel served it, without
-reconstructing the timeline from service-exit records and merge times.")
+  "The stamp of the kernel this process serves, or nil before the first stamp.
+The stamp is a plist with the `:digest' of the kernel and the fields the
+digest alone cannot say -- `:version', `:commit' and `:files'.  It is
+computed once, from the files of `lib/' as the process finds them on its
+load path, and every session the process opens names it: a reader of a
+journal then knows which kernel served it, without reconstructing the
+timeline from service-exit records and merge times.")
+
+(defun yeah-acp--kernel-root ()
+  "Return the root of the repository this process was loaded from.
+The root is the parent of the directory `yeah-acp' was loaded from --
+the kernel lives in `lib/', one level below the root that holds VERSION."
+  (file-name-as-directory
+   (expand-file-name ".." (yeah-acp--lib-directory))))
+
+(defun yeah-acp--kernel-version (root)
+  "Return the trimmed content of the VERSION file under ROOT.
+A missing or unreadable VERSION returns nil: the reader of a journal
+must be able to tell a missing answer from a guessed one."
+  (ignore-errors
+    (string-trim
+     (with-temp-buffer
+       (insert-file-contents (expand-file-name "VERSION" root))
+       (buffer-string)))))
+
+(defun yeah-acp--kernel-commit (root)
+  "Return the short sha of the HEAD of the repository at ROOT.
+The revision is asked of git, not guessed from files; outside a git
+repository, or when git answers nothing, the answer is nil."
+  (let ((output nil))
+    (with-temp-buffer
+      (when (zerop
+             (call-process "git" nil t nil "-C" root
+                           "rev-parse" "--short" "HEAD"))
+        (setq output (string-trim (buffer-string)))))
+    (and (stringp output) (string-match-p "\\`[0-9a-f]\\{7,40\\}\\'" output)
+         output)))
+
+(defun yeah-acp--kernel-files (directory)
+  "Return the number of `yeah-*.el' files under DIRECTORY.
+Zero is a true count: an empty or missing `lib/' is a fact about the
+kernel, not a failure of the stamp."
+  (length
+   (and (file-directory-p directory)
+        (file-expand-wildcards (expand-file-name "yeah-*.el" directory)))))
 
 (defun yeah-acp--lib-directory ()
   "Return the directory holding the Yeah modules this process loaded."
@@ -86,21 +126,40 @@ was loaded from, in sorted order: the kernel is the code of `lib/', and
 a change of any file of it changes the stamp.  The files are the source
 of the kernel and are bounded by being source; the walk is computed
 once per process and cached in `yeah-acp--kernel-stamp'."
-  (or yeah-acp--kernel-stamp
-      (let* ((directory (yeah-acp--lib-directory))
-             (files (when (file-directory-p directory)
-                      (sort (file-expand-wildcards
-                             (expand-file-name "yeah-*.el" directory))
-                            #'string<))))
-        (setq yeah-acp--kernel-stamp
-              (if (null files)
-                  "no-kernel-files"
-                (with-temp-buffer
-                  (dolist (file files)
-                    (insert-file-contents file)
-                    (goto-char (point-max)))
-                  (secure-hash 'sha256 (buffer-string)))))
-        yeah-acp--kernel-stamp)))
+  (or (plist-get yeah-acp--kernel-stamp :digest)
+      (progn (yeah-acp--kernel-stamp-ensure)
+             (plist-get yeah-acp--kernel-stamp :digest))))
+
+(defun yeah-acp--kernel-stamp-ensure ()
+  "Compute the stamp of the kernel once, if it was not computed yet.
+The stamp is a plist: the `:digest' of every `yeah-*.el' file of `lib/'
+in sorted order, the trimmed `:version' of the VERSION file at the root
+above `lib/', the short `:commit' of HEAD that git names there, and the
+`:files' count of the kernel files.  Every field is computed once per
+process: a reader of a journal then reads the code the process serves,
+not the code a later moment keeps on its disk."
+  (unless yeah-acp--kernel-stamp
+    (let* ((directory (yeah-acp--lib-directory))
+           (files (when (file-directory-p directory)
+                    (sort (file-expand-wildcards
+                           (expand-file-name "yeah-*.el" directory))
+                          #'string<)))
+           (root (yeah-acp--kernel-root))
+           (digest
+            (if (null files)
+                "no-kernel-files"
+              (with-temp-buffer
+                (dolist (file files)
+                  (insert-file-contents file)
+                  (goto-char (point-max)))
+                (secure-hash 'sha256 (buffer-string))))))
+      (setq yeah-acp--kernel-stamp
+            (list :digest digest
+                  :source directory
+                  :version (yeah-acp--kernel-version root)
+                  :commit (yeah-acp--kernel-commit root)
+                  :files (yeah-acp--kernel-files directory))))
+    yeah-acp--kernel-stamp))
 
 (defun yeah-acp--write-kernel (session)
   "Write the stamp of the serving kernel into the journal of SESSION.
@@ -108,16 +167,15 @@ The stamp names the code the process serves, not the code on the disk
 of a later moment: the digest is computed once per process.  A session
 re-registered by the same kernel is not stamped twice -- the reader of
 the journal reads the kernel of the registration that changed it."
-  (let* ((digest (yeah-acp--kernel-digest))
+  (yeah-acp--kernel-stamp-ensure)
+  (let* ((digest (plist-get yeah-acp--kernel-stamp :digest))
          (records (yeah-session-records session))
          (last nil))
     (dolist (record records)
       (when (equal "kernel" (plist-get record :type))
         (setq last record)))
     (unless (and last (equal digest (plist-get last :digest)))
-      (yeah-events-write session "kernel"
-                         :digest digest
-                         :source (yeah-acp--lib-directory)))))
+      (apply #'yeah-events-write session "kernel" yeah-acp--kernel-stamp))))
 
 (defvar yeah-acp--pending-permissions (make-hash-table :test 'equal)
   "Map permission request ids to the question they ask.

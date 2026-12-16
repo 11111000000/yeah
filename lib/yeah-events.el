@@ -138,7 +138,8 @@
     (:type "session-model"
      :required (:model))
     (:type "kernel"
-     :required (:digest :source))
+     :required (:digest :source)
+     :optional (:version :commit :files))
     (:type "model-fallback"
      :required (:from :to :reason))
     (:type "service-exit"
