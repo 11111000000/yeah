@@ -3965,11 +3965,19 @@ termination of process descendants."
     ;; finished can be cancelled in any state it lives in.
     (yeah-turn--tick turn 'interrupt)
     (yeah-turn--mark-done turn)
+    ;; The abort is scoped to the state machine of this run: two
+    ;; requests that share one buffer must not answer one cancel with
+    ;; one death -- the live service of 2026-12-16 16:06:47 UTC
+    ;; cancelled session-2-61c28a and the request of session-6-f3babf
+    ;; answered «the model request was aborted» in the same second.
     (when-let* ((fsm (yeah-turn-model-fsm turn)))
-      (when (and (fboundp 'gptel-fsm-info) (fboundp 'gptel-abort))
-        (let ((buffer (plist-get (gptel-fsm-info fsm) :buffer)))
-          (when (buffer-live-p buffer)
-            (gptel-abort buffer)))))
+      (let ((buffer (and (fboundp 'gptel-fsm-info)
+                         (plist-get (gptel-fsm-info fsm) :buffer))))
+        (cond
+         ((fboundp 'yeah-gptel--abort-request)
+          (funcall #'yeah-gptel--abort-request fsm buffer))
+         ((and (buffer-live-p buffer) (fboundp 'gptel-abort))
+          (gptel-abort buffer)))))
     (when (yeah-turn-id turn)
       (yeah-process-cancel-run (yeah-turn-id turn)))
     t))
