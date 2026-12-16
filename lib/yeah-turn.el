@@ -3210,15 +3210,16 @@ ended by the noise of the provider."
   (let* ((silent (yeah-turn--silent-p answer))
          (acted (and silent (yeah-turn--acted-since-nudge-p turn)))
          (premature (or (yeah-turn--plan-p answer)
-                        silent
-                        (null (yeah-turn-tools-used turn))
-                        (and (yeah-turn--supervised-p turn)
-                             ;; A short answer the model repeated across
-                             ;; its asks is its report, not a plan: the
-                             ;; live run of 2026-12-16 answered `OK' on
-                             ;; every ask and the run spent its nudges
-                             ;; refusing to hear it.
-                             (not (yeah-turn--repeated-short-answer-p turn)))))
+                        ;; The journal block classifies with the same
+                        ;; ear as the decision: a short answer repeated
+                        ;; across asks is the word of the model, and no
+                        ;; clause below may call it premature here
+                        ;; either -- the journal of the second word is
+                        ;; the fact the promotion reads.
+                        (and (not (yeah-turn--repeated-short-answer-p turn))
+                             (or silent
+                                 (null (yeah-turn-tools-used turn))
+                                 (yeah-turn--supervised-p turn)))))
          (nudged (or (and acted premature)
                      (and (< (yeah-turn-nudge-spent turn)
                              (yeah-turn-max-nudges turn))
@@ -3259,20 +3260,20 @@ ended by the noise of the provider."
     (let* ((silent (yeah-turn--silent-p answer))
            (acted (and silent (yeah-turn--acted-since-nudge-p turn)))
            (premature (or (yeah-turn--plan-p answer)
-                          ;; An answer that says nothing is not a result: the
-                          ;; model has not advanced, and the run nudges it into
-                          ;; the action instead of taking the silence for the
-                          ;; work.
-                          silent
-                          ;; A result that no tool backs is premature: the run
-                          ;; has not touched anything yet.
-                          (null (yeah-turn-tools-used turn))
-                          ;; A supervised run ends through `finish', not through
-                          ;; talk.  A model that reports a result in words and
-                          ;; never calls the tool has not finished the run, and
-                          ;; a run that took the words for the finish would
-                          ;; throw away the work that is left.
-                          (yeah-turn--supervised-p turn))))
+                          ;; A short answer the model repeated across its
+                          ;; asks is its word, not a plan and not a
+                          ;; premature result: the run heard it, the
+                          ;; promotion of the delivery journals it as the
+                          ;; message, and no clause below may demand the
+                          ;; `finish' ritual over it.  The live control of
+                          ;; 2026-12-16 caught the fix half-applied twice:
+                          ;; the journal block was exempt while the decision
+                          ;; was not, and the no-tools clause still fired
+                          ;; over the repeated word.
+                          (and (not (yeah-turn--repeated-short-answer-p turn))
+                               (or silent
+                                   (null (yeah-turn-tools-used turn))
+                                   (yeah-turn--supervised-p turn))))))
       (yeah-turn--tick turn 'stream-end)
       (cond
        ((and acted premature)

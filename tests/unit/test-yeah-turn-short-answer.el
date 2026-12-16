@@ -51,10 +51,10 @@
       (accept-process-output nil 0.02))))
 
 (ert-deftest yeah-turn-repeated-short-answer-is-delivered ()
-  "A short answer repeated on three asks is the word of the model:
-the finish beside it is not refused, the run completes, the word is
-journaled as a message marked `:short', and nothing is delivered
-from the thinking over it."
+  "A short answer repeated on two asks is the word of the model: the
+run completes on the second ask alone -- no finish ritual is owed over
+a word the model repeated -- and the word is journaled as a message
+marked `:short', with nothing delivered from the thinking over it."
   (let* ((root (make-temp-file "yeah-short-repeat-" t))
          (session (yeah-session-open "session-short" root))
          (asks 0)
@@ -67,27 +67,23 @@ from the thinking over it."
                  session "answer the person"
                  (lambda (_prompt callback)
                    (setq asks (1+ asks))
-                   (if (<= asks 3)
-                       ;; The live shape: the model answers `OK' on
-                       ;; the message channel at every ask.
-                       (funcall callback "OK")
-                     ;; Then it finishes; the word it kept choosing
-                     ;; is already on the record twice and more.
-                     (funcall callback
-                              (list 'tool-call
-                                    (list (list :name "finish")
-                                          (list "the answer was OK")
-                                          nil)))))
+                   ;; The live shape: the model answers `OK' on the
+                   ;; message channel at every ask; the second ask is
+                   ;; where the repetition earns the trust.
+                   (funcall callback "OK"))
                  nil 60000 3))
           (yeah-short-answer-test--wait turn)
           (should (eq (yeah-turn-state turn) 'completed))
-          (should (= asks 4))
-          ;; Every stray stayed a stray: the word travels no wire on
-          ;; the road that counts it.
+          ;; The word completed the run on its own: the repeat is the
+          ;; answer, and no finish was demanded after it.
+          (should (= asks 2))
+          ;; Both sightings of the word stayed strays on their roads
+          ;; (one via the answer text, one via the stream): the road
+          ;; records the fact, the promotion delivers the word.
           (let ((strays (yeah-short-answer-test--records session "stray-text")))
-            (should (= 3 (length strays))))
-          ;; The repeated word is the message of the run: exactly one
-          ;; `assistant-message', payload `OK', marked `:short', and
+            (should (= 2 (length strays))))
+          ;; The repeated word is the delivered message of the run:
+          ;; exactly one `assistant-message' marked `:short', and
           ;; nothing delivered from the thinking over it.
           (let ((messages (yeah-short-answer-test--records
                            session "assistant-message")))
