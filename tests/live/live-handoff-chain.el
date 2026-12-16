@@ -77,7 +77,8 @@
 
 (require 'cl-lib)
 (require 'gptel)
-(require 'gptel-openai-responses)
+(require 'gptel-openai)
+(require 'gptel-openai-responses nil t)
 (require 'yeah-builtins)
 (require 'yeah-control)
 (require 'yeah-events)
@@ -212,13 +213,26 @@ Return the list of the failures; the empty list is the pass."
     (message "live-handoff-chain: skipped — no YEAH_LIVE_KEY in the environment")
     (kill-emacs 0))
 
+  ;; The backend follows the endpoint: a `/responses' endpoint serves
+  ;; the Responses API (GLM), any other endpoint is the OpenAI-compatible
+  ;; chat completions of the provider (MiniMax serves /v1/chat/completions
+  ;; -- the owner named its account for live runs on 2026-12-16 while the
+  ;; GLM accounts wait for their quota reset).
   (setq gptel-backend
-        (gptel-make-openai-responses "yeah-live-handoff"
-          :host host
-          :endpoint endpoint
-          :key key
-          :models (list (intern model))
-          :stream t))
+        (if (and (string-suffix-p "/responses" endpoint)
+                 (fboundp 'gptel-make-openai-responses))
+            (gptel-make-openai-responses "yeah-live-handoff"
+              :host host
+              :endpoint endpoint
+              :key key
+              :models (list (intern model))
+              :stream t)
+          (gptel-make-openai "yeah-live-handoff"
+            :host host
+            :endpoint endpoint
+            :key key
+            :models (list (intern model))
+            :stream t)))
   (setq gptel-model (intern model))
   ;; The tools of the kernel, handoff included; the task is analysis in
   ;; this repository, and the rules of the run allow the tools it needs.
