@@ -117,17 +117,20 @@ is delivered over the stray, marked `:from-thinking'."
                        ;; The first ask: a lone stray letter, no
                        ;; tools, no thinking.
                        (funcall callback "T")
-                     ;; Every later ask: substantial thinking and a
-                     ;; lone finish, no message text anywhere.  The
-                     ;; ladder refuses the first finish, synthesizes
-                     ;; on the second, and delivers on the third.
-                     (funcall callback
-                              (list 'reasoning
-                                    (make-string 600 ?a))
-                              (list 'tool-call
-                                    (list (list :name "finish")
-                                          (list "done")
-                                          nil)))))
+                     ;; Every later ask: substantial thinking first,
+                     ;; then a lone finish, no message text anywhere.
+                     ;; The transport of a streamed answer calls the
+                     ;; callback for the reasoning and for the calls
+                     ;; of the model in turn (wave i39): one call with
+                     ;; both shapes drops the call and hangs the run.
+                     (progn
+                       (funcall callback
+                                (cons 'reasoning (make-string 600 ?a)))
+                       (funcall callback
+                                (list 'tool-call
+                                      (list (list :name "finish")
+                                            (list "done")
+                                            nil))))))
                  nil 60000 3))
           (yeah-short-answer-test--wait turn)
           (should (eq (yeah-turn-state turn) 'completed))
@@ -149,7 +152,8 @@ is delivered over the stray, marked `:from-thinking'."
 (ert-deftest yeah-turn-lone-short-answer-is-never-promoted ()
   "One short answer and one substantive answer: the short word is
 counted once and never promoted, the substantive answer is a plain
-message, and the finish rides on the delivered words."
+message, and the finish rides on the delivered words.  Control: making
+the repeat threshold 1 reds the count assertions."
   (let* ((root (make-temp-file "yeah-short-count-" t))
          (session (yeah-session-open "session-count" root))
          (asks 0)
@@ -162,16 +166,22 @@ message, and the finish rides on the delivered words."
                  session "answer the person"
                  (lambda (_prompt callback)
                    (setq asks (1+ asks))
-                   (pcase asks
-                     (1 (funcall callback "OK"))
-                     (2 (funcall callback (make-string 80 ?x)))
-                     (t (funcall callback
-                                 (list 'tool-call
-                                       (list (list :name "finish")
-                                             (list "done")
-                                             nil)))))))
+                   (cond
+                    ((= asks 1)
+                     (funcall callback "OK"))
+                    ((= asks 2)
+                     (funcall callback (make-string 80 ?x)))
+                    (t
+                     (funcall callback
+                              (list 'tool-call
+                                    (list (list :name "finish")
+                                          (list "done")
+                                          nil))))))
                  nil 60000 3))
-          (yeah-short-answer-test--wait turn)
+          (let ((deadline (+ (float-time) 10)))
+            (while (and (not (yeah-turn-done turn))
+                        (< (float-time) deadline))
+              (accept-process-output nil 0.02)))
           (should (eq (yeah-turn-state turn) 'completed))
           (should (= asks 3))
           (let ((messages (yeah-short-answer-test--records
@@ -181,8 +191,9 @@ message, and the finish rides on the delivered words."
                            (plist-get (car messages) :payload)))
             (should (null (plist-get (car messages) :short))))
           (should (equal 1 (yeah-turn--repeat-count turn "OK")))
-          (should (= 0 (yeah-turn--repeat-count
-                        turn (make-string 80 ?x)))))
-      (ignore-errors (delete-directory root t))))
+          (should (equal 0 (yeah-turn--repeat-count turn
+                                                (make-string 80 ?x)))))
+      (ignore-errors (delete-directory root t)))))
+
 
 ;;; test-yeah-turn-short-answer.el ends here.

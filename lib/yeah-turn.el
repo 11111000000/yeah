@@ -1920,9 +1920,8 @@ delivery guards trust it like the words of a substantive message."
   "Return the short answer of TURN that repeated to an answer, or nil.
 The returned text is the trimmed text the count was taken on: the
 kernel journals it as the payload of the message it delivers."
-  (cl-assoc-if (lambda (count) (>= count 2))
-               (yeah-turn-short-message-seen turn)
-               :test 'equal))
+  (cl-find-if (lambda (entry) (>= (cdr entry) 2))
+              (yeah-turn-short-message-seen turn)))
 
 (defun yeah-turn--promote-repeated-short-answer (turn)
   "Journal the repeated short answer of TURN as the message of the run.
@@ -3213,7 +3212,13 @@ ended by the noise of the provider."
          (premature (or (yeah-turn--plan-p answer)
                         silent
                         (null (yeah-turn-tools-used turn))
-                        (yeah-turn--supervised-p turn)))
+                        (and (yeah-turn--supervised-p turn)
+                             ;; A short answer the model repeated across
+                             ;; its asks is its report, not a plan: the
+                             ;; live run of 2026-12-16 answered `OK' on
+                             ;; every ask and the run spent its nudges
+                             ;; refusing to hear it.
+                             (not (yeah-turn--repeated-short-answer-p turn)))))
          (nudged (or (and acted premature)
                      (and (< (yeah-turn-nudge-spent turn)
                              (yeah-turn-max-nudges turn))
@@ -3322,6 +3327,10 @@ ended by the noise of the provider."
             (yeah-turn--tick turn 'error)
             (yeah-turn--mark-done turn))))
        (t
+        ;; A short answer the model repeated across its asks is its
+        ;; word: the promotion journals it as the message before the
+        ;; run ends, so the person holds the word and not a silence.
+        (yeah-turn--promote-repeated-short-answer turn)
         (yeah-turn--tick turn 'no-tool-calls)
         (yeah-turn--mark-done turn))))))
 
