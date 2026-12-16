@@ -727,7 +727,8 @@ records).  The open work, in order:
   survive the cut).  The stray threshold is read from the defcustom
   of the turn when the prompt is built, so the prompt never names a
   number the machine no longer keeps.  The full reading lives in
-  docs/SELF-KNOWLEDGE.md.  Claim:
+  docs/archive/SELF-KNOWLEDGE-2026-12-13.md (архив, снят 2026-12-13;
+  актуальный срез — docs/AGENT-SELF-KNOWLEDGE.md).  Claim:
   `the-session-prompt-names-the-self-knowledge-of-the-kernel` --
   green in 0.5 s, the control red by its own assertion.
   **The sidebar of the product finds its journals (2026-12-13, wave

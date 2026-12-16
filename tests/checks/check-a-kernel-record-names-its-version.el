@@ -11,6 +11,9 @@
 ;; release a digest belonged to: the digest of a lib/ directory is a
 ;; fingerprint without a name, and the person reading a journal had to
 ;; guess the version from merge times.
+;; 2026-12-16: the full reading moved to
+;; docs/archive/SELF-KNOWLEDGE-2026-12-13.md; the maintained,
+;; dated snapshot is docs/AGENT-SELF-KNOWLEDGE.md.
 ;;
 ;; Checked here, against a tree of the method whose VERSION carries a
 ;; number nothing else in the repository holds:
