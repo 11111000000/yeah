@@ -130,7 +130,7 @@ question it already holds and the answer it already received.  A model
 that re-asks pays twice: once for the call and once for the thinking
 that decided to ask again.")
 
-(defconst yeah-discipline-self-template
+(defconst yeah-discipline-question
   "You run inside the Yeah harness; learn its rules here instead of from refusals at a price.
 
 The answer travels one channel: the text of your message. Your
@@ -155,7 +155,7 @@ machine no longer keeps.")
 
 (defun yeah-discipline-self-text ()
   "Return the self-discipline block with the live delivery threshold."
-  (format yeah-discipline-self-template
+  (format yeah-discipline-question
           yeah-turn-delivery-min-text-chars))
 
 (defun yeah-disciplines-text ()
