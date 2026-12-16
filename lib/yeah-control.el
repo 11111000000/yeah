@@ -151,7 +151,7 @@ which asserts the continuation runs."
           (plist-get frozen :original-prompt)
           handoff
           (plist-get frozen :micro-run-depth))
-         frozen)))))
+         frozen nil 'no-auto-start)))))
 
 (defun yeah-control-new (session &optional transport answerer budget max-nudges frozen tools guidance-fn)
   "Return a controller for SESSION without starting any work.
@@ -352,12 +352,20 @@ Return the active turn or nil when the queue holds no ask."
             (setf (yeah-control-active-turn control) turn))
           turn)))))
 
-(defun yeah-control-submit (control prompt &optional frozen on-complete)
+(defun yeah-control-submit (control prompt &optional frozen on-complete no-auto-start)
   "Queue PROMPT with FROZEN data in CONTROL, and return its persistent id.
 ON-COMPLETE receives one plist of shape
 `:input-id ID :input INPUT :turn TURN-OR-NIL :state STATE'.  It is runtime
 state only, never serialized with INPUT.  A queued input has its own completion
-notification, and withdrawing it reports state `cancelled' with a nil turn."
+notification, and withdrawing it reports state `cancelled' with a nil turn.
+NO-AUTO-START enqueues the input without starting it: the caller starts
+the work itself, exactly once, where the ordering is its own to own --
+the continuation of a handed-off run is queued this way, before the
+callback's final `yeah-control--start-next' starts it (the live session
+of 2026-12-16 caught the double start: submit's auto-start raced the
+callback's start and the settle of the handed-off run recorded a
+phantom error).  Control: let submit auto-start a continuation again
+and the race test of the handoff suite reds with the phantom error."
   (let ((input (yeah-input-enqueue
                 (yeah-control-session control)
                 (yeah-control--frozen control 'ask prompt frozen))))
@@ -365,7 +373,7 @@ notification, and withdrawing it reports state `cancelled' with a nil turn."
     (when on-complete
       (yeah-control-add-completion-listener control (plist-get input :id)
                                             on-complete))
-    (unless (yeah-control-active-turn control)
+    (unless (or no-auto-start (yeah-control-active-turn control))
       (yeah-control--start-next control))
     (plist-get input :id)))
 
