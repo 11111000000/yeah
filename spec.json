@@ -8802,7 +8802,8 @@
       "id": "a-the-kernel-record-names-its-version",
       "text": "The kernel record the service writes into the journal of a session names its release: beside the sha256 :digest of every yeah-*.el file of the loaded lib/ (sorted order, computed once per process) the record carries the trimmed :version of the VERSION file at the root the process was loaded from, the short :commit of HEAD that git answers there, and the :files count of the kernel files. The reading of 2026-12-15 (docs/SELF-KNOWLEDGE.md) could not say which release a digest belonged to -- a digest of a lib/ directory is a fingerprint without a name; a record that names its version turns that archaeology into a fact.",
       "scope": [
-        "lib/yeah-acp.el", "tests/checks/check-a-kernel-record-names-its-version.el"
+        "lib/yeah-acp.el",
+        "tests/checks/check-a-kernel-record-names-its-version.el"
       ],
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
@@ -9898,8 +9899,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
@@ -9922,8 +9923,8 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
-      "archived": false,
+      "status": "archived",
+      "archived": true,
       "risks": [],
       "requirements": [
         {
