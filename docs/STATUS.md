@@ -65,6 +65,15 @@ reading is still open is decided by `docs/PLAN.md` §17.1 (the
   `./scripts/dev check tests/checks/check-an-empty-answer-names-its-budget.el`
   (green in 20.48 s; the method's control that removes the budget from
   the refusal text answers red).
+- The map of 2026-12-16: the full gate recomputed the unknown of the
+  morning (the publisher claim's verdict was stale, not red; its ERT
+  answers green in 2.2 s) and answered green -- 0 claims refuted, the
+  only advisory is the standing claim budget of 51.  Measured
+  2026-12-16: `./scripts/dev gate` (full, 2026-12-16 02:46 UTC) and
+  `./scripts/dev map` (exit 0, verdict green).  The self-development
+  share is measured honestly now: 10 of 111 waves since the epoch were
+  made through the kernel (`./scripts/fixed-point-share`, 9.0%),
+  and the target of the next release is 20%.
 - A run that cannot fit its output budget hands its work off
   (2026-12-14, wave i119): the warned budget refuses every tool that
   does not end the run and names the handoff road, the `handoff' tool
