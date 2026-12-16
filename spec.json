@@ -8799,6 +8799,29 @@
       "waiver": null
     },
     {
+      "id": "a-the-kernel-record-names-its-version",
+      "text": "The kernel record the service writes into the journal of a session names its release: beside the sha256 :digest of every yeah-*.el file of the loaded lib/ (sorted order, computed once per process) the record carries the trimmed :version of the VERSION file at the root the process was loaded from, the short :commit of HEAD that git answers there, and the :files count of the kernel files. The reading of 2026-12-15 (docs/SELF-KNOWLEDGE.md) could not say which release a digest belonged to -- a digest of a lib/ directory is a fingerprint without a name; a record that names its version turns that archaeology into a fact.",
+      "scope": [
+        "lib/yeah-acp.el", "tests/checks/check-a-kernel-record-names-its-version.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-kernel-record-names-its-version.el"
+        }
+      ],
+      "falsifier": "a kernel record names no :version, or names a version the VERSION file of the tree the process was loaded from does not hold, or names a commit git does not answer, or counts files the lib of the process does not hold -- the control substitutes 9.9.9-control into the VERSION of the tree under test, so a constant could not pass",
+      "register": "fact",
+      "control": "sed -i 's/:version (yeah-acp--kernel-version root)/:version \"0.14.1\"/' lib/yeah-acp.el",
+      "waiver": null
+    },
+    {
       "id": "a-run-does-not-finish-without-words-for-the-person",
       "text": "A lone `finish' that arrives with no nonempty assistant-message of the run, after a final block of thinking of at least `yeah-turn-delivery-thinking-min-chars' (512) characters, is refused with the truth and the run continues once: the refusal names the delivery the journal contradicts and tells the model to write the answer as the text of its message or put the answer into the finish summary. A second such finish delivers the final block of the thinking -- the reasoning the run wrote after its last tool result, bounded from its end by `yeah-turn-delivery-thinking-max-chars' (16384) -- as an assistant-message marked `from-thinking', and the finish record carries the same mark. The live session of 2026-12-11 (session-2-e8ed40) ended three runs as completed with zero assistant-message records, while every finish summary claimed a delivery the journal contradicts.",
       "scope": [

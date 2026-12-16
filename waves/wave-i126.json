@@ -1,0 +1,9 @@
+{
+  "id": "wave-i126",
+  "made_by": "yeah",
+  "intent": "The human-readable stamp of the kernel: the record the service writes into a session journal at registration carries, beside the sha256 digest of the loaded lib/, the trimmed :version of the VERSION file of the tree the process was loaded from, the short :commit of HEAD that git answers there, and the :files count of the kernel files -- so a reader of a journal names the release a digest belonged to instead of reconstructing it from merge times. The control substitutes 9.9.9-control into the VERSION of the tree under test, so a stamped constant could not pass.",
+  "claims": [],
+  "check": "./scripts/dev check tests/checks/check-a-kernel-record-names-its-version.el",
+  "promise": "a journal names the kernel that served it by version, commit and file count, not by a digest alone",
+  "notes": "2026-12-16: packaging wave on top of the merged self-knowledge work -- the digest stamp of a-session-names-the-kernel-that-served-it existed, the version was the missing word. The check builds its own tree of the method (lib copied, VERSION = 9.9.9-control, a one-commit git work tree) and reads the stamp and the on-disk journal against it; the claim registers the check as its verifier and the version substitution as its control."
+}
