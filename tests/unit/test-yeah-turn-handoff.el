@@ -493,6 +493,77 @@ dry run would end the run as a failed handoff instead of continuing."
           (should (yeah-turn-handoff-data turn)))
       (ignore-errors (delete-directory root t)))))
 
+(ert-deftest yeah-turn-handoff-anti-loop-escalates-on-repeated-field ()
+  "The second and later refusals of the same field escalate: the error
+the model reads grows a counter and the demand to restructure, because
+the live run of 2026-12-16 trimmed one field fourteen times (1622 down
+to 1151) and never crossed the limit.  The fake model here fails three
+times and corrects on the fourth -- the bounded, honest shape.  The
+counter resets on the settle.  Control: removing the count increment in
+`yeah-turn--settle-handoff' reds the escalation should; resetting the
+count on failure reds the ordering should."
+  (let* ((root (make-temp-file "yeah-handoff-antiloop-" t))
+         (session (yeah-session-open "session-handoff-antiloop" root))
+         (asks 0)
+         (turn nil)
+         (callback nil)
+         (answer nil)
+         (payloads nil)
+         (yeah-perm--rules (list (yeah-perm-rule-make "*" "*" 'allow))))
+    (unwind-protect
+        (let ((yeah-events--vocabulary
+               (append yeah-events--vocabulary
+                       yeah-handoff-test--vocabulary-entry)))
+          (yeah-handoff-test--register-handoff)
+          (setq answer
+                (lambda ()
+                  (setq asks (1+ asks))
+                  (cond
+                   ((<= asks 3)
+                    (funcall callback
+                             (list 'tool-call
+                                   (list (list :name "handoff")
+                                         (list "the survey of the module is done"
+                                               (make-string (+ 1100 asks 60) ?x)
+                                               "the module map: lib/yeah-turn.el owns the loop"
+                                               "the report may name a file that moves")
+                                         (lambda (_value)
+                                           (run-at-time
+                                            0 nil
+                                            (lambda () (funcall answer))))))))
+                   (t
+                    (funcall callback
+                             (list 'tool-call
+                                   (list (list :name "handoff")
+                                         (list "the survey of the module is done"
+                                               "write the report of the module"
+                                               "the module map: lib/yeah-turn.el owns the loop"
+                                               "the report may name a file that moves")
+                                         nil)))))))
+          (setq turn
+                (yeah-turn-run
+                 session "do the large task"
+                 (lambda (_prompt cb)
+                   (setq callback cb)
+                   (funcall answer))
+                 nil 60000 3))
+          (yeah-handoff-test--wait turn)
+          (setq payloads
+                (mapcar (lambda (r) (or (plist-get r :payload) ""))
+                        (cl-remove-if-not
+                         (lambda (r)
+                           (and (equal "handoff" (plist-get r :tool))
+                                (eq (plist-get r :ok) :false)))
+                         (yeah-handoff-test--records session "tool-end"))))
+          (should (= (length payloads) 3))
+          (should-not (string-match-p "failed 2 times" (nth 0 payloads)))
+          (should-not (string-match-p "failed 2 times" (nth 1 payloads)))
+          (should (string-match-p "failed 2 times" (nth 2 payloads)))
+          (should (string-match-p "restructure" (nth 2 payloads)))
+          (should (eq (yeah-turn-state turn) 'handed-off))
+          (should (= (yeah-turn-handoff-fail-count turn) 0)))
+      (ignore-errors (delete-directory root t)))))
+
 (ert-deftest yeah-turn-handoff-tool-rejects-over-limit-fields ()
   "The handoff tool refuses a field over its limit before anything is
 written, and one error names every broken field: each entry carries

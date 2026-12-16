@@ -35,6 +35,11 @@
 (require 'yeah-debug)
 (require 'yeah-debrief)
 
+(defvar yeah-turn--handoff-fail-dyn 0
+  "Handoff failures of the current run; bound by yeah-turn at dispatch.
+Defined in `yeah-turn' and only read here: the escalation of a refusal
+grows with the count (wave i121 notes).")
+
 (defconst yeah-handoff--summary-limit 2048
   "Maximum characters of the summary of a handoff.")
 
@@ -88,10 +93,20 @@ that lets a run learn the cuts before it spends its exit."
             (yeah-handoff--check (nth 0 spec) (nth 1 spec) (nth 2 spec)
                                  violations)))
     (when violations
-      (signal 'user-error
-              (list (format "yeah-handoff: %s"
-                            (mapconcat #'identity (nreverse violations)
-                                       "; ")))))
+      ;; A field that keeps failing gets an escalating refusal: the
+      ;; live run of 2026-12-16 trimmed one field fourteen times, and a
+      ;; count in the error tells the model, with a number, that
+      ;; trimming will not converge -- restructure into a file.
+      (let ((base (mapconcat #'identity (nreverse violations) "; "))
+            (fails (if (boundp 'yeah-turn--handoff-fail-dyn)
+                       yeah-turn--handoff-fail-dyn
+                     0)))
+        (if (>= fails 2)
+            (signal 'user-error
+                    (list (format "yeah-handoff: %s -- this field failed %d times in this run: trimming word by word will not converge; restructure -- write the full content of the field into a file and pass the path with a two-line summary"
+                                  base fails)))
+          (signal 'user-error
+                  (list (format "yeah-handoff: %s" base))))))
     (if check_only
         "the handoff would settle: OK"
       "The run handed its task to the next micro-run.")))

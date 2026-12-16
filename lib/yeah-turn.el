@@ -206,6 +206,16 @@ run twice."
   ;; continuation, and no global state carries the chain.
   (handoff-given nil)
   (handoff-data nil)
+  ;; HANDOFF-FAIL-COUNT counts the handoff calls of this run whose
+  ;; contract the tool refused, and HANDOFF-FAIL-FIELD holds the field
+  ;; the last refusal named.  A model that trims a field word by word
+  ;; needs to be told, with a number, that trimming will not converge:
+  ;; the live run of 2026-12-16 spent 14 attempts shrinking `next_step`
+  ;; (1622 -> 1151) and never crossed the limit.  The count rides to the
+  ;; handler through a dynamic binding at dispatch, so the error the
+  ;; model reads escalates with every refusal.
+  (handoff-fail-count 0)
+  (handoff-fail-field nil)
   ;; COMPACTION-RETRIES counts the tries of the summary of the context that
   ;; the provider dropped.  The summary is a request like any other, and the
   ;; request of the model is asked again when the provider drops it.
@@ -2776,6 +2786,13 @@ CALLS is the batch and RESULTS its settled results, in the same order."
       (setq i (1+ i)))
     handoff))
 
+(defvar yeah-turn--handoff-fail-dyn 0
+  "Dynamic copy of the run's handoff failure count at dispatch.
+`yeah-turn--dispatch-batch' binds it from the turn around the
+scheduler, so the handoff handler can read how many times this run
+already failed to hand off and escalate its refusal text accordingly.
+The value is bound, never set, by the handler (wave i121 notes).")
+
 (defun yeah-turn--handoff-slot (prepared)
   "Return the handoff slot of the batch PREPARED, or nil."
   (cl-find-if (lambda (slot)
@@ -2827,7 +2844,12 @@ the event test."
                 (yeah-result-success-p result)))
       ;; The tool refused the handoff and its error travels as the
       ;; result of the call: the run continues on the road every
-      ;; refused call takes, and the model corrects the fields.
+      ;; refused call takes, and the model corrects the fields.  The
+      ;; run counts the refusal: the next dispatch hands the handler
+      ;; the count, and the error the model reads escalates -- the live
+      ;; run of 2026-12-16 trimmed a field fourteen times before the
+      ;; person stopped it.
+      (cl-incf (yeah-turn-handoff-fail-count turn))
       (yeah-turn--tick turn 'tool-end)
       (yeah-turn--maybe-compact turn transport))
      (t
@@ -2852,6 +2874,8 @@ the event test."
               (list :summary summary :next_step next-step :state state
                     :remaining_risk risk :depth depth
                     :handoff-id call-id))
+        (setf (yeah-turn-handoff-fail-count turn) 0)
+        (setf (yeah-turn-handoff-fail-field turn) nil)
         (yeah-turn--tick turn 'tool-end)
         (yeah-turn--tick turn 'budget-ok)
         (yeah-turn--tick turn 'handoff)
@@ -3031,7 +3055,8 @@ CALLS is that batch, and the turn continues when the tools have settled."
          (unless (member name (yeah-turn-tools-used turn))
            (push name (yeah-turn-tools-used turn)))))
      (let ((yeah-process--current-run-id (yeah-turn-id turn))
-           (yeah-run-context--facts (yeah-turn--facts turn)))
+           (yeah-run-context--facts (yeah-turn--facts turn))
+           (yeah-turn--handoff-fail-dyn (yeah-turn-handoff-fail-count turn)))
        (yeah-todo-with-run (yeah-turn-session turn) (yeah-turn-id turn)
          (yeah-scheduler-run
           (mapcar (lambda (slot) (yeah-turn--call-spec turn slot)) runnable)

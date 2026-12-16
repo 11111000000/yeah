@@ -844,6 +844,16 @@ machine no longer keeps.")
   (format yeah-acp--self-discipline-template
           yeah-turn-delivery-min-text-chars))
 
+(defun yeah-acp--disciplines-text ()
+  "Return the discipline blocks one session hears before its conventions.
+The product path tells the same four disciplines the ACP path tells:
+one function keeps the two roads from growing a second copy of the
+words -- a discipline that lives twice drifts twice."
+  (concat (format "%s\n" yeah-acp--journal-discipline)
+          (format "%s\n" yeah-acp--answer-discipline)
+          (format "%s\n" (yeah-acp--self-discipline-text))
+          (format "%s\n" yeah-acp--question-discipline)))
+
 (defun yeah-acp--session-system-prompt (state)
   "Return the model system prompt for the session STATE.
 The model is told where the session lives, because a model that does not
@@ -865,10 +875,7 @@ loses a turn to the guess."
                        "The build mode allows edits and commands inside the session directory: make the change and verify it.")
                       (_
                        "The auto mode allows every tool without a question: work and verify."))))
-          (format "\n%s\n" yeah-acp--journal-discipline)
-          (format "\n%s\n" yeah-acp--answer-discipline)
-          (format "\n%s\n" (yeah-acp--self-discipline-text))
-          (format "\n%s\n" yeah-acp--question-discipline)
+          (format "\n%s\n" (yeah-acp--disciplines-text))
           (let ((catalog (yeah-skill-catalog (yeah-acp--workspace-root state))))
             (if (and (stringp catalog) (> (length catalog) 0))
                 (format "\n%s\n" catalog)
