@@ -344,12 +344,29 @@ run of 2026-12-01 read the project with the shell, and two hundred and
 eighty-two of its four hundred and eighty-one calls were reads and searches
 that the tree answers."
   (concat yeah-gptel-prelude
+          ;; The disciplines stand before the conventions of the
+          ;; project: the rules of the road the session travels come
+          ;; before the map of the ground -- the check of wave i129
+          ;; holds the order, and a discipline that follows the
+          ;; conventions reads as a footnote.
+          (format "
+%s
+" (yeah-disciplines-text))
           (format "
 You are working in the directory %s.
 " root)
           (let ((catalog (yeah-skill-catalog root)))
             (if (and (stringp catalog) (> (length catalog) 0))
                 (format "%s\n" catalog)
+              ""))
+          ;; The conventions of the project are the rules of the person who
+          ;; owns it: the same block the road of the wire carries, from the
+          ;; same reader -- a session of the product hears what a session of
+          ;; the wire hears.
+          (let ((conventions (yeah-disciplines-conventions root)))
+            (if (stringp conventions)
+                (format "\nThe conventions of the project (AGENTS.md):\n%s\n"
+                        conventions)
               ""))
           (let ((tree (yeah-digest-tree-text root)))
             (if (stringp tree)
@@ -358,10 +375,7 @@ The files of the project you are working in:
 %s
 The tree is a map, not a task: read the files it names.
 " tree)
-              ""))
-          (format "
-%s
-" (yeah-disciplines-text))))
+              ""))))
 
 (defun yeah-product-open (&optional project-root transport answerer budget nudges frozen profile session-id)
   "Open or create an interactive Yeah session for PROJECT-ROOT with BUDGET.

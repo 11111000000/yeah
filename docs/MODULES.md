@@ -32,6 +32,7 @@ here, and every name here is a file of `lib/'.
 - `yeah-events.el` — the vocabulary of the session log
 - `yeah-debug.el` — the flight recorder of signaled errors
 - `yeah-debrief.el` — the debrief: one report of what just happened
+- `yeah-disciplines.el` — the four discipline blocks both prompt roads tell
 - `yeah-org.el` — the session as an Org file
 - `yeah-compact.el` — compaction over the session journal
 - `yeah-context.el` — context budgets and projections

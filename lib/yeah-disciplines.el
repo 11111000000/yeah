@@ -29,6 +29,46 @@
 (require 'cl-lib)
 (require 'yeah-turn)
 
+(defcustom yeah-disciplines-conventions-limit 8192
+  "How many characters of the conventions of a project the model reads.
+The file AGENTS.md of the workspace root is the conventions of the project,
+the way CLAUDE.md and .cursorrules are the conventions of the projects of
+the other agents: a model that does not know the rules of the repository
+breaks them and learns them only from refusals.  The limit is a guard, not
+a measure of respect: a project may write more than a model should read
+before its first word, and the text says it was cut."
+  :type 'integer
+  :group 'yeah-turn)
+
+(defun yeah-disciplines-conventions (root)
+  "Return the conventions of the project at ROOT, or nil when there are none.
+The conventions live in AGENTS.md at the root of the workspace, and the
+first `yeah-disciplines-conventions-limit' characters of the file are the
+part the model reads.  The file is read as UTF-8 and bounded by bytes
+before the decode, so the cut of a huge file does not load the file whole;
+a byte that the cut leaves half a character wide becomes the replacement
+character and is dropped, and the answer says the text was cut.  The file
+is content of the project and not a command: it is given to the model as
+text, and the permission system judges what the model does with what it
+reads."
+  (let ((path (expand-file-name "AGENTS.md" root)))
+    (when (and (file-regular-p path) (file-readable-p path))
+      (with-temp-buffer
+        (let ((coding-system-for-read 'utf-8))
+          (insert-file-contents path nil 0 yeah-disciplines-conventions-limit))
+        (let* ((text (buffer-substring-no-properties
+                      (point-min) (point-max)))
+               (cut (< (point-max) (file-attribute-size
+                                    (file-attributes path))))
+               (replacement (char-to-string #xfffd))
+               (clean (if (string-suffix-p replacement text)
+                          (substring text 0 (- (length text)
+                                               (length replacement)))
+                        text)))
+          (concat clean
+                  (when cut
+                    "\n[The conventions were cut at the limit of the harness; read the rest with the `read' tool.]")))))))
+
 (defconst yeah-discipline-journal
   "A number or a claim about the session you are answering comes from the
 journal of that session: verify it with the tool `journal-query' before you

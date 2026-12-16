@@ -717,44 +717,16 @@ takes a prompt and a callback."
 	              (funcall base prompt callback))))
 	  base)))
 
-(defcustom yeah-acp-conventions-limit 8192
-  "How many characters of the conventions of a project the model reads.
-The file AGENTS.md of the workspace root is the conventions of the project,
-the way CLAUDE.md and .cursorrules are the conventions of the projects of
-the other agents: a model that does not know the rules of the repository
-breaks them and learns them only from refusals.  The limit is a guard, not
-a measure of respect: a project may write more than a model should read
-before its first word, and the text says it was cut."
-  :type 'integer
-  :group 'yeah-acp)
+;; The conventions of a project are read by `yeah-disciplines' now: one
+;; reader serves both prompt roads, and the old names stay loadable for
+;; the code and the tests that name them.
+(defvaralias 'yeah-acp-conventions-limit
+  'yeah-disciplines-conventions-limit
+  "The limit of the conventions of a project the model reads.")
 
-(defun yeah-acp--project-conventions (root)
-  "Return the conventions of the project at ROOT, or nil when there are none.
-The conventions live in AGENTS.md at the root of the workspace, and the
-first `yeah-acp-conventions-limit' characters of the file are the part the
-model reads.  The file is read as UTF-8 and bounded by bytes before the
-decode, so the cut of a huge file does not load the file whole; a byte that
-the cut leaves half a character wide becomes the replacement character and
-is dropped, and the answer says the text was cut.  The file is content of
-the project and not a command: it is given to the model as text, and the
-permission system judges what the model does with what it reads."
-  (let ((path (expand-file-name "AGENTS.md" root)))
-    (when (and (file-regular-p path) (file-readable-p path))
-      (with-temp-buffer
-        (let ((coding-system-for-read 'utf-8))
-          (insert-file-contents path nil 0 yeah-acp-conventions-limit))
-        (let* ((text (buffer-substring-no-properties
-                      (point-min) (point-max)))
-               (cut (< (point-max) (file-attribute-size
-                                    (file-attributes path))))
-               (replacement (char-to-string #xfffd))
-               (clean (if (string-suffix-p replacement text)
-                          (substring text 0 (- (length text)
-                                               (length replacement)))
-                        text)))
-          (concat clean
-                  (when cut
-                    "\n[The conventions were cut at the limit of the harness; read the rest with the `read' tool.]")))))))
+(defalias 'yeah-acp--project-conventions 'yeah-disciplines-conventions
+  "The conventions of the project at ROOT, as `yeah-disciplines' reads
+them: one reader, two roads.")
 
 (defconst yeah-acp--journal-discipline
   "A number or a claim about the session you are answering comes from the
@@ -879,7 +851,7 @@ loses a turn to the guess."
           ;; and a model that does not have them breaks them and learns them
           ;; from refusals.  The agents of the market read the conventions
           ;; file of the project, and this is the file of this one.
-          (let ((conventions (yeah-acp--project-conventions
+          (let ((conventions (yeah-disciplines-conventions
                               (yeah-acp--workspace-root state))))
             (if (stringp conventions)
                 (format "\nThe conventions of the project (AGENTS.md):\n%s\n"
