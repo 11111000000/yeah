@@ -233,7 +233,10 @@ first hop does not end the run while an untried account still holds
 quota.  The live run of 2026-12-16 16:21 UTC fell from a spent account
 to the backend of the service -- spent too -- and ended failed with two
 more accounts configured; the owner decided on 2026-12-16 that the
-walk does not stop after one hop."
+walk does not stop after one hop.  The last account answers, so the
+honest run completes; a run that forgot what it tried would cycle
+between the failing accounts until its deadline and answer with more
+calls than the walk made."
   (let* ((root (make-temp-file "yeah-polish-walk" t))
          (session (yeah-session-open "polish-walk" root))
          (calls 0)
@@ -242,13 +245,13 @@ walk does not stop after one hop."
           (lambda (_prompt callback)
             (setq calls (1+ calls))
             (push (or yeah-model--override "session/model") models)
-            (if (equal yeah-model--override "third/model")
+            (if (equal yeah-model--override "fourth/model")
                 (funcall callback
                          (list 'tool-call
                                (list (list :name "finish")
                                      (list "the answer")
                                      (lambda (_value) nil)))
-                         (list :yeah-model "third/model"
+                         (list :yeah-model "fourth/model"
                                :yeah-streamed-text
                                "Вот полный ответ человеку, длиннее порога обрывков."))
               (funcall callback
@@ -259,10 +262,13 @@ walk does not stop after one hop."
            (list (list :name "backup/model" :backend 'backup
                        :model 'backup)
                  (list :name "third/model" :backend 'third
-                       :model 'third)))
+                       :model 'third)
+                 (list :name "fourth/model" :backend 'fourth
+                       :model 'fourth)))
           (gptel-model 'session/model)
           (yeah-turn-retry-delays nil))
-      (let ((turn (yeah-turn-run session "the task" transport answerer)))
+      (let ((turn (yeah-turn-run session "the task" transport answerer
+                                 nil nil nil nil 15)))
         (cl-loop until (yeah-turn-done turn) do (sit-for 0.05))
         (should (eq 'completed (yeah-turn-state turn)))
         (let* ((records (yeah-turn-polish-test--records root "polish-walk"))
@@ -272,16 +278,19 @@ walk does not stop after one hop."
                               collect (cons (plist-get r :from)
                                             (plist-get r :to)))))
           ;; Three attempts on the model of the session, a hop to the
-          ;; first account, three attempts there, and a hop to the
-          ;; second account -- where the answer finally came.
+          ;; first account, three attempts there, a hop to the second
+          ;; account, three attempts there, and a hop to the third
+          ;; account -- where the answer finally came.
           (should (equal '(("session/model" . "backup/model")
-                           ("backup/model" . "third/model"))
+                           ("backup/model" . "third/model")
+                           ("third/model" . "fourth/model"))
                          hops))
           (should (equal '("session/model" "session/model" "session/model"
                            "backup/model" "backup/model" "backup/model"
-                           "third/model")
+                           "third/model" "third/model" "third/model"
+                           "fourth/model")
                          (nreverse models)))
-          (should (= 7 calls)))))))
+          (should (= 10 calls)))))))
 
 (ert-deftest yeah-turn-polish-a-retry-waits-before-it-asks-again ()
   "A dropped request is not asked again at once: the wait of the retry
