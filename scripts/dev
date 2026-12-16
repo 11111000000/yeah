@@ -103,7 +103,12 @@ need_mathc() {
 # yesterday's code instead of today's. The bytecode is a build artifact, not
 # a part of the tree: it is removed before anything is loaded.
 clean_bytecode() {
+  # The globs may match nothing: a tree that holds no bytecode must not
+  # fall over the literal, unmatched glob (the rm of bash sh -c keeps
+  # the literal and fails the clean; every later subcommand then dies).
+  shopt -s nullglob
   rm -f lib/*.elc bench/*.elc
+  shopt -u nullglob
 }
 
 now_ms() {
