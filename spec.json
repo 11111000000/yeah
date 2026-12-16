@@ -10364,6 +10364,30 @@
       "register": "fact",
       "control": "sed -i 's/(and records (yeah-acp--delivered-words-p records))/(and records nil)/' lib/yeah-acp.el",
       "waiver": null
+    },
+    {
+      "id": "a-repeated-short-answer-is-the-word-of-the-model",
+      "text": "a short answer the model repeats on two asks and more is its deliberate word: the kernel journals it as an assistant-message marked short, a finish beside it is not refused for missing words, the thinking is not delivered over it, and the run ends completed; a short text seen once stays a stray and the thinking road keeps its guard",
+      "scope": [
+        "lib/yeah-turn.el",
+        "tests/checks/check-a-repeated-short-answer-is-the-word.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-repeated-short-answer-is-the-word.el"
+        }
+      ],
+      "falsifier": "a model that answers a single word on every ask is nudged until its budget dies and the person receives the model's thinking instead of the word, or a one-off stray token is promoted as an answer",
+      "register": "fact",
+      "control": "sed -i \"s/(>= count 2)/(>= count 1)/\" lib/yeah-turn.el",
+      "waiver": null
     }
   ]
 }

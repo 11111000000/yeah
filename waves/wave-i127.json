@@ -1,0 +1,11 @@
+{
+  "id": "wave-i127",
+  "made_by": "yeah",
+  "intent": "A short answer the model repeats is its word.  The live probes of 2026-12-16 answered 'Answer with the single word: OK' with OK on the message channel of every ask, and the kernel called the word a stray fragment, spent its nudges refusing to hear it, and delivered the model's thinking as the answer.  The kernel now counts the short texts of the run: the same word on two asks and more is the deliberate answer -- journaled as an assistant-message marked short, trusted by the delivery guards, never replaced by the thinking; a short text seen once stays a stray and the guard of wave i75 keeps its work.",
+  "claims": [
+    "a-repeated-short-answer-is-the-word-of-the-model"
+  ],
+  "check": "./scripts/dev check tests/checks/check-a-repeated-short-answer-is-the-word.el",
+  "promise": "the person receives the word the model chose, not the reasoning over it",
+  "notes": "2026-12-16: written by a live glm-5.3-flash session through the kernel (154a4c1, four micro-runs of the chain carried the work over its budgets), reviewed and completed by the coordinator after the live probe caught the text-answer road the unit tests had missed.  Live verification on zai: assistant-message payload OK, :short t, run completed in 22 s.  The negative half stays guarded: a lone stray token is never promoted (the unit suite holds both roads)."
+}
