@@ -177,6 +177,19 @@ run twice."
   ;; the results of the batch that crossed the threshold, and a model
   ;; that heard it once does not need to hear it with every result.
   (output-warning-given nil)
+  ;; SHORT-MESSAGE-SEEN counts the short answers of the run: an alist
+  ;; of the trimmed text to the number of the asks that carried it.
+  ;; One short answer is a stray token the degenerate provider shape
+  ;; leaves on the channel (wave i83); the same short answer on two
+  ;; asks or more is the answer the model chose to write -- the live
+  ;; run of 2026-12-19 answered `OK' on the message channel at every
+  ;; ask, and the person read every `OK'.  The repeats turn the stray
+  ;; honest: the guard of the delivery treats the word as an answer.
+  (short-message-seen nil)
+  ;; SHORT-MESSAGE-DELIVERED says the kernel already journaled the
+  ;; repeated short answer as the message of the run: the promotion
+  ;; rides once, and a finish that follows cannot double it.
+  (short-message-delivered nil)
   ;; READ-SINCE-WRITE counts the settled calls of the run that read the
   ;; world without touching it, since the last call that may have
   ;; changed it.  WRITE-DROUGHT-FLAGGED says the write-drought demand
@@ -1886,6 +1899,47 @@ the letter as words."
               yeah-turn-delivery-min-text-chars)))
    (yeah-session-records (yeah-turn-session turn))))
 
+(defun yeah-turn--repeat-count (turn text)
+  "Return how many asks of TURN carried the short TEXT.
+The count is the fact of the journal of the run: an alist entry the
+answer road wrote for every ask that answered below the substance
+threshold.  A text nobody recorded repeats zero times."
+  (or (alist-get text (yeah-turn-short-message-seen turn) nil nil 'equal)
+      0))
+
+(defun yeah-turn--repeated-short-answer-p (turn)
+  "Return non-nil when a short answer of TURN repeated to an answer.
+A short text the model sent once is a stray token; the same text on
+two asks and more is the deliberate answer of the model -- the
+delivery guards trust it like the words of a substantive message."
+  (cl-some
+   (lambda (count) (>= count 2))
+   (mapcar #'cdr (yeah-turn-short-message-seen turn))))
+
+(defun yeah-turn--repeated-short-answer (turn)
+  "Return the short answer of TURN that repeated to an answer, or nil.
+The returned text is the trimmed text the count was taken on: the
+kernel journals it as the payload of the message it delivers."
+  (cl-assoc-if (lambda (count) (>= count 2))
+               (yeah-turn-short-message-seen turn)
+               :test 'equal))
+
+(defun yeah-turn--promote-repeated-short-answer (turn)
+  "Journal the repeated short answer of TURN as the message of the run.
+A short word the model sent on two asks and more is its answer: the
+kernel writes it as an `assistant-message' marked `:short', so the
+reader of the journal sees a delivery, not a silence -- and the
+delivery guards above this point treat the run as one that spoke.
+The promotion rides once per run."
+  (when (and (not (yeah-turn-short-message-delivered turn))
+             (yeah-turn--repeated-short-answer-p turn))
+    (setf (yeah-turn-short-message-delivered turn) t)
+    (yeah-turn--write turn "assistant-message"
+                      (yeah-turn--context
+                       turn nil (yeah-turn-turn-event-id turn))
+                      :payload (car (yeah-turn--repeated-short-answer turn))
+                      :short t)))
+
 (defun yeah-turn--final-thinking (turn &optional skip-tool-call-id)
   "Return the final block of the thinking of TURN, bounded from its end.
 The block is the reasoning the run wrote after the last tool result of
@@ -2123,8 +2177,11 @@ The person has received no words of the run, and the final block of the
 thinking holds at least `yeah-turn-delivery-thinking-min-chars'
 characters: the composition the model wrote on the road to the answer it
 believed it was writing as its message.  A run whose composition is this
-substantial does not end in silence -- the kernel delivers it."
+substantial does not end in silence -- the kernel delivers it.  A run
+that repeated a short answer across its asks has already spoken: the
+person holds its word, and the thinking is not a substitute for it."
   (and (not (yeah-turn--delivered-text-p turn))
+       (not (yeah-turn--repeated-short-answer-p turn))
        (>= (length (yeah-turn--final-thinking turn))
            (max 1 yeah-turn-delivery-thinking-min-chars))))
 
@@ -2289,6 +2346,11 @@ lost either."
                (list :road "streamed")))))
   (let ((new (yeah-turn--accept-calls turn calls)))
     (when (and new (eq (yeah-turn-state turn) 'deciding))
+      ;; A short answer the model repeated across its asks is its
+      ;; word: the promotion journals it as the message before any
+      ;; guard of the delivery measures the run, so the finish beside
+      ;; it is not refused.
+      (yeah-turn--promote-repeated-short-answer turn)
       (yeah-turn--maybe-promote-summary turn new))
     (cond
      ((null new)
@@ -2346,6 +2408,7 @@ lost either."
                                  nil))
        ((and (yeah-turn--batch-carries-finish-p new)
              (not (yeah-turn--delivered-text-p turn))
+             (not (yeah-turn--repeated-short-answer-p turn))
              (not (yeah-turn--provider-shape-known-p turn))
              (not (and (yeah-turn-delivery-nudged turn)
                        (yeah-turn-delivery-synthesized turn))))
@@ -2868,6 +2931,11 @@ the results of every batch together."
   (let ((finish (yeah-turn--finish-result calls results)))
     (cond
      (finish
+      ;; A repeated short answer is the word the model chose: the
+      ;; promotion rides before the finish record, so the journal
+      ;; shows a delivery the finish carried (the message cannot be
+      ;; double-written -- the promotion rides once per run).
+      (yeah-turn--promote-repeated-short-answer turn)
       ;; The synthesis reads the final block of the thinking from the
       ;; records of the journal: the fold of the road is written out
       ;; first, so the delivered answer holds the road whole.  The live
@@ -2885,6 +2953,7 @@ the results of every batch together."
               (and (or (yeah-turn-delivery-nudged turn)
                        (yeah-turn--provider-shape-known-p turn))
                    (not (yeah-turn--delivered-text-p turn))
+                   (not (yeah-turn--repeated-short-answer-p turn))
                    (>= (length (yeah-turn--final-thinking
                                 turn finish-call-id))
                        (max 1 yeah-turn-delivery-thinking-min-chars)))))
@@ -3149,15 +3218,32 @@ ended by the noise of the provider."
                      (and (< (yeah-turn-nudge-spent turn)
                              (yeah-turn-max-nudges turn))
                           premature))))
-    (apply #'yeah-turn--write turn
-           (if (and nudged (not (yeah-turn--substance-p answer)))
-               "stray-text"
-             "assistant-message")
-           (yeah-turn--context
-            turn nil (yeah-turn-turn-event-id turn))
-           :payload answer
-           (when (and nudged (not (yeah-turn--substance-p answer)))
-             (list :road "answer"))))
+    ;; The road counts its strays: the same short word on two asks
+    ;; and more is the deliberate answer of the model, and the
+    ;; promotion of the delivery guards journals it as the message of
+    ;; the run (wave short-answer-delivery).  The count rides before
+    ;; the record: the record of this ask is the fact the count reads.
+    (let ((short (and (not (yeah-turn--substance-p answer))
+                      (not (string-empty-p (string-trim answer))))))
+      (when short
+        (let* ((text (string-trim answer))
+               (count (1+ (alist-get text
+                                     (yeah-turn-short-message-seen turn)
+                                     0 nil 'equal))))
+          (setf (yeah-turn-short-message-seen turn)
+                (cons (cons text count)
+                      (cl-remove text
+                                 (yeah-turn-short-message-seen turn)
+                                 :test 'equal :key #'car)))))
+      (apply #'yeah-turn--write turn
+             (if (and nudged (not (yeah-turn--substance-p answer)))
+                 "stray-text"
+               "assistant-message")
+             (yeah-turn--context
+              turn nil (yeah-turn-turn-event-id turn))
+             :payload answer
+             (when (and nudged (not (yeah-turn--substance-p answer)))
+               (list :road "answer")))))
   (if (and (yeah-turn--silent-p answer)
            (= (yeah-turn-max-nudges turn) 0))
       ;; Without supervision there is no nudge to give, and an answer that
