@@ -4959,3 +4959,28 @@ confirmed: the quota travels as a plist (`:code/:message/:type`) -- a
 check that reads a string reads nothing; and the fallback road must
 be open for a spent quota -- an account that is spent hours away is
 not a dropped request.
+
+## The quota road on three live accounts (2026-12-16)
+
+The kernel met a provider account that answered
+`rate_limit_exceeded` ("Weekly/Monthly Limit Exhausted", reset hours
+away) with three accounts configured (`zai` spent until 17:25 UTC,
+`zai_3` spent until 21:54 UTC, `zai_2` alive).  Two facts, measured
+from the journal fields:
+
+- **The spent quota is not a retry.**  The live runs of 2026-12-16
+  answer with zero `retry` records: the check of 51e45fc reads the
+  plist the wire actually carries (`:code`, `:message`, `:type`) and
+  the error branch closes the retry road for it.  The first fix
+  (46c30c) read strings only -- the live wire carried a plist, and
+  two retries were spent before it fell; the unit test that fed a
+  string proved nothing about the road, and the live run said so.
+- **The fallback road fired live.**  The journals of the
+  quota-fallback drivers hold `model-fallback` records -- v7:
+  `glm-5.3-flash` → `zai_3/glm-5.3-flash`; v8: `glm-5.3-flash` →
+  `zai_2/glm-5.3-flash` (twice) -- each followed by a run that still
+  ended failed on the quota of the account it fell to: the accounts
+  spent and recovered under the tests.  The definitive proof -- a
+  spent default, a live fallback, a completed run -- is still owed;
+  the v9 driver (the transport binds the model override the way the
+  service does) is the road to it when the accounts hold still.
