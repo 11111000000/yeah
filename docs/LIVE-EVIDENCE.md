@@ -4984,3 +4984,23 @@ from the journal fields:
   spent default, a live fallback, a completed run -- is still owed;
   the v9 driver (the transport binds the model override the way the
   service does) is the road to it when the accounts hold still.
+
+## The model-fallback walk across failing accounts (2026-12-16)
+
+The host DNS (systemd-resolved, 127.0.0.53) went intermittent after
+~07:00 UTC: `api.z.ai` and even `github.com` stopped resolving for
+minutes at a time, then recovered.  The live quota-fallback driver
+(`/tmp/yeah-quota-fallback.el`, three GLM accounts configured through
+`yeah-model-backends`, the default spent) recorded the walk: 4 retries
+of the DNS failures -- correctly classified as transient -- then the
+fallback road fired (`from glm-5.3-flash to zai_2/glm-5.3-flash`),
+two backends answered `failed` into the journal, and the third turn
+ended `completed`.  The owner's decision of 2026-12-05 -- an agent
+with another backend does not fall -- held live: one submitted ask,
+the kernel walked the backends itself and completed.
+
+Exit 0, wall 14 s of driver time after a 300 s wait budget.  The
+journal is `live-quota-fallback-v9` in the project data home.  The
+infrastructure finding is recorded, not fixed here: systemd-resolved
+on the host is unstable and needs the owner's attention outside this
+repository.
