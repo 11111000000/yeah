@@ -10948,7 +10948,7 @@
    "source": null,
    "owner": "p.b.kosov@yandex.ru",
    "risk": "medium",
-   "status": "active",
+   "status": "dormant",
    "archived": false,
    "risks": [],
    "requirements": [
@@ -11280,6 +11280,30 @@
    "falsifier": "the kernel record and the service log carry no client id although the launch named one, or the journal holds a session-client record the vocabulary does not know",
    "register": "fact",
    "control": "sed -i 's/(plist-get extra :client)/\"the wrong client\"/' lib/yeah-service-log.el",
+   "waiver": null
+  },
+  {
+   "id": "a-python-one-liner-behind-a-command-word-counts",
+   "text": "The reading guard counts a python heredoc or a `-c' one-liner wherever its command word stands: at the start of the command, behind `cd ... &&', behind a pipe, behind a semicolon, behind a subshell or under sudo. The live run of 2026-12-16 (session-6-f3babf) spent twenty-three consecutive readings through `cd /tmp/aici && python3 - <<'EOF'' and the streak refused none of them, because the guard read only the first word of the command. A python that runs a script file is work, not reading, and stays uncounted.",
+   "scope": [
+    "lib/yeah-turn.el",
+    "tests/unit/test-yeah-turn-bash-read-streak.el"
+   ],
+   "source": null,
+   "owner": "p.b.kosov@yandex.ru",
+   "risk": "low",
+   "status": "active",
+   "archived": false,
+   "risks": [],
+   "requirements": [
+    {
+     "kind": "verifier",
+     "spec": "./scripts/dev ert tests/unit/test-yeah-turn-bash-read-streak.el"
+    }
+   ],
+   "falsifier": "a python one-liner behind a command separator is not counted as reading: the compound command crosses the streak of the run without a refusal, exactly as the twenty-three calls of 2026-12-16 did",
+   "register": "fact",
+   "control": "sed -i '1367s/yeah-turn--python-one-liner-regexp/yeah-turn--reading-command-regexp/' lib/yeah-turn.el",
    "waiver": null
   }
  ]

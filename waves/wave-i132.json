@@ -1,0 +1,24 @@
+{
+  "id": "wave-i132",
+  "title": "the reading guard sees a python behind a command word",
+  "intent": "The guard of the reading streak (the commit of 2026-12-08) read only the first word of a bash command, and the live run of 2026-12-16 walked around it: session-6-f3babf spent twenty-three consecutive readings through `cd /tmp/aici && python3 - <<'EOF'' and the streak refused none of them, because the python stood behind the `cd'. The wave gives the guard a regexp of its own: a python heredoc or a `-c' one-liner counts wherever its command word stands -- at the start, behind `&&' or `||', behind a pipe, a semicolon, a subshell or sudo -- while a python that runs a script file (`python3 scripts/fixed-point-share') stays a command that does work. The claim names the rule and the control breaks it by swapping the python regexp for the sed-and-cat regexp, so the compound cases of the test lose their match and the check answers red.",
+  "touches": [
+    "lib/yeah-turn.el",
+    "tests/unit/test-yeah-turn-bash-read-streak.el",
+    "spec.json",
+    "waves/wave-i132.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-turn-bash-read-streak.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [
+    "a-python-one-liner-behind-a-command-word-counts"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the wider regexp counts a command that only mentions python in a quoted string. The answer: the regexp demands the interpreter itself -- python followed by the `-' of a one-liner or the `<<' of a heredoc, at a command position -- and the guard only refuses a run of five such readings in a row; an honest command that merely echoes the word python does not carry that shape five times. The second objection: `python3 -m http.server' matches the `-' of the old form and still counts as reading. The answer: that imprecision is the guard of 2026-12-08, unchanged by this wave, and it errs toward the nudge, not toward the loop. The third objection: the control names a line number, and the next edit moves it. The answer: the control is the evidence of this wave on this tree, the way every control of the spec names its tree; the claim itself is held by the test cases that stay in the suite.",
+  "refuted_by": "a python one-liner behind cd, &&, a pipe, a semicolon, a subshell or sudo crosses the streak of the run without a refusal, or a python that runs a script file is counted as reading",
+  "note": "Measurements. The focused check: green in 0.035 s on the tree of the wave, 5 of 5 tests, the three new compound cases among them. The control (the sed that swaps the python regexp for the reading regexp at line 1367 of lib/yeah-turn.el) turns the same check red in one failure, the compound cases losing their match, and the restore is green again. The unit suite: 828 of 828 green in 25.4 s. The byte-compilation: clean. The budget of the active claims stays at fifty: the settled refinement a-repeated-short-answer-is-the-word-of-the-model goes dormant, the way the six waves of 2026-12-17 rotated theirs.",
+  "made_by": "codex"
+}
