@@ -10306,7 +10306,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "high",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -10829,7 +10829,7 @@
           "spec": "./scripts/dev check tests/checks/check-the-agent-task-cli.el"
         }
       ],
-      "falsifier": "the CLI fails the handshake of a speaking server, loses the answer, or its summary carries no metrics of the run",
+      "falsifier": "the CLI fails the handshake of a speaking server, loses the answer, flattens the line breaks of the answer into a separator of its own, or its summary carries no metrics of the run",
       "register": "fact",
       "control": "sed -i 's/:method \"initialize\"/:method \"initialize-x\"/' scripts/agent-task.el",
       "waiver": null
@@ -10897,6 +10897,30 @@
       "falsifier": "the manifest names a :directory that does not exist under bench/tasks, or a task whose check.sh is missing or not executable, or a :check that names a judge other than the check.sh of its own directory",
       "register": "fact",
       "control": "sed -i 's/\"bench\\/tasks\\/read-answer\"/\"bench\\/tasks\\/read-answe\"/' bench/manifest.el",
+      "waiver": null
+    },
+    {
+      "id": "print-command-prints-the-raise-of-the-service",
+      "text": "The debug printer of the plugin names both roads of a manual run: without arguments it prints the stdio ACP server, and with --socket PATH it prints the raise of the service -- the same serve-socket form the plugin itself launches -- with YEAH_ACP_SOCKET in the env; --life PATH carries YEAH_LIFE_SOCKET, the owner the service watches, so a hand-raised service no longer ends ownerless the moment it starts. The fixed-point run of 2026-12-17 assembled its raise by hand because the printer answered only with the stdio form.",
+      "scope": [
+        "plugin/yeah-provider/scripts/print-command.ts",
+        "tests/checks/check-print-command-prints-the-service-raise.sh"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "low",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-print-command-prints-the-service-raise.sh"
+        }
+      ],
+      "falsifier": "the socket mode prints the stdio form, or the socket and the life socket never reach the env the printer shows",
+      "register": "fact",
+      "control": "sed -i 's/serviceCommand(launch)/acpCommand(launch)/' plugin/yeah-provider/scripts/print-command.ts",
       "waiver": null
     }
   ]

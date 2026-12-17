@@ -65,7 +65,7 @@
                              (list :sessionUpdate "agent_message_chunk"
                                    :content
                                    (list :type "text"
-                                         :text "the agent answered the plan task")))))
+                                         :text "the agent answered the plan task\nwith its second line")))))
         (agent-task-cli-check--reply
          proc
          (list :jsonrpc "2.0" :id id
@@ -150,6 +150,12 @@ connection at a time."
   (unless (cl-find-if (lambda (l) (string-match-p "MSG the agent answered" l))
                       lines)
     (push "the agent's answer did not travel the CLI" failures))
+  (unless (and out (string-match-p
+                    "MSG the agent answered the plan task\nwith its second line"
+                    out))
+    (push "the line breaks of the agent's answer were flattened" failures))
+  (when (and out (string-match-p " | " out))
+    (push "the driver mixed its own separator into the answer" failures))
   (unless (cl-find-if (lambda (l)
                         (string-match-p
                          "SUMMARY session=session-cli-check updates=" l))
