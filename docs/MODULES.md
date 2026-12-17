@@ -29,6 +29,7 @@ here, and every name here is a file of `lib/'.
 - `yeah-session-mcp.el` — the MCP servers of a session
 - `yeah-journal.el` — the shared Yeah session journal
 - `yeah-journal-query.el` — the journal answers questions by the fields of its schema
+- `yeah-json-query.el` — any JSON file of the project answers questions by its fields
 - `yeah-events.el` — the vocabulary of the session log
 - `yeah-debug.el` — the flight recorder of signaled errors
 - `yeah-debrief.el` — the debrief: one report of what just happened
