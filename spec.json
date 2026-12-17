@@ -10184,7 +10184,7 @@
    "source": null,
    "owner": "p.b.kosov@yandex.ru",
    "risk": "medium",
-   "status": "active",
+   "status": "dormant",
    "archived": false,
    "risks": [],
    "requirements": [
@@ -11304,6 +11304,31 @@
    "falsifier": "a python one-liner behind a command separator is not counted as reading: the compound command crosses the streak of the run without a refusal, exactly as the twenty-three calls of 2026-12-16 did",
    "register": "fact",
    "control": "sed -i '1367s/yeah-turn--python-one-liner-regexp/yeah-turn--reading-command-regexp/' lib/yeah-turn.el",
+   "waiver": null
+  },
+  {
+   "id": "json-query-answers-by-fields-of-any-json-file",
+   "text": "The tool `json-query' answers questions about any JSON file of the project by its fields: a dot path walks objects and arrays (schema_version, claims[].id, claims[0].text), a filter keeps the elements whose JSON mentions a substring, a select projects a sub-path of every kept element, and the answer is bounded in elements and in characters. The live session of 2026-12-17 (session-2-61c28a) spent thirty-one python heredocs reading fields of spec.json that `journal-query' could not reach; this tool answers the same questions in one call, without the shell.",
+   "scope": [
+    "lib/yeah-json-query.el",
+    "lib/yeah-builtins.el",
+    "tests/unit/test-yeah-json-query.el"
+   ],
+   "source": null,
+   "owner": "p.b.kosov@yandex.ru",
+   "risk": "medium",
+   "status": "active",
+   "archived": false,
+   "risks": [],
+   "requirements": [
+    {
+     "kind": "verifier",
+     "spec": "./scripts/dev ert tests/unit/test-yeah-json-query.el"
+    }
+   ],
+   "falsifier": "a query for a field or an array of a JSON file answers nothing or the wrong elements, or the words of the elements arrive as replacement characters, or the answer is unbounded",
+   "register": "fact",
+   "control": "sed -i '130s/yeah-json-query--ref v key/ignore v/' lib/yeah-json-query.el",
    "waiver": null
   }
  ]
