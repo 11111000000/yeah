@@ -11229,7 +11229,7 @@
    ],
    "falsifier": "a supervised child that never called finish ends completed, or a child that called finish ends failed",
    "register": "fact",
-   "control": "sed -i 's/(defcustom yeah-subagent-max-nudges 3/(defcustom yeah-subagent-max-nudges 0/' lib/yeah-subagent.el",
+   "control": "sed -i 's/(yeah-subagent-max-nudges 3)/(yeah-subagent-max-nudges 0)/' tests/unit/test-yeah-subagent.el",
    "waiver": null
   },
   {
