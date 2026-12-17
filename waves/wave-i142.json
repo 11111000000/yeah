@@ -1,0 +1,24 @@
+{
+  "id": "wave-i142",
+  "title": "the stop of the service knows its own home",
+  "intent": "The kill of the fixed-point series run had a wrong name. Wave i141 blamed the tree-stop of the pilot; the truth is smaller and older: scripts/service-stop signalled EVERY process whose command line named the service, whatever its data home -- so the merge-stop check of the gate, stopping its fake home, killed the hand-raised service of the run (and, all day, every service that happened to live while a gate ran; the marker even matched the shell of a reader who only mentioned it). The stop now knows its own home: it walks the matching processes, reads the data home each one serves from its environment, and signals only the processes of the home it was asked to stop -- a service of another home, alive under the same marker, survives. The check holds the new law: its fake service carries the fake home in its environment, a decoy of another home stands through the stop of the settled turn, and the control that makes the home comparison always-true kills the decoy and turns the check red. The commitment of i141 closes: the tree-stop was innocent, the gate may live inside the service, and the next agent task may say gate-fast again.",
+  "touches": [
+    "scripts/service-stop",
+    "tests/checks/check-the-merge-stop-refuses-a-live-turn.sh",
+    "spec.json",
+    "waves/wave-i142.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-merge-stop-refuses-a-live-turn.sh",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [
+    "the-merge-stop-refuses-a-live-turn"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the stop could miss a service that hides its home. The answer: the environment of the process names the home the service itself reads, and a process whose environment cannot be read is a process of nobody -- the stop tries it and the kernel answers; the check holds both sides of the law with real processes. The second objection: the marker in a command line still matches a reader's shell. The answer: the reader's shell does not carry the data home in its environment, so the stop of a real home never reaches it -- the reproduction of the defect killed the very shell that mentioned the marker, and the fixed stop leaves it standing. The third objection: i141's diagnosis was wrong and the wave said so in its commitment. The answer: this wave corrects the record out loud -- the tree-stop was innocent, and the commitment of i141 is closed by the truth, not by the first guess.",
+  "refuted_by": "the stop kills a service of another data home, or misses the live turn and kills through it, or names a settled turn as live, or the control stops biting",
+  "note": "Measurements. The check: green in 0.59 s without the fix -- the decoy survived; red under the control in 1.18 s -- the sed that makes the home comparison always-true kills the decoy and the check answers 'the stop killed a service of another data home'; the restore is green. The reproduction before the fix: a decoy of another home died to a foreign stop, and the marker in the command line of the probing shell killed the shell itself. The unit suite: 844 of 844. The byte-compilation: clean. The claim's text, control and falsifier now name the scoping; no new claim -- the subject is the same stop, and the budget stays at fifty.",
+  "made_by": "codex"
+}

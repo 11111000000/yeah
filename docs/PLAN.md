@@ -1852,3 +1852,33 @@ to the message channel -- red).  To hold the map budget of 50, the
 stable low-risk claim `the-version-has-one-source` went dormant (the
 weekly full run keeps it; the precedent of the sidebar claim of
 2026-12-14).  Wave record: `waves/wave-i123.json`.
+
+**Wave i139 — closed on 2026-12-17.**  The installer of the attached
+placement on the stock Emacs application for Android:
+`install/yeah-android-fetch.el` is one file without git, tar or curl --
+the person downloads it alone, loads it with `M-x load-file`, runs
+`M-x yeah-android-fetch`, and the 115 pinned raw files (yeah of this
+branch: 88; gptel v0.9.9.6: 18; compat 30.1.0.0: 8; transient
+v0.9.4: 1) travel over the built-in HTTP of Emacs, with
+`init-android.el` written beside the tree.  A lost file answers
+`yeah-android-fetch-failed`, never a false success; the two facts the
+device decides (subprocess support, TLS) are the probes of
+`M-x yeah-android-fetch-probe` and the reading of
+`docs/ANDROID-ATTACHED-RUN.md` -- they remain unrun on a device, and
+the claim does not name them.  Claim:
+`android-fetch-installs-without-git-tar-or-curl` -- verifier
+`./scripts/dev check
+tests/checks/check-android-fetch-installs-without-git-tar-or-curl.el`,
+control `sed -i 's|lib/yeah\.el"|lib/yeah-NOPE.el"|'
+install/yeah-android-fetch.el` (the coverage, the fetch child and the
+load child answer red together -- bitten 2026-12-17).  Wave record:
+`waves/wave-i139.json`.
+
+**Wave i140 — closed on 2026-12-17.**  The first live run of i139 on the
+stock Android application died at `void-function gptel-make-openai`:
+the constructor and `gptel-request` travel through package autoload
+cookies, which a raw load-path layout never processes.  The generated
+`init-android.el` now generates and loads `gptel/gptel-autoloads.el`
+once, and the check holds the generated snippet to that contract by
+content (control: remove `loaddefs-generate` from the installer --
+red).  Wave record: `waves/wave-i140.json`.

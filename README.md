@@ -99,6 +99,12 @@ emacs -Q --batch -l install/yeah-bootstrap.el
 Then point gptel at a backend and a model through your own Emacs mechanism,
 run `M-x yeah-doctor`, and start with `M-x yeah`.
 
+On the Emacs application for Android -- no git, no tar, no curl: download
+[install/yeah-android-fetch.el](install/yeah-android-fetch.el) into a
+directory the application reads, load it with `M-x load-file`, and run
+`M-x yeah-android-fetch`.  The analysis of the attached run:
+[docs/ANDROID-ATTACHED-RUN.md](docs/ANDROID-ATTACHED-RUN.md).
+
 ## Your own tools
 
 The service Emacs is clean, and your extension point is the one file it

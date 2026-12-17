@@ -1,0 +1,22 @@
+{
+  "id": "wave-i139",
+  "title": "the agent closes a plan task itself: bench/manifest.el",
+  "intent": "The fixed point ran whole. A task from docs/PLAN.md -- §18, sequence T1, the uncovered surface of the map -- was handed to the agent through agent-task.el, the driver of the road, on the account and the model the owner named (zai_3, glm-5.3-flash, the owner's decision of 2026-12-17 after the quota of zai_2). The agent worked alone in its own worktree on its own branch for 393 seconds: it read bench/manifest.el and the plan, wrote tests/checks/check-bench-manifest-names-real-tasks.el in the style of the tree, added the claim the-bench-manifest-names-real-tasks to spec.json with a control, proved the control bites, ran the byte-compilation, and finished with a delivered answer. The claim holds: every :directory of parity-set-v3 exists under bench/tasks and carries the executable check.sh its :check names. The wave is the agent's own work; the orchestrator only verified it by hand, rotated the budget, and carries it into main.",
+  "touches": [
+    "tests/checks/check-bench-manifest-names-real-tasks.el",
+    "spec.json",
+    "waves/wave-i139.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-bench-manifest-names-real-tasks.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [
+    "the-bench-manifest-names-real-tasks"
+  ],
+  "commitment": [],
+  "objection": "The first objection: a flash model wrote a claim into the standing spec. The answer: the orchestrator re-ran the check, re-applied the control, and re-ran the byte-compilation by hand before the merge -- every verdict above is the orchestrator's own run, not the agent's word. The second objection: the budget of the active claims grew past fifty again. The answer: two settled debrief refinements went dormant, the rotation the waves have used since i132. The third objection: the agent's answer leaked table markup and lost its first letter. The answer: the work is judged by the journal and the diff, and the delivery roughness is the known open surface of the from-thinking road, not of this claim.",
+  "refuted_by": "a task of parity-set-v3 names a directory that does not exist, or a task without its executable check.sh, or a :check that names a judge other than the check.sh of its own directory, or the control stops biting",
+  "note": "Measurements. The run (session-1-50a6e0, journal at ~/.local/share/yeah, model zai_3/glm-5.3-flash, the owner's account decision): 134 tool calls -- 75 bash, 20 read, 8 edit, 6 grep, 10 todo, 3 glob, 3 manual, and the finish ladder; 84 permissions allowed, 6 tool-ends refused; 2 bash calls named python (the agent validated its JSON with python3 -m json.tool twice -- the drift the waves fight, two calls, not thirty-one); input 51928, output 18341 tokens; wall 393 seconds; final state completed. The orchestrator's independent verification: the check green in 221 ms; the control red with 'read-answer: :check \"bash ./check.sh\" names no check.sh in \"bench/tasks/read-answe\"'; the restore green; byte-compile clean; spec.json valid; active claims back to fifty after the rotation.",
+  "made_by": "the agent of session-1-50a6e0, verified and carried by codex"
+}

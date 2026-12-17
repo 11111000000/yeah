@@ -1,0 +1,26 @@
+{
+  "id": "wave-i137",
+  "title": "the driver of the fixed point rides one platform: Elisp",
+  "intent": "scripts/agent-task was the last python program of the tree: 154 lines of interpreter for the road of the fixed point -- a task handed to the live agent over the ACP socket, the connection held while the chain of micro-runs settles, the metrics printed for the quality measurement. The kernel it drives is Emacs, the wire is line-delimited JSON, and Emacs reads and writes that natively. The wave rewrites the driver as scripts/agent-task.el: the same handshake (initialize, session/new, session/prompt), the same permission answer (the first option, or proceed_once), the same waiting (the event loop of the process, not a sleep), the same summary and the same exit codes (0 answered, 2 wire or arguments, 3 timeout). The check is rewritten with it: its old fake server was a python program inside a python-format string inside an Elisp file -- a string that broke the reader of the check itself, and the claim sat dormant on a red check. The fake server is one `make-network-process' in the Emacs that runs the check, and the claim is active again.",
+  "touches": [
+    "scripts/agent-task",
+    "scripts/agent-task.el",
+    "tests/checks/check-the-agent-task-cli.el",
+    "spec.json",
+    "ELISP_BEST_PRACTICES.md",
+    "waves/wave-i137.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-agent-task-cli.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [
+    "the-agent-task-cli-speaks-the-wire-of-the-service"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the invocation is longer now -- `emacs -Q --batch -l scripts/agent-task.el --' against a shebang. The answer: a shebang would pin /usr/bin/emacs, which this NixOS host does not have; the platform is found on PATH, the road is driven from the tree, and the driver names its own interpreter honestly. The second objection: the python reader ran in a thread while the main loop slept. The answer: the Elisp filter IS the reader, woken by the process output itself -- `accept-process-output' waits for exactly the event the python thread polled for, and the driver holds no sleep. The third objection: a whole driver rewritten for one platform is a ceremony for one file. The answer: it was the last file -- the tree of scripts and checks names no python interpreter now, and the agent that reads the tree copies what the tree does.",
+  "refuted_by": "the CLI fails the handshake of a speaking server, loses the answer, or its summary carries no metrics of the run, or a python file returns to the tree",
+  "note": "Measurements. The check: green in 0.61 s -- INIT, SESSION, MSG and SUMMARY against the Elisp fake server, and the CLI answers exit 0. The direct run against a standing server: INIT agent={\"name\":\"yeah\",\"version\":\"0.1.0\"}, SESSION session-cli-check, MSG the agent answered the plan task, SUMMARY session=session-cli-check updates=1 kinds=[agent_message_chunk] perms=0 wall=0s task=16 chars, exit 0. The control (the sed that renames :method \"initialize\" to \"initialize-x\" in the Elisp) turns the check red -- the wire refuses the unknown method and the run ends without its summary. The unit suite: 842 of 842 green. The byte-compilation: clean. The python count of scripts/ and tests/checks/: zero. The rewrite met two traps: the accepted connection carries no buffer of its own (ELISP §11.37, the filter owns its wire buffer by name), and the old check's python string had broken its own reader -- the claim sat dormant on a red check and is active and green now.",
+  "made_by": "codex"
+}

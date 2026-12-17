@@ -1,0 +1,27 @@
+{
+  "id": "wave-i140",
+  "title": "the two open findings of the fixed-point run",
+  "intent": "The fixed-point run of session-1-50a6e0 left two findings open, and both had one root: the road around the kernel treated its own output and its own launch as things to mangle by hand. The driver of the road flattened every line break of the answer into the separator ' | ' -- a habit carried from its python years -- so a clean multi-line answer in the journal read as a broken table in the driver's output; the driver now prints the answer as it arrived, newlines and all. And the debug printer of the plugin answered only with the stdio form, so a hand-raised service had to be assembled by editing the form itself; the printer now names both roads -- without arguments the stdio server, with --socket PATH the very serve-socket form the plugin launches, and --life PATH carries the owner the service watches. The lost first letter of the run's answer is named and left where it belongs: record 904 of the journal already holds 'finish.адача' -- the provider's stream dropped the letter before the kernel ever saw it, and no cleaner of the tail can invent it back.",
+  "touches": [
+    "scripts/agent-task.el",
+    "tests/checks/check-the-agent-task-cli.el",
+    "plugin/yeah-provider/scripts/print-command.ts",
+    "tests/checks/check-print-command-prints-the-service-raise.sh",
+    "spec.json",
+    "waves/wave-i140.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-agent-task-cli.el",
+    "./scripts/dev check tests/checks/check-print-command-prints-the-service-raise.sh",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [
+    "print-command-prints-the-raise-of-the-service"
+  ],
+  "commitment": [],
+  "objection": "The first objection: a multi-line MSG breaks the one-line shape of the driver's log. The answer: the log of the fixed-point run proved the opposite shape is worse -- 'MSG … | | **Что сделано** | | 1. …' read as a broken table while the journal held clean prose; a driver that reports the answer reports its lines. The second objection: the lost 'З' is left unfixed. The answer: it was never the kernel's to fix -- the stream of the provider glued and dropped it before journalling, and a rule that invents letters would lie; the wave names the record instead. The third objection: the printer grew flags. The answer: two flags name the two things a hand raise must decide -- where the service listens and who keeps it alive -- and the check holds both.",
+  "refuted_by": "the driver flattens the line breaks of the answer again, or the socket mode of the printer prints the stdio form, or the socket and the life socket never reach the env it shows",
+  "note": "Measurements. The agent-task check: green in 0.58 s with the multi-line answer -- 'MSG the agent answered the plan task\\nwith its second line' travels whole, and the separator ' | ' appears nowhere. Its control (the renamed initialize) bites as before, red then green. The printer check: green in 0.81 s -- socket mode prints the serve-socket form with YEAH_ACP_SOCKET and YEAH_LIFE_SOCKET in the env, stdio mode keeps the stdio form; its control (the sed that swaps serviceCommand for acpCommand) answers red with 'bind: print-command must print both roads'. The budget of the active claims stays at fifty: a-silence-after-budget-refusal-names-its-budget goes dormant, the slowest check of the gate besides the suite (22.3 s in the last run). The unit suite and the byte-compilation run below.",
+  "made_by": "codex"
+}
