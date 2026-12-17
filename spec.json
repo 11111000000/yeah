@@ -10160,7 +10160,7 @@
    "source": null,
    "owner": "p.b.kosov@yandex.ru",
    "risk": "medium",
-   "status": "active",
+   "status": "dormant",
    "archived": false,
    "risks": [],
    "requirements": [
@@ -11407,13 +11407,13 @@
    "id": "the-agent-task-cli-speaks-the-wire-of-the-service",
    "text": "The road of the fixed point is a tool: scripts/agent-task hands a task from the plan to the live agent over the ACP socket of the service, answers the permission requests with the first option, holds the connection while the chain of micro-runs settles, and prints the summary the quality measurement reads (the session, the updates, the permissions, the wall clock).",
    "scope": [
-    "scripts/agent-task",
+    "scripts/agent-task.el",
     "tests/checks/check-the-agent-task-cli.el"
    ],
    "source": null,
    "owner": "p.b.kosov@yandex.ru",
    "risk": "medium",
-   "status": "dormant",
+   "status": "active",
    "archived": false,
    "risks": [],
    "requirements": [
@@ -11424,7 +11424,7 @@
    ],
    "falsifier": "the CLI fails the handshake of a speaking server, loses the answer, or its summary carries no metrics of the run",
    "register": "fact",
-   "control": "sed -i 's/\"method\": \"initialize\"/\"method\": \"initialize-x\"/' scripts/agent-task",
+   "control": "sed -i 's/:method \"initialize\"/:method \"initialize-x\"/' scripts/agent-task.el",
    "waiver": null
   }
  ]
