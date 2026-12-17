@@ -90,9 +90,13 @@
                                 (plist-get update :content) :text)
                                ""))
                      (short (substring text 0 (min 400 (length text)))))
-                (princ (format "MSG %s\n"
-                               (replace-regexp-in-string
-                                "\n" " | " short)))))
+                ;; The newlines of the answer travel as they are: a
+                ;; multi-line composition that arrives flattened into
+                ;; " | " reads as a broken table, and the fixed-point
+                ;; run of 2026-12-17 (session-1-50a6e0) looked exactly
+                ;; like that in the driver's own output while its
+                ;; journal held a clean multi-line answer.
+                (princ (format "MSG %s\n" short))))
              ((equal kind "tool_call")
               (princ (format "TOOL %s\n" (or (plist-get update :title) "")))))))
          ((equal method "session/request_permission")
