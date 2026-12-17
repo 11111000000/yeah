@@ -146,7 +146,7 @@
      :required (:from :to :reason))
     (:type "service-exit"
      :required (:reason)
-     :optional (:exit_code))
+     :optional (:exit_code :client :signal))
     (:type "session-orphaned"
      :required (:last-type)
      :optional (:last-ts :reason))
