@@ -1,0 +1,25 @@
+{
+  "id": "wave-i138",
+  "title": "the delivered answer opens its seams and drops its planning",
+  "intent": "The fixed-point run of 2026-12-17 (session-2-514de3, the very run that proved json-query) delivered its answer in fragments: the stream of the provider glued the seams where the script switched or a sentence opened -- 'sentences.Запрос', 'изменялось.The task' -- and the English planning rode the same paragraph on both sides of the Russian answer, so neither cleaner of the delivery could part them: the sentence walk of the head and the paragraph walk of the composition both saw one piece. The wave opens the seams first -- a space between a Cyrillic and a Latin letter, a space after a sentence end before an uppercase letter, while a dot between lowercase letters of one script keeps its place and the continuous road that joins mid-word keeps its word -- then mirrors the head cleaner with a tail cleaner, and relaxes the Cyrillic bar of the rest from 0.5 to 0.3, the share the live answer actually carried. The person receives the two Russian sentences the model composed, as one text.",
+  "touches": [
+    "lib/yeah-turn.el",
+    "tests/unit/test-yeah-turn-delivery-tail.el",
+    "spec.json",
+    "ELISP_BEST_PRACTICES.md",
+    "waves/wave-i138.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-turn-delivery-tail.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [
+    "the-delivered-composition-opens-its-seams"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the repair inserts a space the model never wrote. The answer: the model also never wrote the seam -- the stream dropped the whitespace, and the repair returns what the sentence said, not what the transport mangled. The second objection: a dotted identifier with an uppercase letter after the dot ('spec.Json') would part. The answer: such names do not live in this tree, while glued seams did -- twice in one live answer -- and the alternative (no repair) delivers fragments. The third objection: the tail cleaner may cut a Latin identifier the answer needs. The answer: it cuts only trailing sentences whose letters are almost purely Latin (share under 0.3) while a Cyrillic-leaning head of at least the substance threshold remains, the mirror of the head cleaner the tree already trusts.",
+  "refuted_by": "a delivered answer glues a sentence end to the next sentence without whitespace, or carries the Latin planning of its head or tail, or a dotted name of the project falls apart",
+  "note": "Measurements. The focused suite: green in 0.47 s, 7 of 7 -- the live glued text of session-2-514de3 now delivers exactly its two Russian sentences, without the English prelude and without the trailing planning, and spec.json keeps its dot. The control (the sed that turns case-fold-search back on) turns the suite red in both seam tests -- the class [A-Z] matches the lowercase j through the fold, and every dotted name falls apart; the trap is logged as ELISP §11.38. The unit suite: 844 of 844 green. The byte-compilation: clean. The budget of the active claims: fifty, the wave adds the fiftieth without a rotation.",
+  "made_by": "codex"
+}

@@ -78,6 +78,51 @@ the delivery never loses words it cannot classify."
           (should (equal (yeah-turn--composed-answer turn) raw)))
       (delete-directory root t))))
 
+(ert-deftest yeah-delivery-tail-seams-open-into-one-text ()
+  "The glued seams of the stream open into one readable text: a
+sentence end before an uppercase letter and a switch of the script
+take one space; a dot between lowercase letters of one script keeps
+its place, and the continuous road that joins mid-word keeps its word."
+  (let ((repair #'yeah-turn--repair-answer-seams))
+    (should (equal (funcall repair "two short sentences.Запрос по пути")
+                   "two short sentences. Запрос по пути"))
+    (should (equal (funcall repair "ничего не изменялось.The task asks me")
+                   "ничего не изменялось. The task asks me"))
+    (should (equal (funcall repair "назвал 450 клеймов.The task")
+                   "назвал 450 клеймов. The task"))
+    (should (equal (funcall repair "and call finish in the same turn.Оба вызова")
+                   "and call finish in the same turn. Оба вызова"))
+    ;; A dot between lowercase letters of one script is a name, not a seam.
+    (should (equal (funcall repair "read spec.json and wave-i132") "read spec.json and wave-i132"))
+    ;; Mid-word joins of one script keep their word.
+    (should (equal (funcall repair "журнал, буфер") "журнал, буфер"))
+    (should (equal (funcall repair "could be many") "could be many"))))
+
+(ert-deftest yeah-delivery-tail-live-glued-answer-arrives-clean ()
+  "The live shape of session-2-514de3 (2026-12-17): the model composed
+its answer inside the thinking, the stream glued the seams of the
+script and the sentence openings, and the English planning rode the
+same paragraph on both sides of the Russian answer.  The delivery
+opens the seams, drops the Latin planning at both ends, and the person
+receives the two Russian sentences as one text."
+  (let* ((root (make-temp-file "yeah-dtail-live-" t))
+         (session (yeah-session-open "session-dtail-live" root))
+         (turn (yeah-turn--make :session session :id "t-dtail-live"))
+         (road (concat
+                "The limit capped at 20 shown, but the metadata says \"20 of 450 elements\" — so the query named 450 claims total, showing first 20. Schema version is 7.\n\n"
+                "Answer in Russian, two short sentences.Запрос по пути spec.json назвал версию схемы — 7. Запрос `claims[].id` назвал в общей сложности 450 клеймов (показаны первые 20), ничего не изменялось.The task asks me to call json-query on spec.json with schema_version query, then claims[].id query. Both have already been done in this run. The results: schema_version is 7, and claims[].id returned \"20 of 450 elements\" — so 450 claims total."))
+         (expected "Запрос по пути spec.json назвал версию схемы — 7. Запрос `claims[].id` назвал в общей сложности 450 клеймов (показаны первые 20), ничего не изменялось."))
+    (unwind-protect
+        (progn
+          (yeah-turn--write-reasoning-seen turn road)
+          (yeah-turn--flush-reasoning turn)
+          (let ((delivered (yeah-turn--composed-answer turn)))
+            (should (equal delivered expected))
+            (should-not (string-match-p "Answer in Russian" delivered))
+            (should-not (string-match-p "The task asks me" delivered))
+            (should-not (string-match-p "claims total" delivered))))
+      (delete-directory root t))))
+
 (ert-deftest yeah-delivery-tail-cleaner-drops-planning-before-and-after-bold-answer ()
   "The live shape of session-2-b027d5 has planning on both sides of
 a bold-headed Russian composition.  The cleaner holds that middle

@@ -932,3 +932,22 @@ list
 - **Convention:** a filter of a server never reads
   `(process-buffer proc)` -- the wire of the connection is kept in a
   buffer the filter itself owns.
+
+### §11.38 — `case-fold-search` folds the classes of a regexp
+
+- **Date:** 2026-12-17 (wave i138)
+- **Symptom:** the seam repair of the delivered answer broke every
+  dotted name it was written to protect: `spec.json' became
+  `spec. json', because the class `[A-Z]' matched the lowercase `j'
+  behind the dot.
+- **Cause:** `case-fold-search' is t by default, and a character class
+  that names uppercase letters matches their lowercase twins through
+  the fold -- the class says one thing, the fold answers another.
+- **Fix:** `(let ((case-fold-search nil)) ...)` around the replacement:
+  the classes name their cases exactly, the sentence seam
+  `sentences.Запрос' still opens, and the dotted names of the project
+  keep their dots.
+- **Convention:** a regexp whose classes distinguish case binds
+  `case-fold-search' to nil around its use -- the fold is a global
+  default, and a class that relies on it silently matches more than it
+  says.
