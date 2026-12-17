@@ -1,28 +1,22 @@
 {
   "id": "wave-i139",
-  "title": "the attached placement installs itself bare: the android fetch carries 115 pinned files and writes the init lines",
-  "intent": "The owner named Android a target: the agent must launch on the stock Emacs application without the Termux Emacs, by built-in means (docs/ANDROID-ATTACHED-RUN.md). The device has no git, tar or curl, so package-vc and the bootstrap of install/yeah-bootstrap.el cannot run there; the November analysis (docs/ANDROID-INSTALL.md §5) moved the files by hand through a Termux download. The wave makes the layout a one-file installer: install/yeah-android-fetch.el carries 115 pinned raw files (yeah of this branch: 88; gptel v0.9.9.6: 18; compat 30.1.0.0: 8; transient v0.9.4: 1), fetches them over url-copy-file -- the built-in HTTP -- and writes init-android.el with the load-path lines and gptel-use-curl nil. A fetch that loses one file signals yeah-android-fetch-failed instead of a false success, and the two facts the device itself decides (subprocess support, TLS) have M-x yeah-android-fetch-probe.",
-  "made_by": "codex",
-  "claims": [
-    "android-fetch-installs-without-git-tar-or-curl"
+  "title": "the agent closes a plan task itself: bench/manifest.el",
+  "intent": "The fixed point ran whole. A task from docs/PLAN.md -- §18, sequence T1, the uncovered surface of the map -- was handed to the agent through agent-task.el, the driver of the road, on the account and the model the owner named (zai_3, glm-5.3-flash, the owner's decision of 2026-12-17 after the quota of zai_2). The agent worked alone in its own worktree on its own branch for 393 seconds: it read bench/manifest.el and the plan, wrote tests/checks/check-bench-manifest-names-real-tasks.el in the style of the tree, added the claim the-bench-manifest-names-real-tasks to spec.json with a control, proved the control bites, ran the byte-compilation, and finished with a delivered answer. The claim holds: every :directory of parity-set-v3 exists under bench/tasks and carries the executable check.sh its :check names. The wave is the agent's own work; the orchestrator only verified it by hand, rotated the budget, and carries it into main.",
+  "touches": [
+    "tests/checks/check-bench-manifest-names-real-tasks.el",
+    "spec.json",
+    "waves/wave-i139.json"
   ],
   "checks": [
-    "./scripts/dev check tests/checks/check-android-fetch-installs-without-git-tar-or-curl.el",
-    "./scripts/dev check tests/checks/check-every-check-is-bound.sh",
-    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev check tests/checks/check-bench-manifest-names-real-tasks.el",
     "./scripts/dev byte-compile-all"
   ],
-  "touches": [
-    "install/yeah-android-fetch.el",
-    "tests/checks/check-android-fetch-installs-without-git-tar-or-curl.el",
-    "spec.json",
-    "waves/wave-i139.json",
-    "docs/PLAN.md",
-    "docs/ANDROID-INSTALL.md",
-    "README.md"
+  "claims": [
+    "the-bench-manifest-names-real-tasks"
   ],
-  "objection": "The first objection: the hermetic check stubs gptel and compat as one-line features and stubs transient with the single macro the kernel needs at load time (transient-define-prefix, lib/yeah-journal.el:24), so the check proves the fetch and the layout, not the load of the real pinned sources.  The answer: the real sources are upstream material the repository must not vendor, and their load contract is the subject of the device run; what the stub makes visible is the load-time surface of the kernel itself -- a second transient form at top level fails the load step and names the new dependency.  The second objection: the file:// fixtures do not exercise TLS, the one risk the device analysis names decisive.  The answer: that is by scope -- the claim is about the fetch and the layout; TLS is a probe of the device (M-x yeah-android-fetch-probe, docs/ANDROID-ATTACHED-RUN.md §6), and unknown there is not pass.  The third objection: the yeah package pins the branch the installer ships in, not a tag, so two runs can fetch different code.  The answer: pinning a tag would separate the installer from the code it installs, and the coverage assertion -- the pinned list equals lib/ of the tree -- is what keeps the pin honest; the installer and its subject are the same revision by construction.",
-  "note": "Measurements (2026-12-17, the worktree of feat/android-pure-elisp-fetch).  The check answers green in 1.8 s: 115 files land, the tree requires gptel, compat, transient and yeah, the second fetch overwrites in place.  The control -- the sed that replaces lib/yeah.el with lib/yeah-NOPE.el in the pin -- answers red on three assertions at once (the coverage of the list, the failure of the fetch child, the failure of the load child), the file is restored and the check is green again.  The mathc add that registered the claim rewrote spec.json wholesale: the committed formatting predates the canonical output of the pinned mathc 7.4.4, and the new file differs from the merged-in one by formatting only, beside the one claim -- the canonicalizations (jq -S) without the claim carry the same sha256 on both sides, checked 2026-12-17.  The device probes (make-process, TLS) remain unrun: unknown is not pass, and the claim does not name them.",
-  "refuted_by": [],
-  "commitment": []
+  "commitment": [],
+  "objection": "The first objection: a flash model wrote a claim into the standing spec. The answer: the orchestrator re-ran the check, re-applied the control, and re-ran the byte-compilation by hand before the merge -- every verdict above is the orchestrator's own run, not the agent's word. The second objection: the budget of the active claims grew past fifty again. The answer: two settled debrief refinements went dormant, the rotation the waves have used since i132. The third objection: the agent's answer leaked table markup and lost its first letter. The answer: the work is judged by the journal and the diff, and the delivery roughness is the known open surface of the from-thinking road, not of this claim.",
+  "refuted_by": "a task of parity-set-v3 names a directory that does not exist, or a task without its executable check.sh, or a :check that names a judge other than the check.sh of its own directory, or the control stops biting",
+  "note": "Measurements. The run (session-1-50a6e0, journal at ~/.local/share/yeah, model zai_3/glm-5.3-flash, the owner's account decision): 134 tool calls -- 75 bash, 20 read, 8 edit, 6 grep, 10 todo, 3 glob, 3 manual, and the finish ladder; 84 permissions allowed, 6 tool-ends refused; 2 bash calls named python (the agent validated its JSON with python3 -m json.tool twice -- the drift the waves fight, two calls, not thirty-one); input 51928, output 18341 tokens; wall 393 seconds; final state completed. The orchestrator's independent verification: the check green in 221 ms; the control red with 'read-answer: :check \"bash ./check.sh\" names no check.sh in \"bench/tasks/read-answe\"'; the restore green; byte-compile clean; spec.json valid; active claims back to fifty after the rotation.",
+  "made_by": "the agent of session-1-50a6e0, verified and carried by codex"
 }
