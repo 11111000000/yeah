@@ -9611,7 +9611,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -10815,12 +10815,12 @@
       "id": "the-agent-task-cli-speaks-the-wire-of-the-service",
       "text": "The road of the fixed point is a tool: scripts/agent-task hands a task from the plan to the live agent over the ACP socket of the service, answers the permission requests with the first option, holds the connection while the chain of micro-runs settles, and prints the summary the quality measurement reads (the session, the updates, the permissions, the wall clock).",
       "scope": [
-        "scripts/agent-task", "tests/checks/check-the-agent-task-cli.el"
+        "scripts/agent-task.el", "tests/checks/check-the-agent-task-cli.el"
       ],
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "dormant",
+      "status": "active",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -10831,7 +10831,30 @@
       ],
       "falsifier": "the CLI fails the handshake of a speaking server, loses the answer, or its summary carries no metrics of the run",
       "register": "fact",
-      "control": "sed -i 's/\"method\": \"initialize\"/\"method\": \"initialize-x\"/' scripts/agent-task",
+      "control": "sed -i 's/:method \"initialize\"/:method \"initialize-x\"/' scripts/agent-task.el",
+      "waiver": null
+    },
+    {
+      "id": "the-delivered-composition-opens-its-seams",
+      "text": "The delivered composition of the thinking reads as one text in the language of the question: the seams of the stream -- a sentence end before an uppercase letter, a switch between Cyrillic and Latin -- open with whitespace, the Latin planning at the head and at the tail of the composition is dropped, and a dotted name of the project (spec.json, wave-i132) keeps its dot. The live session of 2026-12-17 (session-2-514de3) delivered 'sentences.Запрос' and 'изменялось.The task' with the English planning glued into the same paragraph; the answer now arrives as the two Russian sentences the model composed.",
+      "scope": [
+        "lib/yeah-turn.el", "tests/unit/test-yeah-turn-delivery-tail.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-turn-delivery-tail.el"
+        }
+      ],
+      "falsifier": "a delivered answer glues a sentence end to the next sentence without whitespace, or carries the Latin planning of its head or tail, or a dotted name of the project falls apart into two words",
+      "register": "fact",
+      "control": "sed -i 's/(let ((case-fold-search nil))/(let ((case-fold-search t))/' lib/yeah-turn.el",
       "waiver": null
     },
     {

@@ -912,3 +912,42 @@ list
 - **Convention:** a call that depends on a binding lives in the body
   of the binding form, or in a `let*` -- never in the binding list of
   a plain `let` beside the variable it reads.
+
+### §11.37 — a connection the server accepts carries no buffer
+
+- **Date:** 2026-12-17 (wave i137)
+- **Symptom:** the fake ACP server of the agent-task check spoke its
+  first line and the check died in the filter with `wrong-type-argument
+  stringp nil`: `(process-buffer proc)` answered nil for the process
+  the filter ran on.
+- **Cause:** `make-network-process` with `:server t` creates a new
+  process for every accepted connection, and that connection inherits
+  the server's filter but not its buffer -- `(process-buffer conn)` is
+  nil, and a filter that accumulates its wire in the process buffer
+  dereferences nothing.
+- **Fix:** the filter owns its accumulation buffer by name
+  (`(get-buffer-create " *agent-task-fake*")`), not by the process: a
+  check with one connection at a time needs exactly one buffer, and the
+  buffer answers even when the process does not.
+- **Convention:** a filter of a server never reads
+  `(process-buffer proc)` -- the wire of the connection is kept in a
+  buffer the filter itself owns.
+
+### §11.38 — `case-fold-search` folds the classes of a regexp
+
+- **Date:** 2026-12-17 (wave i138)
+- **Symptom:** the seam repair of the delivered answer broke every
+  dotted name it was written to protect: `spec.json' became
+  `spec. json', because the class `[A-Z]' matched the lowercase `j'
+  behind the dot.
+- **Cause:** `case-fold-search' is t by default, and a character class
+  that names uppercase letters matches their lowercase twins through
+  the fold -- the class says one thing, the fold answers another.
+- **Fix:** `(let ((case-fold-search nil)) ...)` around the replacement:
+  the classes name their cases exactly, the sentence seam
+  `sentences.Запрос' still opens, and the dotted names of the project
+  keep their dots.
+- **Convention:** a regexp whose classes distinguish case binds
+  `case-fold-search' to nil around its use -- the fold is a global
+  default, and a class that relies on it silently matches more than it
+  says.

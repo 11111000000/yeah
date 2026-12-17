@@ -1,28 +1,25 @@
 {
   "id": "wave-i138",
-  "title": "the attached placement installs itself bare: the android fetch carries 115 pinned files and writes the init lines",
-  "intent": "The owner named Android a target: the agent must launch on the stock Emacs application without the Termux Emacs, by built-in means (docs/ANDROID-ATTACHED-RUN.md). The device has no git, tar or curl, so package-vc and the bootstrap of install/yeah-bootstrap.el cannot run there; the November analysis (docs/ANDROID-INSTALL.md §5) moved the files by hand through a Termux download. The wave makes the layout a one-file installer: install/yeah-android-fetch.el carries 115 pinned raw files (yeah of this branch: 88; gptel v0.9.9.6: 18; compat 30.1.0.0: 8; transient v0.9.4: 1), fetches them over url-copy-file -- the built-in HTTP -- and writes init-android.el with the load-path lines and gptel-use-curl nil. A fetch that loses one file signals yeah-android-fetch-failed instead of a false success, and the two facts the device itself decides (subprocess support, TLS) have M-x yeah-android-fetch-probe.",
-  "made_by": "codex",
-  "claims": [
-    "android-fetch-installs-without-git-tar-or-curl"
+  "title": "the delivered answer opens its seams and drops its planning",
+  "intent": "The fixed-point run of 2026-12-17 (session-2-514de3, the very run that proved json-query) delivered its answer in fragments: the stream of the provider glued the seams where the script switched or a sentence opened -- 'sentences.Запрос', 'изменялось.The task' -- and the English planning rode the same paragraph on both sides of the Russian answer, so neither cleaner of the delivery could part them: the sentence walk of the head and the paragraph walk of the composition both saw one piece. The wave opens the seams first -- a space between a Cyrillic and a Latin letter, a space after a sentence end before an uppercase letter, while a dot between lowercase letters of one script keeps its place and the continuous road that joins mid-word keeps its word -- then mirrors the head cleaner with a tail cleaner, and relaxes the Cyrillic bar of the rest from 0.5 to 0.3, the share the live answer actually carried. The person receives the two Russian sentences the model composed, as one text.",
+  "touches": [
+    "lib/yeah-turn.el",
+    "tests/unit/test-yeah-turn-delivery-tail.el",
+    "spec.json",
+    "ELISP_BEST_PRACTICES.md",
+    "waves/wave-i138.json"
   ],
   "checks": [
-    "./scripts/dev check tests/checks/check-android-fetch-installs-without-git-tar-or-curl.el",
-    "./scripts/dev check tests/checks/check-every-check-is-bound.sh",
+    "./scripts/dev ert tests/unit/test-yeah-turn-delivery-tail.el",
     "./scripts/dev ert tests/unit/*.el",
     "./scripts/dev byte-compile-all"
   ],
-  "touches": [
-    "install/yeah-android-fetch.el",
-    "tests/checks/check-android-fetch-installs-without-git-tar-or-curl.el",
-    "spec.json",
-    "waves/wave-i138.json",
-    "docs/PLAN.md",
-    "docs/ANDROID-INSTALL.md",
-    "README.md"
+  "claims": [
+    "the-delivered-composition-opens-its-seams"
   ],
-  "objection": "The first objection: the hermetic check stubs gptel and compat as one-line features and stubs transient with the single macro the kernel needs at load time (transient-define-prefix, lib/yeah-journal.el:24), so the check proves the fetch and the layout, not the load of the real pinned sources.  The answer: the real sources are upstream material the repository must not vendor, and their load contract is the subject of the device run; what the stub makes visible is the load-time surface of the kernel itself -- a second transient form at top level fails the load step and names the new dependency.  The second objection: the file:// fixtures do not exercise TLS, the one risk the device analysis names decisive.  The answer: that is by scope -- the claim is about the fetch and the layout; TLS is a probe of the device (M-x yeah-android-fetch-probe, docs/ANDROID-ATTACHED-RUN.md §6), and unknown there is not pass.  The third objection: the yeah package pins the branch the installer ships in, not a tag, so two runs can fetch different code.  The answer: pinning a tag would separate the installer from the code it installs, and the coverage assertion -- the pinned list equals lib/ of the tree -- is what keeps the pin honest; the installer and its subject are the same revision by construction.",
-  "note": "Measurements (2026-12-17, the worktree of feat/android-pure-elisp-fetch).  The check answers green in 1.8 s: 115 files land, the tree requires gptel, compat, transient and yeah, the second fetch overwrites in place.  The control -- the sed that replaces lib/yeah.el with lib/yeah-NOPE.el in the pin -- answers red on three assertions at once (the coverage of the list, the failure of the fetch child, the failure of the load child), the file is restored and the check is green again.  The mathc add that registered the claim rewrote spec.json wholesale: the committed formatting predates the canonical output of the pinned mathc 7.4.4, and the new file differs from the old one by formatting only, beside the one claim -- the canonicalizations without the claim carry the same sha256 (c121ea5c829761a7fcc3f5eadf59df990214efe4020de6e38735d701dac05bde).  The device probes (make-process, TLS) remain unrun: unknown is not pass, and the claim does not name them.",
-  "refuted_by": [],
-  "commitment": []
+  "commitment": [],
+  "objection": "The first objection: the repair inserts a space the model never wrote. The answer: the model also never wrote the seam -- the stream dropped the whitespace, and the repair returns what the sentence said, not what the transport mangled. The second objection: a dotted identifier with an uppercase letter after the dot ('spec.Json') would part. The answer: such names do not live in this tree, while glued seams did -- twice in one live answer -- and the alternative (no repair) delivers fragments. The third objection: the tail cleaner may cut a Latin identifier the answer needs. The answer: it cuts only trailing sentences whose letters are almost purely Latin (share under 0.3) while a Cyrillic-leaning head of at least the substance threshold remains, the mirror of the head cleaner the tree already trusts.",
+  "refuted_by": "a delivered answer glues a sentence end to the next sentence without whitespace, or carries the Latin planning of its head or tail, or a dotted name of the project falls apart",
+  "note": "Measurements. The focused suite: green in 0.47 s, 7 of 7 -- the live glued text of session-2-514de3 now delivers exactly its two Russian sentences, without the English prelude and without the trailing planning, and spec.json keeps its dot. The control (the sed that turns case-fold-search back on) turns the suite red in both seam tests -- the class [A-Z] matches the lowercase j through the fold, and every dotted name falls apart; the trap is logged as ELISP §11.38. The unit suite: 844 of 844 green. The byte-compilation: clean. The budget of the active claims: fifty, the wave adds the fiftieth without a rotation.",
+  "made_by": "codex"
 }

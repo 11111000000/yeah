@@ -1853,7 +1853,7 @@ stable low-risk claim `the-version-has-one-source` went dormant (the
 weekly full run keeps it; the precedent of the sidebar claim of
 2026-12-14).  Wave record: `waves/wave-i123.json`.
 
-**Wave i138 — closed on 2026-12-17.**  The installer of the attached
+**Wave i139 — closed on 2026-12-17.**  The installer of the attached
 placement on the stock Emacs application for Android:
 `install/yeah-android-fetch.el` is one file without git, tar or curl --
 the person downloads it alone, loads it with `M-x load-file`, runs
@@ -1872,4 +1872,4 @@ tests/checks/check-android-fetch-installs-without-git-tar-or-curl.el`,
 control `sed -i 's|lib/yeah\.el"|lib/yeah-NOPE.el"|'
 install/yeah-android-fetch.el` (the coverage, the fetch child and the
 load child answer red together -- bitten 2026-12-17).  Wave record:
-`waves/wave-i138.json`.
+`waves/wave-i139.json`.

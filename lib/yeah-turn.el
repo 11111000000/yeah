@@ -2168,12 +2168,78 @@ loses words it cannot classify."
           (if (and (< share 0.3)
                    (>= (length rest)
                        (max 1 yeah-turn-delivery-min-text-chars))
-                   (>= (yeah-turn--cyrillic-share rest) 0.5))
+                   (>= (yeah-turn--cyrillic-share rest) 0.3))
               (setq cut (+ cut (match-end 0))
                     result rest)
             (setq keep-going nil)))))
     (if (> cut 0)
         (substring text cut)
+      text)))
+
+(defun yeah-turn--repair-answer-seams (text)
+  "Return TEXT with the seams of a composed answer opened.
+The live session of 2026-12-17 (session-2-514de3) delivered a thinking
+whose sentences glued where the script switched or a sentence opened:
+`sentences.Запрос', `изменялось.The', `клеймов.The task'.  The stream
+of the provider carried no whitespace at those seams, the answer read
+as fragments instead of one text, and both cleaners of the delivery --
+the sentence walk of the head and the paragraph walk of the
+composition -- could not part the planning from the answer through the
+glue.  A seam opens with one space: between a Cyrillic and a Latin
+letter, and after a sentence end before an uppercase letter or a letter
+of the other script.  A dot between lowercase letters of one script
+keeps its place (`spec.json'), and the continuous road of the provider
+that joins mid-word keeps its word: the letters of one script do not
+part."
+  ;; `case-fold-search' is bound off: the classes name their cases
+  ;; exactly, and `spec.json' keeps its dot while `sentences.Запрос'
+  ;; opens.  Without the binding the class [A-Z] matches a lowercase
+  ;; letter through the fold, and every dotted name of the project
+  ;; falls apart.
+  (let ((case-fold-search nil))
+    (replace-regexp-in-string
+     "\\([.!?…]\\)\\([А-ЯЁA-Z]\\)" "\\1 \\2"
+     (replace-regexp-in-string
+      "\\([A-Za-z][.!?…]\\)\\([А-Яа-яЁё]\\)" "\\1 \\2"
+      (replace-regexp-in-string
+       "\\([А-Яа-яЁё][.!?…]\\)\\([A-Za-z]\\)" "\\1 \\2"
+       (replace-regexp-in-string
+        "\\([А-Яа-яЁё]\\)\\([A-Za-z]\\)" "\\1 \\2"
+        (replace-regexp-in-string
+         "\\([A-Za-z]\\)\\([А-Яа-яЁё]\\)" "\\1 \\2"
+         text)))))))
+
+
+(defun yeah-turn--strip-latin-tail (text)
+  "Return TEXT without the Latin planning sentences at its tail.
+The mirror of `yeah-turn--strip-latin-head': the live session of
+2026-12-17 (session-2-514de3) ended its composition with the English
+planning that rode in the same paragraph, glued at the seams, and the
+paragraph walk could not part them.  Trailing sentences whose letters
+are mostly Latin are cut while a Cyrillic-leaning head of at least
+`yeah-turn-delivery-min-text-chars' characters remains; a text whose
+tail is not Latin planning keeps its shape."
+  (let ((cut 0)
+        (tries 0)
+        (result text)
+        (keep-going t))
+    (while (and keep-going (< tries 6))
+      (setq tries (1+ tries))
+      (if (not (string-match "[^.!?…\n]*[.!?…][ \t\n]*\\'" result))
+          (setq keep-going nil)
+        (let* ((end (match-beginning 0))
+               (sentence (substring result end))
+               (head (substring result 0 end))
+               (share (yeah-turn--cyrillic-share sentence)))
+          (if (and (< share 0.3)
+                   (>= (length head)
+                       (max 1 yeah-turn-delivery-min-text-chars))
+                   (>= (yeah-turn--cyrillic-share head) 0.3))
+              (setq cut end
+                    result head)
+            (setq keep-going nil)))))
+    (if (> cut 0)
+        (substring text 0 cut)
       text)))
 
 (defun yeah-turn--select-cyrillic-composition (text)
@@ -2252,6 +2318,10 @@ the text -- the longest run of paragraphs whose letters are mostly
 Cyrillic.  A text that has neither keeps its raw shape: the delivery
 never loses words it cannot classify."
   (let* ((text (yeah-turn--final-thinking turn skip-tool-call-id))
+         ;; The seams of the stream open first: the cleaners walk
+         ;; sentences and paragraphs, and a glued seam holds the
+         ;; planning and the answer in one piece neither can part.
+         (text (yeah-turn--repair-answer-seams text))
          ;; A block that opens mid-sentence opens on a fragment of the
          ;; road the reset cut: the head is dropped at the first
          ;; sentence boundary inside the block, and the cut never takes
@@ -2285,8 +2355,9 @@ never loses words it cannot classify."
   ;; selector holds the strongest Cyrillic run, carries a bold or
   ;; heading anchor back into the answer, and drops planning on either
   ;; side.
-  (yeah-turn--strip-latin-head
-   (yeah-turn--select-cyrillic-composition answer))))
+  (yeah-turn--strip-latin-tail
+   (yeah-turn--strip-latin-head
+    (yeah-turn--select-cyrillic-composition answer)))))
 
 (defun yeah-turn--thinking-bottom-p (turn)
   "Return non-nil when TURN can end with its thinking delivered.
