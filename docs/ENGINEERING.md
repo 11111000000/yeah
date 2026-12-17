@@ -50,6 +50,17 @@ Emacs, ERT, `scripts/dev` and math-coding are development tools. Nix and the
 versions; a local incompatible `mathc` is reported as a tooling failure, not
 interpreted as a passing map.
 
+The pinned development environment is `flake.nix`: two inputs (one release of
+nixpkgs, the math-coding repository), Emacs 30.2, node 22 of the plugin gate,
+git and the plain shell tools the scripts name. `nix develop` opens it,
+`nix develop .#checks` adds the tools of the pixel checks and the
+diagrams, and `nix run .#map`, `nix run .#gate-fast` and `nix run .#gate` run
+the method with the pinned tools. The flake is a developer convenience and a
+reproducibility record: nothing in `lib/` reads it, and a user installs Yeah
+with Emacs alone. A new external tool enters the project only through this
+flake, with a reason in this file; a tool that cannot justify itself does not
+enter.
+
 Research clones under `../emacs-agents-research/` are references, not runtime
 sources or dependencies. Never load code from that directory in Yeah.
 

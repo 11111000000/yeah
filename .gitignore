@@ -10,6 +10,8 @@ build/
 dist/
 _target/
 .math/
+result
+result-*
 bench/results/
 tests/artifacts/
 plugin/*/node_modules
