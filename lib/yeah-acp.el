@@ -177,7 +177,15 @@ the journal reads the kernel of the registration that changed it."
       (when (equal "kernel" (plist-get record :type))
         (setq last record)))
     (unless (and last (equal digest (plist-get last :digest)))
-      (apply #'yeah-events-write session "kernel" yeah-acp--kernel-stamp))))
+      (apply #'yeah-events-write session "kernel"
+             ;; The client of the session rides the kernel record: the
+             ;; id of the orchestrator's agent is the word a reader of
+             ;; the journal greps first (the recommendation of the
+             ;; transport incident of 2026-12-14).
+             (if yeah-acp--client-id
+                 (plist-put (copy-sequence yeah-acp--kernel-stamp)
+                            :client yeah-acp--client-id)
+               yeah-acp--kernel-stamp)))))
 
 (defvar yeah-acp--pending-permissions (make-hash-table :test 'equal)
   "Map permission request ids to the question they ask.
@@ -461,6 +469,22 @@ comes back carries the scope it named."
 
 (defvar yeah-acp--counter 0
   "Monotonic counter for generated identifiers.")
+
+(defun yeah-acp--request-client (request)
+  "Return the id of the client that sent the session/new REQUEST.
+The wire may carry it in `_meta' (the orchestrator names the agent it
+serves); nil when the wire carries none, and the environment of the
+launch answers instead."
+  (let ((meta (plist-get request :_meta)))
+    (or (plist-get meta :agentId)
+        (plist-get meta :agent_id)
+        (plist-get meta :clientId)
+        (plist-get meta :client_id))))
+
+(defvar yeah-acp--client-id nil
+  "The id of the client this server serves, as the launch named it.
+The journal of every session carries it, and the death of the service
+names it: the recommendation of the transport incident of 2026-12-14.")
 
 (defvar yeah-acp--transport nil
   "Optional model transport used by the ACP server.")
@@ -1653,6 +1677,14 @@ servers did not answer is not opened at all."
                  session cwd
                  (yeah-session-mcp-tools clients)
                  (yeah-session-mcp-names (plist-get request :mcpServers)))))
+    (let ((client (or (yeah-acp--request-client request)
+                      yeah-acp--client-id)))
+      (when client
+        ;; The recommendation of the transport incident of 2026-12-14:
+        ;; the journal names the client that opened the session, so the
+        ;; id of the orchestrator's agent greps straight to the kernel
+        ;; journal of the session it served.
+        (yeah-events-write session "session-client" :client client)))
     (plist-put state :mcp-clients clients)
     (list :sessionId (plist-get session :id)
           :modes (yeah-acp--mode-state yeah-acp--default-mode)
@@ -2369,7 +2401,14 @@ gone with it.  Without LIFE the server takes the socket that its owner
 named in YEAH_LIFE_SOCKET, and without that it ends the way it always
 ended -- when its last session is closed."
   (setq yeah-acp--transport transport
-        yeah-acp--answerer answerer)
+        yeah-acp--answerer answerer
+        ;; The id of the client this server serves: the launch of the
+        ;; owner passes it in the environment (the plugin of the
+        ;; orchestrator names the agent it serves), and the journal
+        ;; carries it -- the recommendation of the transport incident
+        ;; of 2026-12-14: a Paseo agent id that never reached the
+        ;; kernel journal was the id nobody could correlate.
+        yeah-acp--client-id (getenv "YEAH_ACP_CLIENT_ID"))
   (yeah-session-sweep-orphaned)
   (let* ((life (or life (yeah-life-inherited-path)))
          (watch (and life (yeah-life-socket-connect life))))
@@ -2429,11 +2468,14 @@ leaves its word too, with the count of the sessions it held."
                    (push session sessions)))
                yeah-acp--sessions)
       (ignore-errors
-        (yeah-service-log-exit reason (list :sessions-open (length sessions))))
+        (yeah-service-log-exit reason (list :sessions-open (length sessions)
+                                            :client yeah-acp--client-id)))
       (dolist (session sessions)
         (ignore-errors (yeah-exit-writer-close-runs session))
         (ignore-errors
-          (yeah-events-write session "service-exit" :reason reason))))))
+          (yeah-events-write session "service-exit"
+                             :reason reason
+                             :client yeah-acp--client-id))))))
 
 (add-hook 'kill-emacs-hook
           #'yeah-acp--announce-killed-exit)

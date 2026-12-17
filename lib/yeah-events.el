@@ -39,6 +39,8 @@
   '((:type "header"
      :required (:session_id :timestamp)
      :optional (:journal_path :cwd))
+    (:type "session-client"
+     :required (:client))
     (:type "user-message"
      :required (:payload))
     (:type "turn-start"

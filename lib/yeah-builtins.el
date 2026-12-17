@@ -52,6 +52,11 @@ The dump is the kernel's own action: the model passes the path with a
 two-line summary instead of the content, and the next micro-run reads
 the file the kernel is known to have written.")
 
+(defconst yeah-handoff--pointer-limit 300
+  "The characters the kernel's state pointer may carry.
+The pointer names the file the kernel wrote and the one-line road to
+it; the next micro-run reads the file with the tools it has.")
+
 (defconst yeah-handoff--summary-limit 2048
   "Maximum characters of the summary of a handoff.")
 
@@ -109,6 +114,17 @@ that lets a run learn the cuts before it spends its exit."
     (signal 'user-error
             (list (format "yeah-handoff: this call repeats the previous handoff of this run byte for byte -- the same arguments cannot settle twice; change the content%s"
                           (or (yeah-handoff--state-pointer state) "")))))
+  ;; The owner decided on 2026-12-17 (docs/PLAN.md §18.5) that an
+  ;; oversized state is compacted by the kernel BEFORE the refusal: the
+  ;; full state goes into a file the kernel wrote, and the field the
+  ;; next micro-run reads becomes the pointer to it -- the handoff
+  ;; settles instead of spending its nudges on a field no trimming
+  ;; fits.  The pointer is the kernel's own writing; the model that
+  ;; promised a file it never wrote was the gap the live run of
+  ;; 2026-12-16 16:32 UTC paid for.
+  (when (and (stringp state)
+             (> (length state) yeah-handoff--state-limit))
+    (setq state (car (yeah-handoff--compact-state state))))
   (let ((violations nil))
     (dolist (spec `((summary ,summary ,yeah-handoff--summary-limit)
                     (next_step ,next_step ,yeah-handoff--next-step-limit)
@@ -142,14 +158,30 @@ that lets a run learn the cuts before it spends its exit."
         "the handoff would settle: OK"
       "The run handed its task to the next micro-run.")))
 
+(defun yeah-handoff--compact-state (state)
+  "Compact an oversized handoff STATE and return (POINTER . PATH).
+The full state is written to a file the kernel owns, and the pointer
+names that file with the one-line road to it: the field the next
+micro-run reads carries a path the kernel wrote, never a path the
+model promised."
+  (let ((path (yeah-handoff--dump-state state))
+        (pointer (format "The full state of this handoff (%d characters) was saved by the kernel to %s -- read it with the read tool and continue from it."
+                         (length state)
+                         (yeah-handoff--dump-path state))))
+    (cons pointer path)))
+
+(defun yeah-handoff--dump-path (state)
+  "Return the path the dump of STATE travels to."
+  (format "%s/yeah-handoff-state-%d-%d.txt"
+          yeah-handoff--dump-directory
+          (emacs-pid)
+          (floor (float-time))))
+
 (defun yeah-handoff--dump-state (state)
   "Save an oversized handoff STATE to a file and return the path.
 The file is the kernel's work, not the model's promise: a path the
 error names is a path the kernel wrote."
-  (let ((path (format "%s/yeah-handoff-state-%d-%d.txt"
-                      yeah-handoff--dump-directory
-                      (emacs-pid)
-                      (floor (float-time)))))
+  (let ((path (yeah-handoff--dump-path state)))
     (with-temp-buffer
       (insert state)
       (write-region (point-min) (point-max) path nil 'no-message))

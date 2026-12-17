@@ -9755,7 +9755,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -9803,7 +9803,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -9827,7 +9827,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -9948,7 +9948,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -10258,7 +10258,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "high",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -10282,7 +10282,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "high",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -10557,6 +10557,140 @@
       "falsifier": "the prompt names a stray threshold no defcustom of the kernel keeps, or the defcustom changes and the prompt does not follow",
       "register": "fact",
       "control": "sed -i 's/(format yeah-discipline-self-template/(format yeah-discipline-question/' lib/yeah-disciplines.el",
+      "waiver": null
+    },
+    {
+      "id": "the-four-disciplines-have-distinct-openings",
+      "text": "The four discipline blocks a session hears before its conventions are four texts with four openings -- the journal discipline, the answer discipline, the self-knowledge of the runtime and the discipline of one question -- and no refactor fuses two of them silently: a control that swaps one block for another must swap something that differs, which is what the control of the live-threshold claim needs.",
+      "scope": [
+        "lib/yeah-disciplines.el",
+        "tests/checks/check-the-four-disciplines-have-distinct-openings.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-four-disciplines-have-distinct-openings.el"
+        }
+      ],
+      "falsifier": "two discipline blocks open with the same words, or one of them opens with words that belong to another",
+      "register": "fact",
+      "control": "sed -i 's/(defconst yeah-discipline-question/(defconst yeah-discipline-self-template/' lib/yeah-disciplines.el",
+      "waiver": null
+    },
+    {
+      "id": "an-oversized-handoff-state-is-compacted-into-a-pointer",
+      "text": "An oversized state of a handoff is compacted by the kernel before the refusal: the full state goes into a file the kernel wrote, the field the next micro-run reads becomes the pointer to it, and the handoff settles -- the owner decided on 2026-12-17 that the run must not spend its nudges on a field no trimming fits.",
+      "scope": [
+        "lib/yeah-builtins.el", "tests/unit/test-yeah-turn-handoff.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-turn-handoff.el"
+        }
+      ],
+      "falsifier": "an oversized state refuses instead of compacting into a pointer, or the pointer names a file the kernel did not write",
+      "register": "fact",
+      "control": "sed -i 's/(car (yeah-handoff--compact-state state))/(state)/' lib/yeah-builtins.el",
+      "waiver": null
+    },
+    {
+      "id": "the-delivery-reserve-keeps-the-answer-funded",
+      "text": "The delivery reserve of the output budget: the work of the run -- every tool batch that is not finish or handoff -- stands on the work line, which is the budget minus the share the owner set (20%) with the floor of 4096 tokens, and the tokens behind the line belong to the delivery; a finish or handoff batch is measured against the full budget, and a fraction of zero restores the road the kernel owned before.",
+      "scope": [ "lib/yeah-turn.el", "tests/unit/test-yeah-turn-reserve.el" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-turn-reserve.el"
+        }
+      ],
+      "falsifier": "a work batch past the work line runs instead of being refused, or an exit batch is refused while the budget still carries the delivery",
+      "register": "fact",
+      "control": "sed -i 's/yeah-turn-output-delivery-reserve-fraction 0.2/yeah-turn-output-delivery-reserve-fraction 0/' lib/yeah-turn.el",
+      "waiver": null
+    },
+    {
+      "id": "a-supervised-child-without-finish-is-a-failed-child",
+      "text": "A supervised child of a delegation that never called finish ends as a failed child -- the owner decided on 2026-12-17 that the child carries the same supervision the parent carries -- and a child with no supervision budget keeps the contract of waves 35-37: the record of the child names the road (the child ended without calling finish) instead of the answer it never delivered.",
+      "scope": [ "lib/yeah-subagent.el", "tests/unit/test-yeah-subagent.el" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-subagent.el"
+        }
+      ],
+      "falsifier": "a supervised child that never called finish ends completed, or a child that called finish ends failed",
+      "register": "fact",
+      "control": "sed -i 's/(defcustom yeah-subagent-max-nudges 3/(defcustom yeah-subagent-max-nudges 0/' lib/yeah-subagent.el",
+      "waiver": null
+    },
+    {
+      "id": "the-wire-carries-the-timestamp-of-an-update",
+      "text": "Every session/update on the wire carries the wall clock of the moment it left the kernel: the field is additive, and a client may show when a chunk arrived without asking the journal -- the owner decided on 2026-12-17 that the wire grows this field.",
+      "scope": [ "lib/yeah-acp.el", "tests/unit/test-yeah-acp-timestamp.el" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-acp-timestamp.el"
+        }
+      ],
+      "falsifier": "an update travels without its timestamp, or the timestamp is not an ISO-8601 UTC moment",
+      "register": "fact",
+      "control": "sed -i '/format-time-string \"%Y-%m-%dT%H:%M:%SZ\" nil t)/d' lib/yeah-acp.el",
+      "waiver": null
+    },
+    {
+      "id": "the-journal-names-the-client-of-the-session",
+      "text": "The journal of a session names the client that opened it: the id of the orchestrator's agent travels in the kernel record and in the session-client record of the session, and the death of the service names its clients in the service log -- the recommendation of the transport incident of 2026-12-14.",
+      "scope": [
+        "lib/yeah-acp.el", "lib/yeah-service-log.el", "lib/yeah-events.el",
+        "tests/unit/test-yeah-acp-client-id.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-acp-client-id.el"
+        }
+      ],
+      "falsifier": "the kernel record and the service log carry no client id although the launch named one, or the journal holds a session-client record the vocabulary does not know",
+      "register": "fact",
+      "control": "sed -i 's/(when-let\\* ((client (plist-get extra :client)))/(when nil)/' lib/yeah-service-log.el",
       "waiver": null
     }
   ]

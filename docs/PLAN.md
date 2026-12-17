@@ -971,8 +971,10 @@ What stays open on this report:
   what stays open is the live screen the number is owed to;
 - the incremental projection: the refresh of wave i89 skips the idle
   burn, but a real change still rebuilds the view from all records --
-  the 0.7 s per pass is the number that decides whether that wave is
-  owed;
+  **measured on 2026-12-17** (`emacs -Q --batch -L lib -l
+  bench/measure-projection.el`, the 4422-record journal of
+  session-2-61c28a): the median pass answers 0.170 s (best 0.161 s) --
+  under the 0.7 s line, so the wave is not owed by this number;
 - the double `call finish` the person read was the echo of the model,
   not a second nudge -- the ladder of waves i83-i85 already bounds the
   road; the bench task `read-large-diff` of `parity-set-v3` carries the
@@ -1560,6 +1562,49 @@ before that, and the two facts are recorded in the revision 4 of
 None of these may be decided by an agent.  Each of them is recorded with
 `mathc record` when a person decides it, and not by an edit of the code.
 
+**The decisions of 2026-12-17 (az, the choice form over the six
+findings and the open work):**
+
+- The reliability plan (`docs/plan-2026-12-16-reliability.md`) is
+  merged into this file as history: П1 (the debrief file) is
+  implemented (e45c7f6), П2 (turn-end on every terminal) was refuted
+  by the code and confirmed by the journals, П3 (the restart after the
+  release) is done and the kernel stamp names the running release, П4
+  (the delivery metric) is measured -- three live runs answered
+  completed with one nudge each (2026-12-17, `tests/live/
+  live-answer-delivery.el`); the plan's own critical check stands.
+- The delivery reserve of the output budget: the share of 20% with the
+  floor of 4096 tokens -- implemented (§18.5).
+- A supervised child of a delegation that never called `finish' ends
+  as a failed child; a child with no supervision budget keeps the
+  contract of waves 35–37 -- implemented (§18.5).
+- The answer of a run does not have to travel through `finish` when
+  the run delivered its words: the check of the task is the arbiter,
+  and the state of a run is not a proof that the instructions of the
+  task were followed -- the contract stands as waves i75/i96/i110
+  drew it.
+- The shape "a run whose model answered with an empty message" is a
+  run that was never measured, not a failure of the agent: the rows of
+  such runs in `docs/LIVE-EVIDENCE.md` and in every future pilot are
+  read as unmeasured, and the parity sums count only measured rows.
+- Every `session/update` on the wire carries the wall clock of the
+  moment it left the kernel (`timestamp`, additive) -- implemented
+  (21e5921).
+- An oversized state of a handoff is compacted by the kernel into a
+  pointer to the file the kernel wrote, and the handoff settles --
+  implemented (this wave); the state field's contract grows the
+  kernel-written pointer as its legal content.
+- The client of a session (the id of the orchestrator's agent) rides
+  the kernel record and the service log -- implemented (this wave);
+  the plugin pass-through of the per-agent id is the open remainder
+  (the kernel reads the environment and the `_meta` of the wire
+  today).
+- The release v0.14.3 is authorized: the tag and the push of the main
+  follow this wave's gate.
+- Deferred by the owner: the redraw of `site/assets/og.png` (design
+  work), the stability of `paseo logs` after a restart of the daemon
+  (the recommendation 4 of the transport incident of 2026-12-14).
+
 **Open since 2026-12-08 (the visual follow-ups):**
 
 - The promotion of `/benchmark/` to its own page — decided by the owner on
@@ -1651,14 +1696,27 @@ wave of that plan takes them, and no agent may take them either.
   The bottom of the delivery ladder (wave i96) already delivers the
   answer over such an overshoot; whether the kernel also reserves a
   share of the budget for the delivery -- and what fraction and floor
-  -- is the owner's decision.  **Open** (§18.5).
+  -- is the owner's decision.  **Decided on 2026-12-17 (az): the
+  kernel reserves the share of 20% of the output budget for the
+  delivery, with the floor of 4096 tokens -- the work of the run
+  stands on the work line (`yeah-turn--work-budget`), and the tokens
+  behind it belong to the delivery; the fraction of zero restores the
+  road the kernel owned before.  Implemented with
+  `tests/checks/check-...` bound to the claim
+  `the-delivery-reserve-keeps-the-answer-funded` (§17.1).  (§18.5)
 - The budget of the completion supervision of a child of a delegation.  The
   default of the kernel is positive since wave 39, and the default of the child
   is still zero: a child that only talks and never calls `finish` ends as a
   completed child today.  The wave did not change the default of the child,
   because the claims of the delegation (§17.1) do not say that a child that
   never finishes is a failed child, and a silent change of that meaning would
-  make the claims of wave 35–37 untrue.  **Open** (§18.5).
+  make the claims of wave 35–37 untrue.  **Decided on 2026-12-17
+  (az): the child carries the parent's supervision, and a supervised
+  child that never called `finish' ends as a failed child; a child
+  with no supervision budget keeps the contract of waves 35–37.
+  Implemented in `yeah-subagent--finish` and
+  `yeah-subagent-max-nudges` (the default is the parent's three).**
+  (§18.5).
 
 ### 17.3 The order, if the owner says nothing
 

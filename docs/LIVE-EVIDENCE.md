@@ -5004,3 +5004,24 @@ journal is `live-quota-fallback-v9` in the project data home.  The
 infrastructure finding is recorded, not fixed here: systemd-resolved
 on the host is unstable and needs the owner's attention outside this
 repository.
+
+
+## The delivery metric of the reliability plan, measured live (2026-12-17)
+
+The П4 metric of the reliability plan of 2026-12-16 asked whether a
+session recovers its answer in fewer attempts after the fast path and
+the disciplines.  Measured with `tests/live/live-answer-delivery.el`
+on zai_3/glm-5.3-flash (2026-12-17 03:24-03:26 UTC): **three runs
+answered completed with one nudge each** (own-words=1, delivered=0,
+finishes=1, nudges=1) -- the ladder paid one refusal round per run,
+exactly the shape i122 measured on 2026-12-15, and the guard tax of
+the day's sessions fell from 14% to 5.4% and 2.6% (the journals
+session-2-61c28a and session-6-f3babf, 2026-12-16).
+
+The first attempts of the evening failed in ~1.4 s with the provider's
+200-envelope error -- not the kernel, not the provider: the shell that
+launched the driver carried stale `YEAH_TEST_HOST=api.minimax.io`,
+`YEAH_TEST_MODEL=MiniMax-M3.1-Flash` and a stale `YEAH_TEST_KEY`, and
+the driver answered the 404 of the wrong host faithfully.  The lesson
+is recorded in the reliability plan: the driver's summary line names
+its host and model from now on.
