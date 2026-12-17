@@ -26,6 +26,11 @@
 
 ;;; Code:
 
+;; The check runs in the copy of the method (2026-12-17): the copy
+;; carries no YEAH_ACP_CLIENT_ID, so the client field of the
+;; service-exit record stays absent here -- the client-id claim holds
+;; its own record for that.
+
 (require 'cl-lib)
 (require 'yeah-session)
 (require 'yeah-acp)
