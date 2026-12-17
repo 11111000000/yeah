@@ -719,6 +719,27 @@ Android выбивает фоновые процессы, доступ к фай
 
 ---
 
+## Часть III. Установщик на чистом Elisp (2026-12-17)
+
+Ручная раскладка §5 стала установщиком `install/yeah-android-fetch.el` —
+одним файлом, который сам живёт без git, tar и curl: человек скачивает
+только его (например, браузером по raw-ссылке GitHub), грузит через
+`M-x load-file` и запускает `M-x yeah-android-fetch`.  Все 115 файлов
+пина (yeah этой ветки: 88; gptel v0.9.9.6: 18; compat 30.1.0.0: 8;
+transient v0.9.4: 1) едут через встроенный HTTP Emacs
+(`url-copy-file`), рядом пишется `init-android.el` со строками
+load-path и `gptel-use-curl nil`.  Потеря любого файла — сигнал
+`yeah-android-fetch-failed`, а не ложный успех;
+`M-x yeah-android-fetch-probe` снимает две решающие пробы устройства
+(подпроцессы и TLS — §6 и `docs/ANDROID-ATTACHED-RUN.md`).  Установку и
+раскладку держит клейм
+`android-fetch-installs-without-git-tar-or-curl`
+(`tests/checks/check-android-fetch-installs-without-git-tar-or-curl.el`:
+hermetic-проверка на file://-фикстурах, PATH ребёнка — только Emacs,
+отрицательный хвост требует отказа при пропавшем файле).  Ограничения
+§5 и §7 остаются в силе: git-инструменты и service placement в
+стоковом приложении не оживают; полный набор — по-прежнему вариант A′.
+
 ## Источники
 
 - <https://github.com/11111000000/yeah> — репозиторий (код, README, `install/yeah-bootstrap.el`).
