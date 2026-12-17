@@ -889,3 +889,26 @@ list
 - **Convention:** the fake transport is a contract test; the contract
   is read out of the dispatcher, never guessed from a single-call
   example.
+
+### §11.36 — `call-process` in a `let` binding list runs before
+`default-directory` binds
+
+- **Date:** 2026-12-17 (wave i134)
+- **Symptom:** the rewrite of the control-reach check into Elisp put
+  `(call-process "sh" ...)` in the binding list of the same `let` that
+  bound `default-directory` to the copy of the tree.  Every control
+  ran in the directory of the Emacs that had loaded the check, edited
+  the living tree instead of the copy, and the guard of the copy
+  answered "reaches nothing" -- while the repository held the sed
+  marks of forty-five controls that had never been asked to run
+  there.
+- **Cause:** the initforms of a plain `let` are evaluated before any
+  variable is bound; only `let*` binds each variable before the next
+  initform is evaluated.  A binding in the same `let` is not visible
+  to the call that sits beside it in the binding list.
+- **Fix:** `let*` when a later initform reads an earlier binding, and
+  the comment that names the trap now sits at the call site of
+  `check-every-control-reaches-its-subject.el`.
+- **Convention:** a call that depends on a binding lives in the body
+  of the binding form, or in a `let*` -- never in the binding list of
+  a plain `let` beside the variable it reads.

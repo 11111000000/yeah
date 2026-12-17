@@ -82,7 +82,10 @@ forms="$("$node_bin" --disable-warning=MODULE_TYPELESS_PACKAGE_JSON \
   echo "plugin-second-account: the plugin did not print its launch form" >&2
   exit 2
 }
-service_form="$(printf '%s' "$forms" | python3 -c 'import json,sys; print(json.load(sys.stdin)["service"])')"
+service_form="$(FORMS_JSON="$forms" emacs -Q --batch --eval '
+(princ (plist-get (json-parse-string (getenv "FORMS_JSON")
+                                   :object-type (quote plist))
+                  :service))')"
 [ -n "$service_form" ] || { echo "plugin-second-account: the form is empty" >&2; exit 2; }
 
 # The serve call is the one sexp the check takes out; what stays is the
@@ -102,17 +105,23 @@ state_elisp="$(cat <<'ELISP'
                  (plist-get route :model))))
 ELISP
 )"
-combined_form="$(SERVICE_FORM="$service_form" STATE_ELISP="$state_elisp" python3 -c "
-import os, sys
-text = os.environ['SERVICE_FORM']
-state = os.environ['STATE_ELISP']
-marker = '(yeah-acp-serve-socket'
-at = text.rfind(marker)
-if at < 0:
-    sys.exit('the form does not serve')
-# The stripped serve call leaves the progn open: the state of the check
-# closes it, from inside.
-print(text[:at] + state + ')')")" || {
+combined_form="$(SERVICE_FORM="$service_form" STATE_ELISP="$state_elisp" emacs -Q --batch --eval '
+(with-temp-buffer
+  (insert (getenv "SERVICE_FORM"))
+  (goto-char (point-min))
+  (let ((last nil))
+    (while (search-forward "(yeah-acp-serve-socket" nil t)
+      (setq last (match-beginning 0)))
+    (unless last
+      (message "the form does not serve")
+      (kill-emacs 1))
+    ;; The stripped serve call leaves the progn open: the state of the
+    ;; check closes it, from inside.
+    (delete-region last (point-max))
+    (goto-char (point-max))
+    (insert (getenv "STATE_ELISP"))
+    (insert ")"))
+  (princ (buffer-string)))')" || {
   echo "plugin-second-account: the serve call did not come out of the form" >&2
   exit 2
 }
