@@ -131,7 +131,7 @@
    "source": null,
    "owner": "p.b.kosov@yandex.ru",
    "risk": "medium",
-   "status": "active",
+   "status": "dormant",
    "archived": false,
    "risks": [],
    "requirements": [
@@ -143,7 +143,7 @@
    "falsifier": "an event of one run lands in the journal of the other",
    "register": "fact",
    "control": "sed -i 's/\"answer-b\"/\"answer-a\"/' tests/checks/check-concurrent-sessions.el",
-   "waiver": null
+   "waiver": "the map budget of 50 pays for the four claims of the agent road of 2026-12-17; this narrow stable claim stays in the weekly full run"
   },
   {
    "id": "wire-stdio",
@@ -181,7 +181,7 @@
    "source": null,
    "owner": "p.b.kosov@yandex.ru",
    "risk": "medium",
-   "status": "active",
+   "status": "dormant",
    "archived": false,
    "risks": [],
    "requirements": [
@@ -193,7 +193,7 @@
    "falsifier": "the estimate walks the text character by character and the timer fires seconds late",
    "register": "fact",
    "control": "sed -i 's|(how-many yeah-context--cjk-regexp)|(progn (dotimes (_ 40000000) (+ 1 1)) 0)|' lib/yeah-context.el",
-   "waiver": null
+   "waiver": "the map budget of 50 pays for the four claims of the agent road of 2026-12-17; this narrow stable claim stays in the weekly full run"
   },
   {
    "id": "product-installs",
@@ -720,7 +720,7 @@
    "source": null,
    "owner": "p.b.kosov@yandex.ru",
    "risk": "medium",
-   "status": "active",
+   "status": "dormant",
    "archived": false,
    "risks": [],
    "requirements": [
@@ -732,7 +732,7 @@
    "falsifier": "The index misses a session or its cost, the reported/estimated tokens are lost, or branching at a record drops the abandoned records.",
    "register": "fact",
    "control": "sed -i 's/(push record abandoned)/nil/' lib/yeah-sessions.el",
-   "waiver": null
+   "waiver": "the map budget of 50 pays for the four claims of the agent road of 2026-12-17; this narrow stable claim stays in the weekly full run"
   },
   {
    "id": "session-exports-to-org",
@@ -11280,6 +11280,102 @@
    "falsifier": "the kernel record and the service log carry no client id although the launch named one, or the journal holds a session-client record the vocabulary does not know",
    "register": "fact",
    "control": "sed -i 's/(plist-get extra :client)/\"the wrong client\"/' lib/yeah-service-log.el",
+   "waiver": null
+  },
+  {
+   "id": "a-deadline-demands-the-handoff-before-the-interrupt",
+   "text": "The deadline of a run demands the handoff while there is still time to write one: the kernel demands it in the grace window before the deadline, and the interrupt at the deadline is the last resort after the demand -- the chain of session-8-34c2af lost its third turn to a silent deadline interrupt on 2026-12-17.  A grace of zero restores the interrupt-only road.",
+   "scope": [
+    "lib/yeah-turn.el",
+    "tests/unit/test-yeah-turn-deadline-demand.el"
+   ],
+   "source": null,
+   "owner": "p.b.kosov@yandex.ru",
+   "risk": "medium",
+   "status": "active",
+   "archived": false,
+   "risks": [],
+   "requirements": [
+    {
+     "kind": "verifier",
+     "spec": "./scripts/dev ert tests/unit/test-yeah-turn-deadline-demand.el"
+    }
+   ],
+   "falsifier": "a run with a deadline hears no handoff demand in the grace window, or a grace of zero produces the demand",
+   "register": "fact",
+   "control": "sed -i 's/(yeah-turn-deadline-handoff-grace 1)/(yeah-turn-deadline-handoff-grace 0)/' tests/unit/test-yeah-turn-deadline-demand.el",
+   "waiver": null
+  },
+  {
+   "id": "a-service-death-delivers-the-composed-answer",
+   "text": "A run that a service death left unterminated still delivers the words its thinking composed: the exit writer reads the final reasoning block of the dead run, and when it holds a composition at the threshold of the delivery guard the message lands before the service records, marked as coming from thinking -- session-9-5d3786 lost its final words to the service death of 05:14:31.  A block under the threshold delivers nothing.",
+   "scope": [
+    "lib/yeah-exit-writer.el",
+    "tests/unit/test-yeah-exit-writer-delivery.el"
+   ],
+   "source": null,
+   "owner": "p.b.kosov@yandex.ru",
+   "risk": "medium",
+   "status": "active",
+   "archived": false,
+   "risks": [],
+   "requirements": [
+    {
+     "kind": "verifier",
+     "spec": "./scripts/dev ert tests/unit/test-yeah-exit-writer-delivery.el"
+    }
+   ],
+   "falsifier": "a dead run's composed thinking is not delivered as the message of the run, or a sub-threshold block delivers words",
+   "register": "fact",
+   "control": "sed -i 's/(when composed/(when nil/' lib/yeah-exit-writer.el",
+   "waiver": null
+  },
+  {
+   "id": "the-plugin-contracts-page-holds-the-keys",
+   "text": "The contracts of the plugin SDK live on one page the agent reads instead of grepping node_modules -- the live session of 2026-12-17 spent ~65% of its tokens on that grep: the page names the provider entry, the launch environment, the lifecycle hooks, the provider options on the wire, and the tests.",
+   "scope": [
+    "plugin/yeah-provider/CONTRACTS.md",
+    "tests/checks/check-the-plugin-contracts-page.el"
+   ],
+   "source": null,
+   "owner": "p.b.kosov@yandex.ru",
+   "risk": "medium",
+   "status": "active",
+   "archived": false,
+   "risks": [],
+   "requirements": [
+    {
+     "kind": "verifier",
+     "spec": "./scripts/dev check tests/checks/check-the-plugin-contracts-page.el"
+    }
+   ],
+   "falsifier": "the page misses a key a reader of the SDK needs (the provider entry, the hooks, the wire options or the tests)",
+   "register": "fact",
+   "control": "sed -i '/agent.open.before/d' plugin/yeah-provider/CONTRACTS.md",
+   "waiver": null
+  },
+  {
+   "id": "the-agent-task-cli-speaks-the-wire-of-the-service",
+   "text": "The road of the fixed point is a tool: scripts/agent-task hands a task from the plan to the live agent over the ACP socket of the service, answers the permission requests with the first option, holds the connection while the chain of micro-runs settles, and prints the summary the quality measurement reads (the session, the updates, the permissions, the wall clock).",
+   "scope": [
+    "scripts/agent-task",
+    "tests/checks/check-the-agent-task-cli.el"
+   ],
+   "source": null,
+   "owner": "p.b.kosov@yandex.ru",
+   "risk": "medium",
+   "status": "active",
+   "archived": false,
+   "risks": [],
+   "requirements": [
+    {
+     "kind": "verifier",
+     "spec": "./scripts/dev check tests/checks/check-the-agent-task-cli.el"
+    }
+   ],
+   "falsifier": "the CLI fails the handshake of a speaking server, loses the answer, or its summary carries no metrics of the run",
+   "register": "fact",
+   "control": "sed -i 's/\"method\": \"initialize\"/\"method\": \"initialize-x\"/' scripts/agent-task",
    "waiver": null
   }
  ]

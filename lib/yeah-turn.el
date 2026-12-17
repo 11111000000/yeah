@@ -322,6 +322,10 @@ run twice."
   (model-fsm nil)
   (input nil)
   (deadline-timer nil)
+  ;; DEADLINE-DEMAND-GIVEN: the kernel demanded the handoff before the
+  ;; deadline (the grace window); the interrupt at the deadline is the
+  ;; last resort after the demand, not the plan.
+  (deadline-demand-given nil)
   (tools-registry nil)
   (tools-used nil)
   (work-state nil)
@@ -529,6 +533,16 @@ work runs to the full budget."
 A small budget whose share would fall under the floor keeps the floor:
 the delivery of an answer needs a minimum of tokens to be written in."
   :type 'integer
+  :group 'yeah)
+
+(defcustom yeah-turn-deadline-handoff-grace 120
+  "Seconds before the deadline of a run when the kernel demands the
+handoff.  The owner decided on 2026-12-17 that the deadline of a run
+must not silently eat the work of its last turn: the kernel demands
+the handoff while there is still time to write one, and the interrupt
+at the deadline is the last resort, not the plan.  A grace of zero
+restores the interrupt-only road the kernel owned before."
+  :type 'number
   :group 'yeah)
 
 (defcustom yeah-turn-write-drought-requests 20
@@ -4109,7 +4123,34 @@ transport was given")))
         (setf (yeah-turn-deadline-timer turn)
               (run-at-time deadline nil
                            (lambda ()
-                             (yeah-turn-cancel turn "deadline exceeded")))))
+                             (yeah-turn-cancel turn "deadline exceeded"))))
+        ;; The grace window: while there is still time to write a
+        ;; handoff, the kernel demands it -- the interrupt at the
+        ;; deadline is the last resort, not the plan (the owner's
+        ;; decision of 2026-12-17, the chain of session-8-34c2af lost
+        ;; its third turn to a silent deadline interrupt).
+        (let ((grace (or yeah-turn-deadline-handoff-grace 0)))
+          (when (and (> grace 0) (> deadline grace))
+            (run-at-time (- deadline grace) nil
+                         (lambda ()
+                           (unless (yeah-turn-done turn)
+                             (setf (yeah-turn-deadline-demand-given turn) t)
+                             (yeah-turn--write
+                              turn "nudge"
+                              (yeah-turn--context
+                               turn nil (yeah-turn-turn-event-id turn))
+                              :payload
+                              (format (concat "The deadline of this run is "
+                                              "in %d seconds.  Finish what "
+                                              "you can and call `handoff' "
+                                              "with the exact next step "
+                                              "(`next_step', 1024 characters "
+                                              "at most) and the compact "
+                                              "state the next run continues "
+                                              "from -- the interrupt at the "
+                                              "deadline will not wait for "
+                                              "more work.")
+                                      (round grace)))))))))
       (yeah-turn--ask turn prompt transport answerer)
       turn)))
 

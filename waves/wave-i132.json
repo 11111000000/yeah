@@ -1,0 +1,14 @@
+{
+  "id": "wave-i132",
+  "made_by": "coordinator",
+  "intent": "The owner's go-ahead lands the agent road: (1) the deadline of a run demands the handoff in the grace window before it, and the interrupt is the last resort (the chain of session-8-34c2af lost its third turn to a silent deadline interrupt); (2) a run the service death left unterminated delivers the words its thinking composed before the service records (session-9-5d3786 lost its final words to the death of 05:14:31); (3) the contracts of the plugin SDK live on one page the agent reads instead of grepping node_modules -- the live session of 2026-12-17 spent ~65% of its tokens on that grep; (4) scripts/agent-task is the road of the fixed point: a task from the plan handed to the live agent over the ACP socket of the service, with the summary the quality measurement reads -- verified end-to-end on the live service: the kernel record of session-2-f06827 carries the client id of the coordinator.  Four claims carry the waves; four narrow claims go dormant to hold the budget of 50.",
+  "claims": [
+    "a-deadline-demands-the-handoff-before-the-interrupt",
+    "a-service-death-delivers-the-composed-answer",
+    "the-plugin-contracts-page-holds-the-keys",
+    "the-agent-task-cli-speaks-the-wire-of-the-service"
+  ],
+  "check": "./scripts/dev gate-fast --limit 900",
+  "promise": "every wave of the agent road lands with a check whose control bites, and the map answers green on the active fifty",
+  "notes": "2026-12-17: the root cause of the service deaths was found the same night -- the host guard paseo-fork-storm-guard picked the service Emacs as the largest unprotected process while the agent ran npm test in its turn; fixed in AngaraConfig ea147c9 (the signature _pid_is_yeah_service) and verified by the guard's regression test [4].  The fixed-point share stands at 11.2% (13 of 116 waves)."
+}
