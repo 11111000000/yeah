@@ -215,6 +215,45 @@ test("открытие сессии несёт метку плагина", async
   assert.equal(yeah[STEER_MARKER], "orch-1");
 });
 
+test("открытие сессии несёт идентификатор агента, когда он есть", async () => {
+  const registry = yeahSteerRegistry();
+  const core = fakeCore();
+  const wire = yeahSteerWire(core.stream, registry);
+  const adapter = fakeAdapter(wire);
+  const connection = yeahSteerConnection(
+    adapter.connection,
+    registry,
+    ["prompt.message"],
+    "agent-abc-123",
+  );
+  await connection.send(openSession("orch-2"));
+  const opened = adapter.sent[0];
+  assert.ok(opened.type === "session.open");
+  const options = opened.config.providerOptions ?? {};
+  const yeah = (options as Record<string, Record<string, unknown>>).yeah;
+  // Идентификатор едет рядом с меткой: сервисный Emacs один на всех
+  // агентов, и ядро называет клиента сессии по проводу, а не по окружению.
+  assert.equal(yeah["agentId"], "agent-abc-123");
+  assert.equal(yeah[STEER_MARKER], "orch-2");
+});
+
+test("открытие сессии без идентификатора агента не добавляет пустой", async () => {
+  const registry = yeahSteerRegistry();
+  const core = fakeCore();
+  const wire = yeahSteerWire(core.stream, registry);
+  const adapter = fakeAdapter(wire);
+  const connection = yeahSteerConnection(adapter.connection, registry, [
+    "prompt.message",
+  ]);
+  await connection.send(openSession("orch-3"));
+  const opened = adapter.sent[0];
+  assert.ok(opened.type === "session.open");
+  const options = opened.config.providerOptions ?? {};
+  const yeah = (options as Record<string, Record<string, unknown>>).yeah;
+  assert.equal(yeah["agentId"], undefined);
+  assert.equal(yeah[STEER_MARKER], "orch-3");
+});
+
 test("steering доходит до ядра как session/steer и не обрывает ход", async () => {
   const registry = yeahSteerRegistry();
   const core = fakeCore();

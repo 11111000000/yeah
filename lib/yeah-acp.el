@@ -478,13 +478,23 @@ comes back carries the scope it named."
 (defun yeah-acp--request-client (request)
   "Return the id of the client that sent the session/new REQUEST.
 The wire may carry it in `_meta' (the orchestrator names the agent it
-serves); nil when the wire carries none, and the environment of the
-launch answers instead."
-  (let ((meta (plist-get request :_meta)))
-    (or (plist-get meta :agentId)
-        (plist-get meta :agent_id)
-        (plist-get meta :clientId)
-        (plist-get meta :client_id))))
+serves), top level or inside the provider options the adapter copies
+from the session config (`_paseo.providerOptions.yeah.agentId'); nil
+when the wire carries none, and the environment of the launch answers
+instead."
+  (let* ((meta (plist-get request :_meta))
+         (paseo (plist-get meta :_paseo))
+         (options (plist-get paseo :providerOptions))
+         (yeah (plist-get options :yeah)))
+    ;; The provider options, when the adapter copied them, are
+    ;; authoritative: the per-session copy names the agent this
+    ;; session serves, and its silence means no client -- the
+    ;; top-level field of the wire answers only for a session whose
+    ;; wire carried no options at all.
+    (if (plist-get paseo :providerOptions)
+        (or (plist-get yeah :agentId) (plist-get yeah :agent_id))
+      (or (plist-get meta :agentId) (plist-get meta :agent_id)
+          (plist-get meta :clientId) (plist-get meta :client_id)))))
 
 (defvar yeah-acp--transport nil
   "Optional model transport used by the ACP server.")
