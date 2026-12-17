@@ -158,12 +158,7 @@ shot() {
 
 # --- 1. Xvfb ---
 find /tmp/.X11-unix -name "X99" -delete 2>/dev/null || true
-test -f /tmp/.X99-lock && python3 -c "
-import os, sys
-try:
-    os.unlink('/tmp/.X99-lock')
-except OSError:
-    pass" || true
+rm -f /tmp/.X99-lock || true
 Xvfb $DISPLAY_NUM -screen 0 1440x900x24 -nolisten tcp > "$DEMO/xvfb.log" 2>&1 &
 XVFB_PID=$!
 # Wait for the display to be connectable, not merely started: a slowed
