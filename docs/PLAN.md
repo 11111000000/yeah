@@ -1873,3 +1873,12 @@ control `sed -i 's|lib/yeah\.el"|lib/yeah-NOPE.el"|'
 install/yeah-android-fetch.el` (the coverage, the fetch child and the
 load child answer red together -- bitten 2026-12-17).  Wave record:
 `waves/wave-i139.json`.
+
+**Wave i140 — closed on 2026-12-17.**  The first live run of i139 on the
+stock Android application died at `void-function gptel-make-openai`:
+the constructor and `gptel-request` travel through package autoload
+cookies, which a raw load-path layout never processes.  The generated
+`init-android.el` now generates and loads `gptel/gptel-autoloads.el`
+once, and the check holds the generated snippet to that contract by
+content (control: remove `loaddefs-generate` from the installer --
+red).  Wave record: `waves/wave-i140.json`.
