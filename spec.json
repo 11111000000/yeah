@@ -10179,7 +10179,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "low",
-      "status": "dormant",
+      "status": "active",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -10881,7 +10881,10 @@
     {
       "id": "the-bench-manifest-names-real-tasks",
       "text": "the manifest of the parity benchmark (parity-set-v3, bench/manifest.el) names only real tasks: every :directory of every entry of `yeah-bench-manifest' exists under bench/tasks/ and carries an executable check.sh, and the :check of the entry names exactly that check.sh -- the runner resolves a word that starts with `./' against the directory of the task, so the judge an entry names is the judge its directory carries",
-      "scope": [ "bench/manifest.el", "tests/checks/check-bench-manifest-names-real-tasks.el" ],
+      "scope": [
+        "bench/manifest.el",
+        "tests/checks/check-bench-manifest-names-real-tasks.el"
+      ],
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
