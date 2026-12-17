@@ -47,10 +47,14 @@
   "Yeah sub-agent delegation."
   :group 'yeah)
 
-(defcustom yeah-subagent-max-nudges 0
+(defcustom yeah-subagent-max-nudges 3
   "Completion nudges a child is given by default.
 A child that narrates a plan instead of acting must be asked to act; a
-child that is left alone stops after one answer."
+child that is left alone stops after one answer.  The owner decided on
+2026-12-17 that a child of a delegation carries the same supervision the
+parent carries: a child that only talks is nudged to call `finish', and
+a child that never calls `finish' ends as a failed child -- the completed
+state of a talk-only child was the lie the delegation claims paid for."
   :type 'integer
   :group 'yeah-subagent)
 
@@ -139,14 +143,34 @@ reason is what the parent needs: a child that ran out of time says so."
   (let ((record (gethash child-id yeah-subagent--active)))
     (when record
       (let* ((session (plist-get record :child-session))
+             (records (yeah-session-records session))
              (answer (yeah-subagent--last-answer session))
-             (ok (eq 'completed (yeah-turn-state turn)))
+             ;; The owner decided on 2026-12-17 that a child of a
+             ;; delegation that never called `finish' is a failed child,
+             ;; whatever its last sentence said: a completed state of a
+             ;; talk-only child was the lie the delegation claims paid
+             ;; for (docs/PLAN.md §17.1, the child supervision).
+             (finished (cl-find-if
+                        (lambda (r) (equal "finish" (plist-get r :type)))
+                        records))
+             (nudged (cl-find-if
+                      (lambda (r) (equal "nudge" (plist-get r :type)))
+                      records))
+             (state-ok (eq 'completed (yeah-turn-state turn)))
+             ;; A supervised child that never called `finish' is a failed
+             ;; child (the owner's decision of 2026-12-17); a child with
+             ;; no supervision budget keeps the contract of waves 35-37.
+             (ok (and state-ok (or finished (not nudged))))
              (summary (or answer ""))
              (parent (gethash child-id yeah-subagent--sessions)))
         (when (and (string-empty-p summary) (not ok))
           (setq summary (or (yeah-subagent--reason session) "")))
         (setf (plist-get record :status) (if ok 'completed 'failed)
-              (plist-get record :result) summary)
+              (plist-get record :result)
+              (if ok summary
+                (if (and state-ok nudged)
+                    "the child of a delegation ended without calling `finish'"
+                  summary)))
         (when parent
           (yeah-events-write parent "child-end"
                              :child (plist-get session :id)

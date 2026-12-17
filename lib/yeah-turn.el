@@ -511,6 +511,26 @@ more never warns before the budget is spent."
   :type 'number
   :group 'yeah)
 
+(defcustom yeah-turn-output-delivery-reserve-fraction 0.2
+  "The share of the budget of the output tokens reserved for the delivery.
+The owner decided on 2026-12-17 (docs/PLAN.md §18.5) that the answer of
+the run must fit the budget its work left behind: the work of the run --
+every tool batch that is not `finish' or `handoff' -- is refused once
+the spend crosses the work line, which is the budget minus this share
+(but never less than `yeah-turn-output-delivery-reserve-floor'), and
+the tokens behind the line belong to the delivery of the answer.  A
+fraction of zero restores the road the kernel owned before, where the
+work runs to the full budget."
+  :type 'number
+  :group 'yeah)
+
+(defcustom yeah-turn-output-delivery-reserve-floor 4096
+  "The floor of the delivery reserve, in output tokens.
+A small budget whose share would fall under the floor keeps the floor:
+the delivery of an answer needs a minimum of tokens to be written in."
+  :type 'integer
+  :group 'yeah)
+
 (defcustom yeah-turn-write-drought-requests 20
   "Reading calls a run may make without a write before the
 write-drought demand rides with the next result.  The class «death on
@@ -1536,6 +1556,24 @@ the budget of the calls does not stand in the way of the end."
        (>= (yeah-turn-calls turn) (yeah-turn-max-calls turn))
        (not (yeah-turn--batch-carries-exit-p calls))))
 
+(defun yeah-turn--delivery-reserve (turn)
+  "Return the tokens of TURN's output budget reserved for the delivery.
+The reserve is the share of the budget the owner decided on, with the
+floor of a small budget; a budget that carries no reserve answers zero."
+  (let ((budget (yeah-turn-max-output turn))
+        (share (max 0 (or yeah-turn-output-delivery-reserve-fraction 0))))
+    (cond
+     ((<= budget 0) 0)
+     ((<= share 0) 0)
+     (t (max (or yeah-turn-output-delivery-reserve-floor 0)
+             (round (* budget share)))))))
+
+(defun yeah-turn--work-budget (turn)
+  "Return the output tokens TURN's work may spend.
+The work line is the budget minus the delivery reserve: the tokens
+behind the line belong to the delivery of the answer."
+  (- (yeah-turn-max-output turn) (yeah-turn--delivery-reserve turn)))
+
 (defun yeah-turn--output-budget-spent-p (turn calls)
   "Return non-nil when TURN has spent the budget of its output tokens.
 The tokens are the ones the provider reported for the settled requests of
@@ -1543,8 +1581,15 @@ the run, the same numbers `run-status' names.  The exception is a batch
 whose CALLS carry `finish': the run is ending, and the budget of the
 output does not stand in the way of the end."
   (and (> (yeah-turn-max-output turn) 0)
-       (>= (yeah-turn-output-tokens turn) (yeah-turn-max-output turn))
-       (not (yeah-turn--batch-carries-exit-p calls))))
+       (>= (yeah-turn-output-tokens turn)
+           ;; The work line: the tokens behind it are the delivery
+           ;; reserve the owner decided on.  A batch that carries the
+           ;; exit of the run (`finish' or `handoff') is measured against
+           ;; the full budget -- the delivery itself is what the reserve
+           ;; was kept for -- and a work batch stands on the work line.
+           (if (yeah-turn--batch-carries-exit-p calls)
+               (yeah-turn-max-output turn)
+             (yeah-turn--work-budget turn)))))
 
 (defun yeah-turn--output-warning-p (turn)
   "Return non-nil when TURN should warn the model of its output budget.

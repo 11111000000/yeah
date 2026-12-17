@@ -1053,6 +1053,14 @@ session of 2026-12-10 (session-2-4ac805) ended a whole run on a
             (list :jsonrpc "2.0"
                   :method "session/update"
                   :params (list :sessionId session-id
+                                ;; The wire carries the wall clock of every
+                                ;; update: the owner decided on 2026-12-17
+                                ;; that the client may show when a chunk
+                                ;; arrived without asking the journal.  A
+                                ;; client that ignores the unknown field is
+                                ;; unaffected -- the extension is additive.
+                                :timestamp
+                                (format-time-string "%Y-%m-%dT%H:%M:%SZ" nil t)
                                 :update (yeah-text-value-valid update))))))
 
 (defun yeah-acp--content-chunk (kind text)
