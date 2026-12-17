@@ -5074,3 +5074,20 @@ or the release procedure grows a flake check.
 service while a client was connected`) while the agent worked -- the
 same class as the transport incident of 2026-12-14, killing a live
 chain twice in one afternoon.
+
+
+**The root cause of the service deaths, found the same night
+(2026-12-17 05:20 UTC)**: the killer is the host guard
+`paseo-fork-storm-guard` — the Yeah agent ran `npm test` inside its
+turn, the CPU pressure rose, and the guard picked the largest
+unprotected process of the paseo cgroup: the service Emacs itself,
+with a live chain of micro-runs — `killed: a signal stopped the
+service`, twice (05:14:03, 05:14:31), then 05:17:25.  The Yeah
+service is a grandchild of the daemon (the plugin raises it) and its
+environ carries no `PASEO_AGENT_ID`, so the runtime signature of the
+guard never saw it — the same class as the kimi-code incident of
+2026-11-10.  Fixed in AngaraConfig `ea147c9`: the signature
+`_pid_is_yeah_service` (comm=emacs with YEAH_ACP_SOCKET in the
+environ) protects the service, the children keep their env
+inheritance and stay killable, and the guard regression test [4]
+pins both directions (the live service of today is protected).
