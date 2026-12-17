@@ -12,6 +12,12 @@
 ;; same range, `python3' for it again.  The kernel now counts the run of
 ;; reading one-liners and refuses the batch that crosses it with the
 ;; word that names the `read' tool.
+;;
+;; The live run of 2026-12-16 (session-6-f3babf) then walked around the
+;; first guard: twenty-three readings through `cd /tmp/aici && python3 -
+;; <<'EOF'' -- the python stood behind the `cd', and the guard read only
+;; the first word of the command.  The predicate now counts a python
+;; one-liner wherever its command word stands.
 
 ;;; Code:
 
@@ -30,6 +36,11 @@
                      "python3 - <<'EOF'
 print(open('lib/yeah-journal.el').read().splitlines()[206:213])"
                      "python3 -c \"print(1)\""
+                     "cd /tmp/aici && python3 - <<'EOF'
+import re
+text = open('docs/architecture/repo-map.org').read()"
+                     "cat runs.jsonl | python3 -c 'import json,sys; print(json.load(sys.stdin))'"
+                     "echo hi; sudo python3 -c 'print(1)'"
                      "sudo cat /etc/os-release"))
     (should (yeah-turn--reading-command-p command))))
 
@@ -39,6 +50,8 @@ print(open('lib/yeah-journal.el').read().splitlines()[206:213])"
                      "make test"
                      "echo hello"
                      "python3 scripts/fixed-point-share"
+                     "cd /tmp/aici && python3 scripts/fixed-point-share"
+                     "echo x.json | python3 server.py"
                      "sh scripts/fixed-point-share"))
     (should-not (yeah-turn--reading-command-p command))))
 

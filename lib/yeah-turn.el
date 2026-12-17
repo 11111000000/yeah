@@ -1332,6 +1332,17 @@ The `read' tool and the `grep' tool of the kernel exist for exactly
 this, and a one-liner through bash asks the provider to come back for
 every next range of lines.")
 
+(defconst yeah-turn--python-one-liner-regexp
+  "\\(?:^\\|&&\\|||\\|[;|(]\\)[ \t]*\\(?:sudo[ \t]+\\)?python3?[ \t]+\\(?:-\\|<<\\)"
+  "A python heredoc or `-c' one-liner, wherever its command word stands.
+The live run of 2026-12-16 (session-6-f3babf) read and re-parsed org
+files through `cd /tmp/aici && python3 - <<'EOF'' twenty-three times in
+a row: the python stood behind the `cd', the guard of the streak read
+only the first word of the command, and the streak refused none of the
+twenty-three. A python that runs a script file is work, not reading: the
+regexp asks for the `-' or the heredoc after the interpreter, so
+`python3 scripts/fixed-point-share' stays a command that does work.")
+
 (defun yeah-turn--bash-command (call)
   "Return the command the bash CALL carries, or nil."
   (let* ((name (yeah-turn--tool-name (nth 0 call)))
@@ -1348,10 +1359,12 @@ every next range of lines.")
   "Return non-nil when COMMAND is a bash one-liner over file content.
 A `python' heredoc or a `-c' one-liner belongs here too: the live run
 of 2026-12-08 read the same six lines of a file four times through
-`python3 - <<'EOF'' and paid a request for every reading."
+`python3 - <<'EOF'' and paid a request for every reading, and the live
+run of 2026-12-16 paid twenty-three more through `cd ... && python3 -
+<<'EOF'' that the first-word guard could not see."
   (and (stringp command)
        (or (string-match-p yeah-turn--reading-command-regexp command)
-           (string-match-p "^[ 	]*python3?[ 	]+\\(?:-\\|<<\\)" command))))
+           (string-match-p yeah-turn--python-one-liner-regexp command))))
 
 (defun yeah-turn--reading-bash-batch-p (calls)
   "Return non-nil for a batch that is all reading one-liners.
