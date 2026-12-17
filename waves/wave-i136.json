@@ -1,0 +1,18 @@
+{
+  "id": "wave-i136",
+  "title": "the stop script reads live turns with the kernel's own reader",
+  "intent": "The header of scripts/service-stop said the live-turn logic was 'the same logic as yeah-session--last-unclosed-turn in lib/yeah-session.el' -- and then held a second copy of that logic in a python heredoc, because a shell script cannot call an Elisp function. It can: `emacs --batch -L lib' can. The wave drops the python copy and calls the kernel's own reader -- one road instead of two copies that drift, and the last python of the repository's scripts is gone. The stop keeps its contract: no live service -- exit 0; a live turn -- refuse with the session and the turn, exit 3; an idle service -- pkill, exit 0.",
+  "touches": [
+    "scripts/service-stop",
+    "waves/wave-i136.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-merge-stop-refuses-a-live-turn.sh"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objjection": "The first objection: a batch Emacs costs about a quarter second where python's startup was faster, and the stop is slower now. The answer: the stop is a ritual of the merge, not a hot path -- it runs once per merge, and the check answers in 0.83 s against 0.57 s with python, a price the tree pays once for dropping its last interpreter. The second objection: the scan loads the kernel library into a stop script. The answer: that is the point -- the header claimed the logics were the same, and now they are the same code; a drift between the two would be a bug the python copy could hide forever. The third objection: EMACS becomes a dependency of the stop. The answer: the stop exists to guard the life of an Emacs service; a machine that stops the Yeah service has Emacs.",
+  "refuted_by": "the stop misses a live turn and kills the service through it, or names a settled turn as live, or the script names python again",
+  "note": "Measurements. The check: green in 0.83 s (python: 0.57 s) -- the live journal is refused with the session and the turn, the settled journal is killed, and the control phase inside the check bites: the neutered stop kills through a live turn and the check answers red for it. The direct scan: 'session-p2.jsonl:t2' for an open turn, nothing for a settled one. The rewrite met two traps: '-L' must point at the repository root's lib, not scripts/lib; and '--eval' reads one sexp -- a require followed by a let* evaluated only the require, and the scan silently answered nothing. Both are fixed, the whole scan rides one progn. The first uncommitted attempt met the trap of §11.33 again: the check's own 'git checkout --' restore wiped it -- this time the commit came first, and the check's restore returns to the committed work.",
+  "made_by": "codex"
+}
