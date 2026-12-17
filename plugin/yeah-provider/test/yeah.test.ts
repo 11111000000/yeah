@@ -40,6 +40,7 @@ const launch: YeahLaunch = {
   defaultAccount: "zai_2",
   profile: "build",
   dataHome: "",
+  client: "",
 };
 
 test("команда ACP — это Emacs в пакетном режиме и форма запуска", () => {
@@ -125,6 +126,27 @@ test("окружение запуска несёт пути ядра и проф
   assert.equal(env[ENV.dataHome], "/tmp/yeah-data");
   assert.equal(env[ENV.lib], launch.lib);
   assert.equal(env[ENV.gptel], launch.gptel);
+});
+
+test("окружение запуска несёт идентификатор клиента", () => {
+  // Рекомендация транспортного инцидента 2026-12-14: журнал ядра называет
+  // клиента, которого обслуживал запуск, и идентификатор агента оркестратора
+  // ищется прямо по журналу сессии.
+  const env = launchEnv({ ...launch, client: "agent-abc-123" }, {});
+  assert.equal(env[ENV.client], "agent-abc-123");
+});
+
+test("пустой идентификатор клиента не попадает в окружение", () => {
+  // Пустая переменная — отсутствие значения, а не значение: ядро отличает
+  // пустую переменную от незаданной, и на проводу идентификатор поедет
+  // только там, где он есть.
+  const env = launchEnv({ ...launch, client: "" }, {});
+  assert.equal(env[ENV.client], undefined);
+});
+
+test("имя переменной клиента не сменилось", () => {
+  // Контракт двух сторон: ядро читает getenv этого имени.
+  assert.equal(ENV.client, "YEAH_ACP_CLIENT_ID");
 });
 
 test("запуск не мутирует окружение плагина", () => {

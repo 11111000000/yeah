@@ -32,6 +32,45 @@
     (let ((yeah-acp--client-id nil))
       (should-not (plist-get yeah-acp--kernel-stamp :client)))))
 
+(ert-deftest yeah-acp-request-client-reads-the-provider-options ()
+  "The session/new `_meta' names the client inside the provider options.
+In the service placement one Emacs serves every agent of the
+orchestrator: the environment of the launch names only the agent that
+raised the service, and the id of every other agent rides the wire --
+the adapter copies `providerOptions' of the session config into
+`_meta._paseo.providerOptions' of both `session/new' and `session/load'."
+  ;; Only the top-level field of the wire, no provider options: it
+  ;; answers by itself.
+  (should (equal "agent-top-level"
+                 (yeah-acp--request-client
+                  '(:_meta (:agentId "agent-top-level")))))
+  ;; The path the adapter builds: `_paseo.providerOptions.yeah.agentId'.
+  (should (equal "agent-from-options"
+                 (yeah-acp--request-client
+                  '(:_meta (:agentId "agent-top-level"
+                            :_paseo (:providerOptions
+                                     (:yeah (:agentId "agent-from-options"))))))))
+  (should (equal "agent-from-options"
+                 (yeah-acp--request-client
+                  '(:_meta (:agentId "agent-top-level"
+                            :_paseo (:providerOptions
+                                     (:yeah (:agent_id "agent-from-options"))))))))
+  ;; The options win over the top level: the per-session copy of the
+  ;; adapter is the most specific name of the agent this session serves
+  ;; (the two sessions of the interrupted chain of 2026-12-17 wrote this
+  ;; test in two directions; one precedence survives -- the specific).
+  (should (equal "other-agent"
+                 (yeah-acp--request-client
+                  '(:_meta (:agentId "agent-top-level"
+                            :_paseo (:providerOptions
+                                     (:yeah (:agentId "other-agent"))))))))
+  ;; The options block is authoritative: when it names no client the
+  ;; answer is nil, and the top-level field does not rescue it -- a
+  ;; session whose adapter copied nothing rides the launch environment.
+  (should-not (yeah-acp--request-client
+               '(:_meta (:agentId "agent-top-level"
+                         :_paseo (:providerOptions (:yeah (:steerer "x"))))))))
+
 (ert-deftest yeah-acp-service-log-names-the-client ()
   "The service log of a death names the client the service served."
   (let* ((home (make-temp-file "yeah-client-log" t))

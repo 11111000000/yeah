@@ -31,6 +31,7 @@ const launch: YeahLaunch = {
   defaultAccount: "zai_2",
   profile: "build",
   dataHome: "",
+  client: "",
 };
 
 const [executable, ...args] = acpCommand(launch);

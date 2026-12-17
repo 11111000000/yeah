@@ -291,6 +291,7 @@ export function yeahSteerConnection(
   inner: ProviderConnection,
   registry: YeahSteerRegistry,
   offered: readonly string[] = [STEER_CAPABILITY],
+  agentId?: string,
 ): ProviderConnection {
   const listeners = new Set<(event: ProviderEvent) => void>();
   // Идентификатор хода, который идёт сейчас, по сессии оркестратора.
@@ -385,7 +386,7 @@ export function yeahSteerConnection(
         return;
       }
       if (input.type === "session.open") {
-        await inner.send(markedOpen(input));
+        await inner.send(markedOpen(input, agentId));
         return;
       }
       await inner.send(input);
@@ -407,8 +408,13 @@ export function yeahSteerConnection(
  *
  * Метка нужна ядру не для работы, а для плагина: по ней плагин узнаёт, какой
  * сессии оркестратора принадлежит ответ ядра на открытие сессии.
+ *
+ * Рядом с меткой едет идентификатор агента оркестратора: в сервисном
+ * размещении Emacs один на всех агентов, и переменная окружения запуска
+ * называет только того агента, который сервис поднял.  Идентификатор,
+ * который поедет с каждой сессией по проводу, ядру передаёт AGENTID.
  */
-export function markedOpen(input: SessionOpenInput): SessionOpenInput {
+export function markedOpen(input: SessionOpenInput, agentId?: string): SessionOpenInput {
   const options = input.config.providerOptions ?? {};
   const yeah = asRecord(options.yeah);
   return {
@@ -417,7 +423,11 @@ export function markedOpen(input: SessionOpenInput): SessionOpenInput {
       ...input.config,
       providerOptions: {
         ...options,
-        yeah: { ...yeah, ...yeahSteerMarker(input.sessionId) },
+        yeah: {
+          ...yeah,
+          ...yeahSteerMarker(input.sessionId),
+          ...(agentId ? { agentId } : {}),
+        },
       },
     },
   };

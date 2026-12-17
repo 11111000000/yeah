@@ -69,7 +69,7 @@ const DEFAULTS: YeahSettingsValues = {
 };
 
 /** Собрать запуск ACP-сервера из настроек. */
-export function launchOf(values: YeahSettingsValues): YeahLaunch {
+export function launchOf(values: YeahSettingsValues, client = ""): YeahLaunch {
   const repo = expandHome(values.repoPath);
   return {
     emacs: resolveEmacs(values.emacsPath),
@@ -85,6 +85,7 @@ export function launchOf(values: YeahSettingsValues): YeahLaunch {
     defaultAccount: values.defaultAccount,
     profile: values.profile,
     dataHome: values.dataHome ? expandHome(values.dataHome) : "",
+    client,
   };
 }
 
@@ -147,6 +148,19 @@ export default function contribute(server: PluginServerContext) {
   // событие провайдера без сессии некуда положить.  Реестр сопоставляет их.
   const usage = yeahUsageRegistry();
 
+  // Идентификатор агента оркестратора, чья сессия открывается сейчас.
+  // Хук `agent.open.before` срабатывает перед открытием сессии, а соединение
+  // для этой сессии поднимается внутри неё, поэтому агент, чей запрос идёт
+  // по проводу, известен к моменту, когда соединитель собирает запуск.
+  // Сессии открываются по одной — их соединения поднимаются по очереди, и
+  // пары «запрос → соединение» не перекрываются; параллельные открытия
+  // сервисного размещения могут сопоставить идентификатор соседу.
+  let lastAgentId = "";
+  server.addHook("agent.open.before", async ({ request }) => {
+    lastAgentId = request.agentId;
+    return request;
+  });
+
   // Сервис ядра, если выбрано сервисное размещение.  Он один на плагин:
   // сессии приходят к нему по очереди, и плагин помнит, к какому сокету
   // идти.  Размещение по умолчанию — свой Emacs на соединение, и тогда
@@ -163,7 +177,7 @@ export default function contribute(server: PluginServerContext) {
     // окружение (путь к ядру, gptel и ключ) доезжает до Emacs целиком.
     connector: async () => {
       await firstRead.catch(() => undefined);
-      const launch = launchOf(values);
+      const launch = launchOf(values, lastAgentId);
       const transport = await yeahTransport({
         launch,
         mode: values.serviceMode as YeahPlacement,
@@ -239,6 +253,7 @@ export default function contribute(server: PluginServerContext) {
         yeahUsageConnection(await provider.connect(request), usage),
         steer,
         request.capabilities,
+        lastAgentId,
       ),
   });
 

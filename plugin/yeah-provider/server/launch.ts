@@ -42,6 +42,12 @@ export interface YeahLaunch {
   profile: "plan" | "workspace" | "build" | "auto";
   /** Каталог данных Yeah; пусто — умолчание ядра. */
   dataHome: string;
+  /**
+   * Идентификатор клиента, которого обслуживает этот запуск: агент
+   * оркестратора.  Пусто — идентификатора нет, и ядро ведёт сессию
+   * без имени клиента.
+   */
+  client: string;
 }
 
 /** Имена переменных окружения, через которые ACP-сервер получает настройки. */
@@ -58,6 +64,8 @@ export const ENV = {
   debugRecord: "YEAH_DEBUG_RECORD",
   /** Путь сокета, на котором сервис слушает ACP. */
   socket: "YEAH_ACP_SOCKET",
+  /** Идентификатор клиента (агента оркестратора), которого обслуживает запуск. */
+  client: "YEAH_ACP_CLIENT_ID",
 } as const;
 
 /**
@@ -226,6 +234,9 @@ export function launchEnv(
   env[ENV.defaultAccount] = launch.defaultAccount;
   env[ENV.profile] = launch.profile;
   env[ENV.dataHome] = launch.dataHome;
+  // Идентификатор клиента ядро читает из окружения: пустая переменная —
+  // отсутствие значения, и ядро ведёт сессию без имени клиента.
+  if (launch.client) env[ENV.client] = launch.client;
   for (const account of launch.accounts) {
     env[accountEnvName(account.id, "HOST")] = account.host;
     env[accountEnvName(account.id, "ENDPOINT")] = account.endpoint;
