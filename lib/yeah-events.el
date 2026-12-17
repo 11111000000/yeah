@@ -141,7 +141,7 @@
      :required (:model))
     (:type "kernel"
      :required (:digest :source)
-     :optional (:version :commit :files))
+     :optional (:version :commit :files :client))
     (:type "model-fallback"
      :required (:from :to :reason))
     (:type "service-exit"
