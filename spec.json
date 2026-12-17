@@ -11303,7 +11303,7 @@
    ],
    "falsifier": "a python one-liner behind a command separator is not counted as reading: the compound command crosses the streak of the run without a refusal, exactly as the twenty-three calls of 2026-12-16 did",
    "register": "fact",
-   "control": "sed -i '1367s/yeah-turn--python-one-liner-regexp/yeah-turn--reading-command-regexp/' lib/yeah-turn.el",
+   "control": "sed -i 's/yeah-turn--python-one-liner-regexp/yeah-turn--reading-command-regexp/' lib/yeah-turn.el",
    "waiver": null
   },
   {
