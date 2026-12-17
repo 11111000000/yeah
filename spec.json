@@ -7998,7 +7998,7 @@
     },
     {
       "id": "the-merge-stop-refuses-a-live-turn",
-      "text": "the stop of the service knows a live turn and knows its own home: scripts/service-stop refuses while a recent journal holds a turn-start with no matching turn-end (exit 3, the service untouched, the session and the turn named), stops an idle service (exit 0), and kills only the service of the data home it was asked to stop -- a service of another home, alive under the same marker, survives the stop",
+      "text": "the stop of the service knows a live turn and knows its own home: scripts/service-stop refuses while a recent journal holds a turn-start with no matching turn-end (exit 3, the service untouched, the session and the turn named), stops an idle service (exit 0), kills only the service of the data home it was asked to stop -- a service of another home, alive under the same marker, survives the stop -- and its check never wipes the uncommitted work of its subject: the check restores what it broke from its own copy, not from git",
       "scope": [
         "scripts/service-stop",
         "tests/checks/check-the-merge-stop-refuses-a-live-turn.sh"
@@ -8015,9 +8015,9 @@
           "spec": "bash tests/checks/check-the-merge-stop-refuses-a-live-turn.sh"
         }
       ],
-      "falsifier": "a merge stops a service whose turn is answering, and the turn dies with no turn-end and no answer, as the turn of 2026-12-09 17:06 died with 7,290 output tokens lost",
+      "falsifier": "a merge stops a service whose turn is answering, and the turn dies with no turn-end and no answer, as the turn of 2026-12-09 17:06 died with 7,290 output tokens lost; or the stop kills a service of another data home; or its check wipes the uncommitted work of its subject",
       "register": "fact",
-      "control": "sed -i 's/\\[ \"\\$home\" = \"\\$data_home\" \\]/true/' scripts/service-stop",
+      "control": "sed -i 's|cp \\\"\\$root/service-stop.pristine\\\" scripts/service-stop|git checkout -- scripts/service-stop|' tests/checks/check-the-merge-stop-refuses-a-live-turn.sh",
       "waiver": null
     },
     {
