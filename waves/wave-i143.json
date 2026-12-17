@@ -1,0 +1,24 @@
+{
+  "id": "wave-i143",
+  "title": "the check of the stop keeps the work it did not commit",
+  "intent": "The trap of ELISP §11.33 bit twice in one day, and the second bite was the worst kind: a GREEN run of the merge-stop check applied its own control, restored scripts/service-stop from HEAD with git checkout, and wiped the uncommitted fix of the wave that was running it -- the fix reached git only because the author noticed the missing scoping and re-applied it. A check that restores its subject from git owns the developer's uncommitted work by accident: the tree's rule is commit before any control, but a check that runs its control inside a green verifier makes the rule impossible to keep -- the green run itself is the wipe. The check now keeps its own copy: it appends a dirty marker to its subject before it starts, copies the marked file, runs its phases, restores from the copy, and asserts the marker survived before cleaning it away. The wave record of i141, which blamed the innocent tree-stop, carries the correction out loud: its commitment is closed by i142, and its note names the true killer.",
+  "touches": [
+    "tests/checks/check-the-merge-stop-refuses-a-live-turn.sh",
+    "waves/wave-i141.json",
+    "spec.json",
+    "waves/wave-i143.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-merge-stop-refuses-a-live-turn.sh",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [
+    "the-merge-stop-refuses-a-live-turn"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the check writes into its subject to prove it does not destroy it. The answer: the marker is one comment line, named for the check, added after the pristine copy and removed by the check itself -- the tree the check leaves is the tree it found, and the assertion is the only reader of the marker that matters. The second objection: a check that cannot touch git needs its own backup discipline. The answer: the copy lives in the temp directory the check already owns, dies with it, and the control that swaps the restore back to git checkout turns the check red exactly on the wipe it would do. The third objection: the trap log already names the rule. The answer: the log names it for a developer who runs a control by hand; this wave closes the road where the check ran the control for him -- the rule holds even when the check is the one holding the knife.",
+  "refuted_by": "the check wipes the uncommitted work of its subject, or its restore stops returning the dirty marker, or any earlier property of the stop stops holding",
+  "note": "Measurements. The check: green in 1.23 s with the dirty marker surviving every phase -- refusal, settled stop, decoy, control -- and the tree after the check carries only the edit of the check itself. The control (the sed that swaps the copy-restore back to git checkout) turns the check red with 'the check wiped the uncommitted work of its subject' in 1.4 s; the restore is green again. The unit suite: 844 of 844. The byte-compilation: clean. The claim's text, falsifier and control now name the wipe; the budget of the active claims is untouched.",
+  "made_by": "codex"
+}
