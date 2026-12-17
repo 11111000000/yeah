@@ -20,6 +20,7 @@
 (require 'cl-lib)
 (require 'yeah-delegate)
 (require 'yeah-session)
+(require 'yeah-builtins)
 (require 'yeah-turn)
 
 (defconst yeah-delegate-restart-test--preset
@@ -67,9 +68,19 @@ STATE holds the id that the delegate tool answered with."
                          (lambda (_value) (funcall callback (yeah-delegate-restart-test--finish "the run is done"))))))))
 
 (defun yeah-delegate-restart-test--child-transport ()
-  "Return the transport of a child that answers at once."
-  (lambda (_prompt callback)
-    (funcall callback "the child is done")))
+  "Return the transport of a child that answers with words and then
+calls `finish': the delivery guard refuses a finish beside an empty
+message, and the real child writes its answer first."
+  (let ((asked nil))
+    (lambda (_prompt callback)
+      (if asked
+          (funcall callback
+                   (list 'tool-call
+                         (list (list :name "finish")
+                               (list "the child reviewed the diff and is done")
+                               nil)))
+        (setq asked t)
+        (funcall callback "the child reviewed the diff and is done now")))))
 
 (defun yeah-delegate-restart-test--records (session type)
   "Return the records of TYPE in the journal of SESSION."
@@ -92,6 +103,17 @@ Return the value of PREDICATE."
       (accept-process-output nil 0.05))
     (funcall predicate)))
 
+
+(defun yeah-delegate-test--register-finish ()
+  "Register the built-in `finish' tool of the shared registry.
+The child of a delegation ends through `finish', and the registry of a
+test that drives a child must know the tool the supervision demands."
+  (unless (yeah-tools-get "finish")
+    (let ((spec (cl-find-if
+                 (lambda (s) (equal "finish" (plist-get s :name)))
+                 (yeah-builtins-specs))))
+      (when spec (yeah-tools-register spec)))))
+
 (ert-deftest yeah-a-child-is-found-after-the-harness-restarts ()
   "The child of a run is found after a restart of the harness: the journal of
 the run holds the child, and the answer says what became of it."
@@ -106,6 +128,7 @@ the run holds the child, and the answer says what became of it."
     (unwind-protect
         (progn
           (yeah-delegate-register)
+          (yeah-delegate-test--register-finish)
           ;; the first turn delegates a child
           (yeah-turn-run session "delegate the review"
                          (yeah-delegate-restart-test--delegate-transport state)
