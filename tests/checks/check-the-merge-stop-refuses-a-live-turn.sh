@@ -13,12 +13,11 @@ set -u
 cd "$(dirname "$0")/../.."
 fail=0
 fake_service() {
-  # Подменный сервис: маркер в cmdline ловится маской остановки; python
-  # умирает по SIGTERM чисто, без детей-сирот.
-  python3 -c "
-import time  # yeah-acp-serve-socket marker
-time.sleep(5)
-" &
+  # Подменный сервис: маркер в cmdline ловится маской остановки; batch-emacs
+  # умирает по SIGTERM одним процессом, без детей-сирот — и платформа
+  # подменного сервиса теперь та же, что и у настоящего.
+  emacs -Q --batch --eval '(progn (ignore "yeah-acp-serve-socket")
+                                    (sleep-for 5))' &
 }
 
 root="$(mktemp -d /tmp/yeah-service-stop-XXXXXX)"

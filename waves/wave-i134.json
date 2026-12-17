@@ -1,0 +1,27 @@
+{
+  "id": "wave-i134",
+  "title": "the three shell checks carry no python",
+  "intent": "The checks of the tree asked python to do what the tree itself is built on: one check parsed the JSON output of the launch forms with `json.load', another ran a whole python program to prove that every control of the spec reaches its subject, and a third faked the Yeah service with a sleeping python interpreter. The kernel is Emacs, the checks already require Emacs, and the sessions copy what the tree does -- a repository whose own checks write python heredocs teaches the model python heredocs. The wave moves all three onto the platform they guard: the JSON field and the string surgery ride `emacs --batch', the control-reach check is Elisp now (`check-every-control-reaches-its-subject.el', the shell wrapper is gone, and the claim's verifier and control follow the new name), and the fake service is a batch Emacs that sleeps with the marker of the stop mask in its command line and dies by SIGTERM as one process, without children.",
+  "touches": [
+    "tests/checks/check-a-plugin-carries-the-second-account.sh",
+    "tests/checks/check-every-control-reaches-its-subject.sh",
+    "tests/checks/check-every-control-reaches-its-subject.el",
+    "tests/checks/check-the-merge-stop-refuses-a-live-turn.sh",
+    "spec.json",
+    "ELISP_BEST_PRACTICES.md",
+    "waves/wave-i134.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-a-plugin-carries-the-second-account.sh",
+    "./scripts/dev check tests/checks/check-every-control-reaches-its-subject.el",
+    "./scripts/dev check tests/checks/check-the-merge-stop-refuses-a-live-turn.sh",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: an Emacs batch startup costs about a hundred milliseconds, and the checks pay it twice. The answer: the checks already required Emacs for the service they drive, the platform is one, and the price is measured -- the plugin check answered in 1.24 s against 1.14 s with python, and the merge-stop check answered faster than before, 0.39 s against 0.57 s. The second objection: the control-reach check is development-only infrastructure, python there touches no user. The answer: the checks are the example the model reads; the tree that proves its claims with sed and emacs cannot ask python to read its own spec. The third objection: the elisp control-reach check is slower than the python heredoc. The answer: 2.1 s against 1.7 s for 113 controls over 51 files, and the check no longer carries a second interpreter as a hidden dependency.",
+  "refuted_by": "a check of the tree names python again, or one of the three answers red, or the control of the control-reach claim stops biting",
+  "note": "Measurements. The plugin check: green in 1.24 s (python: 1.14 s) -- the JSON field of the launch forms and the string surgery of the serve call both ride `emacs --batch', the surgery cuts at the same '(yeah-acp-serve-socket' the python found. The control-reach check: green in 2.1 s, 113 controls, every one reaches its subject, 51 files in the copy (python heredoc: 1.7 s) -- and the check is Elisp now. The merge-stop check: green in 0.39 s (python: 0.57 s). The control of the control-reach claim bites on the new subject: the sed that raises the floor from 30 to 3000 turns the check red with 'only 113 controls found', and the restore is green. The unit suite: 838 of 838 green. The byte-compilation: clean. The rewrite met the trap of §11.36 -- the first version put `call-process' in the binding list of a plain `let', the controls ran in the living tree and marked forty-five files, git status caught it, the tree was restored, and the trap is logged with the fix.",
+  "made_by": "codex"
+}

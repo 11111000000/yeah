@@ -8148,7 +8148,7 @@
    "id": "every-control-reaches-its-subject",
    "text": "Every control of every active claim of spec.json reaches its subject: applied to a copy of the files the controls name, a control changes at least one of them, and a control that pins a value of a past release does not survive the next one",
    "scope": [
-    "tests/checks/check-every-control-reaches-its-subject.sh",
+    "tests/checks/check-every-control-reaches-its-subject.el",
     "spec.json"
    ],
    "source": null,
@@ -8160,12 +8160,12 @@
    "requirements": [
     {
      "kind": "verifier",
-     "spec": "./scripts/dev check tests/checks/check-every-control-reaches-its-subject.sh"
+     "spec": "./scripts/dev check tests/checks/check-every-control-reaches-its-subject.el"
     }
    ],
    "falsifier": "a control of an active claim changes nothing in the files it names, or names no file that exists, or the check loses the floor of the claims and answers vacuously",
    "register": "fact",
-   "control": "sed -i 's/len(controls) < 30/len(controls) < 3000/' tests/checks/check-every-control-reaches-its-subject.sh",
+   "control": "sed -i 's/(< (length controls) 30)/(< (length controls) 3000)/' tests/checks/check-every-control-reaches-its-subject.el",
    "waiver": null
   },
   {
