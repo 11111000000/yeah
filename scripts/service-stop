@@ -29,9 +29,24 @@ emacs_bin="${EMACS:-emacs}"
 data_home="${YEAH_ACP_DATA_HOME:-$HOME/.local/share/yeah}"
 pattern='yeah-acp-serve[-]socket'
 
-if ! pgrep -f "$pattern" >/dev/null 2>&1; then
-  exit 0
-fi
+# Сервис этого дома: маркер называет сервис, окружение процесса
+# называет дом, которому он служит. Стоп одного дома не убивает сервис
+# другого дома: гейт проверки слияния останавливает фальшивый дом,
+# пока настоящий сервис маршрута обслуживает свои ходы (2026-12-17,
+# session-1-491172 -- проверка убила поднятый руками сервис).
+service_pids() {
+  local pid home
+  for pid in $(pgrep -f "$pattern" 2>/dev/null); do
+    [ "$pid" = "$$" ] && continue
+    home="$(tr '\0' '\n' < "/proc/$pid/environ" 2>/dev/null |
+             sed -n 's/^YEAH_ACP_DATA_HOME=//p' | head -n 1)"
+    [ -z "$home" ] && home="$HOME/.local/share/yeah"
+    [ "$home" = "$data_home" ] && printf '%s\n' "$pid"
+  done
+}
+
+pids="$(service_pids)"
+[ -z "$pids" ] && exit 0
 
 live="$(YEAH_STOP_ROOT="$data_home" "$emacs_bin" -Q --batch -L "$repo_root/lib" --eval '
 (progn
@@ -76,5 +91,5 @@ if [ -z "${YEAH_STOP_FORCE:-}" ] && [ -f "$clients_file" ] \
   exit 3
 fi
 
-pkill -f "$pattern"
+kill -TERM $pids 2>/dev/null || true
 exit 0

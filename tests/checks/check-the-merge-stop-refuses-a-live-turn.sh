@@ -15,8 +15,9 @@ fail=0
 fake_service() {
   # Подменный сервис: маркер в cmdline ловится маской остановки; batch-emacs
   # умирает по SIGTERM одним процессом, без детей-сирот — и платформа
-  # подменного сервиса теперь та же, что и у настоящего.
-  emacs -Q --batch --eval '(progn (ignore "yeah-acp-serve-socket")
+  # подменного сервиса теперь та же, что и у настоящего. Дом подменного
+  # сервиса едет в его окружении: стоп одного дома не трогает чужой.
+  YEAH_ACP_DATA_HOME="$root" emacs -Q --batch --eval '(progn (ignore "yeah-acp-serve-socket")
                                     (sleep-for 5))' &
 }
 
@@ -45,10 +46,23 @@ fi
 
 # Ход закрыт: та же остановка убивает сервис и отвечает 0.
 printf '{"type":"turn-end","schema_version":1,"id":2,"timestamp":"%s","turn_id":"t1","state":"completed"}\n' "$(date +%Y-%m-%dT%H:%M:%S%z)" >> "$live_journal"
+decoy_root="$(mktemp -d /tmp/yeah-service-stop-decoy-XXXXXX)"
+YEAH_ACP_DATA_HOME="$decoy_root" emacs -Q --batch --eval '(progn (ignore "yeah-acp-serve-socket")
+                                    (sleep-for 8))' &
+decoy=$!
 if ! YEAH_ACP_DATA_HOME="$root" ./scripts/service-stop > "$root/stop2.out" 2>&1; then
   echo "the stop refused a settled turn"
   fail=1
 fi
+# приманка получает тот же сигнал, что и подмена: TERM доходит не
+# мгновенно, и проверка выжидает его оседание, прежде чем спросить
+sleep 0.5
+if [ "$(kill -0 "$decoy" 2>/dev/null; echo $?)" != "0" ]; then
+  echo "the stop killed a service of another data home"
+  fail=1
+fi
+kill "$decoy" 2>/dev/null
+wait "$decoy" 2>/dev/null
 wait "$fake" 2>/dev/null
 
 # Контроль: нейтрализованная проверка живого хода убивает через ход.
@@ -66,7 +80,7 @@ kill "$fake2" 2>/dev/null
 wait "$fake2" 2>/dev/null
 git checkout -- scripts/service-stop
 
-rm -rf "$root"
+rm -rf "$root" "$decoy_root"
 if [ "$fail" -ne 0 ]; then
   echo "bind: scripts/service-stop must refuse a live turn and stop an idle service"
 fi
