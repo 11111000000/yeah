@@ -167,11 +167,11 @@ model promised."
   (let ((path (yeah-handoff--dump-state state))
         (pointer (format "The full state of this handoff (%d characters) was saved by the kernel to %s -- read it with the read tool and continue from it."
                          (length state)
-                         (yeah-handoff--dump-path state))))
+                         (yeah-handoff--dump-path))))
     (cons pointer path)))
 
-(defun yeah-handoff--dump-path (state)
-  "Return the path the dump of STATE travels to."
+(defun yeah-handoff--dump-path ()
+  "Return the path the dump of an oversized state travels to."
   (format "%s/yeah-handoff-state-%d-%d.txt"
           yeah-handoff--dump-directory
           (emacs-pid)
@@ -181,7 +181,7 @@ model promised."
   "Save an oversized handoff STATE to a file and return the path.
 The file is the kernel's work, not the model's promise: a path the
 error names is a path the kernel wrote."
-  (let ((path (yeah-handoff--dump-path state)))
+  (let ((path (yeah-handoff--dump-path)))
     (with-temp-buffer
       (insert state)
       (write-region (point-min) (point-max) path nil 'no-message))

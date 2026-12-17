@@ -70,6 +70,11 @@
 (defvar yeah-acp--sessions (make-hash-table :test 'equal)
   "Map ACP session ids to their Yeah session state.")
 
+(defvar yeah-acp--client-id nil
+  "The id of the client this server serves, as the launch named it.
+The journal of every session carries it, and the death of the service
+names it: the recommendation of the transport incident of 2026-12-14.")
+
 (defvar yeah-acp--kernel-stamp nil
   "The stamp of the kernel this process serves, or nil before the first stamp.
 The stamp is a plist with the `:digest' of the kernel and the fields the
@@ -480,11 +485,6 @@ launch answers instead."
         (plist-get meta :agent_id)
         (plist-get meta :clientId)
         (plist-get meta :client_id))))
-
-(defvar yeah-acp--client-id nil
-  "The id of the client this server serves, as the launch named it.
-The journal of every session carries it, and the death of the service
-names it: the recommendation of the transport incident of 2026-12-14.")
 
 (defvar yeah-acp--transport nil
   "Optional model transport used by the ACP server.")
