@@ -143,7 +143,7 @@
    "falsifier": "an event of one run lands in the journal of the other",
    "register": "fact",
    "control": "sed -i 's/\"answer-b\"/\"answer-a\"/' tests/checks/check-concurrent-sessions.el",
-   "waiver": "the map budget of 50 pays for the four claims of the agent road of 2026-12-17; this narrow stable claim stays in the weekly full run"
+   "waiver": null
   },
   {
    "id": "wire-stdio",
@@ -193,7 +193,7 @@
    "falsifier": "the estimate walks the text character by character and the timer fires seconds late",
    "register": "fact",
    "control": "sed -i 's|(how-many yeah-context--cjk-regexp)|(progn (dotimes (_ 40000000) (+ 1 1)) 0)|' lib/yeah-context.el",
-   "waiver": "the map budget of 50 pays for the four claims of the agent road of 2026-12-17; this narrow stable claim stays in the weekly full run"
+   "waiver": null
   },
   {
    "id": "product-installs",
@@ -732,7 +732,7 @@
    "falsifier": "The index misses a session or its cost, the reported/estimated tokens are lost, or branching at a record drops the abandoned records.",
    "register": "fact",
    "control": "sed -i 's/(push record abandoned)/nil/' lib/yeah-sessions.el",
-   "waiver": "the map budget of 50 pays for the four claims of the agent road of 2026-12-17; this narrow stable claim stays in the weekly full run"
+   "waiver": null
   },
   {
    "id": "session-exports-to-org",
@@ -10184,7 +10184,7 @@
    "source": null,
    "owner": "p.b.kosov@yandex.ru",
    "risk": "medium",
-   "status": "active",
+   "status": "dormant",
    "archived": false,
    "risks": [],
    "requirements": [
@@ -11364,7 +11364,7 @@
    "source": null,
    "owner": "p.b.kosov@yandex.ru",
    "risk": "medium",
-   "status": "active",
+   "status": "dormant",
    "archived": false,
    "risks": [],
    "requirements": [
