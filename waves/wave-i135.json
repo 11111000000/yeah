@@ -1,0 +1,18 @@
+{
+  "id": "wave-i135",
+  "title": "the demo script removes a lock without an interpreter",
+  "intent": "The script of the demo screenshots asked a whole python interpreter to unlink one stale lock file of Xvfb: six lines of `import os, sys' and a try/except to do what `rm -f' says in one word. The wave removes the interpreter: `rm -f /tmp/.X99-lock || true' removes the lock when a previous run left it, stays silent when it does not exist, and never aborts the script -- the exact contract the python block carried. The script is development-only infrastructure, no claim binds it, and the wave is a refactor: the script's syntax is checked, the python count of the tree is measured, and the gate runs for the record.",
+  "touches": [
+    "scripts/demo-session-screenshots.sh",
+    "waves/wave-i135.json"
+  ],
+  "checks": [
+    "bash -n scripts/demo-session-screenshots.sh"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: the script is not a check, and a wave for one line is a ceremony. The answer: the ceremony is the record -- the tree now names no python outside the live-turn scan of `scripts/service-stop', and the next reader sees when and why that became true. The second objection: `rm -f' is not the Emacs platform. The answer: the script is a shell orchestration of Xvfb, ImageMagick and chromium; inside a shell script, the shell's own `rm' is the minimal means, and spawning an interpreter to unlink one file was the waste this wave removes.",
+  "refuted_by": "the script names python again, or the stale lock of a previous Xvfb run is not removed and the demo dies of a taken display",
+  "note": "Measurements. `bash -n' on the script: clean. The python count of the script: zero. The replacement keeps the contract of the python block: POSIX `rm -f' removes the file when it is there, is silent when it is not, and `|| true' keeps the script alive when even that fails -- the same try/except/pass the interpreter carried, without the interpreter. The full demo run needs Xvfb, chromium, ImageMagick and a live provider key; it is not re-run here, and the honest state of the wave is the syntax check and the unchanged surroundings of the line.",
+  "made_by": "codex"
+}
