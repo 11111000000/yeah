@@ -1,0 +1,25 @@
+{
+  "id": "wave-i140",
+  "title": "the raw layout generates its own autoloads: gptel-make-openai and gptel-request stop being void",
+  "intent": "The first live run of the wave i139 installer on the stock Android application answered setq: void-function gptel-make-openai.  The reading: (require 'gptel) completed -- the error came from the config's setq -- while the constructor stayed void, because gptel-make-openai lives in gptel-openai.el and gptel-request in gptel-request.el, and both reach the user through package autoload cookies, which a raw load-path layout never processes.  The wave makes the generated init-android.el generate and load gptel/gptel-autoloads.el once (the same discipline the installed copy applies to yeah-autoloads.el), and the check holds the generated snippet to that contract by content.",
+  "made_by": "codex",
+  "claims": [
+    "android-fetch-installs-without-git-tar-or-curl"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-android-fetch-installs-without-git-tar-or-curl.el",
+    "./scripts/dev check tests/checks/check-every-check-is-bound.sh",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "touches": [
+    "install/yeah-android-fetch.el",
+    "tests/checks/check-android-fetch-installs-without-git-tar-or-curl.el",
+    "waves/wave-i140.json",
+    "docs/PLAN.md"
+  ],
+  "objection": "The objection: the hermetic check cannot call gptel-make-openai -- its gptel is a feature stub -- so how does the new assertion bite?  The answer: the assertion reads the GENERATED init-android.el and demands the loaddefs wiring by content; the control deletes loaddefs-generate from the installer and the check answers red on the content assertion.  The device-level truth was proven out of band on 2026-12-17 on this server: a clean batch Emacs with only the bundle on load-path answered make-openai=OK request=OK yeah=OK after the loaddefs pass.",
+  "note": "Measurements (2026-12-17).  The check answers green in ~1.8 s including the new content assertion.  Control: sed -i 's/loaddefs-generate //' install/yeah-android-fetch.el -- red, restored.  The bundle at /home/az/yeah-android-bundle was regenerated with the fixed template and re-verified in a /tmp/phone-sim layout.",
+  "refuted_by": [],
+  "commitment": []
+}

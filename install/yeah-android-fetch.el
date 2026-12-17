@@ -248,6 +248,26 @@ snippet of the application is written beside the tree."
                                            (file-name-as-directory root))))))
       (insert "\
 (require 'gptel)
+(require 'loaddefs)  ; gptel-make-openai and gptel-request: see below
+")
+      (let ((gptel-dir nil))
+        (dolist (pkg yeah-android-fetch--packages)
+          (when (equal (cdr (assq 'id pkg)) "gptel")
+            (setq gptel-dir
+                  (file-name-as-directory
+                   (expand-file-name (cdr (assq 'dir pkg))
+                                     (file-name-as-directory root))))))
+        (when gptel-dir
+          (let ((auto (expand-file-name "gptel-autoloads.el" gptel-dir)))
+            (insert (format "\
+;; The package autoload cookies do not process themselves in a raw
+;; layout: generate and load them once, or gptel-make-openai and
+;; gptel-request stay void after (require 'gptel).
+(loaddefs-generate %S
+                   %S)
+(load %S nil t)
+" gptel-dir auto auto)))))
+      (insert "\
 (require 'yeah)
 (setq gptel-use-curl nil)  ; the application carries no curl: the built-in HTTP
 ;; gptel-backend, gptel-model and the key go through your usual gptel

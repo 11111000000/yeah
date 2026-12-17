@@ -190,7 +190,15 @@ Return the exit code; the output lands in
           (unless (file-exists-p
                    (expand-file-name "init-android.el" target))
             (android-fetch-check--fail
-             "the fetch wrote no init-android.el beside the tree")))
+             "the fetch wrote no init-android.el beside the tree"))
+          (let ((generated (with-temp-buffer
+                             (insert-file-contents
+                              (expand-file-name "init-android.el" target))
+                             (buffer-string))))
+            (unless (and (string-match-p "loaddefs-generate" generated)
+                         (string-match-p "gptel-autoloads" generated))
+              (android-fetch-check--fail
+               "the generated init-android.el does not wire the gptel autoloads: gptel-make-openai and gptel-request stay void in a raw layout"))))
         ;; 3. The installed tree loads.
         (let ((rc (android-fetch-check--child bin load-args)))
           (when (/= rc 0)
