@@ -5025,3 +5025,52 @@ launched the driver carried stale `YEAH_TEST_HOST=api.minimax.io`,
 the driver answered the 404 of the wrong host faithfully.  The lesson
 is recorded in the reliability plan: the driver's summary line names
 its host and model from now on.
+
+
+## The agent's own wave on a real plan task (2026-12-17, the fixed-point event)
+
+The task from `docs/PLAN.md` §17.2 (the open remainder of the
+client-id recommendation) was handed to the live Yeah agent itself
+over the ACP socket of the service (a batch client speaking the ACP
+wire, the driver outside the repo): the per-agent client id through
+the plugin, TypeScript, a branch, a test, a commit per AGENTS.md.
+Three sessions of one service carried the work
+(glm-5.3-flash, 2026-12-17 04:24-05:14 UTC):
+
+- session-7-6a74cb: 3 turns, 128 tool calls, 4 nudges, 51 530 in /
+  32 220 out tokens, ended handed-off (the first handoff);
+- session-8-34c2af: 6 turns, 255 tool calls, 3 nudges, 247 559 in /
+  66 800 out tokens, two handoffs and the third turn interrupted at
+  its deadline;
+- session-9-5d3786: 2 turns, 25 tool calls, 19 784 in / 2 750 out
+  tokens, the second turn aborted by the service death of 05:14:31 --
+  the person never received this session's final words (the delivery
+  was killed mid-turn).
+
+What landed: **the agent's own merge** -- `ef1e11c` + `fc2785f`
+(the nix flake of the development toolchain: flake.nix, flake.lock,
+the words in AGENTS.md and ENGINEERING.md), committed and pushed by
+the agent itself at 05:11-05:17 -- the fixed-point share moved to
+13 of 116 waves, 11.2% (`sh scripts/fixed-point-share`).  The
+flake answers `nix flake show` clean.
+
+What the coordinator landed after the service died: the client-id
+diff the interrupted chain left in the tree (lib/yeah-acp.el + the
+plugin's TypeScript: the launch env, the per-session providerOptions
+on the wire, the tests), one precedence reconciliation the agent's
+own suite demanded (the provider options are authoritative over the
+top-level field), the commit d417214 and the merge 1e28176 (05:33),
+tsc green, the elisp suite green, the gate fast green.
+
+**The process finding**: the agent's own merge ran without the merge
+gate -- the flake is outside the map's scope, so `gate-fast` answers
+green without reading it, and the agent pushed.  The merge gate rule
+(AGENTS.md) does not say what a wave outside the map's scope owes;
+the owner owes the decision whether the map's scope grows to flake.nix
+or the release procedure grows a flake check.
+
+**The infrastructure finding**: the service died twice by signal
+(05:14:03 and 05:14:31, then 05:17:25 -- `killed: a signal stopped the
+service while a client was connected`) while the agent worked -- the
+same class as the transport incident of 2026-12-14, killing a live
+chain twice in one afternoon.
