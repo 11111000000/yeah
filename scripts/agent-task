@@ -1,0 +1,154 @@
+#!/usr/bin/env python3
+"""Hand a task to the live Yeah agent over the ACP socket of the service.
+
+The road of the fixed point: a task from the plan is given to the
+agent itself, the driver holds the connection while the chain of
+micro-runs settles (a client that walks away cancels the next
+micro-run), and the run prints the metrics the quality measurement
+reads: the session, the updates, the tool calls, the permissions and
+the wall clock.  The summary names the session; the journal of the
+session is the witness of what happened.
+
+Usage:
+  scripts/agent-task --socket /tmp/yeah-1001/yeah-service-paseo.sock \
+      --cwd /home/az/Projects/yeah --task-file task.txt [--timeout 1500]
+
+The task text comes from --task-file or --task.  Exit codes: 0 — the
+turn answered; 2 — the wire or the arguments failed; 3 — the timeout
+cancelled the run (unknown is never pass).
+"""
+import argparse
+import json
+import socket
+import sys
+import threading
+import time
+
+updates = []
+perm_count = [0]
+results = {}
+done = [False]
+
+
+def send(sock, obj):
+    sock.sendall((json.dumps(obj) + "\n").encode())
+
+
+def reader(sock):
+    buf = b""
+    while True:
+        try:
+            chunk = sock.recv(65536)
+        except OSError:
+            return
+        if not chunk:
+            return
+        buf += chunk
+        while b"\n" in buf:
+            line, buf = buf.split(b"\n", 1)
+            if not line.strip():
+                continue
+            try:
+                msg = json.loads(line)
+            except Exception:
+                print("BADLINE", line[:160], flush=True)
+                continue
+            if "id" in msg and ("result" in msg or "error" in msg):
+                results[msg["id"]] = msg
+                done[0] = done[0] or msg["id"] == 3
+                continue
+            method = msg.get("method", "")
+            if method == "session/update":
+                upd = msg.get("params", {}).get("update", {})
+                kind = upd.get("sessionUpdate")
+                updates.append(kind)
+                if kind == "agent_message_chunk":
+                    text = (upd.get("content") or {}).get("text", "")
+                    print("MSG", text[:400].replace("\n", " | "), flush=True)
+                elif kind == "tool_call":
+                    print("TOOL", upd.get("title", ""), flush=True)
+            elif method == "session/request_permission":
+                perm_count[0] += 1
+                options = msg.get("params", {}).get("options") or []
+                pick = options[0]["optionId"] if options else "proceed_once"
+                send(sock, {"jsonrpc": "2.0", "id": msg["id"],
+                            "result": {"outcome": {"outcome": "selected",
+                                                   "optionId": pick}}})
+                print("PERM allowed", flush=True)
+
+
+def wait_result(rid, timeout):
+    deadline = time.time() + timeout
+    while rid not in results and time.time() < deadline:
+        time.sleep(0.1)
+    return results.get(rid)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--socket", required=True)
+    ap.add_argument("--cwd", default=".")
+    ap.add_argument("--task-file")
+    ap.add_argument("--task")
+    ap.add_argument("--timeout", type=int, default=1500)
+    ap.add_argument("--client-id", help="the id of the orchestrator's agent, "
+                    "sent in the _meta of session/new")
+    args = ap.parse_args()
+    task = open(args.task_file).read() if args.task_file else args.task
+    if not task:
+        print("agent-task: no task given (--task-file or --task)", flush=True)
+        return 2
+    sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    try:
+        sock.connect(args.socket)
+    except OSError as e:
+        print("agent-task: the socket is not listening: %s" % e, flush=True)
+        return 2
+    threading.Thread(target=reader, args=(sock,), daemon=True).start()
+    start = time.time()
+
+    def rpc(rid, obj, timeout=30):
+        send(sock, obj)
+        r = wait_result(rid, timeout)
+        if r is None:
+            print("agent-task: the wire did not answer rpc %d" % rid,
+                  flush=True)
+            return None
+        return r.get("result")
+
+    init = rpc(1, {"jsonrpc": "2.0", "id": 1, "method": "initialize",
+                   "params": {"protocolVersion": 1}}, 20)
+    if init is None:
+        return 2
+    print("INIT agent=%s" % json.dumps(init.get("agentInfo")), flush=True)
+    params = {"cwd": args.cwd}
+    if args.client_id:
+        params["_meta"] = {"agentId": args.client_id}
+    new = rpc(2, {"jsonrpc": "2.0", "id": 2, "method": "session/new",
+                  "params": params}, 20)
+    session_id = (new or {}).get("sessionId")
+    if not session_id:
+        print("agent-task: the session did not open", flush=True)
+        return 2
+    print("SESSION %s" % session_id, flush=True)
+    send(sock, {"jsonrpc": "2.0", "id": 3, "method": "session/prompt",
+                "params": {"sessionId": session_id,
+                           "prompt": [{"type": "text", "text": task}]}})
+    deadline = time.time() + args.timeout
+    while not done[0] and time.time() < deadline:
+        time.sleep(1)
+    if not done[0]:
+        print("TIMEOUT cancelling", flush=True)
+        send(sock, {"jsonrpc": "2.0", "method": "session/cancel",
+                    "params": {"sessionId": session_id}})
+        time.sleep(3)
+    kinds = sorted(set(k for k in updates if k))
+    print("SUMMARY session=%s updates=%d kinds=%s perms=%d wall=%.0fs "
+          "task=%d chars" % (session_id, len(updates), kinds,
+                             perm_count[0], time.time() - start,
+                             len(task)), flush=True)
+    return 0 if done[0] else 3
+
+
+if __name__ == "__main__":
+    sys.exit(main())

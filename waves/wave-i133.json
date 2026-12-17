@@ -1,26 +1,14 @@
 {
-  "id": "wave-i133",
-  "title": "the tool json-query: JSON files answer by fields",
-  "intent": "The live session of 2026-12-17 (session-2-61c28a) spent thirty-one python heredocs reading fields of spec.json: the schema version, the claims by their ids, the claims whose checks touch a file. The tool `journal-query' answers journals and journals only, so the model had no road to the fields of any other JSON file and fell back to the interpreter it knows. The wave gives it the road: the tool `json-query' answers any JSON file by a dot path (schema_version, claims[].id, claims[0].text), a filter that keeps the elements whose JSON mentions a substring, a select that projects a sub-path of every kept element, and an answer bounded in elements and in characters. The description of the tool teaches the road before python: no shell, no jq, no heredoc, one call.",
-  "touches": [
-    "lib/yeah-json-query.el",
-    "lib/yeah-builtins.el",
-    "tests/unit/test-yeah-json-query.el",
-    "docs/MODULES.md",
-    "spec.json",
-    "waves/wave-i133.json"
-  ],
-  "checks": [
-    "./scripts/dev ert tests/unit/test-yeah-json-query.el",
-    "./scripts/dev ert tests/unit/*.el",
-    "./scripts/dev byte-compile-all"
-  ],
-  "claims": [
-    "json-query-answers-by-fields-of-any-json-file"
-  ],
-  "commitment": [],
-  "objection": "The first objection: a dot path is a new mini-language the model has to learn. The answer: it is the same shape the model already writes in python (spec['claims'][i]['id']) minus the interpreter, minus the heredoc, minus the request per attempt; the session that motivated this wave wrote six forms of the same read before one answered. The second objection: the filter is a substring, not a predicate. The answer: the sessions asked exactly that question -- which claims touch this file -- and the select answers the exact fields; a predicate language would be another python, which is the thing being replaced. The third objection: why not jq. The answer: jq is another external binary on another version of every host; Emacs already reads JSON, and the kernel is Emacs.",
-  "refuted_by": "a field query of a JSON file answers nothing or the wrong elements, or the words of the elements arrive as replacement characters, or the answer is unbounded, or a python heredoc is still the cheapest road to a field of spec.json",
-  "note": "Measurements. The focused check: green in 0.084 s, 10 of 10 tests -- the scalar field, the array walk, the filter with the projection, the index, the UTF-8 of the Russian words, the bound, the honest errors, and two questions against spec.json itself, the very file the session read with python. The control (the sed that swaps the field extraction for `ignore' at line 130 of lib/yeah-json-query.el) turns the check red in the failures of the walks and the filters, and the restore is green again. The unit suite: 838 of 838 green in 25.7 s. The byte-compilation: clean. The budget of the active claims stays at fifty: the settled refinement the-debrief-copy-survives-a-half-alive-emacs goes dormant, as a-repeated-short-answer did for wave i132.",
-  "made_by": "codex"
+ "id": "wave-i133",
+ "made_by": "coordinator",
+ "intent": "The owner's go-ahead lands the agent road: (1) the deadline of a run demands the handoff in the grace window before it, and the interrupt is the last resort (the chain of session-8-34c2af lost its third turn to a silent deadline interrupt); (2) a run the service death left unterminated delivers the words its thinking composed before the service records (session-9-5d3786 lost its final words to the death of 05:14:31); (3) the contracts of the plugin SDK live on one page the agent reads instead of grepping node_modules -- the live session of 2026-12-17 spent ~65% of its tokens on that grep; (4) scripts/agent-task is the road of the fixed point: a task from the plan handed to the live agent over the ACP socket of the service, with the summary the quality measurement reads -- verified end-to-end on the live service: the kernel record of session-2-f06827 carries the client id of the coordinator.  Four claims carry the waves; four narrow claims go dormant to hold the budget of 50.",
+ "claims": [
+  "a-deadline-demands-the-handoff-before-the-interrupt",
+  "a-service-death-delivers-the-composed-answer",
+  "the-plugin-contracts-page-holds-the-keys",
+  "the-agent-task-cli-speaks-the-wire-of-the-service"
+ ],
+ "check": "./scripts/dev gate-fast --limit 900",
+ "promise": "every wave of the agent road lands with a check whose control bites, and the map answers green on the active fifty",
+ "notes": "2026-12-17: the root cause of the service deaths was found the same night -- the host guard paseo-fork-storm-guard picked the service Emacs as the largest unprotected process while the agent ran npm test in its turn; fixed in AngaraConfig ea147c9 (the signature _pid_is_yeah_service) and verified by the guard's regression test [4].  The fixed-point share stands at 11.2% (13 of 116 waves)."
 }
