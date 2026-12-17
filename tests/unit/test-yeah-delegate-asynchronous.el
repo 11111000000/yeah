@@ -17,6 +17,7 @@
 (require 'cl-lib)
 (require 'yeah-delegate)
 (require 'yeah-session)
+(require 'yeah-builtins)
 (require 'yeah-turn)
 
 (defconst yeah-delegate-async-test--preset
@@ -94,6 +95,17 @@ Return the value of PREDICATE."
       (accept-process-output nil 0.05))
     (funcall predicate)))
 
+
+(defun yeah-delegate-test--register-finish ()
+  "Register the built-in `finish' tool of the shared registry.
+The child of a delegation ends through `finish', and the registry of a
+test that drives a child must know the tool the supervision demands."
+  (unless (yeah-tools-get "finish")
+    (let ((spec (cl-find-if
+                 (lambda (s) (equal "finish" (plist-get s :name)))
+                 (yeah-builtins-specs))))
+      (when spec (yeah-tools-register spec)))))
+
 (ert-deftest yeah-delegate-does-not-hold-the-turn-of-its-parent ()
   "A delegation answers while the child works: the turn of the parent is over
 and the children still work."
@@ -103,12 +115,23 @@ and the children still work."
          (yeah-agent-directories (list directory))
          (yeah-delegate--transport-factory
           (lambda (_model _system _tools)
-            (lambda (_prompt callback)
-              (run-at-time 1.5 nil
-                           (lambda () (funcall callback "the child is done")))))))
+            (let ((asked nil))
+              (lambda (_prompt callback)
+                (run-at-time 1.5 nil
+                             (lambda ()
+                               (if asked
+                                   (funcall callback
+                                    (list 'tool-call
+                                          (list (list :name "finish")
+                                                (list "the child reviewed the diff and is done")
+                                                nil)))
+                                 (setq asked t)
+                                 (funcall callback
+                                          "the child reviewed the diff and is done now")))))))))
     (unwind-protect
         (progn
           (yeah-delegate-register)
+          (yeah-delegate-test--register-finish)
           (let ((turn (yeah-turn-run session "delegate the review"
                                        (yeah-delegate-async-test--parent-transport asked)
                                        (lambda (_request) (list :effect :allow :reply :once)))))

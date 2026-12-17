@@ -77,20 +77,25 @@ key `pending'."
     nil))
 
 (ert-deftest yeah-subagent-child-runs-for-real ()
-  "The child runs a turn of its own and writes down what it did."
+  "The child runs a turn of its own and writes down what it did.
+The child that only talks is nudged to call `finish' and ends failed
+when it never does: the owner decided on 2026-12-17 that a talk-only
+child of a delegation is not a completed child."
   (let* ((tmpdir (yeah-subagent-test--make-tmpdir))
-         (parent (yeah-session-open "child-runs" tmpdir)))
+         (parent (yeah-session-open "child-runs" tmpdir))
+         (yeah-subagent-max-nudges 3))
     (unwind-protect
         (progn
           (yeah-subagent-reset-for-test)
           (let* ((record (yeah-subagent-spawn parent "explore" "Find the thing"
-                                                 :transport (yeah-subagent-test--answer-transport)))
+                                              :transport (yeah-subagent-test--answer-transport)))
                  (child-session (plist-get record :child-session)))
             (yeah-subagent-wait (plist-get record :id))
-            (should (eq (plist-get record :status) 'completed))
-            (should (equal (plist-get record :result) "the answer"))
+            (should (eq (plist-get record :status) 'failed))
+            (should (string-match-p "finish" (plist-get record :result)))
             (let ((types (mapcar (lambda (event) (plist-get event :type))
                                  (yeah-session-records child-session))))
+              (should (member "nudge" types))
               (should (member "user-message" types))
               (should (member "assistant-message" types)))))
       (yeah-subagent-reset-for-test)
@@ -99,7 +104,8 @@ key `pending'."
 (ert-deftest yeah-subagent-child-may-only-use-the-tools-it-was-granted ()
   "A tool the child was not granted is refused, and the refusal is written down."
   (let* ((tmpdir (yeah-subagent-test--make-tmpdir))
-         (parent (yeah-session-open "child-tools" tmpdir)))
+         (parent (yeah-session-open "child-tools" tmpdir))
+         (yeah-subagent-max-nudges 0))
     (unwind-protect
         (progn
           (yeah-subagent-reset-for-test)
@@ -128,7 +134,8 @@ key `pending'."
 (ert-deftest yeah-subagent-child-may-use-a-granted-tool ()
   "A tool the child was granted runs."
   (let* ((tmpdir (yeah-subagent-test--make-tmpdir))
-         (parent (yeah-session-open "child-granted" tmpdir)))
+         (parent (yeah-session-open "child-granted" tmpdir))
+         (yeah-subagent-max-nudges 0))
     (unwind-protect
         (progn
           (yeah-subagent-reset-for-test)
@@ -176,7 +183,8 @@ key `pending'."
 parent is told about both."
   (let* ((tmpdir (yeah-subagent-test--make-tmpdir))
          (parent (yeah-session-open "parallel" tmpdir))
-         (callbacks (make-hash-table :test 'eq)))
+         (callbacks (make-hash-table :test 'eq))
+         (yeah-subagent-max-nudges 0))
     (unwind-protect
         (progn
           (yeah-subagent-reset-for-test)
@@ -233,7 +241,8 @@ parent is told about both."
 (ert-deftest yeah-subagent-fork-summary-is-backed-by-the-journal ()
   "The summary of a child says what the child answered."
   (let* ((tmpdir (yeah-subagent-test--make-tmpdir))
-         (parent (yeah-session-open "fork-summary" tmpdir)))
+         (parent (yeah-session-open "fork-summary" tmpdir))
+         (yeah-subagent-max-nudges 0))
     (unwind-protect
         (progn
           (yeah-subagent-reset-for-test)

@@ -69,6 +69,12 @@ from being announced, so no error of this write ever raises."
                           :reason (or reason "")
                           :sessions-open
                           (or (plist-get extra :sessions-open) 0))
+                    ;; The client the service served: the id of the
+                    ;; orchestrator's agent names itself in the death
+                    ;; record too (the recommendation of the transport
+                    ;; incident of 2026-12-14).
+                    (when-let* ((client (plist-get extra :client)))
+                      (list :client client))
                     (when (plist-get extra :signal)
                       (list :signal (plist-get extra :signal)))
                     (when (plist-get extra :exit-code)

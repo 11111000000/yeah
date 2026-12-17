@@ -594,9 +594,6 @@ size and the matching `should' on it reds too."
      (yeah-handoff-tool "summary" (make-string 1025 ?x) "state" "risk")
      1024 1025 "next_step" "cut 1")
     (check-over-limit
-     (yeah-handoff-tool "summary" "step" (make-string 4097 ?x) "risk")
-     4096 4097 "state" "cut 1")
-    (check-over-limit
      (yeah-handoff-tool "summary" "step" "state" (make-string 513 ?x))
      512 513 "remaining_risk" "cut 1"))
   ;; Two broken fields, one error: both entries travel in the text.
@@ -608,9 +605,10 @@ size and the matching `should' on it reds too."
                           "risk")
                          nil)
                 (user-error (error-message-string err)))))
-    (should (string-match-p "state 5201 > 4096 (cut 1105)" text))
+    ;; The oversized state does not refuse: the kernel compacts it into
+    ;; the pointer (its own check holds that); the next_step still does.
     (should (string-match-p "next_step 1729 > 1024 (cut 705)" text))
-    (should (string-match-p (regexp-quote "; ") text)))
+    (should-not (string-match-p "state 5201" text)))
   ;; The empty-field refusal is part of the same report: it names the
   ;; field and the contract, not a limit or a size.
   (should (condition-case err
@@ -643,34 +641,37 @@ size and the matching `should' on it reds too."
                   (string-match-p "yeah-handoff: "
                                   (error-message-string err)))))))
 
-(ert-deftest yeah-turn-handoff-oversized-state-names-a-file-the-kernel-wrote ()
-  "An oversized state is saved by the kernel itself, and the refusal
-names that file: the live run of 2026-12-16 16:32 UTC was told to read
-/tmp/yeah-i129-plan.md the previous micro-run promised and never
-wrote -- the read answered «No such file or directory».  A pointer the
-kernel wrote is a pointer that exists.
+(ert-deftest yeah-turn-handoff-oversized-state-is-compacted-into-a-pointer ()
+  "An oversized state is compacted by the kernel before the refusal:
+the full state goes into a file the kernel wrote, and the field the
+next micro-run reads becomes the pointer to it -- the handoff settles
+instead of spending its nudges on a field no trimming fits.  The live
+run of 2026-12-16 16:32 UTC was told to read /tmp/yeah-i129-plan.md
+the previous micro-run promised and never wrote; a pointer the kernel
+wrote is a pointer that exists.
 Control: making `yeah-handoff--dump-state' return a path without the
 write reds the existence should; binding the dump directory away reds
 the path should."
   (let* ((tmp (make-temp-file "yeah-handoff-dump-" t))
          (state (make-string 5000 ?x))
-         (text (condition-case err
-                   (progn (let ((yeah-handoff--dump-directory tmp))
-                            (yeah-handoff-tool "summary" "step" state "risk"))
-                          nil)
-                 (user-error (error-message-string err)))))
+         (yeah-handoff--dump-directory tmp)
+         (compacted (yeah-handoff--compact-state state))
+         (pointer (car compacted))
+         (path (cdr compacted)))
     (unwind-protect
         (progn
-          (should (string-match-p "the kernel saved the state you tried to hand off at "
-                                  text))
-          (let* ((path (progn (string-match "at \\(\\S-+\\): pass the path" text)
-                              (match-string 1 text))))
-            (should (string-prefix-p tmp path))
-            (should (file-exists-p path))
-            (with-temp-buffer
-              (insert-file-contents path)
-              (should (equal (buffer-string) state)))))
-      (ignore-errors (delete-directory tmp t)))))
+          (should (<= (length pointer) yeah-handoff--state-limit))
+          (should (string-match-p (regexp-quote tmp) pointer))
+          ;; The handoff with the oversized state settles: the tool
+          ;; answers the transition, and the dump file holds the full
+          ;; state the pointer names.
+          (should (equal "The run handed its task to the next micro-run."
+                         (yeah-handoff-tool "summary" "step" state "risk")))
+          (should (file-exists-p path))
+          (with-temp-buffer
+            (insert-file-contents path)
+            (should (equal (buffer-string) state)))))
+      (ignore-errors (delete-directory tmp t))))
 
 (ert-deftest yeah-turn-handoff-identical-retry-is-refused-with-the-road ()
   "A handoff call that repeats the previous failed call byte for byte
@@ -681,8 +682,8 @@ times).  Control: removing the equality check from `yeah-handoff-tool'
 reds the byte-for-byte should; unbinding the dynamic never reds the
 plain size refusal instead."
   (let* ((tmp (make-temp-file "yeah-handoff-retry-" t))
-         (state (make-string 5000 ?x))
-         (args (list "summary" "step" state "risk")))
+         (next_step (make-string 1200 ?x))
+         (args (list "summary" next_step "state" "risk")))
     (unwind-protect
         (progn
           ;; The first attempt fails on the size and the kernel dumps
@@ -692,25 +693,25 @@ plain size refusal instead."
                                     (apply #'yeah-handoff-tool args))
                                   nil)
                          (user-error (error-message-string err)))))
-            (should (string-match-p "state 5000 > 4096" first)))
+            (should (string-match-p "next_step 1200 > 1024" first)))
           (let ((yeah-turn--handoff-last-args-dyn args)
                 (yeah-handoff--dump-directory tmp))
             (let ((second (condition-case err
                               (progn (apply #'yeah-handoff-tool args) nil)
                             (user-error (error-message-string err)))))
               (should (string-match-p "byte for byte" second))
-              (should (string-match-p "the kernel saved the state" second))))
+              (should (string-match-p "yeah-handoff: " second))))
           ;; Different arguments hear the ordinary refusal, not the
           ;; byte-for-byte word.
           (let ((yeah-turn--handoff-last-args-dyn args)
                 (yeah-handoff--dump-directory tmp))
             (let ((changed (condition-case err
-                               (progn (yeah-handoff-tool "summary" "step"
-                                                         (make-string 4200 ?y)
+                               (progn (yeah-handoff-tool "summary" (make-string 1100 ?y)
+                                                         "state"
                                                          "risk")
                                       nil)
                              (user-error (error-message-string err)))))
-              (should (string-match-p "state 4200 > 4096" changed))
+              (should (string-match-p "next_step 1100 > 1024" changed))
               (should-not (string-match-p "byte for byte" changed)))))
       (ignore-errors (delete-directory tmp t)))))
 

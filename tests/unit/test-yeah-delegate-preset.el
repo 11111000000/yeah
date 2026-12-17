@@ -19,6 +19,7 @@
 (require 'cl-lib)
 (require 'yeah-delegate)
 (require 'yeah-session)
+(require 'yeah-builtins)
 (require 'yeah-turn)
 
 (defconst yeah-delegate-preset-test--preset
@@ -57,7 +58,11 @@ tool that its preset did not grant, and the refusal of that tool is what the
 test reads."
   (lambda (_prompt callback)
     (if asked
-        (funcall callback "the child is done")
+        (funcall callback
+                 (list 'tool-call
+                       (list (list :name "finish")
+                             (list "the child reviewed the diff and is done")
+                             nil)))
       (progn
         (push t asked)
         (funcall callback
@@ -65,7 +70,7 @@ test reads."
                        (list (list :name "bash")
                              (list "echo hello")
                              (lambda (_value)
-                               (funcall callback "the child is done")))))))))
+                               (funcall callback "the child reviewed the diff and is done now")))))))))
 
 (defun yeah-delegate-preset-test--child-id (session)
   "Return the id of the child that the run of SESSION delegated."
@@ -82,11 +87,23 @@ test reads."
                      (equal (plist-get record :tool) tool)))
               (yeah-session-records session)))
 
+
+(defun yeah-delegate-test--register-finish ()
+  "Register the built-in `finish' tool of the shared registry.
+The child of a delegation ends through `finish', and the registry of a
+test that drives a child must know the tool the supervision demands."
+  (unless (yeah-tools-get "finish")
+    (let ((spec (cl-find-if
+                 (lambda (s) (equal "finish" (plist-get s :name)))
+                 (yeah-builtins-specs))))
+      (when spec (yeah-tools-register spec)))))
+
 (ert-deftest yeah-delegate-child-runs-with-the-model-and-the-tools-of-the-preset ()
   "The child of a delegation runs on the model of the preset, with the tools of
 the preset and with the instructions of the preset."
   (let* ((directory (yeah-delegate-preset-test--directory))
          (session (yeah-session-open "parent" directory))
+         (yeah-subagent-max-nudges 0)
          (calls nil)
          (child-asked nil)
          (parent-asked nil)
@@ -98,6 +115,7 @@ the preset and with the instructions of the preset."
     (unwind-protect
         (progn
           (yeah-delegate-register)
+          (yeah-delegate-test--register-finish)
           (yeah-turn-run session "delegate the review"
                          (yeah-delegate-preset-test--parent-transport parent-asked)
                          (lambda (_request) (list :effect :allow :reply :once)))

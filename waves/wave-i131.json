@@ -1,0 +1,16 @@
+{
+  "id": "wave-i131",
+  "made_by": "paseo-root",
+  "intent": "The owner's choice form of 2026-12-17 lands: a supervised child of a delegation that never called finish ends as a failed child (yeah-subagent-max-nudges carries the parent's supervision, and yeah-subagent--finish reads the journal of the child); every session/update carries the wall clock of the moment it left the kernel, additively; the delivery reserve -- the share of 20% with the floor of 4096 tokens -- makes the work of the run stand on the work line while the tokens behind it belong to the delivery; an oversized state of a handoff is compacted by the kernel into a pointer to the file it wrote, and the handoff settles; the journal of a session names the client the launch served (the kernel record, the session-client record, the service-exit record and the service log); the four discipline blocks have four distinct openings; the projection question is measured (median 0.170 s over 4422 records -- not owed); the reliability plan of 2026-12-16 is merged into docs/PLAN.md §17.2 with its П-items settled.  The owner decided the rest of §17.2 the same day: the answer does not have to travel through finish, the empty-model shape is a run that was never measured, the release v0.14.3 is authorized, og.png and the paseo-logs stability are deferred.",
+  "claims": [
+    "a-supervised-child-without-finish-is-a-failed-child",
+    "the-wire-carries-the-timestamp-of-an-update",
+    "the-delivery-reserve-keeps-the-answer-funded",
+    "an-oversized-handoff-state-is-compacted-into-a-pointer",
+    "the-journal-names-the-client-of-the-session",
+    "the-four-disciplines-have-distinct-openings"
+  ],
+  "check": "./scripts/dev gate-fast --limit 900",
+  "promise": "every owner decision of 2026-12-17 that touches the kernel lands with a check whose control bites, and the map answers green on the active fifty",
+  "notes": "2026-12-17: the live P4 metric was measured first (three runs completed with one nudge each on zai_3/glm-5.3-flash); the first failures of the evening were the stale YEAH_TEST_HOST/YEAH_TEST_MODEL environment of the launching shell -- the driver answered the 404 of the wrong host faithfully, and its summary line names its host and model from now on.  The plugin pass-through of the per-agent client id is the open remainder of the client-id recommendation (the kernel reads the environment and the _meta of the wire today)."
+}

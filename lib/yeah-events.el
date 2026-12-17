@@ -39,6 +39,8 @@
   '((:type "header"
      :required (:session_id :timestamp)
      :optional (:journal_path :cwd))
+    (:type "session-client"
+     :required (:client))
     (:type "user-message"
      :required (:payload))
     (:type "turn-start"
@@ -144,7 +146,7 @@
      :required (:from :to :reason))
     (:type "service-exit"
      :required (:reason)
-     :optional (:exit_code))
+     :optional (:exit_code :client :signal))
     (:type "session-orphaned"
      :required (:last-type)
      :optional (:last-ts :reason))

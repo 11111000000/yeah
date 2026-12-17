@@ -75,6 +75,43 @@ reading is still open is decided by `docs/PLAN.md` §17.1 (the
   mode=records` over the journal of the session.  The fast path
   contract (feat/fast-path-contract) targets the tax: a correct first
   answer must cost one round-trip and zero nudges.
+- The guard tax after the fast path and the disciplines (2026-12-16,
+  the Paseo session session-2-61c28a, kernel f35fb39): 9 nudge records
+  over 167 request-started records -- 5.4% of the round-trips are
+  demands, against the 14% of session-5-1032be the same morning; and
+  session-6-f3babf read 4 over 151 (2.6%).  The first turn of
+  session-2 still cost two nudges on a one-word answer (the texts of
+  the model differed, so the repeated-word rule stood aside), and the
+  live driver of 2026-12-17 measured the delivery metric of the
+  reliability plan: three runs of `tests/live/live-answer-delivery.el`
+  answered completed with one nudge each (2026-12-17 03:24-03:26 UTC,
+  zai_3/glm-5.3-flash; the first two attempts of the evening failed on
+  the stale YEAH_TEST_HOST/YEAH_TEST_MODEL environment of the shell
+  that pointed the driver at api.minimax.io -- the driver answers the
+  404 of the wrong host with the provider's 200-envelope error, and
+  the lesson is that the driver's summary line names its host and
+  model from now on).  Commands: python over the journals' fields
+  type=nudge and type=request-started, 2026-12-16 16:35-16:40 UTC and
+  2026-12-17 03:06-03:26 UTC.
+- The six findings of the fresh runs are closed (2026-12-17, the
+  merge ba295a0 and the push fe2498d..f485b56): the debrief tool
+  writes the file it promises, the fallback walks every untried
+  backend, the cancel stops only its own request, an oversized
+  handoff state is compacted by the kernel into a pointer that names
+  the file it wrote, the identical handoff retry is refused with the
+  road named, and the client id of the orchestrator's agent rides the
+  kernel record and the service log.  The owner decisions of
+  2026-12-17 landed with them: the delivery reserve of the output
+  budget (the share of 20% with the floor of 4096 tokens -- the work
+  of the run stands on the work line, and the tokens behind it belong
+  to the delivery), the child of a delegation carries the parent's
+  supervision and a supervised child that never called `finish' ends
+  failed, and every session/update carries the wall clock of the
+  moment it left the kernel.  The projection question is measured
+  (`emacs -Q --batch -L lib -l bench/measure-projection.el` over the
+  4422-record journal of session-2-61c28a, 2026-12-17 03:00 UTC):
+  the median pass answers 0.170 s (best 0.161 s, warm-up 0.211 s) --
+  the incremental projection is not owed by this number.
 - The map of 2026-12-16: the full gate recomputed the unknown of the
   morning (the publisher claim's verdict was stale, not red; its ERT
   answers green in 2.2 s) and answered green -- 0 claims refuted, the
