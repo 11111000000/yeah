@@ -297,6 +297,11 @@ run twice."
   ;; 2026-12-03 called bash, todo_add and a browser tool in plan mode
   ;; and spent the budget of the refusals before it adapted.
   (guidance nil)
+  ;; The write-drought nudges of this run, in order: the second identical
+  ;; drought demand escalates to the handoff demand -- the live session
+  ;; of 2026-12-18 (session-10-116ad) read the same demand three times
+  ;; and changed its behavior only when the budget nudge arrived.
+  (drought-count 0)
   ;; REQUEST-MODEL is the name of the model the last request of the run
   ;; ran on, as the transport reported it.  The model of a session is
   ;; bound around the call of the transport and is gone when the run
@@ -1480,8 +1485,19 @@ check reds the drought test of the unit suite."
                  yeah-turn-write-drought-requests)
              (not (yeah-turn-write-drought-flagged turn)))
     (setf (yeah-turn-write-drought-flagged turn) t)
-    (let ((text (format "You have made %d reading calls since your last write: make a minimal write now -- a skeleton file and a commit -- or call `handoff' with the state as it stands."
-                        (yeah-turn-read-since-write turn))))
+    (cl-incf (yeah-turn-drought-count turn))
+    (let ((text (if (>= (yeah-turn-drought-count turn) 2)
+                    ;; The same demand was read and ignored: the second
+                    ;; identical drought escalates to the demand the
+                    ;; budget rides -- the silence after it is answered
+                    ;; with the handoff road (the live session of
+                    ;; 2026-12-18, session-10-116ad, read the drought
+                    ;; line three times and changed its behavior only
+                    ;; when the budget arrived).
+                    (format "You have made %d reading calls since your last write, and this demand was already given: no more reads without a write.  Call `handoff' now with the exact next step (`next_step', 1024 characters at most) and the compact state the next run continues from -- the reads without a write pay the budget of the run."
+                            (yeah-turn-read-since-write turn))
+                  (format "You have made %d reading calls since your last write: make a minimal write now -- a skeleton file and a commit -- or call `handoff' with the state as it stands."
+                          (yeah-turn-read-since-write turn)))))
       (yeah-turn--write
        turn "nudge"
        (yeah-turn--context

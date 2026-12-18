@@ -134,6 +134,30 @@ that lets a run learn the cuts before it spends its exit."
       (setq violations
             (yeah-handoff--check (nth 0 spec) (nth 1 spec) (nth 2 spec)
                                  violations)))
+    ;; A state or a next step that names a file of the scratch or home
+    ;; tree promises the next micro-run a lie if the file is not there:
+    ;; the live run of 2026-12-18 (session-6-b1f9fa) planned a plan
+    ;; file, ended before writing it, and the handoff would have carried
+    ;; the path to nothing.  The validation refuses with the path named,
+    ;; so the run writes the file before it hands off -- or removes the
+    ;; path from the field.  The scan holds the scratch and home trees:
+    ;; paths of the system that the continuation merely executes are not
+    ;; promises.
+    (dolist (pair (list (list "next_step" next_step)
+                        (list "state" state)))
+      (let ((field (car pair))
+            (text (car (cdr pair)))
+            (start 0))
+        (when (stringp text)
+          (while (string-match "/\\(?:tmp\\|home\\)/[A-Za-z0-9._/-]+" text start)
+            (let ((path (match-string 0 text)))
+              (setq start (match-end 0))
+              (unless (file-exists-p path)
+                (setq violations
+                      (cons (format "%s names the file %s and it does not exist: write the file before the handoff, or remove the path from the %s"
+                                    field path field)
+                            violations)))))))
+)
     (when violations
       ;; A field that keeps failing gets an escalating refusal: the
       ;; live run of 2026-12-16 trimmed one field fourteen times, and a
