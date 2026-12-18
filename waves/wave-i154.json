@@ -1,0 +1,20 @@
+{
+  "id": "wave-i154",
+  "title": "the write boundary: a change that leaves Elisp unbalanced never reaches the disk",
+  "intent": "The characteristic defect of Elisp work by agents is the unbalanced parenthesis, and the kernel's edit and write tools landed such text on the disk and only reported it afterwards: the verification layer ran after the write and its verdict was a report, not a veto.  The wave moves the boundary before the bytes: a write of Elisp (.el) that does not read as balanced is refused with a structured tool error that names the file, the line, the column and the position of the unclosed open; an edit that would leave the file unbalanced is applied in memory, fails the same scan, and is rolled back by its own atomic-change-group -- the buffer keeps its text, the disk keeps its bytes, and the refusal carries the same fields.  A balanced change lands exactly as before, and a non-Elisp file keeps the advisory report of the verification layer.  The model side learns the rule from the tool descriptions.",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "claims": [
+    "a-write-of-unbalanced-elisp-never-reaches-the-disk"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-a-write-of-unbalanced-elisp-never-reaches-the-disk.el"
+  ],
+  "touches": [
+    "lib/yeah-edit.el",
+    "tests/checks/check-a-write-of-unbalanced-elisp-never-reaches-the-disk.el",
+    "spec.json",
+    "docs/ENGINEERING.md",
+    "waves/wave-i154.json"
+  ]
+}
