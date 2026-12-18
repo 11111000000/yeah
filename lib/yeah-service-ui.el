@@ -199,7 +199,9 @@ session."
   (let* ((view (yeah-ui-view yeah-service-ui--records))
          (session (plist-put (copy-sequence (plist-get view :session))
                              :placement "service"))
-         (state (if yeah-service-ui--busy "running" "idle")))
+         (state (pcase yeah-service-ui--busy
+                  (:cancelling "cancelling")
+                  (_ (if yeah-service-ui--busy "running" "idle")))))
     (plist-put session :title "Yeah service")
     (plist-put view :session session)
     (plist-put view :status (list :state state :active-tool-count 0 :error nil))
@@ -469,13 +471,22 @@ the difference, or the person reads a refusal as a success."
   (yeah-service-ui--send-prompt prompt nil))
 
 (defun yeah-service-ui--cancel ()
-  "Cancel the prompt this buffer's service is answering."
+  "Ask the service to cancel the prompt this buffer is answering.
+The status stays `cancelling' until the service confirms: the prompt
+completion names the stop reason, and only then does the run leave the
+status line.  A cancel the service never confirms is a cancel that did
+not happen -- showing idle here would lie about a run that keeps
+working (the walk of 2026-12-18)."
   (interactive)
   (unless (and yeah-service-ui--client yeah-service-ui--session-id)
     (user-error "No service session in this buffer"))
   (yeah-client-notify yeah-service-ui--client "session/cancel"
                       (list :sessionId yeah-service-ui--session-id))
-  (setq yeah-service-ui--busy nil)
+  (setq yeah-service-ui--busy :cancelling)
+  (yeah-service-ui--append-record
+   (list :type "cancel-requested"
+         :id (yeah-service-ui--next-id "cancel")
+         :payload "cancel requested; waiting for the service to confirm"))
   (yeah-service-ui--update-journal))
 
 (defun yeah-service-ui--request-control (method params &optional callback)

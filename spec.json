@@ -11170,6 +11170,30 @@
       "register": "fact",
       "control": "sed -i 's|    (yeah-approval-open request callback)|    (let ((stop (+ (float-time) 30.0))) (while (< (float-time) stop) (accept-process-output nil 0.1))) (yeah-approval-open request callback)|' lib/yeah-approval-ui.el",
       "waiver": null
+    },
+    {
+      "id": "a-cancel-keeps-the-status-honest",
+      "text": "pressing cancel keeps the status cancelling until the service confirms the stop reason cancelled, the wish and the confirmation are both on the record of the editor, and the journal of the service carries the cancel event",
+      "scope": [
+        "lib/yeah-service-ui.el", "lib/yeah-acp.el",
+        "tests/checks/check-a-cancel-answers-as-cancelled.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-cancel-answers-as-cancelled.el"
+        }
+      ],
+      "falsifier": "the status answers idle before the service confirms, or the wish is not on the record, or the prompt does not end cancelled, or the journal of the service holds no cancel event, or the control of the claim does not make the check fail",
+      "register": "fact",
+      "control": "sed -i 's|  (setq yeah-service-ui--busy :cancelling)|  (setq yeah-service-ui--busy nil)|' lib/yeah-service-ui.el",
+      "waiver": null
     }
   ]
 }
