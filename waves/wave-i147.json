@@ -1,0 +1,23 @@
+{
+  "id": "wave-i147",
+  "title": "the run names its answer-shaped thinking in the journal",
+  "intent": "P6, raw thought detection: during a run the kernel did not distinguish a raw thought from an answer. The fact that a run's words lived in its thinking was recorded only at the death of the run -- the exit writer delivers the composed block over the corpse -- and the delivery ladder at the finish acted on the fact without journaling it, so the journal of a run whose message channel stayed empty over an answer-like road read as if the model had said nothing. The run now says it itself: at the finish it accepts, the turn journals one raw-thought record with :answer-in-thinking t -- envelope, session_id and run_id riding the standard context -- detection lands before the delivery it guards, the threshold is the delivery guard's own (yeah-turn-delivery-thinking-min-chars), and the type joins the vocabulary of the journal (commit dd3b0ce, 2026-12-18, on top of fbec98b). The four standing delivery claims were not touched.",
+  "touches": [
+    "lib/yeah-turn.el",
+    "lib/yeah-events.el",
+    "tests/unit/test-yeah-turn-raw-thought.el",
+    "waves/wave-i147.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-turn-raw-thought.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev gate-fast",
+    "./scripts/dev map"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: a record the kernel writes about itself is a claim and belongs in spec.json with an activated check. The answer: this wave's control lives where the behavior lives, in the unit suite -- three tests whose controls bite on the record (deleting the detection write reds the detection test; making it unconditional reds the silence test; moving the threshold or the emptiness moves the verdicts of the helper test), two of them shown to bite by mutation during this wave -- and the four standing delivery claims stay untouched and green, exactly as the owner ordered for this wave. The second objection: the detection fires at the finish, not while the model is still writing, so 'during the run' is overstated. The answer: 'during the run' contrasts with 'at the death of the run' -- the exit writer's path -- and the finish settle is a moment where the run is alive and can still act on the fact; a mid-stream detector is a further wave and this one does not claim it. The third objection: the detection can fire where the ladder will not deliver (shape unknown below the threshold of the road's final block, a repeated short word over a long road). The answer: it can -- the record is a detection, not a delivery claim; it says the road carries an answer-like volume over a silent message channel, which is true in every case it fires, and the delivery ladder keeps its own stricter conditions untouched.",
+  "refuted_by": "a journal of a run that ended wordless over an answer-like road holds no raw-thought record, or one over a run that answered on the message channel does, or tests/unit/test-yeah-turn-raw-thought.el passes with the detection write deleted from the finish branch, or any of the four standing delivery claims (a-progress-note-never-counts-as-delivered-words, a-run-that-ends-without-words-delivers-its-thinking, the-delivered-composition-opens-its-seams, the-delivery-reserve-keeps-the-answer-funded) went red in this wave",
+  "note": "Measurements. Commit dd3b0ce (2026-12-18, on top of fbec98b): lib/yeah-turn.el (+24: the helper yeah-turn--answer-in-thinking-p and the detection write in the finish branch), lib/yeah-events.el (the raw-thought type, one required field), tests/unit/test-yeah-turn-raw-thought.el (3 tests). Controls shown to bite by mutation during this wave: (1) the write replaced by (when nil ...) -- yeah-turn-raw-thought-records-answer-in-thinking FAILED, restore green; (2) the emptiness guard replaced by t -- the silence test and the helper test FAILED, restore green. ./scripts/dev ert tests/unit/test-yeah-turn-raw-thought.el: 3/3 green (2026-12-18 09:00 UTC). The four delivery claims were not touched; gate-fast and map of this wave's verdict are in the finish of the run and in docs/LIVE-EVIDENCE.md if the owner's protocol demands them there.",
+  "made_by": "yeah"
+}
