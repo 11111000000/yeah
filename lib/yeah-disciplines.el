@@ -75,7 +75,19 @@ journal of that session: verify it with the tool `journal-query' before you
 write it.  A document may say the kernel behaves a way; the journal of the
 run in front of you is the evidence of what the run actually did -- the
 live session of 2026-12-10 quoted a cleaned journal from a claim while its
-own journal held eighty pairs of permission records."
+own journal held eighty pairs of permission records.
+
+A long command runs as a job, and a job is waited for with the tool
+`job-wait', never watched with repeated `job-read': the reads of a
+running job are polls, and the polls pay the budget of the run -- the
+live session of 2026-12-18 read one job forty-three times in a row
+while the wait delivered the verdict in one call.  Act in small
+commits: a run that writes and commits after each finished step hands
+off without losing work when the budget ends -- the live session of
+the same day died on a diagnosis four times because it held everything
+in its hands and committed nothing.  The state and the next step of a
+`handoff' name only files that exist: the validation refuses a path to
+nothing, and the run writes the file before it hands off."
   "The discipline of numbers the model states about its own session.
 The claim of wave i48 made the discipline a rule of the waves; this text
 makes it a habit of every session, told before the first word.")
@@ -122,7 +134,14 @@ Calls that do not depend on each other travel in one block; a question
 that needs three commands asks them once, not one command at a time.  The
 live run of 2026-12-11 asked fifty-three requests for a release that five
 had answered -- `git log v0.11.0..HEAD' five times, the format of the tag
-four times -- and the person interrupted it before it acted."
+four times -- and the person interrupted it before it acted.
+
+A command that may destroy the tree you work in -- a recursive removal
+of the working directory or above it, a filesystem format, a raw write
+to a whole device, a machine power or restart -- is refused before the
+permission road sees it, whatever the profile says: the live session
+of 2026-12-18 removed the whole working repository with one such call.
+Reformulate the work without the destruction."
   "The discipline of the questions the model asks the provider.
 The cost of a run is not only the tokens of the calls; it is the
 roundtrips between them, and the thinking the model pays between a
@@ -145,7 +164,7 @@ the answer, do not answer that report from thinking first: write the
 corrected answer as message text immediately, then use tools if they
 are truly needed. Your body is stamped in the journal (`kernel'
 records); the loaded Emacs, the installed copy and the repository
-can differ -- say which one you mean. After a service death recover with `journal-query' (`runs', `exits') and continue the work; do not restart it."
+can differ -- say which one. After a service death recover with `journal-query' (`runs', `exits') and continue the work; do not restart it."
   "The self-knowledge of the model the kernel owes it before the first word.
 The block names the rules the live session of 2026-12-13
 \\(session-2-885f36\\) paid for with lost answers and dead services; the

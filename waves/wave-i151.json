@@ -1,0 +1,13 @@
+{
+  "id": "i151",
+  "title": "a job is waited for, not watched: the polls are refused with the road named",
+  "intent": "The live session of 2026-12-18 (session-3-b37be2) read one job forty-three times in a row -- every read a roundtrip the wait would have delivered, the run's budget paying for each. The rule 'a run of the method is waited for, not watched' bound the runners of the method and never reached the agent itself. This wave binds it in the tool: after 'yeah-process-job-read-streak-limit' reads of a still-running job without a wait between them, the read is refused with the road named (job-wait); a wait starts the streak over, and the reads of a settled job are free.",
+  "touches": ["lib/yeah-process.el", "tests/checks/check-a-job-is-waited-for-not-watched.el"],
+  "checks": ["./scripts/dev check tests/checks/check-a-job-is-waited-for-not-watched.el", "./scripts/dev gate-fast", "./scripts/dev map"],
+  "claims": [],
+  "objection": "The first objection: four reads may be legitimate -- the model slices a long output. The answer: the slices of one settled read position are reads of a settled job (free), and the reads of a running job with no wait between them are polls; the limit is a defcustom and the refusal names the road. The second objection: the streak should live in the turn, not the job. The answer: the job already carries the process, the buffer and the waiters -- the streak is the same kind of per-job state, and it resets when the job settles or is waited for.",
+  "refuted_by": "a fifth job-read of a still-running job passes tests/checks/check-a-job-is-waited-for-not-watched.el when the streak limit is disarmed (400), or the check fails on the untouched tree",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "carried by the coordinator directly (the owner's 'сам реши без агента' of 2026-12-18); the check is self-contained -- its own fake-jobs registry, not the unit test's helpers"
+}

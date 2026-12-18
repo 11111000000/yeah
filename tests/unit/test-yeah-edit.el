@@ -352,7 +352,7 @@ that the file on disk does not hold the text of the edit."
 
 (ert-deftest yeah-edit-verifies-the-file-on-disk-and-not-the-buffer-of-the-edit ()
   "The verification of an edit describes the file on disk: the file on disk
-holds readable Elisp.  Wave i154: an edit of Elisp lands only balanced --
+holds readable Elisp.  Wave i158: an edit of Elisp lands only balanced --
 an edit that would leave the file unbalanced is refused at the boundary --
 and the verification still reads the file on disk, even when someone else
 wrote it after the save."

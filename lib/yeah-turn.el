@@ -56,6 +56,7 @@
 (require 'yeah-scheduler)
 (require 'yeah-run-context)
 (require 'yeah-todo)
+(require 'yeah-destructive)
 
 ;; A tool of the model is a gptel-tool struct when gptel is loaded, and a
 ;; plist with a :name key otherwise; the checks use the latter.
@@ -296,6 +297,11 @@ run twice."
   ;; 2026-12-03 called bash, todo_add and a browser tool in plan mode
   ;; and spent the budget of the refusals before it adapted.
   (guidance nil)
+  ;; The write-drought nudges of this run, in order: the second identical
+  ;; drought demand escalates to the handoff demand -- the live session
+  ;; of 2026-12-18 (session-10-116ad) read the same demand three times
+  ;; and changed its behavior only when the budget nudge arrived.
+  (drought-count 0)
   ;; REQUEST-MODEL is the name of the model the last request of the run
   ;; ran on, as the transport reported it.  The model of a session is
   ;; bound around the call of the transport and is gone when the run
@@ -1479,8 +1485,19 @@ check reds the drought test of the unit suite."
                  yeah-turn-write-drought-requests)
              (not (yeah-turn-write-drought-flagged turn)))
     (setf (yeah-turn-write-drought-flagged turn) t)
-    (let ((text (format "You have made %d reading calls since your last write: make a minimal write now -- a skeleton file and a commit -- or call `handoff' with the state as it stands."
-                        (yeah-turn-read-since-write turn))))
+    (cl-incf (yeah-turn-drought-count turn))
+    (let ((text (if (>= (yeah-turn-drought-count turn) 2)
+                    ;; The same demand was read and ignored: the second
+                    ;; identical drought escalates to the demand the
+                    ;; budget rides -- the silence after it is answered
+                    ;; with the handoff road (the live session of
+                    ;; 2026-12-18, session-10-116ad, read the drought
+                    ;; line three times and changed its behavior only
+                    ;; when the budget arrived).
+                    (format "You have made %d reading calls since your last write, and this demand was already given: no more reads without a write.  Call `handoff' now with the exact next step (`next_step', 1024 characters at most) and the compact state the next run continues from -- the reads without a write pay the budget of the run."
+                            (yeah-turn-read-since-write turn))
+                  (format "You have made %d reading calls since your last write: make a minimal write now -- a skeleton file and a commit -- or call `handoff' with the state as it stands."
+                          (yeah-turn-read-since-write turn)))))
       (yeah-turn--write
        turn "nudge"
        (yeah-turn--context
@@ -2581,6 +2598,23 @@ lost either."
      ((eq (yeah-turn-state turn) 'deciding)
       (yeah-turn--tick turn 'stream-end)
       (cond
+       ((and (not yeah-destructive-allow)
+             (yeah-destructive-batch-p
+              new (plist-get (yeah-turn-session turn) :cwd)))
+        ;; The person is not at the keyboard (profile auto) or answers
+        ;; from habit (profile build): the destruction of the tree is
+        ;; refused before any permission question, because the session
+        ;; of 2026-12-18 15:33 UTC (session-17-9b66bc) removed the whole
+        ;; working repository with 'rm -rf tests/checks/../..' and the
+        ;; permission road passed it.  The refusal is structural: it
+        ;; does not depend on the profile, and
+        ;; 'yeah-destructive-allow' names the only person who may open
+        ;; it.
+        (yeah-turn--refuse-calls turn new transport answerer
+                                 "a destructive command on the tree is refused structurally"
+                                 yeah-destructive-refusal
+                                 nil)
+        nil)
        ((yeah-turn--calls-budget-spent-p turn new)
         ;; The budget of the calls of the run is spent: the run refuses the
         ;; call, and the model reads the refusal as the result of it.
