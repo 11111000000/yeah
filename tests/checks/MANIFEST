@@ -10,6 +10,7 @@ tests/checks/check-a-custom-tool-of-the-init-file-runs.el
 tests/checks/check-a-delete-goes-to-the-trash.el
 tests/checks/check-a-dropped-request-is-asked-again.el
 tests/checks/check-a-journal-past-its-window-is-read-as-its-tail.el
+tests/checks/check-a-job-is-waited-for-not-watched.el
 tests/checks/check-a-killed-gate-run-restarts-and-reaches-the-end.el
 tests/checks/check-a-list-in-a-record-is-written-as-an-array.el
 tests/checks/check-a-model-names-its-account.el
@@ -200,12 +201,14 @@ tests/checks/check-the-state-diagram-comes-from-the-code.sh
 tests/checks/check-the-summary-of-a-compaction-does-not-grow.el
 tests/checks/check-the-summary-of-the-context-is-asked-again.el
 tests/checks/check-the-support-fixtures-load.el
+tests/checks/check-the-handoff-carries-no-paths-to-nothing.el
 tests/checks/check-the-timeout-of-a-command-is-bounded.el
 tests/checks/check-the-todo-tools-ask-nobody.el
 tests/checks/check-the-tool-bash-says-what-its-answer-is.el
 tests/checks/check-the-transcript-folds-the-result-of-a-tool.el
 tests/checks/check-the-tree-of-the-processes-survives-a-vanished-process.sh
 tests/checks/check-the-tree-of-the-project-rides-in-the-system-prompt.el
+tests/checks/check-the-tree-is-not-a-scratch-directory.el
 tests/checks/check-the-truncation-marker-names-the-offset.el
 tests/checks/check-the-usage-of-one-response-is-written-once.el
 tests/checks/check-the-usage-update-carries-the-load-of-the-window.el

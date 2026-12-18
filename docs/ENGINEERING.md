@@ -226,6 +226,15 @@ a fraction of a second.  An agent that writes Elisp runs it while it edits,
 so an unbalanced write is caught at the moment it is made; the authority
 stays with `byte-compile-all` on the gate.
 
+`write` and `edit` carry the same rule to the boundary of the kernel: a
+change that would leave an Elisp (`.el`) file unbalanced is refused before
+the bytes reach the disk.  The refusal is a structured tool error that
+names the file, the line, the column and the open paren that was never
+closed; an edit that was applied in memory is rolled back by its own
+`atomic-change-group`, so the buffer keeps its text and the disk keeps its
+bytes.  The boundary is Elisp only -- every other language keeps the
+advisory report of the verification layer.
+
 `gate-fast` is the gate of the development loop: it asks the method for the
 partial run (`--changed`), one attempt bounded by five minutes, so an
 iteration pays for the claims it touched and not for the whole standing

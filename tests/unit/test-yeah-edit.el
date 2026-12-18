@@ -352,23 +352,27 @@ that the file on disk does not hold the text of the edit."
 
 (ert-deftest yeah-edit-verifies-the-file-on-disk-and-not-the-buffer-of-the-edit ()
   "The verification of an edit describes the file on disk: the file on disk
-holds Elisp that is readable, and the buffer of the edit does not."
+holds readable Elisp.  Wave i162: an edit of Elisp lands only balanced --
+an edit that would leave the file unbalanced is refused at the boundary --
+and the verification still reads the file on disk, even when someone else
+wrote it after the save."
   (yeah-edit-test--with-tools
     (let ((path (make-temp-file "yeah-edit-verify-disk-" nil ".el")))
       (unwind-protect
           (progn
             (with-temp-file path
               (insert "(defun add (a b)\n  (+ a b))\n"))
-            ;; The edit breaks the file of Elisp, and something else writes
-            ;; the file back right after the save: the file on disk holds
-            ;; Elisp that is readable, and the buffer of the edit does not.
+            ;; The edit lands balanced, and something else writes the file
+            ;; right after the save: the file on disk holds other readable
+            ;; Elisp, and the verification describes that file, not the
+            ;; text the edit produced.
             (let ((after-save-hook
                    (list (lambda ()
                            (when (equal buffer-file-name path)
                              (with-temp-file path
-                               (insert "(defun add (a b)\n  (+ a b))\n")))))))
+                               (insert "(defun add (a b)\n  (+ a b 2))\n")))))))
               (let* ((result (yeah-tools-call
-                              "edit" (list path "  (+ a b))\n" "  (+ a b)\n")))
+                              "edit" (list path "  (+ a b))\n" "  (+ a b 1))\n")))
                      (metadata (plist-get result :metadata))
                      (text (yeah-result-model-text result)))
                 (should (yeah-result-success-p result))
