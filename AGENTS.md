@@ -75,6 +75,11 @@ optimistic.
 
 - Follow the stage order in `docs/PLAN.md`; do not start ACP, placements or
   sub-agents ahead of their prerequisites.
+- Before creating `waves/wave-iN.json`, call `./scripts/dev wave-next` and
+  take the number it names; the wave carries `"allocated_by": "wave-next"`
+  and a number equal to its file name.  A number picked by hand is a
+  collision with a parallel agent waiting to happen (the collision of
+  2026-12-13 saw wave-i105 twice).
 - Every new claim needs a control shown to bite. Every feature needs an
   observable end-to-end check appropriate to its layer.
 - `lib/` is Elisp only. No C, Rust or shell scripts inside the kernel.
