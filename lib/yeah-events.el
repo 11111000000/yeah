@@ -75,7 +75,7 @@
      :optional (:reply :reason :scope))
     (:type "permission-auto"
      :required (:action :resource :effect)
-     :optional (:scope))
+     :optional (:scope :reason))
     (:type "tool-end"
      :required (:tool :ok :payload)
      :optional (:details :kind :exit_code :duration_ms :error))

@@ -374,6 +374,20 @@ the record of the run.  A successful payload is never shortened."
       (should (string-prefix-p "The call was refused:" result))
       (should (string-suffix-p "the journal of the session" result)))))
 
+(ert-deftest yeah-ui-permission-auto-names-what-ran-without-a-question ()
+  "An auto-allowed permission becomes one quiet line that names the
+action and the resource: the person can tell a check from a guess (the
+walk of 2026-12-18 could not)."
+  (let* ((view (yeah-ui-view
+                (list (list :type "permission-auto" :id 1
+                            :action "read" :resource "notes.txt"
+                            :effect "allow"))))
+         (blocks (plist-get view :blocks)))
+    (should (cl-every (lambda (block) (eq :bookkeeping (plist-get block :kind)))
+                      blocks))
+    (should (equal (mapcar (lambda (block) (plist-get block :text)) blocks)
+                   '("read notes.txt · allowed without a question")))))
+
 (ert-deftest yeah-ui-unknown-record-carries-a-quiet-line-not-a-plist ()
   "A record the projection cannot interpret still names itself in words."
   (let* ((view (yeah-ui-view

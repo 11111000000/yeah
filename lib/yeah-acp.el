@@ -1295,6 +1295,25 @@ the summary as the answer, the channel of the last hope."
               yeah-turn-delivery-min-text-chars)))
    records))
 
+(defun yeah-acp--assistant-message-update (payload streamed)
+  "Return the message update for a settled PAYLOAD the stream may have carried.
+STREAMED is the text the chunks already delivered (nil when the stream
+delivered nothing).  An answer the stream carried whole does not repeat
+unless it is too small to have travelled (wave i83); an answer the
+stream carried partly travels as its remaining suffix -- a transcript
+that reads the settled record on top of its own chunks three times (the
+walk of 2026-12-18: donedone -- ...done -- ...) lies about how many
+times the model spoke."
+  (if (not (stringp streamed))
+      (yeah-acp--content-chunk "agent_message_chunk" payload)
+    (if (string-prefix-p streamed payload)
+        (let ((rest (substring payload (length streamed))))
+          (if (equal streamed payload)
+              (unless (yeah-turn--substance-p payload)
+                (yeah-acp--content-chunk "agent_message_chunk" payload))
+            (yeah-acp--content-chunk "agent_message_chunk" rest)))
+      (yeah-acp--content-chunk "agent_message_chunk" payload))))
+
 (defun yeah-acp--update-for (type fields id &optional records queue-events)
   "Return the ACP update for the journal event TYPE with FIELDS, or nil.
 ID names the record.  RECORDS names the projection of the session the
@@ -1326,6 +1345,26 @@ editor learns the queue from the journal and keeps no state of its own."
      ;; cancelled them because silence was the only thing the wire said.
      (yeah-acp--content-chunk "agent_thought_chunk"
                               "waiting for the provider"))
+    ("permission-auto"
+     ;; The rules allowed and nobody was asked: the person still reads
+     ;; what ran without them -- a transcript that cannot tell a check
+     ;; from a guess cannot be trusted (the walk of 2026-12-18).  The
+     ;; update travels only to a client that understands the extended
+     ;; vocabulary, as the queue events do.
+     (and queue-events
+          (list :sessionUpdate "permission_auto"
+                :action (plist-get fields :action)
+                :resource (plist-get fields :resource)
+                :effect (plist-get fields :effect))))
+    ("usage-summary"
+     ;; The cost of the run is part of the visible run: the status line
+     ;; of the editor read "usage unknown" through a whole live session
+     ;; (the walk of 2026-12-18) while the journal held every number.
+     (and queue-events
+          (list :sessionUpdate "usage"
+                :input (plist-get fields :input)
+                :output (plist-get fields :output)
+                :model (plist-get fields :model))))
     ("finish"
      ;; The summary of a finish is the report the model writes about the
      ;; run, and the answer of the run travels its own road since waves
@@ -1548,14 +1587,14 @@ whether its summary is a report or the answer."
       ;; short answer the stream held back (wave i83) was carried by no
       ;; chunk: the dedup lets it travel, and the record of it delivers
       ;; it when the request settles.
-      (when (and (equal type "assistant-message")
-                 (equal (plist-get fields :payload)
-                        (plist-get state :streamed-answer)))
-        (plist-put state :streamed-answer nil)
-        ;; A substantive answer the stream already carried does not
-        ;; repeat; a short one the buffer held travels with the record.
-        (when (yeah-turn--substance-p (plist-get fields :payload))
-          (setq update nil)))
+      (when (equal type "assistant-message")
+        (let ((streamed (plist-get state :streamed-answer))
+              (payload (plist-get fields :payload)))
+          (when (and (stringp streamed)
+                     (string-prefix-p streamed payload))
+            (plist-put state :streamed-answer nil)
+            (setq update
+                  (yeah-acp--assistant-message-update payload streamed)))))
       (if (and (equal type "request-started")
                (> (or yeah-acp-wait-marker-delay 0) 0))
           ;; The request began and nothing else was said: the marker of

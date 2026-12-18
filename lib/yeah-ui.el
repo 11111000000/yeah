@@ -125,6 +125,10 @@ PROJECTION is the projection the block joins."
                       (replace-regexp-in-string "[\n\r]+" " " prompt)
                       60 nil nil "…"))
            "prompt taken")))
+      ("permission-auto"
+       (format "%s %s · allowed without a question"
+               (or (plist-get record :action) "tool")
+               (or (plist-get record :resource) "")))
       ("input-recovered" "prompt recovered")
       ("turn-start" "turn started")
       ("turn-end"
@@ -735,6 +739,8 @@ It also sets STATE."
          (setf (yeah-ui--projection-error projection) reason)))
       ("spawn" (yeah-ui--spawn projection record index))
       ("child-end" (yeah-ui--child-end projection record index))
+      ("permission-auto"
+       (yeah-ui--bookkeeping projection record index))
       ("input-queued"
        (yeah-ui--queue-input projection record)
        (yeah-ui--bookkeeping projection record index)
