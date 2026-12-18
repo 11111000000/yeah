@@ -66,6 +66,7 @@ it.")
                "lib/yeah-builtins.el"
                "lib/yeah-client.el"
                "lib/yeah-codes.el"
+               "lib/yeah-configure.el"
                "lib/yeah-compact.el"
                "lib/yeah-compose.el"
                "lib/yeah-context.el"

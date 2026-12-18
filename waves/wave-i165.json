@@ -1,0 +1,19 @@
+{
+  "id": "wave-i165",
+  "title": "the entry pack: the profile question accepts its default, the doctor names the service road, M-x yeah-configure-model writes the service init",
+  "intent": "The usability walk of 2026-12-18 stranded a new user on the very first launch: M-x yeah asked the permissions through completing-read seeded with the initial input 'build', which matches no candidate -- RET and TAB both answered [No match], and the fix (erase and TAB) was undiscoverable.  The same walk read a doctor that advised 'configure gptel-backend in your init file', advice the default service placement cannot follow, because a batch service starts with -Q and never reads the person's init -- its only road to a model is yeah-service-init-file, which the doctor never mentioned, while repeating 'No API keys or secrets are printed.' after every one of its eleven checks and opening a 58-line report in the bottom window of a 24-row terminal.  The wave repairs the entry: the profile question carries its default in the DEF position (RET accepts Build outright), RULES travel to yeah-service-start as a function so the person is asked only when a start is real -- a call that lands on a socket another process serves returns without asking, because an answer that would be thrown away is a question the person pays for nothing; the doctor carries a Service model init check whose road is the new M-x yeah-configure-model (which writes a service init file that reads the key from the environment and never holds it), the disclaimer prints once in the header, and the report replaces the frame.  The control was shown to bite on this tree on 2026-12-18: with the sed control applied the check answers red 'the entry question was asked 1 time(s) with initial=\"build\" def=nil' (exit 1), and with the fix it answers green (1.2 s).",
+  "touches": ["lib/yeah-service.el", "lib/yeah-service-ui.el", "lib/yeah-doctor-ui.el", "lib/yeah-configure.el", "tests/checks/check-the-profile-question-accepts-its-default.el", "tests/unit/test-yeah-doctor-ui.el", "tests/unit/test-yeah-configure.el", "spec.json", "waves/wave-i165.json"],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-profile-question-accepts-its-default.el",
+    "./scripts/dev ert tests/unit/test-yeah-doctor-ui.el",
+    "./scripts/dev ert tests/unit/test-yeah-configure.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": ["the-entry-question-accepts-its-default-and-asks-once"],
+  "objection": "The first objection: the completing-read stub in the check does not prove a real person can press RET -- batch never runs the completing machinery.  The answer: the defect lived in the arguments, not in the machinery; the check pins the argument positions exactly (initial nil, DEF 'build'), which is what RET consumes.  The second objection: M-x yeah-configure-model writing a file is a side effect a command should not have.  The answer: the file is the product of the command and the person names its path; the key stays in the environment by construction, and the command sets the session variable while saying how to keep it.",
+  "refuted_by": "the entry question strands the person with [No match], or a live or served service asks again and throws the answer away, or the doctor's advice points at an init the service never reads, or the generated init file holds the key; the check answers red with the sed control applied on the untouched tree",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "the control bit on this tree on 2026-12-18: sed moves 'build' back to the initial-input position, the check answers red 'the entry question was asked 1 time(s) with initial=\"build\" def=nil' (exit 1), green without it (1.2 s); the formal evidence binds at the next mathc run -- unknown until then is not pass"
+}

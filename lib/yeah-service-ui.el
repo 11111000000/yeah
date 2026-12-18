@@ -73,7 +73,7 @@ model.  The buffer carries the record at the open, and it names the
 road to a model instead of leaving a red service nobody can read."
   (list :type "error"
         :id (yeah-service-ui--next-id "error")
-        :payload "The service is clean and has no model: set yeah-service-init-file to the file that configures gptel."))
+        :payload "The service is clean and has no model: set yeah-service-init-file to the file that configures gptel (M-x yeah-configure-model creates one)."))
 
 (defcustom yeah-service-ui-export-directory
   (expand-file-name
@@ -653,6 +653,11 @@ the agent look but not touch, `build' asks the person for every effect
          (client nil)
          (journal nil))
     (unless (and existing (process-live-p existing))
+      ;; RULES travels as a function: yeah-service-start asks the
+      ;; person only when a start is real.  The default rides in the
+      ;; DEF position, so RET accepts "Build" outright -- an initial
+      ;; input that matches no candidate once stranded the first
+      ;; launch in [No match] (the walk of 2026-12-18).
       (yeah-service-start
        name
        (when yeah-service-init-file
@@ -663,13 +668,14 @@ the agent look but not touch, `build' asks the person for every effect
        ;; file that EXTRA-EVAL below loads, or the environment of the
        ;; plugin that raised the service.
        t
-       (yeah-service-ui--rules
-        (completing-read
-         "Yeah service permissions: "
-         '(("Build — ask before changing the world" . "build")
-           ("Plan — read only" . "plan")
-           ("Auto — unattended, nobody answers" . "auto"))
-         nil t "build"))))
+       (lambda ()
+         (yeah-service-ui--rules
+          (completing-read
+           "Yeah service permissions: "
+           '(("Build — ask before changing the world" . "build")
+             ("Plan — read only" . "plan")
+             ("Auto — unattended, nobody answers" . "auto"))
+           nil t nil nil "build")))))
     (setq client
           (yeah-client-connect
            (yeah-service-socket-path name)

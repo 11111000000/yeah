@@ -287,7 +287,8 @@ hold its socket and wait for a client that never comes."
                                  (if data-home
                                      (format "(setq yeah-data-home %S)" data-home)
                                    "")
-                                 (yeah-service--rules-eval rules)
+                                 ;; RULES may be a function: the person is asked only when a start is real -- a call that lands on a socket another process serves returned above without asking, and a question whose answer would be thrown away is a question the person pays for nothing (the entry pack of 2026-12-18)
+                                 (yeah-service--rules-eval (if (functionp rules) (funcall rules) rules))
                                  server-form)))
            :connection-type 'pipe
            :noquery t))

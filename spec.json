@@ -11194,6 +11194,33 @@
       "register": "fact",
       "control": "sed -i 's|  (setq yeah-service-ui--busy :cancelling)|  (setq yeah-service-ui--busy nil)|' lib/yeah-service-ui.el",
       "waiver": null
+    },
+    {
+      "id": "the-entry-question-accepts-its-default-and-asks-once",
+      "text": "the first launch of M-x yeah asks the permissions with the default riding in the DEF position so RET accepts Build outright, the person is asked once per real start, and a call that lands on a socket another process serves returns without asking; the doctor names the service init road once, and M-x yeah-configure-model writes a service init file that holds no key",
+      "scope": [
+        "lib/yeah-service.el", "lib/yeah-service-ui.el",
+        "lib/yeah-doctor-ui.el", "lib/yeah-configure.el",
+        "tests/checks/check-the-profile-question-accepts-its-default.el",
+        "tests/unit/test-yeah-doctor-ui.el",
+        "tests/unit/test-yeah-configure.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-profile-question-accepts-its-default.el"
+        }
+      ],
+      "falsifier": "the entry question strands the person with [No match], or a live or served service asks again and throws the answer away, or the doctor's advice points at an init the service never reads, or the generated init file holds the key, or the control of the claim does not make the check fail",
+      "register": "fact",
+      "control": "sed -i 's|nil t nil nil \"build\"|nil t \"build\"|' lib/yeah-service-ui.el",
+      "waiver": null
     }
   ]
 }
