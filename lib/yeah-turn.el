@@ -2017,6 +2017,18 @@ the letter as words."
               yeah-turn-delivery-min-text-chars)))
    (yeah-session-records (yeah-turn-session turn))))
 
+(defun yeah-turn--answer-in-thinking-p (turn)
+  "Return non-nil when the raw thought of TURN carries answer-like volume.
+The message channel of the run stayed empty -- no `assistant-message'
+record of this run holds substantive words -- while the reasoning the
+run accumulated holds at least `yeah-turn-delivery-thinking-min-chars'
+characters.  A road of this volume carries a composition: the kernel
+names the fact in the journal while the run is still alive, and the
+death of the run stops being the first place the fact shows (wave i147)."
+  (and (not (yeah-turn--delivered-text-p turn))
+       (>= (length (yeah-turn-reasoning-seen turn))
+           (max 1 yeah-turn-delivery-thinking-min-chars))))
+
 (defun yeah-turn--repeat-count (turn text)
   "Return how many asks of TURN carried the short TEXT.
 The count is the fact of the journal of the run: an alist entry the
@@ -3166,6 +3178,18 @@ the results of every batch together."
                    (>= (length (yeah-turn--final-thinking
                                 turn finish-call-id))
                        (max 1 yeah-turn-delivery-thinking-min-chars)))))
+        ;; The raw thought is not the answer, but a run whose message
+        ;; channel stayed empty while its reasoning grew to an
+        ;; answer-like volume is a run whose words ride the thinking
+        ;; road: the kernel says so in the journal while it can still
+        ;; act on the fact (wave i147) -- the death of the run, where
+        ;; the exit writer speaks, is no longer the first place the
+        ;; fact shows.
+        (when (yeah-turn--answer-in-thinking-p turn)
+          (yeah-turn--write turn "raw-thought"
+                            (yeah-turn--context
+                             turn nil (yeah-turn-turn-event-id turn))
+                            :answer-in-thinking t))
         ;; The model was already told once that its finish carried no
         ;; words, and it finished again without writing any: the person
         ;; would leave with a summary that reports an answer they never
