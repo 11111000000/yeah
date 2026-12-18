@@ -31,6 +31,66 @@ boundary is recorded in both cases, so the person can revert."
   :type 'boolean
   :group 'yeah)
 
+(put 'yeah-edit-unbalanced 'error-conditions '(yeah-edit-unbalanced error))
+
+(defun yeah-edit--elisp-p (path)
+  "Return non-nil when PATH is a file of Elisp source by its extension."
+  (and (stringp path)
+       (let ((extension (file-name-extension path)))
+         (and extension
+              (string= (downcase extension) "el")))))
+
+(defun yeah-edit--balance-defect (text)
+  "Return the plist of the first paren defect of TEXT, or nil.
+The scan is the reader's own walk: `check-parens' in a buffer of the
+text, and when it refuses, the position of the refusal and the
+position of the open paren that was never closed.  A text that reads
+as balanced Elisp answers nil."
+  (with-temp-buffer
+    (insert text)
+    (emacs-lisp-mode)
+    (save-excursion
+      (goto-char (point-min))
+      (condition-case err
+          (check-parens)
+        (error
+         (let* ((opener (progn (goto-char (point-max))
+                               (nth 1 (syntax-ppss (point-max)))))
+                (where (if opener opener (point))))
+           (list :message (error-message-string err)
+                 :line (progn (goto-char where) (line-number-at-pos))
+                 :column (progn (goto-char where) (1+ (current-column)))
+                 :opener-line (and opener
+                                   (progn (goto-char opener)
+                                          (line-number-at-pos)))
+                 :opener-column (and opener
+                                     (progn (goto-char opener)
+                                            (1+ (current-column)))))))))))
+
+(defun yeah-edit--balance-message (path defect)
+  "Return the refusal sentence for PATH and its balance DEFECT."
+  (format "%s does not read as balanced Elisp: %s (line %d, column %d%s); the bytes did not reach the disk -- fix the balance and retry"
+          path
+          (plist-get defect :message)
+          (plist-get defect :line)
+          (plist-get defect :column)
+          (if (plist-get defect :opener-line)
+              (format ", the unclosed paren opened at line %d, column %d"
+                      (plist-get defect :opener-line)
+                      (plist-get defect :opener-column))
+            "")))
+
+(defun yeah-edit--balance-result-error (path defect)
+  "Return the structured refusal of writing DEFECT into PATH."
+  (yeah-result-error
+   (concat "write boundary: " (yeah-edit--balance-message path defect))
+   (list :path path
+         :written nil
+         :line (plist-get defect :line)
+         :column (plist-get defect :column)
+         :opener-line (plist-get defect :opener-line)
+         :opener-column (plist-get defect :opener-column))))
+
 (defun yeah-edit--save (buffer)
   "Save BUFFER when `yeah-edit-save-after-edit' is non-nil.
 Return non-nil when the buffer was saved.  Saving writes the buffer to the file
@@ -296,18 +356,36 @@ optional expected version token of the file."
                       expanded (length positions))
                      (list :path expanded :changed 0 :tick current-tick)))
                    (t
-                    (save-restriction
-                      (widen)
-                      (save-excursion
-                        (yeah-undo-around-buffer
-                         buffer
-                         (lambda ()
-                           (atomic-change-group
-                             (dolist (start positions)
-                               (goto-char start)
-                               (delete-region start (+ start (length old-str)))
-                               (insert new-str)))))))
-                    (yeah-edit--ok expanded buffer (length positions)))))))))))))
+                    (condition-case unbalanced
+                        (save-restriction
+                          (widen)
+                          (save-excursion
+                            (yeah-undo-around-buffer
+                             buffer
+                             (lambda ()
+                               (atomic-change-group
+                                 (dolist (start positions)
+                                   (goto-char start)
+                                   (delete-region start (+ start (length old-str)))
+                                   (insert new-str))
+                                 ;; The boundary: the text of the buffer
+                                 ;; after the edit must read as balanced
+                                 ;; Elisp.  A defect signals here, and the
+                                 ;; atomic group rolls the edit back -- the
+                                 ;; buffer keeps its text, the disk keeps
+                                 ;; its bytes, and the refusal carries the
+                                 ;; place of the defect.
+                                 (when (yeah-edit--elisp-p expanded)
+                                   (let ((defect (yeah-edit--balance-defect
+                                                  (buffer-substring-no-properties
+                                                   (point-min) (point-max)))))
+                                     (when defect
+                                       (signal 'yeah-edit-unbalanced
+                                               (list expanded defect)))))))))
+                          (yeah-edit--ok expanded buffer (length positions)))
+                      (yeah-edit-unbalanced
+                       (yeah-edit--balance-result-error
+                        (nth 1 unbalanced) (nth 2 unbalanced)))))))))))))))
 
 (defun yeah-edit--edit (path old-str new-str &optional tick replace-all version)
   "Return a structured result for the guarded edit of OLD-STR at PATH.
@@ -375,25 +453,31 @@ read."
              (list :path expanded
                    :changed 0
                    :version current-version)))
-           (t
-            (let* ((coding-system-for-write 'utf-8)
+          (t
+            (let* ((defect (when (yeah-edit--elisp-p expanded)
+                             (yeah-edit--balance-defect content)))
                    (verification nil))
-              (with-temp-buffer
-                (insert content)
-                (write-region (point-min) (point-max) expanded nil 'silent nil
-                              (unless overwrite 'excl)))
-              (setq verification (yeah-verify-content content expanded))
-            (yeah-result-ok
-             (format "%s %s (%d bytes).\n%s"
-                     (if existed "Overwrote" "Created") expanded bytes
-                     (yeah-verify-report verification))
-             (list :path expanded
-                   :bytes bytes
-                   :characters (length content)
-                   :overwritten (and existed t)
-                   :verification (plist-get verification :status)
-                   :verified (plist-get verification :verified)
-                   :not-verified (plist-get verification :not-verified))))))))
+              (if defect
+                  ;; The boundary: the bytes of an unbalanced Elisp file
+                  ;; never reach the disk.  The refusal is a structured
+                  ;; tool error, never a false success.
+                  (yeah-edit--balance-result-error expanded defect)
+                (with-temp-buffer
+                  (insert content)
+                  (write-region (point-min) (point-max) expanded nil 'silent nil
+                                (unless overwrite 'excl)))
+                (setq verification (yeah-verify-content content expanded))
+                (yeah-result-ok
+                 (format "%s %s (%d bytes).\n%s"
+                         (if existed "Overwrote" "Created") expanded bytes
+                         (yeah-verify-report verification))
+                 (list :path expanded
+                       :bytes bytes
+                       :characters (length content)
+                       :overwritten (and existed t)
+                       :verification (plist-get verification :status)
+                       :verified (plist-get verification :verified)
+                       :not-verified (plist-get verification :not-verified)))))))))
     (error
      (yeah-result-error (error-message-string err)))))
 
@@ -402,7 +486,7 @@ read."
   (list
    (list :name "edit"
          :description
-         "Replace exact text in a file. old_str must be nonempty and match exactly once unless replace_all is true. Pass the tick and the version token the read of this file reported: the edit is refused when the file changed since, and the refusal reports the current ones to retry with. A tick or token no read handed out is ignored. An edit of a file with unsaved changes in Emacs is refused. The file is saved unless yeah-edit-save-after-edit is nil; after a refusal, read the file again."
+         "Replace exact text in a file. old_str must be nonempty and match exactly once unless replace_all is true. Pass the tick and the version token the read of this file reported: the edit is refused when the file changed since, and the refusal reports the current ones to retry with. A tick or token no read handed out is ignored. An edit of a file with unsaved changes in Emacs is refused. A change that would leave an Elisp file (.el) unbalanced is refused before it reaches the disk, with the line and the column of the defect; fix the balance and retry. The file is saved unless yeah-edit-save-after-edit is nil; after a refusal, read the file again."
          :input (list (list :name "path" :type 'string)
                       (list :name "old_str" :type 'string)
                       (list :name "new_str" :type 'string)
@@ -416,7 +500,7 @@ read."
          :concurrency 'exclusive)
    (list :name "write"
          :description
-         "Write UTF-8 content to a new file. An existing file is refused unless overwrite is true; to change part of an existing file, use edit. Pass the version token the read reported: the write is refused when the file changed since, and the refusal reports the current one. A new file needs no token."
+         "Write UTF-8 content to a new file. An existing file is refused unless overwrite is true; to change part of an existing file, use edit. Pass the version token the read reported: the write is refused when the file changed since, and the refusal reports the current one. A new file needs no token. Elisp (.el) content that does not read as balanced is refused before the bytes reach the disk, with the line and the column of the defect."
          :input (list (list :name "path" :type 'string)
                       (list :name "content" :type 'string)
                       (list :name "overwrite" :type 'boolean :optional t)
