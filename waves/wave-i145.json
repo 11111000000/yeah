@@ -1,0 +1,24 @@
+{
+  "id": "wave-i145",
+  "title": "the claims of the session prompt go dormant-to-active through the kernel",
+  "intent": "Two claims about what a session prompt of Yeah names -- the-session-prompt-names-the-discipline-of-one-question and the-session-prompt-names-the-self-knowledge-of-the-kernel -- were written dormant and carried active-facing text without a control shown to bite. The run of session-2-9b2b0e (2026-12-18 06:32:23..06:45:12 UTC, one turn, 202 tool calls, 186 provider requests, no permission denied) wrote the checks for both claims, showed each control to bite -- a mutation of the session prompt turned its check red (exit 1) and the restore turned it green again (unit suite 378/462 ms, 2/2; ERT green) -- and flipped the two claims to active in spec.json (commit 3c8e969, chore(spec), spec.json only, on top of 8bee092). The work is kernel-made by the journal, not by the client stamp: the client of the wire was paseo-coordinator, which is the identifier of the client, not the author -- the author is the model working through the kernel's tool registry, and the journal proves it with the tool-request/tool-end pairs, the permission records and the finish naming the commit.",
+  "touches": [
+    "spec.json",
+    "tests/checks/",
+    "waves/wave-i145.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-session-prompt-names-the-discipline-of-one-question.el",
+    "./scripts/dev check tests/checks/check-the-session-prompt-names-the-self-knowledge-of-the-kernel.el",
+    "./scripts/dev ert tests/unit/*.el"
+  ],
+  "claims": [
+    "the-session-prompt-names-the-discipline-of-one-question",
+    "the-session-prompt-names-the-self-knowledge-of-the-kernel"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the client_id of the session is paseo-coordinator, so the wave was made by the coordinator and not by the kernel. The answer: client_id names the client on the wire, not the author of the work -- the rule stays that the journal of the session proves kernel-made, and this journal carries 202 tool-request/tool-end pairs, 114 permission requests with 114 decisions, none denied, and a finish that names the commit 3c8e969; the coordinator is a transport, the model through the kernel is the maker. The second objection: the wave only moved two booleans. The answer: the booleans are the least of it -- the wave paid the price of activation, a check per claim with a control shown to bite; the flip without the checks would be the exact hand-optimism the spec forbids. The third objection: the run left the second half of its work (the STATUS refresh) to another session, so the wave claims more than its commit does. The answer: it does not -- the touches and the commitment of this wave name the two claims and their checks; the docs refresh of the same branch is wave i146's neighbor work and lives in its own commits.",
+  "refuted_by": "either claim is active in spec.json without a check whose control bites, or the control of a check passes on a mutated subject, or the journal of session-2-9b2b0e fails to show the tool calls and permission decisions behind commit 3c8e969",
+  "note": "Measurements. Journal of session-2-9b2b0e (kernel record, digest 64cc3b57..., version 0.14.3, kernel commit 8bee092, client paseo-coordinator): one turn 2026-12-18T06:32:23+0000 to 06:45:12+0000 -- 768 s, 186 requests, 102870 tokens in / 20587 out; 202 tool calls; 114 permission requests, 114 decisions, 0 denied. Commit 3c8e969 (2026-12-18 06:33:49 UTC, chore(spec)): spec.json only, the two claims dormant to active. The finish of the run names both negative controls biting (exit 1 on each mutation, green after restore) and the unit suite 378/462 ms, 2/2 tests. The share moved after this wave and i146: see the fixed-point line of docs/STATUS.md.",
+  "made_by": "yeah"
+}
