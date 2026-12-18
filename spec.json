@@ -3323,7 +3323,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -10990,6 +10990,30 @@
       "falsifier": "a file of lib/ holds an unmatched bracket or quote while the verifier still answers green",
       "register": "fact",
       "control": "printf '(defun yeah-paren-control-unclosed\\n' >> lib/yeah-state.el",
+      "waiver": null
+    },
+    {
+      "id": "a-write-of-unbalanced-elisp-never-reaches-the-disk",
+      "text": "the edit and the write tools refuse a change that leaves a file of Elisp unbalanced: the bytes never reach the disk, the refusal is a structured tool error that names the file, the line, the column and the open paren that was never closed, and a balanced change lands as before",
+      "scope": [
+        "lib/yeah-edit.el",
+        "tests/checks/check-a-write-of-unbalanced-elisp-never-reaches-the-disk.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-write-of-unbalanced-elisp-never-reaches-the-disk.el"
+        }
+      ],
+      "falsifier": "a change that leaves a file of Elisp unbalanced reaches the disk, or the refusal loses the structured fields of the place",
+      "register": "fact",
+      "control": "sed -i 's/(check-parens)/(ignore)/' lib/yeah-edit.el",
       "waiver": null
     }
   ]
