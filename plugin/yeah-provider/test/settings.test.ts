@@ -107,7 +107,7 @@ test("миграция v1 хранит размещение и переноси�
   ) as YeahSettingsValues;
   assert.equal(migrated.serviceMode, "service");
   assert.equal(migrated.profile, "auto");
-  assert.equal(migrated.defaultAccount, "zai_2");
+  assert.equal(migrated.defaultAccount, "zai_3");
   assert.equal(migrated.accounts.length, 3);
   const zai2 = yeahAccountOf(migrated, "zai_2");
   assert.equal(zai2?.keyFile, "~/.config/yeah/live-glm.env");
@@ -127,7 +127,7 @@ test("миграция пустого хранилища даёт умолчан
   const migrated = yeahSettings.schema.parse(
     yeahSettings.migrate?.(undefined, 1),
   ) as YeahSettingsValues;
-  assert.equal(migrated.defaultAccount, "zai_2");
+  assert.equal(migrated.defaultAccount, "zai_3");
   assert.equal(migrated.serviceMode, "spawn");
   assert.equal(migrated.accounts.length, 3);
 });
