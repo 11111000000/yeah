@@ -1,0 +1,23 @@
+{
+  "id": "wave-i144",
+  "title": "the share of the fixed point is measured by an audit of the journals",
+  "intent": "The share of the fixed point stood at 10.2% (13 of 128 marked waves), and its honesty depended on the markers, not on the journal: waves i139 and i141 named their makers as \"the agent of session-...\", which the rule of scripts/fixed-point-share does not count as through-yeah -- the script matches the exact string, so two kernel-made waves read as not-kernel-made, and the metric under-reported the very thing it exists to measure. The audit of 2026-12-18 read the session journals behind every wave dated 2026-12-16..2026-12-18 (i133..i143): the journals prove that the runs of session-1-50a6e0 (worktree yeah-fixedpoint) and session-1-491172 (worktree yeah-agent-t1) made their changes themselves through the kernel -- tool-request and tool-end pairs, permission decisions, the git commits inside their worktrees -- while the rest of the waves of the window were carried by the coordinator (paseo-coordinator client on session-2-9b2b0e and session-3-b37be2, or no journal road at all). The markers of i139 and i141 are now \"yeah\"; no other marker moved, because the journal names no other kernel-made change. The wave of this audit itself is made through the kernel: it is wave-i144, written by the agent of session-4-223d68 with the edit and write tools of the harness.",
+  "touches": [
+    "waves/wave-i139.json",
+    "waves/wave-i141.json",
+    "waves/wave-i144.json",
+    "docs/STATUS.md",
+    "docs/AGENT-SELF-KNOWLEDGE.md"
+  ],
+  "checks": [
+    "./scripts/fixed-point-share",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: two markers moved, so the share was inflated by hand. The answer: the journals name the makers -- the kernel record of each session, the 192 and 134 tool calls, the client stamps, the commits e13294c and b6a8952 whose files match the waves' touches -- and the audit corrected a string mismatch, not a judgment; every other codex wave of the window stayed codex because its journal names the coordinator. The second objection: the audit relies on file mtimes, which a checkout refreshes. The answer: the primary evidence is the journals and the worktree cwds they record, the mtimes only ordered the search, and every marker the audit left alone was left alone exactly because no journal names it kernel-made. The third objection: the exact-string rule of the script is fragile. The answer: it is, and this wave fixes the data rather than the rule -- the rule answers for itself at the next change, and a rule change needs its own wave.",
+  "refuted_by": "a marker the audit moved lacks a journal that names a kernel-made change, or a wave dated 2026-12-16..2026-12-18 stays marked codex while its journal proves the agent made it, or the share the script answers no longer follows from the markers of the waves",
+  "note": "Measurements. The audit window: 13 waves dated 2026-12-16..2026-12-18 (i133..i143 plus i141); the journals of the two agent runs read whole -- session-1-50a6e0 (134 tool calls, finish 'T1 (§18) закрыт', kernel commit 77c6df7, cwd /home/az/.paseo/worktrees/yeah-fixedpoint) and session-1-491172 (192 tool calls, 165 provider requests, service-exit at 13:43:56, cwd /home/az/.paseo/worktrees/yeah-agent-t1); both carry no client stamp of the coordinator and their commits carry the waves' own files. The window's other waves: i133-i138, i140, i142, i143 stay \"codex\" -- i134-i137 produced by the coordinator in the main checkout (b3ee9ff, f27916e, af821e9, efe7463, the commits carry no agent journal), i138/i142/i143 likewise coordinator-fixed, i140 coordinator. The share after the audit: ./scripts/fixed-point-share answers 16 of 129 waves through yeah -- 12.4%, measured 2026-12-18 (the number of this wave and of the STATUS refresh).",
+  "made_by": "yeah"
+}
