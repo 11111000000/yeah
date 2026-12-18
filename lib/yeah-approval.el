@@ -285,7 +285,10 @@ asked about."
 The decision allows the read and says why it needed no question: a read
 changes nothing, so there is nothing to ask about."
   (when (yeah-approval-safe-read-p request)
-    (list :effect :allow :reply :once
+    ;; :auto says the turn journals one permission-auto record instead
+    ;; of the request-and-decision pair (the convention of wave i50):
+    ;; nobody was asked, and the journal says so once.
+    (list :effect :allow :reply :once :auto t
           :reason (format "%s is a safe read: it changes nothing"
                           (plist-get request :action)))))
 
@@ -314,7 +317,7 @@ The write is allowed and says why it needed no question: the journal of the
 run is the bookkeeping of the run, and a note the run writes to itself
 changes nothing outside it."
   (when (yeah-approval-journal-write-p request)
-    (list :effect :allow :reply :once
+    (list :effect :allow :reply :once :auto t
           :reason (format "%s writes into the journal of the run and changes nothing outside it"
                           (plist-get request :action)))))
 

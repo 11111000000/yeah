@@ -327,12 +327,34 @@ UPDATE carries the event payload and PARAMS the notification envelope."
            (let* ((text (yeah-service-ui--content-text content))
                   (last (car (last yeah-service-ui--records))))
              (if (and last (equal (plist-get last :type) "assistant-message"))
-                 (plist-put last :payload
-                            (concat (or (plist-get last :payload) "") text))
+                 (let ((accumulated (or (plist-get last :payload) "")))
+                   ;; A chunk that carries everything shown so far and
+                   ;; more is the writer replacing its own text: the
+                   ;; person reads one copy, never the settled record
+                   ;; repeating what the stream carried twice (the walk
+                   ;; of 2026-12-18 read the answer three times).  A
+                   ;; plain delta appends as it always did.
+                   (if (string-prefix-p accumulated text)
+                       (plist-put last :payload text)
+                     (plist-put last :payload (concat accumulated text))))
                (yeah-service-ui--append-record
                 (list :type "assistant-message"
                       :id (yeah-service-ui--next-id "assistant")
                       :payload text)))))
+          ("permission_auto"
+           (yeah-service-ui--append-record
+            (list :type "permission-auto"
+                  :id (yeah-service-ui--next-id "permission")
+                  :action (plist-get update :action)
+                  :resource (plist-get update :resource)
+                  :effect (plist-get update :effect))))
+          ("usage"
+           (yeah-service-ui--append-record
+            (list :type "usage-summary"
+                  :id (yeah-service-ui--next-id "usage")
+                  :input (plist-get update :input)
+                  :output (plist-get update :output)
+                  :model (plist-get update :model))))
           ("tool_call"
            (yeah-service-ui--append-record
             (list :type "tool-request"

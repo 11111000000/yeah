@@ -11267,6 +11267,31 @@
       "register": "fact",
       "control": "sed -i 's|      (yeah-approval-answer-async|      (let ((stop (+ (float-time) 30.0))) (while (< (float-time) stop) (accept-process-output nil 0.1)))\\n      (yeah-approval-answer-async|' lib/yeah-product.el",
       "waiver": null
+    },
+    {
+      "id": "the-wire-carries-permissions-usage-and-the-answer-once",
+      "text": "the journal events that the transcript needs travel on the wire: a permission-auto record becomes a permission_auto update for the client that understands the extended vocabulary, a usage-summary record becomes a usage update that carries the numbers and the model, and a settled assistant-message never repeats the words the stream already carried -- an answer the stream carried whole repeats nothing, and one it carried partly travels as the remaining suffix",
+      "scope": [
+        "lib/yeah-acp.el", "lib/yeah-service-ui.el", "lib/yeah-ui.el",
+        "tests/unit/test-yeah-acp-transcript-wire.el",
+        "tests/unit/test-yeah-service-ui.el", "tests/unit/test-yeah-ui.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-acp-transcript-wire.el"
+        }
+      ],
+      "falsifier": "the permission_auto update is not sent or is not understood, the usage update is lost or drops the numbers, the settled message repeats the streamed words, or the controls of the claim do not make the checks fail",
+      "register": "fact",
+      "control": "sed -i 's|:sessionUpdate \"permission_auto\"|:sessionUpdate \"permission_auto_x\"|' lib/yeah-acp.el",
+      "waiver": null
     }
   ]
 }

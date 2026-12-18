@@ -1311,7 +1311,8 @@ ANSWERER answers the question of the slot when it is asked."
                   :action (plist-get slot :name)
                   :resource (plist-get slot :resource)
                   :effect "allow"
-                  :scope scope))
+                  :scope scope
+                  :reason (plist-get decision :reason)))
       (plist-put slot :refused nil)
       (plist-put slot :deferred nil))
      (t
