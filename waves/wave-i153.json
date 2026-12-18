@@ -1,0 +1,13 @@
+{
+  "id": "i153",
+  "title": "the session prompt names the roads the live sessions paid for: the wait, the small commits, the structural refusals, the handoff paths",
+  "intent": "The journal analysis of 2026-12-18 found the same failures across ten sessions: a job polled forty-three times instead of being waited for, a diagnosis held everything in its hands and committed nothing across four budget deaths, the whole working repository died under one destructive call, and a handoff planned a plan file it never wrote. The kernel now enforces three of the four (waves i149-i152); this wave tells the model the roads BEFORE the refusals: the session prompt names the wait, the small commits, the structural refusal of destructive commands, and the rule that a handoff state names only files that exist. The prompt is the cheapest place a rule can live -- the refusals are the expensive one.",
+  "touches": ["lib/yeah-disciplines.el"],
+  "checks": ["./scripts/dev check tests/checks/check-the-four-disciplines-have-distinct-openings.el", "./scripts/dev check tests/checks/check-the-session-prompt-names-the-journal-discipline.el", "./scripts/dev ert tests/unit/*.el", "./scripts/dev gate-fast", "./scripts/dev map"],
+  "claims": [],
+  "objection": "A sentence in a prompt is not enforcement. The answer: each sentence now has its enforcement behind it -- the job-wait poll refusal (wave i151), the settled-repeat refusal (wave i149), the destructive-call refusal (wave i150), the handoff path validation (wave i152) -- the prompt tells the road, and the kernel charges the toll. The second objection: the blocks are bounded (the self block holds 1200 characters) and the additions crowd them. The answer: the additions went to the blocks with room (journal +163, question +172), the self block lost its trim to stay under its bound, and the discipline checks hold.",
+  "refuted_by": "the discipline blocks lose their disjoint openings or the sentence discipline, or the checks of this wave fail on the untouched tree",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "carried by the coordinator directly (the owner's 'сам реши без агента' of 2026-12-18)"
+}

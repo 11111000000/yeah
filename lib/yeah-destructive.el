@@ -24,6 +24,8 @@
 
 (require 'cl-lib)
 
+(declare-function gptel-tool-p "gptel" (object))
+
 (defcustom yeah-destructive-allow nil
   "Whether a destructive command on the tree the run lives in may pass.
 Nil -- the default -- refuses it structurally, whatever the permission
