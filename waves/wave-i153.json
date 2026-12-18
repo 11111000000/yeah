@@ -1,0 +1,21 @@
+{
+  "id": "wave-i153",
+  "title": "the paren inner loop: scripts/dev parens and the claim that lib sources are paren-balanced",
+  "intent": "The characteristic defect of Elisp work by agents is the unbalanced parenthesis, and the kernel pays for it late: byte-compile-all answers red on the gate, without a fast inner loop an agent could run while it edits, and without a claim the absence of the guard is invisible to the map.  The wave gives the development loop two pieces: scripts/dev parens -- a batch check-parens walk over lib/*.el (or the files named) that answers the file, line and column of the first imbalance and refuses past YEAH_CHECK_TIMEOUT with exit 3, unknown -- and the claim the-lib-sources-are-paren-balanced whose verifier walks the same sources and whose control appends an unclosed defun to lib/yeah.el and must turn the check red.  The claim was added through mathc add and the control was shown to bite before the claim was called established.",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "claims": [
+    "the-lib-sources-are-paren-balanced"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-lib-sources-are-paren-balanced.el"
+  ],
+  "touches": [
+    "scripts/dev",
+    "tests/checks/check-the-lib-sources-are-paren-balanced.el",
+    "spec.json",
+    "docs/ENGINEERING.md",
+    "AGENTS.md",
+    "waves/wave-i153.json"
+  ]
+}
