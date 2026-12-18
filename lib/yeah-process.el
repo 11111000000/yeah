@@ -85,6 +85,10 @@ handover of its handle."
   process
   stderr-process
   buffer
+  ;; The run of consecutive job-read calls without a job-wait between
+  ;; them: a job is waited for, not watched (the road of job-wait), and
+  ;; the streak names the polling before the budget pays for it.
+  read-streak
   timer
   handover-timer
   done
@@ -472,6 +476,15 @@ optional IDLE seconds without output.  Return the job ID immediately."
   (let ((job (yeah-process--lookup id "job-status")))
     (yeah-process--answer job (yeah-process--output job))))
 
+(defcustom yeah-process-job-read-streak-limit 4
+  "How many job-read calls of one job may pass without a job-wait.
+A job is waited for, not watched: the reads of a still-running job in a
+row are polls, and the polls of the morning (session-3-b37be2 read one
+job forty-three times in a row) paid roundtrips for an answer the wait
+delivers.  The read after the limit is refused with the road named."
+  :type 'natnum
+  :group 'yeah)
+
 (defun yeah-process-job-read (id &optional offset limit)
   "Return ID's output beginning at zero-based character OFFSET.
 Read at most LIMIT characters, defaulting to `yeah-result-output-limit'.
@@ -486,6 +499,13 @@ only when the job has settled and this read reaches the end of its output."
     (unless (and (integerp limit) (> limit 0))
       (signal 'user-error
               (list "yeah-process-job-read: limit must be a positive integer")))
+    (unless (yeah-process--job-settled job)
+      (let ((streak (or (yeah-process--job-read-streak job) 0)))
+        (when (>= streak yeah-process-job-read-streak-limit)
+          (signal 'user-error
+                  (list (format "yeah-process-job-read: this job was read %d times without a wait -- a job is waited for, not watched: wait for its verdict with job-wait (the reads of a running job are polls, and the polls pay the run's budget)"
+                                streak))))
+        (setf (yeah-process--job-read-streak job) (1+ streak))))
     (let* ((output (yeah-process--output job))
            (length (length output))
            (start (min offset length))
@@ -552,6 +572,9 @@ and no output is watched."
               (list (format "yeah-process-job-wait: the timeout must not be longer than %d seconds"
                             yeah-process--job-timeout-limit))))
     (let ((job (yeah-process--lookup id "job-wait")))
+      ;; The wait is the road the reads named: the streak of polls
+      ;; starts over, and the reads after the wait are new questions.
+      (setf (yeah-process--job-read-streak job) 0)
       (if (yeah-process--job-settled job)
           (funcall done (yeah-process--job-result job))
         (let* ((waiter (cons done nil))
