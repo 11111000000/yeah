@@ -1787,6 +1787,20 @@ and the run ends as a failed run that names the reason."
              fields))
     (yeah-turn--refuse-batch turn calls text transport answerer)))
 
+(defun yeah-turn--play-continuation-p (call)
+  "Return the continuation of CALL, or nil.
+The continuation is the third part of a call the transport carries: a
+function that plays the next item of a scripted run when the result of
+the call reaches the model.  A call that carries no continuation cannot
+bring the run a next decision -- it is the kind of call a provider hands
+back beside its own next request -- and a refusal of it must not ask the
+model again: the ask would dangle, and the run would sit in `deciding'
+until its deadline.  The finish and the handoff of a real wire carry no
+continuation either: their refusal always rides the nudge path, which
+asks only when the batch is silent."
+  (let ((continue (nth 2 call)))
+    (and (functionp continue) continue)))
+
 (defun yeah-turn--refuse-batch (turn calls text transport answerer)
   "Write into the journal of TURN the refusal of the batch.
 The model reads TEXT as the result of every call of the batch, and CALLS
@@ -1800,8 +1814,11 @@ the refusal is the answer that ends the work.
 
 The result of the call is delivered to the model the way the result of a
 call that ran is delivered, so that the model reads the refusal where it
-asked for the work.  A provider that gave no way to answer the call is
-asked again with the demand, which is what the model reads then."
+asked for the work.  A batch whose calls gave no way to answer them is
+asked again with the demand, which is what the model reads then -- but
+only when the run can go on from the answer: a batch with a continuation
+dies with the ask, and the refusal rides the nudge path, which asks only
+when the whole batch is silent."
   (let ((results (make-vector (length calls) nil))
         (index 0)
         (refusal (format "The call was refused: %s" text)))
@@ -1837,9 +1854,15 @@ asked again with the demand, which is what the model reads then."
           (append (yeah-turn-pending-results turn)
                   (list (cons calls results))))
     (yeah-turn--continue-batch turn)
-    (when (cl-every (lambda (call) (null (nth 2 call))) calls)
-      ;; The provider gave no way to answer the call where it was made: the
-      ;; run asks the model again, and the demand is what it reads.
+    (unless (cl-some #'yeah-turn--play-continuation-p calls)
+      ;; The provider gave no way to answer the call where it was made:
+      ;; the run asks the model again, and the demand is what it reads.
+      ;; A call that carries a continuation cannot be answered here: its
+      ;; next decision dies with the ask -- the continuation that would
+      ;; play it has nowhere to return to -- and the run would sit in
+      ;; `deciding' until its deadline.  The live probe of 2026-12-18
+      ;; (session-14-5c0cbe) held exactly that corpse: the refusal was
+      ;; written, the run was asked, and the ask was never answered.
       (yeah-turn--ask turn text transport answerer))))
 
 (defun yeah-turn--facts (turn)

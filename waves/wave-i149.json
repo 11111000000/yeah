@@ -1,0 +1,12 @@
+{
+  "id": "i149",
+  "intent": "The check of the settled repeat hung the run in 'deciding': a refusal of a scripted call (a call that carries the continuation that plays the next item of a scripted run) asked the model again, and the ask had no answer. Three agent runs (session-14-5c0cbe, session-15-62de70, session-16-bd3b28) walked the diagnosis across their budgets; the repository died under them (the rm -rf of the working tree, 2026-12-18 15:33 UTC, session-17-9b66bc -- its own incident), and the coordinator carried the final state from the diagnosis the journals hold. The refusal of a call whose batch carries a continuation now rides the nudge path, and the check plays its final ask as a full streamed response (:yeah-streamed-text) -- the shape yeah-gptel gives a run that ends.",
+  "made_by": "yeah",
+  "allocated_by": "wave-next",
+  "note": "the diagnosis and the fix drafts are the agent's (sessions 14-16, the journals of 2fc80a...); the final state was carried and verified by codex after the loss of the working tree -- the journals are the witness",
+  "touches": ["lib/yeah-turn.el", "tests/checks/check-a-run-does-not-pay-for-a-repeat-it-already-holds.el", "spec.json"],
+  "checks": ["./scripts/dev check tests/checks/check-a-run-does-not-pay-for-a-repeat-it-already-holds.el"],
+  "claims": ["a-run-does-not-pay-for-a-repeat-it-already-holds"],
+  "objection": "the control (sed 's/(yeah-turn--settled-repeat-p turn new)/nil/') must bite: without the guard the repeat runs again (the reading command ran 2 times, not once) -- measured 2026-12-18 ~15:45 UTC",
+  "refuted_by": null
+}

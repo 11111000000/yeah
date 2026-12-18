@@ -63,7 +63,11 @@ keeps the name, the kind and the argument shape of the real bash."
   "Play the next item of ITEMS into CALLBACK.
 CELL holds the place of the script.  Every item but the last carries a
 continuation that plays the next one, so a batch that runs and a batch
-that is refused both continue the run; the last item is `finish'."
+that is refused both continue the run; the last item is the finish, and
+it is one ask: the answer the provider streams before its tool call
+rides the info as `:yeah-streamed-text' -- the shape `yeah-gptel' gives
+the run that ends -- so the delivery guard reads the words where the
+finish points at them."
   (let ((index (aref cell 0))
         (item nil))
     (aset cell 0 (1+ (aref cell 0)))
@@ -73,8 +77,11 @@ that is refused both continue the run; the last item is `finish'."
       (funcall callback
                (list 'tool-call
                      (list (list :name "finish")
-                           (list "the work is done")
-                           nil))))
+                           (list "the work is done; the answer is the message above")
+                           nil))
+               (list :yeah-streamed-text
+                     (format "The work of the script is done: %d commands were played, and the answers stand in the results above."
+                             (1- (aref cell 0))))))
      ((stringp item)
       (funcall callback
                (list 'tool-call
