@@ -11015,6 +11015,50 @@
       "register": "fact",
       "control": "sed -i 's/(defcustom yeah-turn-calls-delivery-reserve 2/(defcustom yeah-turn-calls-delivery-reserve 0/' lib/yeah-turn.el",
       "waiver": null
+    },
+    {
+      "id": "the-session-prompt-names-the-model",
+      "text": "The system prompt of every session names the model the session runs on (yeah-disciplines-model-line, on the product road and on the wire road alike), and a session whose model is unknown hears no line at all.",
+      "scope": [
+        "lib/yeah-disciplines.el", "lib/yeah-product.el", "lib/yeah-acp.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-prompt-names-the-model-and-the-plan.el"
+        }
+      ],
+      "falsifier": "the prompt of a session does not name the model of the session",
+      "register": "fact",
+      "control": "sed -i 's/The model that answers this session is %s/The model of this session: %s/' lib/yeah-disciplines.el",
+      "waiver": null
+    },
+    {
+      "id": "the-session-prompt-carries-the-plan-discipline",
+      "text": "The session prompt carries the discipline of the plan: the easiest quarter of the tasks deserve no plan, a plan of one step is a delay the person pays for, a plan that exists is updated after each subtask, and the model never makes a single-step plan.",
+      "scope": [ "lib/yeah-disciplines.el" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-prompt-names-the-model-and-the-plan.el"
+        }
+      ],
+      "falsifier": "the prompt of a session lost the heuristics of the plan",
+      "register": "fact",
+      "control": "sed -i 's/deserve no plan/deserve a plan/' lib/yeah-disciplines.el",
+      "waiver": null
     }
   ]
 }

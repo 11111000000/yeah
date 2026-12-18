@@ -865,17 +865,20 @@ loses a turn to the guess."
   (concat yeah-gptel-prelude
           (format "\nYou are working in the directory %s.\nStay inside this directory unless the person explicitly asks for another place.\n"
                   (yeah-acp--workspace-root state))
-          (let ((mode (or (plist-get state :mode) yeah-acp--default-mode)))
-            (format "\nThe session is in %s mode. %s\n"
-                    mode
+	  (let ((mode (or (plist-get state :mode) yeah-acp--default-mode)))
+	    (format "\nThe session is in %s mode. %s\n"
+		    mode
                     (pcase mode
                       ("plan"
                        "The plan mode refuses every tool that changes the world: look and reason, then finish with a plan. Do not probe mutating tools and do not look for a way to switch the mode -- the client of the session owns the mode.")
                       ("build"
                        "The build mode allows edits and commands inside the session directory: make the change and verify it.")
-                      (_
-                       "The auto mode allows every tool without a question: work and verify."))))
-          (format "\n%s\n" (yeah-acp--disciplines-text))
+		      (_
+		       "The auto mode allows every tool without a question: work and verify."))))
+	  (let ((model-line (yeah-disciplines-model-line
+			     (yeah-acp--session-model state))))
+	    (if model-line (format "\n%s\n" model-line) ""))
+	  (format "\n%s\n" (yeah-acp--disciplines-text))
           (let ((catalog (yeah-skill-catalog (yeah-acp--workspace-root state))))
             (if (and (stringp catalog) (> (length catalog) 0))
                 (format "\n%s\n" catalog)
