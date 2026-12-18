@@ -1,23 +1,4 @@
 {
-<<<<<<< HEAD
-  "id": "i157",
-  "title": "the compaction answers the approach of the end, not the end itself",
-  "intent": "The compaction of the context answered an overflow that already happened: the run compacted when the projected context crossed the budget, and the summary was written for a window that was already cut.  The reference study of 2026-12-18 found the same road twice -- opencode keeps a buffer of the window free before it compacts (fifteen percent, at least sixteen thousand tokens), and lispm compacts at idle.  The run now compacts at a line that sits the buffer share below the budget (yeah-context-compact-buffer-fraction, fifteen percent by default; a fraction of zero restores the line at the budget): the fold is written while there is still room, and the run never reads a window the cut already ate.",
-  "touches": ["lib/yeah-context.el", "lib/yeah-turn.el"],
-  "checks": [
-    "./scripts/dev ert tests/unit/test-yeah-turn-compact-buffer.el",
-    "./scripts/dev check tests/checks/check-the-compaction-fires-before-the-window-is-cut.el",
-    "./scripts/dev check tests/checks/check-compaction-is-a-model-call.el",
-    "./scripts/dev ert tests/unit/*.el",
-    "./scripts/dev gate-fast"
-  ],
-  "claims": [],
-  "objection": "Compacting early throws away context the run still needed.  The answer: the compaction keeps its sources -- the summary is a projection over records the journal still holds, and the run reads the summary plus the recent work; fifteen percent of sixty thousand is nine thousand tokens the run trades for a window that is never cut.  The second objection: the fraction is a guess, not a measurement.  The answer: the share is the road opencode keeps free, and the parity bench carries the variant -- the lift of the buffer is a question the bench answers, not this wave.",
-  "refuted_by": "a context behind the line does not compact, or a context behind the budget alone compacts under the default share; the check of the wave fails on the untouched tree",
-  "made_by": "codex",
-  "allocated_by": "wave-next",
-  "note": "the P0 batch the owner approved in the conversation of 2026-12-18; the control of the check is the sed that removes the share from the kernel -- the check answers red with the assertions that the compaction never fired behind the line"
-=======
   "id": "wave-i157",
   "title": "the method copy is whole before the verifier reads it: the copy race of mathc 7.4.3 recorded as a finding",
   "intent": "The mathc run of 2026-12-18 (17:28, 17:31, 17:32 UTC) truncated lib/yeah-state.el inside its own checkout: /tmp/mathc-v7-*/checkout/lib/yeah-state.el answered 'End of file during parsing' to the byte-compile, 14 errors naming the same file per run, and the map answered red three runs in a row on a tree whose every check answers green alone. The evidence: the source file is balanced (5126 bytes); the copies of the finished runs hold the file whole (5126 = the source, byte-identical); the direct byte-compile of a mid-run copy answers exit 0; the kernel log holds no kill, no OOM, no ENOSPC in the window; the flake answers on ~50 percent of the runs after the working repository was recovered from origin (the recovery of 15:53-16:00 UTC preceded the first occurrence). The finding is the method's own pipeline: the copy must complete before the first verifier reads it -- a barrier the mathc runner of 7.4.3 does not hold under this host's memory pressure. Until the mathc-side road lands the barrier, the honest road is the retry after mathc re-evaluate: the race answers red on a green tree, unknown is not pass, and the run answers again.",
@@ -29,5 +10,4 @@
   "objection": "The first objection: the race is flaky, and a check that answers red on a green tree half the time is noise. The answer: the claim is dormant until the mathc-side barrier lands -- the dormant claim leaves the ordinary map, and the check runs only when the claim activates; the red of today is the finding's own evidence, recorded in this wave. The second objection: the fix lives outside this repository (the mathc binary), so the wave cannot close. The answer: the wave records the finding and the road -- the verifier named here is the acceptance of the mathc-side fix, and the wave closes when two consecutive runs answer whole.",
   "refuted_by": "a mathc run whose checkout holds a truncated source file passes tests/checks/check-the-method-copy-is-whole.el, or the check reds on a run whose checkout is whole",
   "note": "Measurements (2026-12-18 UTC): three runs at 17:28/17:31/17:32 -- 14 'End of file during parsing' errors each, all naming /tmp/mathc-v7-*/checkout/lib/yeah-state.el; the copies of the same runs after settlement hold the file at 5126 bytes, byte-identical to the source; the direct byte-compile of a mid-run copy answers exit 0; journalctl -k in the window: no yeah-kill, no OOM; df: 9.7G free. The host: 4 cores, 7.8 GiB, swap 4.3 GiB in use -- the memory pressure is the suspected throttle that widens the race window."
->>>>>>> origin/main
 }

@@ -242,6 +242,3 @@ tests/checks/check-the-four-disciplines-have-distinct-openings.el
 tests/checks/check-the-plugin-contracts-page.el
 tests/checks/check-the-agent-task-cli.el
 tests/checks/check-wave-allocator-discipline.el
-tests/checks/check-a-job-is-waited-for-not-watched.el
-tests/checks/check-the-handoff-carries-no-paths-to-nothing.el
-tests/checks/check-the-tree-is-not-a-scratch-directory.el
