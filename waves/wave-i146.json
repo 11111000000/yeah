@@ -1,0 +1,20 @@
+{
+  "id": "wave-i146",
+  "title": "the environment of the mathc copy is diagnosed and written down",
+  "intent": "The mathc copy on this machine answered its doctor with exit 1, and the standing wave story had no record of why or of whether the kernel was at fault. The run of session-3-b37be2 (2026-12-18 06:45:41..06:52:40 UTC, one turn, 129 tool calls, 103 provider requests, no permission denied) measured the environment of the copy command by command, every number with the command that produced it, re-verified the numbers with a second pass, and wrote the diagnosis into docs/LIVE-EVIDENCE.md as the section \"The diagnosis of the environment of the mathc copy (2026-12-18)\" (commit c554cb1, docs(live), on top of 3c8e969). The verdict on the record: the failure is claim/tooling, not kernel -- the environment of the copy is the cause, and the kernel of Yeah is exonerated by the measurements. The work is kernel-made by the journal: the client of the wire was paseo-coordinator, which is the identifier of the client, not the author; the rule stays that the session journal proves kernel-made.",
+  "touches": [
+    "docs/LIVE-EVIDENCE.md",
+    "waves/wave-i146.json"
+  ],
+  "checks": [
+    "./scripts/dev gate-fast",
+    "mathc doctor (in the copy's environment; exit 1, claim/tooling)",
+    "./scripts/dev map"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: the client_id of the session is paseo-coordinator, so the coordinator made the wave. The answer: client_id is the wire identifier of the client, not the author -- the journal of session-3-b37be2 carries 129 tool-request/tool-end pairs, 38 permission requests with 38 decisions, none denied, and a finish that names the commit c554cb1 and its content; the work was made by the model through the kernel, and the journal is the proof. The second objection: a diagnosis in docs is not a wave. The answer: the diagnosis changed a file of the repository and closed an open question the owner had on the record (why the copy's doctor answers 1); a wave is a unit of recorded work with evidence, and this one binds its evidence section by section. The third objection: the numbers could drift the day after. The answer: they are dated, every one carries its command, and the section says the numbers were re-verified in a second pass 06:46..06:50 UTC the same morning -- a drift is a new measurement, not a refutation of this one.",
+  "refuted_by": "docs/LIVE-EVIDENCE.md carries a number of the diagnosis without the command that measured it, or the journal of session-3-b37be2 fails to show the tool calls behind commit c554cb1, or the verdict claim/tooling is contradicted by a kernel-caused failure in the section's own measurements",
+  "note": "Measurements. Journal of session-3-b37be2 (kernel record, digest 64cc3b57..., version 0.14.3, kernel commit 8bee092, client paseo-coordinator): one turn 2026-12-18T06:45:41+0000 to 06:52:40+0000 -- 420 s, 103 requests, 55591 tokens in / 19179 out; 129 tool calls; 38 permission requests, 38 decisions, 0 denied. Commit c554cb1 (2026-12-18, docs(live)): docs/LIVE-EVIDENCE.md +110/-1. Verdict recorded there: doctor exit 1 -- claim/tooling, not kernel; protocol of the same session: ./scripts/dev gate-fast green, exit 0.",
+  "made_by": "yeah"
+}
