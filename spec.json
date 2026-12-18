@@ -10994,6 +10994,27 @@
       "register": "fact",
       "control": "sed -i 's/(>= (yeah-turn--session-reported-tokens turn) ceiling)/(>= ceiling 0)/' lib/yeah-turn.el",
       "waiver": null
+    },
+    {
+      "id": "the-calls-budget-keeps-its-delivery-reserve",
+      "text": "The budget of the calls keeps its last reserve (yeah-turn-calls-delivery-reserve; zero restores the old road) for the delivery: a batch of work that runs behind the line is refused with a demand that names the delivery and asks for the answer and finish, a batch that carries finish or handoff passes the line, and a compliant model ends the run completed.",
+      "scope": [ "lib/yeah-turn.el" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-last-calls-of-the-budget-belong-to-the-delivery.el"
+        }
+      ],
+      "falsifier": "a batch of work behind the line runs instead of being refused, or a compliant model cannot finish behind the line",
+      "register": "fact",
+      "control": "sed -i 's/(defcustom yeah-turn-calls-delivery-reserve 2/(defcustom yeah-turn-calls-delivery-reserve 0/' lib/yeah-turn.el",
+      "waiver": null
     }
   ]
 }

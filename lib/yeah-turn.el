@@ -497,6 +497,19 @@ model that does not report ends the run as a failed run that says so."
   :type 'integer
   :group 'yeah)
 
+(defcustom yeah-turn-calls-delivery-reserve 2
+  "How many calls of the budget of the calls belong to the delivery.
+The line sits reserve calls before the end of the budget: work that
+runs behind the line is refused, and the calls behind the line belong
+to `finish' or `handoff' -- the answer the person reads and the handoff
+the next run continues from.  The owner decided the same line for the
+output tokens on 2026-12-17 (docs/PLAN.md §18.5): the work of a run
+must not eat the budget its answer travels on.  A reserve of zero
+restores the road the kernel owned before, where the work runs to the
+full budget and the report is asked for only after it is spent."
+  :type 'integer
+  :group 'yeah)
+
 (defcustom yeah-turn-default-max-output 32768
   "Default budget of the output tokens of a run.
 A budget of zero bounds no run.  The tokens are the ones the provider
@@ -1622,6 +1635,26 @@ the budget of the calls does not stand in the way of the end."
        (>= (yeah-turn-calls turn) (yeah-turn-max-calls turn))
        (not (yeah-turn--batch-carries-exit-p calls))))
 
+(defun yeah-turn--calls-delivery-needed-p (turn calls)
+  "Return non-nil when TURN reached the delivery line of its calls.
+The budget of the calls keeps its last reserve for the delivery of the
+answer (wave i155): work that runs behind the line never leaves the
+person an answer, because the budget dies right behind it.  The
+exception is a batch whose CALLS carry `finish' or `handoff': the
+delivery is exactly what those calls are."
+  (let ((reserve (or yeah-turn-calls-delivery-reserve 0)))
+    (and (> reserve 0)
+         (> (yeah-turn-max-calls turn) 0)
+         (>= (yeah-turn-calls turn) (- (yeah-turn-max-calls turn) reserve))
+         (not (yeah-turn--batch-carries-exit-p calls)))))
+
+(defun yeah-turn--calls-delivery-text (turn)
+  "Return the demand the model reads at the delivery line of the calls."
+  (format "The budget of the calls is nearly spent: the run has made %d calls of %d, and the last %d belong to the delivery.  Work tools are refused; write the answer as your message text and call `finish' now with what you have established, or call `handoff' with the exact next step."
+          (yeah-turn-calls turn)
+          (yeah-turn-max-calls turn)
+          (or yeah-turn-calls-delivery-reserve 0)))
+
 (defun yeah-turn--delivery-reserve (turn)
   "Return the tokens of TURN's output budget reserved for the delivery.
 The reserve is the share of the budget the owner decided on, with the
@@ -2680,7 +2713,18 @@ lost either."
         ;; call, and the model reads the refusal as the result of it.
         (yeah-turn--refuse-calls turn new transport answerer
                                  "the budget of the calls was spent"
-                                 (yeah-turn--report-text turn)
+                                (yeah-turn--report-text turn)
+                                (yeah-turn-max-calls turn)))
+       ((yeah-turn--calls-delivery-needed-p turn new)
+        ;; The budget of the calls keeps its reserve for the delivery
+        ;; (wave i155): work that runs behind the line never leaves the
+        ;; person an answer, because the budget dies right behind it.
+        ;; The demand rides the budget of the wrap-ups, and a compliant
+        ;; model ends the run with the answer; a model that keeps
+        ;; calling ends the run as a failed run that names the line.
+        (yeah-turn--refuse-calls turn new transport answerer
+                                 "the delivery line of the calls was reached"
+                                 (yeah-turn--calls-delivery-text turn)
                                  (yeah-turn-max-calls turn)))
        ((yeah-turn--output-budget-spent-p turn new)
         ;; The budget of the output tokens of the run is spent: the spend

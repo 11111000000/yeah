@@ -1,0 +1,18 @@
+{
+  "id": "i155",
+  "title": "the budget of the calls keeps its last reserve for the delivery of the answer",
+  "intent": "The owner decided on 2026-12-17 that the work of a run must not eat the budget its answer travels on -- the output tokens got their delivery reserve (docs/PLAN.md §18.5), and the calls did not: the work ran to the two hundredth call, and the demand for the report fired only after the budget was spent, when the model that wanted to finish had no budget to finish with.  The budget of the calls now keeps its last reserve (yeah-turn-calls-delivery-reserve, two by default; zero restores the old road): a batch of work that runs behind the line is refused with a demand that names the line, and the calls behind the line belong to finish or handoff.  A compliant model answers and finishes -- the run ends completed, not failed.",
+  "touches": ["lib/yeah-turn.el"],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-turn-calls-delivery.el",
+    "./scripts/dev check tests/checks/check-the-last-calls-of-the-budget-belong-to-the-delivery.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [],
+  "objection": "The refusal of work behind the line is a refusal the model did not earn -- a batch that would have finished the work is cut.  The answer: the line sits two calls before the end of a budget of two hundred, so the work the line cuts is the work that had two hundred calls and still held its result in its hands; the demand names the road (answer, finish, or handoff), and a run whose work needed one more call loses the last two, not the whole run.  The second objection: a refusal that rides the budget of the wrap-ups can end a compliant-looking run as failed.  The answer: the compliant model finishes, and the check proves it -- the run ends completed; the failed end belongs to the model that keeps calling behind the line.",
+  "refuted_by": "a batch of work behind the line runs instead of being refused, or the compliant model cannot finish behind the line; the check of the wave fails on the untouched tree",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "the P0 batch the owner approved in the conversation of 2026-12-18; the control of the check is the sed that removes the reserve from the kernel -- the check answers red with the assertions that the probe ran behind the line and the demand never named the delivery"
+}
