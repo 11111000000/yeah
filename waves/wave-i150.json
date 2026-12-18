@@ -1,0 +1,13 @@
+{
+  "id": "i150",
+  "title": "the tree is not a scratch directory: the destructive call is refused structurally",
+  "intent": "The session of 2026-12-18 15:33 UTC (session-17-9b66bc) removed the whole working repository with 'rm -rf tests/checks/../..': the permission road passed the call, and the auto profile has nobody to ask. The catastrophe cost the working tree, the uncommitted fixes of three agent runs, and an hour of recovery from origin. This wave refuses such a call before the permission road sees it -- structurally, whatever the profile says: a recursive removal whose target resolves to the tree the run works in or above it, a filesystem format, a raw write to a whole device, and a machine power or restart are refused with the cause named. A command outside the tree (the sweep of a scratch directory) and a recursive removal inside it (the territory of make clean) stay new questions. 'yeah-destructive-allow' names the only person who may open the road.",
+  "touches": ["lib/yeah-destructive.el", "lib/yeah-turn.el", "tests/checks/check-the-tree-is-not-a-scratch-directory.el"],
+  "checks": ["./scripts/dev check tests/checks/check-the-tree-is-not-a-scratch-directory.el", "./scripts/dev gate-fast", "./scripts/dev map"],
+  "claims": [],
+  "objection": "A comment in a module is not enforcement. The answer: the enforcement is the check -- a fake-model scenario plays 'rm -rf ../..' and requires the refusal with the cause named while the safe command runs once; it was shown to answer exit 1 with two failures named (the destructive command was not refused; the reading command ran 2 times) when the guard was disarmed by control, and exit 0 on the live tree. The second objection: rm -rf inside the tree is also destructive. The answer: make clean and the sweep of a build directory are the ordinary work of a run; the guard holds the tree and its ancestors, not the whole world.",
+  "refuted_by": "a batch whose bash command may destroy the tree passes tests/checks/check-the-tree-is-not-a-scratch-directory.el, or the check fails on the untouched tree, or yeah-destructive-allow (t) opens the road to the run's own deletion",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "carried by the coordinator directly (the owner's 'сам реши без агента' of 2026-12-18); the guard is a new module lib/yeah-destructive.el, not a branch of yeah-turn.el, so the turn keeps one feature per file"
+}

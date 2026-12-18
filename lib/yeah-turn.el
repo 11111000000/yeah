@@ -56,6 +56,7 @@
 (require 'yeah-scheduler)
 (require 'yeah-run-context)
 (require 'yeah-todo)
+(require 'yeah-destructive)
 
 ;; A tool of the model is a gptel-tool struct when gptel is loaded, and a
 ;; plist with a :name key otherwise; the checks use the latter.
@@ -2581,6 +2582,23 @@ lost either."
      ((eq (yeah-turn-state turn) 'deciding)
       (yeah-turn--tick turn 'stream-end)
       (cond
+       ((and (not yeah-destructive-allow)
+             (yeah-destructive-batch-p
+              new (plist-get (yeah-turn-session turn) :cwd)))
+        ;; The person is not at the keyboard (profile auto) or answers
+        ;; from habit (profile build): the destruction of the tree is
+        ;; refused before any permission question, because the session
+        ;; of 2026-12-18 15:33 UTC (session-17-9b66bc) removed the whole
+        ;; working repository with 'rm -rf tests/checks/../..' and the
+        ;; permission road passed it.  The refusal is structural: it
+        ;; does not depend on the profile, and
+        ;; 'yeah-destructive-allow' names the only person who may open
+        ;; it.
+        (yeah-turn--refuse-calls turn new transport answerer
+                                 "a destructive command on the tree is refused structurally"
+                                 yeah-destructive-refusal
+                                 nil)
+        nil)
        ((yeah-turn--calls-budget-spent-p turn new)
         ;; The budget of the calls of the run is spent: the run refuses the
         ;; call, and the model reads the refusal as the result of it.
