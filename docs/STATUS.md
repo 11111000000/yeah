@@ -74,7 +74,8 @@ reading is still open is decided by `docs/PLAN.md` §17.1 (the
   mode=count` and `journal-query type=assistant-message
   mode=records` over the journal of the session.  The fast path
   contract (feat/fast-path-contract) targets the tax: a correct first
-  answer must cost one round-trip and zero nudges.
+  answer must cost one round-trip and zero nudges.  (superseded
+  2026-12-18 by the next line's reading.)
 - The guard tax after the fast path and the disciplines (2026-12-16,
   the Paseo session session-2-61c28a, kernel f35fb39): 9 nudge records
   over 167 request-started records -- 5.4% of the round-trips are
@@ -93,6 +94,27 @@ reading is still open is decided by `docs/PLAN.md` §17.1 (the
   model from now on).  Commands: python over the journals' fields
   type=nudge and type=request-started, 2026-12-16 16:35-16:40 UTC and
   2026-12-17 03:06-03:26 UTC.
+- The provider of the agent road is zai_3 on the OpenAI-compatible
+  endpoint `/api/paas/v4/chat/completions` (2026-12-18, the merge
+  8bee092, wave: `plugin/yeah-provider` -- `index.server.ts`,
+  `shared/settings.ts`, `shared/index.server.ts`): zai_3 is the
+  default provider of the plugin, glm-5.3-flash rides it.  Two live
+  coordinator runs of 2026-12-18 carried real work over it
+  (journals `~/.local/share/yeah/projects/2fc80a…/sessions/`):
+  session-2-9b2b0e, turn 06:32:23-06:45:12 UTC, wall 769 s, 186
+  provider requests, usage-summary 102 870 in / 20 587 out
+  (zai_3/glm-5.3-flash) -- the activation of the two session-prompt
+  claims (`3c8e969`); session-3-b37be2, turn 06:45:41-06:52:40 UTC,
+  wall 419 s, 103 provider requests, usage-summary 55 591 in / 19 179
+  out -- the diagnosis of the mathc copy (`c554cb1`).  Commands:
+  `journal-query type=usage-summary` over both journals; the session
+  stamps carry `"client":"paseo-coordinator"`.  The two session-prompt
+  claims stand active in `spec.json` since `3c8e969` (2026-12-18 06:33
+  UTC): `the-session-prompt-names-the-discipline-of-one-question`
+  (`./scripts/dev check tests/checks/check-the-session-prompt-names-the-discipline-of-one-question.el`)
+  and `the-session-prompt-names-the-self-knowledge-of-the-kernel`
+  (`./scripts/dev ert tests/unit/test-yeah-acp-self-discipline.el`),
+  both `holds (current)` on the map of 2026-12-18.
 - The six findings of the fresh runs are closed (2026-12-17, the
   merge ba295a0 and the push fe2498d..f485b56): the debrief tool
   writes the file it promises, the fallback walks every untried
@@ -117,10 +139,18 @@ reading is still open is decided by `docs/PLAN.md` §17.1 (the
   answers green in 2.2 s) and answered green -- 0 claims refuted, the
   only advisory is the standing claim budget of 51.  Measured
   2026-12-16: `./scripts/dev gate` (full, 2026-12-16 02:46 UTC) and
-  `./scripts/dev map` (exit 0, verdict green).  The self-development
-  share is measured honestly now: 10 of 111 waves since the epoch were
-  made through the kernel (`./scripts/fixed-point-share`, 9.0%),
-  and the target of the next release is 20%.
+  `./scripts/dev map` (exit 0, verdict green).  (superseded
+  2026-12-18: the standing protocol is the green of `./scripts/dev
+  gate-fast`, exit 0, 15 s, and `./scripts/dev map`, verdict green,
+  both measured 2026-12-18 07:40 UTC on `docs/status-refresh-2026-12-18`
+  at 9877126 -- the map carries 53 active claims, 3 over the budget
+  of 50.)  The self-development share is measured honestly now: 10 of
+  111 waves since the epoch were made through the kernel
+  (`./scripts/fixed-point-share`, 9.0%), and the target of the next
+  release is 20%.  (superseded 2026-12-18: the share is measured
+  again after the audit of the journals of 2026-12-16..18 -- 16 of
+  129 waves through the kernel, 12.4%; see the fixed-point line of
+  the table below and wave i144.)
 - A run that cannot fit its output budget hands its work off
   (2026-12-14, wave i119): the warned budget refuses every tool that
   does not end the run and names the handoff road, the `handoff' tool
@@ -1161,7 +1191,7 @@ working product.
    control can bite, and their green says nothing about the claims of the
    specification.
 
-What was measured on 2026-12-03, on the tree that carries this file (the numbers of the unit tests and of the claims are re-measured by the waves that follow; the gate of the run of 2026-12-03 was cut short by the decision of the owner):
+What was measured on 2026-12-03, on the tree that carries this file (the numbers of the unit tests and of the claims are re-measured by the waves that follow; the gate of the run of 2026-12-03 was cut short by the decision of the owner).  The standing protocol of 2026-12-18: `./scripts/dev gate-fast` -- verdict green, exit 0, ~15 s (measured 2026-12-18 07:40 UTC on `docs/status-refresh-2026-12-18` at 9877126), and `./scripts/dev map` -- verdict green, 53 active claims, 3 over the budget of 50, 252 uncovered files (advisory), 2.4 s; the map's claims that the session prompt of a session carries the discipline of one question and the self-knowledge of the kernel moved dormant -> active on `3c8e969` (2026-12-18):
 
 | What | Measured | Command |
 |---|---|---|
@@ -1176,7 +1206,7 @@ What was measured on 2026-12-03, on the tree that carries this file (the numbers
 | The transport to a live model | HTTP 200, the answer was a call of a tool; model glm-5.3-flash, host api.z.ai | `YEAH_TEST_KEY=$MINIMAX_API_KEY YEAH_TEST_HOST=api.z.ai YEAH_TEST_MODEL=glm-5.3-flash emacs -Q --batch -L lib -L . -L /home/az/.emacs.d/elpa/gptel-20261104.2111 -l tests/live/live-model-call.el` |
 | A live coding task | the file was repaired (`(+ a b)`), the test of the project passes, and the run ended in the state `completed`: the model called `finish` in the third turn.  The run of 2026-11-29 ended in the state `failed` with the work done, because the model described its next step three times instead of finishing | `emacs -Q --batch -L lib -L . -L .../gptel-20261104.2111 -l tests/live/live-coding-task.el` |
 | The task set of the benchmark | 24 tasks of `parity-set-v3`, including one skill task; every check fails on an untouched workspace, every harness that could not run is recorded as `skipped: no provider`, a provider-stopped run is `blocked` rather than a failure of the agent, and the filter selects exactly what it is asked for (2026-12-13, 4.3 s) | `./scripts/dev bench` |
-| The fixed point | the share of the waves made through Yeah: 13 of 116 waves of the epoch, 11.2% (2026-12-17, after the live agent's own merge fc2785f -- the nix flake of the toolchain, committed and pushed by the agent itself over the ACP service; the session journals are `~/.local/share/yeah/projects/2fc80a…/sessions/session-7-6a74cb.jsonl`, `session-8-34c2af.jsonl`, `session-9-5d3786.jsonl` of 2026-12-17; the coordinator landed the interrupted client-id diff as d417214/1e28176 the same hour; the earlier mark: 10 of 111 waves, 9.0% (2026-12-16, after wave i126; wave i20 was the first — a live session edited `tests/live/live-model-call.el`, verified the change with its own bash and finished; wave i24 was the second — a live session wrote the three bullets of the waves i21-i23 into the README, ran `mathc run` through bash, waited for its end with `job-wait`, read the exit code and the verdict of the run from the answer of the wait, and finished; wave i30 is the third — the same road on the waves i24-i29: a live session brought the README to those waves, ran the method, waited with `job-wait`, read exit 0 and `verdict: green` from the answer of the wait, and finished; the journal is `~/.local/share/yeah/projects/1ff0ef41…/sessions/third-wave.jsonl`, 153 records, two turns — the first failed in one second on the provider's balance (HTTP 402) and is kept; the journal is `~/.local/share/yeah/projects/d2b16a7a…/sessions/fixed-point-road.jsonl`, 358 records, four inputs — the failed first live run is kept in it with the idle trap that stopped its method, and so are the two load tests of the driver that failed on the balance of the default provider) | `sh scripts/fixed-point-share` |
+| The fixed point | the share of the waves made through Yeah: 16 of 129 waves of the epoch, 12.4% (2026-12-18, after the audit of the journals of the waves of 2026-12-16..18, wave i144 -- i139 and i141 are kernel-made: the journals of session-1-50a6e0 (worktree yeah-fixedpoint, commit b6a8952) and session-1-491172 (worktree yeah-agent-t1, commit e13294c) carry their tool calls, permissions and commits; the earlier marks: 13 of 116 waves, 11.2% (2026-12-17, after the live agent's own merge fc2785f), 10 of 111 waves, 9.0% (2026-12-16, after wave i126); the target of the next release is 20% -- wave i20 was the first: a live session edited `tests/live/live-model-call.el`, verified the change with its own bash and finished; wave i24 was the second -- a live session wrote the three bullets of the waves i21-i23 into the README, ran `mathc run` through bash, waited for its end with `job-wait`, read the exit code and the verdict of the run from the answer of the wait, and finished; wave i30 is the third -- the same road on the waves i24-i29: a live session brought the README to those waves, ran the method, waited with `job-wait`, read exit 0 and `verdict: green` from the answer of the wait, and finished; the journal is `~/.local/share/yeah/projects/1ff0ef41…/sessions/third-wave.jsonl`, 153 records, two turns -- the first failed in one second on the provider's balance (HTTP 402) and is kept; the journal is `~/.local/share/yeah/projects/d2b16a7a…/sessions/fixed-point-road.jsonl`, 358 records, four inputs -- the failed first live run is kept in it with the idle trap that stopped its method, and so are the two load tests of the driver that failed on the balance of the default provider) | `sh scripts/fixed-point-share` |
 | The checks of the site | the site is one four-page frame and every check of it bites: the same four site tabs and the Buffers map on every page, the navigation without JavaScript, every window seen by the frame, Back and Forward walking the windows, honest Help labels, every internal link resolving, a social card on every page and one address per named thing — the benchmark leads to `benchmark/` (8 canaries, 2026-12-13, 1.4 s) | `./scripts/dev check tests/checks/check-site-frame.el tests/checks/check-site-nojs.el tests/checks/check-site-windows.el tests/checks/check-site-history.el tests/checks/check-site-help.el tests/checks/check-site-links.el tests/checks/check-site-sharing.el tests/checks/check-site-one-address.el` |
 | The check of the three placements | 11.4 s (it used to hang past the limit of 120 s: the boundary of the workspace refused the path of the scenario, and the fake model called the refused tool again) | `./scripts/dev check tests/checks/check-three-placements.el` |
 
