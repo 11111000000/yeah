@@ -1,0 +1,23 @@
+{
+  "id": "wave-i153",
+  "title": "the paren inner loop: scripts/dev parens and the claim that lib sources are paren-balanced",
+  "intent": "The characteristic defect of Elisp work by agents is the unbalanced parenthesis, and the kernel pays for it late: byte-compile-all answers red on the gate, without a fast inner loop an agent could run while it edits, and without a claim the absence of the guard is invisible to the map.  The wave gives the development loop two pieces: scripts/dev parens -- a batch check-parens walk over lib/*.el (or the files named) that answers the file, line and column of the first imbalance and refuses past YEAH_CHECK_TIMEOUT with exit 3, unknown -- and the claim the-lib-sources-are-paren-balanced whose verifier walks the same sources and whose control appends an unclosed defun to lib/yeah.el and must turn the check red.  The claim was added through mathc add and the control was shown to bite before the claim was called established.",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "claims": [
+    "the-lib-sources-are-paren-balanced"
+  ],
+  "checks": [
+    "./scripts/dev parens"
+  ],
+  "touches": [
+    "scripts/dev",
+    "scripts/lib/parens-scan.el",
+    "spec.json",
+    "docs/ENGINEERING.md",
+    "AGENTS.md",
+    "waves/wave-i153.json"
+  ],
+  "note": "Measurements (2026-12-18, the worktree of feat/paren-balance-gate).  The verifier answers green over the clean lib/: ./scripts/dev parens -- exit 0, 88 file(s) checked, 0 unbalanced, ~2 s.  The control was shown to bite twice: by hand (an unclosed (defun appended to lib/yeah-state.el -- exit 1, FAIL lib/yeah-state.el:122:1: Unmatched bracket or quote (an unclosed paren opened at 122:1); git checkout restored the green) and inside the method run of gate-fast (17:35:19: parens: 88 file(s) checked, 1 unbalanced -- the control's own verifier answer, red by assertion).  The gate answered green with the claim holds (current): ./scripts/dev gate-fast, exit 0, verdict green, 2026-12-18 17:35 UTC.  The budget of the map: the wave raised the active count to 55 over 50; five stable medium-risk claims went dormant by the precedent of waves i103 and i123 -- the-module-map-covers-lib, a-the-kernel-record-names-its-version, the-four-disciplines-have-distinct-openings, the-model-fallback-walks-the-untried-backends, a-cancel-stops-only-the-request-it-names -- each with the reason recorded through mathc dormant; the weekly full run keeps them.  The honest defect of the wave itself: the first cut of scripts/lib/parens-scan.el closed the dolist one paren short, which rolled (message ...) and (kill-emacs ...) into the dolist body -- the file parsed clean and the scan silently ended after the first file, answering a green 88/0 over a broken tree.  The control that would not bite found it; the closer moved to the dolist boundary.  That is the failure class this wave exists for, met in its own implementation first.",
+  "objection": "The first objection: scripts/dev parens duplicates byte-compile-all, which already answers red on an unbalanced file.  The answer: the byte-compilation stays the authority of the gate; parens is the inner loop an agent runs while it edits, and it answers the file, the line, the column and the unclosed open's position -- byte-compile answers none of those places.  The second objection: check-parens does not see every defect byte-compile sees, so the claim overstates.  The answer: the claim's text names paren balance only -- the compile claim (lib-byte-compiles-clean) stands beside it and keeps its own subject.  The third objection: the scan of 88 files costs ~2 s, and an agent may skip it.  The answer: the map now carries the claim, so the gate pays for the skipping; the inner loop is advice, the claim is the law."
+}
