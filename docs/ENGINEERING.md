@@ -212,12 +212,19 @@ untrusted. Permission checks happen before effects, not after logging.
 Every change runs the relevant existing tests; the standard final gates are:
 
 ```sh
+./scripts/dev parens
 ./scripts/dev byte-compile-all
 ./scripts/dev ert tests/unit/*.el
 ./scripts/dev check tests/checks/*
 ./scripts/dev gate-fast
 ./scripts/dev map
 ```
+
+`parens` is the inner loop of paren balance: a batch `check-parens` walk over
+`lib/*.el` that answers the file, line and column of the first imbalance in
+a fraction of a second.  An agent that writes Elisp runs it while it edits,
+so an unbalanced write is caught at the moment it is made; the authority
+stays with `byte-compile-all` on the gate.
 
 `gate-fast` is the gate of the development loop: it asks the method for the
 partial run (`--changed`), one attempt bounded by five minutes, so an

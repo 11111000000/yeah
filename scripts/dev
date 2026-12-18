@@ -8,6 +8,7 @@
 #   byte-compile-all      — byte-compile every file under lib/ and the package entry
 #   ert FILE...           — run ERT test files (tests/unit/*.el)
 #   check FILE...         — run the checks; every check has a limit of time
+#   parens [FILE...]      — check-parens over lib/*.el (or the named files)
 #   bench [--run]         — validate the benchmark task set, or run the benchmark
 #   pixel                 — photograph the real interface and compare two pictures
 #   check-all             — every check of tests/checks, sequentially (a pattern names a subset)
@@ -303,6 +304,10 @@ Subcommands:
   byte-compile-all      — byte-compile lib/*.el (including lib/yeah.el), no warnings
   ert FILE...           — run ERT test files (tests/unit/*.el)
   check FILE...         — run the checks; every check has a limit of time
+  parens [FILE...]      — the paren inner loop: check-parens over lib/*.el
+                          (or the named files); the file, line and column of
+                          the first imbalance named; a check that reached the
+                          limit answers 3 (unknown)
   bench [--run]         — validate the benchmark task set, or run the benchmark
   pixel                 — photograph the real interface and compare two pictures
   diagrams              — render every diagram of site/diagrams in both themes
@@ -509,6 +514,53 @@ EOF
     fi
     echo "scripts/dev check-all: ${#files[@]} check file(s)"
     run_checks "${files[@]}"
+    ;;
+
+  parens)
+    # The inner loop of the paren balance: check-parens over lib/*.el
+    # (or the files named on the command line).  The gate stays
+    # byte-compile-all; this command is the loop an agent runs while it
+    # edits, so an unbalanced write costs a tenth of a second and names
+    # its place, instead of being discovered by the gate.  The wait is
+    # bounded by dev-timeout like any check: a check that reached the
+    # limit answers 3 -- unknown, never pass.
+    emacs_bin="$(find_emacs)" || {
+      echo "scripts/dev parens: emacs is not on PATH and EMACS is not set" >&2
+      exit 3
+    }
+    timeout_bin="$(find_timeout)" || {
+      echo "scripts/dev parens: scripts/dev-timeout is missing" >&2
+      exit 3
+    }
+    limit="${YEAH_CHECK_TIMEOUT:-120}"
+    case "$limit" in
+      ''|*[!0-9]*)
+        echo "scripts/dev parens: YEAH_CHECK_TIMEOUT must be a whole number of seconds" >&2
+        exit 2
+        ;;
+    esac
+    files=()
+    if [ $# -gt 0 ]; then
+      files=("$@")
+    else
+      for f in lib/*.el; do
+        [ -e "$f" ] && files+=("$f")
+      done
+    fi
+    if [ "${#files[@]}" -eq 0 ]; then
+      echo "scripts/dev parens: no files to check" >&2
+      exit 2
+    fi
+    files_nl="$(printf '%s\n' "${files[@]}")"
+    out="$(YEAH_PARENS_FILES="$files_nl" "$timeout_bin" "$limit" "$emacs_bin" -Q --batch -l "$script_dir/lib/parens-scan.el" 2>&1)"
+    rc=$?
+    printf '%s\n' "$out"
+    if [ "$rc" -eq 3 ]; then
+      echo "scripts/dev parens: the limit of $limit s passed: unknown, not pass" >&2
+    elif [ "$rc" -ne 0 ] && [ "$rc" -ne 1 ]; then
+      echo "scripts/dev parens: the check could not run (exit $rc)" >&2
+    fi
+    exit "$rc"
     ;;
 
   bench)

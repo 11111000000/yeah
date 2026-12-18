@@ -1,8 +1,10 @@
 {
-  "id": "i155",
+  "id": "i159",
   "title": "the budget of the calls keeps its last reserve for the delivery of the answer",
   "intent": "The owner decided on 2026-12-17 that the work of a run must not eat the budget its answer travels on -- the output tokens got their delivery reserve (docs/PLAN.md §18.5), and the calls did not: the work ran to the two hundredth call, and the demand for the report fired only after the budget was spent, when the model that wanted to finish had no budget to finish with.  The budget of the calls now keeps its last reserve (yeah-turn-calls-delivery-reserve, two by default; zero restores the old road): a batch of work that runs behind the line is refused with a demand that names the line, and the calls behind the line belong to finish or handoff.  A compliant model answers and finishes -- the run ends completed, not failed.",
-  "touches": ["lib/yeah-turn.el"],
+  "touches": [
+    "lib/yeah-turn.el"
+  ],
   "checks": [
     "./scripts/dev ert tests/unit/test-yeah-turn-calls-delivery.el",
     "./scripts/dev check tests/checks/check-the-last-calls-of-the-budget-belong-to-the-delivery.el",

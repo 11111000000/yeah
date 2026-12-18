@@ -299,6 +299,7 @@ nix develop                 # the pinned toolchain: Emacs 30.2, mathc, node 22
 nix run .#map               # the same map, with the pinned tools
 ./scripts/dev help                  # the list of subcommands
 ./scripts/dev byte-compile-all      # kernel compiles clean, with no warnings
+./scripts/dev parens                # the paren inner loop: check-parens over lib/*.el
 ./scripts/dev ert tests/unit/*.el   # unit tests
 ./scripts/dev check tests/checks/*  # canaries bound to claims
 ./scripts/dev map                   # claims, states and uncovered surface

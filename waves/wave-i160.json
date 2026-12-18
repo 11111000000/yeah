@@ -1,8 +1,12 @@
 {
-  "id": "i156",
+  "id": "i160",
   "title": "the session prompt names the model and carries the discipline of the plan",
   "intent": "The reference study of 2026-12-18 found two prompt-level techniques the kernel did not carry.  pi measured that some models reason far less on agent turns when the prompt does not name them, and Yeah's own raw-thought measurements ride the same road -- the prompt now names the model of the session (yeah-disciplines-model-line, both roads: the product and the wire).  The Codex prompt carries plan heuristics that put the price of planning where it belongs -- the easiest quarter of the tasks deserve no plan, a plan of one step is a delay the person pays for, and a plan that exists is updated after each subtask -- the session prompt now carries the same discipline as its fifth block.",
-  "touches": ["lib/yeah-disciplines.el", "lib/yeah-product.el", "lib/yeah-acp.el"],
+  "touches": [
+    "lib/yeah-disciplines.el",
+    "lib/yeah-product.el",
+    "lib/yeah-acp.el"
+  ],
   "checks": [
     "./scripts/dev ert tests/unit/test-yeah-disciplines-plan.el",
     "./scripts/dev check tests/checks/check-the-prompt-names-the-model-and-the-plan.el",
