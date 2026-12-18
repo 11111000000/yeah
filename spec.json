@@ -10991,6 +10991,29 @@
       "register": "fact",
       "control": "printf '(defun yeah-paren-control-unclosed\\n' >> lib/yeah-state.el",
       "waiver": null
+    },
+    {
+      "id": "the-method-copy-is-whole-before-the-verifier-reads-it",
+      "text": "The checkout the method hands its verifiers holds every source file whole: the run of 2026-12-18 (three runs, 14 'End of file during parsing' errors each naming /tmp/mathc-v7-*/checkout/lib/yeah-state.el) truncated a balanced source inside its own copy while the byte-compile walked it -- the copies of the finished runs hold the file whole and byte-identical, the source is balanced, and the kernel log holds no kill, no OOM, no ENOSPC. The copy must complete before the first verifier reads it; until the mathc-side barrier lands the claim is dormant and the honest road is the retry after mathc re-evaluate.",
+      "scope": [
+        "tests/checks/check-the-method-copy-is-whole.el", "lib/yeah-state.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "dormant",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-method-copy-is-whole.el"
+        }
+      ],
+      "falsifier": "a mathc run whose checkout holds a truncated source file answers green, or the check reds on a run whose checkout is whole -- unknown is not pass either way",
+      "register": "fact",
+      "control": "the wave log holds the named evidence of 2026-12-18 (14 EOF errors on a balanced source, the settled copy byte-identical); the check reds on the race and greens on a whole run -- shown on the live host before the claim was added",
+      "waiver": null
     }
   ]
 }
