@@ -166,6 +166,33 @@ reading is still open is decided by `docs/PLAN.md` §17.1 (the
   mode=summary` and python over the `usage` records of the three
   journals; session-8 carries the handoff that carried wave i147's
   commit across its micro-run boundary).
+- The wave allocator joined the written road of the agent (2026-12-18
+  after noon, wave i148, commits 2c5e8f9 and 87300f0 on
+  `docs/status-alloc-2026-12-18`).  The fact P2-1: the allocator was
+  not in the flow -- `grep -c wave-next` over the project journals
+  answers 0 for `session-5-a5260c`, `session-6-b1f9fa`,
+  `session-8-21f79a` and `session-9-c9f9dc` (the authors of
+  waves i145..i147), and 1 for `session-2-9b2b0e` -- a quoted
+  payload, not a call; waves i145 and i146 were written by hand with
+  `made_by: "yeah"` and no allocator trace.  The repair:
+  AGENTS.md now carries the convention in the working rules
+  (before creating `waves/wave-iN.json`, call `./scripts/dev
+  wave-next` and take the number it names), and the discipline
+  carries a biting control,
+  `./scripts/dev check tests/checks/check-wave-allocator-discipline.el`
+  (0.3-0.4 s): every agent-made wave above the grandfather line
+  (i147) must carry `allocated_by: "wave-next"` and an id equal to
+  its file name.  Shown to bite on 2026-12-18: a hand-made
+  `waves/wave-i998.json` (`made_by: "yeah"`, no `allocated_by`,
+  an occupied number above the line) answers exit 1 with
+  `wave-i998.json: made_by=yeah, allocated_by=nil, not wave-next`;
+  the tree without the mutation answers exit 0.  Wave i148 itself
+  was made through the allocator (`./scripts/dev wave-next`
+  answered 148, rc 0, and the file carries
+  `allocated_by: "wave-next"`); a fresh call at 11:59 UTC over the
+  same tree answered 149 -- no wave-i149 exists in the tree or on
+  any branch, and the difference is the allocator's own working set,
+  reported here as its output, not a claimed number.
 - The six findings of the fresh runs are closed (2026-12-17, the
   merge ba295a0 and the push fe2498d..f485b56): the debrief tool
   writes the file it promises, the fallback walks every untried
