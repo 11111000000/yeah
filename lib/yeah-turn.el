@@ -3043,11 +3043,25 @@ the request of the model had asked again forty times before that."
      (yeah-context-cut (yeah-turn-original-prompt turn)
                      yeah-turn--task-heading-limit))))
 
+(defun yeah-turn--compact-line (turn)
+  "Return the estimated tokens the run of TURN compacts at.
+The line sits the buffer share below the budget (wave i157): the fold
+of the context happens while there is still room, not after the window
+is cut.  A buffer fraction of zero restores the line at the budget
+itself."
+  (let ((budget (yeah-turn-budget turn))
+        (share (max 0 (or yeah-context-compact-buffer-fraction 0))))
+    (if (<= share 0)
+        budget
+      (max 0 (round (- budget (* budget share)))))))
+
 (defun yeah-turn--maybe-compact (turn transport)
-  "Compact the session of TURN, on TRANSPORT, when the budget overflows."
+  "Compact the session of TURN, on TRANSPORT, when the line overflows.
+The line is the budget minus the buffer of the context (wave i157):
+the compaction answers the approach of the end, not the end itself."
   (if (yeah-context-overflow-p
        (yeah-context-project (yeah-turn-session turn))
-       (yeah-turn-budget turn))
+       (yeah-turn--compact-line turn))
       (progn
         (yeah-turn--tick turn 'budget-overflow)
         (yeah-turn--compact-now turn transport))

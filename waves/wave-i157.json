@@ -1,0 +1,19 @@
+{
+  "id": "i157",
+  "title": "the compaction answers the approach of the end, not the end itself",
+  "intent": "The compaction of the context answered an overflow that already happened: the run compacted when the projected context crossed the budget, and the summary was written for a window that was already cut.  The reference study of 2026-12-18 found the same road twice -- opencode keeps a buffer of the window free before it compacts (fifteen percent, at least sixteen thousand tokens), and lispm compacts at idle.  The run now compacts at a line that sits the buffer share below the budget (yeah-context-compact-buffer-fraction, fifteen percent by default; a fraction of zero restores the line at the budget): the fold is written while there is still room, and the run never reads a window the cut already ate.",
+  "touches": ["lib/yeah-context.el", "lib/yeah-turn.el"],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-turn-compact-buffer.el",
+    "./scripts/dev check tests/checks/check-the-compaction-fires-before-the-window-is-cut.el",
+    "./scripts/dev check tests/checks/check-compaction-is-a-model-call.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [],
+  "objection": "Compacting early throws away context the run still needed.  The answer: the compaction keeps its sources -- the summary is a projection over records the journal still holds, and the run reads the summary plus the recent work; fifteen percent of sixty thousand is nine thousand tokens the run trades for a window that is never cut.  The second objection: the fraction is a guess, not a measurement.  The answer: the share is the road opencode keeps free, and the parity bench carries the variant -- the lift of the buffer is a question the bench answers, not this wave.",
+  "refuted_by": "a context behind the line does not compact, or a context behind the budget alone compacts under the default share; the check of the wave fails on the untouched tree",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "the P0 batch the owner approved in the conversation of 2026-12-18; the control of the check is the sed that removes the share from the kernel -- the check answers red with the assertions that the compaction never fired behind the line"
+}

@@ -11059,6 +11059,27 @@
       "register": "fact",
       "control": "sed -i 's/deserve no plan/deserve a plan/' lib/yeah-disciplines.el",
       "waiver": null
+    },
+    {
+      "id": "the-compaction-fires-before-the-window-is-cut",
+      "text": "The run compacts its context at a line that sits the buffer share (yeah-context-compact-buffer-fraction, fifteen percent by default; zero restores the line at the budget) below the budget: a context behind the line compacts, and a context behind the budget alone does not.",
+      "scope": [ "lib/yeah-context.el", "lib/yeah-turn.el" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-compaction-fires-before-the-window-is-cut.el"
+        }
+      ],
+      "falsifier": "a context behind the line does not compact, or the line never moved below the budget",
+      "register": "fact",
+      "control": "sed -i 's/(defcustom yeah-context-compact-buffer-fraction 0.15/(defcustom yeah-context-compact-buffer-fraction 0/' lib/yeah-context.el",
+      "waiver": null
     }
   ]
 }
