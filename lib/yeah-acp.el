@@ -1966,8 +1966,14 @@ that runs now and leaves the pending inputs of the session for a later run."
   (unless (and (listp request) (stringp (plist-get request :sessionId)))
     (signal 'user-error (list "session/cancel needs sessionId")))
   (let ((state (yeah-acp--session-state (plist-get request :sessionId))))
-    (when state
-      (yeah-control-cancel (plist-get state :control) "cancelled by ACP client")))
+    (if state
+        (yeah-control-cancel (plist-get state :control) "cancelled by ACP client")
+      ;; a cancel for a session nobody holds is a lost cancel: it would
+      ;; otherwise vanish without a trace, and the person would watch a
+      ;; run that keeps working past the cancel they sent (the walk of
+      ;; 2026-12-18)
+      (message "yeah-acp: session/cancel names unknown session %S"
+               (plist-get request :sessionId))))
   nil)
 
 ;;;; Queued inputs: steer, withdraw, recover

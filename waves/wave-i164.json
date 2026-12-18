@@ -1,0 +1,17 @@
+{
+  "id": "wave-i164",
+  "title": "a cancel is a state, not a wish: the status stays cancelling until the service confirms",
+  "intent": "The live walk of 2026-12-18 pressed cancel on a run that was streaming an answer; the status line answered idle at once -- yeah-service-ui--cancel nil-ed the busy flag locally, before the service had said anything -- and the run then kept working to its end: the journal holds no cancel event and the turn ends completed.  The wire path itself cancels correctly (reproduced on 2026-12-18: a session/cancel at fifteen seconds into a live glm-5.3-flash generation answers the prompt with the stop reason cancelled), so the defect is the editor's local lie and the service's silence about a cancel it cannot apply.  The wave makes the cancel a state: the status stays cancelling until the prompt completion names the stop reason, the wish is recorded on the editor's transcript (cancel-requested), the completion carries the cancel outcome record, and a cancel that names a session the service does not hold is reported on the service side instead of vanishing.  The control was shown to bite on this tree on 2026-12-18: with the sed control applied (busy nil restored) the check answers red 'the status left cancelling before the service confirmed' (exit 1), and with the fix it answers green (1.2 s).",
+  "touches": ["lib/yeah-service-ui.el", "lib/yeah-acp.el", "tests/checks/check-a-cancel-answers-as-cancelled.el", "spec.json", "waves/wave-i164.json"],
+  "checks": [
+    "./scripts/dev check tests/checks/check-a-cancel-answers-as-cancelled.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": ["a-cancel-keeps-the-status-honest"],
+  "objection": "The first objection: the walk's lost cancel was never reproduced, so the service-side silence this wave diagnoses may be unreachable.  The answer: the silent no-op path existed by construction (yeah-acp-session-cancel answered nothing for an unknown session, and the dispatch swallowed every non-user-error), and a cancel the service cannot apply must be diagnosable from the service itself; the message names the session so the operator can match it against the transcript.  The second objection: a batch check cannot see a real person's status line.  The answer: the check asserts the same value the status line renders -- yeah-service-ui--busy -- and the rendering maps cancelling through one branch, so the honest state is the one the person sees.",
+  "refuted_by": "the status answers idle before the service confirms, or the wish is not on the record, or the prompt does not end cancelled, or the journal of the service holds no cancel event; the check answers red with the sed control applied on the untouched tree",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "the control bit on this tree on 2026-12-18: sed restores busy nil, the check answers red 'the status left cancelling before the service confirmed' (exit 1), green without it (1.2 s); the formal evidence binds at the next mathc run -- unknown until then is not pass"
+}
