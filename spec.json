@@ -977,7 +977,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -6860,7 +6860,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -10071,7 +10071,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -10377,7 +10377,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -10592,7 +10592,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -10975,6 +10975,113 @@
       "waiver": null
     },
     {
+      "id": "the-session-ceiling-ends-the-run-that-crosses-it",
+      "text": "A session counts every token its runs paid: the sum travels over the input and the output of every usage record of the session, and when the sum crosses the ceiling (yeah-turn-default-max-session-tokens; a ceiling of zero bounds nothing), the run refuses the next batch of work with a demand that names the ceiling and asks for the answer and finish, and a model that keeps calling ends the run as a failed run that names the ceiling.",
+      "scope": [ "lib/yeah-turn.el" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-session-that-spends-its-ceiling-ends-the-run.el"
+        }
+      ],
+      "falsifier": "a session whose sum crossed the ceiling keeps running work tools without a demand, or the run ends without naming the ceiling",
+      "register": "fact",
+      "control": "sed -i 's/(>= (yeah-turn--session-reported-tokens turn) ceiling)/(>= ceiling 0)/' lib/yeah-turn.el",
+      "waiver": null
+    },
+    {
+      "id": "the-calls-budget-keeps-its-delivery-reserve",
+      "text": "The budget of the calls keeps its last reserve (yeah-turn-calls-delivery-reserve; zero restores the old road) for the delivery: a batch of work that runs behind the line is refused with a demand that names the delivery and asks for the answer and finish, a batch that carries finish or handoff passes the line, and a compliant model ends the run completed.",
+      "scope": [ "lib/yeah-turn.el" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-last-calls-of-the-budget-belong-to-the-delivery.el"
+        }
+      ],
+      "falsifier": "a batch of work behind the line runs instead of being refused, or a compliant model cannot finish behind the line",
+      "register": "fact",
+      "control": "sed -i 's/(defcustom yeah-turn-calls-delivery-reserve 2/(defcustom yeah-turn-calls-delivery-reserve 0/' lib/yeah-turn.el",
+      "waiver": null
+    },
+    {
+      "id": "the-session-prompt-names-the-model",
+      "text": "The system prompt of every session names the model the session runs on (yeah-disciplines-model-line, on the product road and on the wire road alike), and a session whose model is unknown hears no line at all.",
+      "scope": [
+        "lib/yeah-disciplines.el", "lib/yeah-product.el", "lib/yeah-acp.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-prompt-names-the-model-and-the-plan.el"
+        }
+      ],
+      "falsifier": "the prompt of a session does not name the model of the session",
+      "register": "fact",
+      "control": "sed -i 's/The model that answers this session is %s/The model of this session: %s/' lib/yeah-disciplines.el",
+      "waiver": null
+    },
+    {
+      "id": "the-session-prompt-carries-the-plan-discipline",
+      "text": "The session prompt carries the discipline of the plan: the easiest quarter of the tasks deserve no plan, a plan of one step is a delay the person pays for, a plan that exists is updated after each subtask, and the model never makes a single-step plan.",
+      "scope": [ "lib/yeah-disciplines.el" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-prompt-names-the-model-and-the-plan.el"
+        }
+      ],
+      "falsifier": "the prompt of a session lost the heuristics of the plan",
+      "register": "fact",
+      "control": "sed -i 's/deserve no plan/deserve a plan/' lib/yeah-disciplines.el",
+      "waiver": null
+    },
+    {
+      "id": "the-compaction-fires-before-the-window-is-cut",
+      "text": "The run compacts its context at a line that sits the buffer share (yeah-context-compact-buffer-fraction, fifteen percent by default; zero restores the line at the budget) below the budget: a context behind the line compacts, and a context behind the budget alone does not.",
+      "scope": [ "lib/yeah-context.el", "lib/yeah-turn.el" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-compaction-fires-before-the-window-is-cut.el"
+        }
+      ],
+      "falsifier": "a context behind the line does not compact, or the line never moved below the budget",
+      "register": "fact",
+      "control": "sed -i 's/(defcustom yeah-context-compact-buffer-fraction 0.15/(defcustom yeah-context-compact-buffer-fraction 0/' lib/yeah-context.el",
+      "waiver": null
+    },
+    {
       "id": "the-lib-sources-are-paren-balanced",
       "text": "the sources of lib/ are paren-balanced: every file of lib/ passes check-parens, and scripts/dev parens answers the file, the line and the column of the first one that does not",
       "scope": [ "lib", "scripts/dev" ],
@@ -11014,6 +11121,29 @@
       "falsifier": "a change that leaves a file of Elisp unbalanced reaches the disk, or the refusal loses the structured fields of the place",
       "register": "fact",
       "control": "sed -i 's/(check-parens)/(ignore)/' lib/yeah-edit.el",
+      "waiver": null
+    },
+    {
+      "id": "the-method-copy-is-whole-before-the-verifier-reads-it",
+      "text": "The checkout the method hands its verifiers holds every source file whole: the run of 2026-12-18 (three runs, 14 'End of file during parsing' errors each naming /tmp/mathc-v7-*/checkout/lib/yeah-state.el) truncated a balanced source inside its own copy while the byte-compile walked it -- the copies of the finished runs hold the file whole and byte-identical, the source is balanced, and the kernel log holds no kill, no OOM, no ENOSPC. The copy must complete before the first verifier reads it; until the mathc-side barrier lands the claim is dormant and the honest road is the retry after mathc re-evaluate.",
+      "scope": [
+        "tests/checks/check-the-method-copy-is-whole.el", "lib/yeah-state.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "dormant",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-method-copy-is-whole.el"
+        }
+      ],
+      "falsifier": "a mathc run whose checkout holds a truncated source file answers green, or the check reds on a run whose checkout is whole -- unknown is not pass either way",
+      "register": "fact",
+      "control": "sed -i '$d' lib/yeah-skill.el",
       "waiver": null
     }
   ]

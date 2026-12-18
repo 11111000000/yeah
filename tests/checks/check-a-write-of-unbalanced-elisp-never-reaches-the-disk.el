@@ -6,7 +6,7 @@
 
 ;;; Commentary:
 ;;
-;; Wave i158 moved the boundary before the bytes: the edit and write
+;; Wave i162 moved the boundary before the bytes: the edit and write
 ;; tools refuse a change that leaves an Elisp (.el) file unbalanced.
 ;; The refusal is a structured tool error that names the file, the
 ;; line, the column and the open paren that was never closed; the

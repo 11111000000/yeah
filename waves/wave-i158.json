@@ -1,23 +1,20 @@
 {
-  "id": "wave-i158",
-  "title": "the write boundary: a change that leaves Elisp unbalanced never reaches the disk",
-  "intent": "The characteristic defect of Elisp work by agents is the unbalanced parenthesis, and the kernel's edit and write tools landed such text on the disk and only reported it afterwards: the verification layer ran after the write and its verdict was a report, not a veto.  The wave moves the boundary before the bytes: a write of Elisp (.el) that does not read as balanced is refused with a structured tool error that names the file, the line, the column and the position of the unclosed open; an edit that would leave the file unbalanced is applied in memory, fails the same scan, and is rolled back by its own atomic-change-group -- the buffer keeps its text, the disk keeps its bytes, and the refusal carries the same fields.  A balanced change lands exactly as before, and a non-Elisp file keeps the advisory report of the verification layer.  The model side learns the rule from the tool descriptions.",
-  "made_by": "codex",
-  "allocated_by": "wave-next",
-  "claims": [
-    "a-write-of-unbalanced-elisp-never-reaches-the-disk"
+  "id": "i158",
+  "title": "the session counts what all of its runs paid, and the ceiling of the tokens ends the run that crosses it",
+  "intent": "The live sessions of 2026-12-18 spent six-figure token sums per run (session-2-9b2b0e: 102,870 input / 20,587 output on zai_3/glm-5.3-flash), and the kernel bounded the tokens of the context, the nudges, the refusals, the retries, the calls and the output of a run -- but not the session the runs share: a session that keeps starting runs pays without an end.  The run now carries a ceiling of session tokens (yeah-turn-default-max-session-tokens, zero bounds nothing): the sum travels over every usage record of the session -- the runs before this one paid into the same session -- and when the ceiling is spent the run refuses the next batch of work and asks for the report the way the budgets of the calls and of the output tokens do; a model that keeps calling ends the run as a failed run that names the ceiling.",
+  "touches": [
+    "lib/yeah-turn.el"
   ],
   "checks": [
-    "./scripts/dev check tests/checks/check-a-write-of-unbalanced-elisp-never-reaches-the-disk.el"
+    "./scripts/dev ert tests/unit/test-yeah-turn-session-ceiling.el",
+    "./scripts/dev check tests/checks/check-a-session-that-spends-its-ceiling-ends-the-run.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev gate-fast"
   ],
-  "touches": [
-    "lib/yeah-edit.el",
-    "tests/checks/check-a-write-of-unbalanced-elisp-never-reaches-the-disk.el",
-    "spec.json",
-    "docs/ENGINEERING.md",
-    "waves/wave-i154.json",
-    "tests/unit/test-yeah-edit.el"
-  ],
-  "note": "Measurements (2026-12-18, the worktree of feat/paren-write-boundary).  The verifier answers green: ./scripts/dev check tests/checks/check-a-write-of-unbalanced-elisp-never-reaches-the-disk.el -- exit 0, the boundary holds, 0.28 s.  The control was shown to bite: sed 's/(check-parens)/(ignore)/' over lib/yeah-edit.el -- the check answered exit 1 with eight failures (T1: the broken write answered ok and touched the disk; T4: the breaking edit answered ok and reached the disk), the one-line sed restored the green.  The gate answered green with the claim holds (current): ./scripts/dev gate-fast, exit 0, verdict green, 18:03 UTC.  The budget of the map: the wave raised the active count to 51; the-killed-run-leaves-no-copy-behind went dormant by the precedent of waves i103, i123 and i153; the weekly full run keeps it.  The honest defects of the wave itself, met in its own implementation first: (1) the first control sed named two closing parens and never matched the source -- the control answered green while the subject was neutered, and the fixed single-paren pattern bites; (2) the first cut of the check inverted the report polarity on four assertions -- the boundary was green while its own check paid four red failures, found by printing the refusals; (3) the implementation was lost once to a git checkout of lib/yeah-edit.el during a control cycle and was re-applied from the session's own record -- in a control cycle the sed is reverted, never the file.  The unit test that codified the old contract (yeah-edit-verifies-the-file-on-disk-and-not-the-buffer-of-the-edit -- the verification is a report and not a veto, with a broken buffer against a fixed disk) was updated to the boundary contract: the contrast is impossible for Elisp now, and the subject -- the verification reads the disk -- survives with a hook that writes other readable Elisp after the save.  The number: the allocator answered 158 after the merge -- the P0 session had documented the paren inner loop as its own wave-i154 (renumbered from the i153 collision) while this wave was in flight, and per the convention of wave i109 the number is an address, not an identity: the file takes the next free number and keeps its allocated_by.",
-  "objection": "The first objection: the boundary breaks multi-step edits that pass through an unbalanced intermediate state.  The answer: an edit is one atomic step, the refusal names the line, the column and the unclosed open, and the repair path of the check proves a broken file is fixed by one balancing edit -- the model is never left without a road.  The second objection: the boundary is Elisp only, while the verification layer parses a dozen languages by tree-sitter.  The answer: the honest scope is the subject of the wave; a wider veto over other languages is a decision of its own wave, and until then they keep the advisory report.  The third objection: check-parens does not see every defect a full read sees.  The answer: the boundary covers the balance class it names, and the syntax layer of the verification still reports everything else after a balanced landing."
+  "claims": [],
+  "objection": "A session ceiling punishes long honest sessions.  The answer: the default is four million tokens -- the measured sessions of 2026-12-18 spent about one hundred and twenty thousand tokens in a whole run, so the default ceiling is more than thirty such runs; a ceiling of zero bounds nothing, and the owner can raise it.  The second objection: the sum reads every usage record of the session on every batch, and a long session pays a scan per batch.  The answer: the scan walks records the kernel already holds in memory, and it costs nothing against the provider round-trip the ceiling guards.",
+  "refuted_by": "a session whose sum crossed the ceiling keeps running work tools without a demand, or the run ends without naming the ceiling; the check of the wave fails on the untouched tree",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "the P0 batch the owner approved in the conversation of 2026-12-18 (the choice of the menu of criteria); the control of the check is the sed that stops the predicate of the ceiling from reading the sum -- the check answers red with the assertion that the tools ran past the ceiling"
 }

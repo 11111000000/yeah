@@ -1,0 +1,24 @@
+{
+  "id": "i160",
+  "title": "the session prompt names the model and carries the discipline of the plan",
+  "intent": "The reference study of 2026-12-18 found two prompt-level techniques the kernel did not carry.  pi measured that some models reason far less on agent turns when the prompt does not name them, and Yeah's own raw-thought measurements ride the same road -- the prompt now names the model of the session (yeah-disciplines-model-line, both roads: the product and the wire).  The Codex prompt carries plan heuristics that put the price of planning where it belongs -- the easiest quarter of the tasks deserve no plan, a plan of one step is a delay the person pays for, and a plan that exists is updated after each subtask -- the session prompt now carries the same discipline as its fifth block.",
+  "touches": [
+    "lib/yeah-disciplines.el",
+    "lib/yeah-product.el",
+    "lib/yeah-acp.el"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-disciplines-plan.el",
+    "./scripts/dev check tests/checks/check-the-prompt-names-the-model-and-the-plan.el",
+    "./scripts/dev check tests/checks/check-the-four-disciplines-have-distinct-openings.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [],
+  "objection": "A sentence in a prompt is not a measurement, and the model line may change nothing.  The answer: the claim rides the measured finding of pi and the raw-thought measurements of the kernel, and the next live delivery probes carry the A/B comparison -- the check of this wave holds the road the sentence travels, and the lift measurement is the work of the bench (the parity set carries the variant).  The second objection: a fifth block crowds the bounded blocks.  The answer: the plan block is its own block with its own opening, and the check of the four disciplines still holds.",
+  "refuted_by": "a prompt that does not name the model of its session, or a prompt whose plan discipline lost its heuristics; the check of the wave fails on the untouched tree",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "the P0 batch the owner approved in the conversation of 2026-12-18; the controls are the seds over the text of the discipline -- the check answers red with its own assertions"
+}

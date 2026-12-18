@@ -58,6 +58,7 @@ here, and every name here is a file of `lib/'.
 - `yeah-life.el` — the life of a child process
 - `yeah-shell.el` — the *yeah-shell* REPL buffer
 - `yeah-shell-guard.el` — the guard of the shell of the agent
+- `yeah-destructive.el` — the structural refusal of destructive commands on the tree
 - `yeah-emacs.el` — introspection and live editor tools
 - `yeah-emcp.el` — the emacs__* tool surface
 - `yeah-platform.el` — platform knowledge tools

@@ -149,6 +149,27 @@ question it already holds and the answer it already received.  A model
 that re-asks pays twice: once for the call and once for the thinking
 that decided to ask again.")
 
+(defconst yeah-discipline-plan
+  "Plan only when the work has more than one step and the steps are not
+obvious: the easiest quarter of the tasks deserve no plan, and a plan
+of one step is a delay the person pays for.  When a plan exists, update
+it after each subtask is done -- a plan that drifts from the work is a
+document the next reader cannot trust.  The task list of the run is the
+plan the person sees; keep it true, and never make a single-step plan."
+  "The discipline of the plan the model keeps.
+The plan heuristics of the Codex prompt (the prompt of gpt-5.2-codex,
+2026-12) put the price of planning where it belongs: a plan is a tool
+for work that has several steps, not a ceremony every task pays.")
+
+(defun yeah-disciplines-model-line (model)
+  "Return the line that names MODEL, or nil when MODEL names nothing.
+The model that reads the prompt behaves differently when the prompt
+names it: pi found that some models reason far less on agent turns
+when the prompt does not name them, and the raw-thought shapes the
+live probes of Yeah measure ride the same road."
+  (when (and (stringp model) (not (string-empty-p model)))
+    (format "The model that answers this session is %s; work at the depth the task needs, and no deeper." model)))
+
 (defconst yeah-discipline-self-template
   "You run inside the Yeah harness; learn its rules here instead of from refusals at a price.
 
@@ -185,7 +206,8 @@ words -- a discipline that lives twice drifts twice."
   (concat (format "%s\n" yeah-discipline-journal)
           (format "%s\n" yeah-discipline-answer)
           (format "%s\n" (yeah-discipline-self-text))
-          (format "%s\n" yeah-discipline-question)))
+          (format "%s\n" yeah-discipline-question)
+          (format "%s\n" yeah-discipline-plan)))
 
 (provide 'yeah-disciplines)
 
