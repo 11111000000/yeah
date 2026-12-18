@@ -1,0 +1,18 @@
+{
+  "id": "i154",
+  "title": "the session counts what all of its runs paid, and the ceiling of the tokens ends the run that crosses it",
+  "intent": "The live sessions of 2026-12-18 spent six-figure token sums per run (session-2-9b2b0e: 102,870 input / 20,587 output on zai_3/glm-5.3-flash), and the kernel bounded the tokens of the context, the nudges, the refusals, the retries, the calls and the output of a run -- but not the session the runs share: a session that keeps starting runs pays without an end.  The run now carries a ceiling of session tokens (yeah-turn-default-max-session-tokens, zero bounds nothing): the sum travels over every usage record of the session -- the runs before this one paid into the same session -- and when the ceiling is spent the run refuses the next batch of work and asks for the report the way the budgets of the calls and of the output tokens do; a model that keeps calling ends the run as a failed run that names the ceiling.",
+  "touches": ["lib/yeah-turn.el"],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-turn-session-ceiling.el",
+    "./scripts/dev check tests/checks/check-a-session-that-spends-its-ceiling-ends-the-run.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [],
+  "objection": "A session ceiling punishes long honest sessions.  The answer: the default is four million tokens -- the measured sessions of 2026-12-18 spent about one hundred and twenty thousand tokens in a whole run, so the default ceiling is more than thirty such runs; a ceiling of zero bounds nothing, and the owner can raise it.  The second objection: the sum reads every usage record of the session on every batch, and a long session pays a scan per batch.  The answer: the scan walks records the kernel already holds in memory, and it costs nothing against the provider round-trip the ceiling guards.",
+  "refuted_by": "a session whose sum crossed the ceiling keeps running work tools without a demand, or the run ends without naming the ceiling; the check of the wave fails on the untouched tree",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "the P0 batch the owner approved in the conversation of 2026-12-18 (the choice of the menu of criteria); the control of the check is the sed that stops the predicate of the ceiling from reading the sum -- the check answers red with the assertion that the tools ran past the ceiling"
+}

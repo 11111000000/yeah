@@ -150,6 +150,13 @@ run twice."
   ;; calls under the budget of the calls and twenty minutes under the
   ;; deadline.  The budget of the output tokens bounds that spend.
   (max-output 0)
+  ;; MAX-SESSION-TOKENS is the ceiling of the tokens the session of the
+  ;; run may spend across all of its runs (wave i154): the sum travels
+  ;; over every `usage' record of the session, and zero bounds nothing.
+  ;; A run whose session crossed the ceiling refuses its next batch of
+  ;; work and asks for the report, like the budgets of the calls and
+  ;; of the output tokens.
+  (max-session-tokens 0)
   (wrap-ups 0)
   ;; DELIVERY-NUDGED says the run already refused one `finish' that
   ;; carried no words for the person.  The provider shape whose prose
@@ -538,6 +545,21 @@ work runs to the full budget."
   "The floor of the delivery reserve, in output tokens.
 A small budget whose share would fall under the floor keeps the floor:
 the delivery of an answer needs a minimum of tokens to be written in."
+  :type 'integer
+  :group 'yeah)
+
+(defcustom yeah-turn-default-max-session-tokens 4000000
+  "Default ceiling of the tokens a session spends across all of its runs.
+A ceiling of zero bounds no session.  The sum is the one the journal
+keeps: every settled request of every run of the session wrote one
+`usage' record, and the ceiling counts its input and output together --
+the runs before this one paid into the same session too.  The live
+sessions of 2026-12-18 (zai_3/glm-5.3-flash) spent 102,870 input and
+20,587 output tokens in one run, and a session that keeps running
+without a ceiling pays without an end: when the ceiling is spent the
+run refuses the next batch of work and asks for the report, the same
+way the budgets of the calls and of the output tokens do, and a model
+that keeps calling ends the run as a failed run that names the ceiling."
   :type 'integer
   :group 'yeah)
 
@@ -1925,8 +1947,46 @@ the answer of the session reads: one number, one source."
     (dolist (record (yeah-session-records (yeah-turn-session turn)))
       (when (and (equal (plist-get record :type) "usage")
                  (equal (plist-get record :run_id) run-id))
-        (setq sum (+ sum (or (plist-get record kind) 0)))))
+          (setq sum (+ sum (or (plist-get record kind) 0)))))
     sum))
+
+;;;; The ceiling of the session
+
+(defun yeah-turn--session-reported-tokens (turn)
+  "Return the input and output tokens the session of TURN has spent.
+The journal is the source: every settled request of every run of the
+session wrote one `usage' record, and the sum of the session counts
+all of them -- the runs before this one paid into the same session."
+  (let ((sum 0))
+    (dolist (record (yeah-session-records (yeah-turn-session turn)))
+      (when (equal (plist-get record :type) "usage")
+        (setq sum (+ sum
+                     (or (plist-get record :input) 0)
+                     (or (plist-get record :output) 0)))))
+    sum))
+
+(defun yeah-turn--session-ceiling (turn)
+  "Return the ceiling of the tokens the session of TURN may spend.
+The run captured the default of the kernel when it started; a ceiling
+of zero bounds nothing."
+  (yeah-turn-max-session-tokens turn))
+
+(defun yeah-turn--session-ceiling-spent-p (turn calls)
+  "Return non-nil when the session of TURN spent its ceiling of tokens.
+The sum travels over every `usage' record of the session -- the runs
+before this one paid too.  The exception is a batch whose CALLS carry
+`finish' or `handoff': the run is ending, and the ceiling does not
+stand in the way of the end."
+  (let ((ceiling (yeah-turn--session-ceiling turn)))
+    (and (> ceiling 0)
+         (>= (yeah-turn--session-reported-tokens turn) ceiling)
+         (not (yeah-turn--batch-carries-exit-p calls)))))
+
+(defun yeah-turn--session-ceiling-text (turn)
+  "Return the demand the model reads when the session ceiling is spent."
+  (format "The ceiling of the session tokens is spent: this session has paid %d tokens (input and output of every settled request of every run together) of its ceiling %d.  Work tools are refused; write the answer as your message text and call `finish' now with what you have established."
+          (yeah-turn--session-reported-tokens turn)
+          (yeah-turn--session-ceiling turn)))
 
 ;;;; Dispatch and delivery
 
@@ -2635,8 +2695,20 @@ lost either."
         (setf (yeah-turn-output-warning-given turn) t)
         (yeah-turn--refuse-calls turn new transport answerer
                                  "the budget of the output tokens was spent"
-                                 (yeah-turn--output-report-text turn)
-                                 (yeah-turn-max-output turn)))
+                                (yeah-turn--output-report-text turn)
+                                (yeah-turn-max-output turn)))
+       ((yeah-turn--session-ceiling-spent-p turn new)
+        ;; The session the run belongs to spent its ceiling of tokens
+        ;; (wave i154): every run of the session pays into one sum, and
+        ;; a session that keeps calling pays without an end.  The run
+        ;; refuses the batch and asks for the report the same way the
+        ;; budgets of the calls and of the output tokens do; the demand
+        ;; rides the budget of the wrap-ups, and a model that never
+        ;; reports ends the run as a failed run that names the ceiling.
+        (yeah-turn--refuse-calls turn new transport answerer
+                                 "the ceiling of the session tokens was spent"
+                                 (yeah-turn--session-ceiling-text turn)
+                                 (yeah-turn--session-ceiling turn)))
        ((and (yeah-turn-output-warning-given turn)
              (not (yeah-turn--batch-carries-exit-p new)))
         ;; The warning rode with the results the model already read, and
@@ -4273,6 +4345,7 @@ transport was given")))
                  :max-retries (or max-retries yeah-turn-default-max-retries)
                  :max-calls (or max-calls yeah-turn-default-max-calls)
                  :max-output (or max-output yeah-turn-default-max-output)
+                 :max-session-tokens yeah-turn-default-max-session-tokens
                  :started-at (float-time)
                  :pending-permissions (make-hash-table :test 'equal)
                  :guidance guidance)))
