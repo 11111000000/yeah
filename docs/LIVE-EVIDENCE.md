@@ -5091,3 +5091,112 @@ guard never saw it — the same class as the kimi-code incident of
 environ) protects the service, the children keep their env
 inheritance and stay killable, and the guard regression test [4]
 pins both directions (the live service of today is protected).
+
+
+## The diagnosis of the environment of the mathc copy (2026-12-18)
+
+The activation of the two session-prompt claims of the previous
+section (`3c8e969`, dormant -> active) moved the standing
+specification from 51 to 53 active claims, past the budget of 50,
+and the doctor of the method started to answer 1 where the sessions
+before 2026-12-18 had seen it answer 0.  This section measures the
+environment that explains that verdict; every number below was
+measured live on 2026-12-18 (the first pass 04:33-04:41 UTC, the
+re-check of every number in this pass 06:46-06:50 UTC), and the
+command that measured it is named beside it.
+
+The tool and its placement:
+
+- `mathc --version` -> `mathc 7.4.3`, build
+  `597d187edf0efa5c3c4c841cb9a7224985548ce88e42994dedee000818f43d01`.
+- `which mathc` -> `/home/az/.local/bin/mathc` (the copy in the
+  user's bin, the third line of `find_mathc` in
+  `scripts/lib/method.sh`).
+- `echo "${MATHC+set}:${MATHC-}"` -> `:` -- `MATHC` is unset in the
+  agent's environment, so the resolver walks PATH and finds the
+  installed copy; nothing pins a development build.
+
+The doctor and its three complaints (`mathc doctor` -> exit 1,
+2.6 s):
+
+- `wrong the page is current` -- the math-coding block of
+  `AGENTS.md` no longer matches the block the tool would install
+  (`mathc install` would replace it).  The tool names the action
+  itself: `refresh-agents-page: replace the math-coding block with
+  the current one`.
+- `the evidence is fresh for 52 of 53 claim(s) (1 outdated, 0 never
+  checked, 0 inconclusive)` -- one claim's bound check has not been
+  re-run since its subject moved (`mathc run --changed` names it).
+- `252 file(s) inside the aim are covered by no claim` -- advisory
+  (the same figure the map and the gate print, the site, the bench
+  tasks and the docs of the tree that no claim covers yet).
+
+The context after the activation (`mathc context`, exit 0 of the
+wrapper, verdict `unknown` of the method, `"exit": 3` in the body --
+unknown, never pass):
+
+- `claims 53, active_claims 53, dormant_claims 70,
+  archived_claims 333` (the dormant number counts the frozen
+  history of the specification; 69 of the 70 went stale while
+  frozen and are named only by `mathc map --all`).
+- `claim_budget 50, claim_excess 3` -- the activation of the two
+  claims spent the last headroom of the budget;
+  `mathc next` -> `archive 3 accepted claim(s) or split this
+  change; active claims exceed the budget of 50`.
+
+The copies of the runs of the method (`ls -ld /tmp/mathc-v7-*`):
+
+- four copies on the record, each with the `checkout/` and `home/`
+  halves the run makes: `/tmp/mathc-v7-3587-0` (06:41 -- the copy
+  of this very diagnosis, the checkout differs from the repo only
+  in `.math/v7/evidence.jsonl`, `runs.jsonl` and the untracked
+  artifacts), and three dead remnants of the night:
+  `-3698-0` 01:32, `-4499-0` 01:18, `-4634-0` 01:24.
+- `kill -0 <pid>` for all four pids -> dead; `ps -ef | grep mathc`
+  -> no process of the method is alive.  The remnants are the
+  leftovers of killed runs: `rm -rf` leaves nothing behind for a
+  run that ends, a kill does (the comment of
+  `scripts/lib/copies.sh`).
+- `home/.gitconfig` inside a copy -> `name = opencode-agent`,
+  `email = agent@opencode.local`: the run builds the identity of
+  its sandbox itself, it does not inherit the person's git
+  identity.
+
+The suspicion of the truncation of the copy, laid to rest:
+
+- `md5sum lib/yeah-state.el /tmp/mathc-v7-*/checkout/lib/yeah-state.el`
+  -> `ac133d9d20b64a688cab80966e0dfe06` for the repo file and all
+  four copies alike; `wc -c` -> 5126 bytes in the repo and in the
+  copy.  The defect of a truncated copy that the dead remnant
+  `-4634-0` was suspected of keeping is not confirmed: the copy is
+  byte-identical to the file of the repository.
+
+The map on the record for the protocol (`./scripts/dev map`,
+`./scripts/dev gate-fast`, both 2026-12-18 06:49 UTC):
+
+- `./scripts/dev map` -> `verdict: green` -- the gate of the merge
+  holds: 53 active claims all `holds (current)`, `high-risk open 0`,
+  `observed 0`.
+- `./scripts/dev gate-fast` -> `verdict: green`, exit 0, 15 s: the
+  changed lib/ checks and the changed unit tests pass on the branch
+  `feat/session-prompt-claims` at `3c8e969`.
+- The verdicts print the budget line `3 active claim(s) exceed the
+  budget of 50` and `uncovered files (advisory): 252` -- green, not
+  quiet about the debt it carries.
+
+**The verdict on the doctor's exit 1: it is claim/tooling, not
+kernel.**  All three complaints point at the standing
+specification and the installed block, none at the kernel's
+Elisp: the AGENTS block is the copy of the method's own text that
+`mathc install` refreshes, the one outdated evidence is a bound
+check that has not been re-run since its subject moved, and the
+252 uncovered files are the advisory debt of coverage that the
+doctor has counted for weeks.  The lib/ checks, the unit tests and
+the negative controls of the changed claims all hold -- the gate
+answers green on the same tree the doctor answers 1.  The two
+claims the previous section activated are correctly bound (both
+controls bite, the spec row moved on purpose); what the budget
+excess of 3 and the stale AGENTS block demand is the ordinary
+method work -- `mathc run --changed` for the one stale claim,
+`mathc install` for the block, and the archive-or-split decision
+of `mathc next` -- not a defect report against the kernel.
