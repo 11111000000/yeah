@@ -47,7 +47,7 @@ const DEFAULT_ACCOUNTS = [
     models: "glm-5.3-flash,glm-5.3",
     keyFile: "~/.config/yeah/live-glm.env",
   },
-  { id: "zai_3", host: "api.z.ai", endpoint: "/api/v1/responses", models: "glm-5.3-flash,glm-5.3", keyFile: "" },
+  { id: "zai_3", host: "api.z.ai", endpoint: "/api/paas/v4/chat/completions", models: "glm-5.3-flash,glm-5.3", keyFile: "" },
 ];
 
 export const yeahSettings = defineSettings({
@@ -69,7 +69,7 @@ export const yeahSettings = defineSettings({
      */
     accounts: z.array(accountSchema).min(1).max(8).default(DEFAULT_ACCOUNTS),
     /** Аккаунт по умолчанию: его первую модель получает новая сессия. */
-    defaultAccount: z.string().max(40).default("zai_2"),
+    defaultAccount: z.string().max(40).default("zai_3"),
     /**
      * Профиль разрешений: `build` спрашивает человека, `plan` запрещает, `auto` никого не спрашивает.
      *
@@ -124,7 +124,7 @@ export const yeahSettings = defineSettings({
         { id: "zai_2", host, endpoint, models, keyFile: str(old.keyFile, "~/.config/yeah/live-glm.env") },
         { id: "zai_3", host, endpoint, models, keyFile: "" },
       ],
-      defaultAccount: "zai_2",
+      defaultAccount: "zai_3",
       profile: str(old.profile, "auto"),
       serviceMode: str(old.serviceMode, "spawn"),
       serviceName: str(old.serviceName, "paseo"),
