@@ -42,6 +42,15 @@
 (defvar-local yeah-approval--decided nil
   "Non-nil after the current approval has been decided.")
 
+(defcustom yeah-approval-answer-deadline 600
+  "Seconds an approval may wait for the person before it answers itself.
+A question with no answer may not become an effect: when the deadline
+passes, the decision is a refusal whose reason names the silence, and
+the view says so instead of sitting as if it were live.  Zero or nil
+waits forever."
+  :type '(choice (integer :tag "seconds") (const :tag "no deadline" nil))
+  :group 'yeah-approval-ui)
+
 (defconst yeah-approval--keys
   '((:once . "o") (:session . "s") (:project . "p")
     (:global . "a") (:reject . "r"))
@@ -305,9 +314,13 @@ person struck blind during the freeze of the machine (the report of
 ;;;###autoload
 (defun yeah-approval-answer (request)
   "Ask the person about REQUEST in the approval view and return the decision.
-The decision carries the answer of the person as `:reply': one of the
-five answers of the kernel.  A request that nobody answers is refused:
-a question with no answer may not become an effect."
+This function blocks the editor until the person answers or the deadline
+passes: it must never run inside a process filter or a timer of the
+editor.  The service placement asks through `yeah-approval-answer-async';
+this synchronous path remains for the attached placement, whose answerer
+contract is a value.  The decision carries the answer of the person as
+`:reply': one of the five answers of the kernel.  A request that nobody
+answers is refused: a question with no answer may not become an effect."
   (let ((decision nil))
     (yeah-approval-open
      request
@@ -323,6 +336,56 @@ a question with no answer may not become an effect."
     (or decision
         (list :effect :deny :reply :reject
               :reason "the person did not answer the request"))))
+
+(defun yeah-approval-answer-async (request continue &optional deadline)
+  "Ask the person about REQUEST without blocking; CONTINUE gets the decision.
+CONTINUE is called once with the decision plist `yeah-approval-answer'
+returns: the answer of the person as `:reply', or a refusal whose reason
+names the silence when nobody answered within DEADLINE seconds (default
+`yeah-approval-answer-deadline').  The call returns at once: the view is
+open, the editor's event loop keeps running, and a key the person struck
+while the question travelled belongs to no answer (the report of
+2026-12-11).  A question that expired does not sit as if it were live:
+the view names the expiry and a late answer is refused."
+  (unless (functionp continue)
+    (signal 'user-error
+            (list "yeah-approval-answer-async: CONTINUE must be a function")))
+  (let* ((answered nil)
+         (seconds (or deadline yeah-approval-answer-deadline))
+         (timer nil)
+         (finish
+          (lambda (decision)
+            (unless answered
+              (setq answered t)
+              (when (timerp timer) (cancel-timer timer))
+              (funcall continue decision))))
+         (callback
+          (lambda (reply)
+            (funcall finish
+                     (if (eq (yeah-approval-reply-canonical reply) :reject)
+                         (list :effect :deny :reply :reject
+                               :reason "rejected by the person")
+                       (list :effect :allow :reply reply))))))
+    (setq timer
+          (when (and seconds (> seconds 0))
+            (run-at-time
+             seconds nil
+             (lambda ()
+               (funcall finish
+                        (list :effect :deny :reply :reject
+                              :reason (format "no answer within %s seconds"
+                                              seconds)))
+               (when-let* ((buffer (get-buffer "*Yeah Approval*")))
+                 (with-current-buffer buffer
+                   (unless yeah-approval--decided
+                     (setq yeah-approval--decided :expired)
+                     (let ((inhibit-read-only t))
+                       (goto-char (point-max))
+                       (insert
+                        (format "\nThe question expired: nobody answered within %s seconds.\n"
+                                seconds))))))))))
+    (yeah-approval-open request callback)
+    timer))
 
 (provide 'yeah-approval-ui)
 ;;; yeah-approval-ui.el ends here

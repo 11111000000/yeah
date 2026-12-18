@@ -55,14 +55,14 @@
        (session-id nil)
        (answered nil)
        (yeah-service-ui-permission-prompter
-        (lambda (title raw-input)
+        (lambda (title raw-input continue)
           (unless (and (string-match-p "write" title)
                        (listp raw-input)
                        (string-match-p "written\\.txt"
                                        (or (nth 0 raw-input) "")))
             (error "the question does not name the tool and its target: %S %S"
                    title raw-input))
-          "allow-once")))
+          (funcall continue "allow-once"))))
   (unwind-protect
       (progn
         (yeah-service-start
