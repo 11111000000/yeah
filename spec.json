@@ -11221,6 +11221,27 @@
       "register": "fact",
       "control": "sed -i 's|nil t nil nil \"build\"|nil t \"build\"|' lib/yeah-service-ui.el",
       "waiver": null
+    },
+    {
+      "id": "the-transcript-names-the-steering-and-shorts-the-guidance",
+      "text": "a steering input is named for what it carries on the queue lines of the transcript, and a failed tool whose payload is a paragraph of kernel guidance shows its first lines with a pointer to the journal instead of printing the whole argument with the model",
+      "scope": [ "lib/yeah-ui.el", "tests/unit/test-yeah-ui.el" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-ui.el"
+        }
+      ],
+      "falsifier": "the queue lines hide the steering text again, or a failed tool prints its whole guidance payload to the person, or the control of the claim does not make the check fail",
+      "register": "fact",
+      "control": "sed -i 's|(format \"%s queued: %s\"|(format \"%s queued\"|' lib/yeah-ui.el",
+      "waiver": null
     }
   ]
 }

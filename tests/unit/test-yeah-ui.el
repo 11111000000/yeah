@@ -332,6 +332,48 @@ shows the run as finished."
                      "todo: 1 of 2 done")))
     (should (equal (plist-get (nth 4 blocks) :event-type) "usage-summary"))))
 
+(ert-deftest yeah-ui-steering-queue-lines-carry-the-text ()
+  "A steering input is named for what it carries: the queue lines show
+the steering kind and its text, so the person reads what they sent into
+a live run (the walk of 2026-12-18 saw only 'prompt queued').  A plain
+ask keeps its quiet line."
+  (let* ((view (yeah-ui-view
+                (list (list :type "input-queued" :id 1 :kind "steering"
+                            :prompt "Stop after the next file. Do not read the remaining ones.")
+                      (list :type "input-taken" :id 2 :kind "steering"
+                            :prompt "Stop after the next file.")
+                      (list :type "input-queued" :id 3 :kind "ask"
+                            :prompt "a plain ask"))))
+         (blocks (plist-get view :blocks))
+         (texts (mapcar (lambda (block) (plist-get block :text)) blocks)))
+    (should (equal (nth 0 texts)
+                   "steering queued: Stop after the next file. Do not read the remaining ones."))
+    (should (equal (nth 1 texts) "steering taken: Stop after the next file."))
+    (should (equal (nth 2 texts) "prompt queued"))))
+
+(ert-deftest yeah-ui-long-failed-tool-payload-is-shortened-for-the-person ()
+  "A failed tool whose payload is a paragraph of kernel guidance shows
+its first lines plus a pointer to the journal; the full text stays on
+the record of the run.  A successful payload is never shortened."
+  (let* ((long-text (concat "The call was refused: " (make-string 400 ?x)))
+         (view (yeah-ui-view
+                (list (list :type "tool-request" :id 1 :tool_call_id "c1"
+                            :tool "finish" :args "(summary)")
+                      (list :type "tool-end" :id 2 :tool_call_id "c1"
+                            :tool "finish" :ok nil :payload long-text))))
+         (blocks (plist-get view :blocks))
+         (activity (seq-find (lambda (block)
+                               (eq :activity (plist-get block :kind)))
+                             blocks))
+         (tool-block (and activity
+                          (car (plist-get activity :children)))))
+    (should tool-block)
+    (let ((result (plist-get tool-block :result)))
+      (should (stringp result))
+      (should (< (length result) (length long-text)))
+      (should (string-prefix-p "The call was refused:" result))
+      (should (string-suffix-p "the journal of the session" result)))))
+
 (ert-deftest yeah-ui-unknown-record-carries-a-quiet-line-not-a-plist ()
   "A record the projection cannot interpret still names itself in words."
   (let* ((view (yeah-ui-view

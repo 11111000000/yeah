@@ -103,11 +103,28 @@ PROJECTION is the projection the block joins."
       ;; is: the person sees the automatic continuation, the queue
       ;; hides nothing (wave i119).
       ("input-queued"
-       (if (plist-get (plist-get record :frozen) :micro-run-depth)
+       (let ((kind (plist-get record :kind))
+             (prompt (plist-get record :prompt)))
+         (if (plist-get (plist-get record :frozen) :micro-run-depth)
            (format "micro-run %s queued"
                    (plist-get (plist-get record :frozen) :micro-run-depth))
-         "prompt queued"))
-      ("input-taken" "prompt taken")
+           (if (and kind (not (equal kind "ask")) prompt)
+               (format "%s queued: %s"
+                       kind
+                       (truncate-string-to-width
+                        (replace-regexp-in-string "[\n\r]+" " " prompt)
+                        60 nil nil "…"))
+             "prompt queued"))))
+      ("input-taken"
+       (let ((kind (plist-get record :kind))
+             (prompt (plist-get record :prompt)))
+         (if (and kind (not (equal kind "ask")) prompt)
+             (format "%s taken: %s"
+                     kind
+                     (truncate-string-to-width
+                      (replace-regexp-in-string "[\n\r]+" " " prompt)
+                      60 nil nil "…"))
+           "prompt taken")))
       ("input-recovered" "prompt recovered")
       ("turn-start" "turn started")
       ("turn-end"
@@ -260,7 +277,19 @@ PROJECTION and NAME select the ambiguous candidates; INDEX locates RECORD."
   "Update tool CALL from its correlated terminal RECORD."
   (let* ((ok (yeah-ui--true-p (plist-get record :ok)))
          (refused (eq (plist-get call :state) 'refused))
-         (result (yeah-ui--value record :payload :result))
+         (raw-result (yeah-ui--value record :payload :result))
+         ;; A refusal of the kernel that argues with the model ("The
+         ;; call was refused: ... the summary is not the road ...") is
+         ;; road guidance, not a report for the person: a failed tool
+         ;; shows its first lines here, and the full text stays in the
+         ;; journal of the session (the walk of 2026-12-18 printed a
+         ;; whole paragraph of model guidance into the Activity).
+         (result (if (and (stringp raw-result)
+                          (not ok)
+                          (> (length raw-result) 240))
+                     (concat (substring raw-result 0 240)
+                             "… — the full text is in the journal of the session")
+                   raw-result))
          (duration (yeah-ui--value record :duration_ms :duration-ms))
          (exit-code (yeah-ui--value record :exit_code :exit-code))
          (nested (and (listp result) result)))

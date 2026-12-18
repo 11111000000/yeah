@@ -1,0 +1,23 @@
+{
+  "id": "wave-i166",
+  "title": "the transcript names the steering it carries and shorts the guidance it refuses (the first half of the transcript pack)",
+  "intent": "The usability walk of 2026-12-18 found the transcript mute about its own traffic: a steering input the person sent into a live run rendered as two bare bookkeeping lines ('prompt queued', 'prompt taken') with the steering text nowhere, and a refused finish printed a whole paragraph of kernel guidance that argues with the model ('The call was refused: ... the summary is not the road ...') into the human-facing Activity block.  The wave fixes both in the pure projection: the queue bookkeeping lines name the input kind and carry its text (truncated to sixty columns) for every input that is not a plain ask -- a plain ask keeps its quiet line, since its text already shows as the User block; and a failed tool whose payload is long shows its first two hundred and forty characters plus a pointer to the journal, where the full text lives.  Both controls were shown to bite on this tree on 2026-12-18 (the sed control red, the fix green).",
+  "touches": [
+    "lib/yeah-ui.el",
+    "tests/unit/test-yeah-ui.el",
+    "spec.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-ui.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [
+    "the-transcript-names-the-steering-and-shorts-the-guidance"
+  ],
+  "objection": "The first objection: this is half of the transcript pack -- the answer-above-activity chronology, the triple-duplicated settled message, the invisible auto-allowed permissions, the usage the status line never shows, and the resume prompt after a restart are still open.  The answer: the remaining items need service-side wire work (a permission and a usage update, a settled-message boundary on the update stream) or a view-model reorder, and this wave ships the two fixes whose subject is fully editor-side and whose controls bite; the rest carry their own waves rather than hiding inside this one.  The second objection: truncating a failed payload hides information.  The answer: it hides nothing that is lost -- the full text is in the journal of the session the replay reads, and what the person loses is a paragraph written to the model, not to them.",
+  "refuted_by": "the queue lines hide the steering text again, or a failed tool prints its whole guidance payload to the person; the control of the claim answers red on the untouched tree",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "the control bit on this tree on 2026-12-18: sed drops the steering text from the queue line, test-yeah-ui answers red (exit 1), green with the fix (0.02 s); the formal evidence binds at the next mathc run -- unknown until then is not pass"
+}
