@@ -132,6 +132,8 @@
      :required (:duration_ms))
     (:type "unfinished"
      :required (:payload :reason))
+    (:type "raw-thought"
+     :required (:answer-in-thinking))
     (:type "finish"
      :required (:summary)
      :optional (:assisted :from-thinking :from-summary))
