@@ -34,7 +34,7 @@ mode=records`, 2026-12-16 03:30Z) — старее HEAD: релиз 0.14.2 (`35b
 | дерево | чистое, main = origin/main | `git status --porcelain \| wc -l`; `git rev-list --count` | 2026-12-16 |
 | ядро | 86 файлов, 30 475 строк; `yeah-turn.el` — 3 898 | `ls lib/*.el \| wc -l`; `wc -l lib/*.el`; `wc -l lib/yeah-turn.el` | 2026-12-16 |
 | последняя волна | `waves/wave-i126.json` | `ls -v waves/wave-i*.json \| tail -1` | 2026-12-16 |
-| доля self-made | 16 из 129 волн с эпохи i12 = 12.4% (после аудита журналов волн 2026-12-16..18, волна i144) | `sh scripts/fixed-point-share` | 2026-12-18 |
+| доля self-made | 19 из 132 волн с эпохи i12 = 14.4% (2026-12-18, после полудня: волна i147 сделана через ядро) | `sh scripts/fixed-point-share` | 2026-12-18 |
 | журнал этой сессии | 733 записи; 18 запросов; 173 618 in / 71 161 out / 393 984 cached; 0 отказов прав | `journal-query type=* mode=summary` | 2026-12-16 04:09Z |
 | модель | `zai_2/glm-5.3-flash` | `journal-query type=session-model mode=records` | 2026-12-16 |
 
