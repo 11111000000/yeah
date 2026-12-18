@@ -93,5 +93,42 @@ lies about who refused."
       (should (equal (plist-get (car human) :reason)
                      "rejected by the person")))))
 
+(ert-deftest yeah-profile-answerer-carries-a-marked-person ()
+  "The profile answers what it decides at once; what the profile leaves
+to the person waits for the person's answer -- the composition stays
+deferred, so the editor that carries the run never blocks on the
+question."
+  (let* ((person-asks nil)
+         (person (yeah-approval-async
+                  (lambda (request done)
+                    (setq person-asks (cons request person-asks))
+                    (run-at-time 0.05 nil done
+                                 (list :effect :allow :reply :once)))))
+         (build-answerer (yeah-approval-profile-answerer "build" person))
+         (plan-answerer (yeah-approval-profile-answerer "plan" person))
+         (answers nil))
+    ;; build grants nothing: the write waits for the person.  The entry
+    ;; of a marked answerer is yeah-approval-resolve -- the same road
+    ;; the turn of a run takes.
+    (yeah-approval-resolve
+     build-answerer
+     (list :action "write" :resource "/tmp/x.el" :args nil)
+     (lambda (decision) (push decision answers)))
+    (should (null answers))
+    (should person-asks)
+    (let ((deadline (+ (float-time) 2)))
+      (while (and (null answers) (< (float-time) deadline))
+        (accept-process-output nil 0.05)))
+    (should (eq (plist-get (car answers) :effect) :allow))
+    (should (eq (plist-get (car answers) :reply) :once))
+    ;; plan decides at once: the person is never asked
+    (setq answers nil person-asks nil)
+    (yeah-approval-resolve
+     plan-answerer
+     (list :action "write" :resource "/tmp/x.el" :args nil)
+     (lambda (decision) (push decision answers)))
+    (should (eq (plist-get (car answers) :effect) :deny))
+    (should (null person-asks))))
+
 (provide 'test-yeah-approval-async)
 ;;; test-yeah-approval-async.el ends here

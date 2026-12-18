@@ -1,0 +1,18 @@
+{
+  "id": "wave-i167",
+  "title": "the attached placement asks without blocking: the debt wave i163 named is paid",
+  "intent": "Wave i163 fixed the service placement and named the debt: the attached placement -- the run lives in the person's own Emacs -- kept yeah-product--human-answerer, whose synchronous yeah-approval-answer busy-wait (600 s deadline) ran inside the turn's timer body and froze the person's own Emacs for the whole deadline, with the approval view hidden and every keystroke queued.  The wave pays it: yeah-product--person-answerer-async asks through yeah-approval-answer-async (safe reads answer at once, everything else opens the view and the decision arrives from its callback), and yeah-product-open marks the default person with yeah-approval-async so the turn defers the question (yeah-turn--ask-later -- the deferred-question road the kernel already had) instead of waiting inside a timer.  The composition learned one new trick at the approval layer: yeah-approval-profile-answerer carries a person marked by yeah-approval-async -- the profile answers what it decides at once and what it leaves to the person waits for the person's answer.  An answerer a caller named explicitly keeps its own synchronous contract, so every existing test and caller is untouched.  The control was shown to bite on this tree on 2026-12-18: with the sed control applied (the busy wait re-inserted before the view opens) the check answers red 'the approval view did not open while the attached run was live' in 35 s (exit 1), and with the fix it answers green in 0.5 s.",
+  "touches": ["lib/yeah-product.el", "lib/yeah-approval.el", "tests/checks/check-an-attached-approval-does-not-block-the-editor.el", "tests/unit/test-yeah-approval-async.el", "spec.json", "waves/wave-i167.json"],
+  "checks": [
+    "./scripts/dev check tests/checks/check-an-attached-approval-does-not-block-the-editor.el",
+    "./scripts/dev ert tests/unit/test-yeah-approval-async.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": ["an-attached-approval-never-blocks-the-editor"],
+  "objection": "The first objection: the batch check cannot see the person's keystrokes, so it proves the view opens in time and answers over the product path, not that input is processed during the question.  The answer: the only road to a hidden view was the blocking wait the control restores, and the check's five-second line is exactly the observable the walk of 2026-12-18 lacked; the freeze itself is what the control reproduces.  The second objection: yeah-approval-answer (the synchronous ask) remains in the tree for callers that want it.  The answer: it now carries a docstring that says it must never run inside a filter or a timer, and nothing in the product path calls it; the debt is paid where the run lives.",
+  "refuted_by": "the approval view is not open and undecided within five seconds of the prompt while the attached run is live, or the answer of the person does not run the tool and end the turn completed, or the control of the claim does not make the check fail",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "the control bit on this tree on 2026-12-18: sed re-inserts the busy wait before the view opens, the check answers red 'the approval view did not open while the attached run was live' (exit 1, 35 s), green without it (0.5 s); the formal evidence binds at the next mathc run -- unknown until then is not pass"
+}

@@ -454,8 +454,28 @@ another, because no refusal said what to do instead."
 (defun yeah-approval-profile-answerer (profile &optional person)
   "Return an answerer that answers under the permission profile PROFILE.
 PERSON answers what the profile does not decide."
-  (lambda (request)
-    (yeah-approval-profile-decision profile request person)))
+  (if (yeah-approval-async-answerer-p person)
+      ;; A marked person keeps the whole composition deferred: what the
+      ;; profile decides answers at once, and what the profile leaves to
+      ;; the person waits for the person's answer -- the editor that
+      ;; carries the run never blocks on the question (the walk of
+      ;; 2026-12-18 froze the person's own Emacs here for the whole
+      ;; deadline of the synchronous ask).
+      (yeah-approval-async
+       (lambda (request done)
+         (let* ((rules (yeah-perm-profile profile))
+                (effect (if rules
+                            (yeah-perm-effect (plist-get request :action)
+                                              (plist-get request :resource)
+                                              rules)
+                          'ask)))
+           (if (eq effect 'ask)
+               (funcall (yeah-approval-async-answerer-function person)
+                        request done)
+             (funcall done
+                      (yeah-approval-profile-decision profile request nil))))))
+    (lambda (request)
+      (yeah-approval-profile-decision profile request person))))
 
 (defun yeah-approval-person-answerer (answer)
   "Return an answerer that asks the person through ANSWER.
