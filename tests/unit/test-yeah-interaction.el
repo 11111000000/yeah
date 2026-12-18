@@ -45,10 +45,16 @@ the view unopened."
                 (lambda (request)
                   (setq asked (cons request asked))
                   (list :effect :allow :reply :always))))
-      (should (equal (yeah-service-ui--approval-prompter
-                      "edit on /tmp/x.el" '("a" "b"))
-                     "allow-always"))
-      (should asked))))
+      (cl-letf (((symbol-function 'yeah-approval-answer-async)
+                  (lambda (request continue)
+                    (setq asked (cons request asked))
+                    (funcall continue (list :effect :allow :reply :always)))))
+        (let (answer)
+          (yeah-service-ui--approval-prompter
+           "edit on /tmp/x.el" '("a" "b")
+           (lambda (id) (setq answer id)))
+          (should (equal answer "allow-always"))
+          (should asked))))))
 
 (ert-deftest yeah-wire-answer-of-always-is-allowed-and-remembered ()
   "The wire answer `allow-always' permits the effect and asks the kernel to

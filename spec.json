@@ -11145,6 +11145,31 @@
       "register": "fact",
       "control": "sed -i '$d' lib/yeah-skill.el",
       "waiver": null
+    },
+    {
+      "id": "an-editor-approval-never-blocks-the-editor",
+      "text": "the editor asks the person about a permission in the approval view without blocking: the view is open and undecided while the run is live, the answer of the person travels over the wire so the tool runs, and a question nobody answers is refused by a deadline whose reason names the silence instead of blaming the person",
+      "scope": [
+        "lib/yeah-approval-ui.el", "lib/yeah-service-ui.el",
+        "tests/checks/check-an-editor-approval-does-not-block-the-editor.el",
+        "tests/unit/test-yeah-approval-async.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-an-editor-approval-does-not-block-the-editor.el"
+        }
+      ],
+      "falsifier": "the approval view stays hidden or opens late while the run waits, or the editor stops answering while the person decides, or the answer of the person never reaches the wire, or the control of the claim does not make the check fail",
+      "register": "fact",
+      "control": "sed -i 's|    (yeah-approval-open request callback)|    (let ((stop (+ (float-time) 30.0))) (while (< (float-time) stop) (accept-process-output nil 0.1))) (yeah-approval-open request callback)|' lib/yeah-approval-ui.el",
+      "waiver": null
     }
   ]
 }

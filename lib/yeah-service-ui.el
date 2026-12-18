@@ -121,26 +121,30 @@ grants everything: there is nobody to ask."
 (defvar yeah-service-ui-permission-prompter
   #'yeah-service-ui--approval-prompter
   "Function answering a permission request of the service.
-Called with (TITLE RAW-INPUT) and returns the option id of the answer;
-the converter of the kernel spells it the way the wire wants it.  The
-default asks the person in the shared approval view; a check binds its
-own.")
+Called with (TITLE RAW-INPUT CONTINUE) and returns at once; CONTINUE is
+called with the option id of the answer, spelled the way the wire wants
+it.  The asking must never block the editor's event loop: the default
+opens the shared approval view and answers from the person's decision;
+a check binds its own.")
 
-(defun yeah-service-ui--approval-prompter (title raw-input)
-  "Ask the person about TITLE with RAW-INPUT in the shared approval view.
-Returns the option id of the answer, spelled by the converter of the
-kernel.  The answer is spelled the way the person gave it, so that the
-legacy name `always' travels as `allow-always' and is read as the answer
-`session'."
-  (let* ((decision (yeah-approval-answer
-                    (list :action (yeah-service-ui--permission-action title)
-                          :resource (yeah-service-ui--permission-resource title)
-                          :arguments raw-input)))
-         (effect (plist-get decision :effect))
-         (reply (plist-get decision :reply)))
-    (if (and (eq effect :allow) (yeah-approval-reply-p reply))
-        (yeah-approval-reply-on-wire effect reply)
-      "reject-once")))
+(defun yeah-service-ui--approval-prompter (title raw-input continue)
+  "Ask the person about TITLE with RAW-INPUT; CONTINUE gets the wire answer.
+The asking never blocks: the view opens at once and CONTINUE runs when
+the person answers or when the deadline passes.  CONTINUE receives the
+option id of the answer, spelled by the converter of the kernel; the
+answer is spelled the way the person gave it, so that the legacy name
+`always' travels as `allow-always' and is read as the answer `session'."
+  (yeah-approval-answer-async
+   (list :action (yeah-service-ui--permission-action title)
+         :resource (yeah-service-ui--permission-resource title)
+         :arguments raw-input)
+   (lambda (decision)
+     (let ((effect (plist-get decision :effect))
+           (reply (plist-get decision :reply)))
+       (funcall continue
+                (if (and (eq effect :allow) (yeah-approval-reply-p reply))
+                    (yeah-approval-reply-on-wire effect reply)
+                  "reject-once"))))))
 
 (defun yeah-service-ui--answer-effect (answer)
   "Return the effect the wire answer ANSWER has: \"allow\" or \"deny\".
@@ -391,25 +395,26 @@ running while the person decides."
               (let ((journal (yeah-service-ui--update-journal)))
                 (when journal
                   (yeah-journal--flush-pending journal)))))
-          (let ((answer (funcall yeah-service-ui-permission-prompter
-                                       title raw-input)))
-            (when (buffer-live-p buffer)
-              (with-current-buffer buffer
-                (let ((record
-                       (list :type "permission-decision"
-                             :id (yeah-service-ui--next-id "permission")
-                             :action (yeah-service-ui--permission-action title)
-                             :resource (yeah-service-ui--permission-resource title)
-                             :tool_call_id tool-call-id
-                             :effect (yeah-service-ui--answer-effect answer))))
-                  (when-let* ((scope (yeah-service-ui--answer-scope answer)))
-                    (plist-put record :scope scope))
-                  (yeah-service-ui--append-record record)
-                  (yeah-service-ui--update-journal))))
-            (funcall respond
-                     (if (equal answer "cancelled")
-                         (list :outcome "cancelled")
-                       (list :outcome (list :optionId answer)))))))))
+          (funcall yeah-service-ui-permission-prompter
+                   title raw-input
+                   (lambda (answer)
+                     (when (buffer-live-p buffer)
+                       (with-current-buffer buffer
+                         (let ((record
+                                (list :type "permission-decision"
+                                      :id (yeah-service-ui--next-id "permission")
+                                      :action (yeah-service-ui--permission-action title)
+                                      :resource (yeah-service-ui--permission-resource title)
+                                      :tool_call_id tool-call-id
+                                      :effect (yeah-service-ui--answer-effect answer))))
+                           (when-let* ((scope (yeah-service-ui--answer-scope answer)))
+                             (plist-put record :scope scope))
+                           (yeah-service-ui--append-record record)
+                           (yeah-service-ui--update-journal))))
+                     (funcall respond
+                              (if (equal answer "cancelled")
+                                  (list :outcome "cancelled")
+                               (list :outcome (list :optionId answer))))))))))
     (_
      (funcall respond nil))))
 
