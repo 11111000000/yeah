@@ -238,3 +238,4 @@ tests/checks/check-the-debrief-tool-writes-its-file.el
 tests/checks/check-the-four-disciplines-have-distinct-openings.el
 tests/checks/check-the-plugin-contracts-page.el
 tests/checks/check-the-agent-task-cli.el
+tests/checks/check-wave-allocator-discipline.el
