@@ -115,6 +115,84 @@ reading is still open is decided by `docs/PLAN.md` §17.1 (the
   and `the-session-prompt-names-the-self-knowledge-of-the-kernel`
   (`./scripts/dev ert tests/unit/test-yeah-acp-self-discipline.el`),
   both `holds (current)` on the map of 2026-12-18.
+- A run names its own answer-shaped thinking (2026-12-18, wave i147,
+  the merge 4f80be8, commit dd3b0ce on `feat/raw-thought-detection`):
+  at the finish it accepts, the turn journals one `raw-thought` record
+  with `:answer-in-thinking t` when the message channel stayed empty
+  while the accumulated reasoning carries at least
+  `yeah-turn-delivery-thinking-min-chars` -- the detection lands
+  before the delivery it guards, and the record joins the journal
+  vocabulary (`lib/yeah-events.el`, one required field).  The three
+  unit tests were shown to bite by mutation during the wave (the
+  write replaced by `(when nil ...)` reds the detection test; the
+  emptiness guard replaced by `t` reds the silence and helper tests;
+  `./scripts/dev ert tests/unit/test-yeah-turn-raw-thought.el`, 3/3
+  green, 2026-12-18 09:00 UTC).  The four standing delivery claims
+  were not touched.
+- The trap on the service killer was repaired on the host
+  (2026-12-18, AngaraConfig commit 6301c13 `fix(guard)`, the module
+  `services/paseo-fork-storm-guard.nix`, the finding
+  `KB/30_decisions/yeah-audit-kill-dead-timer-2026-12-18.md`): the
+  rules loader no longer ends on `|| true` -- after the load it
+  demands `auditctl -l | grep -q yeah-kill` and exits 1 loudly on
+  failure; `RemainAfterExit` is gone, so the oneshot ends and the
+  timer (`OnBootSec=30s`, `OnUnitActiveSec=60s`) re-arms it every
+  60 s, the run is idempotent (exit 0 when `yeah-kill` is already in
+  `auditctl -l`); the dead `yeah-audit-kill-timer.service` shell
+  (bad-setting, no ExecStart) is removed.  Measured on the host
+  after the switch, 2026-12-18 11:49-11:50 UTC: `systemctl show
+  yeah-audit-kill.service -p RemainAfterExit -p Type` answers
+  `Type=oneshot`, `RemainAfterExit=no`; `systemctl list-timers --all
+  | grep yeah` answers a future trigger in seconds and a last
+  trigger 35 s ago (before the repair the same commands answered
+  `Trigger: n/a` and «15h ago»); `journalctl -u
+  yeah-audit-kill.service --since "2026-12-18 11:00"` shows the
+  start/finish pair repeating every minute (before the repair it
+  answered `-- No entries --`); `auditctl -l` itself needs root
+  (the agent's shell answers `You must be root`, rc 4), so the
+  in-kernel confirmation of the rules is the service's own
+  post-check plus `journalctl -k | grep yeah-kill` on the first
+  catch.  The diagnosis of the morning -- the green systemctl that
+  lied (`status=0/SUCCESS` with stderr in `/dev/null`), the dead
+  timer (oneshot + RemainAfterExit + OnUnitActiveSec never
+  re-fires), zero `yeah-kill` events since 2026-12-17 -- is
+  recorded in the finding with its commands.
+- The four agent runs of the afternoon over zai_3 (2026-12-18, the
+  journals of `session-6-b1f9fa` 08:33-08:41, `session-8-21f79a`
+  08:54-09:06, `session-9-c9f9dc` 09:01-09:08 and the runner of
+  session-7-467290 on AngaraConfig, all `kernel 8bee092`): 179 usage
+  records together, 298 897 tokens in, 77 301 out, 5 700 928 cached,
+  321 tool calls, every turn `completed` (`journal-query type=*
+  mode=summary` and python over the `usage` records of the three
+  journals; session-8 carries the handoff that carried wave i147's
+  commit across its micro-run boundary).
+- The wave allocator joined the written road of the agent (2026-12-18
+  after noon, wave i148, commits 2c5e8f9 and 87300f0 on
+  `docs/status-alloc-2026-12-18`).  The fact P2-1: the allocator was
+  not in the flow -- `grep -c wave-next` over the project journals
+  answers 0 for `session-5-a5260c`, `session-6-b1f9fa`,
+  `session-8-21f79a` and `session-9-c9f9dc` (the authors of
+  waves i145..i147), and 1 for `session-2-9b2b0e` -- a quoted
+  payload, not a call; waves i145 and i146 were written by hand with
+  `made_by: "yeah"` and no allocator trace.  The repair:
+  AGENTS.md now carries the convention in the working rules
+  (before creating `waves/wave-iN.json`, call `./scripts/dev
+  wave-next` and take the number it names), and the discipline
+  carries a biting control,
+  `./scripts/dev check tests/checks/check-wave-allocator-discipline.el`
+  (0.3-0.4 s): every agent-made wave above the grandfather line
+  (i147) must carry `allocated_by: "wave-next"` and an id equal to
+  its file name.  Shown to bite on 2026-12-18: a hand-made
+  `waves/wave-i998.json` (`made_by: "yeah"`, no `allocated_by`,
+  an occupied number above the line) answers exit 1 with
+  `wave-i998.json: made_by=yeah, allocated_by=nil, not wave-next`;
+  the tree without the mutation answers exit 0.  Wave i148 itself
+  was made through the allocator (`./scripts/dev wave-next`
+  answered 148, rc 0, and the file carries
+  `allocated_by: "wave-next"`); a fresh call at 11:59 UTC over the
+  same tree answered 149 -- no wave-i149 exists in the tree or on
+  any branch, and the difference is the allocator's own working set,
+  reported here as its output, not a claimed number.
 - The six findings of the fresh runs are closed (2026-12-17, the
   merge ba295a0 and the push fe2498d..f485b56): the debrief tool
   writes the file it promises, the fallback walks every untried
@@ -152,8 +230,9 @@ reading is still open is decided by `docs/PLAN.md` §17.1 (the
   129 waves through the kernel, 12.4%; superseded again the same
   day: the two unrecorded kernel runs of the morning are written
   down as waves i145 and i146 -- 18 of 131 waves through the
-  kernel, 13.7%; see the fixed-point line of the table below and
-  waves i144..i146.)
+  kernel, 13.7%; superseded the same day after noon: wave i147 is
+  kernel-made -- 19 of 132 waves through the kernel, 14.4%; see the
+  fixed-point line of the table below and waves i144..i147.)
 - A run that cannot fit its output budget hands its work off
   (2026-12-14, wave i119): the warned budget refuses every tool that
   does not end the run and names the handoff road, the `handoff' tool
@@ -1209,7 +1288,7 @@ What was measured on 2026-12-03, on the tree that carries this file (the numbers
 | The transport to a live model | HTTP 200, the answer was a call of a tool; model glm-5.3-flash, host api.z.ai | `YEAH_TEST_KEY=$MINIMAX_API_KEY YEAH_TEST_HOST=api.z.ai YEAH_TEST_MODEL=glm-5.3-flash emacs -Q --batch -L lib -L . -L /home/az/.emacs.d/elpa/gptel-20261104.2111 -l tests/live/live-model-call.el` |
 | A live coding task | the file was repaired (`(+ a b)`), the test of the project passes, and the run ended in the state `completed`: the model called `finish` in the third turn.  The run of 2026-11-29 ended in the state `failed` with the work done, because the model described its next step three times instead of finishing | `emacs -Q --batch -L lib -L . -L .../gptel-20261104.2111 -l tests/live/live-coding-task.el` |
 | The task set of the benchmark | 24 tasks of `parity-set-v3`, including one skill task; every check fails on an untouched workspace, every harness that could not run is recorded as `skipped: no provider`, a provider-stopped run is `blocked` rather than a failure of the agent, and the filter selects exactly what it is asked for (2026-12-13, 4.3 s) | `./scripts/dev bench` |
-| The fixed point | the share of the waves made through Yeah: 18 of 131 waves of the epoch, 13.7% (2026-12-18, after waves i145 and i146 recorded the two unrecorded kernel runs of the morning -- session-2-9b2b0e (768 s, 202 tool calls, commit 3c8e969: the session-prompt claims activated) and session-3-b37be2 (420 s, 129 tool calls, commit c554cb1: the mathc copy environment diagnosis), both journals carry the tool calls, permissions and commits; the client of both sessions on the wire was paseo-coordinator -- the wire identifier of the client, not the author; the earlier marks: 16 of 129 waves, 12.4% (2026-12-18, after the audit of the journals of 2026-12-16..18, wave i144 -- i139 and i141 are kernel-made: the journals of session-1-50a6e0 (worktree yeah-fixedpoint, commit b6a8952) and session-1-491172 (worktree yeah-agent-t1, commit e13294c)), 13 of 116 waves, 11.2% (2026-12-17, after the live agent's own merge fc2785f), 10 of 111 waves, 9.0% (2026-12-16, after wave i126); the target of the next release is 20% -- wave i20 was the first: a live session edited `tests/live/live-model-call.el`, verified the change with its own bash and finished; wave i24 was the second -- a live session wrote the three bullets of the waves i21-i23 into the README, ran `mathc run` through bash, waited for its end with `job-wait`, read the exit code and the verdict of the run from the answer of the wait, and finished; wave i30 is the third -- the same road on the waves i24-i29: a live session brought the README to those waves, ran the method, waited with `job-wait`, read exit 0 and `verdict: green` from the answer of the wait, and finished; the journal is `~/.local/share/yeah/projects/1ff0ef41…/sessions/third-wave.jsonl`, 153 records, two turns -- the first failed in one second on the provider's balance (HTTP 402) and is kept; the journal is `~/.local/share/yeah/projects/d2b16a7a…/sessions/fixed-point-road.jsonl`, 358 records, four inputs -- the failed first live run is kept in it with the idle trap that stopped its method, and so are the two load tests of the driver that failed on the balance of the default provider) | `sh scripts/fixed-point-share` |
+| The fixed point | the share of the waves made through Yeah: 19 of 132 waves of the epoch, 14.4% (2026-12-18, after wave i147 -- the wave of the answer-in-thinking discipline -- was made through the kernel; `sh scripts/fixed-point-share` answers «waves since i12: 132; through yeah: 19; share: 14.4%» on this tree; the earlier marks: 18 of 131 waves, 13.7% (2026-12-18, after waves i145 and i146 recorded the two unrecorded kernel runs of the morning -- session-2-9b2b0e (768 s, 202 tool calls, commit 3c8e969: the session-prompt claims activated) and session-3-b37be2 (420 s, 129 tool calls, commit c554cb1: the mathc copy environment diagnosis), both journals carry the tool calls, permissions and commits; the client of both sessions on the wire was paseo-coordinator -- the wire identifier of the client, not the author; the earlier marks: 16 of 129 waves, 12.4% (2026-12-18, after the audit of the journals of 2026-12-16..18, wave i144 -- i139 and i141 are kernel-made: the journals of session-1-50a6e0 (worktree yeah-fixedpoint, commit b6a8952) and session-1-491172 (worktree yeah-agent-t1, commit e13294c)), 13 of 116 waves, 11.2% (2026-12-17, after the live agent's own merge fc2785f), 10 of 111 waves, 9.0% (2026-12-16, after wave i126); the target of the next release is 20% -- wave i20 was the first: a live session edited `tests/live/live-model-call.el`, verified the change with its own bash and finished; wave i24 was the second -- a live session wrote the three bullets of the waves i21-i23 into the README, ran `mathc run` through bash, waited for its end with `job-wait`, read the exit code and the verdict of the run from the answer of the wait, and finished; wave i30 is the third -- the same road on the waves i24-i29: a live session brought the README to those waves, ran the method, waited with `job-wait`, read exit 0 and `verdict: green` from the answer of the wait, and finished; the journal is `~/.local/share/yeah/projects/1ff0ef41…/sessions/third-wave.jsonl`, 153 records, two turns -- the first failed in one second on the provider's balance (HTTP 402) and is kept; the journal is `~/.local/share/yeah/projects/d2b16a7a…/sessions/fixed-point-road.jsonl`, 358 records, four inputs -- the failed first live run is kept in it with the idle trap that stopped its method, and so are the two load tests of the driver that failed on the balance of the default provider) | `sh scripts/fixed-point-share` |
 | The checks of the site | the site is one four-page frame and every check of it bites: the same four site tabs and the Buffers map on every page, the navigation without JavaScript, every window seen by the frame, Back and Forward walking the windows, honest Help labels, every internal link resolving, a social card on every page and one address per named thing — the benchmark leads to `benchmark/` (8 canaries, 2026-12-13, 1.4 s) | `./scripts/dev check tests/checks/check-site-frame.el tests/checks/check-site-nojs.el tests/checks/check-site-windows.el tests/checks/check-site-history.el tests/checks/check-site-help.el tests/checks/check-site-links.el tests/checks/check-site-sharing.el tests/checks/check-site-one-address.el` |
 | The check of the three placements | 11.4 s (it used to hang past the limit of 120 s: the boundary of the workspace refused the path of the scenario, and the fake model called the refused tool again) | `./scripts/dev check tests/checks/check-three-placements.el` |
 
