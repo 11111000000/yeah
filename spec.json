@@ -11242,6 +11242,31 @@
       "register": "fact",
       "control": "sed -i 's|(format \"%s queued: %s\"|(format \"%s queued\"|' lib/yeah-ui.el",
       "waiver": null
+    },
+    {
+      "id": "an-attached-approval-never-blocks-the-editor",
+      "text": "the attached placement asks the person in the approval view without blocking the person's own Emacs: the view is open and undecided within five seconds of the prompt while the run is live, the one-key answer runs the tool, and the turn ends completed -- the question nobody answers is refused by the deadline whose reason names the silence",
+      "scope": [
+        "lib/yeah-product.el", "lib/yeah-approval.el",
+        "tests/checks/check-an-attached-approval-does-not-block-the-editor.el",
+        "tests/unit/test-yeah-approval-async.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-an-attached-approval-does-not-block-the-editor.el"
+        }
+      ],
+      "falsifier": "the approval view stays hidden or opens late while the attached run waits, or the answer of the person does not run the tool, or the turn does not end completed, or the control of the claim does not make the check fail",
+      "register": "fact",
+      "control": "sed -i 's|      (yeah-approval-answer-async|      (let ((stop (+ (float-time) 30.0))) (while (< (float-time) stop) (accept-process-output nil 0.1)))\\n      (yeah-approval-answer-async|' lib/yeah-product.el",
+      "waiver": null
     }
   ]
 }

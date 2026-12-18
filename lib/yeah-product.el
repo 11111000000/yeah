@@ -168,6 +168,23 @@ safe read needs no question at all."
              :resource (or (plist-get request :resource) "")
              :arguments (plist-get request :args))))))
 
+(defun yeah-product--person-answerer-async (request done)
+  "Answer REQUEST as the person of the attached placement without blocking.
+DONE carries the decision whenever it exists.  A safe read answers at
+once; everything else opens the approval view, and DONE runs from the
+person's answer -- the editor's event loop never waits (the synchronous
+predecessor of this function froze the person's own Emacs for the whole
+deadline; the walk of 2026-12-18).  A question nobody answers is
+refused by the deadline of the view, and the refusal names the silence."
+  (let ((action (plist-get request :action)))
+    (if (member action yeah-product--safe-tools)
+        (funcall done (list :effect :allow :reply :once))
+      (yeah-approval-answer-async
+       (list :action action
+             :resource (or (plist-get request :resource) "")
+             :arguments (plist-get request :args))
+       (lambda (decision) (funcall done decision))))))
+
 ;;;###autoload
 (defun yeah-product-human-answerer (request)
   "Answer REQUEST through a one-key approval of the person.
@@ -396,6 +413,7 @@ resumes an existing session of the project instead of starting a new one."
                                      session-root
                                      root))
          (profile (or profile "build"))
+         (person (or answerer #'yeah-product--human-answerer))
          (control
           (yeah-control-new
            session
@@ -404,9 +422,18 @@ resumes an existing session of the project instead of starting a new one."
                  (yeah-gptel-request
                   prompt callback
                   :system (yeah-product--system-prompt root))))
+           ;; The person of the attached placement answers in the approval
+           ;; view without blocking: the ask is deferred
+           ;; (yeah-turn--ask-later) and the decision arrives from the
+           ;; view's callback -- the synchronous ask froze the person's
+           ;; own Emacs for the whole deadline (the walk of 2026-12-18;
+           ;; paid the debt wave i163 named).  An answerer a caller named
+           ;; keeps its own contract.
            (yeah-approval-profile-answerer
             profile
-            (or answerer #'yeah-product--human-answerer))
+            (if answerer
+                person
+              (yeah-approval-async #'yeah-product--person-answerer-async)))
            budget nudges frozen))
          (buffer-name (format "*Yeah: %s*"
                               (file-name-nondirectory
