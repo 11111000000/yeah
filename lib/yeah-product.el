@@ -19,6 +19,7 @@
 (require 'yeah-delegate)
 (require 'yeah-digest)
 (require 'yeah-disciplines)
+(require 'yeah-model)
 (require 'yeah-doctor-ui)
 (require 'yeah-events)
 (require 'yeah-input)
@@ -344,7 +345,10 @@ run of 2026-12-01 read the project with the shell, and two hundred and
 eighty-two of its four hundred and eighty-one calls were reads and searches
 that the tree answers."
   (concat yeah-gptel-prelude
-          ;; The disciplines stand before the conventions of the
+          (let ((model-line (yeah-disciplines-model-line
+                             (yeah-model-default))))
+            (if model-line (format "%s\n" model-line) ""))
+	  ;; The disciplines stand before the conventions of the
           ;; project: the rules of the road the session travels come
           ;; before the map of the ground -- the check of wave i129
           ;; holds the order, and a discipline that follows the

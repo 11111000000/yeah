@@ -34,6 +34,18 @@
   :type 'integer
   :group 'yeah-context)
 
+(defcustom yeah-context-compact-buffer-fraction 0.15
+  "The share of the context budget a run keeps free before it compacts.
+The fold of the context happens while there is still room: the line the
+run compacts at sits this share below the budget, so the summary is
+written before the window is cut, not after -- the road opencode keeps
+free (a buffer of fifteen percent, at least sixteen thousand tokens)
+and the road lispm keeps free (the compaction at idle).  A fraction of
+zero restores the line at the budget itself, where the compaction
+answers an overflow that already happened."
+  :type 'number
+  :group 'yeah-context)
+
 (defconst yeah-context--default-budget 60000
   "Compatibility value for callers of the former budget constant.")
 
