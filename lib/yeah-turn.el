@@ -4332,6 +4332,19 @@ transcript and carries the prompt as it is."
           (yeah-turn-answerer turn) answerer)
     (when (eq (yeah-turn-state turn) 'idle)
       (yeah-turn--tick turn 'user-prompt))
+    ;; The ask that follows an ask closes the turn it replaces: a nudge
+    ;; re-enters the model, and the turn it abandons is not running --
+    ;; the journal must not read it as one.  The live session of
+    ;; 2026-12-19 (session-2-e97ee3) held two such turns forever, and
+    ;; the tracker of the last unclosed turn cannot even see them,
+    ;; because each new turn-start overwrites the one before it.
+    (when (> (yeah-turn-turns turn) 0)
+      (yeah-turn--write
+       turn "turn-end"
+       (yeah-turn--context turn)
+       :turn_id (format "%s-turn-%d" (yeah-turn-id turn)
+                        (yeah-turn-turns turn))
+       :state "superseded"))
     (cl-incf (yeah-turn-turns turn))
     (setf (yeah-turn-prompt turn) prompt)
     (let ((transcript (yeah-turn--transcript turn)))

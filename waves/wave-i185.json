@@ -1,0 +1,21 @@
+{
+  "id": "i185",
+  "title": "every ask closes the turn it replaces",
+  "intent": "Every ask of a run after the first -- the nudge that re-enters the model -- opened a new turn, and the turn it abandoned never ended: the journal of the live session of 2026-12-19 (session-2-e97ee3, 07:25 UTC) holds turn-1 and turn-2 opened by nudges with no turn-end of their own; only turn-3, the one that completed, ended.  A reader of that journal answers running for the dead turns forever, and the tracker of the last unclosed turn cannot even see them, because each new turn-start overwrites the one before it.  The ask that follows an ask now closes the turn it replaces: the journal gains a `turn-end' of state `superseded' for the abandoned turn before the new turn-start, and no turn of a finished run reads as running.",
+  "touches": [
+    "lib/yeah-turn.el",
+    "tests/checks/check-every-ask-closes-the-turn-it-replaces.el",
+    "tests/unit/test-yeah-turn-assisted.el"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-every-ask-closes-the-turn-it-replaces.el"
+  ],
+  "claims": [
+    "every-ask-closes-the-turn-it-replaces"
+  ],
+  "objection": "A superseded turn is a turn whose work was abandoned, not completed, and a reader must not confuse the two.  The answer: the state of the record carries the difference -- `superseded' names the turn the next ask replaced, and the final turn of the run still carries the run's own verdict (completed, failed, cancelled); the assisted test reads the completion by its state, not by its position.  The second objection: the record adds a line to every nudged run.  The answer: the line it replaces was a lie -- a turn that reads as running forever -- and an honest journal of a nudged run names both the turn that was replaced and the turn that ended.",
+  "refuted_by": "the first turn of a nudged run has no turn-end, or its state is not superseded, or the superseded record lands after the turn-start it must precede, or a finished run still answers a turn as open, or the control sed does not turn the check red; check-every-ask-closes-the-turn-it-replaces.el turns red",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "waves i183 (the kernel's) and i184 (mine) are landed in main, so 185 is the next free number.  The first red: FAIL: the first turn has no turn-end -- the empty answer of the fake transport took the real road of the live session (the nudge fired, the second ask ran, the error ended the run), and the abandoned first turn stayed open.  The fix writes the superseded turn-end before the new turn-start; the check is green, and its control sed s/(when (> (yeah-turn-turns turn) 0)/(when nil/ turns it red with the same failure.  The assisted-finish unit test learned to read the completion by its state: the journal now holds a terminal record per turn, and the first turn-end is the superseded one.  All 879 unit tests pass."
+}

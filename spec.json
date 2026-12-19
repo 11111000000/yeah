@@ -12270,6 +12270,27 @@
       "register": "fact",
       "control": "sed -i 's/if (clients > 0)/if (false)/' plugin/yeah-provider/server/service.ts",
       "waiver": null
+    },
+    {
+      "id": "every-ask-closes-the-turn-it-replaces",
+      "text": "Every ask of a run after the first -- the nudge that re-enters the model -- closes the turn it replaces: the journal gains a turn-end of state superseded for the abandoned turn before the new turn-start, and no turn of a finished run reads as running. The final turn of the run still carries the run's own verdict (completed, failed, cancelled); superseded names the turn the next ask replaced.",
+      "scope": [ "lib/yeah-turn.el" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-every-ask-closes-the-turn-it-replaces.el"
+        }
+      ],
+      "falsifier": "./scripts/dev check tests/checks/check-every-ask-closes-the-turn-it-replaces.el turns red",
+      "register": "fact",
+      "control": "sed -i 's/(when (> (yeah-turn-turns turn) 0)/(when nil/' lib/yeah-turn.el",
+      "waiver": null
     }
   ]
 }
