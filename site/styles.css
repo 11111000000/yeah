@@ -1805,3 +1805,91 @@ details.fold-group[open] > summary { margin-bottom: 1.1rem; }
   .cmp-verdict { break-inside: avoid; page-break-inside: avoid; }
   .cmp-fold[open] { display: block; }
 }
+
+/* ------------------------------------------------------------------ *
+ * *mobile* — Yeah Mobile: the hero and the download button.  The
+ * button is drawn as a large Emacs button: the raised edges of a
+ * released control, pressed while held, over the brand purple.
+ * ------------------------------------------------------------------ */
+
+.mobile-hero {
+  display: flex;
+  align-items: center;
+  gap: 1.3rem;
+}
+
+.mobile-hero__icon {
+  width: 92px;
+  height: 92px;
+  border-radius: 18px;
+  flex: none;
+  border: 1px solid var(--face-divider);
+}
+
+.mobile-hero__sub {
+  margin: 0.25rem 0 0;
+}
+
+.dl-button {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 1.5rem 0 0.6rem;
+  padding: 1.05rem 1.5rem;
+  background: #3d3d6b;
+  border-style: solid;
+  border-width: 3px;
+  border-color: #5a5a93 #23233d #23233d #5a5a93;
+  border-radius: 10px;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.dl-button:hover {
+  background: #4a4a80;
+}
+
+.dl-button:active {
+  border-color: #23233d #5a5a93 #5a5a93 #23233d;
+}
+
+.dl-button__icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 14px;
+  flex: none;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+.dl-button__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.dl-button__title {
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.dl-button__meta {
+  opacity: 0.85;
+}
+
+.dl-button__mx {
+  margin-left: auto;
+  padding-left: 1rem;
+  text-align: right;
+  opacity: 0.72;
+  white-space: nowrap;
+}
+
+.mobile-sha {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .dl-button__mx { display: none; }
+}
