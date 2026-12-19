@@ -207,6 +207,15 @@ asset and never counts a raw file), the sha256 of the artifact and a
 line in the journal of builds.  The change of the page passes the
 usual merge gate.
 
+### The changelog
+
+`CHANGELOG.md` changes in the release commit, not after it: a section
+per version, newest first, ISO dates, one bullet per user-visible
+change.  The tag message and the release notes quote the section; a
+fact is said once at the source and copied verbatim.  The mobile
+builds keep their own `CHANGELOG.md` in yeah-mobile, and the
+`*mobile*` page quotes it.
+
 The gate is one foreground runner.  `./scripts/dev gate` is `scripts/gate`; the
 gate waits for the run of the method instead of watching it.  No runner in this
 repository polls a log to find out whether a run is alive, and no runner holds a
