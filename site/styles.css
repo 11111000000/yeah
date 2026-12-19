@@ -1849,10 +1849,12 @@ details.fold-group[open] > summary { margin-bottom: 1.1rem; }
 }
 
 .dl-button:hover {
+  color: #ffffff;
   background: #4a4a80;
 }
 
 .dl-button:active {
+  color: #ffffff;
   border-color: #23233d #5a5a93 #5a5a93 #23233d;
 }
 
