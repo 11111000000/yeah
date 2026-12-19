@@ -79,6 +79,7 @@
             <li role="none"><a role="menuitem" href="journal/">Open Journal…</a></li>
             <li role="none"><a role="menuitem" href="comparisons/">Open Comparison…</a></li>
             <li role="none"><a role="menuitem" href="benchmark/">Open Benchmark…</a></li>
+            <li role="none"><a role="menuitem" href="mobile/">Open Yeah Mobile…</a></li>
             <li role="separator" class="menu__sep"></li>
             <li role="none"><a role="menuitem" href="#install">Install package…</a></li>
             <li role="separator" class="menu__sep"></li>
@@ -197,6 +198,7 @@
       <a class="tab tab--site" role="tab" href="journal/" data-buffer="*journal*" aria-selected="false"><span class="tab__name">*journal*</span></a>
       <a class="tab tab--site" role="tab" href="comparisons/" data-buffer="*compare*" aria-selected="false"><span class="tab__name">*compare*</span></a>
       <a class="tab tab--site" role="tab" href="benchmark/" data-buffer="*benchmark*" aria-selected="false"><span class="tab__name">*benchmark*</span></a>
+      <a class="tab tab--site" role="tab" href="mobile/" data-buffer="*mobile*" aria-selected="false"><span class="tab__name">*mobile*</span></a>
       <button type="button" class="tab tab--new" data-action="new-buffer" title="Switch to buffer" aria-label="Switch to buffer">+</button>
     </div>
   </div>
@@ -956,18 +958,6 @@
               <pre class="code"><code id="install-sh">emacs -Q --batch -l install/yeah-bootstrap.el</code></pre>
             </div>
 
-            <div class="snippet">
-              <div class="snippet__head">
-                <span class="snippet__prompt" aria-hidden="true">&#8629;</span>
-                <span>;; Android — Yeah Mobile</span>
-              </div>
-              <pre class="code"><code>Emacs 31.1, the POSIX tools and the agent
-in one signed APK. The first start writes
-init.el, copies the payload and opens the
-splash screen — no setup on the person's side.
-
-v0.20 &middot; arm64 &middot; <a href="https://github.com/11111000000/yeah-mobile/raw/main/artifacts/yeah-mobile-v0.20-arm64.apk">download the APK</a></code></pre>
-            </div>
           </div>
 
           <ol class="quick-start">
@@ -986,7 +976,7 @@ v0.20 &middot; arm64 &middot; <a href="https://github.com/11111000000/yeah-mobil
             <figcaption>Where it runs and who talks to it: the editing Emacs reaches the service Emacs through the bridge, and the orchestrators speak ACP or MCP to the same one. The honest limit of the wire is on the picture: on stdio a cancel cannot interrupt a running prompt — the local socket can.</figcaption>
           </figure>
 
-          <p class="note"><span class="face-comment">;;</span> The bootstrap installs the supported gptel revision and Yeah through package-vc. Report failures before treating the published-repository installation as supported.</p>
+          <p class="note"><span class="face-comment">;;</span> The bootstrap installs the supported gptel revision and Yeah through package-vc. Report failures before treating the published-repository installation as supported. On Android there is <a href="mobile/">Yeah Mobile</a> — Emacs 31.1, the POSIX tools and the agent in one APK, on the <em>*mobile*</em> tab.</p>
         </div>
 
         <div class="mode-line mode-line--inactive">
