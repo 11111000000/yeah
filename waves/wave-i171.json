@@ -7,7 +7,7 @@
     "./scripts/dev check tests/checks/check-the-debrief-detail-takes-its-default.el",
     "./scripts/dev check tests/checks/check-the-debrief-tool-writes-its-file.el"
   ],
-  "claims": [],
+  "claims": ["the-debrief-detail-takes-its-default"],
   "objection": "Silently mapping \"\" to \"human\" hides a caller's mistake.  The answer: an empty argument carries no opinion -- the same reading journal-query made for last=\"\" after its own refusal -- and a caller who misspells (\"verbose\") is still refused, by name, checked here.  The second objection: only one live refusal is evidence.  The answer: the rake of the same session paid for the pattern twice in one evening, which is the reproducible pair the live-evidence bar asks for.",
   "refuted_by": "yeah-debrief-tool with (\"\") or nil answers a user-error instead of the human report, or answers with metadata :detail not \"human\"; a made-up detail is no longer refused by name; check-the-debrief-tool-writes-its-file.el turns red",
   "made_by": "glm-5.3-flash",

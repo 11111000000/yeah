@@ -6,7 +6,7 @@
   "checks": [
     "./scripts/dev check tests/checks/check-journal-query-reads-runs-and-skips.el"
   ],
-  "claims": [],
+  "claims": ["an-open-turn-of-runs-is-named-running"],
   "objection": "A turn that died mid-flight without the exit record will now read \"running\" forever.  The answer: that journal holds a turn-orphaned or service-exit record by the kernel's own death paths (`yeah-acp--abort-live-turns' goes in before the service-exit); a journal that truly lost a turn without any death record is a defect of the writer, and \"running\" names the open question instead of inventing a death the journal does not hold.  The second objection: the check duplicates the live journal.  The answer: the live journal is append-only evidence, not a fixture; the check builds the same shape in three lines.",
   "refuted_by": "a journal whose turn has turn-start and no turn-end and no service-exit answers runs with \"no terminal record\", or a turn that the service-exit closes stops answering \"the service ended\"; the extended check turns red",
   "made_by": "glm-5.3-flash",

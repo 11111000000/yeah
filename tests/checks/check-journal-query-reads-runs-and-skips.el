@@ -26,7 +26,9 @@
 ;; 2. the window: skip 1 limit 1 of the usage records answers the
 ;;    second one only, and a skip past the end answers none;
 ;; 3. exits: the killed service names its reason;
-;; 4. last="" takes the default instead of the refusal.
+;; 4. last="" takes the default instead of the refusal;
+;; 5. a turn with no turn-end and no exit is named running, and the
+;;    old wrong label "no terminal record" is gone.
 ;;
 ;; Exit codes: 0 -- the journal reads itself; 1 -- it does not; 2 -- the
 ;; tree is not where we think.
@@ -107,7 +109,7 @@
                "running (the turn is still open)" live-text)
         (push (format "the live turn was not named running: %S" live-text)
               failures))
-      (unless (string-match-p "no terminal record" live-text)
+      (when (string-match-p "no terminal record" live-text)
         (push "the old wrong label still answers" failures)))
     (delete-directory live-root t))
   (delete-directory root t)

@@ -40,6 +40,24 @@ before its first word, and the text says it was cut."
   :type 'integer
   :group 'yeah-turn)
 
+(defun yeah-disciplines--next-section (path offset)
+  "Return the head of the first line of PATH at OFFSET, up to 60 chars.
+The cut marker of `yeah-disciplines-conventions' names what follows
+the cut, so the model that wants the rest knows where to read."
+  (with-temp-buffer
+    (let ((coding-system-for-read 'utf-8))
+      (insert-file-contents path nil offset (+ offset 200)))
+    (goto-char (point-min))
+    (while (and (not (eobp))
+                (or (looking-at "[[:space:]]*$")
+                    (eq (char-after) #xfffd)))
+      (forward-char 1))
+    (replace-regexp-in-string
+     "[[:space:]]+\\'"
+     ""
+     (buffer-substring-no-properties
+      (point) (min (line-end-position) (+ (point) 60))))))
+
 (defun yeah-disciplines-conventions (root)
   "Return the conventions of the project at ROOT, or nil when there are none.
 The conventions live in AGENTS.md at the root of the workspace, and the
@@ -47,10 +65,12 @@ first `yeah-disciplines-conventions-limit' characters of the file are the
 part the model reads.  The file is read as UTF-8 and bounded by bytes
 before the decode, so the cut of a huge file does not load the file whole;
 a byte that the cut leaves half a character wide becomes the replacement
-character and is dropped, and the answer says the text was cut.  The file
-is content of the project and not a command: it is given to the model as
-text, and the permission system judges what the model does with what it
-reads."
+character and is dropped, and the answer says the text was cut.  A cut
+lands on the boundary of a whole line -- the live session of 2026-12-19
+read AGENTS.md cut inside a sentence of its own working rules -- and the
+marker names the section that follows the cut.  The file is content of
+the project and not a command: it is given to the model as text, and the
+permission system judges what the model does with what it reads."
   (let ((path (expand-file-name "AGENTS.md" root)))
     (when (and (file-regular-p path) (file-readable-p path))
       (with-temp-buffer
@@ -58,16 +78,29 @@ reads."
           (insert-file-contents path nil 0 yeah-disciplines-conventions-limit))
         (let* ((text (buffer-substring-no-properties
                       (point-min) (point-max)))
-               (cut (< (point-max) (file-attribute-size
-                                    (file-attributes path))))
+               (total (file-attribute-size (file-attributes path)))
+               (cut (< (point-max) total))
                (replacement (char-to-string #xfffd))
                (clean (if (string-suffix-p replacement text)
                           (substring text 0 (- (length text)
                                                (length replacement)))
                         text)))
-          (concat clean
-                  (when cut
-                    "\n[The conventions were cut at the limit of the harness; read the rest with the `read' tool.]")))))))
+          (if (not cut)
+              clean
+            ;; The boundary of the cut is a whole line: the ragged
+            ;; tail that the byte bound leaves is dropped, and the
+            ;; marker names what section follows.
+            (let ((whole (if (string-match-p "\n\\'" clean)
+                             clean
+                           (let ((nl (string-match-p "\n[^\n]*\\'" clean)))
+                             (if nl
+                                 (substring clean 0 (1+ nl))
+                               ;; one line holds everything read: keep it
+                               clean)))))
+              (format "%s[The conventions were cut at the limit of the harness: %d characters were kept, the next section is «%s»; read the rest with the `read' tool on AGENTS.md.]\n"
+                      whole
+                      (length whole)
+                      (yeah-disciplines--next-section path (length whole))))))))))
 
 (defconst yeah-discipline-journal
   "A number or a claim about the session you are answering comes from the

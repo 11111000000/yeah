@@ -1,0 +1,15 @@
+{
+  "id": "i173",
+  "title": "the conventions cut lands on a line boundary and names the next section",
+  "intent": "The live session of 2026-12-19 read AGENTS.md cut by `yeah-disciplines-conventions' at 8192 characters inside a sentence of its own working rules -- the last thing the model read was half a thought, and the marker only said 'read the rest'.  The cut now drops the ragged tail and lands on the boundary of a whole line, and the marker says how many characters were kept and names the head of the first non-empty line that follows the cut.  The session ran out of its output budget mid-wave: the lib edit and the check were left uncommitted, the check carried a skip-loop pattern without the backslash-backtick anchor -- a pattern that matches every line, so the loop walked to the end of the buffer and compared the named section with an empty line.  This wave finishes the interrupted work: the anchor is in, the marker is bounded by the end of the first line, and the check compares by prefix.",
+  "touches": ["lib/yeah-disciplines.el", "tests/checks/check-the-conventions-cut-names-its-next-section.el"],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-conventions-cut-names-its-next-section.el"
+  ],
+  "claims": ["the-conventions-cut-names-its-next-section"],
+  "objection": "A 60-character pointer can name a section head that two sections share.  The answer: the pointer is not the identity of the section -- the marker names the offset of the cut and the tool `read' on AGENTS.md is the road to the rest; the pointer only tells the model the first words it will meet, and the check holds the pointer to the real line of the file.",
+  "refuted_by": "the cut keeps a ragged mid-line tail, or the marker names a section that is not the head of the first non-empty line after the kept offset; check-the-conventions-cut-names-its-next-section.el turns red",
+  "made_by": "glm-5.3-flash",
+  "allocated_by": "wave-next",
+  "note": "wave-next named 173 twice: the dead session's handoff named it at 2026-12-19 04:57 UTC (the wave file was never written), and this checkout named 173 again at 05:54 UTC -- the stub never existed, so the number was free.  The check of the small file (under the limit) stays green and unmarked."
+}
