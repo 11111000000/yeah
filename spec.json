@@ -11454,7 +11454,7 @@
       ],
       "falsifier": "the run under a transport whose callback is never called does not end failed with one error record naming the bound, or an answer of the transport does not cancel the timer, or a bound of zero arms a timer; check-a-hung-request-cannot-hang-the-run.el turns red",
       "register": "fact",
-      "control": "sed -i 's/yeah-turn-request-timeout-seconds yeah-check--bound/yeah-turn-request-timeout-seconds 0/' tests/checks/check-a-hung-request-cannot-hang-the-run.el",
+      "control": "sed -i 's/(when (and (numberp seconds) (> seconds 0))/(when (and (numberp seconds) (> seconds 0) nil)/' lib/yeah-turn.el",
       "waiver": null
     }
   ]
