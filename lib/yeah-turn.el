@@ -528,6 +528,23 @@ says so."
   :type 'integer
   :group 'yeah)
 
+(defcustom yeah-turn-request-timeout-seconds 900
+  "Seconds a request of the model may stay without any answer.
+The watchdog is armed around every call of the transport -- the first
+ask and every continuation alike -- and an answer of the transport,
+any answer, cancels it.  When it fires, the run dies the death a
+provider error gives it: an `error' record that names the bound, and
+the state `failed' -- the road of the spent quota, which does not
+retry.  The live session of 2026-12-19 (session-4-322527) held the
+proof the bound is needed: 69 requests, the last one started and
+never returned, and the deadline of the run could not fire, because
+its demand is checked between the requests of the model, and a
+request that never returns hands the kernel no tick to check it in.
+A bound of zero arms nothing: the run keeps waiting, the way the
+kernel waited before the watchdog existed."
+  :type 'integer
+  :group 'yeah)
+
 (defcustom yeah-turn-output-warning-fraction 0.8
   "The share of the budget of the output tokens that warns the model.
 The warning rides with the results of the batch that crosses the share:
@@ -4337,12 +4354,34 @@ transcript and carries the prompt as it is."
                           (max 1 (yeah-turn-turns turn))))
         (setf (yeah-turn-model-fsm turn)
               (yeah-tools-with-registry (yeah-turn-tools-registry turn)
-                (let ((yeah-model--override (yeah-turn-model-override turn)))
+                (let ((yeah-model--override (yeah-turn-model-override turn))
+                      (seconds yeah-turn-request-timeout-seconds)
+                      watchdog answered)
+                  ;; The watchdog is armed around the ask, before the
+                  ;; transport is called: a provider that never answers
+                  ;; hands the run no tick on which its deadline could be
+                  ;; checked (the live session of 2026-12-19,
+                  ;; session-4-322527).  Any answer -- any at all --
+                  ;; cancels it: an honest slow provider is not aborted.
+                  (when (and (numberp seconds) (> seconds 0))
+                    (setq watchdog
+                          (run-at-time
+                           seconds nil
+                           (lambda ()
+                             (unless (or answered (yeah-turn-done turn))
+                               (yeah-turn--fail
+                                turn
+                                (format
+                                 "provider request timed out after %d seconds"
+                                 seconds)))))))
                   (funcall transport
                            (if (and transcript (stringp prompt))
                                (concat transcript prompt)
                              asked)
                            (lambda (answer &optional info)
+                             (setq answered t)
+                             (when watchdog
+                               (cancel-timer watchdog))
                              (yeah-turn--answer turn answer answerer transport info))))))))))
 
 ;;;###autoload
