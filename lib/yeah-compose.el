@@ -226,7 +226,11 @@ only what follows it and the mention keeps its marker."
   yeah-compose--context)
 
 (defun yeah-compose-send ()
-  "Send the current prompt through its target."
+  "Send the current prompt through its target.
+A target that refuses the send leaves the draft: the prompt never
+left, the window is not locked as if it had, and the person can edit
+the text and send it again.  The window dies only after the target
+took the prompt."
   (interactive)
   (unless (derived-mode-p 'yeah-compose-mode)
     (user-error "Not in a Yeah composer"))
@@ -241,8 +245,14 @@ only what follows it and the mention keeps its marker."
           (context (yeah-compose-context)))
       (setf yeah-compose--sent t)
       (yeah-compose-history-add text)
-      (funcall target text context))
-    (kill-buffer (current-buffer))))
+      (condition-case send-error
+          (funcall target text context)
+        (error
+         ;; The prompt never left: the draft stays a draft, editable
+         ;; and resendable, and the cancel asks before discarding it.
+         (setf yeah-compose--sent nil)
+         (signal (car send-error) (cdr send-error))))
+      (kill-buffer (current-buffer)))))
 
 (defun yeah-compose-cancel ()
   "Cancel the current prompt, preserving an unsent draft after confirmation."

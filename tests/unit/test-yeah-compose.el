@@ -70,5 +70,33 @@
     (insert "plain words")
     (should-not (yeah-compose--completion-at-point))))
 
+(ert-deftest yeah-compose-a-refused-send-keeps-the-draft-editable ()
+  "A send whose target fails leaves the draft: the window is not locked.
+The prompt never left, the text stays, and the next send is allowed."
+  (let ((buffer (yeah-compose-open
+                 (lambda (_text _context)
+                   (user-error "the service is gone")))))
+    (unwind-protect
+        (with-current-buffer buffer
+          (insert "the prompt that did not go")
+          (should-error (yeah-compose-send))
+          (should-not yeah-compose--sent)
+          (should (equal (string-trim (yeah-compose-prompt))
+                         "the prompt that did not go")))
+      (when (buffer-live-p buffer)
+        (kill-buffer buffer)))))
+
+(ert-deftest yeah-compose-an-accepted-send-still-closes-the-window ()
+  "A send the target accepts closes the composer as it always did."
+  (let* ((sent nil)
+         (buffer (yeah-compose-open
+                  (lambda (text _context)
+                    (setq sent text)))))
+    (with-current-buffer buffer
+      (insert "the prompt that went")
+      (yeah-compose-send))
+    (should (equal sent "the prompt that went"))
+    (should-not (buffer-live-p buffer))))
+
 (provide 'test-yeah-compose)
 ;;; test-yeah-compose.el ends here
