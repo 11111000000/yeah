@@ -11316,6 +11316,78 @@
       "register": "fact",
       "control": "sed -i 's|:sessionUpdate \"permission_auto\"|:sessionUpdate \"permission_auto_x\"|' lib/yeah-acp.el",
       "waiver": null
+    },
+    {
+      "id": "the-debrief-detail-takes-its-default",
+      "text": "the debrief tool takes an empty, whitespace or nil detail as the default human report, and still refuses a made-up detail by name",
+      "scope": [
+        "lib/yeah-debrief.el",
+        "tests/checks/check-the-debrief-detail-takes-its-default.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-debrief-detail-takes-its-default.el"
+        }
+      ],
+      "falsifier": "debrief_text with an empty or nil detail answers the refusal 'the detail must be human or full' instead of the human report, as the live session of 2026-12-19 04:13 UTC was refused (wave i171)",
+      "register": "fact",
+      "control": "sed -i 's/(setq detail \"human\")/(setq detail detail)/' lib/yeah-debrief.el",
+      "waiver": null
+    },
+    {
+      "id": "an-open-turn-of-runs-is-named-running",
+      "text": "runs names a turn that holds no terminal and no exit as running (the turn is still open), not as a missing record, and the exit still closes every open turn",
+      "scope": [
+        "lib/yeah-journal-query.el",
+        "tests/checks/check-journal-query-reads-runs-and-skips.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-journal-query-reads-runs-and-skips.el"
+        }
+      ],
+      "falsifier": "runs answers the open turn with the old wrong label 'no terminal record', as the live session of 2026-12-19 read its own still-open turn (wave i172)",
+      "register": "fact",
+      "control": "sed -i 's/running (the turn is still open)/no terminal record/' lib/yeah-journal-query.el",
+      "waiver": null
+    },
+    {
+      "id": "the-conventions-cut-names-its-next-section",
+      "text": "the cut of the project conventions lands on the boundary of a whole line and the marker says how much was kept and names the section that follows the cut",
+      "scope": [
+        "lib/yeah-disciplines.el",
+        "tests/checks/check-the-conventions-cut-names-its-next-section.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-conventions-cut-names-its-next-section.el"
+        }
+      ],
+      "falsifier": "the cut keeps a ragged mid-line tail again, or the marker names a section that is not the head of the first non-empty line after the kept offset, as the live session of 2026-12-19 read AGENTS.md cut inside a sentence (wave i173)",
+      "register": "fact",
+      "control": "sed -i 's/(substring clean 0 (1+ nl))/(progn (substring clean 0 (1+ nl)) clean)/' lib/yeah-disciplines.el",
+      "waiver": null
     }
   ]
 }
