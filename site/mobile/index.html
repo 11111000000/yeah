@@ -142,7 +142,7 @@
       <span class="header-line__left">
         <span class="header-line__item">Yeah Mobile</span>
         <span class="header-line__sep" aria-hidden="true">·</span>
-        <span class="header-line__item">v0.20</span>
+        <span class="header-line__item">v0.21</span>
       </span>
       <span class="header-line__right">
         <span class="header-line__item">arm64 · org.yeah.mobile</span>
@@ -191,7 +191,7 @@
       <!-- ---------- download ---------- -->
       <section class="window window--shell" id="download" data-mode="Shell" data-buffer="*download*" aria-labelledby="download-title">
         <div class="window__body">
-          <p class="comment">;; Текущий билд: v0.20, собран 2026-12-19.</p>
+          <p class="comment">;; Текущий билд: v0.21, собран 2026-12-19.</p>
           <h2 id="download-title" class="headline">Загрузка</h2>
 
           <div class="install-grid">
@@ -200,14 +200,14 @@
                 <span class="snippet__prompt" aria-hidden="true">&#8629;</span>
                 <span>;; yeah-mobile v0.20</span>
               </div>
-              <pre class="code"><code>arm64 &middot; 53 MB &middot; Emacs 31.1
+<pre class="code"><code>arm64 &middot; 53 MB &middot; Emacs 31.1
 sha256:
-126257af21beb792
-b06f5d81574922c8
-9c2494b8935ee70d
-0d5e89892ca32ffe
+3778d23f0b02c2c0
+e6730fee35be1665
+94af11f60127cc83
+907e19de9f77f027
 
-<a href="https://github.com/11111000000/yeah-mobile/raw/main/artifacts/yeah-mobile-v0.20-arm64.apk">скачать APK</a></code></pre>
+<a href="https://github.com/11111000000/yeah-mobile/raw/main/artifacts/yeah-mobile-v0.21-arm64.apk">скачать APK</a></code></pre>
             </div>
 
             <div class="snippet">
@@ -242,6 +242,13 @@ b06f5d81574922c8
         <div class="window__body">
           <p class="comment">;; Журнал сборок: что менялось и почему.</p>
           <h2 id="changelog-title" class="headline">Журнал сборок</h2>
+
+          <p class="paper__meta"><strong>v0.21</strong> — 2026-12-19</p>
+          <ul>
+            <li>Splash снова несёт логотип: путь к картинке не учитывал <code>lib/</code> в раскладке payload, и вместо Y показывалась пустота.</li>
+            <li>Разделитель ходов в транскрипте — ASCII на Android: системный шрифт не знает box-drawing глиф, и строка из 64 символов рендерилась квадратами.</li>
+            <li>Доктор честнее на телефоне: каталог артефактов создаётся на старте (было UNAVAILABLE), service Emacs и cgroup памяти помечены N/A — на Android они не применяются.</li>
+          </ul>
 
           <p class="paper__meta"><strong>v0.20</strong> — 2026-12-19</p>
           <ul>
