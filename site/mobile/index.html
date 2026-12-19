@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="ru" data-theme="light">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Yeah Mobile — Emacs 31.1 для Android</title>
-<meta name="description" content="Yeah Mobile: приватная сборка Emacs 31.1 для Android с POSIX-инструментами и агентом Yeah в одном APK. Прямая загрузка v0.20, установка, журнал сборок.">
+<title>Yeah Mobile — Emacs 31.1 for Android</title>
+<meta name="description" content="Yeah Mobile: GNU Emacs 31.1 for Android with the Yeah agent, TLS and text shaping in one signed APK. Download v0.22, install steps and the build journal.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#d9d9d9">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://11111000000.github.io/yeah/mobile/">
-<meta property="og:title" content="Yeah Mobile — Emacs 31.1 для Android">
-<meta property="og:description" content="Emacs 31.1, POSIX-инструменты и агент Yeah в одном APK. Первый старт сам пишет init.el и открывает splash.">
+<meta property="og:title" content="Yeah Mobile — Emacs 31.1 for Android">
+<meta property="og:description" content="Emacs 31.1, the Yeah agent and TLS in one APK. The first start writes init.el and opens the splash.">
 <meta property="og:image" content="https://11111000000.github.io/yeah/assets/og.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -89,7 +89,6 @@
             <li role="none"><a role="menuitem" href="../benchmark/">*benchmark*</a></li>
             <li role="separator" class="menu__sep"></li>
             <li role="none"><a role="menuitem" href="#mobile">*mobile*</a></li>
-            <li role="none"><a role="menuitem" href="#download">*download*</a></li>
             <li role="none"><a role="menuitem" href="#changelog">*changelog*</a></li>
             <li role="separator" class="menu__sep"></li>
             <li role="none"><button type="button" role="menuitem" data-action="next-buffer">Next Buffer</button></li>
@@ -131,7 +130,6 @@
   <div class="tab-line" role="tablist" aria-label="Windows of this page">
     <div class="tab-line__tabs">
       <a class="tab" role="tab" href="#mobile" data-target="#mobile" data-buffer="*mobile*" aria-selected="true"><span class="tab__name">*mobile*</span></a>
-      <a class="tab" role="tab" href="#download" data-target="#download" data-buffer="*download*" aria-selected="false"><span class="tab__name">*download*</span></a>
       <a class="tab" role="tab" href="#changelog" data-target="#changelog" data-buffer="*changelog*" aria-selected="false"><span class="tab__name">*changelog*</span></a>
     </div>
   </div>
@@ -157,28 +155,51 @@
     <div class="buffer__content">
       <span id="top" class="anchor"></span>
 
-      <!-- ---------- what it is ---------- -->
+      <!-- ---------- hero: the icon, the name and the download ---------- -->
       <section class="window window--org" id="mobile" data-mode="Org" data-buffer="*mobile*" aria-labelledby="mobile-title">
         <div class="window__body">
-          <p class="comment">;; Emacs 31.1, POSIX-инструменты и агент — в одном APK.</p>
-          <h1 id="mobile-title" class="headline">Yeah Mobile</h1>
+          <p class="comment">;; Emacs 31.1, the Yeah agent and TLS — in one APK.</p>
+
+          <div class="mobile-hero">
+            <img class="mobile-hero__icon" src="icon.png" alt="The Yeah Mobile application icon: the Y mark over the brand purple.">
+            <div>
+              <h1 id="mobile-title" class="headline">Yeah Mobile</h1>
+              <p class="mobile-hero__sub">GNU Emacs 31.1 for Android · v0.22 · arm64</p>
+            </div>
+          </div>
+
+          <a class="dl-button" href="https://github.com/11111000000/yeah-mobile/raw/main/artifacts/yeah-mobile-v0.22-arm64.apk">
+            <img class="dl-button__icon" src="icon.png" alt="">
+            <span class="dl-button__text">
+              <span class="dl-button__title">Download for Android</span>
+              <span class="dl-button__meta">v0.22 · arm64 · 58 MB · signed APK</span>
+            </span>
+            <span class="dl-button__mx" aria-hidden="true">M-x yeah-download</span>
+          </a>
+
+          <p class="mobile-sha">sha256 <code>cf11ff9457be0a6a5b6c07ace45ec73bf3efb9024eee61ee6dcd253440afb409</code></p>
 
           <p class="lead lead--wide">
-            Приватная сборка Emacs для Android: ядро Emacs 31.1 (arm64) с нативным
-            Android-портом, пакет POSIX-инструментов и агент Yeah, предустановленный
-            вместе с gptel. Сборки делаются локально, из отдельного репозитория
-            <a href="https://github.com/11111000000/yeah-mobile" rel="noopener">yeah-mobile</a>,
-            и публикуются как артефакты; эта страница держит прямые ссылки на
-            текущий билд.
+            A private distribution of Emacs for Android: the kernel of
+            Emacs 31.1 with native TLS (GnuTLS), HarfBuzz text shaping and
+            the Yeah agent preinstalled together with gptel. Builds are
+            made locally from the separate
+            <a href="https://github.com/11111000000/yeah-mobile" rel="noopener">yeah-mobile</a>
+            repository and published as artifacts; this page holds the
+            current one.
           </p>
 
           <ol class="quick-start">
-            <li><span>1</span><p>Первый старт сам устраивает дом: bootstrap создаёт <code>~/.emacs.d/init.el</code>, копирует payload и открывает splash.</p></li>
-            <li><span>2</span><p>Ключ агента живёт в <code>settings.el</code>; кнопка «Открыть настройки» появляется сама, пока ключ не заполнен.</p></li>
-            <li><span>3</span><p>Touch-слой и splash входят в каждую сборку: пайплайн проверяет их перед подписью.</p></li>
+            <li><span>1</span><p>Tap the button above; Android asks to allow installs from the browser — allow once.</p></li>
+            <li><span>2</span><p>Install over any previous build: the session data and the agent key survive.</p></li>
+            <li><span>3</span><p>The first start writes <code>~/.emacs.d/init.el</code>, copies the payload and opens the splash with the logo.</p></li>
+            <li><span>4</span><p>The agent key lives in <code>settings.el</code>; the «Open settings» button appears until the key is filled.</p></li>
           </ol>
 
-          <p class="note"><span class="face-comment">;;</span> Пакет <code>org.yeah.mobile</code>; обновление ставится поверх предыдущей версии без потери данных.</p>
+          <p class="note"><span class="face-comment">;;</span> Package <code>org.yeah.mobile</code>. All builds live in
+            the <a href="https://github.com/11111000000/yeah-mobile/tree/main/artifacts" rel="noopener">artifacts</a>
+            of the repository; the build is reproducible:
+            <code>nix develop -c ./scripts/build-yeah-mobile.sh</code>.</p>
         </div>
 
         <div class="mode-line mode-line--inactive">
@@ -188,94 +209,42 @@
         </div>
       </section>
 
-      <!-- ---------- download ---------- -->
-      <section class="window window--shell" id="download" data-mode="Shell" data-buffer="*download*" aria-labelledby="download-title">
-        <div class="window__body">
-          <p class="comment">;; Текущий билд: v0.22, собран 2026-12-19.</p>
-          <h2 id="download-title" class="headline">Загрузка</h2>
-
-          <div class="install-grid">
-            <div class="snippet">
-              <div class="snippet__head">
-                <span class="snippet__prompt" aria-hidden="true">&#8629;</span>
-                <span>;; yeah-mobile v0.20</span>
-              </div>
-<pre class="code"><code>arm64 &middot; 58 MB &middot; Emacs 31.1
-sha256:
-cf11ff9457be0a6a
-5b6c07ace45ec73b
-f3efb9024eee61ee
-6dcd253440afb409
-
-<a href="https://github.com/11111000000/yeah-mobile/raw/main/artifacts/yeah-mobile-v0.22-arm64.apk">скачать APK</a></code></pre>
-            </div>
-
-            <div class="snippet">
-              <div class="snippet__head">
-                <span class="snippet__prompt" aria-hidden="true">$</span>
-                <span>;; установка</span>
-              </div>
-              <pre class="code"><code>1. Скачайте APK на телефон.
-2. Разрешите установку из источника.
-3. Установите поверх старой версии —
-   данные и ключ сохранятся.
-4. Откройте Yeah Mobile: первый старт
-   займёт пару секунд и покажет splash.</code></pre>
-            </div>
-          </div>
-
-          <p class="note"><span class="face-comment">;;</span> Все сборки лежат в
-            <a href="https://github.com/11111000000/yeah-mobile/tree/main/artifacts" rel="noopener">artifacts/</a>
-            репозитория; v0.20 исправляет падение первого старта —
-            <a href="#changelog">подробности в *changelog*</a>.</p>
-        </div>
-
-        <div class="mode-line mode-line--inactive">
-          <span class="mode-line__name">*download*</span>
-          <span>All</span>
-          <span>Shell</span>
-        </div>
-      </section>
-
       <!-- ---------- changelog ---------- -->
       <section class="window window--org" id="changelog" data-mode="Org" data-buffer="*changelog*" aria-labelledby="changelog-title">
         <div class="window__body">
-          <p class="comment">;; Журнал сборок: что менялось и почему.</p>
-          <h2 id="changelog-title" class="headline">Журнал сборок</h2>
+          <p class="comment">;; The journal of builds: what changed and why.</p>
+          <h2 id="changelog-title" class="headline">The journal of builds</h2>
 
           <p class="paper__meta"><strong>v0.22</strong> — 2026-12-19</p>
           <ul>
-            <li>Полноценный TLS внутри Emacs: GnuTLS 3.8.5 с gmp, nettle, tasn1 и p11-kit собраны в пакет через ndk-build — https-запросы к API теперь доходят.</li>
-            <li>HarfBuzz 7.1 — качественное формирование текста; libpng, libjpeg-turbo, giflib и libxml2 — картинки и html в сборке.</li>
-            <li>Шрифты: JetBrains Mono (буфер) и Inter (интерфейс) в пакете, свободные OFL-лицензии, полная кириллица.</li>
+            <li>Full TLS inside Emacs: GnuTLS 3.8.5 with gmp, nettle, tasn1 and p11-kit is built into the package through ndk-build — https requests to the API now arrive.</li>
+            <li>HarfBuzz 7.1 — proper text shaping; libpng, libjpeg-turbo, giflib and libxml2 join the build for images and html.</li>
+            <li>Fonts: JetBrains Mono (buffers) and Inter (interface) ship in the package under the OFL, with full Cyrillic.</li>
           </ul>
 
           <p class="paper__meta"><strong>v0.21</strong> — 2026-12-19</p>
           <ul>
-            <li>Splash снова несёт логотип: путь к картинке не учитывал <code>lib/</code> в раскладке payload, и вместо Y показывалась пустота.</li>
-            <li>Разделитель ходов в транскрипте — ASCII на Android: системный шрифт не знает box-drawing глиф, и строка из 64 символов рендерилась квадратами.</li>
-            <li>Доктор честнее на телефоне: каталог артефактов создаётся на старте (было UNAVAILABLE), service Emacs и cgroup памяти помечены N/A — на Android они не применяются.</li>
+            <li>The splash carries the logo again: the image path missed the <code>lib/</code> of the payload layout, and the Y rendered as blank.</li>
+            <li>The turn rule of the transcript is ASCII on Android: the system font lacks the box-drawing glyph, and a line of tofu is not a rule.</li>
+            <li>The doctor is honest on the phone: the artifacts directory is created at start (was UNAVAILABLE), the service Emacs and the memory cgroup are N/A on Android.</li>
           </ul>
 
           <p class="paper__meta"><strong>v0.20</strong> — 2026-12-19</p>
           <ul>
-            <li>Исправлено падение первого старта «End of file during parsing»: в <code>yeah-product.el</code> возвращены четыре потерянные закрывающие скобки, а генерируемый <code>init.el</code> снова сбалансирован.</li>
-            <li>Ошибка была на всех предыдущих версиях; локальное воспроизведение и проверка — в репозитории yeah-mobile.</li>
+            <li>The first start no longer dies with «End of file during parsing»: four lost closing parens restored in <code>yeah-product.el</code>, and the generated <code>init.el</code> is balanced again.</li>
           </ul>
 
           <p class="paper__meta"><strong>v0.16</strong> — 2026-12-18</p>
           <ul>
-            <li>Splash gate: каждая сборка несёт splash-экран; проверка входит в пайплайн и ломает сборку при потере.</li>
+            <li>The splash gate: every build carries the splash screen, and the check breaks the pipeline when it is lost.</li>
           </ul>
 
           <p class="paper__meta"><strong>v0.14</strong> — 2026-12-17</p>
           <ul>
-            <li>Touch UI layer в пакете; далее v0.15–0.16 донесли splash до подписанного APK.</li>
+            <li>The touch UI layer in the package; v0.15–0.16 carried the splash through to the signed APK.</li>
           </ul>
 
-          <p class="note"><span class="face-comment">;;</span> Сборка воспроизводимая:
-            <code>nix develop -c ./scripts/build-yeah-mobile.sh</code>.
-            <a href="../">Назад на сайт.</a></p>
+          <p class="note"><span class="face-comment">;;</span> <a href="../">Back to the site.</a></p>
         </div>
 
         <div class="mode-line mode-line--inactive">
