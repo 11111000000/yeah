@@ -263,7 +263,13 @@ paid twenty-one python heredocs for."
                                        :terminal
                                        (or (plist-get record :state) "ended"))))
                ("service-exit"
-                (setq entry (plist-put entry :terminal "the service ended"))))
+                (setq entry (plist-put entry :terminal "the service ended")))
+               ("turn-orphaned"
+                (setq entry
+                      (plist-put entry
+                                 :terminal
+                                 (or (plist-get record :reason)
+                                     "the turn was orphaned")))))
              (when (and service-ended
                         (null (plist-get entry :terminal)))
                (setq entry (plist-put entry :terminal "the service ended")))
