@@ -1,0 +1,16 @@
+{
+  "id": "i171",
+  "title": "the debrief takes the empty detail as the default, not a refusal",
+  "intent": "The live session of 2026-12-19 04:13 UTC called debrief_text with (\"\"), meaning \"the report\", and was refused with \"the detail must be human or full\" -- while the same session read journal-query, whose rake already takes last=\"\" as the default (wave i169 road).  Two tools of one session disagreed about what an empty argument means.  The fix: an empty, whitespace or nil detail is the default \"human\"; a detail that names something else is still a user-error, by name.  The check carries the same control shape as the rake of journal-query.",
+  "touches": ["lib/yeah-debrief.el", "tests/checks/check-the-debrief-detail-takes-its-default.el"],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-debrief-detail-takes-its-default.el",
+    "./scripts/dev check tests/checks/check-the-debrief-tool-writes-its-file.el"
+  ],
+  "claims": [],
+  "objection": "Silently mapping \"\" to \"human\" hides a caller's mistake.  The answer: an empty argument carries no opinion -- the same reading journal-query made for last=\"\" after its own refusal -- and a caller who misspells (\"verbose\") is still refused, by name, checked here.  The second objection: only one live refusal is evidence.  The answer: the rake of the same session paid for the pattern twice in one evening, which is the reproducible pair the live-evidence bar asks for.",
+  "refuted_by": "yeah-debrief-tool with (\"\") or nil answers a user-error instead of the human report, or answers with metadata :detail not \"human\"; a made-up detail is no longer refused by name; check-the-debrief-tool-writes-its-file.el turns red",
+  "made_by": "glm-5.3-flash",
+  "allocated_by": "wave-next",
+  "note": "wave-next named 171 in this checkout; the check of the promise of the file (i-debrief-file road) stays green under the new default"
+}

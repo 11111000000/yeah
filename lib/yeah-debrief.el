@@ -406,7 +406,16 @@ tool `debrief_text'."
   "Answer the run with the debrief at DETAIL.
 The tool is the road of the model: it reads the same report the
 person copies, so there are not two truths about one evening."
-  (when (and detail (not (member detail '("human" "full"))))
+  ;; The empty string and nil are the default, not a refusal: the
+  ;; model that calls with (""), as the live session of 2026-12-19
+  ;; 04:13 UTC did, asked for the report and was refused for a value
+  ;; that carries no opinion.  A detail that names something else is
+  ;; still a user-error, by name.
+  (when (or (null detail)
+            (and (stringp detail)
+                 (string-match-p "\\`[[:space:]]*\\'" detail)))
+    (setq detail "human"))
+  (unless (member detail '("human" "full"))
     (signal 'user-error
             (list "debrief_text: the detail must be human or full")))
   ;; The report the tool returns is the same text the person reads,
