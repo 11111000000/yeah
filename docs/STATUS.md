@@ -94,6 +94,22 @@ reading is still open is decided by `docs/PLAN.md` §17.1 (the
   model from now on).  Commands: python over the journals' fields
   type=nudge and type=request-started, 2026-12-16 16:35-16:40 UTC and
   2026-12-17 03:06-03:26 UTC.
+- The live driver now carries the session prompt it measures, and the
+  fast path is met against the world (2026-12-19, 04:13-04:15 UTC,
+  zai_3/glm-5.3-flash, api.z.ai): the driver of
+  `tests/live/live-answer-delivery.el` binds the system prompt a real
+  session hears (the prelude, the name of the model and the
+  disciplines, wave i160), and three runs answered completed with
+  one request each -- requests=1, nudges=0, own-words=1 -- against
+  the one nudge a run of the prelude-only driver paid on 2026-12-17:
+  the contract of the fast path (one round-trip, zero nudges) holds
+  on the live driver.  The controlled A/B of the model line alone
+  (the sed that empties `yeah-disciplines-model-line`, three runs a
+  side) found no difference on this metric: both sides answered
+  completed with requests=1 and nudges=0 -- the line neither helps
+  nor hurts the delivery of glm-5.3-flash on this question, and the
+  honest number is zero lift.  Command: the driver, three runs a
+  side, the logs `/tmp/opencode/live-ab-{t,c}[123].log`.
 - The provider of the agent road is zai_3 on the OpenAI-compatible
   endpoint `/api/paas/v4/chat/completions` (2026-12-18, the merge
   8bee092, wave: `plugin/yeah-provider` -- `index.server.ts`,

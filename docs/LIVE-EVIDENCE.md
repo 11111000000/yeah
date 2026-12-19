@@ -5200,3 +5200,72 @@ excess of 3 and the stale AGENTS block demand is the ordinary
 method work -- `mathc run --changed` for the one stale claim,
 `mathc install` for the block, and the archive-or-split decision
 of `mathc next` -- not a defect report against the kernel.
+## The live A/B of the model line, and the fast path of the session prompt (2026-12-19)
+
+The wave i160 put the name of the model into the session prompt on the
+strength of pi's finding (models that are not named reason more on
+agent turns) and Yeah's own raw-thought shapes.  The plan of 2026-12-19
+asked for the live A/B before the next features ride.  The instrument
+first closed its own gap: the live driver of the delivery metric ran
+on the prelude alone, while the sessions it claims to measure run on
+the prelude, the model line and the disciplines -- the driver now binds
+`yeah-live--system-prompt` (the prelude, the model line of wave i160,
+the disciplines of wave i153), and its summary line names the host, the
+model and the round-trips (`requests=`) beside the nudges it already
+named.
+
+The arms (zai_3/glm-5.3-flash over api.z.ai, the default responses
+endpoint, three runs a side, the same Russian question as the metric of
+2026-12-17, 04:13-04:15 UTC):
+
+- **Treatment -- the tree as it stands (the model line rides):** three
+  runs, all completed, `requests=1 own-words=1 delivered=0 finishes=1
+  nudges=0` -- one round-trip, zero guard demands, the model's own
+  words on the message channel.
+- **Control -- the model line emptied** (the sed that turns
+  `yeah-disciplines-model-line` into `(when nil ...)`, everything else
+  the same): three runs, all completed, the same numbers --
+  `requests=1 own-words=1 delivered=0 finishes=1 nudges=0`.
+
+Two honest readings:
+
+1. **The model line has zero lift on this metric.**  With n=3 a side
+   and a question glm-5.3-flash answers easily, naming the model
+   changed nothing: the delivery was one round-trip and zero nudges
+   both ways.  The line stays (it is free, the pi rationale concerns
+   models that overthink, and the claim's control still bites), but
+   the effect on THIS driver is zero, and the number is published as
+   zero.
+2. **The fast path is met against the world.**  The prelude-only
+   driver of 2026-12-17 paid one nudge a run (the ladder's refusal
+   round); the driver that carries the real session prompt pays none:
+   the contract of `feat/fast-path-contract` -- a correct first answer
+   costs one round-trip and zero nudges -- holds live.  The
+   improvement belongs to the disciplines and the fast-path chain
+   (i153, i160, the waves of the delivery), not to the model line
+   alone; the comparison against the 2026-12-17 baseline crosses a
+   driver change, and says so here.
+
+What was run:
+
+```sh
+# treatment (the tree as it stands), three times
+YEAH_TEST_KEY="$ZAI3_API_KEY" YEAH_TEST_HOST=api.z.ai \
+YEAH_TEST_MODEL=glm-5.3-flash emacs -Q --batch -L lib \
+  -L ~/.emacs.d/elpa/gptel-20261104.2111 \
+  -l tests/live/live-answer-delivery.el
+# EXIT=0, "host=api.z.ai model=glm-5.3-flash state=completed requests=1
+#  own-words=1 delivered=0 finishes=1 nudges=0"  (3/3)
+
+# control (the model line emptied), three times
+sed -i 's/(when (and (stringp model) (not (string-empty-p model)))/(when nil/' \
+  lib/yeah-disciplines.el
+# ... the same driver runs, then the sed is reverted
+# EXIT=0, the same summary line (3/3)
+```
+
+The stale-shell trap of 2026-12-17 was present and disarmed: the shell
+of the agent carried `YEAH_TEST_HOST=api.minimax.io` and
+`YEAH_TEST_MODEL=MiniMax-M3.1-Flash`, and every invocation above
+overrides both -- the summary line of the driver names the host and
+the model it actually ran, per the lesson of that day.

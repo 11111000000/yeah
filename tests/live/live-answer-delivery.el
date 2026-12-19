@@ -33,9 +33,21 @@
 (require 'gptel-openai)
 (require 'gptel-openai-responses nil t)
 (require 'yeah-control)
+(require 'yeah-disciplines)
 (require 'yeah-gptel)
 (require 'yeah-session)
 (require 'yeah-turn)
+
+(defun yeah-live--system-prompt (model)
+  "Return the system prompt a real session of MODEL hears.
+The driver measures the delivery of the answer of a real session, and a
+real session hears the prelude, the name of its model (wave i160) and
+the disciplines (wave i153): a metric that runs on the prelude alone
+measures a session nobody runs."
+  (concat yeah-gptel-prelude
+          (let ((line (yeah-disciplines-model-line model)))
+            (if line (format "\n%s\n" line) ""))
+          (format "\n%s\n" (yeah-disciplines-text))))
 
 (defun yeah-live--wait (turn &optional timeout)
   "Wait for TURN to reach a terminal state and return that state."
@@ -100,7 +112,8 @@
              (yeah-gptel-request
               prompt
               (lambda (response &optional info)
-                (funcall callback response info))))
+                (funcall callback response info))
+              :system (yeah-live--system-prompt model)))
            nil nil 3))
     (yeah-control-ask
      control
@@ -116,11 +129,13 @@
            (delivered (yeah-live--delivered-words records))
            (finishes (yeah-live--records-of-type records "finish"))
            (nudges (yeah-live--records-of-type records "nudge"))
+           (requests (length (yeah-live--records-of-type records
+                                                   "request-started")))
            (summary (and finishes
                          (plist-get (car (last finishes)) :summary)))
            (failure nil))
-      (message "live answer: state=%S own-words=%d delivered=%d finishes=%d nudges=%d"
-               state (length own) (length delivered)
+      (message "live answer: host=%s model=%s state=%S requests=%d own-words=%d delivered=%d finishes=%d nudges=%d"
+               host model state requests (length own) (length delivered)
                (length finishes) (length nudges))
       (when delivered
         (message "live answer: the kernel delivered %d character(s) of the final thinking"

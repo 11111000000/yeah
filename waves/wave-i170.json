@@ -1,0 +1,18 @@
+{
+  "id": "i170",
+  "title": "the live driver carries the session prompt, and the model line is measured live: zero lift, the fast path holds",
+  "intent": "The wave i160 put the name of the model into the session prompt on the strength of pi's finding, and the plan of 2026-12-19 asked for the live A/B before the next features ride.  The driver of the delivery metric closed its own gap first: it ran on the prelude alone while the sessions it claims to measure run on the prelude, the model line and the disciplines -- it now binds the system prompt of a real session and names the host, the model and the round-trips in its summary.  The A/B ran three runs a side on zai_3/glm-5.3-flash: the model line has zero lift on this metric (both arms completed with requests=1 and nudges=0), and the driver that carries the session prompt meets the fast path against the world -- one round-trip, zero guard demands, against the one nudge a run of the prelude-only driver of 2026-12-17 paid.",
+  "touches": ["tests/live/live-answer-delivery.el", "docs/LIVE-EVIDENCE.md", "docs/STATUS.md"],
+  "checks": [
+    "YEAH_TEST_KEY=$ZAI3_API_KEY YEAH_TEST_HOST=api.z.ai YEAH_TEST_MODEL=glm-5.3-flash emacs -Q --batch -L lib -L ~/.emacs.d/elpa/gptel-20261104.2111 -l tests/live/live-answer-delivery.el",
+    "./scripts/dev check tests/checks/check-the-prompt-names-the-model-and-the-plan.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev gate-fast --limit 900"
+  ],
+  "claims": [],
+  "objection": "The A/B is three runs a side on one easy question, and a null result proves little.  The answer: it is published as what it is -- zero lift on this metric, not evidence the line is useless; the line is free, the claim's control bites, and the pi rationale concerns models that overthink, which glm-5.3-flash does not do on this question.  The second objection: the comparison against the 2026-12-17 baseline crosses a driver change (the prelude-only driver versus the session-prompt driver), so the improvement is not a clean causal pair.  The answer: the LIVE-EVIDENCE section says so in words -- the fast-path reading is attributed to the disciplines and the delivery chain, not to the model line, and the model line is judged only by the controlled pair that isolates it.",
+  "refuted_by": "the driver of the delivery metric runs on the prelude alone, or the summary line hides the host, the model or the round-trips; the A/B numbers of LIVE-EVIDENCE are not the numbers the logs hold",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "the wave-next of this checkout named 169; the parallel WIP 237914a already carries i169 in its message and its check, so this wave took the next free number, 170, to avoid the collision the allocator cannot see across checkouts"
+}
