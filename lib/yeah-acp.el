@@ -406,6 +406,18 @@ the kernel use for it."
 
 ;;;; Asking the client
 
+(defcustom yeah-acp-permission-timeout-seconds 600
+  "Seconds a permission question may wait for the client.
+The question rides the wire and the turn holds still until the client
+answers -- and a client that died mid-answer holds the turn forever:
+the clientless session of 2026-12-19 asked at 07:03:21 UTC and no
+answer ever came.  When the bound passes, the question is denied by
+the timeout -- denied, never allowed: an unanswered question permits
+nothing.  A value of zero or less arms nothing, and the ask waits the
+way it waited before the timeout existed."
+  :type 'integer
+  :group 'yeah-acp)
+
 (defun yeah-acp--ask-client (session-id output request)
   "Ask the client of SESSION-ID about REQUEST and return the deferral.
 OUTPUT carries the question to the client over the wire.
@@ -440,11 +452,49 @@ and may be remembered."
 		                   :workspace workspace
 		                   :workspace-shell workspace-shell)
 	             yeah-acp--pending-permissions)
+    ;; The watchdog of the question: a client that never answers must
+    ;; not hold the turn forever (the clientless session of
+    ;; 2026-12-19 asked at 07:03:21 UTC and hung until its process
+    ;; was killed).  The seconds are captured at arm time, so the
+    ;; denial names the bound that was armed, whatever the variable
+    ;; reads when the timer fires.
+    (let ((bound yeah-acp-permission-timeout-seconds))
+      (when (> bound 0)
+        (puthash request-id
+                 (plist-put (gethash request-id yeah-acp--pending-permissions)
+                            :timer
+                            (run-at-time
+                             bound nil
+                             (lambda ()
+                               (yeah-acp--deny-by-timeout
+                                request-id
+                                (format "no client answered within %d seconds; denied by the permission timeout"
+                                        bound)))))
+                 yeah-acp--pending-permissions)))
     (funcall output (json-serialize
                      (list :jsonrpc "2.0" :id request-id
                            :method "session/request_permission"
                            :params params)))
     (list :defer request-id)))
+
+(defun yeah-acp--deny-by-timeout (request-id reason)
+  "Deny the pending question REQUEST-ID that nobody answered in time.
+REASON names the bound for the model.  The denial travels the same
+road the client's refusal travels -- it is never remembered as a
+rule, because nothing was permitted -- and a client answer that
+arrives after the denial finds the table without its id and is
+dropped quietly."
+  (when-let* ((question (gethash request-id yeah-acp--pending-permissions)))
+    (remhash request-id yeah-acp--pending-permissions)
+    (let ((decision (list :effect :deny
+                          :reply :reject
+                          :timeout t
+                          :reason reason)))
+      (when-let* ((timer (plist-get question :timer)))
+        (cancel-timer timer))
+      (when-let* ((turn (yeah-acp--turn-waiting-for
+                         (plist-get question :session-id) request-id)))
+        (yeah-turn-resume-permission turn request-id decision)))))
 
 (defconst yeah-acp--carrier 'session
   "The carrier of the rules an ACP session writes: the rules of this session.
@@ -2254,6 +2304,8 @@ non-nil when it was a response."
     (when (and id (null (plist-get message :method)))
       (when-let* ((question (gethash id yeah-acp--pending-permissions)))
         (remhash id yeah-acp--pending-permissions)
+        (when-let* ((timer (plist-get question :timer)))
+          (cancel-timer timer))
         (let* ((decision (yeah-acp--permission-decision message))
                (scoped (yeah-approval-scope-decision
                         decision yeah-acp--carrier)))
