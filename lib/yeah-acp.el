@@ -1663,6 +1663,78 @@ measure of a run that works too long."
   :type 'integer
   :group 'yeah-acp)
 
+(defcustom yeah-acp-orphan-sweep-min-idle-seconds 3600
+  "Seconds of quiet after which a start sweeps an open turn.
+A service that starts sweeps the journals of its project: a turn whose
+journal carries no `turn-end' and whose file has not been written for
+this long is the turn of a service that died -- a live service writes
+every turn tick, so hours of quiet over an attached placement mean the
+owner is gone.  The start appends a `turn-orphaned' record to such a
+journal, so the reader does not read a dead turn as a running one.  A
+value of zero or less disables the sweep."
+  :type 'number
+  :group 'yeah-acp)
+
+(defun yeah-acp--sweep-orphaned-turns (&optional root)
+  "Mark the open turns of the journals of ROOT that went quiet.
+ROOT defaults to the sessions of `default-directory'.  For every
+journal whose file has been quiet for more than
+`yeah-acp-orphan-sweep-min-idle-seconds' and whose last turn carries
+no `turn-end', the sweep appends a `turn-orphaned' record: a live
+service writes every turn tick, so hours of quiet mean the owner is
+gone, and the reader must not read the dead turn as a running one.
+A journal whose last record is already terminal needs no word.  The
+sweep is idempotent: a journal it has marked ends with
+`turn-orphaned', which is terminal, and no second start writes
+again.  Returns the list of the journals it marked."
+  (when (and (numberp yeah-acp-orphan-sweep-min-idle-seconds)
+             (> yeah-acp-orphan-sweep-min-idle-seconds 0))
+    (let* ((base (expand-file-name (or root default-directory)))
+           (dir (ignore-errors
+                  (expand-file-name
+                   "sessions"
+                   (yeah-product-session-root base))))
+           (marked nil))
+      (when (and dir (file-directory-p dir))
+        (dolist (file (directory-files dir t "\\.jsonl\\'"))
+          (condition-case nil
+              (let ((quiet-for (- (float-time)
+                                  (float-time
+                                   (file-attribute-modification-time
+                                    (file-attributes file))))))
+                (when (> quiet-for yeah-acp-orphan-sweep-min-idle-seconds)
+                  (let* ((coding-system-for-read 'utf-8)
+                         (text (with-temp-buffer
+                                 (insert-file-contents file)
+                                 (buffer-string)))
+                         (lines (split-string text "\n" t))
+                         (last (and lines (car (last lines))))
+                         (record (and last (yeah-session--parse-line last)))
+                         (type (and record (plist-get record :type))))
+                    (when (and type
+                               (not (member type
+                                            yeah-session--terminal-types)))
+                      (yeah-session--write-line
+                       file
+                       (yeah-session--serialize
+                        (list :type "turn-orphaned"
+                              :id (1+ (or (plist-get record :id) 0))
+                              :session_id (file-name-base file)
+                              :schema_version 1
+                              :timestamp
+                              (format-time-string "%Y-%m-%dT%H:%M:%S%z")
+                              :turn_id
+                              (or (yeah-session--last-unclosed-turn lines)
+                                  "unknown")
+                              :last-type type
+                              :last-ts (plist-get record :timestamp)
+                              :reason
+                              "orphaned: the service that owned this turn \
+died; recorded by the sweep of the next service on start")))
+                      (push file marked)))))
+            (error nil))))
+      (nreverse marked))))
+
 (defun yeah-acp--frozen ()
   "Return the frozen configuration of a prompt that arrives over ACP."
   (when (and (numberp yeah-acp-default-deadline-seconds)
@@ -2468,6 +2540,7 @@ ended -- when its last session is closed."
         ;; kernel journal was the id nobody could correlate.
         yeah-acp--client-id (getenv "YEAH_ACP_CLIENT_ID"))
   (yeah-session-sweep-orphaned)
+  (yeah-acp--sweep-orphaned-turns)
   (let* ((life (or life (yeah-life-inherited-path)))
          (watch (and life (yeah-life-socket-connect life))))
     (when (and life (null watch))

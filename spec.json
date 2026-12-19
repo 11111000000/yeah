@@ -11456,6 +11456,27 @@
       "register": "fact",
       "control": "sed -i 's/(when (and (numberp seconds) (> seconds 0))/(when (and (numberp seconds) (> seconds 0) nil)/' lib/yeah-turn.el",
       "waiver": null
+    },
+    {
+      "id": "the-next-service-sweeps-orphaned-turns",
+      "text": "The start of the next ACP service sweeps the open turns of the dead ones: yeah-acp-serve-socket calls yeah-acp--sweep-orphaned-turns before it binds its socket, and a journal whose last record is not terminal and whose file has been quiet for more than yeah-acp-orphan-sweep-min-idle-seconds (3600 by default, zero disables) gains one terminal turn-orphaned record naming the turn_id, the last record and the reason -- so no reader reads the turn of a dead service as one still running. The sweep is idempotent (the record it writes is terminal) and spares the fresh journals (quiet under the bound).",
+      "scope": [ "lib/yeah-acp.el", "lib/yeah-journal-query.el" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-next-service-sweeps-orphaned-turns.el"
+        }
+      ],
+      "falsifier": "./scripts/dev check tests/checks/check-the-next-service-sweeps-orphaned-turns.el turns red",
+      "register": "fact",
+      "control": "sed -i 's|^  (yeah-acp--sweep-orphaned-turns)$|  ;; control: sweep disabled|' lib/yeah-acp.el",
+      "waiver": null
     }
   ]
 }
