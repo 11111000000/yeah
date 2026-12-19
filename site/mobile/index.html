@@ -142,7 +142,7 @@
       <span class="header-line__left">
         <span class="header-line__item">Yeah Mobile</span>
         <span class="header-line__sep" aria-hidden="true">·</span>
-        <span class="header-line__item">v0.21</span>
+        <span class="header-line__item">v0.22</span>
       </span>
       <span class="header-line__right">
         <span class="header-line__item">arm64 · org.yeah.mobile</span>
@@ -191,7 +191,7 @@
       <!-- ---------- download ---------- -->
       <section class="window window--shell" id="download" data-mode="Shell" data-buffer="*download*" aria-labelledby="download-title">
         <div class="window__body">
-          <p class="comment">;; Текущий билд: v0.21, собран 2026-12-19.</p>
+          <p class="comment">;; Текущий билд: v0.22, собран 2026-12-19.</p>
           <h2 id="download-title" class="headline">Загрузка</h2>
 
           <div class="install-grid">
@@ -200,14 +200,14 @@
                 <span class="snippet__prompt" aria-hidden="true">&#8629;</span>
                 <span>;; yeah-mobile v0.20</span>
               </div>
-<pre class="code"><code>arm64 &middot; 53 MB &middot; Emacs 31.1
+<pre class="code"><code>arm64 &middot; 58 MB &middot; Emacs 31.1
 sha256:
-3778d23f0b02c2c0
-e6730fee35be1665
-94af11f60127cc83
-907e19de9f77f027
+cf11ff9457be0a6a
+5b6c07ace45ec73b
+f3efb9024eee61ee
+6dcd253440afb409
 
-<a href="https://github.com/11111000000/yeah-mobile/raw/main/artifacts/yeah-mobile-v0.21-arm64.apk">скачать APK</a></code></pre>
+<a href="https://github.com/11111000000/yeah-mobile/raw/main/artifacts/yeah-mobile-v0.22-arm64.apk">скачать APK</a></code></pre>
             </div>
 
             <div class="snippet">
@@ -242,6 +242,13 @@ e6730fee35be1665
         <div class="window__body">
           <p class="comment">;; Журнал сборок: что менялось и почему.</p>
           <h2 id="changelog-title" class="headline">Журнал сборок</h2>
+
+          <p class="paper__meta"><strong>v0.22</strong> — 2026-12-19</p>
+          <ul>
+            <li>Полноценный TLS внутри Emacs: GnuTLS 3.8.5 с gmp, nettle, tasn1 и p11-kit собраны в пакет через ndk-build — https-запросы к API теперь доходят.</li>
+            <li>HarfBuzz 7.1 — качественное формирование текста; libpng, libjpeg-turbo, giflib и libxml2 — картинки и html в сборке.</li>
+            <li>Шрифты: JetBrains Mono (буфер) и Inter (интерфейс) в пакете, свободные OFL-лицензии, полная кириллица.</li>
+          </ul>
 
           <p class="paper__meta"><strong>v0.21</strong> — 2026-12-19</p>
           <ul>
