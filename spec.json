@@ -11543,6 +11543,30 @@
       "register": "fact",
       "control": "sed -i 's/(setf yeah-compose--sent nil)/(progn)/' lib/yeah-compose.el",
       "waiver": null
+    },
+    {
+      "id": "the-handoff-settles-when-the-budget-is-spent",
+      "text": "a handoff whose next step exceeds the limit settles at the spent budget -- the kernel compacts the field into its own file, names the files that were never written in the state, and the chain survives; without the spent budget the refusals stand",
+      "scope": [
+        "lib/yeah-builtins.el", "lib/yeah-turn.el",
+        "tests/checks/check-the-handoff-settles-when-the-budget-is-spent.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-handoff-settles-when-the-budget-is-spent.el"
+        }
+      ],
+      "falsifier": "a clientless -- a run at the spent budget loses its chain to a refused oversized next step, as the live session of 2026-12-19 04:57 UTC lost its wave (wave i179)",
+      "register": "fact",
+      "control": "sed -i \"s/(symbol-value 'yeah-turn--output-budget-spent-dyn)/nil/\" lib/yeah-builtins.el",
+      "waiver": null
     }
   ]
 }
