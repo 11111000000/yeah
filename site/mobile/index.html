@@ -140,7 +140,7 @@
       <span class="header-line__left">
         <span class="header-line__item">Yeah Mobile</span>
         <span class="header-line__sep" aria-hidden="true">·</span>
-        <span class="header-line__item">v0.23</span>
+        <span class="header-line__item">v0.25</span>
       </span>
       <span class="header-line__right">
         <span class="header-line__item">arm64 · org.yeah.mobile</span>
@@ -161,23 +161,23 @@
           <p class="comment">;; Emacs 31.1, the Yeah agent and TLS — in one APK.</p>
 
           <div class="mobile-hero">
-            <img class="mobile-hero__icon" src="icon.png" alt="The Yeah Mobile application icon: the Y mark over the brand purple.">
+            <img class="mobile-hero__icon" src="icon.png?v=2" alt="The Yeah Mobile application icon: the white Y mark over the brand purple.">
             <div>
               <h1 id="mobile-title" class="headline">Yeah Mobile</h1>
-              <p class="mobile-hero__sub">GNU Emacs 31.1 for Android · v0.23 · arm64</p>
+              <p class="mobile-hero__sub">GNU Emacs 31.1 for Android · v0.25 · arm64</p>
             </div>
           </div>
 
-          <a class="dl-button" href="https://github.com/11111000000/yeah-mobile/raw/main/artifacts/yeah-mobile-v0.23-arm64.apk">
-            <img class="dl-button__icon" src="icon.png" alt="">
+          <a class="dl-button" href="https://github.com/11111000000/yeah-mobile/raw/main/artifacts/yeah-mobile-v0.25-arm64.apk">
+            <img class="dl-button__icon" src="icon.png?v=2" alt="">
             <span class="dl-button__text">
               <span class="dl-button__title">Download for Android</span>
-              <span class="dl-button__meta">v0.23 · arm64 · 58 MB · signed APK</span>
+              <span class="dl-button__meta">v0.25 · arm64 · 60 MB · signed APK</span>
             </span>
             <span class="dl-button__mx" aria-hidden="true">M-x yeah-download</span>
           </a>
 
-          <p class="mobile-sha">sha256 <code>1a356174e321ee014c3d767017699ba155b923d028c7955efe235a3eb6aa737f</code></p>
+          <p class="mobile-sha">sha256 <code>64fcafc03240de86d3020210dd012f9ce929d73dc048d9a7e3d0ea17748fdb63</code></p>
 
           <p class="lead lead--wide">
             A private distribution of Emacs for Android: the kernel of
@@ -188,6 +188,35 @@
             repository and published as artifacts; this page holds the
             current one.
           </p>
+
+          <p class="comment">;; The style of this publication, stated plainly.</p>
+          <h2 id="style-title" class="headline">On the style of this site</h2>
+
+          <p class="lead lead--wide">
+            The site is edited as a humorous article in a scientific
+            journal. The format is played straight — abstracts, methods,
+            participants counted as <code>n&nbsp;=</code>, references at
+            the foot — and the humor is carried by the facts, not by
+            funny words. The reader is the control group.
+          </p>
+
+          <p>
+            The house rules follow. Every number carries the date and the
+            command that measured it; a number without them is a memory,
+            and a memory is not evidence. An honest limit is a punchline,
+            not a footnote: what a thing does not do is said in the same
+            breath as what it does. No marketing adjectives survive the
+            edit; the superlatives of the site are measurements. The peer
+            review is post-publication, by the community, and the impact
+            factor is <em>unknown is not pass</em>.
+          </p>
+
+          <p class="note"><span class="face-comment">;;</span> The full
+            editorial policy:
+            <a href="https://github.com/11111000000/yeah/blob/main/docs/SITE-STYLE.md" rel="noopener">docs/SITE-STYLE.md</a>.
+            The main page is English; the papers of the
+            <a href="../journal/">journal</a> may be Russian with an
+            English abstract.</p>
 
           <ol class="quick-start">
             <li><span>1</span><p>Tap the button above; Android asks to allow installs from the browser — allow once.</p></li>
@@ -214,6 +243,14 @@
         <div class="window__body">
           <p class="comment">;; The journal of builds: what changed and why.</p>
           <h2 id="changelog-title" class="headline">The journal of builds</h2>
+
+          <p class="paper__meta"><strong>v0.25</strong> — 2026-12-19</p>
+          <ul>
+            <li>The first screen is a touch dashboard: large buttons for the agent, the key and the diagnostics; no timer jumps anywhere.</li>
+            <li>The settings file survives the restart — the paste of the key is trimmed and wired into the backend, so the API stops answering 401 with a username prompt.</li>
+            <li>Fira Code-16 is the default face and Fira Sans the interface one; JetBrains Mono and Inter remain bundled.</li>
+          </ul>
+
 
           <p class="paper__meta"><strong>v0.23</strong> — 2026-12-19</p>
           <ul>
