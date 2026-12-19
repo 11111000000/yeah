@@ -1,0 +1,25 @@
+{
+  "id": "i184",
+  "title": "the service outlives its owner while clients remain",
+  "intent": "The service of the orchestrator is one Emacs for all the agents, but its life belonged to the first plugin process that raised it: that process closed the life socket and sent SIGTERM when it went away, and the kernel ended the service the moment its owner was gone -- even while the plugin processes of the other agents were connected to the shared socket.  Measured on 2026-12-19 with grep over the service log of the data home: 384 service exits since 2026-12-15, 289 of them \"killed: a signal stopped the service while a client was connected\".  Both halves now respect the same count the kernel publishes (the clients file, wave i112).  The kernel: the stop of the serve loop asks not only whether the owner is gone but whether a client is still connected -- the death of the owner of one connection is not the death of the work of the others.  The plugin: the close of the owner reads the count and leaves the process alone when clients remain; without clients the close stops the service as it always did.",
+  "touches": [
+    "lib/yeah-acp.el",
+    "plugin/yeah-provider/server/service.ts",
+    "tests/checks/check-the-service-outlives-its-owner-while-clients-remain.el",
+    "tests/checks/check-the-close-of-the-owner-spares-a-service-with-clients.sh",
+    "tests/support/yeah-close-driver.ts"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-service-outlives-its-owner-while-clients-remain.el",
+    "./scripts/dev check tests/checks/check-the-close-of-the-owner-spares-a-service-with-clients.sh"
+  ],
+  "claims": [
+    "the-service-outlives-its-owner-while-clients-remain",
+    "the-close-of-the-owner-spares-a-service-with-clients"
+  ],
+  "objjection": "A service whose owner is gone and whose clients never leave could live forever -- but the clients are plugin processes, and their exit closes their sockets; the check proves a clientless service still ends.  The clients file the plugin reads can be a second stale, and a stale count can spare a service whose last client just left -- the kernel's live count is the authority that ends it, and the file only gates the SIGTERM of the owner.  Against an old kernel without the guard, the plugin's skip leaves the service until the owner's process exit closes the life socket, and the old kernel ends it then -- no leak, only a later death.",
+  "refuted_by": "the service ends while a client is still connected, or it does not end after the last client leaves, or a clientless service stops ending with its owner, or the close of the owner kills a service the clients file says is in use, or the close stops sparing a clientless service; either check turns red",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "the kernel agent landed its own wave as i183 (the handoff settles when the budget is spent) while this wave was in flight -- the number collided in main, and this wave takes 184.  The kernel check was red first (FAIL: the service died with its owner while a client was connected), green after the guard; the control sed s/(zerop (yeah-acp--connected-clients))/t/ turned it red with the same failure and the restore turned it green.  The plugin driver was green after the fix and the isolation of the two data homes; the control sed s/if (clients > 0)/if (false)/ turned it red (close kills the service that had clients).  The driver learned to release the life socket of its own process: in production the exit of the owner closes it, and a driver that does not close it hangs the check.  The TypeScript typecheck is clean.  The wave narrowed the old claim the-server-does-not-outlive-its-owner: its control no longer reached the restructured stop predicate (the meta-check caught it), and its text now names the case its check always tested -- the owner is killed and the clients have left; the amended control sed s/(not (yeah-life-alive-p watch))/nil/ turned the old check red (the server stayed behind) and the restore turned it green.  The existing check-the-plugin-talks-to-the-core-over-the-socket.sh is broken on main before this wave (its driver builds a launch without accounts, and launchEnv crashes reading accounts.map); it belongs to an archived claim and is reported, not silently repaired here."
+}

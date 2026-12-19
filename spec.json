@@ -3395,7 +3395,7 @@
     },
     {
       "id": "the-server-does-not-outlive-its-owner",
-      "text": "A server that speaks over a socket does not outlive the process that started it: when the owner of the service is killed, the server of the service and the socket of the service are gone within ten seconds.",
+      "text": "A server whose owner is killed and whose clients have left does not outlive the process that started it: the server of the service and the socket of the service are gone within ten seconds. A server with a connected client outlives the owner -- that is the rule of wave i184 -- and this claim names the end of that life: when the last client leaves, the server goes.",
       "scope": [
         "lib/yeah-life.el",
         "lib/yeah-acp.el",
@@ -3415,9 +3415,9 @@
           "spec": "./scripts/dev check tests/checks/check-a-server-left-behind-is-gone.el"
         }
       ],
-      "falsifier": "the server of the service is still alive ten seconds after its owner was killed, or the socket of the service stays on disk",
+      "falsifier": "the server of the service is still alive ten seconds after its owner was killed and its last client left, or the socket of the service stays on disk",
       "register": "fact",
-      "control": "sed -i 's|(and watch (lambda () (not (yeah-life-alive-p watch))))|nil|' lib/yeah-acp.el",
+      "control": "sed -i 's/(not (yeah-life-alive-p watch))/nil/' lib/yeah-acp.el",
       "waiver": null
     },
     {
@@ -12227,6 +12227,48 @@
       "falsifier": "a clientless -- a run at the spent budget loses its chain to a refused oversized next step, as the live session of 2026-12-19 04:57 UTC lost its wave (wave i179)",
       "register": "fact",
       "control": "sed -i \"s/(symbol-value 'yeah-turn--output-budget-spent-dyn)/nil/\" lib/yeah-builtins.el",
+      "waiver": null
+    },
+    {
+      "id": "the-service-outlives-its-owner-while-clients-remain",
+      "text": "The serve loop of the ACP service ends when the owner of its life socket is gone AND its last client has left: the stop predicate reads the count of the connected clients -- the same count the publisher publishes (wave i112) -- so the death of the owner of one connection, the plugin process of one agent, does not end the work of the clients of the others. A service whose owner is gone and whose clients have left still ends, and a service with a live owner is untouched.",
+      "scope": [ "lib/yeah-acp.el" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-service-outlives-its-owner-while-clients-remain.el"
+        }
+      ],
+      "falsifier": "./scripts/dev check tests/checks/check-the-service-outlives-its-owner-while-clients-remain.el turns red",
+      "register": "fact",
+      "control": "sed -i 's/(zerop (yeah-acp--connected-clients))/t/' lib/yeah-acp.el",
+      "waiver": null
+    },
+    {
+      "id": "the-close-of-the-owner-spares-a-service-with-clients",
+      "text": "The close of the plugin owner that raised a shared service reads the count of the clients the kernel publishes in its data home: a count above zero means the service is somebody else's work too, and the close leaves the process alone -- the kernel ends the service itself when the last client leaves. A service without clients is stopped as it always was.",
+      "scope": [ "plugin/yeah-provider/server/service.ts" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-close-of-the-owner-spares-a-service-with-clients.sh"
+        }
+      ],
+      "falsifier": "./scripts/dev check tests/checks/check-the-close-of-the-owner-spares-a-service-with-clients.sh turns red",
+      "register": "fact",
+      "control": "sed -i 's/if (clients > 0)/if (false)/' plugin/yeah-provider/server/service.ts",
       "waiver": null
     }
   ]
