@@ -216,6 +216,7 @@ tests/checks/check-the-walk-of-a-directory-is-bounded.el
 tests/checks/check-the-window-of-the-model-carries-the-work-of-the-run.el
 tests/checks/check-the-wire-pump-waits-with-a-sleep.el
 tests/checks/check-the-wire-tells-the-orchestrator-how-the-run-ended.el
+tests/checks/check-the-transcript-renders-chronologically-and-resumes.el
 tests/checks/check-three-placements.el
 tests/checks/check-todo.el
 tests/checks/check-tool-descriptions.el

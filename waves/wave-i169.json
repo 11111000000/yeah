@@ -1,0 +1,21 @@
+{
+  "id": "wave-i169",
+  "title": "the transcript canary rides the scenario road and proves chronology plus resume",
+  "intent": "The first wire canary of the walk stalled because its fake transport ended a supervised run with a summary and no message, so the product guard refused the finish and the prompt never completed.  This wave rebuilds the canary on the same scenario road as the placement checks: the service loads the shared scenario, the probe is the same bounded work, and the canary's local transport follows the completion discipline -- probe, answer, finish.  The editor is the real service UI over the real ACP wire: session/set_mode selects the auto profile, the quiet permission_auto update reaches the rendered transcript, the probe activity precedes its verdict, and the first finish appears exactly once.  A second editor then loads the same session, receives the replayed user message, tool activity and answer, and sends a continuation prompt that ends in a new verdict.  The canary answers green in 1.6 seconds on 2026-12-19.",
+  "touches": [
+    "tests/checks/check-the-transcript-renders-chronologically-and-resumes.el",
+    "tests/checks/MANIFEST",
+    "spec.json",
+    "waves/wave-i169.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-transcript-renders-chronologically-and-resumes.el",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": ["the-transcript-reads-in-order-and-resumes"],
+  "objection": "The local wrapper is not literally the raw scenario transport.  The answer: the raw transport is the correct model of a supervised placement, but the wire is the product boundary, and the product guard rightly refuses a finish whose run holds no answer.  The canary therefore reuses the shared probe and path while adding the answer that a real provider must supply; the road, the tool and the workspace are the scenario infrastructure.",
+  "refuted_by": "the canary passes while probe activity is rendered after the verdict, while permission_auto is absent from the editor projection, while replay loses the conversation, or while the loaded session cannot continue",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "the direct check is green; the formal evidence binds at the bounded mathc run"
+}
