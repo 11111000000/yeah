@@ -104,7 +104,7 @@ refused, and the words of the message complete the run."
         (progn
           (yeah-summary-test--wait turn)
           (should (eq (yeah-turn-state turn) 'completed))
-          (should (>= asks 3))
+          (should (= asks 2))
           (should (cl-find-if
                    (lambda (r)
                      (and (equal "tool-end" (plist-get r :type))

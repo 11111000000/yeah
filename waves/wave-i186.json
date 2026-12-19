@@ -1,0 +1,26 @@
+{
+  "id": "i186",
+  "title": "an answer without tools ends the run",
+  "intent": "A greeting answered as text took three requests and two nudges -- the live sessions of 2026-12-19 answered «hi» and «привет» that way -- because the supervision demanded the `finish' ritual over work that needed no tools, and the docstring of finish taught the model the opposite of the truth: «a run that has not touched anything yet has nothing to finish».  A liveness check answered with one word took three turns of the same road (session-2-e97ee3, 57,450 input tokens for «жив»).  The kernel now completes a substantive answer of a run that never called a tool: the answer is the message, the run ends on the first ask, and no nudge is spent on it.  A short answer stays on the ladder -- the stray guard of wave i75 keeps its work -- and a run that called its tools still owes the ritual for the words it reports over them.  The docstring of finish and the system prompt name the request that needs no work: the answer is the summary, and the call is the honest end.",
+  "touches": [
+    "lib/yeah-turn.el",
+    "lib/yeah-builtins.el",
+    "lib/yeah-gptel.el",
+    "tests/checks/check-an-answer-without-tools-ends-the-run.el",
+    "tests/unit/test-yeah-control.el",
+    "tests/unit/test-yeah-turn-batch-finish.el",
+    "tests/unit/test-yeah-turn-short-answer.el",
+    "tests/unit/test-yeah-turn-summary-promotion.el"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-an-answer-without-tools-ends-the-run.el"
+  ],
+  "claims": [
+    "an-answer-without-tools-ends-the-run"
+  ],
+  "objjection": "A model that claims work it never did -- «I fixed the bug; the test passes» with no tool called -- now ends the run as completed.  The answer: the journal records the run without an effect, the person reads the words and the tools the run never called, and the road that would catch the claim burns three requests of every greeting to buy nothing the person cannot see for themselves; the repeated-short road crossed this bridge already (a repeated word of a no-tool run completes it).  The discipline stays where the lie is expensive: a run that CALLED its tools still owes the ritual for its words, and a short answer still climbs the ladder of the stray guard.",
+  "refuted_by": "a substantive answer of a run without tools is nudged, or the run fails after its nudges, or the answer is not delivered as the message, or a lone short answer is delivered as the word of the model, or a run that called its tools completes on its text answer, or the control sed does not turn the check red; check-an-answer-without-tools-ends-the-run.el turns red",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "The first red: the run asked the model 4 times, spent 3 nudges and ended failed -- the greeting quantified.  The first fix over-reached: a LONE SHORT answer also completed, and six unit tests caught it (the stray guard of wave i75); the predicate learned the difference -- substance is required, a short word still climbs the ladder.  The supersession touched the old rule where it was written: the test of the no-tool result, the thin-summary and batch-finish ladders (their asks counts, not their refusals -- the refusal of a finish without words is untouched), and the active claim finish-is-the-only-completion-path, amended to name three honest completions and narrowed to the run that called its tools.  All 879 unit tests pass."
+}

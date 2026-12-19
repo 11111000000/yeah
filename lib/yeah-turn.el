@@ -3747,14 +3747,24 @@ ended by the noise of the provider."
                           ;; promotion of the delivery journals it as the
                           ;; message, and no clause below may demand the
                           ;; `finish' ritual over it.  The live control of
-                          ;; 2026-12-16 caught the fix half-applied twice:
-                          ;; the journal block was exempt while the decision
-                          ;; was not, and the no-tools clause still fired
-                          ;; over the repeated word.
-                          (and (not (yeah-turn--repeated-short-answer-p turn))
-                               (or silent
-                                   (null (yeah-turn-tools-used turn))
-                                   (yeah-turn--supervised-p turn))))))
+                         ;; 2026-12-16 caught the fix half-applied twice:
+                         ;; the journal block was exempt while the decision
+                         ;; was not, and the no-tools clause still fired
+                         ;; over the repeated word.
+                         ;; The no-tools clause is gone from the demand
+                         ;; below: an answer of substance from a run that
+                         ;; never called a tool is the answer -- the
+                         ;; greeting and the liveness check are work that
+                         ;; needs no tools, and the nudge over them burns
+                         ;; requests on nothing (the live sessions of
+                         ;; 2026-12-19: «hi» and «привет» took three
+                         ;; requests each, and «жив» took three turns).
+                         (and (not (yeah-turn--repeated-short-answer-p turn))
+                              (or silent
+                                  (and (null (yeah-turn-tools-used turn))
+                                       (not (yeah-turn--substance-p answer)))
+                                  (and (yeah-turn-tools-used turn)
+                                       (yeah-turn--supervised-p turn)))))))
       (yeah-turn--tick turn 'stream-end)
       (cond
        ((and acted premature)

@@ -280,7 +280,7 @@ the model reads names that file with the two-line road to it."
 
           (list (list :name "finish"
                       :description
-                      "End the run. Call this only when the task is done and its work is verified: the run stops with your summary. A run that has not touched anything yet has nothing to finish."
+                      "End the run. Call this when the task is done and its work is verified: the run stops with your summary. A request that needs no work -- a greeting, a question you answer without tools -- ends the same way: your answer is the summary. A task that named work is not done until the work is verified."
                       :input (list (list :name "summary" :type 'string))
                       :kind "other"
                       :risk "read"

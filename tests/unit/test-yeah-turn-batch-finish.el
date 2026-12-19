@@ -91,7 +91,7 @@ a lone finish; the answer written on the second ask completes the run."
                  nil 60000 3))
           (yeah-batch-finish-test--wait turn)
           (should (eq (yeah-turn-state turn) 'completed))
-          (should (>= asks 3))
+          (should (= asks 2))
           ;; The refusal is on the record: the first finish of the
           ;; batch was refused, the batch did not slide through.
           (let ((ends (yeah-batch-finish-test--records session "tool-end")))
@@ -148,7 +148,7 @@ absence of a composition no longer silences the guard."
                  nil 60000 3))
           (yeah-batch-finish-test--wait turn)
           (should (eq (yeah-turn-state turn) 'completed))
-          (should (>= asks 3))
+          (should (= asks 2))
           (should (cl-find-if
                    (lambda (record)
                      (and (equal "finish" (plist-get record :tool))
