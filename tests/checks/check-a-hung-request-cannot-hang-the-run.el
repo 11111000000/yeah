@@ -132,6 +132,26 @@ The return says whether the run ended inside the bound of the check."
 
 ;;; 1. a transport that never answers cannot hold the run
 
+(defun yeah-check--sample-records (session)
+  "Return the records of SESSION once the timeout record has landed.
+The state flips before the error record lands in the journal: a
+single read one tick early failed a green run on a loaded machine
+\(the gate of 2026-12-19 read exactly that tick\).  Poll within a
+short bound instead of one read."
+  (let ((deadline (+ (float-time) 3.0))
+        (needle "timed out after")
+        (records nil))
+    (while (and (< (float-time) deadline)
+                (not (string-match-p
+                      needle
+                      (or (and records
+                               (plist-get (car (last records)) :payload))
+                          ""))))
+      (setq records (yeah-session-records session))
+      (sit-for 0.1 t))
+    records))
+
+
 (defun yeah-check--a-hung-request-fails-the-run ()
   "A transport whose callback is never called ends the run failed."
   (let* ((root (make-temp-file "yeah-hung" t))
@@ -143,7 +163,7 @@ The return says whether the run ended inside the bound of the check."
                                   (yeah-check--hung-transport))))
            (started (float-time)))
       (let ((ended (yeah-check--wait turn)))
-        (let* ((records (yeah-session-records session))
+        (let* ((records (yeah-check--sample-records session))
                (errors (yeah-check--records-of-type records "error"))
                (late-starts
                 (cl-remove-if-not
