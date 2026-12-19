@@ -1,0 +1,15 @@
+{
+  "id": "i183",
+  "title": "the handoff settles when the budget is spent",
+  "intent": "The live session of 2026-12-19 (session-2-4c26fe, turn 4) died the death the wave closes: the handoff came back from the validator with \"next_step 1578 > 1024 (cut 554); next_step names the file /tmp/probe3.el and it does not exist\", the model had no budget to fix anything, and the run died unfinished -- the chain lost the wave it carried (wave i175 named the gap, the owner ordered the settlement on 2026-12-19).  The settlement the owner chose for an oversized state on 2026-12-17 (docs/PLAN.md \u00a718.5) covers the next step at the spent budget: the kernel compacts the field into the file the kernel wrote, names the files that were never written honestly in the state, and the handoff settles.  Without the spent budget the refusals stand.",
+  "touches": ["lib/yeah-builtins.el", "lib/yeah-turn.el", "tests/checks/check-the-handoff-settles-when-the-budget-is-spent.el"],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-handoff-settles-when-the-budget-is-spent.el"
+  ],
+  "claims": ["the-handoff-settles-when-the-budget-is-spent"],
+  "objection": "The settlement hands the next run a field it did not write and files that do not exist.  The answer: the field says so, by the kernel's own words -- the pointer names the file the kernel wrote, the state names the files that were never written, and the next run decides with open eyes; a refusal would deliver the same truth to no one.  The second objection: the dyn flag binds only around the dispatch -- a strict reader may call it dead state.  The answer: it is the word the tool reads to tell the spent budget from a live one, and the control that blinds it turns the check red.",
+  "refuted_by": "at the spent budget an oversized next step naming a missing file is refused instead of settled, or the dump does not hold the full next step, or the state does not name the missing files, or an unspent handoff settles, or an empty field settles; check-the-handoff-settles-when-the-budget-is-spent.el turns red",
+  "made_by": "yeah",
+  "allocated_by": "wave-next",
+  "note": "The design is the delivered state of the session of this morning (16k of planning the budget ate twice -- the wave's own history is the evidence the gap is real).  The check holds three scenarios on the tool itself, with the dump directory pointed at a tree the check owns."
+}
