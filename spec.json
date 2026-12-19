@@ -11522,6 +11522,27 @@
       "register": "fact",
       "control": "sed -i 's/(when orphan-turn/(when (or orphan-turn t)/' lib/yeah-acp.el",
       "waiver": null
+    },
+    {
+      "id": "a-refused-send-keeps-the-draft",
+      "text": "A composer whose target refuses the send keeps the draft: the window is not locked as if the prompt had gone, the text stays editable and resendable, and the cancel asks before discarding it. A send the target accepts still closes the window.",
+      "scope": [ "lib/yeah-compose.el" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-compose.el"
+        }
+      ],
+      "falsifier": "./scripts/dev ert tests/unit/test-yeah-compose.el turns red",
+      "register": "fact",
+      "control": "sed -i 's/(setf yeah-compose--sent nil)/(progn)/' lib/yeah-compose.el",
+      "waiver": null
     }
   ]
 }

@@ -1,0 +1,20 @@
+{
+  "id": "i181",
+  "title": "a refused send keeps the draft of the prompt",
+  "intent": "The composer locked itself as sent the moment its target was called: a target that refused the send (no service session, a busy service, a dead socket) left the window standing with yeah-compose--sent t, so the next send answered 'already sent' and the cancel skipped its discard question -- the only copy of the prompt could die with the window, and the person could neither resend nor keep it.  The send now catches the refusal, resets the sent flag, and resignals the error: the draft stays a draft, editable and resendable, and the window dies only after the target took the prompt.",
+  "touches": [
+    "lib/yeah-compose.el",
+    "tests/unit/test-yeah-compose.el"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-compose.el"
+  ],
+  "claims": [
+    "a-refused-send-keeps-the-draft"
+  ],
+  "objjection": "A stronger receipt would be the journal's input-queued record, but the service driver answers a prompt only when the whole run ends -- a composer held open for the whole run would block the person, not protect them.  The acceptance by the target is the receipt the composer can have today; the word of the queue stays visible in the session buffer, and the refused send -- the case that destroyed the draft -- now keeps the window and the text.",
+  "refuted_by": "a refused send leaves the window locked as already sent, or the draft dies without the discard question, or an accepted send stops closing the window, or the control sed does not turn the test red; tests/unit/test-yeah-compose.el turns red",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "wave-next named 179; the branch live/i179-check of the in-flight kernel agent claims 179, and wave i180 is landed in main, so 181 was taken.  The first red: yeah-compose-a-refused-send-keeps-the-draft-editable failed on the locked flag.  The control sed s/(setf yeah-compose--sent nil)/(progn)/ turned it red again; the restore turned it green.  A completion test flaked red inside the sandbox only: the sandbox mounts an empty /tmp/.git, which makes project-files run git in the temp directory and fail -- outside the sandbox the test passes, and the gate runs there."
+}
