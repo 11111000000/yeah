@@ -2513,7 +2513,23 @@ of the next start covers that case with `session-orphaned'.")
   "clean: the service ended by itself"
   "The word of a service that walked off the job on its own.
 The transport closed, the last session closed, or the owner of the
-life socket is gone: nobody killed the process.")
+life socket is gone and the last client has left: nobody killed the
+process.")
+
+(defun yeah-acp--connected-clients ()
+  "Return the number of the clients connected to this service.
+The count belongs to the served socket: a connection is a process the
+server accepted, and its name carries the name of the server with a
+space (wave i112).  The stop of the service reads the same count the
+publisher publishes: a service whose owner is gone but whose clients
+are still connected is a service somebody still uses, and the death of
+the owner of one connection is not the death of the work of the
+others."
+  (cl-count-if
+   (lambda (process)
+     (and (process-live-p process)
+          (string-prefix-p "yeah-wire-socket " (process-name process))))
+   (process-list)))
 
 (defun yeah-acp--start-clients-publisher ()
   "Publish the count of the connected socket clients once a second.
@@ -2525,16 +2541,10 @@ Return the publisher timer; the caller owns it and stops it with
                                             (expand-file-name "clients"
                                                               yeah-data-home))))
                      (when clients-file
-                       (let ((n (cl-count-if
-                                 (lambda (process)
-                                   (and (process-live-p process)
-                                        (string-prefix-p
-                                         "yeah-wire-socket "
-                                         (process-name process))))
-                                 (process-list))))
-                         (ignore-errors
-                           (write-region (number-to-string n)
-                                         nil clients-file nil 0))))))))
+                       (ignore-errors
+                        (write-region
+                         (number-to-string (yeah-acp--connected-clients))
+                         nil clients-file nil 0)))))))
     (funcall publish)
     (run-with-timer 1 1 publish)))
 
@@ -2617,11 +2627,16 @@ handled while that prompt is still running, and two connections are
 served at the same time.
 
 LIFE is the path of the life socket of the owner of this server.  The
-server watches it and ends when it ends: a server whose owner is gone
-has nobody to serve, and a server left behind by a finished session is
-gone with it.  Without LIFE the server takes the socket that its owner
-named in YEAH_LIFE_SOCKET, and without that it ends the way it always
-ended -- when its last session is closed."
+server watches it and ends when it ends AND its last client has left:
+a server whose owner is gone but whose clients are still connected is
+a server somebody still uses -- the clients are the plugin processes
+of the other agents, and the death of the owner of one connection is
+not the death of the work of the others.  A server whose owner is gone
+and whose clients have left has nobody to serve, and a server left
+behind by a finished session is gone with it.  Without LIFE the server
+takes the socket that its owner named in YEAH_LIFE_SOCKET, and without
+that it ends the way it always ended -- when its last session is
+closed."
   (setq yeah-acp--transport transport
         yeah-acp--answerer answerer
         ;; The id of the client this server serves: the launch of the
@@ -2655,9 +2670,12 @@ ended -- when its last session is closed."
              (let ((response (yeah-acp-handle-message line)))
                (when response
                  (funcall respond response)))))
-         family
-         #'yeah-acp--connection-closed
-         (and watch (lambda () (not (yeah-life-alive-p watch)))))
+        family
+        #'yeah-acp--connection-closed
+        (and watch
+             (lambda ()
+               (and (not (yeah-life-alive-p watch))
+                    (zerop (yeah-acp--connected-clients))))))
         ;; The publisher belongs to the server: it does not tick after
         ;; the serve loop has returned.
         (yeah-acp--stop-clients-publisher publisher)

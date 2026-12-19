@@ -17,7 +17,8 @@
  * держит сокет и ждёт клиента, который не придёт.
  */
 import { spawn, type ChildProcess } from "node:child_process";
-import { existsSync, mkdirSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
+import os from "node:os";
 import net from "node:net";
 import path from "node:path";
 import type { AcpStream, AcpStreamMessage } from "@getpaseo/plugin/server/acp";
@@ -29,6 +30,9 @@ export const ENV_SOCKET = "YEAH_ACP_SOCKET";
 
 /** Имя переменной окружения, в которой сервис берёт сокет жизни хозяина. */
 export const ENV_LIFE = "YEAH_LIFE_SOCKET";
+
+/** Имя переменной окружения с каталогом данных Yeah. */
+const ENV_DATA_HOME = "YEAH_ACP_DATA_HOME";
 
 /**
  * Каталог сокетов: тот же, что у ядра (`yeah-life-directory`).
@@ -165,6 +169,31 @@ export interface YeahServiceOptions {
 
 /** Паузы переподъёма по умолчанию: три попытки с растущим шагом. */
 const defaultRetryDelaysMs = [2_000, 8_000, 30_000];
+
+/**
+ * Число клиентов, которых сервис называет в своём каталоге данных.
+ *
+ * Ядро публикует число подключённых клиентов в файл `clients` рядом с
+ * каталогом данных раз в секунду (волна i112); стоп сервиса читает то же
+ * число. Число больше нуля значит, что сервисом пользуются другие: смерть
+ * этого хозяина не должна убивать их работу. Пустая переменная окружения —
+ * умолчание ядра.
+ */
+function connectedClients(env: NodeJS.ProcessEnv): number {
+  const home =
+    env[ENV_DATA_HOME] && env[ENV_DATA_HOME]!.length > 0
+      ? env[ENV_DATA_HOME]!
+      : path.join(os.homedir(), ".local", "share", "yeah");
+  try {
+    const count = Number.parseInt(
+      readFileSync(path.join(home, "clients"), "utf8").trim(),
+      10,
+    );
+    return Number.isFinite(count) && count > 0 ? count : 0;
+  } catch {
+    return 0;
+  }
+}
 
 /**
  * Сервисы под надзором этого процесса плагина: путь сокета → надзор.
@@ -382,6 +411,17 @@ export async function ensureService(options: YeahServiceOptions): Promise<YeahSe
       current.stopping = true;
       if (current.timer !== null) clearTimeout(current.timer);
       supervised.delete(socketPath);
+      // Сервис с подключёнными клиентами -- сервис, которым пользуются
+      // другие: SIGTERM этого хозяина не должен убивать их работу.  Ядро
+      // хранит то же число (издатель клиентов, волна i112) и заканчивает
+      // сервис само, когда уходит последний клиент.
+      const clients = connectedClients(options.env);
+      if (clients > 0) {
+        console.log(
+          `[yeah] сервис Yeah жив: подключено клиентов ${clients}; хозяин уходит без остановки`,
+        );
+        return;
+      }
       // Сокет жизни закрывается первым: сервис видит, что хозяин ушёл, и
       // заканчивается сам.  Процесс — только если он ещё жив.
       await closeLifeSocket(life);
