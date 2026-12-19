@@ -11292,6 +11292,30 @@
       "register": "fact",
       "control": "sed -i 's|:sessionUpdate \"permission_auto\"|:sessionUpdate \"permission_auto_x\"|' lib/yeah-acp.el",
       "waiver": null
+    },
+    {
+      "id": "the-transcript-reads-in-order-and-resumes",
+      "text": "the live editor transcript renders the probe, its quiet permission and the verdict in the order the run performed them, the first verdict appears once, and a second editor loads the same session and continues it",
+      "scope": [
+        "lib/yeah-acp.el", "lib/yeah-service-ui.el",
+        "tests/checks/check-the-transcript-renders-chronologically-and-resumes.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "high",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-transcript-renders-chronologically-and-resumes.el"
+        }
+      ],
+      "falsifier": "the probe activity follows the verdict, the quiet permission does not reach the editor, replay loses the conversation, the loaded session cannot answer a new prompt, or the control leaves the canary green",
+      "register": "fact",
+      "control": "sed -i 's|:sessionUpdate \"permission_auto\"|:sessionUpdate \"permission_auto_x\"|' lib/yeah-acp.el",
+      "waiver": null
     }
   ]
 }
