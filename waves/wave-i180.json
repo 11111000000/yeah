@@ -1,0 +1,20 @@
+{
+  "id": "i180",
+  "title": "the sweep writes no orphan a closed run never owned",
+  "intent": "The sweep of wave i177 marked every journal whose last record was not terminal, whether or not a turn was open.  The last record of a completed run is usage-summary, which is not one of yeah-session--terminal-types, and yeah-session--last-unclosed-turn returns nil for a journal whose last turn is closed -- so the next service start would write a turn-orphaned record with turn_id unknown and the false reason that the service died into every completed journal of the data home.  The live journals of 2026-12-19 (session-2-e97ee3, session-2-79dcf4) end with usage-summary.  The sweep now writes its record only when the quiet journal holds a turn that is open: the completed journal of the check ends with usage-summary and gains no record, while the dead journal still gains its word.",
+  "touches": [
+    "lib/yeah-acp.el",
+    "tests/checks/check-the-next-service-sweeps-orphaned-turns.el"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-next-service-sweeps-orphaned-turns.el"
+  ],
+  "claims": [
+    "the-sweep-spares-completed-journals"
+  ],
+  "objection": "The guard can now hide a real leak: the nudged turns of session-2-e97ee3 (turn-1 and turn-2 opened by nudges, never closed) sit in a journal whose last turn is closed, and the sweep writes nothing.  That is honest, not a miss: the sweep's reason would be a lie there -- the service did not die, the nudge machinery abandoned the turn.  The leak of the nudged turns is the subject of the next wave, which closes every turn-start with a terminal record at the moment the next turn opens; the sweep stays an instrument for dead services only.",
+  "refuted_by": "a completed journal whose file is quiet past the bound gains a turn-orphaned record with turn_id unknown, or the dead journal stops gaining its word, or the control sed on the orphan-turn guard does not turn the check red; check-the-next-service-sweeps-orphaned-turns.el turns red",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "wave-next named 179, but the branch live/i179-handoff-settles-at-budget of the in-flight kernel agent claims 179 by name and holds no wave json yet; 180 was taken to avoid the collision the allocator cannot see.  The first red run of the new leg of the check: FAIL: the complete journal ends with turn-orphaned, not usage-summary; FAIL: the complete journal holds 5 records, not the 4 it was written with.  The control sed s/(when orphan-turn/(when (or orphan-turn t)/ turned it red with the same two failures; the restore turned it green."
+}

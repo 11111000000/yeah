@@ -11501,6 +11501,27 @@
       "register": "fact",
       "control": "sed -i 's/(when (> bound 0)/(when nil/' lib/yeah-acp.el",
       "waiver": null
+    },
+    {
+      "id": "the-sweep-spares-completed-journals",
+      "text": "The orphan sweep of the next service writes its turn-orphaned record only when the quiet journal holds a turn that is open: a completed run ends with usage-summary, which is not a terminal record, and the sweep of wave i177 marked every such journal with an orphan no turn owned -- turn_id unknown, the reason a lie. The sweep now spares a journal whose last record is terminal and a journal whose last turn is closed alike.",
+      "scope": [ "lib/yeah-acp.el" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-next-service-sweeps-orphaned-turns.el"
+        }
+      ],
+      "falsifier": "./scripts/dev check tests/checks/check-the-next-service-sweeps-orphaned-turns.el turns red",
+      "register": "fact",
+      "control": "sed -i 's/(when orphan-turn/(when (or orphan-turn t)/' lib/yeah-acp.el",
+      "waiver": null
     }
   ]
 }
