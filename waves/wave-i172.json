@@ -1,0 +1,15 @@
+{
+  "id": "i172",
+  "title": "runs names the open turn running, not a missing record",
+  "intent": "The live session of 2026-12-19 (session-2-4c26fe) asked its own journal about its runs and read its second turn as \"no terminal record\" -- while the turn was simply still open: no turn-end, no service-exit, the run in flight.  The label said the record was missing; the truth was that the record does not exist until the turn ends -- an attached-editor turn the person interrupts leaves no turn-end by design.  The fix: `yeah-journal-query--runs' closes the finalization gap -- a turn without a terminal and without the exit is \"running (the turn is still open)\"; the exit still closes every open turn as \"the service ended\".",
+  "touches": ["lib/yeah-journal-query.el", "tests/checks/check-journal-query-reads-runs-and-skips.el"],
+  "checks": [
+    "./scripts/dev check tests/checks/check-journal-query-reads-runs-and-skips.el"
+  ],
+  "claims": [],
+  "objection": "A turn that died mid-flight without the exit record will now read \"running\" forever.  The answer: that journal holds a turn-orphaned or service-exit record by the kernel's own death paths (`yeah-acp--abort-live-turns' goes in before the service-exit); a journal that truly lost a turn without any death record is a defect of the writer, and \"running\" names the open question instead of inventing a death the journal does not hold.  The second objection: the check duplicates the live journal.  The answer: the live journal is append-only evidence, not a fixture; the check builds the same shape in three lines.",
+  "refuted_by": "a journal whose turn has turn-start and no turn-end and no service-exit answers runs with \"no terminal record\", or a turn that the service-exit closes stops answering \"the service ended\"; the extended check turns red",
+  "made_by": "glm-5.3-flash",
+  "allocated_by": "wave-next",
+  "note": "wave-next named 172 in this checkout; the runs shape of the killed-service check (two turns, terminal completed / the service ended) is unchanged and stays green"
+}

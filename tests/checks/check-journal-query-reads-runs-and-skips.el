@@ -91,6 +91,25 @@
     (unless (and (plist-get empty :ok)
                  (string-match-p "records" (plist-get empty :content)))
       (push (format "last=\"\" is still refused: %S" empty) failures)))
+  ;; The live turn: a turn without a turn-end and without the exit is
+  ;; still open, not a missing record.
+  (let* ((live-root (make-temp-file "yeah-jq-live-" t))
+         (live-path (expand-file-name "journal.jsonl" live-root)))
+    (with-temp-buffer
+      (insert "{\"type\":\"header\",\"id\":0,\"session_id\":\"s2\"}\n"
+              "{\"type\":\"turn-start\",\"id\":1,\"turn_id\":\"t9\",\"timestamp\":\"2026-12-19T10:00:00+0000\",\"prompt\":\"live\"}\n"
+              "{\"type\":\"request-started\",\"id\":2,\"turn_id\":\"t9\",\"timestamp\":\"2026-12-19T10:00:01+0000\"}")
+      (write-region (point-min) (point-max) live-path))
+    (let* ((live (yeah-tools--validate-and-apply
+                  "journal-query" spec (list live-path nil "runs")))
+           (live-text (plist-get live :content)))
+      (unless (string-match-p
+               "running (the turn is still open)" live-text)
+        (push (format "the live turn was not named running: %S" live-text)
+              failures))
+      (unless (string-match-p "no terminal record" live-text)
+        (push "the old wrong label still answers" failures)))
+    (delete-directory live-root t))
   (delete-directory root t)
   (dolist (failure failures)
     (message "journal-runs-skips: %s" failure))
