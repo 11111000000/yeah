@@ -1797,10 +1797,12 @@ out but the blind call (the live run of 2026-12-15)."
                   "%d of %d tokens.  Do not call more tools.  If the task "
                   "is not done, call `handoff' now -- hand over the work "
                   "with a compact `state' and one exact `next_step' the "
-                  "next run continues from.  If the task is done, write "
-                  "the answer as the text of your message, then call "
-                  "`finish' now with a short report of what you have "
-                  "changed and what remains undone.")
+                  "next run continues from: the `next_step' carries at most 1024 "
+                  "characters and names no file that does not exist -- a file you "
+                  "meant to write but did not, describe by its content in the "
+                  "`state'.  If the task is done, write the answer as the text of "
+                  "your message, then call `finish' now with a short report of "
+                  "what you have changed and what remains undone.")
           (yeah-turn-output-tokens turn)
           (yeah-turn-max-output turn)))
 

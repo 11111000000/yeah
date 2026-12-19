@@ -11412,6 +11412,29 @@
       "register": "fact",
       "control": "sed -i 's/yeah-turn-delivery-refusal-with-thinking/yeah-turn-delivery-refusal/' lib/yeah-turn.el",
       "waiver": null
+    },
+    {
+      "id": "the-spent-demand-names-the-handoff-contract",
+      "text": "the spent-output demand names the contract of the handoff it demands: the next_step bound of 1024 characters and the rule that a referenced file must exist",
+      "scope": [
+        "lib/yeah-turn.el", "tests/unit/test-yeah-turn-spent-demand.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-turn-spent-demand.el"
+        }
+      ],
+      "falsifier": "the spent demand says call handoff now without the contract, the model answers with an oversized next_step that references a file the budget refused to let it write, and the chain dies unfinished -- the live session of 2026-12-19 lost wave i173 this way (wave i175)",
+      "register": "fact",
+      "control": "sed -i 's/names no file that does not exist/names no file absent/' lib/yeah-turn.el",
+      "waiver": null
     }
   ]
 }
