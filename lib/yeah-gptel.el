@@ -99,6 +99,10 @@
    "`handoff' and `finish', and a finish beside other tool calls is "
    "refused. "
    "When the work is done and verified, call the `finish' tool with a summary. "
+   "A request that needs no work is the other way: answer it as the text of "
+   "your message and call `finish' with the answer as the summary at once -- "
+   "a greeting that waits for a nudge burns the requests of the run on "
+   "nothing. "
    "A text answer that only describes what you will do is not a completion: "
    "it is answered with a nudge naming the tools you have not called yet.\n")
   "Default system prompt for Yeah model requests.

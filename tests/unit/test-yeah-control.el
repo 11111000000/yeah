@@ -265,8 +265,13 @@ the journal says the call was assisted (the decision of the owner of
       (yeah-tools-unregister "probe")
       (ignore-errors (delete-directory root t t))))))
 
-(ert-deftest yeah-turn-a-result-that-no-tool-backs-is-nudged ()
-  "With supervision, a result without a tool is premature: the run nudges it."
+(ert-deftest yeah-turn-a-result-without-tools-ends-the-run ()
+  "With supervision, a substantive answer of a run that never called a
+tool is the answer: the run completes on the first ask, no nudge is
+spent on it, and the journal holds the words as the message.  The run
+without an effect is the work of a greeting and of a liveness check;
+the discipline of the finish ritual stays over the words of a run that
+called its tools."
   (let* ((root (make-temp-file "yeah-early" t))
          (session (yeah-session-open "early" root))
          (calls 0))
@@ -279,9 +284,10 @@ the journal says the call was assisted (the decision of the owner of
                           (funcall callback "I fixed the bug; the test passes."))
                         nil 60000 2)))
             (should (yeah-turn-done turn))
-            (should (= 3 calls))
-            (should (= 2 (yeah-turn-nudges turn)))
-            (should (= 2 (cl-count-if
+            (should (eq 'completed (yeah-turn-state turn)))
+            (should (= 1 calls))
+            (should (= 0 (yeah-turn-nudges turn)))
+            (should (= 0 (cl-count-if
                            (lambda (record)
                              (equal "nudge" (plist-get record :type)))
                            (yeah-session-records session))))))

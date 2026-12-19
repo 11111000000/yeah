@@ -148,8 +148,10 @@ is delivered over the stray, marked `:from-thinking'."
 (ert-deftest yeah-turn-lone-short-answer-is-never-promoted ()
   "One short answer and one substantive answer: the short word is
 counted once and never promoted, the substantive answer is a plain
-message, and the finish rides on the delivered words.  Control: making
-the repeat threshold 1 reds the count assertions."
+message, and the substantive answer of a run without tools ends the
+run -- the answer is the completion, and no finish ritual is owed over
+it.  Control: making the repeat threshold 1 reds the count
+assertions."
   (let* ((root (make-temp-file "yeah-short-count-" t))
          (session (yeah-session-open "session-count" root))
          (asks 0)
@@ -179,7 +181,7 @@ the repeat threshold 1 reds the count assertions."
                         (< (float-time) deadline))
               (accept-process-output nil 0.02)))
           (should (eq (yeah-turn-state turn) 'completed))
-          (should (= asks 3))
+          (should (= asks 2))
           (let ((messages (yeah-short-answer-test--records
                            session "assistant-message")))
             (should (= 1 (length messages)))

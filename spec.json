@@ -427,7 +427,7 @@
     },
     {
       "id": "finish-is-the-only-completion-path",
-      "text": "with supervision, the honest completions are two: the model calls the finish tool, or the harness ends the run with the model's reported result as its summary and marks the record assisted.  A text answer alone is nudged into the call; a run that spends its nudges on a result report is completed assisted; a run that never reported a result still fails",
+      "text": "with supervision, the honest completions are three: the model calls the finish tool; the harness ends the run with the model's reported result as its summary and marks the record assisted; and a substantive answer of a run that never called a tool is the answer -- the greeting and the liveness check are work that needs no effect, and the run completes on the first ask (wave i186). A text answer of a run that called its tools is nudged into the call; a run that spends its nudges on a result report is completed assisted; a run that never reported a result still fails",
       "scope": [
         "lib/yeah-turn.el",
         "lib/yeah-builtins.el",
@@ -451,7 +451,7 @@
           "spec": "./scripts/dev check tests/checks/check-a-text-answer-does-not-end-a-supervised-run.el"
         }
       ],
-      "falsifier": "a run completes on a text answer alone when supervision is on, or a run that spent its budget ends without saying that it did not finish",
+      "falsifier": "a run that called its tools completes on a text answer alone when supervision is on, or a run that spent its budget ends without saying that it did not finish, or a substantive answer of a run without tools is nudged instead of ending the run",
       "register": "fact",
       "control": "sed -i 's/(defcustom yeah-turn-finish-assisted t/(defcustom yeah-turn-finish-assisted nil/' lib/yeah-turn.el",
       "waiver": null
@@ -12290,6 +12290,27 @@
       "falsifier": "./scripts/dev check tests/checks/check-every-ask-closes-the-turn-it-replaces.el turns red",
       "register": "fact",
       "control": "sed -i 's/(when (> (yeah-turn-turns turn) 0)/(when nil/' lib/yeah-turn.el",
+      "waiver": null
+    },
+    {
+      "id": "an-answer-without-tools-ends-the-run",
+      "text": "A substantive answer of a run that never called a tool is the answer: the run completes on the first ask, the answer is delivered as the message, and no nudge is spent on it. A short answer still climbs the ladder of the stray guard, and a run that called its tools still owes the finish ritual for the words it reports over them.",
+      "scope": [ "lib/yeah-turn.el" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-an-answer-without-tools-ends-the-run.el"
+        }
+      ],
+      "falsifier": "./scripts/dev check tests/checks/check-an-answer-without-tools-ends-the-run.el turns red",
+      "register": "fact",
+      "control": "sed -i 's/(and (yeah-turn-tools-used turn)/(or (null (yeah-turn-tools-used turn))/' lib/yeah-turn.el",
       "waiver": null
     }
   ]
