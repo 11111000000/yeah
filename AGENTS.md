@@ -193,6 +193,20 @@ bullets -- the shape of `v0.11.0` is the convention.  The command
 never pushes and never runs the gate; the caller owns both.  The
 detailed steps and their reasons are `docs/ENGINEERING.md` §13.
 
+### The release of a mobile build
+
+The builds of Yeah Mobile are released in the
+[yeah-mobile](https://github.com/11111000000/yeah-mobile) repository,
+and the `*mobile*` page of the site carries the current one.  When a
+release is published there (`scripts/publish-release.sh vX.Y`; the
+procedure is the entry point of that repository, `yeah-mobile/AGENTS.md`),
+the same release lands on the page: the version in the header line, in
+the hero and in the button, the button pointing at the release asset
+(`releases/download/vX.Y/…`, never `raw/` — GitHub counts a release
+asset and never counts a raw file), the sha256 of the artifact and a
+line in the journal of builds.  The change of the page passes the
+usual merge gate.
+
 The gate is one foreground runner.  `./scripts/dev gate` is `scripts/gate`; the
 gate waits for the run of the method instead of watching it.  No runner in this
 repository polls a log to find out whether a run is alive, and no runner holds a
