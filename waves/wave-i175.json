@@ -1,0 +1,15 @@
+{
+  "id": "i175",
+  "title": "the spent demand names the contract of the handoff it demands",
+  "intent": "The live session of 2026-12-19 (session-2-4c26fe, micro-run 1) died on a domino the spent demand left standing: the budget nudge said \"call `handoff' now\" without naming the contract of the call, the model answered with a 1578-character `next_step' that referenced /tmp/probe3.el -- a file the budget had refused to let it write ten seconds earlier -- and the handoff validator refused the call with no budget left to correct anything.  The run ended unfinished, the micro-run never started, and wave i173 was lost mid-flight.  The warning nudge at the threshold has named the limits since wave i118; the spent demand -- the text the model reads when the handoff is the only exit left -- names them too: the `next_step' carries at most 1024 characters and names no file that does not exist.",
+  "touches": ["lib/yeah-turn.el", "tests/unit/test-yeah-turn-spent-demand.el"],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-turn-spent-demand.el"
+  ],
+  "claims": ["the-spent-demand-names-the-handoff-contract"],
+  "objection": "A demand text cannot teach away every validator refusal -- the model can still write a bad next_step.  The answer: true; the wave buys the cheapest link of the chain, the information the model needed at the only moment it could still act on it.  The honest remainder -- one corrective handoff retry after a budget refusal -- is a semantic change to the ladder, and it stays open in the note.  The second objection: the demand grows by forty words at the moment the budget is spent.  The answer: the spent demand already ran nine sentences; the addition is one clause, and the round it can save is a whole wave.",
+  "refuted_by": "the spent demand says call handoff now without the 1024 bound or the file rule, or the warning nudge loses the limits it has named since wave i118, or the finish exit disappears from either text; test-yeah-turn-spent-demand.el turns red",
+  "made_by": "glm-5.3-flash",
+  "allocated_by": "wave-next",
+  "note": "wave-next named 175 in this checkout at 2026-12-19 06:08 UTC.  Open remainder: a corrective handoff retry when the budget is spent (the validator refusal with no way to correct it) -- a semantic change for its own wave, named in docs/SESSION-REVIEW-2026-12-19.md §7."
+}
