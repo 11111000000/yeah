@@ -11520,7 +11520,7 @@
       ],
       "falsifier": "./scripts/dev check tests/checks/check-the-next-service-sweeps-orphaned-turns.el turns red",
       "register": "fact",
-      "control": "sed -i 's/(when orphan-turn/(when (or orphan-turn t)/' lib/yeah-acp.el",
+      "control": "sed -i 's/(if orphan-turn/(if (or orphan-turn t)/' lib/yeah-acp.el",
       "waiver": null
     },
     {
@@ -11542,6 +11542,27 @@
       "falsifier": "./scripts/dev ert tests/unit/test-yeah-compose.el turns red",
       "register": "fact",
       "control": "sed -i 's/(setf yeah-compose--sent nil)/(progn)/' lib/yeah-compose.el",
+      "waiver": null
+    },
+    {
+      "id": "the-sweep-closes-never-used-sessions",
+      "text": "The orphan sweep of the next service closes the journals of sessions that were never used: a journal quiet past yeah-acp-orphan-sweep-min-idle-seconds that holds no input-queued, no user-message and no turn-start -- the shell of a client that initialized a session and left before it spoke -- gains one terminal session-orphaned record with an honest reason. A journal that ever queued input, sent a message or started a turn is not touched by the session leg; the dead journal still gains its turn-orphaned word, and the idempotence holds: a marked journal ends terminal and no second start writes again.",
+      "scope": [ "lib/yeah-acp.el" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-next-service-sweeps-orphaned-turns.el"
+        }
+      ],
+      "falsifier": "./scripts/dev check tests/checks/check-the-next-service-sweeps-orphaned-turns.el turns red",
+      "register": "fact",
+      "control": "sed -i 's/(when (yeah-acp--session-never-used-p lines)/(when nil/' lib/yeah-acp.el",
       "waiver": null
     }
   ]

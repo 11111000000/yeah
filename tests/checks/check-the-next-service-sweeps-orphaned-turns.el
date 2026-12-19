@@ -167,6 +167,11 @@ alive."
                          (concat "{\"type\":\"request-started\",\"schema_version\":1,\"id\":2,\"timestamp\":\""
                                  (yeah-check-sweep--now)
                                  "\",\"turn_id\":\"fresh-turn-1\"}"))))
+           (zombie (yeah-check-sweep--journal
+                    sessions "session-zombie"
+                    (list (concat "{\"type\":\"kernel\",\"schema_version\":1,\"id\":1,\"timestamp\":\""
+                                  (yeah-check-sweep--now)
+                                  "\",\"digest\":\"deadbeef\",\"source\":\"/tmp\",\"version\":\"0.15.0\",\"commit\":\"0000000\",\"files\":89}"))))
            (complete (yeah-check-sweep--journal
                       sessions "session-complete"
                       (list (concat "{\"type\":\"turn-start\",\"schema_version\":1,\"id\":1,\"timestamp\":\""
@@ -189,6 +194,7 @@ alive."
       (set-file-times dead (- (float-time) (+ yeah-check-sweep--idle 60)))
       (set-file-times healthy (- (float-time) (+ yeah-check-sweep--idle 60)))
       (set-file-times complete (- (float-time) (+ yeah-check-sweep--idle 60)))
+      (set-file-times zombie (- (float-time) (+ yeah-check-sweep--idle 60)))
       ;; The first service sweeps on its start, before it binds the
       ;; socket.
       (let ((child (yeah-check-sweep--start-service
@@ -228,6 +234,22 @@ alive."
                   (push (format "the complete journal ends with %S, not usage-summary"
                                 (plist-get last-complete :type))
                         failures)))
+              ;; 2c. a journal that was initialized and never used -- a
+              ;; client opened a session and never sent a prompt -- is
+              ;; closed by the sweep, not left as a zombie forever.
+              (let ((last-zombie (yeah-check-sweep--last-record zombie)))
+                (unless (equal (plist-get last-zombie :type) "session-orphaned")
+                  (push (format "the zombie journal ends with %S, not session-orphaned"
+                                (plist-get last-zombie :type))
+                        failures))
+                (unless (and (stringp (plist-get last-zombie :reason))
+                             (string-match-p "never" (plist-get last-zombie :reason)))
+                  (push "the session-orphaned carries no reason of the session that was never used"
+                        failures)))
+              (unless (= (yeah-check-sweep--line-count zombie) 3)
+                (push (format "the zombie journal holds %d records, not exactly one added"
+                              (yeah-check-sweep--line-count zombie))
+                      failures))
               (unless (= (yeah-check-sweep--line-count fresh) 3)
                 (push "the fresh journal was written to before its idle bound"
                       failures))
@@ -263,6 +285,7 @@ alive."
       (let ((before (list (yeah-check-sweep--line-count dead)
                           (yeah-check-sweep--line-count healthy)
                           (yeah-check-sweep--line-count complete)
+                          (yeah-check-sweep--line-count zombie)
                           (yeah-check-sweep--line-count fresh)))
             (child (yeah-check-sweep--start-service
                     "yeah-sweep-child-2" sock2 fixture project)))
@@ -271,6 +294,7 @@ alive."
               (let ((after (list (yeah-check-sweep--line-count dead)
                                  (yeah-check-sweep--line-count healthy)
                                  (yeah-check-sweep--line-count complete)
+                                 (yeah-check-sweep--line-count zombie)
                                  (yeah-check-sweep--line-count fresh))))
                 (unless (equal before after)
                   (push (format "a second start wrote again: %S became %S"

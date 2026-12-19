@@ -1725,8 +1725,23 @@ value of zero or less disables the sweep."
   :type 'number
   :group 'yeah-acp)
 
+(defun yeah-acp--session-never-used-p (lines)
+  "Return non-nil when the journal of LINES never received input.
+A session that was initialized and never prompted holds its header,
+its kernel and its model -- and no record of a prompt: no
+`input-queued', no `user-message' and no `turn-start'.  Its journal
+is the shell of a client that left before it spoke, and no reader
+should count it as a session that lives."
+  (not (cl-some
+        (lambda (line)
+          (let ((record (yeah-session--parse-line line)))
+            (and record
+                 (member (plist-get record :type)
+                         '("input-queued" "user-message" "turn-start")))))
+        lines)))
+
 (defun yeah-acp--sweep-orphaned-turns (&optional root)
-  "Mark the open turns of the journals of ROOT that went quiet.
+  "Mark the open turns and the unused sessions of the journals of ROOT.
 ROOT defaults to the sessions of `default-directory'.  For every
 journal whose file has been quiet for more than
 `yeah-acp-orphan-sweep-min-idle-seconds' and whose last turn carries
@@ -1737,10 +1752,13 @@ A journal whose last record is already terminal needs no word, and
 a journal whose last turn is closed needs no word either: the last
 record of a completed run is `usage-summary', which is not terminal,
 and a sweep that marked it would write an orphan no turn owns.  The
-sweep writes only when a turn is open.  The sweep is idempotent: a
-journal it has marked ends with `turn-orphaned', which is terminal,
-and no second start writes again.  Returns the list of the journals
-it marked."
+sweep writes only when a turn is open, or when the journal never
+received input at all: a session that was initialized and never used
+is closed with a `session-orphaned' record, so the zombie of a client
+that left before it spoke does not read as a session that lives.  The
+sweep is idempotent: a journal it has marked ends with a terminal
+record, and no second start writes again.  Returns the list of the
+journals it marked."
   (when (and (numberp yeah-acp-orphan-sweep-min-idle-seconds)
              (> yeah-acp-orphan-sweep-min-idle-seconds 0))
     (let* ((base (expand-file-name (or root default-directory)))
@@ -1770,23 +1788,40 @@ it marked."
                                            yeah-session--terminal-types)))
                      (let ((orphan-turn
                             (yeah-session--last-unclosed-turn lines)))
-                       (when orphan-turn
-                         (yeah-session--write-line
-                          file
-                          (yeah-session--serialize
-                           (list :type "turn-orphaned"
-                                 :id (1+ (or (plist-get record :id) 0))
-                                 :session_id (file-name-base file)
-                                 :schema_version 1
-                                 :timestamp
-                                 (format-time-string "%Y-%m-%dT%H:%M:%S%z")
-                                 :turn_id orphan-turn
-                                 :last-type type
-                                 :last-ts (plist-get record :timestamp)
-                                 :reason
-                                 "orphaned: the service that owned this \
+                       (if orphan-turn
+                           (progn
+                             (yeah-session--write-line
+                              file
+                              (yeah-session--serialize
+                               (list :type "turn-orphaned"
+                                     :id (1+ (or (plist-get record :id) 0))
+                                     :session_id (file-name-base file)
+                                     :schema_version 1
+                                     :timestamp
+                                     (format-time-string "%Y-%m-%dT%H:%M:%S%z")
+                                     :turn_id orphan-turn
+                                     :last-type type
+                                     :last-ts (plist-get record :timestamp)
+                                     :reason
+                                     "orphaned: the service that owned this \
 turn died; recorded by the sweep of the next service on start")))
-                         (push file marked)))))))
+                             (push file marked))
+                         (when (yeah-acp--session-never-used-p lines)
+                           (yeah-session--write-line
+                            file
+                            (yeah-session--serialize
+                             (list :type "session-orphaned"
+                                   :id (1+ (or (plist-get record :id) 0))
+                                   :session_id (file-name-base file)
+                                   :schema_version 1
+                                   :timestamp
+                                   (format-time-string "%Y-%m-%dT%H:%M:%S%z")
+                                   :last-type type
+                                   :last-ts (plist-get record :timestamp)
+                                   :reason
+                                   "the session was initialized and never \
+used; recorded by the sweep of the next service on start")))
+                           (push file marked))))))))
             (error nil))))
       (nreverse marked))))
 

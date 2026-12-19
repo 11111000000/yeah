@@ -1,0 +1,20 @@
+{
+  "id": "i182",
+  "title": "the sweep closes the journals of sessions that were never used",
+  "intent": "A client that initializes a session over ACP and leaves before it sends a prompt leaves a journal of header, kernel and session-model -- and nothing else.  Measured on 2026-12-19 with a scan of ~/.local/share/yeah/projects/*/sessions/*.jsonl for journals of the last 24 hours holding no input-queued, no user-message and no turn-start: 33 of them.  Nothing closes them: the old session sweep (yeah-session-sweep-orphaned) walks default-directory/sessions, the root of the attached placement, while the journals of the ACP service live under yeah-product-session-root in the data home; the turn sweep of wave i177 walks the right directory but only closes open turns, and a never-used journal has no turn at all.  The zombie reads as a session that lives, forever.  The sweep now closes it: a quiet journal that never received input gains one terminal session-orphaned record with the honest reason that the session was initialized and never used.",
+  "touches": [
+    "lib/yeah-acp.el",
+    "tests/checks/check-the-next-service-sweeps-orphaned-turns.el"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-next-service-sweeps-orphaned-turns.el"
+  ],
+  "claims": [
+    "the-sweep-closes-never-used-sessions"
+  ],
+  "objjection": "A client may initialize a session and send its first prompt minutes later -- the sweep must not close a session that is merely slow to start.  The idle bound answers it: yeah-acp-orphan-sweep-min-idle-seconds is 3600 by default, the same bound that guards the turn leg, and the check proves a fresh journal (quiet under the bound) is untouched.  And a journal that ever queued input, sent a message or started a turn is never touched by the session leg: the first red of this wave marked a hand-written completed journal (turn records but no input records) as never used, and the predicate learned that a turn-start is use -- the complete journal of the check stays untouched now.",
+  "refuted_by": "a quiet journal that never received input gains no session-orphaned record, or a journal that holds an input-queued, a user-message or a turn-start is marked by the session leg, or the dead journal stops gaining its turn-orphaned word, or the idempotence breaks on a second start, or the control sed does not turn the check red; check-the-next-service-sweeps-orphaned-turns.el turns red",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "wave-next named 179; the branch live/i179-check of the in-flight kernel agent claims 179, and waves i180 and i181 are landed in main, so 182 was taken.  The first red: FAIL: the zombie journal ends with kernel, not session-orphaned (three failures).  The first fix over-marked: the complete journal (turn-start, turn-end, usage-summary, no input records in the hand-written fixture) gained a false session-orphaned -- the predicate now counts a turn-start as use, and the check holds all five legs.  The control sed s/(when (yeah-acp--session-never-used-p lines)/(when nil/ turned it red with the three zombie failures; the restore turned it green.  The restructure of the sweep ((when orphan-turn became (if orphan-turn) orphaned the control of wave i180: the meta-check every-control-reaches-its-subject caught it (the old sed matched nothing), and the control was amended to s/(if orphan-turn/(if (or orphan-turn t)/ -- it bites again (four failures), and the meta-check answers 149 controls, every one reaches its subject."
+}
