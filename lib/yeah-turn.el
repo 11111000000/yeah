@@ -2059,6 +2059,23 @@ the person reads the raw road.  The live session of 2026-12-11
 \(session-4-938e07) needed this second ask: the model was refused once
 and finished again without words.")
 
+(defconst yeah-turn-delivery-refusal-with-thinking
+  "The person has received no answer text: this run holds no message of
+yours, and your finish summary is a report about the answer, not the
+answer.  The composition is already written -- it is in the thinking
+this run accumulated.  Do not reason it out again: turn it into the
+plain text of your message, in the language of the person's question,
+and call `finish' again.  The summary is not the road: the guard counts
+only the words of your message.  The thinking is the road to the
+answer; the person reads the message."
+  "The first refusal when the thinking already holds answer-like volume.
+The live session of 2026-12-19 (session-2-4c26fe, turn 1) paid three
+finish attempts, two nudges and 8439 output tokens to learn what the
+kernel knew at the first refusal: the raw thought carried the
+composition (`raw-thought' with :answer-in-thinking, wave i147).  The
+hint rides the first refusal only when the volume is really there --
+never as a promise of a composition nobody wrote.")
+
 (defconst yeah-turn-bash-repeat-refusal
   "You already asked this exact command, and its answer is in your
 context: read it again instead of asking the provider.  Nothing this run
@@ -2822,7 +2839,16 @@ lost either."
                                          nil))
             (yeah-turn--refuse-calls turn new transport answerer
                                      "the run delivered no answer text"
-                                     yeah-turn-delivery-refusal
+                                     ;; The hint that the composition is
+                                     ;; already in the thinking rides the
+                                     ;; first refusal only when the volume
+                                     ;; is really there (wave i147): a
+                                     ;; promise of a composition nobody
+                                     ;; wrote is the defect the ladder of
+                                     ;; 2026-12-13 paid for.
+                                     (if (yeah-turn--answer-in-thinking-p turn)
+                                         yeah-turn-delivery-refusal-with-thinking
+                                       yeah-turn-delivery-refusal)
                                      nil))))
        ((yeah-turn--tasks-done-p turn new)
         ;; Every task of the plan of the model is closed and the model asks

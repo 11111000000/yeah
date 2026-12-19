@@ -11388,6 +11388,30 @@
       "register": "fact",
       "control": "sed -i 's/(substring clean 0 (1+ nl))/(progn (substring clean 0 (1+ nl)) clean)/' lib/yeah-disciplines.el",
       "waiver": null
+    },
+    {
+      "id": "the-first-refusal-names-the-composition",
+      "text": "the first refusal of a finish without words names the composition the thinking already holds when the run accumulated answer-like reasoning, and promises nothing when it did not",
+      "scope": [
+        "lib/yeah-turn.el",
+        "tests/checks/check-the-first-refusal-names-the-thinking.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-first-refusal-names-the-thinking.el"
+        }
+      ],
+      "falsifier": "a run pays a second refusal round to learn that its composition sits in the thinking, as the live session of 2026-12-19 paid three finish attempts, two nudges and 8439 output tokens (wave i174); or a thin thinking is promised a composition nobody wrote",
+      "register": "fact",
+      "control": "sed -i 's/yeah-turn-delivery-refusal-with-thinking/yeah-turn-delivery-refusal/' lib/yeah-turn.el",
+      "waiver": null
     }
   ]
 }
