@@ -1,0 +1,16 @@
+{
+  "id": "i174",
+  "title": "the first refusal names the composition the thinking already holds",
+  "intent": "The live session of 2026-12-19 (session-2-4c26fe, turn 1) paid three finish attempts, two nudges and 8439 output tokens for one read-only answer: the composition lived in the thinking from the start, but the first refusal did not say so, and the model burned a second round to hear what the kernel already knew -- its own raw thought carried the answer (`raw-thought' with :answer-in-thinking, wave i147).  The ladder now answers the first finish without words with a variant that names the thinking composition -- but only when the kernel can see the volume (`yeah-turn--answer-in-thinking-p'); a thin thinking keeps the plain first refusal, because a promise of a composition nobody wrote is the defect the ladder of 2026-12-13 paid for (session-2-885f36).  The end-to-end check runs both shapes on the fake model and holds the literal-follower acceptance of wave i98.",
+  "touches": ["lib/yeah-turn.el", "tests/checks/check-the-first-refusal-names-the-thinking.el"],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-first-refusal-names-the-thinking.el",
+    "./scripts/dev check tests/checks/check-the-refusal-advises-only-deliverable-paths.el"
+  ],
+  "claims": ["the-first-refusal-names-the-composition"],
+  "objection": "The hint makes the first refusal longer, and every run without words pays the reading.  The answer: the plain refusal already runs five sentences; the variant adds one fact the kernel can check, and the run it saves is a full provider request -- the round the session of 2026-12-19 paid for the same words on the second ask.  The second objection: the hint could teach the model to trust thinking over delivery.  The answer: the variant still names the message text as the only road and the summary as a road that does not count -- the check holds both assertions.",
+  "refuted_by": "the first refusal with a fat thinking carries no thinking hint, or the first refusal with a thin thinking promises a composition, or the literal follower is no longer accepted in one refusal round; check-the-first-refusal-names-the-thinking.el turns red",
+  "made_by": "glm-5.3-flash",
+  "allocated_by": "wave-next",
+  "note": "wave-next named 174 in this checkout at 2026-12-19 06:03 UTC.  The live measurement of the saved round (the i122 pattern) is the open criterion: the claim holds the contract of the texts and the end-to-end shape on the fake model, and a live canary names the paid rounds when the owner schedules it."
+}
