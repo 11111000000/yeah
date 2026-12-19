@@ -1824,6 +1824,7 @@ details.fold-group[open] > summary { margin-bottom: 1.1rem; }
   border-radius: 18px;
   flex: none;
   border: 1px solid var(--face-divider);
+  background: #3d3d6b;
 }
 
 .mobile-hero__sub {
