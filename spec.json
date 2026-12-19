@@ -11435,6 +11435,27 @@
       "register": "fact",
       "control": "sed -i 's/names no file that does not exist/names no file absent/' lib/yeah-turn.el",
       "waiver": null
+    },
+    {
+      "id": "a-hung-request-cannot-hang-the-run",
+      "text": "A request of the model that never returns cannot hold the run: the kernel arms a watchdog of yeah-turn-request-timeout-seconds (default 900, zero disables) around every transport call before the ask, any answer cancels it, and when it fires the run dies the provider-error death -- one structured error record naming the bound and the state failed, the quota road that does not retry.  The live session of 2026-12-19 (session-4-322527) held the proof: 69 requests, the last started and never returned, the deadline of the run unable to fire between the requests.",
+      "scope": [ "lib/yeah-turn.el" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-hung-request-cannot-hang-the-run.el"
+        }
+      ],
+      "falsifier": "the run under a transport whose callback is never called does not end failed with one error record naming the bound, or an answer of the transport does not cancel the timer, or a bound of zero arms a timer; check-a-hung-request-cannot-hang-the-run.el turns red",
+      "register": "fact",
+      "control": "sed -i 's/(when (and (numberp seconds) (> seconds 0))/(when (and (numberp seconds) (> seconds 0) nil)/' lib/yeah-turn.el",
+      "waiver": null
     }
   ]
 }
