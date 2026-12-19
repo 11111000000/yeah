@@ -167,6 +167,17 @@ alive."
                          (concat "{\"type\":\"request-started\",\"schema_version\":1,\"id\":2,\"timestamp\":\""
                                  (yeah-check-sweep--now)
                                  "\",\"turn_id\":\"fresh-turn-1\"}"))))
+           (complete (yeah-check-sweep--journal
+                      sessions "session-complete"
+                      (list (concat "{\"type\":\"turn-start\",\"schema_version\":1,\"id\":1,\"timestamp\":\""
+                                    (yeah-check-sweep--now)
+                                    "\",\"turn_id\":\"done-turn-1\",\"prompt\":\"the answered greeting\"}")
+                            (concat "{\"type\":\"turn-end\",\"schema_version\":1,\"id\":2,\"timestamp\":\""
+                                    (yeah-check-sweep--now)
+                                    "\",\"turn_id\":\"done-turn-1\",\"state\":\"completed\"}")
+                            (concat "{\"type\":\"usage-summary\",\"schema_version\":1,\"id\":3,\"timestamp\":\""
+                                    (yeah-check-sweep--now)
+                                    "\",\"turn_id\":\"done-turn-1\",\"input\":100,\"output\":10}"))))
            (sock1 (expand-file-name "serve-1.sock" fixture))
            (sock2 (expand-file-name "serve-2.sock" fixture))
            (failures nil))
@@ -177,6 +188,7 @@ alive."
       ;; keeps the fresh one out of the word.
       (set-file-times dead (- (float-time) (+ yeah-check-sweep--idle 60)))
       (set-file-times healthy (- (float-time) (+ yeah-check-sweep--idle 60)))
+      (set-file-times complete (- (float-time) (+ yeah-check-sweep--idle 60)))
       ;; The first service sweeps on its start, before it binds the
       ;; socket.
       (let ((child (yeah-check-sweep--start-service
@@ -204,6 +216,18 @@ alive."
               ;; 2. the healthy and the fresh journals are untouched.
               (unless (= (yeah-check-sweep--line-count healthy) 3)
                 (push "the healthy journal was written to" failures))
+              ;; 2b. a journal of a run that ended -- the last record is
+              ;; usage-summary, which is not terminal, and no turn is
+              ;; open -- must not gain an orphan it does not have.
+              (unless (= (yeah-check-sweep--line-count complete) 4)
+                (push (format "the complete journal holds %d records, not the 4 it was written with"
+                              (yeah-check-sweep--line-count complete))
+                      failures))
+              (let ((last-complete (yeah-check-sweep--last-record complete)))
+                (unless (equal (plist-get last-complete :type) "usage-summary")
+                  (push (format "the complete journal ends with %S, not usage-summary"
+                                (plist-get last-complete :type))
+                        failures)))
               (unless (= (yeah-check-sweep--line-count fresh) 3)
                 (push "the fresh journal was written to before its idle bound"
                       failures))
@@ -238,6 +262,7 @@ alive."
       ;; 4. A second service on the same fixture adds nothing.
       (let ((before (list (yeah-check-sweep--line-count dead)
                           (yeah-check-sweep--line-count healthy)
+                          (yeah-check-sweep--line-count complete)
                           (yeah-check-sweep--line-count fresh)))
             (child (yeah-check-sweep--start-service
                     "yeah-sweep-child-2" sock2 fixture project)))
@@ -245,6 +270,7 @@ alive."
             (progn
               (let ((after (list (yeah-check-sweep--line-count dead)
                                  (yeah-check-sweep--line-count healthy)
+                                 (yeah-check-sweep--line-count complete)
                                  (yeah-check-sweep--line-count fresh))))
                 (unless (equal before after)
                   (push (format "a second start wrote again: %S became %S"

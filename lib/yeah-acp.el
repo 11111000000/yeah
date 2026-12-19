@@ -1733,10 +1733,14 @@ journal whose file has been quiet for more than
 no `turn-end', the sweep appends a `turn-orphaned' record: a live
 service writes every turn tick, so hours of quiet mean the owner is
 gone, and the reader must not read the dead turn as a running one.
-A journal whose last record is already terminal needs no word.  The
-sweep is idempotent: a journal it has marked ends with
-`turn-orphaned', which is terminal, and no second start writes
-again.  Returns the list of the journals it marked."
+A journal whose last record is already terminal needs no word, and
+a journal whose last turn is closed needs no word either: the last
+record of a completed run is `usage-summary', which is not terminal,
+and a sweep that marked it would write an orphan no turn owns.  The
+sweep writes only when a turn is open.  The sweep is idempotent: a
+journal it has marked ends with `turn-orphaned', which is terminal,
+and no second start writes again.  Returns the list of the journals
+it marked."
   (when (and (numberp yeah-acp-orphan-sweep-min-idle-seconds)
              (> yeah-acp-orphan-sweep-min-idle-seconds 0))
     (let* ((base (expand-file-name (or root default-directory)))
@@ -1761,27 +1765,28 @@ again.  Returns the list of the journals it marked."
                          (last (and lines (car (last lines))))
                          (record (and last (yeah-session--parse-line last)))
                          (type (and record (plist-get record :type))))
-                    (when (and type
-                               (not (member type
-                                            yeah-session--terminal-types)))
-                      (yeah-session--write-line
-                       file
-                       (yeah-session--serialize
-                        (list :type "turn-orphaned"
-                              :id (1+ (or (plist-get record :id) 0))
-                              :session_id (file-name-base file)
-                              :schema_version 1
-                              :timestamp
-                              (format-time-string "%Y-%m-%dT%H:%M:%S%z")
-                              :turn_id
-                              (or (yeah-session--last-unclosed-turn lines)
-                                  "unknown")
-                              :last-type type
-                              :last-ts (plist-get record :timestamp)
-                              :reason
-                              "orphaned: the service that owned this turn \
-died; recorded by the sweep of the next service on start")))
-                      (push file marked)))))
+                   (when (and type
+                              (not (member type
+                                           yeah-session--terminal-types)))
+                     (let ((orphan-turn
+                            (yeah-session--last-unclosed-turn lines)))
+                       (when orphan-turn
+                         (yeah-session--write-line
+                          file
+                          (yeah-session--serialize
+                           (list :type "turn-orphaned"
+                                 :id (1+ (or (plist-get record :id) 0))
+                                 :session_id (file-name-base file)
+                                 :schema_version 1
+                                 :timestamp
+                                 (format-time-string "%Y-%m-%dT%H:%M:%S%z")
+                                 :turn_id orphan-turn
+                                 :last-type type
+                                 :last-ts (plist-get record :timestamp)
+                                 :reason
+                                 "orphaned: the service that owned this \
+turn died; recorded by the sweep of the next service on start")))
+                         (push file marked)))))))
             (error nil))))
       (nreverse marked))))
 
