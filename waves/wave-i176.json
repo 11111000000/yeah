@@ -14,7 +14,7 @@
   ],
   "objection": "A watchdog can abort an honest slow provider mid-request, and a bound picked at 900 seconds is a guess that may fire on a legitimate long generation.  The answer: any answer cancels the timer -- an honest provider that answers, however slowly, is never aborted; only a transport that gives the wire nothing for the whole bound dies, and the default 900 seconds is fifteen minutes, longer than any turn the journal shows a healthy model taking.  A zero restores exactly the road the kernel owned before, so the bound is off for the owner who distrusts it.",
   "refuted_by": "the run under a transport whose callback is never called does not end failed with one error record naming the bound, or an answer of the transport does not cancel the timer (the watchdog fires on an honest slow provider), or a bound of zero arms a timer; check-a-hung-request-cannot-hang-the-run.el turns red",
-  "made_by": "glm-5.3-flash",
+  "made_by": "yeah",
   "allocated_by": "wave-next",
   "note": "The first red run of the check burned on a bug of the check itself, not of the kernel: the fake transports pushed onto their own closed-over `asks' argument, so the legs counted zero asks while the model was asked once.  The asks now live in the defvar `yeah-check--asks', reset per leg.  The slow leg needed an :yeah-model in the info the fake transport hands back, and `yeah-turn-retry-delays' bound nil, so the error answer takes the fail road in one ask instead of the retry road."
 }
