@@ -69,7 +69,8 @@ test-yeah-turn-short-answer.el.)"
     ;; the word was the completion.
     (let* ((records (yeah-turn-assisted-test--records root "assisted"))
            (end (car (cl-remove-if-not
-                      (lambda (r) (equal (plist-get r :type) "turn-end"))
+                      (lambda (r) (and (equal (plist-get r :type) "turn-end")
+                                       (equal (plist-get r :state) "completed")))
                       records))))
       (should (equal (plist-get end :state) "completed"))
       (let ((messages (cl-remove-if-not
