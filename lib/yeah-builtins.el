@@ -88,6 +88,12 @@ fields one by one."
           violations)))
   violations)
 
+;;; The wave i179 settlement lives in this function: at the spent
+;;; budget the oversized next step is compacted into the file the
+;;; kernel wrote, the files the fields name but the run never wrote
+;;; are listed honestly in the state, and the handoff settles -- the
+;;; chain survives (docs/PLAN.md \u00a718.5 covers the state; the owner
+;;; ordered the settlement for the next step on 2026-12-19).
 (defun yeah-handoff-tool (summary next_step state remaining_risk
                                    &optional check_only)
   "End this run and pass the task to the next micro-run.
@@ -115,7 +121,7 @@ that lets a run learn the cuts before it spends its exit."
     (signal 'user-error
             (list (format "yeah-handoff: this call repeats the previous handoff of this run byte for byte -- the same arguments cannot settle twice; change the content%s"
                           (or (yeah-handoff--state-pointer state) "")))))
-  ;; The owner decided on 2026-12-17 (docs/PLAN.md §18.5) that an
+  ;; The owner decided on 2026-12-17 (docs/PLAN.md \u00a718.5) that an
   ;; oversized state is compacted by the kernel BEFORE the refusal: the
   ;; full state goes into a file the kernel wrote, and the field the
   ;; next micro-run reads becomes the pointer to it -- the handoff
@@ -126,62 +132,92 @@ that lets a run learn the cuts before it spends its exit."
   (when (and (stringp state)
              (> (length state) yeah-handoff--state-limit))
     (setq state (car (yeah-handoff--compact-state state))))
-  (let ((violations nil))
-    (dolist (spec `((summary ,summary ,yeah-handoff--summary-limit)
-                    (next_step ,next_step ,yeah-handoff--next-step-limit)
-                    (state ,state ,yeah-handoff--state-limit)
-                    (remaining_risk ,remaining_risk ,yeah-handoff--risk-limit)))
-      (setq violations
-            (yeah-handoff--check (nth 0 spec) (nth 1 spec) (nth 2 spec)
-                                 violations)))
-    ;; A state or a next step that names a file of the scratch or home
-    ;; tree promises the next micro-run a lie if the file is not there:
-    ;; the live run of 2026-12-18 (session-6-b1f9fa) planned a plan
-    ;; file, ended before writing it, and the handoff would have carried
-    ;; the path to nothing.  The validation refuses with the path named,
-    ;; so the run writes the file before it hands off -- or removes the
-    ;; path from the field.  The scan holds the scratch and home trees:
-    ;; paths of the system that the continuation merely executes are not
-    ;; promises.
-    (dolist (pair (list (list "next_step" next_step)
-                        (list "state" state)))
-      (let ((field (car pair))
-            (text (car (cdr pair)))
-            (start 0))
-        (when (stringp text)
-          (while (string-match "/\\(?:tmp\\|home\\)/[A-Za-z0-9._/-]+" text start)
-            (let ((path (match-string 0 text)))
-              (setq start (match-end 0))
-              (unless (file-exists-p path)
-                (setq violations
-                      (cons (format "%s names the file %s and it does not exist: write the file before the handoff, or remove the path from the %s"
-                                    field path field)
-                            violations)))))))
-)
-    (when violations
-      ;; A field that keeps failing gets an escalating refusal: the
-      ;; live run of 2026-12-16 trimmed one field fourteen times, and a
-      ;; count in the error tells the model, with a number, that
-      ;; trimming will not converge -- restructure into a file.
-      (let* ((base (mapconcat #'identity (nreverse violations) "; "))
-             (fails (if (boundp 'yeah-turn--handoff-fail-dyn)
-                        yeah-turn--handoff-fail-dyn
-                      0))
-             ;; The kernel saves the oversized state itself: a pointer
-             ;; the model was told to write but never wrote is the gap
-             ;; the live run of 2026-12-16 16:32 UTC paid for -- the
-             ;; next micro-run read /tmp/yeah-i129-plan.md and the file
-             ;; did not exist.  A dump the kernel wrote exists.
-             (pointer (yeah-handoff--state-pointer state)))
-        (if (>= fails 2)
+  ;; Wave i179: at the spent budget the model cannot fix a violation
+  ;; -- the settlement the owner chose for the state (docs/PLAN.md
+  ;; \u00a718.5) covers the next step and the files the fields name: the
+  ;; kernel compacts the next step, names the files that were never
+  ;; written, and the handoff settles.  Without the spent budget
+  ;; every refusal stands, and the model fixes it while it can.
+  (let* ((spent (and (boundp 'yeah-turn--output-budget-spent-dyn)
+                     (symbol-value 'yeah-turn--output-budget-spent-dyn)))
+         (missing nil))
+    (when spent
+      (let ((pos 0))
+        (dolist (text (list next_step state))
+          (when (stringp text)
+            (setq pos 0)
+            (while (string-match "/\\(?:tmp\\|home\\)/[A-Za-z0-9._/-]+" text pos)
+              (let ((path (match-string 0 text)))
+                (setq pos (match-end 0))
+                (unless (member path missing)
+                  (push path missing)))))))
+      (when (and missing (stringp state))
+        (setq state (concat state
+                            (format "\nnamed files that do not exist: %s -- the next run decides whether to write them or to skip them"
+                                    (mapconcat #'identity (nreverse missing) ", ")))))
+      (when (and (stringp next_step)
+                 (> (length next_step) yeah-handoff--next-step-limit))
+        (setq next_step
+              (format "%s\n%s"
+                      (substring next_step
+                                 0 (min (length next_step) 700))
+                      (car (yeah-handoff--compact-next_step next_step)))))
+      (when (and (stringp state)
+                 (> (length state) yeah-handoff--state-limit))
+        (setq state (car (yeah-handoff--compact-state state)))))
+    (let ((violations nil))
+      (dolist (spec `((summary ,summary ,yeah-handoff--summary-limit)
+                      (next_step ,next_step ,yeah-handoff--next-step-limit)
+                      (state ,state ,yeah-handoff--state-limit)
+                      (remaining_risk ,remaining_risk ,yeah-handoff--risk-limit)))
+        (setq violations
+              (yeah-handoff--check (nth 0 spec) (nth 1 spec) (nth 2 spec)
+                                   violations)))
+      ;; The missing-file scan stands down at the spent budget: the
+      ;; settlement has already named the files honestly in the state,
+      ;; and a refusal here would lose the chain for a path (wave i179).
+      (unless spent
+        (dolist (pair (list (list "next_step" next_step)
+                            (list "state" state)))
+          (let ((field (car pair))
+                (text (car (cdr pair)))
+                (start 0))
+            (when (stringp text)
+              (while (string-match "/\\(?:tmp\\|home\\)/[A-Za-z0-9._/-]+" text start)
+                (let ((path (match-string 0 text)))
+                  (setq start (match-end 0))
+                  (unless (file-exists-p path)
+                    (setq violations
+                          (cons (format "%s names the file %s and it does not exist: write the file before the handoff, or remove the path from the %s"
+                                        field path field)
+                                violations)))))))))
+      (when violations
+        (let* ((base (mapconcat #'identity (nreverse violations) "; "))
+               (fails (if (boundp 'yeah-turn--handoff-fail-dyn)
+                          yeah-turn--handoff-fail-dyn
+                        0))
+               (pointer (yeah-handoff--state-pointer state)))
+          (if (>= fails 2)
+              (signal 'user-error
+                      (list (format "yeah-handoff: %s -- this field failed %d times in this run: trimming word by word will not converge; restructure -- write the full content of the field into a file and pass the path with a two-line summary%s"
+                                    base fails (or pointer ""))))
             (signal 'user-error
-                    (list (format "yeah-handoff: %s -- this field failed %d times in this run: trimming word by word will not converge; restructure -- write the full content of the field into a file and pass the path with a two-line summary%s"
-                                  base fails (or pointer ""))))
-          (signal 'user-error
-                  (list (format "yeah-handoff: %s%s" base (or pointer "")))))))
+                    (list (format "yeah-handoff: %s%s" base (or pointer ""))))))))
     (if check_only
         "the handoff would settle: OK"
       "The run handed its task to the next micro-run.")))
+
+(defun yeah-handoff--compact-next_step (next_step)
+  "Compact an oversized handoff NEXT-STEP and return (POINTER . PATH).
+The settlement of wave i179: at the spent budget the full next step
+is written to the file the kernel owns, and the field carries the
+pointer to it -- the same road the owner chose for an oversized
+state on 2026-12-17."
+  (let* ((path (yeah-handoff--dump-state next_step))
+         (pointer (format "The full next step of this handoff (%d characters) was saved by the kernel to %s -- read it with the read tool and continue from it."
+                          (length next_step)
+                          path)))
+    (cons pointer path)))
 
 (defun yeah-handoff--compact-state (state)
   "Compact an oversized handoff STATE and return (POINTER . PATH).

@@ -3217,6 +3217,15 @@ scheduler, so the handoff handler can read how many times this run
 already failed to hand off and escalate its refusal text accordingly.
 The value is bound, never set, by the handler (wave i121 notes).")
 
+(defvar yeah-turn--output-budget-spent-dyn nil
+  "Dynamic copy of the spent state of the output budget at dispatch.
+`yeah-turn--dispatch-batch' binds it from the turn around the
+scheduler, so the handoff tool can tell the spent budget from a live
+one: at the spent budget the settlement of wave i179 replaces the
+refusal of an oversized next step, because the model cannot fix
+anything it is told to fix.  The value is bound, never set, by the
+tool.")
+
 (defvar yeah-turn--handoff-last-args-dyn nil
   "Dynamic copy of the run's last failed handoff arguments at dispatch.
 `yeah-turn--dispatch-batch' binds it from the turn, so the handoff
@@ -3500,6 +3509,8 @@ CALLS is that batch, and the turn continues when the tools have settled."
     (let ((yeah-process--current-run-id (yeah-turn-id turn))
           (yeah-run-context--facts (yeah-turn--facts turn))
           (yeah-turn--handoff-fail-dyn (yeah-turn-handoff-fail-count turn))
+          (yeah-turn--output-budget-spent-dyn
+           (yeah-turn--output-budget-spent-p turn calls))
           (yeah-turn--handoff-last-args-dyn
            (yeah-turn-handoff-last-args turn)))
        (yeah-todo-with-run (yeah-turn-session turn) (yeah-turn-id turn)
