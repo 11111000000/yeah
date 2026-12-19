@@ -11477,6 +11477,30 @@
       "register": "fact",
       "control": "sed -i 's|^  (yeah-acp--sweep-orphaned-turns)$|  ;; control: sweep disabled|' lib/yeah-acp.el",
       "waiver": null
+    },
+    {
+      "id": "an-unanswered-permission-denies-by-timeout",
+      "text": "a permission question the client does not answer within yeah-acp-permission-timeout-seconds is denied by the timeout -- never remembered as a rule -- and a late client answer is dropped quietly",
+      "scope": [
+        "lib/yeah-acp.el",
+        "tests/checks/check-an-unanswered-permission-denies-by-timeout.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-an-unanswered-permission-denies-by-timeout.el"
+        }
+      ],
+      "falsifier": "a clientless session asks a permission question and hangs forever on the unanswered deferral, as the live session of 2026-12-19 hung from 07:03:21 UTC until its process was killed (wave i178)",
+      "register": "fact",
+      "control": "sed -i 's/(when (> bound 0)/(when nil/' lib/yeah-acp.el",
+      "waiver": null
     }
   ]
 }

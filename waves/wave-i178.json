@@ -1,0 +1,15 @@
+{
+  "id": "i178",
+  "title": "an unanswered permission denies by timeout",
+  "intent": "The clientless session of 2026-12-19 asked a permission question at 07:03:21 UTC and hung forever: the question rode the wire, nobody held the other end, and the kernel held the turn still for an answer that would never come -- the same death the transport incident of 2026-12-14 gave three turns from one signal.  The ask now arms a watchdog of yeah-acp-permission-timeout-seconds (600 by default, zero disables) around every wire question; when the bound passes, the question is denied by the timeout -- denied, never allowed -- the denial travels the refusal road and is never remembered as a rule, the pending id is dropped, and a client answer that arrives after the denial is dropped quietly.  The state of the turn moves to awaiting-tool, the road the FSM already had.",
+  "touches": ["lib/yeah-acp.el", "tests/checks/check-an-unanswered-permission-denies-by-timeout.el"],
+  "checks": [
+    "./scripts/dev check tests/checks/check-an-unanswered-permission-denies-by-timeout.el"
+  ],
+  "claims": ["an-unanswered-permission-denies-by-timeout"],
+  "objection": "A bound denies a question the person was walking toward: ten minutes of silence may end in an answer.  The answer: the denial is the honest state of the world -- nothing was permitted and the model may ask again or route around; a held turn delivers nothing to anyone.  The second objection: the bound punishes attached placements whose person reads slowly.  The answer: the default of 600 seconds is generous, the defcustom is the owner's dial, and zero restores the old waiting.",
+  "refuted_by": "an unanswered question is not denied within the bound, or the denial is remembered as a rule, or a late client answer errors, or a zero bound arms the timeout; check-an-unanswered-permission-denies-by-timeout.el turns red",
+  "made_by": "yeah",
+  "allocated_by": "wave-next",
+  "note": "wave-next named 178 twice for one wave: the live session of this morning (session-8-5b3ade) burned its whole output budget on the design and delivered the state as its answer -- the design landed here, implemented by the orchestrator from the delivered state.  The evidence journals: live-i176-timeout-retry (the question of 07:03:21 UTC, no answer ever) and the probe reproduction of 10:40 UTC."
+}
