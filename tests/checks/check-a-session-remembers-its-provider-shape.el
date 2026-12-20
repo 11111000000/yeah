@@ -22,9 +22,11 @@
 ;; composition at once, in one request.
 ;;
 ;; The check holds one session and two runs.  The first run walks the
-;; ladder (three asks: the truth, the synthesis demand, the delivery);
-;; the second run delivers on its first finish.  The control removes
-;; the memory and the second run walks the ladder again.
+;; ladder (two asks since wave i188: the truth, then the delivery --
+;; the memory is earned at the first wordless finish, so the
+;; synthesis demand has nothing left to teach); the second run
+;; delivers on its first finish.  The control removes the memory and
+;; the second run walks the ladder again.
 ;;
 ;; Exit codes: 0 -- the second run is one request long; 1 -- it paid
 ;; for the same discovery twice.
@@ -42,11 +44,11 @@
 
 (defun yeah-check--composition (ask)
   "Return the composition the fake model writes on its ASK-th answer.
-Every composition is new text; the compositions of the third and the
-fourth answer carry THE-FINAL-COMPOSITION, the markers the check reads
+Every composition is new text; the compositions of the second and the
+later answers carry THE-FINAL-COMPOSITION, the markers the check reads
 in the two deliveries."
   (concat (make-string 600 (+ ?a ask -1))
-          (if (>= ask 3) " THE-FINAL-COMPOSITION " (format " draft %d " ask))
+          (if (>= ask 2) " THE-FINAL-COMPOSITION " (format " draft %d " ask))
           (make-string 600 (+ ?b ask -1))))
 
 (defun yeah-check--wait (turn)
@@ -113,10 +115,10 @@ in the two deliveries."
       (unless (eq (yeah-turn-state turn2) 'completed)
         (push (format "the second run did not complete: %S" (yeah-turn-state turn2))
               failures))
-      ;; The first run walks the ladder: the truth, the synthesis
-      ;; demand, the delivery -- three asks.
-      (unless (= 3 asks-after-first)
-        (push (format "the first run was answered %d times, not three"
+      ;; The first run walks the ladder: the truth and the delivery
+      ;; -- two asks since wave i188.
+      (unless (= 2 asks-after-first)
+        (push (format "the first run was answered %d times, not two"
                       asks-after-first)
               failures))
       (unless (and bottom1
@@ -124,7 +126,7 @@ in the two deliveries."
                                    (or (plist-get bottom1 :payload) "")))
         (push "the first run did not deliver its composition" failures))
       ;; The second run is one request long: the session remembered.
-      (unless (= 4 yeah-check--asks)
+      (unless (= 3 yeah-check--asks)
         (push (format "the second run was answered %d times, not one"
                       (1- yeah-check--asks))
               failures))

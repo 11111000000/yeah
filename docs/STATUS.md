@@ -1068,8 +1068,26 @@ reading is still open is decided by `docs/PLAN.md` §17.1 (the
 +  of 2026-12-09 read the project root for a docs document and was
 +  refused.  Measured 2026-12-10:
 +  `./scripts/dev check tests/checks/check-the-digest-names-resolvable-paths.el`.
-
+- The share of the emergency deliveries is a measured number now
+  (wave i189): over the last 7 days the data home held 375 turns and
+  the kernel delivered 83 of them through `from-thinking`,
+  `from-summary` or an assisted finish -- 22.1 percent, red above the
+  gate threshold of 20.  The same ten days measured 424 turns,
+  94 assisted (22.2%), 401 nudges.  Measured 2026-12-20:
+  `emacs -Q --batch -L lib -l yeah-delivery-health --eval "(message
+  \"%S\" (yeah-delivery-health-share nil 7))"` and
+  `./scripts/dev check tests/checks/check-delivery-health-gate.el`
+  (the fixtures decide the verdict; the real data home is reported).
+ 
 ## 3. What is open
+ 
+- The delivery health gate answers red on the live data (2026-12-20):
+  22.1 percent of the turns of the last seven days were delivered
+  through the emergency road, above the threshold of 20
+  (`yeah-delivery-health-red-above`).  The prevention waves are in:
+  i187 opens every prompt with the delivery rule, i188 learns the
+  provider shape at the first wordless finish.  Watch the share over
+  the coming days: the gate is the ritual that prices the defect.
 
 - The live delegation check (`tests/live/live-two-children.el`, glm-5.3-flash
   through the zai responses endpoint) exposed the first live gap of the

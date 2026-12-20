@@ -74,6 +74,7 @@ it.")
                "lib/yeah-debrief.el"
                "lib/yeah-debug.el"
                "lib/yeah-delegate.el"
+               "lib/yeah-delivery-health.el"
                "lib/yeah-diff.el"
                "lib/yeah-destructive.el"
                "lib/yeah-digest.el"

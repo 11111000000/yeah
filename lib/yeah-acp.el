@@ -912,7 +912,8 @@ under the parent directory.  The model is told the mode of its session
 too: a mode that the client changed mid-session is a fact the model
 cannot learn from refusals alone, and a model that guesses its mode
 loses a turn to the guess."
-  (concat yeah-gptel-prelude
+  (concat yeah-discipline-delivery-opening
+          yeah-gptel-prelude
           (format "\nYou are working in the directory %s.\nStay inside this directory unless the person explicitly asks for another place.\n"
                   (yeah-acp--workspace-root state))
 	  (let ((mode (or (plist-get state :mode) yeah-acp--default-mode)))

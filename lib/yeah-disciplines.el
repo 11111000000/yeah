@@ -40,6 +40,21 @@ before its first word, and the text says it was cut."
   :type 'integer
   :group 'yeah-turn)
 
+(defconst yeah-discipline-delivery-opening
+  "The person reads only the text of your message: an answer you did not write as your message text is an answer the person never received.  The summary argument of `finish' is a report for the journal, and the person never sees it.
+"
+  "The first line every session system prompt opens with.
+The delivery rule stood deep in the discipline blocks, and the model
+that composed its answer in thinking read it only after the kernel
+refused its wordless finish -- the live session of 2026-12-19
+\\(session-10-65c5a\\) paid six answer-in-thinking records out of seven
+turns for that lateness.  Wave i187 puts the rule where the model
+cannot miss it: the very first line of the prompt, before the
+identity prelude, the directory and every other discipline.  Both
+roads (the wire of `yeah-acp' and the product of `yeah-product')
+prepend the same constant, so the rule lives once and is heard
+first.")
+
 (defun yeah-disciplines--next-section (path offset)
   "Return the head of the first line of PATH at OFFSET, up to 60 chars.
 The cut marker of `yeah-disciplines-conventions' names what follows

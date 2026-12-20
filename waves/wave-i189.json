@@ -1,0 +1,22 @@
+{
+  "id": "i189",
+  "title": "the delivery health gate",
+  "intent": "The live session of 2026-12-19 (session-10-65c5a) was read by hand before anyone saw that the emergency road had become the ordinary one -- and the data home had been saying it for days: the ten days of 2026-12-10 to 2026-12-19 hold 424 turns, 94 of them delivered through `from-thinking', `from-summary' or an assisted finish (22.2 percent), with 401 nudges -- almost one per turn.  A number nobody measures is a defect nobody sees (wave i48).  Wave i189 makes the number a gate: `lib/yeah-delivery-health.el' counts the share over the recent journals of the data home, `yeah-delivery-health-verdict' answers red above `yeah-delivery-health-red-above' (20 percent) -- unknown when the window holds no turns, and unknown is never pass.  The check decides its verdict by construction on fixtures it writes itself (10/2 rescues answer exactly 20.0 and stand green at the threshold, 10/3 answer 30.0 and stand red, a rescue behind the window's edge is not counted); the real data home is computed and reported, never judged by the check.  Measured on 2026-12-20: the live data home answers 375 turns over seven days, 83 assisted -- 22.1 percent, the gate red on day one.",
+  "touches": [
+    "lib/yeah-delivery-health.el",
+    "tests/checks/check-delivery-health-gate.el",
+    "docs/STATUS.md",
+    "spec.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-delivery-health-gate.el"
+  ],
+  "claims": [
+    "the-delivery-health-gate-counts-by-construction"
+  ],
+  "objection": "A gate over live journals is not deterministic, and a red gate blocks the road it watches.  The answer: the verdict the method runs is decided by construction -- the fixtures carry the exact numbers, the same input answers the same verdict every time -- and the real data home is only reported, so the check never blocks a merge on the day's traffic; the ritual that reads the real number is the weekly full gate and this ledger, where the red 22.1 percent now stands dated.  The threshold of 20 was red six days of the measured ten: a lamp that never lights is not a lamp.",
+  "refuted_by": "ten turns with two rescues answer anything but 20.0, or three of ten answer anything but 30.0, or a share of 30 stands green at the threshold of 20, or a rescue behind the window's edge is counted, or the real data home holds turns yet answers no share, or the control sed does not turn the check red; check-delivery-health-gate.el turns red",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "The control proof of 2026-12-20: green on the clean tree with the real home reported (375 turns, 83 assisted, 22.1%); the sed that blinds the count turned the check red with three fixture failures (0.0 where 20.0 and 30.0 stood) while the real report answered 0 assisted -- the count, not the journals, had broken.  The share function was cross-validated against an independent python count of the same window: both answered 424 turns, 185 delivered, 94 assisted, 22.2 percent."
+}

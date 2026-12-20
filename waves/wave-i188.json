@@ -1,0 +1,22 @@
+{
+  "id": "i188",
+  "title": "the shape is learned at the first wordless finish",
+  "intent": "Wave i116 earned the provider shape only at the bottom of the ladder -- the memory was written when the delivery from thinking already fired -- and the models that compose in thinking every run paid the discovery again and again: the live session of 2026-12-19 (session-10-65c5a) ran six of its seven turns on the ladder, one of them superseded, one of them twenty requests long.  Wave i188 moves the proof to the first wordless finish: a run whose thinking holds the composition teaches the session at the first refusal, the same run delivers on its second wordless finish -- the synthesis demand has nothing left to teach -- and the next run of the same model skips the ladder's asking in one request.  A model whose thinking holds no composition earns no memory whatever it finishes, and a reported leak still clears the proof.",
+  "touches": [
+    "lib/yeah-turn.el",
+    "tests/checks/check-the-shape-is-learned-at-the-first-wordless-finish.el",
+    "tests/checks/check-a-session-remembers-its-provider-shape.el",
+    "spec.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-shape-is-learned-at-the-first-wordless-finish.el"
+  ],
+  "claims": [
+    "the-shape-is-learned-at-the-first-wordless-finish"
+  ],
+  "objection": "A first refusal is early evidence: a model may hold a long thinking by accident and still be one nudge away from writing its own message.  The answer: the ladder keeps that chance -- the first refusal still names the composition and asks for the message -- and the memory only shortens the run's second finish and the next run's asking; the model that writes its message on the first hint loses nothing, and the leak report clears the proof.  The old ladder asked the same model to rediscover the same fact three times per run; the live numbers (424 turns, 401 nudges in ten days) price that pedagogy.",
+  "refuted_by": "the first run walks three asks, or the second run pays the ladder again, or a run without a composition in its thinking earns the memory, or the control sed does not turn the check red; check-the-shape-is-learned-at-the-first-wordless-finish.el turns red",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "The control proof of 2026-12-20: green on the clean tree; the sed that removes the memory call turned the check red with three failures -- the first run back to three asks, the second run paying five requests and two nudges.  The dormant claim a-session-that-proved-its-shape-skips-the-ladder keeps its truth: its check now reads two asks for the first run (the wave i188 ladder) and still proves the second run one request long."
+}
