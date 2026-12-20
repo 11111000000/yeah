@@ -1,0 +1,1 @@
+[{"task":"two-files-one-answer","harness":"yeah","status":"passed","check_exit":0,"reason":"the check exited 0; the turn ended in completed","input_tokens":9426,"output_tokens":492,"tool_calls":6,"model_requests":4,"result_share":"null","wall_clock_seconds":10.760032415390015,"journal":"sessions/bench-two-files-one-answer.jsonl"}]
