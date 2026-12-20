@@ -1,0 +1,21 @@
+{
+  "id": "i191",
+  "title": "the thought streams as it is written",
+  "intent": "The answers of the model streamed to the client while they were written (wave i83), but the thinking did not: the road to the answer arrived as one thought block only when the request settled, so a person watching the run saw a silent wire -- or the English wait marker -- while the model thought, and the harnesses the owner reads (codex streams ReasoningContentDelta, opencode streams reasoning-delta) show the thought live.  Wave i191 brings Yeah to the same road: the deltas of the reasoning travel as `agent_thought_chunk' while the model writes them, and the settled records the fold flushes later carry only the suffix the stream did not deliver -- the wire keeps the road once, the same discipline the answers keep.  The first delta cancels the wait marker: the wire spoke, and a marker that names a wait nobody waits any more is a lie dressed as a thought (wave i51).  A road no stream carried travels whole, exactly as before.",
+  "touches": [
+    "lib/yeah-acp.el",
+    "tests/checks/check-the-thought-streams-as-it-is-written.el",
+    "spec.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-thought-streams-as-it-is-written.el"
+  ],
+  "claims": [
+    "the-thought-streams-as-it-is-written"
+  ],
+  "objection": "A thinking that streams live is noise for a person who only wants the answer, and the deltas double the wire traffic of a long road.  The answer: the stream is a defcustom away from silence (`yeah-acp-stream-reasoning`), the wire carries the thought on its own channel -- `agent_thought_chunk`, never the message channel -- and the dedup the answers keep (wave i83) keeps the road once; the check proves the whole road arrives exactly once by wire and by record.  The latency the live session of 2026-12-19 paid was not only the answer stuck in thinking: the person watched a silent run; a thought that streams is a run that shows itself working.",
+  "refuted_by": "a reasoning delta that never reaches the wire while it is written, or a settled record that repeats the streamed road, or a suffix the stream missed that does not travel, or a road no stream carried that does not travel whole, or the thinking that rides the message channel, or the control sed does not turn the check red; check-the-thought-streams-as-it-is-written.el turns red",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "The control proof of 2026-12-20: green on the clean tree; the sed that turned the stream switch off made the check red with three failures -- the deltas lost, the settled road repeated whole, the suffix missed.  The check holds both roads: two deltas stream as two chunks, the settled record of the same road travels nothing, the partial record travels its suffix, and a road no stream carried travels whole.  Scope note: the message deltas of the plan's original wording already streamed (wave i83 and the transport of yeah-acp); the honest remainder of the wave was the road of the thinking, and that is what this wave carries."
+}
