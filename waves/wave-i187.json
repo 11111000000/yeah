@@ -1,0 +1,24 @@
+{
+  "id": "i187",
+  "title": "the prompt opens with the answer discipline",
+  "intent": "The live session of 2026-12-19 (session-10-65c5a) paid six answer-in-thinking records out of seven turns: the model composed its answers in thinking and in the `finish' summary, and the delivery rule reached it only after the kernel refused the wordless finish -- nudges, extra requests, a superseded run, and raw last-resort words with planning included.  The rule stood deep in the discipline blocks; the model that needed it most read it last.  Wave i187 puts the rule where it cannot be missed: the very first line of the system prompt of every session, on both roads (the wire of `yeah-acp' and the product of `yeah-product'), from one constant of `yeah-disciplines' so the words live once.  The description of the `finish' tool stops teaching the old lie -- it said «your answer is the summary», which fed the defect the ladder of waves i75-i186 pays for -- and now names the summary a report the person never sees, with the answer written as the message text.",
+  "touches": [
+    "lib/yeah-disciplines.el",
+    "lib/yeah-acp.el",
+    "lib/yeah-product.el",
+    "lib/yeah-builtins.el",
+    "tests/checks/check-the-prompt-opens-with-the-answer-discipline.el",
+    "spec.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-prompt-opens-with-the-answer-discipline.el"
+  ],
+  "claims": [
+    "the-prompt-opens-with-the-answer-discipline"
+  ],
+  "objection": "A first line cannot carry the whole discipline, and a prompt that opens with a rule may still be ignored.  The answer: the line is the pressure the ladder lacked -- prevention before the first refusal -- and the ladder of waves i75-i186 stays as the floor under it; the check holds the words literally (it compares the prompt against its own copy of the rule, not against the constant a control edits), so the control that blurs the rule turns the check red by its assertion, proven on 2026-12-20: green without the sed, five failures with it.",
+  "refuted_by": "a session prompt that does not open with the delivery rule, or a product prompt that opens without it, or a finish description that teaches «your answer is the summary», or the control sed does not turn the check red; check-the-prompt-opens-with-the-answer-discipline.el turns red",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "The control proof of 2026-12-20: the check answered green on the clean tree, and the sed that blurs the first rule made it red with five failures (both prompts, both orders, the constant itself).  The first draft of the check compared the prompt against the constant it judges and the control passed through it -- the check learned to hold the words literally, the same way check-the-four-disciplines-have-distinct-openings.el holds its openings.  The data home measured the pain the wave answers: 424 turns in ten days, 94 delivered through the emergency ladder (22.2%), 401 nudges (delivery-metric.py, 2026-12-20T01:53Z)."
+}

@@ -361,7 +361,8 @@ the project, because a model that does not know the tree walks it: the live
 run of 2026-12-01 read the project with the shell, and two hundred and
 eighty-two of its four hundred and eighty-one calls were reads and searches
 that the tree answers."
-  (concat yeah-gptel-prelude
+  (concat yeah-discipline-delivery-opening
+          yeah-gptel-prelude
           (let ((model-line (yeah-disciplines-model-line
                              (yeah-model-default))))
             (if model-line (format "%s\n" model-line) ""))
