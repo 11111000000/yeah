@@ -134,9 +134,10 @@ waits, so it belongs to batch callers; interactive roads ride
 (cl-defun yeah-gptel-providers-probe-async (backend _spec model callback)
   "Probe BACKEND for MODEL of SPEC and report to CALLBACK without waiting.
 CALLBACK receives (RESULT INFO): RESULT is the reply text on success
-and the error string of the refusal on failure, and INFO carries what
-the transport reported.  The interactive road of the wizard: it sends
-the request and returns, and the answer arrives when it arrives."
+and `(error . REASON)' on failure, and INFO carries what the transport
+reported.  The two roads are distinguishable by shape, never by
+guessing a string.  The interactive road of the wizard: it sends the
+request and returns, and the answer arrives when it arrives."
   (yeah-gptel--require-gptel "the accounts probe")
   (yeah-gptel-request
    (format "Reply with the single word: ready (%s)." model)
@@ -144,7 +145,7 @@ the request and returns, and the answer arrives when it arrives."
      (cond ((stringp response)
             (funcall callback response info))
            ((and (consp response) (eq (car response) 'error))
-            (funcall callback (cdr response) info))
+            (funcall callback (cons 'error (cdr response)) info))
            (t (funcall callback
                        (format "unsupported probe answer: %S" response)
                        info))))
