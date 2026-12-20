@@ -24,6 +24,7 @@
 (require 'yeah-events)
 (require 'yeah-input)
 (require 'yeah-journal)
+(require 'yeah-layout)
 (require 'yeah-skill)
 (require 'yeah-org)
 (require 'yeah-result)
@@ -460,7 +461,7 @@ resumes an existing session of the project instead of starting a new one."
                              (yeah-product--refresh)))))))
     ;; A fresh session has nothing to read yet: the composer is the first
     ;; screen.  A resumed session opens the transcript the person left.
-    (pop-to-buffer (yeah-journal-buffer journal))
+    (yeah-layout-show (yeah-journal-buffer journal) t)
     (when (yeah-product--compose-on-open-p session)
       (with-current-buffer (yeah-journal-buffer journal)
         (yeah-journal-ask-command)))

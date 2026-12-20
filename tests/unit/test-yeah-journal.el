@@ -451,3 +451,51 @@ under the body, not under the heading."
                          "  ")))
       (yeah-journal-close journal))))
 ;;; test-yeah-journal.el ends here
+
+(ert-deftest yeah-journal-chat-view-folds-reasoning-and-nudges ()
+  "Reasoning and nudges show as one folded line in the chat view."
+  (let* ((reasoning-tail "VISIBLE-REASONING-TAIL")
+         (nudge-tail "VISIBLE-NUDGE-TAIL")
+         (view
+          (yeah-ui-view
+           (list (list :type "reasoning" :id 1
+                       :payload (concat (make-string 80 ?r) " " reasoning-tail))
+                 (list :type "assistant-message" :id 2 :payload "Готово.")
+                 (list :type "nudge" :id 3
+                       :payload (concat (make-string 80 ?n) " " nudge-tail)))))
+         (journal (yeah-journal-open (yeah-journal-test--driver) view
+                                     "*Yeah folded machinery*")))
+    (unwind-protect
+        (with-current-buffer (yeah-journal-buffer journal)
+          (should (string-match-p "\\*\\* Reasoning" (buffer-string)))
+          (should (string-match-p "\\*\\* Completion nudge" (buffer-string)))
+          ;; the bodies are behind the fold; the preview in the heading
+          ;; is truncated before the tails, so finding a tail means the
+          ;; body
+          (let ((body (save-excursion
+                        (goto-char (point-min))
+                        (search-forward reasoning-tail)
+                        (match-beginning 0))))
+            (should (get-char-property body 'invisible)))
+          (let ((body (save-excursion
+                        (goto-char (point-min))
+                        (search-forward nudge-tail)
+                        (match-beginning 0))))
+            (should (get-char-property body 'invisible)))
+          ;; the model's own message stays open
+          (let ((body (save-excursion
+                        (goto-char (point-min))
+                        (search-forward "Готово.")
+                        (point))))
+            (should-not (get-char-property body 'invisible)))
+          ;; TAB on the nudge heading shows its body again
+          (goto-char (point-min))
+          (search-forward "** Completion nudge")
+          (beginning-of-line)
+          (yeah-journal-toggle-fold)
+          (let ((body (save-excursion
+                        (goto-char (point-min))
+                        (search-forward nudge-tail)
+                        (match-beginning 0))))
+            (should-not (get-char-property body 'invisible))))
+      (yeah-journal-close journal))))

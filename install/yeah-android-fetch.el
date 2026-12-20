@@ -94,6 +94,7 @@ it.")
                "lib/yeah-journal-query.el"
                "lib/yeah-journal.el"
                "lib/yeah-json-query.el"
+               "lib/yeah-layout.el"
                "lib/yeah-life.el"
                "lib/yeah-loop.el"
                "lib/yeah-markdown.el"
