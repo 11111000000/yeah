@@ -400,13 +400,16 @@ The tree is a map, not a task: read the files it names.
 " tree)
               ""))))
 
-(defun yeah-product-open (&optional project-root transport answerer budget nudges frozen profile session-id)
+(defun yeah-product-open (&optional project-root transport answerer budget nudges frozen profile session-id compose)
   "Open or create an interactive Yeah session for PROJECT-ROOT with BUDGET.
 TRANSPORT and ANSWERER are optional kernel inputs used by tests and callers;
 interactive use defaults to gptel and one-key human approvals.
 PROFILE is the permission profile of the session: `plan' refuses the tools
 that change the world, `build' asks for them.  SESSION-ID, when given,
-resumes an existing session of the project instead of starting a new one."
+resumes an existing session of the project instead of starting a new one.
+COMPOSE, when non-nil, opens the composer of the session whatever its age:
+the gesture that picked the session -- the pick in the sidebar -- asked for
+input, and the input is what opens."
   (let* ((nudges (or nudges yeah-turn-default-max-nudges))
          (root (or project-root (yeah-product-project-root)))
          (session-root (yeah-product-session-root root))
@@ -460,9 +463,10 @@ resumes an existing session of the project instead of starting a new one."
                              (yeah-product--note-beat)
                              (yeah-product--refresh)))))))
     ;; A fresh session has nothing to read yet: the composer is the first
-    ;; screen.  A resumed session opens the transcript the person left.
+    ;; screen.  A resumed session opens the transcript the person left --
+    ;; and an explicit COMPOSE opens the input over any transcript.
     (yeah-layout-show (yeah-journal-buffer journal) t)
-    (when (yeah-product--compose-on-open-p session)
+    (when (yeah-product--compose-on-open-p session compose)
       (with-current-buffer (yeah-journal-buffer journal)
         (yeah-journal-ask-command)))
     (yeah-journal-buffer journal)))
@@ -473,11 +477,12 @@ resumes an existing session of the project instead of starting a new one."
                 :key (lambda (record) (plist-get record :type))
                 :test #'equal)))
 
-(defun yeah-product--compose-on-open-p (session)
+(defun yeah-product--compose-on-open-p (session &optional force)
   "Return non-nil when opening SESSION should start in the composer."
-  (and yeah-product-compose-on-open
-       (not noninteractive)
-       (yeah-product--fresh-session-p session)))
+  (or force
+      (and yeah-product-compose-on-open
+           (not noninteractive)
+           (yeah-product--fresh-session-p session))))
 
 (defun yeah-product--current-control ()
   "Return the controller of the current `yeah-mode' buffer."
