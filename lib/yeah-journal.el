@@ -465,7 +465,12 @@ old header printed as columns rides in the tooltip of the title."
          (title (or (plist-get session :title) "Yeah"))
          (project (or (plist-get session :project) ""))
          (placement (or (plist-get session :placement) ""))
-         (profile (or (plist-get session :profile) ""))
+         ;; the id travels lowercase over the wire; a person reads a
+         ;; name, so the tooltip names it the way the modes table does
+         (profile (let ((id (plist-get session :profile)))
+                    (if (and id (not (string-empty-p id)))
+                        (capitalize id)
+                      "")))
          (model (or (plist-get session :model) ""))
          (width (or width yeah-journal--default-header-width))
          (view-name (symbol-name (yeah-journal--view-level)))

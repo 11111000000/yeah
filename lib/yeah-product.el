@@ -340,19 +340,42 @@ the journal of the session -- the number the next freeze report owes."
     (cancel-timer timer)
     (setq yeah-product--refresh-timer nil)))
 
+(defvar yeah-product-profile-asker nil
+  "When non-nil, the function that asks for the profile of a session.
+It returns the id `plan', `build' or `auto'.  The touch layer of the
+phone binds a question of buttons here, because typing in a minibuffer
+is the one thing a phone does worst.")
+
+(defconst yeah-product--profile-choices
+  '(("Билд — спрашивать перед изменениями" . "build")
+    ("План — только чтение" . "plan")
+    ("Авто — никто не отвечает, ничего не спрашивать" . "auto"))
+  "The labelled variants of the profile question.
+The car is what the person reads and picks; the cdr is the id the
+kernel knows.")
+
 (defun yeah-product--choose-profile ()
   "Ask the person for the permission profile of the session.
 The answer is `plan', `build' or `auto'; `build' is the default, and it
 is the behaviour of the harness without a profile: the person is asked
 for every tool that changes the world.  `auto' is for a session that
 runs with nobody at the keyboard: nothing is asked, because nobody
-would answer."
-  (completing-read
-   "Yeah profile: "
-   '(("Build — ask before changing the world" . "build")
-     ("Plan — read only" . "plan")
-     ("Auto — nobody answers, nothing is asked" . "auto"))
-   nil t "build"))
+would answer.  The variants carry their Russian labels and the answer
+is the id: the question of the phone binds `yeah-product-profile-asker'
+to a tappable question, and a keyboard answers through the completion.
+The default rides in the DEF position and carries its capital letter --
+the prefilled lowercase \\='build\\=' matched no candidate and stranded a new
+person in the minibuffer once (the walk of 2026-12-18)."
+  (if yeah-product-profile-asker
+      (funcall yeah-product-profile-asker)
+    (let ((answer
+           (completing-read
+            "Yeah profile: "
+            yeah-product--profile-choices
+            nil t nil nil
+            (caar yeah-product--profile-choices))))
+      (or (cdr (assoc answer yeah-product--profile-choices))
+          "build"))))
 
 (defun yeah-product--system-prompt (root)
   "Return the system prompt of a session in the project ROOT.
