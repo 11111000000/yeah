@@ -237,7 +237,12 @@ prune what it just wrote."
                      (string-equal (plist-get entry :run) run))
                    index))
            (entry (yeah-bench-export--summary enriched run model set))
-           (index (cons entry index)))
+           ;; The newest run first, whatever order the runs were
+           ;; exported in: the run id itself is a sortable instant.
+           (index (cl-sort (cons entry index)
+                           (lambda (a b)
+                             (string-greaterp (plist-get a :run)
+                                              (plist-get b :run))))))
       (yeah-bench-export--write
        index-path
        (json-encode (apply #'vector index)))
