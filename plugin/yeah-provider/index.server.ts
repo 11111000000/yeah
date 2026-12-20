@@ -35,6 +35,7 @@ import {
   yeahUsageRegistry,
 } from "./server/usage";
 import { yeahThinkingNotification } from "./server/thinking";
+import { yeahDeliveryNotification } from "./server/delivery";
 import {
   yeahAccountModels,
   yeahCatalogEntries,
@@ -216,6 +217,14 @@ export default function contribute(server: PluginServerContext) {
         // его в строку таймлайна, которую оркестратор рисует как «Thinking»
         // вместо последнего инструмента, который давно закончился.
         notification: yeahThinkingNotification,
+      },
+      {
+        // Аварийная доставка — тоже словарь ядра: уведомление
+        // `yeah/delivery` ядро шлёт тем, кто объявил `yeah.delivery`,
+        // и плагин превращает его в уведомление, которое человек читает
+        // рядом с доставленными словами: ответ восстановлен из
+        // черновика, а не написан.
+        notification: yeahDeliveryNotification,
       },
       {
         // Модель сессии меняет ядро: оно публикует модели в ответе
