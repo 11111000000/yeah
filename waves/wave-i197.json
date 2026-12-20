@@ -1,0 +1,38 @@
+{
+  "id": "i197",
+  "title": "the frames of the site show the layout i192 gave the surfaces",
+  "intent": "Wave i192 gave the surfaces one owner of geometry -- the journal in the main window, the composer of the session in the narrow bottom window with its Send button -- and the canary of the frames went red the honest way: every frame of the site was older than the rendering.  Wave i197 re-runs the demonstration on the merged kernel and carries the fresh frames: the composer under the session with its Send button, the folded machinery of the chat view, the whole layout on one screen (the sidebar, the journal, the composer), and the Conway's Game of Life the session builds at the end.  The demonstration script learned the new geometry on the way: it finds the composer of a session by its mode instead of a name the layout outgrew, it hides the bottom window after the send, and its poll reads the state of the projection -- a symbol, formatted before the matches -- instead of the unevaluated :eval of the header line.  The duplicate frame of the site (06 shown twice) is gone, and the captions of 02, 03, 04 and 08 name what the frames now show.",
+  "touches": [
+    "scripts/demo-session-screenshots.sh",
+    "site/assets/screenshots/01-clean-emacs.png",
+    "site/assets/screenshots/02-yeah-open.png",
+    "site/assets/screenshots/03-yeah-prompt.png",
+    "site/assets/screenshots/04-yeah-approval.png",
+    "site/assets/screenshots/05-yeah-approved.png",
+    "site/assets/screenshots/06-yeah-work.png",
+    "site/assets/screenshots/07-yeah-final.png",
+    "site/assets/screenshots/08-yeah-sidebar.png",
+    "site/assets/screenshots/09-site-preview.png",
+    "site/index.html"
+  ],
+  "checks": [
+    "bash -n scripts/demo-session-screenshots.sh",
+    "./scripts/dev check tests/checks/check-the-site-frames-show-the-current-visual.sh",
+    "./scripts/dev check tests/checks/check-site-faces.el",
+    "./scripts/dev check tests/checks/check-site-frame.el",
+    "./scripts/dev check tests/checks/check-site-help.el",
+    "./scripts/dev check tests/checks/check-site-history.el",
+    "./scripts/dev check tests/checks/check-site-links.el",
+    "./scripts/dev check tests/checks/check-site-nojs.el",
+    "./scripts/dev check tests/checks/check-site-one-address.el",
+    "./scripts/dev check tests/checks/check-site-sharing.el",
+    "./scripts/dev check tests/checks/check-the-site-shows-the-current-version.el",
+    "./scripts/dev check tests/checks/check-the-site-shows-the-diagrams.el"
+  ],
+  "claims": [],
+  "objection": "Fresh frames are marketing, not verification: a screenshot proves nothing about the kernel.  The answer: the frames are the evidence surface of the canary the-specification keeps -- a commit that touches the rendering makes every stale frame a red check, and the fresh set is what turns it green; the demonstration ran against the merged kernel 9cafa2f on a live provider, and the game the last frame shows was built by the harness itself, not drawn by hand.",
+  "refuted_by": "a frame older than the rendering that passes the canary, a composer the demonstration cannot find by mode, a poll that cannot see the end of a run, or a layout the frames show that the code does not carry; check-the-site-frames-show-the-current-visual.sh turns red on a stale frame",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "The live demonstration of 2026-12-20 08:39-08:47 (YEAH_DEMO_ROOT=/tmp/yeah-demo-i193g, glm-5.3-flash): nine frames, the turn completed -- 'Built index.html (4222 bytes): a self-contained Conway's Game of Life' -- usage-summary 14787 in / 7150 out.  The frames were carried to site/assets/screenshots and the canary answered 'the frames of the site are as new as the rendering'.  Findings on the tree the wave arrives on, both pre-existing on main and not touched here: check-site-windows.el answers red -- the benchmark page of the parallel merges opens a window *bench results* with no tab; check-site-diagrams-current.sh answers red -- the state-machine puml was regenerated (1281px) while the site SVGs still carry 1268px.  The history of the four runs it took: two died to edits of the script while bash still read it (one mine -- never edit a running script; one the parallel agent's, at 05:16 of the same morning), one to backticks inside a heredoc comment the shell executed, one to an early Xvfb death; the surviving run reads its script from a stable copy outside the repository."
+}
