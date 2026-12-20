@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Yeah Mobile — Emacs 31.1 for Android</title>
-<meta name="description" content="Yeah Mobile: GNU Emacs 31.1 for Android with the Yeah agent, TLS and text shaping in one signed APK. Download v0.33, install steps and the build journal.">
+<meta name="description" content="Yeah Mobile: GNU Emacs 31.1 for Android with the Yeah agent, TLS and text shaping in one signed APK. Download v0.34, install steps and the build journal.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#d9d9d9">
 <meta property="og:type" content="website">
@@ -140,7 +140,7 @@
       <span class="header-line__left">
         <span class="header-line__item">Yeah Mobile</span>
         <span class="header-line__sep" aria-hidden="true">·</span>
-        <span class="header-line__item">v0.33</span>
+        <span class="header-line__item">v0.34</span>
       </span>
       <span class="header-line__right">
         <span class="header-line__item">arm64 · org.yeah.mobile</span>
@@ -164,20 +164,20 @@
             <img class="mobile-hero__icon" src="icon.png?v=2" alt="The Yeah Mobile application icon: the white Y mark over the brand purple.">
             <div>
               <h1 id="mobile-title" class="headline">Yeah Mobile</h1>
-              <p class="mobile-hero__sub">GNU Emacs 31.1 for Android · v0.33 · arm64</p>
+              <p class="mobile-hero__sub">GNU Emacs 31.1 for Android · v0.34 · arm64</p>
             </div>
           </div>
 
-          <a class="dl-button" href="https://github.com/11111000000/yeah-mobile/releases/download/v0.33/yeah-mobile-v0.33-arm64.apk">
+          <a class="dl-button" href="https://github.com/11111000000/yeah-mobile/releases/download/v0.34/yeah-mobile-v0.34-arm64.apk">
             <img class="dl-button__icon" src="icon.png?v=2" alt="">
             <span class="dl-button__text">
               <span class="dl-button__title">Download for Android</span>
-              <span class="dl-button__meta">v0.33 · arm64 · 63 MB · signed APK</span>
+              <span class="dl-button__meta">v0.34 · arm64 · 63 MB · signed APK</span>
             </span>
             <span class="dl-button__mx" aria-hidden="true">M-x yeah-download</span>
           </a>
 
-          <p class="mobile-sha">sha256 <code>5df01c506a779189c3263f9d164c2578ee9a47143d1dfc2f60e2afcfeb302978</code></p>
+          <p class="mobile-sha">sha256 <code>8e70c9c155be5a42ff2591df9aee167ab9fcfba7e9a4a0593558a22d0767ac2b</code></p>
 
           <p class="lead lead--wide">
             A private distribution of Emacs for Android: the kernel of
@@ -214,6 +214,15 @@
         <div class="window__body">
           <p class="comment">;; The journal of builds: what changed and why.</p>
           <h2 id="changelog-title" class="headline">The journal of builds</h2>
+
+          <p class="paper__meta"><strong>v0.34</strong> — 2026-12-20</p>
+          <ul>
+            <li>The provider wizard offers nine dialects out of the box: Z.ai (chat completions and Responses), OpenAI, Anthropic, Google Gemini, DeepSeek, Qwen — DashScope, MiniMax and local Ollama — with hosts, endpoints and starter models prefilled.</li>
+            <li>Ollama is configured without an API key; every cloud dialect still refuses an empty key.</li>
+            <li>Picking a dialect in the wizard opens its form again: the button actions stopped swallowing the callback's argument, so «Wrong number of arguments» is gone.</li>
+            <li>The tool bar icons really reach the Android filesystem: the build rebuilds the APK's <code>assets/directory-tree</code> after the icons are staged and packs it uncompressed — v0.30–v0.33 carried the files, but the Android VFS could not see them.</li>
+            <li>Installs as a regular update over v0.33 — the key and the sessions stay.</li>
+          </ul>
 
           <p class="paper__meta"><strong>v0.33</strong> — 2026-12-20</p>
           <ul>
