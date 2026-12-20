@@ -1896,3 +1896,89 @@ details.fold-group[open] > summary { margin-bottom: 1.1rem; }
 @media (max-width: 640px) {
   .dl-button__mx { display: none; }
 }
+
+/* The benchmark results, live: the table of the runs, the tasks of one
+ * run, and the journal of one task, in the language of the frame. */
+
+.bench-chip {
+  display: inline-block;
+  padding: 0.1em 0.6em;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.85em;
+  white-space: nowrap;
+}
+
+.bench-chip--passed { color: #2e7d32; border-color: currentColor; }
+.bench-chip--failed { color: #b3261e; border-color: currentColor; }
+.bench-chip--blocked { color: #9a6700; border-color: currentColor; }
+.bench-chip--skipped { color: var(--muted-foreground, #666); border-color: currentColor; }
+
+.bench-open,
+.bench-back {
+  font: inherit;
+  font-size: 0.9em;
+  padding: 0.15em 0.8em;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.bench-open:hover,
+.bench-back:hover { border-color: var(--foreground); }
+
+.bench-reason td {
+  color: var(--muted-foreground, #666);
+  font-size: 0.88em;
+  padding-top: 0;
+  border-top: none;
+}
+
+.bench-journal__bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6em;
+  align-items: center;
+  margin-bottom: 0.6em;
+}
+
+.bench-download { font-size: 0.9em; }
+
+.bench-journal { display: grid; gap: 0.35em; }
+
+.bench-journal__entry {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.35em 0.7em;
+}
+
+.bench-journal__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6em;
+  align-items: baseline;
+  font-family: var(--mono, monospace);
+  font-size: 0.82em;
+  color: var(--muted-foreground, #666);
+}
+
+.bench-journal__type { font-weight: 700; }
+
+.bench-journal__text {
+  margin: 0.3em 0 0.2em;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.bench-journal__folded summary { cursor: pointer; color: var(--muted-foreground, #666); }
+
+.bench-journal__json,
+.bench-journal__rawbox {
+  margin: 0.2em 0;
+  padding: 0.4em;
+  overflow: auto;
+  max-height: 18em;
+  font-size: 0.8em;
+}

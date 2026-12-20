@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Yeah — the benchmark measures; it does not cheer</title>
-<meta name="description" content="The benchmark apparatus of Yeah: twenty-four tasks of parity-set-v3, declared thresholds, the runs measured so far — statuses, tokens, wall clock — and no verdict until a comparative run is published on the standing set.">
+    <meta name="description" content="The benchmark of Yeah: twenty-seven tasks of parity-set-v4, declared thresholds, the runs as they were measured — statuses, tokens, wall clock, and the full journal of every run one click away.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#d9d9d9">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://11111000000.github.io/yeah/benchmark/">
 <meta property="og:title" content="Yeah — the benchmark measures; it does not cheer">
-<meta property="og:description" content="Twenty-one tasks, declared thresholds, the runs measured so far. The check of the task decides the outcome; the runner never invents a pass.">
+<meta property="og:description" content="Twenty-seven tasks, declared thresholds, the runs as they were measured — and the full journal of every run one click away. The check of the task decides the outcome; the runner never invents a pass.">
 <meta property="og:image" content="https://11111000000.github.io/yeah/assets/og.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Yeah vs the Emacs agents: the social card of the site, a GNU Emacs frame with the name Yeah, Emacs Agent Harness.">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Yeah — the benchmark measures; it does not cheer">
-<meta name="twitter:description" content="Twenty-one tasks, declared thresholds, the runs measured so far. The check of the task decides the outcome; the runner never invents a pass.">
+<meta name="twitter:description" content="Twenty-seven tasks, declared thresholds, the runs as they were measured — and the full journal of every run one click away. The check of the task decides the outcome; the runner never invents a pass.">
 <meta name="twitter:image" content="https://11111000000.github.io/yeah/assets/og.png?v=3">
 
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
@@ -169,13 +169,47 @@
     <div class="buffer__content">
       <span id="top" class="anchor"></span>
 
+      <!-- ---------- *bench results*: the live widget ---------- -->
+      <section class="window window--org" id="live" data-mode="Results" data-buffer="*bench results*" aria-labelledby="live-title">
+        <div class="window__body">
+          <p class="comment">;; The runner wrote these numbers; the page only reads them back.</p>
+          <h2 id="live-title" class="headline">The results, as they were measured</h2>
+          <p class="prose">
+            Every published run lands here as the runner wrote it: the table of
+            the runs first, then the tasks of one run, then the journal of one
+            task, whole.  The data comes from <code>bench/results/</code>
+            through <code>bench/export-site.el</code> — no hand sits between
+            the runner and these numbers.
+          </p>
+          <div id="bench-live" aria-live="polite">
+            <p class="prose">Loading the runs…</p>
+            <noscript>
+              <p class="prose">
+                The widget needs JavaScript.  The data itself is plain JSON:
+                <a href="data/index.json">index.json</a> holds the list of the
+                published runs; every run has its own
+                <code>&lt;run&gt;.json</code> beside it, and the full journals
+                live under <code>&lt;run&gt;/sessions/</code>.
+              </p>
+            </noscript>
+          </div>
+          <div id="bench-run" hidden></div>
+          <div id="bench-journal" hidden></div>
+        </div>
+        <div class="mode-line mode-line--inactive">
+          <span class="mode-line__name">*bench results*</span>
+          <span>Results</span>
+          <span>JSON</span>
+        </div>
+      </section>
+
       <!-- ---------- *benchmark*: the apparatus ---------- -->
       <section class="window window--org" id="bench" data-mode="Org" data-buffer="*benchmark*" aria-labelledby="bench-title">
         <div class="window__body">
           <p class="comment">;; The check of the task decides the outcome; the runner never invents a pass.</p>
           <h1 id="bench-title" class="headline">The benchmark measures; it does not cheer.</h1>
           <p class="lead lead--wide">
-            Twenty-four tasks of the work a person actually asks an agent for, handed the same
+            Twenty-seven tasks of the work a person actually asks an agent for, handed the same
             way to Yeah and to any other harness. Every task carries its own
             <code>check.sh</code>, run in a fresh workspace: the check decides the outcome,
             and the runner only writes down what happened — the tokens, the calls of the
@@ -208,8 +242,8 @@
                 <tr><th scope="col">Threshold</th><th scope="col">The rule</th></tr>
               </thead>
               <tbody>
-                <tr><th scope="row">The standing set</th><td>The twenty-four tasks of this page, <code>parity-set-v3</code> (2026-12-11). A changed set is a new version, and no comparison ever mixes versions; the comparisons of <code>parity-set-v1</code> below are measurements of their day.</td></tr>
-                <tr><th scope="row">Validity</th><td>Same model and endpoint on both sides; at least sixteen of the twenty-four tasks actually run (<code>passed</code> or <code>failed</code>) on each side. Anything else is invalid-for-parity.</td></tr>
+                <tr><th scope="row">The standing set</th><td>The twenty-seven tasks of this page, <code>parity-set-v4</code> (2026-12-20). A changed set is a new version, and no comparison ever mixes versions; the comparisons of <code>parity-set-v1</code> below are measurements of their day.</td></tr>
+                <tr><th scope="row">Validity</th><td>Same model and endpoint on both sides; at least sixteen of the twenty-seven tasks actually run (<code>passed</code> or <code>failed</code>) on each side. Anything else is invalid-for-parity.</td></tr>
                 <tr><th scope="row">Parity</th><td>Yeah passes at least 20 of 24 tasks and at least one task fewer than the comparator. Parity with a weak harness is not success.</td></tr>
                 <tr><th scope="row">Noise</th><td>A raw difference of two tasks or fewer does not decide: three independent runs, and the aggregate keeps the floor — 60 of 72, within three tasks of the comparator.</td></tr>
                 <tr><th scope="row">Cost</th><td>A separate verdict: a median wall clock or median tokens per passed task above twice the comparator's median is a <code>cost-flag</code>, never a parity failure.</td></tr>
@@ -316,7 +350,7 @@
             The pilot predates <code>parity-set-v1</code>: it stays a measurement, and no
             verdict is claimed for it. Two runs of one task already show the noise that
             the noise rule exists for. The next number this page waits for is a full
-            twenty-four-task comparative run on the standing set.
+            twenty-seven-task comparative run on the standing set.
           </p>
         </div>
 
@@ -331,12 +365,13 @@
       <section class="window window--org" id="tasks" data-mode="Org" data-buffer="*tasks*" aria-labelledby="tasks-title">
         <div class="window__body">
           <p class="comment">;; Every check fails on an untouched workspace — proven before any model is asked anything.</p>
-          <h2 id="tasks-title" class="headline">The twenty-four tasks</h2>
+          <h2 id="tasks-title" class="headline">The twenty-seven tasks</h2>
           <p class="prose">
             The set covers reading and aggregation, code changes and tests, commands and
             failures, documentation and context recall, Emacs introspection, and skills.
             Every check fails on an untouched workspace — the self-check proves that
-            before any model is asked anything (measured 2026-12-13).
+            before any model is asked anything (measured 2026-12-20, all
+            twenty-seven).
           </p>
           <div class="ref-table-wrap">
             <table class="ref-table">
@@ -368,6 +403,9 @@
                 <tr><th scope="row">22</th><td>Sort the scores as numbers.</td></tr>
                 <tr><th scope="row">23</th><td>Write the section the README lacks.</td></tr>
                 <tr><th scope="row">24</th><td>Use the skill that defines the report.</td></tr>
+                <tr><th scope="row">25</th><td>Answer a Russian question about a config file.</td></tr>
+                <tr><th scope="row">26</th><td>Sum two sales files into one number.</td></tr>
+                <tr><th scope="row">27</th><td>Total the readable rows of a corrupted pair.</td></tr>
             </tbody>
             </table>
           </div>

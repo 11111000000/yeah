@@ -572,6 +572,15 @@ EOF
       echo "scripts/dev bench: bench/run-bench.el does not exist" >&2
       exit 2
     fi
+    if [ "${1:-}" = "--export" ]; then
+      # The publication of one run: scripts/dev bench --export RUN-ID [--model M].
+      shift
+      if [ $# -lt 1 ]; then
+        echo "scripts/dev bench --export: needs the run id" >&2
+        exit 2
+      fi
+      exec "$emacs_bin" -Q --batch -L . -l bench/export-site.el -- --export "$@"
+    fi
     mode="--self-check"
     for arg in "$@"; do
       case "$arg" in
