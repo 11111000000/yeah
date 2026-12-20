@@ -773,7 +773,7 @@ takes a prompt and a callback."
 	                (flushed nil))
 	        (let* ((user-callback callback)
 	               (callback
-	                (lambda (response)
+	                (lambda (response &rest info)
 	                  ;; The thinking streams as it is written (wave
 	                  ;; i191): the deltas of the road reach the client
 	                  ;; as thought chunks while the model writes them,
@@ -787,7 +787,12 @@ takes a prompt and a callback."
 	                             (stringp (cdr response)))
 	                    (yeah-acp--send-reasoning-delta
 	                     state (cdr response)))
-	                  (funcall user-callback response))))
+	                  ;; The transport may answer with a response and
+	                  ;; its info plist; the wrapper of the stream
+	                  ;; forwards every argument it was given, or a
+	                  ;; two-argument answer dies here (the resume
+	                  ;; test of a restarted service, 2026-12-20).
+	                  (apply user-callback response info))))
 	            (if (eq base #'yeah-gptel-request)
 	                (funcall base prompt callback
 	                         :system (yeah-acp--session-system-prompt state)
