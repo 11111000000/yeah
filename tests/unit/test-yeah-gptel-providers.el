@@ -177,7 +177,7 @@
         'backend (list :id "x" :kind 'openai) "glm-5.3-flash"
         (lambda (result _info)
           (setq answers result)))
-       (should (equal "refused" answers))))))
+       (should (equal '(error . "refused") answers))))))
 
 (ert-deftest yeah-gptel-providers-install-registers-the-contract ()
   "Install registers the build and the probe of this provider."
