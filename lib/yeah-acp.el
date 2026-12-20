@@ -728,6 +728,17 @@ user.  A safe read inside the workspace needs no question."
 
 ;;;; Session facts and wire plumbing
 
+(defcustom yeah-acp-stream-reasoning t
+  "Whether the thinking of the model reaches the client as it is written.
+The road to the answer streams as `agent_thought_chunk' pieces, the way
+the answers stream as message chunks: a person who watches the run sees
+the thought while it is written, not one block after the request
+settles.  The journal keeps the road once -- the settled records of
+`reasoning' travel only as the suffix the stream did not carry, the
+same discipline the answers keep (wave i83)."
+  :type 'boolean
+  :group 'yeah-acp)
+
 (defcustom yeah-acp-stream-answers t
   "Whether the answers of the model reach the client as they are written.
 A streamed answer arrives in chunks, and the client sees the words of the
@@ -760,6 +771,23 @@ takes a prompt and a callback."
 	                     (yeah-acp--session-model state)))
 	                (streamed nil)
 	                (flushed nil))
+	        (let* ((user-callback callback)
+	               (callback
+	                (lambda (response)
+	                  ;; The thinking streams as it is written (wave
+	                  ;; i191): the deltas of the road reach the client
+	                  ;; as thought chunks while the model writes them,
+	                  ;; and the settled records the fold flushes later
+	                  ;; travel only as the suffix the stream did not
+	                  ;; carry -- the journal keeps the road once, and
+	                  ;; so does the wire.
+	                  (when (and yeah-acp-stream-reasoning
+	                             (consp response)
+	                             (eq (car response) 'reasoning)
+	                             (stringp (cdr response)))
+	                    (yeah-acp--send-reasoning-delta
+	                     state (cdr response)))
+	                  (funcall user-callback response))))
 	            (if (eq base #'yeah-gptel-request)
 	                (funcall base prompt callback
 	                         :system (yeah-acp--session-system-prompt state)
@@ -798,7 +826,7 @@ takes a prompt and a callback."
 	                                (yeah-acp--content-chunk
 	                                 "agent_message_chunk" streamed)
 	                                (yeah-acp--output-for state)))))))
-	              (funcall base prompt callback))))
+	              (funcall base prompt callback)))))
 	  base)))
 
 ;; The conventions of a project are read by `yeah-disciplines' now: one
@@ -1593,6 +1621,26 @@ ACP, and a client that does not know it refuses the whole message."
                                   :road road
                                   :chars chars))))))
 
+(defun yeah-acp--send-reasoning-delta (state piece)
+  "Send the reasoning PIECE of STATE's road as a live thought chunk.
+The road the client already carried travels no second time: the unseen
+part of PIECE rides the wire, and the seen part is remembered on STATE
+so the settled records the fold flushes later can be held against it.
+The first delta also cancels the wait marker: the wire spoke, and a
+marker that names a wait nobody waits any more is a lie dressed as a
+thought (wave i51)."
+  (let* ((seen (or (plist-get state :streamed-reasoning) ""))
+         (unseen (yeah-turn--reasoning-unseen seen piece)))
+    (when (> (length unseen) 0)
+      (plist-put state :streamed-reasoning (concat seen unseen))
+      (when-let* ((timer (plist-get state :wait-marker-timer)))
+        (cancel-timer timer)
+        (plist-put state :wait-marker-timer nil))
+      (yeah-acp--send-update
+       (plist-get state :id)
+       (yeah-acp--content-chunk "agent_thought_chunk" unseen)
+       (yeah-acp--output-for state)))))
+
 (defun yeah-acp--send-usage-of-turn (state fields)
   "Send the tokens of the turn to the client of STATE.
 FIELDS are the fields of the journal record of the usage: the provider of the
@@ -1684,6 +1732,26 @@ whether its summary is a report or the answer."
             (plist-put state :streamed-answer nil)
             (setq update
                   (yeah-acp--assistant-message-update payload streamed)))))
+      (when (equal type "reasoning")
+        ;; The thought the client watched being written travels no
+        ;; second time: the settled record the fold flushed holds the
+        ;; road the stream already carried, and only the unseen suffix
+        ;; rides (wave i191).  A road the stream never touched -- a
+        ;; provider that does not stream, a client of the old wire --
+        ;; travels whole, exactly as it did before.
+        (let* ((seen (or (plist-get state :streamed-reasoning) ""))
+               (unseen (and (> (length seen) 0)
+                            (stringp (plist-get fields :payload))
+                            (yeah-turn--reasoning-unseen
+                             seen (plist-get fields :payload)))))
+          (when unseen
+            (plist-put state :streamed-reasoning
+                       (concat seen unseen))
+            (setq update
+                  (if (> (length unseen) 0)
+                      (yeah-acp--content-chunk
+                       "agent_thought_chunk" unseen)
+                    nil)))))
       (if (and (equal type "request-started")
                (> (or yeah-acp-wait-marker-delay 0) 0))
           ;; The request began and nothing else was said: the marker of

@@ -12396,6 +12396,27 @@
       "register": "fact",
       "control": "sed -i 's|yeah/delivery|yeah/gone|' lib/yeah-acp-vocabulary.el",
       "waiver": null
+    },
+    {
+      "id": "the-thought-streams-as-it-is-written",
+      "text": "The reasoning of a streamed request reaches the client as thought chunks while the model writes it: every delta rides the wire as it arrives, a settled record the fold flushed later carries only the suffix the stream did not deliver, and a road no stream carried travels whole.  The thinking never rides the message channel.",
+      "scope": [ "lib/yeah-acp.el", "tests/checks/check-the-thought-streams-as-it-is-written.el" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "low",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-thought-streams-as-it-is-written.el"
+        }
+      ],
+      "falsifier": "./scripts/dev check tests/checks/check-the-thought-streams-as-it-is-written.el turns red",
+      "register": "fact",
+      "control": "sed -i 's/yeah-acp-stream-reasoning t/yeah-acp-stream-reasoning nil/' lib/yeah-acp.el",
+      "waiver": null
     }
   ]
 }
