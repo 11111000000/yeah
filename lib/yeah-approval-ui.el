@@ -26,6 +26,7 @@
 (require 'yeah-approval)
 (require 'yeah-diff)
 (require 'yeah-faces)
+(require 'yeah-layout)
 (require 'yeah-mode-line)
 (require 'yeah-risk)
 
@@ -308,7 +309,7 @@ person struck blind during the freeze of the machine (the report of
                               " · ")
                    'face 'help-key-binding)))
       (force-mode-line-update))
-    (pop-to-buffer buffer)
+    (yeah-layout-show buffer t)
     buffer))
 
 ;;;###autoload

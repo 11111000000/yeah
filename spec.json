@@ -12417,6 +12417,90 @@
       "register": "fact",
       "control": "sed -i 's/yeah-acp-stream-reasoning t/yeah-acp-stream-reasoning nil/' lib/yeah-acp.el",
       "waiver": null
+    },
+    {
+      "id": "the-layout-owns-the-windows",
+      "text": "Every Yeah surface shows through one owner of geometry.  A surface takes the main window of the frame and never opens a window on top of another one; the composer lives in the one bottom side window, retargets to the composer of the current session instead of stacking a second window, and hiding deletes that window once.  The journal, the composer, the session list, the approval, the diff and the doctor all walk this one road.",
+      "scope": [ "lib/yeah-layout.el", "lib/yeah-compose.el", "lib/yeah-product.el", "lib/yeah-service-ui.el", "lib/yeah-session-list.el", "lib/yeah-approval-ui.el", "lib/yeah-diff.el", "lib/yeah-doctor-ui.el", "tests/checks/check-the-layout-owns-the-windows.el" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "low",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-layout-owns-the-windows.el"
+        }
+      ],
+      "falsifier": "./scripts/dev check tests/checks/check-the-layout-owns-the-windows.el turns red",
+      "register": "fact",
+      "control": "sed -i 's/(let ((window (yeah-layout--main-window)))/(let ((window (selected-window)))/' lib/yeah-layout.el",
+      "waiver": null
+    },
+    {
+      "id": "the-composer-header-carries-a-send-button",
+      "text": "The header line of every composer carries a Send button bound to the same send command as C-c C-c, because a phone has no keyboard: the button delivers the prompt through the target and closes the composer.  The unsent draft of one session survives the reopening of its composer -- the words the person typed are the state, and the geometry is not.",
+      "scope": [ "lib/yeah-compose.el", "tests/checks/check-the-composer-header-carries-a-send-button.el" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "low",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-composer-header-carries-a-send-button.el"
+        }
+      ],
+      "falsifier": "./scripts/dev check tests/checks/check-the-composer-header-carries-a-send-button.el turns red",
+      "register": "fact",
+      "control": "sed -i 's/^     (yeah-compose--send-button)$//' lib/yeah-compose.el",
+      "waiver": null
+    },
+    {
+      "id": "the-chat-view-folds-the-machinery-of-a-session",
+      "text": "In the chat view the machinery of a run -- the reasoning, the completion nudges, the compaction, the pruning, the children and the withdrawn inputs -- renders as one folded line with the semantic icon, the clock and a short preview, while the words of the person and the words of the model stay open.  TAB shows a folded body, and the journal view keeps every word visible.",
+      "scope": [ "lib/yeah-journal.el", "tests/checks/check-the-chat-view-folds-the-machinery-of-a-session.el" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "low",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-chat-view-folds-the-machinery-of-a-session.el"
+        }
+      ],
+      "falsifier": "./scripts/dev check tests/checks/check-the-chat-view-folds-the-machinery-of-a-session.el turns red",
+      "register": "fact",
+      "control": "sed -i 's/:reasoning :nudge//' lib/yeah-journal.el",
+      "waiver": null
+    },
+    {
+      "id": "the-stream-wrapper-forwards-its-arguments",
+      "text": "The stream wrapper the ACP session puts around the model callback answers with every argument the transport gave it: an answer that carries its info plist reaches the user callback, and a resumed session after a restarted service completes instead of dying on the arity of the wrapper.",
+      "scope": [ "lib/yeah-acp.el", "tests/unit/test-yeah-acp-resume.el" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "low",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-acp-resume.el"
+        }
+      ],
+      "falsifier": "./scripts/dev ert tests/unit/test-yeah-acp-resume.el fails",
+      "register": "fact",
+      "control": "sed -i 's/(lambda (response &rest info)/(lambda (response)/; s/(apply user-callback response info)/(funcall user-callback response)/' lib/yeah-acp.el",
+      "waiver": null
     }
   ]
 }

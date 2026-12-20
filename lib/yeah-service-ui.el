@@ -26,6 +26,7 @@
 (require 'yeah-client)
 (require 'yeah-compose)
 (require 'yeah-journal)
+(require 'yeah-layout)
 (require 'yeah-org)
 (require 'yeah-ui)
 
@@ -769,7 +770,7 @@ the agent look but not touch, `build' asks the person for every effect
                (yeah-service-ui--append-record
                 (yeah-service-ui--record-model model)))
              (yeah-service-ui--update-journal))))))
-    (pop-to-buffer buffer)
+    (yeah-layout-show buffer t)
     buffer))
 
 (provide 'yeah-service-ui)

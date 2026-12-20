@@ -16,6 +16,7 @@
 (require 'yeah-faces)
 (require 'yeah-gptel)
 (require 'yeah-input)
+(require 'yeah-layout)
 (require 'yeah-result)
 (require 'yeah-service)
 (require 'yeah-service-ui)
@@ -267,10 +268,10 @@ CHECKS are the diagnostics that were run."
         (erase-buffer)
         (insert (yeah-doctor-ui--render checks)))
       (goto-char (point-min)))
-    ;; the report is read whole: it replaces the frame instead of
+    ;; the report is read whole: it takes the main window instead of
     ;; sharing it with scratch -- on a 24-row terminal the bottom
     ;; window showed three checks of eleven
-    (pop-to-buffer buffer '((display-buffer-full-frame)))
+    (yeah-layout-show buffer t)
     buffer))
 
 (provide 'yeah-doctor-ui)

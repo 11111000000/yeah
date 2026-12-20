@@ -1,0 +1,41 @@
+{
+  "id": "i192",
+  "title": "the surfaces keep their geometry",
+  "intent": "The phone opened the agent and showed a pile: six call sites of `pop-to-buffer' put the journal, the composer, the session list, the approval, the diff and the doctor on top of each other, the reasoning and the nudges printed their whole bodies beside the answer, and C-c C-c was the only road to send a draft a phone cannot walk.  Wave i192 gives the surfaces one owner: `yeah-layout' shows every surface in the main window, keeps the composer in the one bottom side window (retargeted to the current session, never stacked), and folds the machinery of the chat view into one line with a preview.  The composer's header gains a Send button bound to the send command, and the unsent draft of a session survives the reopening of its composer.",
+  "touches": [
+    "lib/yeah-layout.el",
+    "lib/yeah-compose.el",
+    "lib/yeah-journal.el",
+    "lib/yeah-product.el",
+    "lib/yeah-service-ui.el",
+    "lib/yeah-session-list.el",
+    "lib/yeah-approval-ui.el",
+    "lib/yeah-diff.el",
+    "lib/yeah-doctor-ui.el",
+    "lib/yeah-acp.el",
+    "tests/unit/test-yeah-layout.el",
+    "tests/unit/test-yeah-compose.el",
+    "tests/unit/test-yeah-journal.el",
+    "tests/checks/check-the-layout-owns-the-windows.el",
+    "tests/checks/check-the-composer-header-carries-a-send-button.el",
+    "tests/checks/check-the-chat-view-folds-the-machinery-of-a-session.el",
+    "spec.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-layout-owns-the-windows.el",
+    "./scripts/dev check tests/checks/check-the-composer-header-carries-a-send-button.el",
+    "./scripts/dev check tests/checks/check-the-chat-view-folds-the-machinery-of-a-session.el",
+    "./scripts/dev ert tests/unit/test-yeah-acp-resume.el"
+  ],
+  "claims": [
+    "the-layout-owns-the-windows",
+    "the-composer-header-carries-a-send-button",
+    "the-chat-view-folds-the-machinery-of-a-session",
+    "the-stream-wrapper-forwards-its-arguments"
+  ],
+  "objection": "A layout module is policy where Emacs already has a window manager, and folding the reasoning hides the road a person may want to read.  The answer: the module owns only Yeah's own displays -- Emacs still decides everything else, and the side windows are its own protected mechanism, not a fight with it; the folded body is one TAB away, the journal view keeps every word, and the preview names what is behind the fold.  The desktop keeps the same chat view and the same geometry, because one kernel serves both screens.",
+  "refuted_by": "a Yeah surface that opens a window on top of another, a composer window that stacks instead of retargeting, a Send button that is not bound to the send command, a draft that does not survive the reopening, a reasoning or nudge that prints its body beside the answer, or a control that does not turn its check red; check-the-layout-owns-the-windows.el, check-the-composer-header-carries-a-send-button.el or check-the-chat-view-folds-the-machinery-of-a-session.el turns red",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "The control proofs of 2026-12-20, each green before and red after: the sed that blinded yeah-layout--main-window to the selected window made the layout check red with two failures (a surface in a side window, the composer displaced); the sed that removed the Send button made the send check red (no keymap, no binding); the sed that dropped :reasoning :nudge from the fold set made the fold check red with three failures.  The wave also settles the tree it arrived on: the merge of wave i191 left test-yeah-acp-resume.el red -- its stream wrapper answered one argument while the transport calls two -- and the fix (apply through &rest info) rides here with its own claim; proven red on the clean tree of 650a7f6 and green after the fix.  The number i191 was allocated to this wave by wave-next and taken by the parallel agent first; wave-next named i192 for this file."
+}

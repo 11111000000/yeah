@@ -14,6 +14,7 @@
 
 (require 'cl-lib)
 (require 'diff)
+(require 'yeah-layout)
 
 (defgroup yeah-diff nil
   "Read-only previews of Yeah changes."
@@ -116,7 +117,7 @@ Return the preview buffer, or nil when no preview is available."
         (insert text))
       (setq buffer-read-only t)
       (goto-char (point-min)))
-    (pop-to-buffer buffer)
+    (yeah-layout-show buffer t)
     buffer))
 
 (provide 'yeah-diff)

@@ -9,6 +9,13 @@
 (require 'ert)
 (require 'yeah-compose)
 
+(defun yeah-compose-test--reset-frame ()
+  "Delete the composer's side window and leave one plain window."
+  (dolist (window (window-list))
+    (when (window-parameter window 'window-side)
+      (ignore-errors (delete-window window))))
+  (ignore-errors (delete-other-windows)))
+
 (defmacro yeah-compose-test--with-composer (&rest body)
   "Run BODY in a fresh composer buffer, cleaning it up after."
   (declare (indent 1))
@@ -16,7 +23,59 @@
      (unwind-protect
          (with-current-buffer buffer
            ,@body)
-       (kill-buffer buffer))))
+       (when (buffer-live-p buffer)
+         (kill-buffer buffer))
+       (yeah-compose-test--reset-frame))))
+
+(ert-deftest yeah-compose-header-carries-a-send-button ()
+  "The header's Send button is bound to the send command."
+  (yeah-compose-test--with-composer
+    (let* ((header (yeah-compose--header))
+           (button (car header)))
+      (should (stringp button))
+      (should (string-match-p "Send" button))
+      (let ((keymap (get-text-property 0 'keymap button)))
+        (should (keymapp keymap))
+        (should (eq (lookup-key keymap [header-line mouse-1])
+                    'yeah-compose-send))))))
+
+(ert-deftest yeah-compose-session-draft-survives-reopening ()
+  "Reopening the composer of one session keeps the unsent draft."
+  (let ((first (yeah-compose-open (lambda (_text _context) nil)
+                                   :ask "черновик" "session-compose-1")))
+    (unwind-protect
+        (let ((second (yeah-compose-open (lambda (_text _context) nil)
+                                          :ask nil "session-compose-1")))
+          (should (eq second first))
+          (with-current-buffer second
+            (should (string-match-p "черновик" (buffer-string)))
+            (should-not yeah-compose--sent)))
+      (when (buffer-live-p first)
+        (kill-buffer first))
+      (yeah-compose-test--reset-frame))))
+
+(ert-deftest yeah-compose-session-composer-is-replaced-after-send ()
+  "A composer that sent is replaced, not resumed, on the next ask."
+  (let* ((sent nil)
+         (first (yeah-compose-open (lambda (text _context)
+                                     (push text sent))
+                                   :ask "отправлено" "session-compose-2")))
+    (unwind-protect
+        (progn
+          (with-current-buffer first
+            (yeah-compose-send))
+          (should (equal sent '("отправлено")))
+          (should-not (buffer-live-p first))
+          (let ((second (yeah-compose-open (lambda (_text _context) nil)
+                                            :ask nil "session-compose-2")))
+            (should-not (eq second first))
+            (with-current-buffer second
+              (should (string-empty-p (buffer-string)))
+              (should-not yeah-compose--sent))
+            (kill-buffer second)))
+      (when (buffer-live-p first)
+        (kill-buffer first))
+      (yeah-compose-test--reset-frame))))
 
 (ert-deftest yeah-compose-header-names-the-context-as-a-pill ()
   "A context pill carries the icon'd kind and keeps the full value."

@@ -24,6 +24,7 @@
 (require 'transient)
 (require 'yeah-compose)
 (require 'yeah-faces)
+(require 'yeah-layout)
 (require 'yeah-mode-line)
 (require 'yeah-markdown)
 (require 'yeah-sidebar)
@@ -162,7 +163,18 @@ the fallback of `yeah-faces-label'."
           " "
           (yeah-faces-label kind label)
           (when (and clock (not (string-empty-p clock)))
-            (concat " " (yeah-faces-metadata clock)))))
+          (concat " " (yeah-faces-metadata clock)))))
+
+(defun yeah-journal--preview (text)
+  "Return the dimmed one-line preview of TEXT for a folded heading.
+The preview is the first line of the body, truncated to the width a
+phone shows whole; the body itself stays behind the fold."
+  (let* ((first (string-trim (or (car (split-string (or text "")
+                                                      "\n"))
+                                 "")))
+         (short (truncate-string-to-width first 48 nil nil "…")))
+    (unless (string-empty-p short)
+      (concat " " (propertize short 'face 'yeah-faces-metadata)))))
 
 (defun yeah-journal--body (text)
   "Return the body TEXT of a message block with a hanging indent.
@@ -289,8 +301,9 @@ what the truth is."
       (:reasoning
        (concat
         (yeah-journal--heading-line
-         1 'yeah-faces-dimmed 'reasoning "Reasoning"
+         2 'yeah-faces-dimmed 'reasoning "Reasoning"
          (yeah-journal--clock (plist-get block :timestamp)))
+        (yeah-journal--preview (plist-get block :text))
         (format "\n%s" (yeah-journal--body
                         (or (plist-get block :text) "")))))
       (:activity (yeah-journal--render-activity block))
@@ -317,14 +330,17 @@ what the truth is."
       (:compaction
        (concat
         (yeah-journal--heading-line
-         1 'yeah-faces-metadata 'metadata "Compaction"
+         2 'yeah-faces-metadata 'metadata "Compaction"
          (yeah-journal--clock (plist-get block :timestamp)))
+        (yeah-journal--preview (or (plist-get block :summary)
+                                    (plist-get block :text)))
         (format "\n%s" (or (plist-get block :summary) (plist-get block :text) ""))))
       (:pruning
        (concat
         (yeah-journal--heading-line
-         1 'yeah-faces-metadata 'metadata "Pruning"
+         2 'yeah-faces-metadata 'metadata "Pruning"
          (yeah-journal--clock (plist-get block :timestamp)))
+        (yeah-journal--preview (plist-get block :text))
         (format "\n%s" (or (plist-get block :text) ""))))
       (:steering
        (concat
@@ -335,8 +351,10 @@ what the truth is."
       (:nudge
        (concat
         (yeah-journal--heading-line
-         1 'yeah-faces-warning 'warning "Completion nudge"
+         2 'yeah-faces-warning 'warning "Completion nudge"
          (yeah-journal--clock (plist-get block :timestamp)))
+        (yeah-journal--preview (or (plist-get block :text)
+                                    (plist-get block :payload)))
         (format "\n%s" (or (plist-get block :text) (plist-get block :payload) ""))))
       (:unfinished
        (concat
@@ -351,20 +369,26 @@ what the truth is."
       (:spawn
        (concat
         (yeah-journal--heading-line
-         1 'yeah-faces-metadata 'metadata "Child started"
+         2 'yeah-faces-metadata 'metadata "Child started"
          (yeah-journal--clock (plist-get block :timestamp)))
+        (yeah-journal--preview (or (plist-get block :text)
+                                    (plist-get block :child)))
         (format "\n%s" (or (plist-get block :text) (plist-get block :child) ""))))
       (:child-end
        (concat
         (yeah-journal--heading-line
-         1 'yeah-faces-metadata 'metadata "Child finished"
+         2 'yeah-faces-metadata 'metadata "Child finished"
          (yeah-journal--clock (plist-get block :timestamp)))
+        (yeah-journal--preview (or (plist-get block :text)
+                                    (plist-get block :summary)))
         (format "\n%s" (or (plist-get block :text) (plist-get block :summary) ""))))
       (:input-withdrawn
        (concat
         (yeah-journal--heading-line
-         1 'yeah-faces-warning 'warning "Input withdrawn"
+         2 'yeah-faces-warning 'warning "Input withdrawn"
          (yeah-journal--clock (plist-get block :timestamp)))
+        (yeah-journal--preview (or (plist-get block :text)
+                                    (plist-get block :reason)))
         (format "\n%s" (or (plist-get block :text) (plist-get block :reason) ""))))
       (:bookkeeping
        (propertize
@@ -586,7 +610,11 @@ FOLD hides the body of the machinery heading that begins it."
                                        view-chat
                                        (eq kind :assistant)))
                          (fold (and view-chat
-                                    (memq kind '(:tool :approval :activity)))))
+                                    (memq kind '(:tool :approval :activity
+                                                 :reasoning :nudge
+                                                 :compaction :pruning
+                                                 :spawn :child-end
+                                                 :input-withdrawn)))))
                     (if (and entry (not (equal (car entry) text)))
                         (yeah-journal--replace-block journal id text fontify fold)
                       (unless entry
@@ -783,22 +811,41 @@ Signal `user-error' when the capability is unavailable."
   (yeah-journal--call-driver journal :cancel nil))
 
 (defun yeah-journal-ask-command ()
-  "Compose a new prompt for the current journal."
+  "Compose a new prompt for the current journal.
+The composer belongs to the session: an unsent draft of that
+session keeps its words while the session is current, and the
+composer shows in the narrow bottom window of the layout."
   (interactive)
-  (let ((journal (yeah-journal--current)))
+  (let* ((journal (yeah-journal--current))
+         (session (plist-get (yeah-journal-view journal) :session))
+         (id (plist-get session :id)))
     (yeah-compose-open
      (lambda (text context)
        (yeah-journal-submit journal text context))
-     :ask)))
+     :ask nil id)))
 
 (defun yeah-journal-steer-command ()
-  "Compose steering for the current journal."
+  "Compose steering for the current journal.
+The steering composer belongs to the session like the ask
+composer, and shows in the same bottom window of the layout."
   (interactive)
-  (let ((journal (yeah-journal--current)))
+  (let* ((journal (yeah-journal--current))
+         (session (plist-get (yeah-journal-view journal) :session))
+         (id (plist-get session :id)))
     (yeah-compose-open
      (lambda (text context)
        (yeah-journal-submit-steering journal text context))
-     :steering)))
+     :steering nil id)))
+
+(defun yeah-journal-toggle-composer-command ()
+  "Toggle the composer window of the current journal.
+With a live bottom composer, hide it; with none, open the current
+session's composer, draft and all.  The command is the button of
+the phone: the input is one tap away and one tap gone."
+  (interactive)
+  (if (yeah-layout-hide-composer)
+      nil
+    (yeah-journal-ask-command)))
 
 (defun yeah-journal-cancel-command ()
   "Cancel the current journal through its driver."
@@ -960,6 +1007,7 @@ children toggle."
   "Transient menu for a Yeah journal."
   [["Session"]
    ("Ask" yeah-journal-ask-command :transient t)
+   ("Input" yeah-journal-toggle-composer-command :transient t)
    ("Steer" yeah-journal-steer-command :transient t)
    ("Cancel" yeah-journal-cancel-command :transient t)]
   [["View"]
@@ -975,6 +1023,7 @@ children toggle."
 (defvar yeah-journal-mode-map
   (let ((map (make-sparse-keymap)))
     (define-key map (kbd "a") #'yeah-journal-ask-command)
+    (define-key map (kbd "i") #'yeah-journal-toggle-composer-command)
     (define-key map (kbd "s") #'yeah-journal-steer-command)
     (define-key map (kbd "c") #'yeah-journal-cancel-command)
     (define-key map (kbd "d") #'yeah-journal-diff)
@@ -995,6 +1044,7 @@ children toggle."
   "Menu for the Yeah journal."
   '("Yeah"
     ["Ask" yeah-journal-ask-command]
+    ["Toggle input" yeah-journal-toggle-composer-command]
     ["Steer" yeah-journal-steer-command]
     ["Cancel" yeah-journal-cancel-command]
     "-"

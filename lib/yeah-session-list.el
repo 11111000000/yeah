@@ -15,6 +15,7 @@
 (require 'cl-lib)
 (require 'tabulated-list)
 (require 'yeah-faces)
+(require 'yeah-layout)
 (require 'yeah-mode-line)
 (require 'yeah-sessions)
 
@@ -157,7 +158,7 @@ ON-OPEN is called with the id of a selected session."
       (setq yeah-session-list--root (file-truename (directory-file-name root))
             yeah-session-list--open on-open)
       (yeah-session-list--populate sessions))
-    (pop-to-buffer buffer)
+    (yeah-layout-show buffer t)
     buffer))
 
 (provide 'yeah-session-list)
