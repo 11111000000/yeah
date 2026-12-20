@@ -20,11 +20,12 @@ changes the behaviour of Yeah.
 | `tasks/<id>/check.sh` | the command that judges the task, run in the workspace |
 | `results/` | the result files of the runs (not in git) |
 
-The task set of twenty-four tasks covers reading and aggregation (including
+The task set of twenty-seven tasks covers reading and aggregation (including
 a unified diff of about 500 KB), code changes and tests, commands and
 failures (including a tree of background processes a run must stop and a
 command whose output floods), documentation and context recall, Emacs
-introspection, and skills.  The `use-a-skill` task checks that the agent
+introspection, skills, answers in the person's language (a Russian
+question answered in Russian), and best-effort reads of corrupted input.  The `use-a-skill` task checks that the agent
 activates the matching Agent Skill and follows the read-only reference that
 defines the report.
 
@@ -41,6 +42,24 @@ The same thing without the wrapper:
 emacs -Q --batch -L lib -l bench/run-bench.el -- --self-check
 emacs -Q --batch -L lib -l bench/run-bench.el -- --run
 ```
+
+## How to publish a run to the site
+
+The page `site/benchmark/` renders its numbers from
+`site/benchmark/data/`, and the exporter fills that directory from a
+run's results:
+
+```sh
+./scripts/dev bench --export RUN-ID [--model MODEL]
+```
+
+It writes `data/index.json` (the list of the published runs, newest
+first), `data/RUN-ID.json` (the records of the run, each naming its
+journal) and `data/RUN-ID/sessions/` (the full journals).  The export is
+idempotent — the same run writes the same bytes — and the journals of
+the older runs are pruned beyond the newest three; a summary lives
+forever, a journal is a recent artifact.  Committing `data/` is the
+publication: the Pages workflow deploys `site/**` as it is.
 
 The self-check proves two halves, without any model, without credentials and
 without a network:
@@ -175,13 +194,12 @@ declared (recorded as the judgment
 claim `the-owner-set-the-parity-threshold-v3`, the whole rule in
 `docs/PLAN.md` §13):
 
-- **The standing set** is the twenty-four tasks of `manifest.el` of
-  2026-12-11, `parity-set-v3`.  A changed set is a new version, and no
-  comparison ever mixes versions; the comparisons of `parity-set-v1` stay
-  what they were, comparisons of their day, and `parity-set-v2` was
-  declared and left behind the same day without a comparison.
+- **The standing set** is the twenty-seven tasks of `manifest.el` of
+  2026-12-20, `parity-set-v4`.  A changed set is a new version, and no
+  comparison ever mixes versions; the comparisons of `parity-set-v1` and
+  `parity-set-v3` stay what they were, comparisons of their day.
 - **A comparison is valid** only on the same model and endpoint on both
-  sides, with at least sixteen of the twenty-four tasks actually run on
+  sides, with at least sixteen of the twenty-seven tasks actually run on
   each side.  An invalid comparison is reported as invalid-for-parity.
 - **Parity holds** when Yeah passes at least 20 of 24 tasks and at least
   one task fewer than the comparator.
@@ -196,9 +214,10 @@ claim `the-owner-set-the-parity-threshold-v3`, the whole rule in
 
 The runner itself still reports measurements and computes no verdict: the
 procedure above is applied to a published comparison, and the exit code of a
-run says that the apparatus did its work, not that parity holds.  Until a
-comparative run is published on `parity-set-v3`, parity is not claimed
-anywhere.
+run says that the apparatus did its work, not that parity holds.  The floors
+above were declared for `parity-set-v3` and are the owner's to renew when a
+set changes; until a comparative run is published on the standing set,
+parity is not claimed anywhere.
 
 The green verdict of the math-coding map says nothing about these
 measurements.  The benchmark is outside the claim map, like the live tests:

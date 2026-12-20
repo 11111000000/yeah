@@ -634,3 +634,19 @@ of the Emacs mirror (`lisp`, `etc/themes`, `src`):
 **The photographs of real frames,** decoded and sampled pixel by pixel:
 `GNU Emacs 30.2.png`, `Screenshot of GNU Emacs 27.1 on GNOME.png` and
 `GNU Emacs 25.png` from Wikimedia Commons.
+
+**The benchmark results, live.** The page of the benchmark opens with
+its numbers, not with its apparatus: the first window is the table of
+the published runs, and every number in it was written by the runner,
+not by a hand. `bench/export-site.el` turns a run's records into
+`site/benchmark/data/` — the index of the runs, the records of one
+run, and the full journals — and the page reads those files back: the
+runs, then the tasks of one run, then the journal of one task, whole.
+The journals are fetched when asked for, the reasoning inside folds
+shut, the raw JSONL and the download ride one click away. The
+journals of the older runs are pruned beyond the newest three: a
+summary lives forever, a journal is a recent artifact. Without
+JavaScript the data stays reachable as plain files — the JSON links
+replace the widget, and the prose of the page does not depend on it.
+(2026-12-20, the wave of the site's own honesty: the numbers the
+runner wrote are the numbers the person reads.)
