@@ -1,0 +1,20 @@
+{
+  "id": "wave-i193",
+  "title": "the map budget before the provider-wizard waves",
+  "intent": "The active claims had grown past the budget of 60 -- 82 active, and the map named its own repair: freeze 22 accepted claims. Twenty-two stable peripheral subjects went dormant: the bench pair and the measure shape, the Android installer, the UI surfaces (chat view, composer, transcript, layout, debrief, refused send), the service lifecycle sweeps, the conventions cut, the plugin contracts page, and three utilities (json-query, the python-liner word count, the stream wrapper). The selection avoids every subject the provider-wizard waves will touch (accounts, gptel-providers, the wizard in configure) and every claim of the recent delivery, handoff, wire and safety work. Dormant is not archived: the weekly full run re-verifies every frozen claim (mathc run --all), and mathc activate reverses any freeze. The stale math-coding block of AGENTS.md said 51 while the live map said 82 -- the contradiction the entry point warns about; mathc install re-wrote the block, which now names 60.",
+  "touches": [
+    "spec.json",
+    "AGENTS.md",
+    "waves/wave-i193.json"
+  ],
+  "checks": [
+    "./scripts/dev gate-fast",
+    "./scripts/dev map"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: freezing twenty-two claims at once is budget gaming. The answer: dormant leaves the ordinary map but stays in the full weekly run, so no frozen claim goes unverified for more than a week, and mathc activate reverses a freeze in one command. The second objection: the owner should pick each claim by hand. The answer: the map itself named the action and the count (freeze 22 accepted claims), the selection criteria are written in the intent -- stable peripheral subjects, none touched by the coming waves, none of the recent delivery or safety work -- and this record is the review surface. The third objection: the claims about subjects that changed today (the bench pair) are too fresh to freeze. The answer: fresh is why they are safe -- their evidence is current and their checks ran today; dormancy does not discard evidence.",
+  "refuted_by": "a frozen claim's subject breaks and neither the merge gate nor the weekly full run notices it, or the active count stays above the budget of 60",
+  "note": "Measurements. Before: 82 active claims against the budget of 60 (mathc map --json, 2026-12-20); the map's next line named the freeze of 22. After the twenty-two mathc dormant calls: 60 active, 103 dormant (was 81), verdict still unknown with 4 outdated claims (lib-byte-compiles-clean, unit-tests-pass, the-lib-sources-are-paren-balanced, every-control-reaches-its-subject -- the first three stale since the bench work changed materials, the fourth stale because spec.json itself is its material). mathc install rewrote the math-coding block of AGENTS.md from the stale 51 claim(s) to 60 claim(s) and refreshed the run commands. The gate-fast run and the map for the record follow this note; the four outdated claims answer from the gate-fast re-bind.",
+  "made_by": "codex"
+}
