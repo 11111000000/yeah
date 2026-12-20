@@ -51,8 +51,10 @@ Interactive use leaves it nil and opens through `yeah-product'.")
       (funcall yeah-sidebar--open id)
     (require 'yeah-product nil t)
     (if (fboundp 'yeah-product-open)
+        ;; The pick of a session is a request for input: the composer of
+        ;; the session opens whatever the session's age is (wave i198).
         (yeah-product-open yeah-sidebar--root
-                           nil nil nil nil nil nil id)
+                           nil nil nil nil nil nil id t)
       (user-error "No session opener is available"))))
 
 (defun yeah-sidebar--short-title (title)

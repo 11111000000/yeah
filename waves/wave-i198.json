@@ -1,0 +1,22 @@
+{
+  "id": "i198",
+  "title": "RET in the sidebar opens the composer of any session",
+  "intent": "The owner approved the last design delta of the mobile plan: the composer is the default state of a session picked in the sidebar -- of any session, resumed ones included.  A fresh session already opened the composer first; a resumed one opened only the transcript, and the person who picked a session to type into it had to find the input first.  Wave i198 names the gesture for what it is: the pick is the ask for input, and yeah-product-open carries an explicit compose that opens the composer of the session whatever its age; the sidebar passes it on every RET.",
+  "touches": [
+    "lib/yeah-product.el",
+    "lib/yeah-sidebar.el",
+    "tests/checks/check-the-sidebar-opens-the-composer.el",
+    "spec.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-sidebar-opens-the-composer.el"
+  ],
+  "claims": [
+    "the-sidebar-opens-the-composer-of-any-session"
+  ],
+  "objection": "A resumed session is a reading surface, not a writing one: forcing the composer over a transcript the person may only want to read steals a window.  The answer: the composer is a narrow bottom window of the layout (wave i192), not a replacement -- the transcript stays whole in the main window, the input takes five lines under the thumb, and the toggle hides it in one tap; the person who only reads closes it once and the geometry remembers nothing.",
+  "refuted_by": "a resumed session that opens without its composer, a composer of another session, a transcript displaced from the main window, or a control that does not turn the check red; check-the-sidebar-opens-the-composer.el turns red",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "The control proof of 2026-12-20: green on the working tree; the sed that removed the forced compose from the sidebar's call turned the check red -- 'the sidebar opened no composer window'.  The check walks the real road: a resumed session on disk, the sidebar's own opener, the layout's own windows."
+}
