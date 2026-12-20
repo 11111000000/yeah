@@ -1,0 +1,30 @@
+{
+  "id": "wave-i196",
+  "title": "the wizard of the provider accounts",
+  "intent": "The usability walk of 2026-12-18 stopped at the road no new user could walk: M-x yeah needs a service init file, and a variable name is not a wizard. This wave turns M-x yeah-configure-model into the wizard the owner's decisions of 2026-12-20 named: the API dialect is a choice from the preset catalog (openai, openai-responses -- the dialects the pinned gptel constructs), the account id prefixes its models on the wire, the key travels only into the keys file of mode 0600, and the wizard writes the three files the accounts layer speaks -- the accounts file (declarative code, format 1, no secret), the keys file, and the service init file (the provider install, the accounts load, the default model). The wizard updates what exists: an account is replaced, not duplicated, and an empty key keeps the stored one. M-x yeah-configure-probe asks the provider itself -- one minimal request on a chosen account route, asynchronous, the refusal arriving as the refusal it is. Two claims entered, two stable peripheral subjects (the agent-task CLI, the entry question) yielded their places -- the budget stays at 60.",
+  "touches": [
+    "lib/yeah-configure.el",
+    "tests/support/yeah-configure-inner.el",
+    "tests/checks/check-the-wizard-writes-the-secret-only-into-the-keys-file.el",
+    "tests/checks/check-the-wizard-init-loads-and-defaults-the-account.el",
+    "lib/yeah-gptel-providers.el",
+    "tests/unit/test-yeah-gptel-providers.el",
+    "spec.json",
+    "waves/wave-i196.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-wizard-writes-the-secret-only-into-the-keys-file.el",
+    "./scripts/dev check tests/checks/check-the-wizard-init-loads-and-defaults-the-account.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [
+    "the-wizard-writes-the-secret-only-into-the-keys-file",
+    "the-wizard-init-loads-and-defaults-the-account"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the wizard should live in a new file, not inside the configure module. The answer: the configure module owned one job -- the road from a person to a configured service -- and the wizard is that job done properly; a second file would carry two roads to one subject, which the house names a second behaviour. The second objection: the init check runs on fake gptel constructors, so it proves nothing about the real provider. The answer: the fakes stand at exactly the seam the provider contract names -- the constructors -- and the service fills that seam with the real gptel; the real road against a real provider is the live run's subject, not the canary's, and the probe command exists precisely so a person can run that road by hand. The third objection: an empty key keeping the stored one is a silent surprise. The answer: the question says so (\"empty keeps the stored key\"), and the update check holds the word to the deed -- the stored secret survives, and the account updates around it.",
+  "refuted_by": "a secret reaches the accounts code or the service init, the keys file lands wider than 0600, the update with an empty key loses the stored secret, the generated init fails to load or drops a route, or a session does not start on the account the wizard named",
+  "note": "Measurements, 2026-12-20. The secret check: green in 231 ms -- the key lives in the keys file alone (mode 0600), the accounts and init code name no secret, the specs read back as written, and the update with an empty key keeps the stored secret and replaces the account (./scripts/dev check tests/checks/check-the-wizard-writes-the-secret-only-into-the-keys-file.el). The init check: green in 307 ms -- the generated init loads in a clean Emacs, two routes land through the provider contract, and the default is zai/glm-5.3-flash (./scripts/dev check tests/checks/check-the-wizard-init-loads-and-defaults-the-account.el). Both controls bit and the reverts went green again: the sed that wrote no keys turned the secret check red (exit 1), and the sed that dropped the default from the generator turned the init check red (exit 1). The provider suite of i195 stays green through the async-probe contract change: 10 tests, 10 results as expected. The byte-compile of lib/ is clean. The map budget: two claims entered, two went dormant (the-agent-task-cli-speaks-the-wire-of-the-service, the-entry-question-accepts-its-default-and-asks-once), active stays 60.",
+  "made_by": "codex"
+}

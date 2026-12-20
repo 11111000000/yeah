@@ -1,0 +1,25 @@
+{
+  "id": "wave-i195",
+  "title": "the gptel provider of the accounts contract",
+  "intent": "The neutral accounts layer of wave i194 speaks one provider contract -- a build and a probe -- and no transport; this wave pins the gptel side of it. lib/yeah-gptel-providers.el turns an account spec into the gptel backend of its kind (openai and openai-responses today, the constructors the pinned gptel carries), refuses an unknown kind and a world without gptel instead of pretending, probes a backend with one minimal request -- synchronous and bounded for batch roads, asynchronous for the interactive roads of the wizard -- and registers both on the contract with one install. The kinds are dialects of the providers' own APIs: the day gptel leaves, a new provider module registers the same contract and this file retires, exactly the direction the owner set with wave i194. Two claims entered, two stable peripheral subjects (the run-status naming, the print utility) yielded their places -- the budget stays at 60.",
+  "touches": [
+    "lib/yeah-gptel-providers.el",
+    "tests/unit/test-yeah-gptel-providers.el",
+    "spec.json",
+    "waves/wave-i195.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-gptel-providers.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [
+    "the-gptel-provider-builds-the-kind-it-names",
+    "a-failed-probe-is-an-error-not-a-success"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the probe belongs in yeah-gptel.el, where the request road already lives. The answer: the adapter owns the shape of one request; the provider owns the contract the accounts layer speaks -- build and probe as facts of a transport -- and a second transport registers its own provider without touching the adapter, which is the neutrality the owner bought in i194. The second objection: a synchronous probe that pumps accept-process-output spins the event loop, and the house forbids it. The answer: the house forbids the interactive spin; the synchronous probe is the road of batch callers and its docstring says so, the wait is bounded and aborts at its deadline -- the limit answers unknown, never a pass -- and the interactive roads ride the async probe, which never waits. The third objection: the kind table hard-codes two dialects and calls itself extensible. The answer: the table is the honest surface of what the pinned gptel constructs and the claims hold its content; a new kind is one entry plus one claim, not a promise the code cannot keep.",
+  "refuted_by": "the backend of a kind lands on the wrong constructor or drops a field of the spec, an unknown kind or a gptel-less world builds instead of refusing, a refused or limited probe passes as success, or the async probe reports silence where it met an error",
+  "note": "Measurements, 2026-12-20. The provider suite: 10 tests, 10 results as expected (./scripts/dev ert tests/unit/test-yeah-gptel-providers.el, 0.20 s); the byte-compile of lib/ is clean (./scripts/dev byte-compile-all). Both controls bit and the reverts went green again: the sed that pointed the openai kind at the responses constructor turned the real-table test red (exit 1), and the sed that turned a refused probe into the text \"pretend ok\" turned the refusal test red (exit 1). The map budget: two claims entered (the-gptel-provider-builds-the-kind-it-names, a-failed-probe-is-an-error-not-a-success), two went dormant (an-open-turn-of-runs-is-named-running, print-command-prints-the-raise-of-the-service), active stays 60.",
+  "made_by": "codex"
+}

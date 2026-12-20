@@ -10820,7 +10820,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -10912,7 +10912,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "low",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -11208,7 +11208,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -11351,7 +11351,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -11939,6 +11939,102 @@
       "falsifier": "a keyless account appears in the routes the client is offered",
       "register": "fact",
       "control": "sed -i 's/(when (and key (not (string-empty-p key)))$/(when t/' lib/yeah-accounts.el",
+      "waiver": null
+    },
+    {
+      "id": "the-gptel-provider-builds-the-kind-it-names",
+      "text": "the gptel provider builds the backend of the kind its account names, carries the host, endpoint, key and models of the spec, and refuses a kind it does not build",
+      "scope": [
+        "lib/yeah-gptel-providers.el",
+        "tests/unit/test-yeah-gptel-providers.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-gptel-providers.el"
+        }
+      ],
+      "falsifier": "the backend of a kind lands on the wrong constructor, or the fields of the spec do not reach it, or an unknown kind builds instead of refusing",
+      "register": "fact",
+      "control": "sed -i 's/(openai . (gptel-openai gptel-make-openai))/(openai . (gptel-openai gptel-make-openai-responses))/' lib/yeah-gptel-providers.el",
+      "waiver": null
+    },
+    {
+      "id": "a-failed-probe-is-an-error-not-a-success",
+      "text": "a probe that met a refusal or reached its limit answers the error it is, never a success, and the async probe reports both roads",
+      "scope": [
+        "lib/yeah-gptel-providers.el",
+        "tests/unit/test-yeah-gptel-providers.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-gptel-providers.el"
+        }
+      ],
+      "falsifier": "a refused or limited probe passes as success, or the async probe reports silence where it met an error",
+      "register": "fact",
+      "control": "sed -i 's/(setq failure (cdr response) done t)/(setq answer \"pretend ok\" done t)/' lib/yeah-gptel-providers.el",
+      "waiver": null
+    },
+    {
+      "id": "the-wizard-writes-the-secret-only-into-the-keys-file",
+      "text": "the wizard carries the key only into the keys file of mode 0600, the generated accounts and init code name no secret, and the specs read back as the wizard wrote them",
+      "scope": [
+        "lib/yeah-configure.el", "tests/support/yeah-configure-inner.el",
+        "tests/checks/check-the-wizard-writes-the-secret-only-into-the-keys-file.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-wizard-writes-the-secret-only-into-the-keys-file.el"
+        }
+      ],
+      "falsifier": "a secret reaches the accounts code or the service init, or the keys file lands wider than 0600, or the update with an empty key loses the stored secret",
+      "register": "fact",
+      "control": "sed -i 's/(yeah-accounts-write specs keys dir)/(yeah-accounts-write specs nil dir)/' lib/yeah-configure.el",
+      "waiver": null
+    },
+    {
+      "id": "the-wizard-init-loads-and-defaults-the-account",
+      "text": "the service init the wizard writes loads in a clean emacs, installs the routes of its accounts through the provider contract, and defaults the model of a session to the account the wizard named",
+      "scope": [
+        "lib/yeah-configure.el", "tests/support/yeah-configure-inner.el",
+        "tests/checks/check-the-wizard-init-loads-and-defaults-the-account.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-wizard-init-loads-and-defaults-the-account.el"
+        }
+      ],
+      "falsifier": "the generated init fails to load, drops a route, or a session does not start on the account the wizard named",
+      "register": "fact",
+      "control": "sed -i \"s/(setq gptel-model '%s)/(setq gptel-model nil)/\" lib/yeah-configure.el",
       "waiver": null
     }
   ]

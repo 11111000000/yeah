@@ -1882,3 +1882,25 @@ cookies, which a raw load-path layout never processes.  The generated
 once, and the check holds the generated snippet to that contract by
 content (control: remove `loaddefs-generate` from the installer --
 red).  Wave record: `waves/wave-i140.json`.
+
+**Wave i195 — closed on 2026-12-20.**  The gptel side of the accounts
+contract of wave i194: `lib/yeah-gptel-providers.el` builds the gptel
+backend of the kind an account names (openai, openai-responses), refuses
+an unknown kind and a gptel-less world instead of pretending, probes a
+backend with one minimal request -- synchronous and bounded for batch
+roads, asynchronous for the interactive roads of the wizard -- and
+registers build and probe on the contract with one install.  Claims:
+`the-gptel-provider-builds-the-kind-it-names` and
+`a-failed-probe-is-an-error-not-a-success`, both ERT-bound with sed
+controls that bit (2026-12-20).  Wave record: `waves/wave-i195.json`.
+
+**Wave i196 — closed on 2026-12-20.**  The wizard of the provider
+accounts: `M-x yeah-configure-model` walks the dialect, the account, the
+key and the models, and writes the three files the accounts layer speaks
+-- the accounts file (no secret), the keys file (0600) and the service
+init (provider install, accounts load, default model); an account
+updates instead of duplicating, and an empty key keeps the stored one.
+`M-x yeah-configure-probe` asks the provider itself without waiting.
+Claims: `the-wizard-writes-the-secret-only-into-the-keys-file` and
+`the-wizard-init-loads-and-defaults-the-account`, canary-bound with
+controls that bit (2026-12-20).  Wave record: `waves/wave-i196.json`.
