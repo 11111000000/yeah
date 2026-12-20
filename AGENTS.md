@@ -73,6 +73,17 @@ optimistic.
 
 ## Working rules
 
+- **The main checkout never leaves `main`.**
+  `/home/az/Projects/yeah` is one working tree shared by every agent
+  and by the schedule of the orchestrator: a branch that moves under a
+  running process kills the process mid-read (four demonstration runs
+  of 2026-12-20 died exactly so, and two waves landed as parallel
+  branches of the same morning).  Branch work happens in
+  `git worktree add` -- for example
+  `git worktree add ~/.paseo/worktrees/<slug> -b feat/<name> main` --
+  and never in `git checkout` or `git switch` of this checkout.
+  `main` merges, pushes and the installation run here, because this
+  checkout stays on `main` forever.
 - Follow the stage order in `docs/PLAN.md`; do not start ACP, placements or
   sub-agents ahead of their prerequisites.
 - Before creating `waves/wave-iN.json`, call `./scripts/dev wave-next` and
