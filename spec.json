@@ -10912,7 +10912,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "low",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -11351,7 +11351,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -11939,6 +11939,54 @@
       "falsifier": "a keyless account appears in the routes the client is offered",
       "register": "fact",
       "control": "sed -i 's/(when (and key (not (string-empty-p key)))$/(when t/' lib/yeah-accounts.el",
+      "waiver": null
+    },
+    {
+      "id": "the-gptel-provider-builds-the-kind-it-names",
+      "text": "the gptel provider builds the backend of the kind its account names, carries the host, endpoint, key and models of the spec, and refuses a kind it does not build",
+      "scope": [
+        "lib/yeah-gptel-providers.el",
+        "tests/unit/test-yeah-gptel-providers.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-gptel-providers.el"
+        }
+      ],
+      "falsifier": "the backend of a kind lands on the wrong constructor, or the fields of the spec do not reach it, or an unknown kind builds instead of refusing",
+      "register": "fact",
+      "control": "sed -i 's/(openai . (gptel-openai gptel-make-openai))/(openai . (gptel-openai gptel-make-openai-responses))/' lib/yeah-gptel-providers.el",
+      "waiver": null
+    },
+    {
+      "id": "a-failed-probe-is-an-error-not-a-success",
+      "text": "a probe that met a refusal or reached its limit answers the error it is, never a success, and the async probe reports both roads",
+      "scope": [
+        "lib/yeah-gptel-providers.el",
+        "tests/unit/test-yeah-gptel-providers.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-gptel-providers.el"
+        }
+      ],
+      "falsifier": "a refused or limited probe passes as success, or the async probe reports silence where it met an error",
+      "register": "fact",
+      "control": "sed -i 's/(setq failure (cdr response) done t)/(setq answer \"pretend ok\" done t)/' lib/yeah-gptel-providers.el",
       "waiver": null
     }
   ]
