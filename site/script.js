@@ -893,7 +893,7 @@
   if (benchLive) {
     var benchDataDir = "data";
     var benchRunEl = $("#bench-run");
-    var benchJournalEl = $("#bench-journal");
+    var benchCurrentRun = null;
 
     function benchEl(tag, cls, text) {
       var node = doc.createElement(tag);
@@ -990,20 +990,54 @@
       benchLive.appendChild(note);
     }
 
-    /* ---- level 2: the tasks of one run ---- */
+    /* ---- level 2: the tasks of one run, journals folded in place ---- */
+
+    function benchHarnessStats(records, harness) {
+      var passed = 0;
+      var total = 0;
+      records.forEach(function (r) {
+        if (r.harness === harness) {
+          total += 1;
+          if (r.status === "passed") { passed += 1; }
+        }
+      });
+      return { passed: passed, total: total };
+    }
+
+    function benchJournalFold(runId, record) {
+      var foldRow = benchEl("tr", "bench-journal-row");
+      var foldCell = benchEl("td");
+      foldCell.colSpan = 8;
+      var det = benchEl("details", "bench-journal-inline");
+      det.appendChild(benchEl("summary", null,
+        "Journal of " + record.task + " — fold open"));
+      var body = benchEl("div", "bench-journal__body");
+      det.appendChild(body);
+      var loaded = false;
+      det.addEventListener("toggle", function () {
+        if (det.open && !loaded) {
+          loaded = true;
+          benchLoadJournal(body, runId, record);
+        }
+      });
+      foldCell.appendChild(det);
+      foldRow.appendChild(foldCell);
+      return foldRow;
+    }
 
     function benchOpenRun(runId) {
       benchCurrentRun = runId;
       benchClear(benchRunEl);
-      benchClear(benchLive);
+      benchRunEl.hidden = false;
+      benchRunEl.appendChild(benchEl("p", "prose",
+        "Loading the tasks of " + runId + "…"));
       benchFetchJSON(benchDataDir + "/" + runId + ".json",
         function (records) {
-          var back = benchEl("button", "bench-back", "← All runs");
-          back.type = "button";
-          back.addEventListener("click", benchBoot);
-          benchRunEl.appendChild(back);
+          benchClear(benchRunEl);
           benchRunEl.appendChild(benchEl("h3", "headline",
-            "Run " + runId + " — " + records.length + " tasks"));
+            "Run " + runId + " — " + records.length +
+            (records.length === 1 ? " task" : " tasks") +
+            "; every journal folds open in place"));
           var wrap = benchEl("div", "ref-table-wrap");
           var table = benchEl("table", "ref-table");
           var thead = benchEl("thead");
@@ -1013,7 +1047,19 @@
           thead.appendChild(headRow);
           table.appendChild(thead);
           var tbody = benchEl("tbody");
+          var currentHarness = null;
           records.forEach(function (record) {
+            if (record.harness !== currentHarness) {
+              currentHarness = record.harness;
+              var stats = benchHarnessStats(records, currentHarness);
+              var hr = benchEl("tr", "bench-harness");
+              var hc = benchEl("th", null,
+                currentHarness + " — " + stats.passed + " of " +
+                stats.total + " passed");
+              hc.colSpan = 8;
+              hr.appendChild(hc);
+              tbody.appendChild(hr);
+            }
             var row = benchEl("tr");
             row.appendChild(benchEl("th", null, record.task));
             row.appendChild(benchEl("td", null, record.harness));
@@ -1027,12 +1073,8 @@
             row.appendChild(benchEl("td", null, fmtWall(record.wall_clock_seconds)));
             var cell = benchEl("td");
             if (record.journal) {
-              var button = benchEl("button", "bench-open", "Journal");
-              button.type = "button";
-              button.addEventListener("click", function () {
-                benchOpenJournal(runId, record);
-              });
-              cell.appendChild(button);
+              cell.appendChild(benchEl("span", "bench-journal__name",
+                record.journal.split("/").pop()));
             } else {
               cell.appendChild(benchEl("span", null, "—"));
             }
@@ -1043,20 +1085,18 @@
             reason.appendChild(reasonCell);
             tbody.appendChild(row);
             tbody.appendChild(reason);
+            if (record.journal) {
+              tbody.appendChild(benchJournalFold(runId, record));
+            }
           });
           table.appendChild(tbody);
           wrap.appendChild(table);
           benchRunEl.appendChild(wrap);
-          benchRunEl.hidden = false;
-          while (benchJournalEl.firstChild) {
-            benchJournalEl.removeChild(benchJournalEl.firstChild);
-          }
-          benchJournalEl.hidden = true;
         },
         function (why) { benchError(benchRunEl, "The run could not be read: " + why); });
     }
 
-    /* ---- level 3: the journal of one task ---- */
+    /* ---- level 3: the journal of one task, rendered into its fold ---- */
 
     function benchJournalEntry(node, entry) {
       var type = entry.type || "unknown";
@@ -1094,28 +1134,20 @@
       node.appendChild(row);
     }
 
-    function benchOpenJournal(runId, record) {
-      benchClear(benchJournalEl);
-      benchJournalEl.hidden = false;
-      benchJournalEl.appendChild(benchEl("p", "prose",
+    function benchLoadJournal(container, runId, record) {
+      container.appendChild(benchEl("p", "prose",
         "Loading the journal of " + record.task + "…"));
       var url = benchDataDir + "/" + runId + "/" + record.journal;
       benchFetchText(url, function (text) {
-        benchClear(benchJournalEl);
+        benchClear(container);
         var head = benchEl("div", "bench-journal__bar");
-        var back = benchEl("button", "bench-back", "← Run tasks");
-        back.type = "button";
-        back.addEventListener("click", function () {
-          benchJournalEl.hidden = true;
-        });
-        head.appendChild(back);
         head.appendChild(benchEl("strong", null,
           record.task + " · " + record.harness + " · " + record.status));
         var download = benchEl("a", "bench-download", "download .jsonl");
         download.href = url;
         download.setAttribute("download", "");
         head.appendChild(download);
-        benchJournalEl.appendChild(head);
+        container.appendChild(head);
         var rawToggle = benchEl("button", "bench-back", "raw JSONL");
         rawToggle.type = "button";
         var rawPre = benchEl("pre", "bench-journal__json bench-journal__rawbox");
@@ -1124,7 +1156,7 @@
           rawPre.hidden = !rawPre.hidden;
         });
         head.appendChild(rawToggle);
-        benchJournalEl.appendChild(rawPre);
+        container.appendChild(rawPre);
         rawPre.textContent = text;
         var list = benchEl("div", "bench-journal");
         var pieces = text.split("\n");
@@ -1140,26 +1172,28 @@
             list.appendChild(bad);
           }
         });
-        benchJournalEl.appendChild(benchEl("p", "comment",
+        container.appendChild(benchEl("p", "comment",
           ";; " + shown + " records. The reasoning folds shut; nothing was cut."));
-        benchJournalEl.appendChild(list);
+        container.appendChild(list);
       }, function (why) {
-        benchError(benchJournalEl, "The journal could not be read: " + why);
+        benchError(container, "The journal could not be read: " + why);
       });
     }
 
     /* ---- the boot ---- */
 
     function benchBoot() {
+      benchCurrentRun = null;
       benchClear(benchRunEl);
       benchRunEl.hidden = true;
-      benchJournalEl.hidden = true;
       benchClear(benchLive);
       benchLive.appendChild(benchEl("p", "prose", "Loading the runs…"));
-      benchFetchJSON(benchDataDir + "/index.json", benchRenderRuns,
-        function (why) {
-          benchError(benchLive, "The runs could not be read: " + why);
-        });
+      benchFetchJSON(benchDataDir + "/index.json", function (runs) {
+        benchRenderRuns(runs);
+        if (runs.length > 0) { benchOpenRun(runs[0].run); }
+      }, function (why) {
+        benchError(benchLive, "The runs could not be read: " + why);
+      });
     }
 
     benchBoot();

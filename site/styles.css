@@ -1936,6 +1936,35 @@ details.fold-group[open] > summary { margin-bottom: 1.1rem; }
   border-top: none;
 }
 
+.bench-harness th {
+  text-align: left;
+  font-weight: 700;
+  padding-top: 1.2em;
+  border-bottom: 1px solid var(--border);
+}
+
+.bench-journal-row td { padding: 0 0 0.7em; }
+
+.bench-journal-inline {
+  border: 1px dashed var(--border);
+  padding: 0.4em 0.7em;
+}
+
+.bench-journal-inline > summary {
+  cursor: pointer;
+  color: var(--muted-foreground, #666);
+}
+
+.bench-journal-inline > summary:hover { color: var(--foreground); }
+
+.bench-journal__body { margin-top: 0.5em; }
+
+.bench-journal__name {
+  font-size: 0.85em;
+  color: var(--muted-foreground, #666);
+  overflow-wrap: anywhere;
+}
+
 .bench-journal__bar {
   display: flex;
   flex-wrap: wrap;
