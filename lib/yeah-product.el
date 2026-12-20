@@ -364,7 +364,7 @@ would answer.  The variants carry their Russian labels and the answer
 is the id: the question of the phone binds `yeah-product-profile-asker'
 to a tappable question, and a keyboard answers through the completion.
 The default rides in the DEF position and carries its capital letter --
-the prefilled lowercase 'build' matched no candidate and stranded a new
+the prefilled lowercase \\='build\\=' matched no candidate and stranded a new
 person in the minibuffer once (the walk of 2026-12-18)."
   (if yeah-product-profile-asker
       (funcall yeah-product-profile-asker)
