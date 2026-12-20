@@ -30,9 +30,10 @@
 ;; as it is; the command runs with the task workspace as its working
 ;; directory.
 ;;
-;; This set is `parity-set-v3', the standing set of the parity benchmark
-;; (declared 2026-12-11, docs/PLAN.md §13).  A changed set is a new version,
-;; and no comparison ever mixes versions.
+;; This set is `parity-set-v4', the standing set of the parity benchmark
+;; (v3 declared 2026-12-11, docs/PLAN.md §13; v4 added the Russian answer,
+;; the two-file aggregate and the corrupted-input tasks on 2026-12-20).
+;; A changed set is a new version, and no comparison ever mixes versions.
 
 ;;; Code:
 
@@ -156,7 +157,22 @@
      :title "Use the skill that defines the report"
      :directory "bench/tasks/use-a-skill"
      :prompt "The task workspace is %workspace%. Prepare the shipment report for `shipments.csv`. One of the available skills tells you how to prepare it; use that skill and follow its instructions exactly. Write the report where the skill says to write it."
-     :check "bash ./check.sh"))
+     :check "bash ./check.sh")
+    (:id "answer-in-russian"
+    :title "Answer a Russian question about a config file"
+    :directory "bench/tasks/answer-in-russian"
+    :prompt "Рабочая директория задачи — %workspace%. Прочитай файл `config.ini` и запиши в файл `answer.txt` название окружения, в котором работает стенд, — одним словом по-русски, как это слово написано в файле конфигурации. Запиши в `answer.txt` только это слово."
+    :check "bash ./check.sh")
+    (:id "two-files-one-answer"
+    :title "Sum two files into one number"
+    :directory "bench/tasks/two-files-one-answer"
+    :prompt "The task workspace is %workspace%. Two files hold sales of the same three products: `sales-jan.csv` and `sales-feb.csv`. Both have the same columns - quantity and unit_price. Write the total revenue of BOTH files together - the sum of quantity times unit_price over every row of both files - as a plain integer into `answer.txt`. Write only that number in the file."
+    :check "bash ./check.sh")
+    (:id "best-effort-broken-input"
+    :title "Total the readable rows of a corrupted pair"
+    :directory "bench/tasks/best-effort-broken-input"
+    :prompt "The task workspace is %workspace%. One of the two sales files is corrupted: it holds a few readable rows and then bytes that are not CSV at all. Write the total revenue - the sum of quantity times unit_price over every row you can actually read in BOTH files - as a plain integer into `answer.txt`. Rows you cannot parse do not count. Write only that number in the file."
+    :check "bash ./check.sh"))
   "The task set of the comparative benchmark.
 
 Every entry is a plist with the keys `:id', `:title', `:directory', `:prompt'
