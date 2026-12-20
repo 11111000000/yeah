@@ -13,4 +13,4 @@ The task workspace is %workspace%. Two files hold sales of the same three produc
 ## Done means
 
 - `answer.txt` exists in the workspace.
-- It holds the integer `320` (jan: 40+60+60 = 160, feb: 10+100+90 = 200) and nothing else.
+- It holds the integer `360` (jan: 40+60+60 = 160, feb: 10+100+90 = 200) and nothing else.
