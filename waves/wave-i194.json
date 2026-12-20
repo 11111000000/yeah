@@ -1,0 +1,29 @@
+{
+  "id": "wave-i194",
+  "title": "the neutral accounts layer of the provider wizard",
+  "intent": "The wizard of the owner's decisions of 2026-12-20 stands on an accounts layer, and the layer stands before any transport: lib/yeah-accounts.el knows the format of the accounts file (declarative code, format 1, no secret in it), the format of the keys file (KEY=VALUE, export and quotes stripped, mode 0600 on write), the env-name rule the plugin launch already speaks (YEAH_ACP_ACCOUNT_<ID>_KEY), the key resolution (process environment first, keys file after, empty means absent), and the provider contract -- one registration of a build and a probe, and a build without a registered provider refuses instead of pretending. The module requires no gptel and no other transport: the kinds are dialects of the providers' own APIs, the routes land in yeah-model-backends under their account prefixes, and the day the transport changes the new provider module registers the same contract and this file stands. The design serves the owner's direction that gptel may leave: the neutrality is not a plan, it is the claim the clean-Emacs check proves every gate. Two claims entered, two stable subjects (the journal client field, the compaction window) yielded their places -- the budget stays at 60.",
+  "touches": [
+    "lib/yeah-accounts.el",
+    "tests/unit/test-yeah-accounts.el",
+    "tests/support/yeah-accounts-inner.el",
+    "tests/checks/check-accounts-run-without-gptel.el",
+    "tests/checks/check-an-account-without-a-key-is-skipped.el",
+    "spec.json",
+    "waves/wave-i194.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-accounts-run-without-gptel.el",
+    "./scripts/dev check tests/checks/check-an-account-without-a-key-is-skipped.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [
+    "accounts-run-without-gptel-and-register-routes",
+    "an-account-without-a-key-is-skipped"
+  ],
+  "commitment": [],
+  "objection": "The first objection: a claims-free format is a comment -- where is the control that the layer is really neutral? The answer: the neutrality claim's control injects (require 'gptel) into the module and the clean Emacs refuses to load it -- the check answers red (measured 2026-12-20, exit 1); a neutrality that survives only where gptel exists is exactly what the control forbids. The second objection: the keyless skip is decoration -- the empty key is an edge nobody types. The answer: the plugin's launch already treats an empty value as the absence of a key, the wizard writes exactly such files, and the control that removes the guard produced three wrong routes where two belong and three where none -- red (measured). The third objection: the probe contract has no claim of its own. The answer: wave 2 pins the contract and its refusal; the real road is wave 3's -- its claim owns the failed-probe-is-an-error case.",
+  "refuted_by": "the accounts layer reaches for gptel or any transport, a keyless account lands in the routes the client is offered, a secret reaches the generated code, or the keys file lands wider than 0600",
+  "note": "Measurements, 2026-12-20. The unit suite: 896 tests, 896 results as expected (./scripts/dev ert tests/unit/*.el, 30.1 s); nine of them are the accounts layer's. The byte-compile: lib/ compiles clean (./scripts/dev byte-compile-all). The canaries: the neutrality check answers green in 204 ms -- the clean -Q Emacs holds no gptel on its load path, the generated file loads back, two routes land (zai_2/glm-5.3-flash first), the hollow account is skipped, the keys file is 0600, and the generated code names no secret and no gptel; the keyless check answers green in 202 ms. Both controls bit and the reverts went green again: the gptel require turned the first check red (exit 1, the clean Emacs cannot load the module), and the guard removal turned the second red with 'route count: got 3, expected 2', 'a keyless account with an empty key built a route' and 'gone-file route count: got 3, expected 0'. The map budget: two claims entered, two went dormant (the-journal-names-the-client-of-the-session, the-compaction-fires-before-the-window-is-cut), active stays 60. One design correction happened inside the wave: the first generated format wrote (list ...) forms under a quote -- the raw forms loaded as data and the routes came out nil; the format now prints the plist literals themselves, which read back as exactly the specs.",
+  "made_by": "codex"
+}

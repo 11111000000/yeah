@@ -10679,7 +10679,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -11067,7 +11067,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -11887,6 +11887,58 @@
       "falsifier": "./scripts/dev ert tests/unit/test-yeah-acp-resume.el fails",
       "register": "fact",
       "control": "sed -i 's/(lambda (response &rest info)/(lambda (response)/; s/(apply user-callback response info)/(funcall user-callback response)/' lib/yeah-acp.el",
+      "waiver": null
+    },
+    {
+      "id": "accounts-run-without-gptel-and-register-routes",
+      "text": "the accounts layer runs, loads its generated file and registers the routes of the keyed account in a clean emacs whose load path holds no gptel at all",
+      "scope": [
+        "lib/yeah-accounts.el",
+        "tests/checks/check-accounts-run-without-gptel.el",
+        "tests/support/yeah-accounts-inner.el",
+        "tests/unit/test-yeah-accounts.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-accounts-run-without-gptel.el"
+        }
+      ],
+      "falsifier": "the accounts layer fails to load or to route without gptel, or the generated code names gptel or carries a secret",
+      "register": "fact",
+      "control": "sed -i \"s/^(require 'yeah-model)/(require 'yeah-model)\\n(require 'gptel)/\" lib/yeah-accounts.el",
+      "waiver": null
+    },
+    {
+      "id": "an-account-without-a-key-is-skipped",
+      "text": "an account whose key is absent or empty builds no routes, and the keyed account builds its own",
+      "scope": [
+        "lib/yeah-accounts.el",
+        "tests/checks/check-an-account-without-a-key-is-skipped.el",
+        "tests/support/yeah-accounts-inner.el",
+        "tests/unit/test-yeah-accounts.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-an-account-without-a-key-is-skipped.el"
+        }
+      ],
+      "falsifier": "a keyless account appears in the routes the client is offered",
+      "register": "fact",
+      "control": "sed -i 's/(when (and key (not (string-empty-p key)))$/(when t/' lib/yeah-accounts.el",
       "waiver": null
     }
   ]
