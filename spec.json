@@ -12333,6 +12333,27 @@
       "register": "fact",
       "control": "sed -i 's/The person reads only the text of your message/Do not worry about where the answer goes/' lib/yeah-disciplines.el",
       "waiver": null
+    },
+    {
+      "id": "the-shape-is-learned-at-the-first-wordless-finish",
+      "text": "The first wordless finish of a run whose thinking holds the composition teaches the session the provider shape: the same run delivers the composition on its second wordless finish, the next run of the same model skips the ladder's asking, and a model whose thinking holds no composition earns no memory whatever it finishes.  A report that thinking leaked still clears the memory (wave i116).",
+      "scope": [ "lib/yeah-turn.el" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-shape-is-learned-at-the-first-wordless-finish.el"
+        }
+      ],
+      "falsifier": "./scripts/dev check tests/checks/check-the-shape-is-learned-at-the-first-wordless-finish.el turns red",
+      "register": "fact",
+      "control": "sed -i 's/(yeah-turn--remember-provider-shape turn)/(progn)/' lib/yeah-turn.el",
+      "waiver": null
     }
   ]
 }

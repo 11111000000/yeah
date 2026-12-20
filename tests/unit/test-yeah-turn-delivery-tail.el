@@ -167,9 +167,6 @@ closing paragraph out of the answer entirely."
          (road-2 (concat (make-string 600 ?a)
                          " the second composition "
                          (make-string 600 ?b)))
-         (road-3 (concat (make-string 600 ?d)
-                         " the third and final composition "
-                         (make-string 600 ?e)))
          (tail (concat (make-string 100 ?c)
                        " END-OF-THE-COMPOSED-ANSWER"))
          (turn nil))
@@ -188,15 +185,9 @@ closing paragraph out of the answer entirely."
                               (list (list :name "finish")
                                     (list "the answer was delivered as text")
                                     nil))))
-              ;; The second ask is refused with the synthesis demand.
-              ((= asks 2)
-               (funcall callback (cons 'reasoning road-2))
-               (funcall callback
-                        (list 'tool-call
-                              (list (list :name "finish")
-                                    (list "the answer was delivered as text")
-                                    nil))))
-              ;; The third ask carries the road in two pieces: the big
+              ;; The second ask is the delivery since wave i188: the
+              ;; memory was earned at the first refusal, so the finish
+              ;; is accepted and the road arrives in two pieces: the
               ;; one crosses the fold and is written out, the tail is
               ;; too short for the fold to write on its own.  The
               ;; finish comes right after, the way the wire delivered
@@ -205,7 +196,7 @@ closing paragraph out of the answer entirely."
               ;; is still in the fold, unless the run settles the fold
               ;; first.
               (t
-               (funcall callback (cons 'reasoning road-3))
+               (funcall callback (cons 'reasoning road-2))
                (funcall callback (cons 'reasoning tail))
                (funcall callback
                         (list 'tool-call
@@ -219,7 +210,7 @@ closing paragraph out of the answer entirely."
                (payload (and messages
                              (plist-get (car messages) :payload))))
           (should (eq (yeah-turn-state turn) 'completed))
-          (should (>= asks 3))
+          (should (= asks 2))
           (should (= 1 (length messages)))
           (should (plist-get (car messages) :from-thinking))
           ;; The tail the fold held through the settlement closes the

@@ -130,7 +130,10 @@ is delivered over the stray, marked `:from-thinking'."
                  nil 60000 3))
           (yeah-short-answer-test--wait turn)
           (should (eq (yeah-turn-state turn) 'completed))
-          (should (>= asks 4))
+          ;; The delivery is the third ask since wave i188: the
+          ;; memory was earned at the first wordless finish (ask two),
+          ;; so the next finish delivers at once.
+          (should (= asks 3))
           ;; The stray stays a stray, the composition from thinking
           ;; is the delivered message, and no short word is promoted.
           (let ((strays (yeah-short-answer-test--records session "stray-text"))

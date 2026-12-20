@@ -2849,6 +2849,24 @@ lost either."
                (composable (>= (length (yeah-turn--final-thinking turn))
                                (max 1 yeah-turn-delivery-thinking-min-chars))))
           (setf (yeah-turn-delivery-nudged turn) t)
+          ;; The first wordless finish of a run whose thinking holds
+          ;; the composition is the proof of the shape itself (wave
+          ;; i188): the session remembers the model here, so the same
+          ;; run delivers on its second wordless finish -- the
+          ;; synthesis demand has nothing left to teach a model whose
+          ;; composition already sits in its thinking -- and the next
+          ;; run of the same model skips the ladder's asking.  The
+          ;; delivery used to earn this memory only at the bottom of
+          ;; the ladder (wave i116), and the models that compose in
+          ;; thinking every run paid the discovery again and again --
+          ;; the live session of 2026-12-19 (session-10-65c5a) ran
+          ;; six of its seven turns that way.  A report that thinking
+          ;; leaked clears the memory
+          ;; (yeah-turn--forget-provider-shape), and the next run
+          ;; earns the shortcut honestly.
+          (when (and (not (yeah-turn--provider-shape-known-p turn))
+                     (yeah-turn--answer-in-thinking-p turn))
+            (yeah-turn--remember-provider-shape turn))
           (if (and already-nudged composable)
               (progn
                 (setf (yeah-turn-delivery-synthesized turn) t)
