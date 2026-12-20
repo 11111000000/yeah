@@ -12354,6 +12354,27 @@
       "register": "fact",
       "control": "sed -i 's/(yeah-turn--remember-provider-shape turn)/(progn)/' lib/yeah-turn.el",
       "waiver": null
+    },
+    {
+      "id": "the-delivery-health-gate-counts-by-construction",
+      "text": "The delivery health gate counts the turns the kernel delivered through the emergency road over the recent journals of the data home: ten turns with two rescues answer exactly 20.0 and stand green at the threshold of 20, three of ten answer 30.0 and stand red, a rescue the window's edge leaves behind is not counted, and a broken count turns the check red -- the real data home is reported, never judged by the check.",
+      "scope": [ "lib/yeah-delivery-health.el", "tests/checks/check-delivery-health-gate.el", "docs/STATUS.md" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-delivery-health-gate.el"
+        }
+      ],
+      "falsifier": "./scripts/dev check tests/checks/check-delivery-health-gate.el turns red",
+      "register": "fact",
+      "control": "sed -i 's/(yeah-delivery-health--assisted-p entry)/nil/' lib/yeah-delivery-health.el",
+      "waiver": null
     }
   ]
 }
