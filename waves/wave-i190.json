@@ -1,0 +1,27 @@
+{
+  "id": "i190",
+  "title": "the wire names the emergency delivery",
+  "intent": "The live session of 2026-12-19 (session-10-65c5a) delivered answers the model never wrote as messages, and the person read them as ordinary text: the road the words travelled was invisible on the wire, and the person had to ask again -- the latency the ladder of waves i75-i188 paid for was doubled by invisibility.  Wave i190 names the road: an assistant-message the kernel delivered from thinking or from the summary travels beside a `yeah/delivery' notification (the road and the length of the words), and the plugin of the orchestrator translates it into the notice the person reads beside the delivered words -- «Ответ восстановлен из черновика мышления» or «Ответ восстановлен из отчёта finish».  The notice rides only to the client that asked for it in the `_meta' of its capabilities: a client that does not know the method refuses the whole update, so the vocabulary stays opt-in like the outcome, the usage and the thinking before it.",
+  "touches": [
+    "lib/yeah-acp.el",
+    "lib/yeah-acp-vocabulary.el",
+    "plugin/yeah-provider/shared/vocabulary.ts",
+    "plugin/yeah-provider/server/delivery.ts",
+    "plugin/yeah-provider/index.server.ts",
+    "tests/checks/check-the-wire-names-the-emergency-delivery.el",
+    "plugin/yeah-provider/test/delivery.test.ts",
+    "spec.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-wire-names-the-emergency-delivery.el",
+    "cd plugin/yeah-provider && npm test -- test/delivery.test.ts"
+  ],
+  "claims": [
+    "the-wire-names-the-emergency-delivery"
+  ],
+  "objection": "A notice beside the answer is noise for a person who does not care how the words travelled, and an extra method on the wire is a vocabulary another client must learn.  The answer: the notice is opt-in vocabulary on the wire and an info-severity block in the orchestrator -- it tells the person the truth the journal already holds (the delivered composition was recovered, not written), and the person who sees it can report a leak, which honestly clears the shape memory (wave i116 and i188); the client that never asked receives the same plain ACP as before.",
+  "refuted_by": "an emergency delivery that travels unnamed, or a notice that reaches a client that never asked, or a plain message that carries a notification, or a road the kernel does not know that still renders, or the control sed does not turn the check red; check-the-wire-names-the-emergency-delivery.el turns red",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "The control proof of 2026-12-20: green on the clean tree; the sed that renamed the method on the wire turned the check red with three failures -- the asking client read no notice at all.  The plugin side: 6 delivery tests plus 90 tests of the sibling suites pass, typecheck clean.  The service and watchdog suites of the plugin hang on this host with and without the wave (proven: the same timeout on a stashed tree) -- the live Yeah service of the machine holds the sockets they exercise; the focused suites carry the verdict."
+}

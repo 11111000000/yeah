@@ -1567,6 +1567,32 @@ refuses the whole message."
                     :params (list :sessionId (plist-get state :id)
                                   :state (if thinking "thinking" "ended")))))))
 
+(defun yeah-acp--delivery-events-p (state)
+  "Return non-nil when the client of STATE asked for the delivery notices.
+The notice of an emergency delivery is Yeah's own vocabulary, not the
+vocabulary of ACP: a client that does not know it refuses the whole
+update.  A client asks for it in the `_meta' of the capabilities it
+announced."
+  (yeah-acp--meta-capability-p state yeah-acp-delivery-capability))
+
+(defun yeah-acp--send-delivery (state road chars)
+  "Send the notice of an emergency delivery to the client of STATE.
+ROAD names the road the words travelled -- `from-thinking' or
+`from-summary' -- and CHARS their length.  The delivered words travel
+as `agent_message_chunk' beside this notice; the notice is the road,
+not the text, and the person who reads it knows the answer was
+recovered, not written.  The notification travels only to the clients
+that asked for the delivery notices: the method is not a method of
+ACP, and a client that does not know it refuses the whole message."
+  (when (yeah-acp--delivery-events-p state)
+    (funcall (yeah-acp--output-for state)
+             (json-serialize
+              (list :jsonrpc "2.0"
+                    :method yeah-acp-delivery-method
+                    :params (list :sessionId (plist-get state :id)
+                                  :road road
+                                  :chars chars))))))
+
 (defun yeah-acp--send-usage-of-turn (state fields)
   "Send the tokens of the turn to the client of STATE.
 FIELDS are the fields of the journal record of the usage: the provider of the
@@ -1641,6 +1667,18 @@ whether its summary is a report or the answer."
       (when (equal type "assistant-message")
         (let ((streamed (plist-get state :streamed-answer))
               (payload (plist-get fields :payload)))
+          ;; The emergency delivery is named on the wire before its
+          ;; words travel: the person reads the block beside the text
+          ;; and knows the answer was recovered from a draft, not
+          ;; written (wave i190).  The notice rides only to the
+          ;; clients that asked for it.
+          (when-let* ((road (cond
+                             ((plist-get fields :from-thinking)
+                              "from-thinking")
+                             ((plist-get fields :from-summary)
+                              "from-summary"))))
+            (yeah-acp--send-delivery state road
+                                     (length (or payload ""))))
           (when (and (stringp streamed)
                      (string-prefix-p streamed payload))
             (plist-put state :streamed-answer nil)

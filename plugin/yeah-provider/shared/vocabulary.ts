@@ -70,6 +70,12 @@ export const THINKING_METHOD = "yeah/thinking";
 /** Ключ объявления в `_meta` возможностей клиента: мышление прогона. */
 export const THINKING_KEY = "yeah.thinking";
 
+/** Метод уведомления ядра об аварийной доставке ответа. */
+export const DELIVERY_METHOD = "yeah/delivery";
+
+/** Ключ объявления в `_meta` возможностей клиента: аварийная доставка. */
+export const DELIVERY_KEY = "yeah.delivery";
+
 /**
  * Значение объекта: любой не-объект — пустой объект.
  *
@@ -111,6 +117,7 @@ export function yeahInitializeRequest(message: YeahStreamMessage): YeahStreamMes
           [RUN_OUTCOME_KEY]: true,
           [USAGE_KEY]: true,
           [THINKING_KEY]: true,
+          [DELIVERY_KEY]: true,
         },
       },
     },

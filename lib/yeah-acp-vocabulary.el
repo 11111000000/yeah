@@ -125,5 +125,31 @@ orchestrator learns it through the plugin that translates it into the row
 of the timeline.  The reasoning itself travels as `agent_thought_chunk',
 which is a part of ACP -- this notification is the state, not the words.")
 
+(defconst yeah-acp-delivery-key "yeah.delivery"
+  "Key in the `_meta' of the client capabilities that asks for the notices.
+The emergency delivery of the ladder (waves i75-i188) is not a word the
+model wrote as its message: the kernel delivered the composition it
+found in the thinking or in the summary.  A person who reads that text
+as an ordinary answer cannot tell the road it travelled, and the live
+session of 2026-12-19 (session-10-65c5a) showed exactly that
+blindness -- the person had to ask again.  The notice is not a part of
+ACP: a client that does not know it refuses the whole update, so it
+travels only to a client that asked for it.")
+
+(defconst yeah-acp-delivery-capability
+  (intern (concat ":" yeah-acp-delivery-key))
+  "The key of the announcement of the delivery notices, as Emacs reads it.
+Emacs parses a JSON object into a property list whose keys are keywords,
+so the key of the announcement is this keyword and not the plain symbol
+of the same name.")
+
+(defconst yeah-acp-delivery-method "yeah/delivery"
+  "The method of the notification that names an emergency delivery.
+It is not a method of ACP: the delivery notice is Yeah's own vocabulary,
+and the orchestrator learns it through the plugin that translates it
+into the block the person reads beside the delivered words.  The words
+themselves travel as `agent_message_chunk' -- this notification is the
+road, not the text.")
+
 (provide 'yeah-acp-vocabulary)
 ;;; yeah-acp-vocabulary.el ends here
