@@ -20,7 +20,9 @@
 # The rule of the set: a frame shows two windows only when the two windows
 # are two different things a person looks at together -- the composer and
 # the session, the session and the approval, the journal and the produced
-# file.  No frame splits one buffer into two windows.
+# file -- and one frame shows the whole layout the surfaces keep since
+# wave i192: the sidebar, the journal and the composer of one screen.
+# No frame splits one buffer into two windows.
 set -euo pipefail
 
 # The checkout under demonstration: the lib this script ships with, so the
@@ -226,9 +228,18 @@ sleep 5
 # The person types into the composer: the text of the task, at the end of
 # the empty draft, the way typed text lands.  The state goes through a
 # file: an eval result is echoed in the echo area of the frame.
+# The composer of a session is named by its id since wave i192
+# (`*Yeah Compose: <id>*'), so the frame finds it by its mode, not by a
+# name the layout outgrew.
 cat > "$DEMO/type.el" <<EL
 (progn
-  (let ((c (get-buffer "*Yeah Compose*")))
+  (let ((c nil))
+    (dolist (b (buffer-list))
+      (when (and (null c)
+                 (buffer-live-p b)
+                 (with-current-buffer b
+                   (derived-mode-p 'yeah-compose-mode)))
+        (setq c b)))
     (if (not c)
         (with-temp-file "$DEMO/composer-state" (insert "none"))
       (with-current-buffer c
@@ -254,7 +265,13 @@ fi
 cat > "$DEMO/send.el" <<EL
 (progn
   (let ((buffer (get-buffer "*Yeah: project*"))
-        (compose (get-buffer "*Yeah Compose*")))
+        (compose nil))
+    (dolist (b (buffer-list))
+      (when (and (null compose)
+                 (buffer-live-p b)
+                 (with-current-buffer b
+                   (derived-mode-p 'yeah-compose-mode)))
+        (setq compose b)))
     (if compose
         (with-current-buffer compose (yeah-compose-send))
       ;; A composer that never opened: the ask command of the journal is
@@ -273,6 +290,10 @@ cat > "$DEMO/send.el" <<EL
       (delete-other-windows)
       (switch-to-buffer buffer)
       (goto-char (point-max))))
+  ;; The bottom window of the sent composer goes with the send: the
+  ;; journal is the whole screen again (the one owner of the geometry).
+  (when (fboundp 'yeah-layout-hide-composer)
+    (ignore-errors (yeah-layout-hide-composer)))
   nil)
 EL
 HOME=$HOME_DIR "$EMACSCLIENT" --no-wait --eval "$(cat "$DEMO/send.el")" >/dev/null 2>&1
@@ -343,19 +364,35 @@ cat > "$DEMO/poll.el" <<EL
   (let ((b (get-buffer "*Yeah: project*"))
         (a (get-buffer "*Yeah Approval*")))
     (with-temp-file "$DEMO/run-state"
-      (insert (if (and a (boundp 'yeah-approval--decided)
-                       (not (buffer-local-value 'yeah-approval--decided a)))
-                  "pending-approval"
-                (if (not b)
-                    "no-session"
-                  (let* ((h (with-current-buffer b header-line-format))
-                         (text (if (stringp h) h (format "%s" h))))
-                    (cond
-                   ((string-match-p "awaiting-approval" text) "awaiting-approval")
-                   ((string-match-p "\\\\<completed\\\\_>" text) "completed")
-                   ((string-match-p "\\\\<failed\\\\_>" text) "failed")
-                   ((string-match-p "\\\\<running\\\\_>" text) "running")
-                     (t "unknown"))))))))
+      (insert
+       (cond
+        ((and a (boundp 'yeah-approval--decided)
+              (not (buffer-local-value 'yeah-approval--decided a)))
+         "pending-approval")
+        ((not b) "no-session")
+        (t
+         ;; The state of the run is the state of the projection, not the
+         ;; unevaluated :eval form of the header line: a format string
+         ;; never says completed, and a poll that cannot see the end of
+         ;; a run waits its whole timeout beside a finished session.
+         ;; The projection carries the state as a symbol -- running,
+         ;; completed -- and a symbol that meets string-match-p
+         ;; answers "Wrong type argument: stringp" on every poll tick
+         ;; -- the burst of errors the person watched in *Messages*.
+         ;; The name of the state is the string the matches need.
+         (let* ((state
+                 (with-current-buffer b
+                   (plist-get (plist-get (yeah-journal-view
+                                          yeah-journal--current)
+                                         :status)
+                              :state)))
+                (name (and state (format "%s" state))))
+           (cond
+            ((and name (string-match-p "running" name)) "running")
+            ((and name (string-match-p "completed" name)) "completed")
+            ((and name (string-match-p "failed" name)) "failed")
+            ((and name (string-match-p "pending" name)) "running")
+            (t "unknown"))))))))
   nil)
 EL
 
@@ -447,12 +484,14 @@ HOME=$HOME_DIR "$EMACSCLIENT" --no-wait --eval "$(cat "$DEMO/final-view.el")" >/
 sleep 3
 shot "07-yeah-final"
 
-# --- 10. The sidebar beside the journal (the `l' key of the journal) ---
+# --- 10. The whole layout: the sidebar, the journal, the composer ---
 # The sidebar is the navigation surface the waves i103 and i105 gave the
 # session: a side window that lists the sessions of the project, marks
-# the one this journal reads and opens one on RET.  The frame shows the
-# journal and its sidebar -- two different things a person looks at
-# together, the rule of the set.
+# the one this journal reads and opens one on RET.  Wave i192 gave the
+# surfaces one owner of geometry, and the frame shows the whole of it:
+# the sidebar on the left, the journal in the main window, the composer
+# of the current session in the narrow bottom window with its Send
+# button -- three surfaces a person uses together, one screen.
 cat > "$DEMO/sidebar.el" <<EL
 (progn
   (let ((buffer (get-buffer "*Yeah: project*")))
@@ -461,6 +500,10 @@ cat > "$DEMO/sidebar.el" <<EL
       (switch-to-buffer buffer)
       (goto-char (point-max))
       (yeah-sidebar-toggle "$DEMO/project")))
+  (let ((buffer (get-buffer "*Yeah: project*")))
+    (when buffer
+      (with-current-buffer buffer
+        (yeah-journal-ask-command))))
   nil)
 EL
 HOME=$HOME_DIR "$EMACSCLIENT" --no-wait --eval "$(cat "$DEMO/sidebar.el")" >/dev/null 2>&1
