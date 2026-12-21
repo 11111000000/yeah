@@ -39,7 +39,8 @@
   "The debrief: one report of what just happened."
   :group 'yeah)
 
-(defcustom yeah-debrief-file "/tmp/yeah-debrief.txt"
+(defcustom yeah-debrief-file
+  (expand-file-name "yeah-debrief.txt" temporary-file-directory)
   "Where `M-x yeah-debrief' writes its report for the person.
 The file is written before any clipboard is asked to carry the
 text: a half-alive Emacs still leaves the report on the disk."

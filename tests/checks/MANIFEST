@@ -1,3 +1,6 @@
+tests/checks/check-the-debrief-file-writes-without-a-tmp.el
+tests/checks/check-a-journal-whose-buffer-died-errors-nothing.el
+tests/checks/check-a-gptel-filter-on-a-dead-buffer-settles-the-run.el
 tests/checks/check-the-chat-view-never-shows-a-raw-plist.el
 tests/checks/check-the-demo-ships-its-own-kernel.sh
 tests/checks/check-the-site-frames-show-the-current-visual.sh

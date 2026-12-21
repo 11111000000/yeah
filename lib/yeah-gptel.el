@@ -257,6 +257,58 @@ never answered twice."
     (advice-add 'gptel-curl--parse-stream :after
                 #'yeah-gptel--reasoning-delta-advice)))
 
+(defun yeah-gptel--settle-dead-buffer (process)
+  "Settle the request of PROCESS whose output buffer was deleted.
+The stream filter and the sentinel of gptel answer «Selecting deleted
+buffer» when they touch the buffer of a request that was killed under
+a live process -- the crash class the audit of 2026-12-11 named a
+suspect this repository cannot fix in gptel, and the live report of
+2026-12-22 04:41 answered it after a prompt.  The guard takes the
+request out of the registry of gptel, stops the process and hands the
+run one structured error, so the turn ends honestly in its records
+instead of crashing a process filter."
+  (let* ((entry (and (boundp 'gptel--request-alist)
+                     (assq process gptel--request-alist)))
+         (fsm (and entry (consp entry) (cadr entry))))
+    (when entry
+      (setf (alist-get process gptel--request-alist nil 'remove) nil))
+    (ignore-errors (delete-process process))
+    (when (and fsm (fboundp 'gptel-fsm-info))
+      (let ((info (gptel-fsm-info fsm)))
+        (when-let* (((listp info))
+                    (callback (plist-get info :callback))
+                    ((functionp callback)))
+          (with-demoted-errors "yeah-gptel dead-buffer guard: %S"
+            (funcall callback
+                     (cons 'error
+                           "the buffer of the model request was deleted while it ran")
+                     info))))
+      (when (fboundp 'gptel--fsm-transition)
+        (ignore-errors (gptel--fsm-transition fsm 'ABRT))))))
+
+(defun yeah-gptel--guard-dead-buffer (orig process &rest args)
+  "Run ORIG for PROCESS only when its output buffer is alive.
+A dead buffer never reaches the filter or the sentinel of gptel; the
+request is settled by `yeah-gptel--settle-dead-buffer' instead."
+  (if (and (processp process)
+           (buffer-live-p (process-buffer process)))
+      (apply orig process args)
+    (yeah-gptel--settle-dead-buffer process)))
+
+(defvar yeah-gptel--dead-buffer-advice-installed nil
+  "Non-nil when the dead-buffer guard sits on the filters of gptel.")
+
+(defun yeah-gptel--install-dead-buffer-advice ()
+  "Put the dead-buffer guard on the filter and sentinels of gptel, once."
+  (when (and (not yeah-gptel--dead-buffer-advice-installed)
+             (fboundp 'gptel-curl--stream-filter))
+    (setq yeah-gptel--dead-buffer-advice-installed t)
+    (dolist (target '(gptel-curl--stream-filter
+                      gptel-curl--stream-cleanup
+                      gptel-curl--sentinel))
+      (when (fboundp target)
+        (advice-add target :around #'yeah-gptel--guard-dead-buffer)))))
+
 (defun yeah-gptel-check-contract ()
   "Validate the gptel contract used by Yeah.
 Return t when the loaded gptel is supported.  Signal `user-error' for an
@@ -720,6 +772,7 @@ answer travels as it arrives: it is the road, not the answer."
                          (yeah-gptel--callback callback answer info model-name))))))))))
         (funcall arm t)
         (yeah-gptel--install-reasoning-advice)
+        (yeah-gptel--install-dead-buffer-advice)
         (condition-case err
             (setq fsm (gptel-request prompt
                                      :callback (lambda (response info)

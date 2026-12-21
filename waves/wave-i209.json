@@ -1,0 +1,28 @@
+{
+  "id": "i209",
+  "title": "the debrief writes without a /tmp, and a dead buffer answers no signal",
+  "intent": "The live report of 2026-12-22 04:41 (the phone): after a prompt the echo area answered «error in process filter: Selecting deleted buffer» while the run kept its «running»; the debrief the person then asked for could not write its report, because «/tmp/yeah-debrief.txt» does not exist on Android. Two defects, one evening: the kernel wrote its two temp files to a hard /tmp the phone does not have, and the filter of gptel -- the suspect the audit of 2026-12-11 already named -- answered a request whose output buffer died with a signal instead of an end. The report and the dump of an oversized handoff now go where the platform keeps temporary files; every paint of the journal answers a dead display buffer with the journal, quietly; a guard on gptel's stream filter and sentinels settles a request whose buffer died with one structured error, so the turn ends honestly in its records instead of crashing a filter.",
+  "touches": [
+    "lib/yeah-debrief.el",
+    "lib/yeah-builtins.el",
+    "lib/yeah-journal.el",
+    "lib/yeah-gptel.el",
+    "tests/checks/MANIFEST",
+    "waves/wave-i209.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-debrief-file-writes-without-a-tmp.el",
+    "./scripts/dev check tests/checks/check-a-journal-whose-buffer-died-errors-nothing.el",
+    "./scripts/dev check tests/checks/check-a-gptel-filter-on-a-dead-buffer-settles-the-run.el"
+  ],
+  "claims": [
+    "the-debrief-file-writes-without-a-tmp",
+    "a-journal-whose-buffer-died-errors-nothing",
+    "a-gptel-filter-on-a-dead-buffer-settles-the-run"
+  ],
+  "objection": "A guard that settles on a dead buffer can hide a live defect: a buffer that died for a reason the kernel should name is now answered with one generic error. The objection is met by the message itself -- the structured error names the deleted buffer -- and by the flight recorder, which still captures every signaled frame; the guard changes who hears the end, not whether the end is recorded. The journal guards can hide a paint the person wanted -- the journal of record is the file on the disk, and the next open of the session renders it from scratch.",
+  "refuted_by": "a debrief or a handoff dump that still names /tmp when the platform's temporary directory differs; a dead journal buffer that answers a signal in a filter or a timer; a request whose buffer died that crashes the filter instead of settling its run",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "The phone runs the mobile build; the kernel fixes land here and travel with the next mobile release. The exact frames of the 04:41 crash stay on the phone -- the spool of the flight recorder under the data home names them -- and the debrief this wave fixes is the road that makes the next trace copyable."
+}
