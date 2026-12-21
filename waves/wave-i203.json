@@ -1,0 +1,23 @@
+{
+  "id": "i203",
+  "title": "the definition as issue 2: one continuous narrative, terms checked",
+  "intent": "The session of 2026-12-21 derived a full definition of Yeah through dialectical-critical analysis and verification against primary sources (SICP 4.1 for metacircularity, Anderson 1972 for the reference monitor, Harnad 1990 for grounding, Newell & Simon 1976 for the symbolic hypothesis). The definition corrects four earlier imprecisions: the trust of the oracle is scoped (judgment without authority), the security core is a reference monitor with permission rules (not a capability model), the truth of the tape is scoped to session events (the world is read through versioned observation), and the platform is an image-based reflective composition substrate. The wave lands the definition where it belongs: issue 2 of the journal carries the whole article as one continuous narrative; the hero of the site, the README and STATUS each gain the one-line triad (the model proposes, the kernel disposes, the human owns); the mobile texts name the three layers of the phone honestly -- a Unix machine, a Lisp machine on top, the agent inside, with busybox, git, ssh and curl in the APK.",
+  "touches": [
+    "site/journal/index.html",
+    "site/index.html",
+    "site/mobile/index.html",
+    "README.md",
+    "docs/STATUS.md",
+    "waves/wave-i203.json"
+  ],
+  "checks": [
+    "./scripts/dev gate-fast",
+    "./scripts/dev map"
+  ],
+  "claims": [],
+  "objection": "A definition written as a journal paper risks being a joke that carries no fact, or a fact list that carries no definition. The objection is answered by the house style: every joke in the paper rides on a measurement (9.0% self-made waves, 94 modules, 60 active claims, the verbatim splash quote of v0.35), every honest limit is a punchline in the same breath as the claim (the boundary is the account, the image is volatile, the fixed point is 9% and not 100%), and the numbers carry their commands and dates. The mobile texts risk the older composition claim (TLS only); they now name the three layers and the tools the CHANGELOG v0.30-v0.41 actually carries.",
+  "refuted_by": "the journal article split into poles after the one-narrative requirement, a number in the paper without its command and date, a mobile text naming a layer the APK does not carry, or the triad appearing nowhere outside the journal",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "Docs-and-site wave: no code, no new claims, no new gate. The one-line triad lands in four places (site hero, README, STATUS, the paper); the full definition lives once, in issue 2, and the other texts point at it. The splash quote is verbatim (v0.35, CHANGELOG, 2026-12-21); the mobile page release line stays v0.41, the version the page carries."
+}

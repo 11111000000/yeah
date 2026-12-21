@@ -20,6 +20,10 @@ dedicated Emacs process. The model is reached through gptel, the tools are
 plain Elisp functions, and live buffers — including unsaved text — are the
 working surface, not files scraped from disk.
 
+In one line: the model proposes, the kernel disposes, the human owns —
+the full definition, term by term, is
+[issue 2 of the journal](https://11111000000.github.io/yeah/journal/).
+
 **Yeah is not:** a shell wrapper. Bash is one tool behind one grant, used
 for external work no native tool covers — not the substrate every effect
 goes through. It is not an evaluator: there is no general Elisp evaluation
@@ -104,6 +108,12 @@ On the Emacs application for Android -- no git, no tar, no curl: download
 directory the application reads, load it with `M-x load-file`, and run
 `M-x yeah-android-fetch`.  The analysis of the attached run:
 [docs/ANDROID-ATTACHED-RUN.md](docs/ANDROID-ATTACHED-RUN.md).
+
+Or take [Yeah Mobile](https://11111000000.github.io/yeah/mobile/): one APK
+that carries the whole stack — a Unix machine at the bottom (busybox, git,
+ssh, scp, ssh-keygen, curl with TLS), a Lisp machine on top of it (Emacs
+31.1), and the agent inside.  The agent updates over the air; the key and
+the sessions survive updates.
 
 ## Your own tools
 
