@@ -209,8 +209,13 @@
   /* The tabs of the window: the row of them lives in the tab line, and
      every one of them names the window it scrolls to.  The tabs of the
      tab bar are the pages of the site -- plain links, no script. */
-  var windowTabs = $$(".tab-line .tab");
+  var tabLineTabs = $(".tab-line__tabs");
+  /* The tab line as the page ships it: the journal returns to it when
+     the reader leaves a paper and comes back to the index of issues. */
+  var defaultTabsHTML = tabLineTabs ? tabLineTabs.innerHTML : "";
+  var tabsReplaced = false;
   var activeBuffer = null;
+  var activeSectionId = null;
 
   /* A tab names a buffer; the window that shows that buffer is the one it
      belongs to.  The names are the link — the anchor of a tab may point
@@ -284,8 +289,10 @@
     }
   }
 
-  windowTabs.forEach(function (tab) {
-    tab.addEventListener("click", function (event) {
+  if (tabLineTabs) {
+    tabLineTabs.addEventListener("click", function (event) {
+      var tab = event.target.closest ? event.target.closest(".tab") : null;
+      if (!tab || !tab.dataset.target) { return; }
       /* A tab of this page is a link as well as a button of the frame:
          the frame owns the scroll (the offset of the chrome, the history
          entry), and the default jump of the anchor does not run beside
@@ -296,17 +303,81 @@
       var buffer = bufferFor(tab.dataset.buffer);
       if (buffer) { setActiveBuffer(buffer); }
     });
-  });
+  }
+
+  /* The journal draws its tab line twice over.  The index shows the
+     issues; a paper that is open shows its own sections, with the way
+     back to the index first.  A window opts in with `data-tabline':
+     only the papers do, so the tab line of every other page stays the
+     static row it has always been. */
+  function paperHeadings(buffer) {
+    if (!buffer) { return []; }
+    return $$("#" + buffer.id + " h2[id], #" + buffer.id + " h3[id]").filter(function (heading) {
+      return !heading.classList.contains("headline");
+    });
+  }
+
+  function tabMarkup(target, name, buffer) {
+    return '<a class="tab" role="tab" href="' + target + '" data-target="' + target +
+      '" data-buffer="' + buffer + '" aria-selected="false"><span class="tab__name">' +
+      name + "</span></a>";
+  }
+
+  function renderTabLine(buffer) {
+    if (!tabLineTabs) { return; }
+    if (buffer && buffer.dataset.tabline === "sections") {
+      var root = buffer.dataset.tablineRoot || "#top";
+      var rootEl = $(root);
+      var rootBuffer = rootEl && rootEl.dataset.buffer ? rootEl.dataset.buffer : "*scratch*";
+      var rootName = buffer.dataset.tablineRootName || "← back";
+      var marks = [tabMarkup(root, rootName, rootBuffer)];
+      paperHeadings(buffer).forEach(function (heading) {
+        marks.push(tabMarkup("#" + heading.id, heading.textContent, buffer.dataset.buffer));
+      });
+      tabLineTabs.innerHTML = marks.join("");
+      tabsReplaced = true;
+    } else if (tabsReplaced) {
+      tabLineTabs.innerHTML = defaultTabsHTML;
+      tabsReplaced = false;
+    }
+    activeSectionId = null;
+  }
+
+  /* The section of the paper the reader is in: the tab of the window
+     follows it, the way the mode line follows the point.  A heading is
+     current when it has passed the probe line under the chrome. */
+  function markActiveSection() {
+    if (!activeBuffer || activeBuffer.dataset.tabline !== "sections") { return; }
+    var headings = paperHeadings(activeBuffer);
+    if (!headings.length) { return; }
+    var probe = window.scrollY + 200;
+    var current = headings[0];
+    headings.forEach(function (heading) {
+      if (heading.getBoundingClientRect().top + window.scrollY - 100 <= probe) { current = heading; }
+    });
+    if (current.id === activeSectionId) { return; }
+    activeSectionId = current.id;
+    $$(".tab-line .tab").forEach(function (tab) {
+      var isActive = tab.dataset.target === "#" + current.id;
+      tab.setAttribute("aria-selected", isActive ? "true" : "false");
+      if (isActive) { revealTab(tab); }
+    });
+  }
 
   function setActiveBuffer(buffer) {
     if (!buffer || buffer === activeBuffer) { return; }
     activeBuffer = buffer;
+    renderTabLine(buffer);
 
-    windowTabs.forEach(function (tab) {
-      var isActive = tab.dataset.buffer === buffer.dataset.buffer;
-      tab.setAttribute("aria-selected", isActive ? "true" : "false");
-      if (isActive) { revealTab(tab); }
-    });
+    if (buffer.dataset.tabline === "sections") {
+      markActiveSection();
+    } else {
+      $$(".tab-line .tab").forEach(function (tab) {
+        var isActive = tab.dataset.buffer === buffer.dataset.buffer;
+        tab.setAttribute("aria-selected", isActive ? "true" : "false");
+        if (isActive) { revealTab(tab); }
+      });
+    }
 
     if (frameModeLine) {
       if (bufferNameEl) { bufferNameEl.textContent = buffer.dataset.buffer || "*scratch*"; }
@@ -356,6 +427,7 @@
 
     var buffer = currentWindow();
     if (buffer) { setActiveBuffer(buffer); }
+    markActiveSection();
   }
 
   function tickClock() {
