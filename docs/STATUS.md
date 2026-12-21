@@ -13,6 +13,9 @@ than beside it: the model is reached through gptel, every effect is a
 permissioned Elisp function, and the history of a session is an append-only
 JSONL journal. The introduction is in `README.md`, the normative design in
 `docs/ARCHITECTURE.md`, and the reason for the project in `docs/VISION.md`.
+In one line: the model proposes, the kernel disposes, the person owns; the
+full definition, with its terms checked against primary sources, is issue 2
+of the journal (`site/journal/index.html`).
 
 ## 2. What works
 
