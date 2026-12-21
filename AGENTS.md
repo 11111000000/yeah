@@ -401,7 +401,8 @@ Verbs: mathc help mathc init mathc goal mathc add mathc run mathc map mathc next
 - `docs/archive/GAPS-2026-11.md`, `docs/archive/IMPROVEMENTS-2026-12-03.md` —
   archived on 2026-12-21: readings of past trees; what is still open is
   distilled in `docs/PLAN.md` §17.
-- `docs/SESSION-REVIEW-2026-12-03.md` — the review of the live session
+- `docs/archive/SESSION-REVIEW-2026-12-03.md` — archived on 2026-12-21
+  (with the older session reviews): the review of the live session
   «Проанализируй Этот проект»: the same task died of context overflow on
   2026-11-30 and completed on 2026-12-03 on the code of the waves 151–157.
 - Every session review, incident report, gap analysis and quality plan in

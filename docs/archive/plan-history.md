@@ -870,9 +870,9 @@ is done.  The pilot of 16.7 is measured on three tasks with a live provider
 and a second harness; the difference it found is a defect of one turn, and
 the threshold is still a decision of the owner.  The wave is
 `waves/wave-21.json', the review that started it is
-`docs/REVIEW-2026-11-15.md', and the map holds 74 claims; 358 ERT tests and 53
+`docs/archive/REVIEW-2026-11-15.md', and the map holds 74 claims; 358 ERT tests and 53
 canaries pass.  The review of the session that carried the wave, and the plan of
-the work that follows it, are in `docs/PLAN-NEXT.md'.  The picture of the
+the work that follows it, are in `docs/archive/PLAN-NEXT.md'.  The picture of the
 interface is the wave `waves/wave-22.json'.
 
 ### 16.1 The answerer that answers later — **done on 2026-11-15**
@@ -1108,7 +1108,7 @@ assertion and the other seven tests of the file keep passing.
 **Open:** D5 promises that every read that can lead to an edit returns the
 tick of the buffer, and the read of a file nobody has open returns no
 tick, so the guard of such a file has nothing to compare.  The
-contradiction is recorded in `docs/PLAN-NEXT.md' with the candidate of a
+contradiction is recorded in `docs/archive/PLAN-NEXT.md' with the candidate of a
 file version token that the edit can verify without a buffer; D5 stays the
 target and is not weakened to fit the code.
 
@@ -1366,7 +1366,7 @@ not refused, and the buffer of the person becomes stale.
 
 ### 16.17 An edit never runs the code of the project — **done on 2026-11-16 (wave 34)**
 
-The open item of the table in `docs/PLAN-NEXT.md` §6: the edit tool opened
+The open item of the table in `docs/archive/PLAN-NEXT.md` §6: the edit tool opened
 the file of the edit with `find-file-noselect` and nothing else, and Emacs
 runs the local variables of a file and the directory-local variables of its
 directory when it opens it.  That code belongs to the project, and the
@@ -2255,7 +2255,7 @@ ACP module itself:», «Now the dispatcher and the serve loop:»).  Прогон
   `wave42-2`) реализовал конец сессии как **уведомление** `session/exit` — имя,
   которого нет в ACP.  Клиент, который его не знает, получает отказ `-32601`, и
   сервер живёт ровно как прежде, то есть дефект волны остаётся.
-* План интеграции с оркестратором (`docs/PASEO-INTEGRATION-PLAN.md` §3.6) называет
+* План интеграции с оркестратором (`docs/archive/PASEO-INTEGRATION-PLAN.md` §3.6) называет
   другой метод: `session/close` — тот, что Paseo действительно зовёт при закрытии
   сессии агента (`packages/plugin/src/server/acp-internal/connection.ts:690-698`), и
   ошибку ответа там глотают (`.catch(() => undefined)`).
@@ -2365,7 +2365,7 @@ ACP-сервера на stdio, сессия с каталогом во врем�
 fields)|(yeah-acp--tool-input (plist-get fields :args))|' lib/yeah-acp.el` — тоже
 код 1 и свои слова: провод нёс `("marker.txt")` вместо объекта с именем `path`.
 
-План интеграции (`docs/PASEO-INTEGRATION-PLAN.md` §3.3) говорил, что ядро объявляет
+План интеграции (`docs/archive/PASEO-INTEGRATION-PLAN.md` §3.3) говорил, что ядро объявляет
 `filePath`, `oldString` и `newString`.  Инструмент правки объявляет `path`, `old_str`
 и `new_str`, и менять их — значит менять схему, которую видит модель; текст плана
 исправлен, перевод имён назван в нём.
@@ -2905,7 +2905,7 @@ git знает (`git ls-files -z --cached --others --exclude-standard` — `adap
 перечислил `git ls-files -z --cached --others --exclude-standard`, `git add -A -- .`), и при нём
 из пяти claim'ов волны 62 четыре кусаются честно, а docs-claim не кусается вовсе: базовая
 линия exit 1 с тремя чужими находками — `tests/artifacts` в `README.md` и
-`docs/LIVE-EVIDENCE.md`, `bench/results` в `docs/PLAN-NEXT.md`.  После правки: базовая линия
+`docs/LIVE-EVIDENCE.md`, `bench/results` в `docs/archive/PLAN-NEXT.md`.  После правки: базовая линия
 exit 0 (497 мс), после контроля exit 1 (620 мс), scope изменён, код контроля 0, и падает
 проверка своей находкой — «it names docs/there-is-no-such-file.md, and there is no such
 file».  Живое дерево: exit 0, 435 мс.
@@ -3277,7 +3277,7 @@ place of the frame server.
 `stopReason` и слова агента, и прогон без эффекта выглядел как прогон, который
 закончился.
 
-Это пункт P-B плана интеграции (`docs/PASEO-INTEGRATION-PLAN.md` §3.8, §4.2) —
+Это пункт P-B плана интеграции (`docs/archive/PASEO-INTEGRATION-PLAN.md` §3.8, §4.2) —
 вне плана владельца (§18), поэтому номер волны взят следующим свободным, а
 владелец может переименовать.
 
@@ -3751,7 +3751,7 @@ come to the same core».  Чистое дерево после этого — ex
 (`SERVICE_FORM`): ей нужны gptel и ключ провайдера, а проверка поднимает ядро
 своей командой и фейковой моделью.  Живого прогона через Paseo после этой
 волны не было: размещение сервиса — решение владельца
-(`docs/PASEO-INTEGRATION-PLAN.md` §5.3), и эксплуатационная модель сервиса не
+(`docs/archive/PASEO-INTEGRATION-PLAN.md` §5.3), и эксплуатационная модель сервиса не
 выбрана.  Волна не делает запрос, пришедший посреди хода, быстрее: ядро это
 уже умеет по сокету, а проверка этой волны доказывает, что плагин достаёт до
 этого ядра, — не то, что ход направляют (это волна 73).  И у плагина теперь
@@ -4180,7 +4180,7 @@ claim о решении владельца: его область `docs/PLAN.md`
 
 **Решение владельца.**  20 ноября 2026 — вариант **A1**: состояния ожидания
 входят в машину состояний, а не уходят из неё (A0 в
-`docs/ARCHITECTURE-CATCHUP-PLAN.md`, §A).  Обоснование: `docs/PLAN.md` уже
+`docs/archive/ARCHITECTURE-CATCHUP-PLAN.md`, §A).  Обоснование: `docs/PLAN.md` уже
 знает про пробел «a child that was running when the Emacs died is not brought
 back to life — the work of that child is lost»; состояние ожидания — то, что
 отличает «прогон ждёт человека» от «прогон завис».
@@ -4232,7 +4232,7 @@ awaiting-tool, not in the state of a run that waits»); убрать тик
 2. `timeout` ведёт в `awaiting-tool`, а не в `failed`.  Код отказывает в
    инструменте по таймауту и продолжает прогон; менять эту семантику в волне о
    состояниях — значит менять поведение прогона, а не таблицу.  План
-   `docs/ARCHITECTURE-CATCHUP-PLAN.md` §A приведён под эти два отклонения.
+   `docs/archive/ARCHITECTURE-CATCHUP-PLAN.md` §A приведён под эти два отклонения.
 
 **Чего волна не делает.**  Состояние прогона не пишется в журнал: прогон,
 который ждал человека, когда Emacs умер, всё ещё теряется.  Обратная сторона
@@ -4321,10 +4321,10 @@ claim, который ждёт человека, честно делает ве�
 
 **Что сделал владелец.**  20 ноября 2026 владелец назвал третий порядок волн —
 догоняющий план: A0 (решение о состояниях ожидания), затем A1 или A2, затем
-A3, затем D, затем E (`docs/ARCHITECTURE-CATCHUP-PLAN.md`, §1 и §4).  Волна 77
+A3, затем D, затем E (`docs/archive/ARCHITECTURE-CATCHUP-PLAN.md`, §1 и §4).  Волна 77
 — первая часть этого плана (A1).  Текст claim'а о решении владельца расширен
 третьим решением, а область claim'а — теперь оба документа, где решения
-записаны: `docs/PLAN.md` и `docs/ARCHITECTURE-CATCHUP-PLAN.md`.
+записаны: `docs/PLAN.md` и `docs/archive/ARCHITECTURE-CATCHUP-PLAN.md`.
 
 **Запись решения.**  Запись идёт последней — после всех правок документации,
 иначе она устареет снова (урок §16.64):
@@ -4442,8 +4442,8 @@ the machine names 1 move(s) that the runtime does not take: (tool-end)».
 (`lib/yeah-emacs.el:193`).  Ни один инструмент `lib/` не объявляет вид вне
 словаря, так что «чужого вида» не было — был **дефект тишины**: регистрация
 принимала любой вид, а `yeah-tools-kind` молча подменял неизвестный на
-`other`.  Постановка исправлена в `docs/ARCHITECTURE-CATCHUP-PLAN.md` §B и в
-`docs/SITE-DIAGRAMS-PLAN.md` §B′.  Словарь — соглашение ядра, а не
+`other`.  Постановка исправлена в `docs/archive/ARCHITECTURE-CATCHUP-PLAN.md` §B и в
+`docs/archive/SITE-DIAGRAMS-PLAN.md` §B′.  Словарь — соглашение ядра, а не
 перечисление протокола: `schemas/acp-v1.json:241–244` объявляет вид простой
 строкой.
 
@@ -4501,7 +4501,7 @@ the machine names 1 move(s) that the runtime does not take: (tool-end)».
 `plugin/yeah-provider/OVERVIEW.md`; в §19 добавлена строка волны 76; план
 интеграции (§3.4, §3.11) приведён под третий режим и под разницу между
 профилем процесса и режимом сессии; статус догоняющего плана
-(`docs/ARCHITECTURE-CATCHUP-PLAN.md`) — A1, A3 и B4 сделаны.
+(`docs/archive/ARCHITECTURE-CATCHUP-PLAN.md`) — A1, A3 и B4 сделаны.
 **Что нашлось при разборе и осталось открытым.**
 * Документация плагина расходилась с ядром: список «что ограничено по проводу»
   называл мёртвыми два разрыва, которые закрыла волна 43 (части 1 и 2, 18
@@ -4516,7 +4516,7 @@ the machine names 1 move(s) that the runtime does not take: (tool-end)».
   наполняет постоянные правила процесса, а по проводу ACP решает режим
   сессии.  Постоянное разрешение вопрос не снимает, поэтому `profile: "auto"`
   сам по себе прогона без вопросов не даёт — режим `auto` включает клиент
-  (`docs/PASEO-INTEGRATION-PLAN.md` §3.11).
+  (`docs/archive/PASEO-INTEGRATION-PLAN.md` §3.11).
 
 ### 16.72 Каждая ячейка таблицы — ход рантайма — **сделано 2026-11-20 (волна 80)**
 
@@ -4575,8 +4575,8 @@ id прежний, текст переведён на смысл ячейки, �
 
 **D4 и D5 — мелочи, закрытые здесь же.**  Ссылка `lib/yeah-tools.el:104–133' как
 диапазон описания спецификации инструмента устарела после волны 79 (описание
-спецификации — `:120–153'); исправлена в `docs/ARCHITECTURE-CATCHUP-PLAN.md' и
-`docs/SITE-DIAGRAMS-PLAN.md'.  В `waves/wave-78.json' число юнит-тестов было
+спецификации — `:120–153'); исправлена в `docs/archive/ARCHITECTURE-CATCHUP-PLAN.md' и
+`docs/archive/SITE-DIAGRAMS-PLAN.md'.  В `waves/wave-78.json' число юнит-тестов было
 «четыреста пятьдесят восемь» — на самом деле 460 (460 форм `ert-deftest');
 исправлено.
 
@@ -4597,7 +4597,7 @@ id прежний, текст переведён на смысл ячейки, �
 ### 16.73 Пайплайн схем находит инструмент сам и рисует обе темы — **сделано 2026-11-20 (волна 81)**
 
 **Что это за волна.**  Первая волна догоняющего плана на треке D (волна D0,
-`docs/ARCHITECTURE-CATCHUP-PLAN.md`): сайт Yeah статический, а схемы архитектуры
+`docs/archive/ARCHITECTURE-CATCHUP-PLAN.md`): сайт Yeah статический, а схемы архитектуры
 были рисунком, который никто не мог перерисовать.  Скрипта, который превращает
 исходник схемы в картинку, не было — смена машины состояний не меняла ничего
 на сайте, и картинка тихо гнила.  Волна даёт сайту этот скрипт и две шкурки
@@ -4687,7 +4687,7 @@ id прежний, текст переведён на смысл ячейки, �
 проходит случайно (F5).  Три мелочи: «99 файлов» вместо 105 (F6), «цепочка
 поиска живёт в одном месте» буквально неверно — у `mathc` своя копия (F7), и
 `.gitkeep` не был перечислен в `touches` волны (F8).  **Починка — волна 83**
-(план — `docs/ARCHITECTURE-CATCHUP-PLAN.md` §D0); до неё claim'а
+(план — `docs/archive/ARCHITECTURE-CATCHUP-PLAN.md` §D0); до неё claim'а
 `the-diagram-pipeline-renders-both-themes` обещает больше, чем доказывает, и
 опираться на него как на доказательство нельзя.  **Код при этом менять не
 нужно** — чинится доказательство.
@@ -4697,7 +4697,7 @@ id прежний, текст переведён на смысл ячейки, �
 ### 16.74 Доказательство таблицы читает состояние места и сверяет веер с рантаймом — **сделано 2026-11-20 (волна 82)**
 
 **Что это за волна.**  Починка доказательства трека A (волна A3,
-`docs/ARCHITECTURE-CATCHUP-PLAN.md` §A3).  Дискриминатор волны 80 нашёл шесть
+`docs/archive/ARCHITECTURE-CATCHUP-PLAN.md` §A3).  Дискриминатор волны 80 нашёл шесть
 дефектов доказательства: три критичных (D6, D7, D8), два важных (D9, D10) и
 одну мелочь (D11).  **Код волны 80 честен** — таблица машины и рантайм не
 трогались: чинится доказательство, и чинит его тот же файл
@@ -4802,7 +4802,7 @@ id прежний, текст переведён на смысл, который
 ### 16.75 Доказательство пайплайна меряет каждый шаг цепочки и каждую схему — **сделано 2026-11-20 (волна 83)**
 
 **Что это за волна.**  Починка доказательства трека D (волна D0,
-`docs/ARCHITECTURE-CATCHUP-PLAN.md` §D0).  Дискриминатор волны 81 нашёл восемь
+`docs/archive/ARCHITECTURE-CATCHUP-PLAN.md` §D0).  Дискриминатор волны 81 нашёл восемь
 расхождений (пять важных, три мелочи) и вынес вердикт: **код волны честен,
 доказательство — нет**.  Пайплайн работает, но проверка доказывает меньше, чем
 claim обещает, и местами падает на корректной реализации.  **Код пайплайна,
@@ -4888,7 +4888,7 @@ id прежний, текст говорит, что **каждый** шаг ц�
 
 ### 16.76 Схема машины состояний порождается кодом — **сделано 2026-11-20 (волна 84)**
 
-**Что это за волна.**  Волна D1 трека D (`docs/ARCHITECTURE-CATCHUP-PLAN.md` §D1).
+**Что это за волна.**  Волна D1 трека D (`docs/archive/ARCHITECTURE-CATCHUP-PLAN.md` §D1).
 Машина ядра — это таблица в коде: состояния живут в `yeah-state-list`, ячейки — в
 `yeah-loop--raw-transitions`.  **Схема машины состояний больше не рисуется руками:**
 она **порождается кодом**, и разойтись с таблицей по построению не может — таблица
@@ -4956,7 +4956,7 @@ post_decide`), а концы стрелок говорят производны�
 2. Она не вставляет схему в страницы сайта — волна D3.
 3. Она не проверяет, что опубликованная картинка свежая, — волна D4.
 4. Она не рисует остальные семь схем сайта (план §D2, §8
-   `docs/SITE-DIAGRAMS-PLAN.md`): здесь только машина состояний, и та — порождённая
+   `docs/archive/SITE-DIAGRAMS-PLAN.md`): здесь только машина состояний, и та — порождённая
    кодом.
 
 ### 16.77 Доказательство пайплайна меряет цепочку поиска и **всё** исходника — **сделано 2026-11-20 (волна 86)**
@@ -5796,7 +5796,7 @@ ACP-клиенты, MCP-клиенты, batch, wire) сходятся к Session
 каждая — на определение (**на снимке волны 97**: 52 `defun`, 5 `defconst`,
 5 `cl-defun`, 2 `cl-defstruct`).
 
-**Источник написан рукой, а не порождён кодом.**  `docs/SITE-DIAGRAMS-PLAN.md:277–280`
+**Источник написан рукой, а не порождён кодом.**  `docs/archive/SITE-DIAGRAMS-PLAN.md:277–280`
 называет кодо-порождённой только машину состояний; остальные схемы пишутся рукой, со
 ссылками на модули и строки.
 
@@ -5866,7 +5866,7 @@ ACP-клиенты, MCP-клиенты, batch, wire) сходятся к Session
 ### 16.90 Инструмент объявляет свой риск, а правило спрашивает по объявлению — **сделано 2026-11-21 (волна 98)**
 
 **Что это за волна.**  Первая волна трека B (волна B1 догоняющего плана,
-`docs/ARCHITECTURE-CATCHUP-PLAN.md` §B1): поле `:risk` в объявлении инструмента, и список
+`docs/archive/ARCHITECTURE-CATCHUP-PLAN.md` §B1): поле `:risk` в объявлении инструмента, и список
 «меняющих мир» переезжает из рукописного перечня имён в объявления самих инструментов.
 **Ядро тронуто, ядро и правило.**  Один новый модуль (`lib/yeah-risk.el`, 113 строк, 4 799 байт),
 двенадцать правок в модулях ядра, один новый файл проверки
@@ -6440,7 +6440,7 @@ claim'а B1 (F40, F41, F42), **105** — страж falsifier'а и причин
 которого нет: каталог `tests/support/` существует, а модуля `yeah-proc.el` в нём уже нет.
 Называли его: запись волны 100 и запись волны 101 в `AGENTS.md`, §16.92 и §16.93 в
 `docs/PLAN.md` (включая таблицу родительских контролей C101h), §16.96 в `docs/PLAN.md` (починка
-F43) и граф «Класс дефекта» в `docs/ARCHITECTURE-CATCHUP-PLAN.md`.  Ещё **два** места называли
+F43) и граф «Класс дефекта» в `docs/archive/ARCHITECTURE-CATCHUP-PLAN.md`.  Ещё **два** места называли
 раздел §2.1 файла `ELISP_BEST_PRACTICES.md`: §2.1 — **абзац** внутри заголовка `## §2. Naming`, а
 не заголовок, а проверка обещает, что названный раздел есть заголовком.  Имя в документации —
 обещание читателю; имя, которое ведёт в тупик, хуже отсутствия имени.  **Дефект не в проверке,
@@ -6480,7 +6480,7 @@ evidence is current and the tree is covered»; `mathc re-evaluate` — `{"needs_
 заменено решением владельца.  (1) **Область — отдельное поле ответа**: `:reply` остаётся **видом**
 (`once`/`always`/`reject`), область — отдельное поле; канонический словарь областей: `once`,
 **`run`**, `session`, `project`, `global`.  (2) **`run` добавляется** к четырём названным
-(`docs/ARCHITECTURE.md:640`, постановка `docs/ARCHITECTURE-CATCHUP-PLAN.md:532-535`): в коде
+(`docs/ARCHITECTURE.md:640`, постановка `docs/archive/ARCHITECTURE-CATCHUP-PLAN.md:532-535`): в коде
 область прогона **есть** (`lib/yeah-run.el:122-123`), а в документах её нет — это расхождение кода
 и документа, оно зафиксировано как **F46**, а правка `docs/ARCHITECTURE.md` — решение владельца
 (§0 плана, D10).  (3) **`always` не переименовывается** и не становится синонимом `global`: он
@@ -7172,7 +7172,7 @@ waves 106 and 107».
 ни одно прочтение не даёт 11.  **Родитель перемерил сам** (две копии репозитория, 2026-11-21) и
 подтвердил расхождение: в **рабочем дереве**, где каталоги вывода прогонов на диске, — 4 отказа из
 `docs/PLAN.md` и **2** из записей; в **свежей копии** репозитория, где этих каталогов нет, — 20 отказов
-из `docs/PLAN.md`, 24 из `docs/LIVE-EVIDENCE.md`, 4 из `docs/PLAN-NEXT.md`, 1 из `README.md` и **7** из
+из `docs/PLAN.md`, 24 из `docs/LIVE-EVIDENCE.md`, 4 из `docs/archive/PLAN-NEXT.md`, 1 из `README.md` и **7** из
 записей.  Числа 17 и 20 — **снимки** измерений на названных деревьях, а не постоянные величины.
 
 **Вывод починки не меняется и крепнет:** цена применения правила файла к записям — **два имени**, и
@@ -7207,7 +7207,7 @@ waves 106 and 107».
 
 ### 16.107 Пакет волн B2, B3, C2 и C3: контракт инструмента и области согласования — **2026-11-22**
 
-**Что это.**  Пакет из четырёх волн догоняющего плана (`docs/ARCHITECTURE-CATCHUP-PLAN.md`,
+**Что это.**  Пакет из четырёх волн догоняющего плана (`docs/archive/ARCHITECTURE-CATCHUP-PLAN.md`,
 треки B и C): **B2** (ресурс, который объявляет инструмент, и блокировка этого ресурса),
 **B3** (таймаут и лимит вывода, которые объявляет инструмент), **C2** (носитель каждой области
 согласования и файл, который её держит) и **C3** (область ответа — в интерфейсе и в ACP).
@@ -7560,7 +7560,7 @@ was not refused by name when a person was asked: nil» — модель не п�
 
 ### 16.110 Пакет волн D2: семь схем сайта и страж каждой схемы — **2026-11-22**
 
-**Что это.**  Вторая часть догоняющего плана (`docs/ARCHITECTURE-CATCHUP-PLAN.md`) — волна **D2**,
+**Что это.**  Вторая часть догоняющего плана (`docs/archive/ARCHITECTURE-CATCHUP-PLAN.md`) — волна **D2**,
 «восемь схем».  Первая схема (картина слоёв ядра, `site/diagrams/core-layers.d2`) сделана волной 97
 (§16.89); этот пакет сделал остальные семь и **общий страж** всех схем сайта.  Дальше по плану: **D3**
 (вставка схем в сайт и правка текстов), **D4** (проверка «диаграмма актуальна»), **E1** (решение №16 в
@@ -7569,7 +7569,7 @@ was not refused by name when a person was asked: nil» — модель не п�
 
 **Что сделано — семь волн, семь claim'ов, один ридер, шестнадцать картинок.**
 
-| волна | что нарисовано (§8 `docs/SITE-DIAGRAMS-PLAN.md`) | claim | файлы |
+| волна | что нарисовано (§8 `docs/archive/SITE-DIAGRAMS-PLAN.md`) | claim | файлы |
 |---|---|---|---|
 | `wave-d2b` | D1 — один ход агента | `the-one-turn-diagram-shows-the-turn-of-the-agent` | `site/diagrams/one-turn.puml`, 2 картинки, проверка |
 | `wave-d2c` | D3 — слой Emacs | `the-emacs-layer-diagram-shows-the-bridge-and-the-scopes` | `site/diagrams/emacs-layer.d2`, 2 картинки, проверка |
@@ -7611,13 +7611,13 @@ was not refused by name when a person was asked: nil» — модель не п�
 | **F4** | **дыра стража: имя файла без номера строки не проверялось** — картинка, назвавшая только файл модуля, которого в дереве нет, проходила правила 3 и 4.  **Закрыта починкой родителя** правилом места | `tests/checks/check-every-diagram-points-at-files-that-exist.el` |
 | **F5** | **в репозитории не было ни одной отрендеренной картинки** — `site/assets/diagrams/` держал только `.gitkeep`; **закрыто** коммитом `57910e9` (16 картинок) | `site/assets/diagrams/` |
 | **F6** | **два брифа родителя противоречили друг другу**: страж требовал от каждой картинки имя файла как `file:line', а схема уровней называет каталоги проверок (`tests/unit`, `tests/checks`, `tests/live`, `scripts/gate`) без номеров строк.  **Страж отказал честной картинке** — и был прав по записанному правилу; **починка родителя**: правило места живёт в ридере, место — это путь, первый сегмент которого есть в корне дерева | `tests/support/yeah-diagram-files.el` |
-| **F7** | **бриф и план противоречат друг другу по D8**: бриф требует назвать каждый модуль `lib/' (68 шт.), а §8 `docs/SITE-DIAGRAMS-PLAN.md` говорит «на сайт идёт огрублённая версия без лишних модулей» | `docs/SITE-DIAGRAMS-PLAN.md` §8 |
+| **F7** | **бриф и план противоречат друг другу по D8**: бриф требует назвать каждый модуль `lib/' (68 шт.), а §8 `docs/archive/SITE-DIAGRAMS-PLAN.md` говорит «на сайт идёт огрублённая версия без лишних модулей» | `docs/archive/SITE-DIAGRAMS-PLAN.md` §8 |
 | **F8** | **картинка пакетов широкая — 3233×444** (девять колонок, 66 ссылок); на странице текст уменьшится примерно в 3.6 раза — странице нужна прокрутка по горизонтали | `site/diagrams/code-packages.d2` |
 
 **Решения родителя (2026-11-22; правило вне §17.2 — владелец может отменить).**
 
 * **Имена картинок — правило, а не список**: `site/diagrams/<имя>.puml`, имя картинки = имя файла
-  (`docs/SITE-DIAGRAMS-PLAN.md` §7.1).  Имена: `one-turn`, `emacs-layer`, `placements`, `fixed-point`,
+  (`docs/archive/SITE-DIAGRAMS-PLAN.md` §7.1).  Имена: `one-turn`, `emacs-layer`, `placements`, `fixed-point`,
   `check-levels`, `code-packages`.
 * **Картинки коммитятся в репозиторий** — иначе у сайта нечего показывать, и проверке «диаграмма
   актуальна» (D4) не с чем сравнивать.
@@ -7824,7 +7824,7 @@ F2 (`skinparam nodeStyle rectangle` мёртв в PlantUML 1.2025.10) и F8 (ш�
 
 ### 16.114 Пакет волн D3, D4, E1, E2 и E3: схемы на странице, проверка «картинка — это картинка» и документ, приведённый к коду — **2026-11-22**
 
-**Что это.**  Вторая часть догоняющего плана (`docs/ARCHITECTURE-CATCHUP-PLAN.md`): волны **D3**
+**Что это.**  Вторая часть догоняющего плана (`docs/archive/ARCHITECTURE-CATCHUP-PLAN.md`): волны **D3**
 (схемы на странице сайта), **D4** (проверка «диаграмма актуальна»), **E1** (решение №16 в
 `docs/SITE-DESIGN.md`), **E2** (`site/README.md`) и **E3** (синхронизация `docs/ARCHITECTURE.md`
 §5 и §8 с кодом волн A–C).  Вместе с пакетом волн D2 (§16.110) закрыта **вся часть II плана**
@@ -7992,7 +7992,7 @@ end» покрывал **оба** случая сразу; по логу 08:28 �
   обрывается на «attempt 2 of 3», вторая попытка без вывода, карта не записана).
 * **Правка документации идёт до пересчёта** (§16.68).  Иначе доказательства claim'ов
   `the-owner-decided-the-order-of-the-next-waves` (в область входят `docs/PLAN.md` и
-  `docs/ARCHITECTURE-CATCHUP-PLAN.md`) и `the-documentation-points-at-files-that-exist` (в область
+  `docs/archive/ARCHITECTURE-CATCHUP-PLAN.md`) и `the-documentation-points-at-files-that-exist` (в область
   входят `AGENTS.md`, `README.md` и `ELISP_BEST_PRACTICES.md`) станут устаревшими, и карта
   покраснеет по-настоящему.
 
@@ -8119,7 +8119,7 @@ Claim — `the-gate-stops-a-check-that-hangs`; область — `scripts/dev-t
 **Ответ 3 третьего гейта — это голос человека, а не красная метка.**  Гейт закончил все 182
 требования: форма 1 — ноль, форма 2 — 182 укуса, форма 3 — ноль.  Карта сказала «verdict: unknown» и
 назвала причину сама: «the evidence of the-owner-decided-the-order-of-the-next-waves is stale
-(materials-changed)» — материалы claim'а (`docs/PLAN.md` и `docs/ARCHITECTURE-CATCHUP-PLAN.md`)
+(materials-changed)» — материалы claim'а (`docs/PLAN.md` и `docs/archive/ARCHITECTURE-CATCHUP-PLAN.md`)
 изменились, потому что §16.115 и §16.116 — это записи пакета.  Требование этого claim'а — «kind:
 review, spec: owner», и метод честно не отличает «всё доказано» от «всё доказано, кроме одного
 пункта, который решает человек».  Запись владельца сделана в 17:52:26 UTC:
@@ -8409,7 +8409,7 @@ raised nothing», «the next agent did not get an answer from the new core» —
 **Что это.**  Три мелочи, которые копились и мешали читать состояние проекта.  Ни одна из них не
 меняет поведение агента; две из них — правка документа, одна — одна строка в ядре.
 
-**Первое: сводная таблица плана догоняния врала.**  `docs/ARCHITECTURE-CATCHUP-PLAN.md` §1 помечала
+**Первое: сводная таблица плана догоняния врала.**  `docs/archive/ARCHITECTURE-CATCHUP-PLAN.md` §1 помечала
 сделанными A0, A1, A3, B1, B4, D0–D4, E1–E3 — и молчала о **B2, B3, C1, C2, C3**, которые сданы
 21–22 ноября (пакет `wave-b2`, `wave-b3`, `wave-c1`, `wave-c2`, `wave-c3`; docs/PLAN.md §16.98,
 §16.107).  Читатель плана видел несуществующую работу впереди.  Строки таблицы теперь называют волну,
@@ -8418,7 +8418,7 @@ raised nothing», «the next agent did not get an answer from the new core» —
 **Второе: путь данных.**  `yeah-data-home` — это каталог Yeah (`~/.local/share/yeah/`), а сессии
 проекта клались в `yeah/projects/<хэш>/` относительно него, то есть в
 `~/.local/share/yeah/yeah/projects/...` — двойной сегмент (`lib/yeah-product.el:86`; замечание
-docs/PASEO-INTEGRATION-PLAN.md §3.12).  Косметика, но путь в отчётах вводит в заблуждение.  Теперь
+docs/archive/PASEO-INTEGRATION-PLAN.md §3.12).  Косметика, но путь в отчётах вводит в заблуждение.  Теперь
 корень сессии — `projects/<хэш>/` каталога данных, один сегмент.  Claim
 `the-sessions-of-a-run-live-in-one-place`, проверка
 `tests/checks/check-the-sessions-of-a-run-live-in-one-place.el` меряет три вещи: корень сессии лежит
@@ -8427,7 +8427,7 @@ docs/PASEO-INTEGRATION-PLAN.md §3.12).  Косметика, но путь в о
 
 **Третье: просроченный claim решения владельца.**  `the-owner-decided-the-order-of-the-next-waves` —
 единственная причина, по которой карта держалась в `unknown`: его материалы (`docs/PLAN.md`,
-`docs/ARCHITECTURE-CATCHUP-PLAN.md`) менялись 70 раз с 19 ноября, и доказательство решения
+`docs/archive/ARCHITECTURE-CATCHUP-PLAN.md`) менялись 70 раз с 19 ноября, и доказательство решения
 владельца устарело.  Это судья человека, и агент не переписывает его: решение владельца записано
 методом (`mathc record … owner --by az --outcome pass`) после того, как владелец его принял.
 
@@ -8715,7 +8715,7 @@ docs/AGENT-SAFETY.md.  Ссылка картины размещений уеха
 человек выбирает «Yeah» в Paseo и получает агента, который работает в
 репозитории задачи, показывает оркестратору, что он делает, и уходит, когда
 работа кончена.  Критерий готовности — восемь пунктов
-`docs/PASEO-INTEGRATION-PLAN.md` §4.3; разбор разрывов — там же, §3.
+`docs/archive/PASEO-INTEGRATION-PLAN.md` §4.3; разбор разрывов — там же, §3.
 
 **Порядок работ.**  Порядок владельца (§18) и порядок §16.30 не меняются;
 этот раздел их не переписывает, а раскладывает по волнам и добавляет четыре
@@ -8743,12 +8743,12 @@ docs/AGENT-SAFETY.md.  Ссылка картины размещений уеха
 | 52 | `cwd` сессии доходит до инструментов, если волна 43 не доводит | — | условно: волна 43 довела |
 
 Волны 77 и дальше идут по другому порядку — догоняющему плану
-(`docs/ARCHITECTURE-CATCHUP-PLAN.md`): код догоняет архитектуру, и волны
+(`docs/archive/ARCHITECTURE-CATCHUP-PLAN.md`): код догоняет архитектуру, и волны
 схем идут после кода.  Из них в этот список попала только волна 76: её
 режим `auto` закрывает пункт §5.1, а остальные волны — волны ядра, а не
 интеграции с оркестратором.
 
-Вне плана владельца (детали и места — `docs/PASEO-INTEGRATION-PLAN.md` §4.2):
+Вне плана владельца (детали и места — `docs/archive/PASEO-INTEGRATION-PLAN.md` §4.2):
 - **P-A.**  Маршрут ACP в Paseo отказывает в steering'е
   (`packages/plugin/src/server/acp.test.ts:766`), хотя ядро умеет
   (`lib/yeah-acp.el`, `session/steer`).  Правка лежит в чужом репозитории
@@ -9373,7 +9373,7 @@ names no file that changed» и «the code occurrence was not renamed» (exit 1,
 
 ### 16.140 Транскрипт несёт свёртку результата — **2026-11-29**
 
-**Что это.**  План агента просил свёртку результата пакета (П5 в `docs/GAPS-2026-11.md`), и свёртка
+**Что это.**  План агента просил свёртку результата пакета (П5 в `docs/archive/GAPS-2026-11.md`), и свёртка
 должна была быть слоем над журналом, а не над выводом: модели — выжимка из полного текста
 результатов, а не из уже обрезанного.  Транскрипт run'а резал каждый результат инструмента на
 шестистах символах и оставлял только начало, и конец результата — вывод команды, ошибка теста,
@@ -9410,7 +9410,7 @@ of the result» и «the transcript does not say how much of the result is not s
 
 ### 16.141 Run, который зовёт отвергнутый инструмент, заканчивается — **2026-11-30**
 
-**Что это.**  План рабочего агента (`docs/PLAN-USABLE-2026-11.md` §1.2) нашёл run, который не
+**Что это.**  План рабочего агента (`docs/archive/PLAN-USABLE-2026-11.md` §1.2) нашёл run, который не
 заканчивается никогда.  Бюджет nudges'ей тратят ответы модели словами, а отказ системы разрешений —
 не ответ словами, поэтому бюджет nudges'ей отказом не тратился: run спрашивал модель снова, модель
 звала тот же отвергнутый инструмент снова, и так без конца.  Проверка трёх размещений это скрыла:
@@ -9450,7 +9450,7 @@ called a refused tool 5 times: `probe' was refused (deny: probe on nil)»), со
 ### 16.142 Compaction спрашивает модель о свёртке журнала — **2026-11-30**
 
 **Что это.**  Третий дефект продукта из плана рабочего агента
-(`docs/PLAN-USABLE-2026-11.md` §1.3): compaction контекста просил модель суммировать весь
+(`docs/archive/PLAN-USABLE-2026-11.md` §1.3): compaction контекста просил модель суммировать весь
 журнал run'а, напечатанный как Elisp — `(format "%S" record)` на каждую запись.  Этот текст
 длинный, нечитаемый, и он прячет форму работы в шуме напечатанных записей; и он дорог: каждый
 запрос compaction'а несёт весь журнал run'а.  Теперь compaction спрашивает модель о свёртке:
@@ -10448,7 +10448,7 @@ docstring'а переписаны, и каждое определение за �
 ### 16.182 Журнал несёт границы и стоимость хода — **2026-12-03**
 
 **Что это.**  Волна 173 (`waves/wave-173.json`).  Разбор живой сессии (§4
-`docs/SESSION-REVIEW-2026-12-03.md`) восстановил границы хода вручную — по
+`docs/archive/SESSION-REVIEW-2026-12-03.md`) восстановил границы хода вручную — по
 `turn_id` и записи `finish` — и суммировал стоимость скриптом.  Волна пишет
 границы в сам журнал: `turn-start` в начале прогона, `turn-end` с финальным
 состоянием в его конце, один `usage-summary` с токенами прогона — суммы,

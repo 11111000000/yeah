@@ -324,7 +324,7 @@ the number agree: the package now names its floor honestly.
   2026-12-08 tells the truth about the first self-development attempt:
   the turn that started the method never learned its green verdict and
   polled a frozen log until the owner interrupted it.  The reading is
-  `docs/SESSION-REVIEW-2026-12-08.md`, and the three traps of the loop
+  `docs/archive/SESSION-REVIEW-2026-12-08.md`, and the three traps of the loop
   are written into the trap log of `ELISP_BEST_PRACTICES.md`
   (§11.24–11.26): a liveness check that matches its own command line, a
   log that is watched instead of a process that is waited for, and a

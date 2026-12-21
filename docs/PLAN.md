@@ -94,10 +94,15 @@ The plan documents that had been executed or superseded moved to
   to; adopting it is the decision of the owner (§17.2).
 - `docs/archive/plan-2026-12-16-reliability.md` — merged into §17.2 as
   history by the decision of the owner of 2026-12-17.
+- `docs/archive/REVIEW-2026-11-15.md` and
+  `docs/archive/SESSION-REVIEW-2026-12-03.md` …
+  `docs/archive/SESSION-REVIEW-2026-12-11.md` — the session reviews of
+  November and early December: readings of past trees.  The fresh review
+  (`docs/SESSION-REVIEW-2026-12-19.md`) stays in `docs/`.
 
-The session reviews, the incident reports and the analyses stay in
-`docs/`: they are readings of past trees, not plans, and the entry point
-(`AGENTS.md`) carries the rule of how to read them.
+The fresh session review, the incident reports and the research analyses
+stay in `docs/`: they are readings of past trees, not plans, and the
+entry point (`AGENTS.md`) carries the rule of how to read them.
 
 ## 11. Continuous quality and 1.0 release gates
 

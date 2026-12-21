@@ -4314,7 +4314,7 @@ runs next to them; the per-run records stay out of git by convention.
 `/home/az/Projects/yeah` (Paseo, provider `yeah`, glm-5.3-flash) held four
 turns between 12:50:13 and 14:22:44 UTC. The turn «го билдмод»
 (13:52:44-14:22:44) ended with `cancel: deadline exceeded` and no `finish`.
-The review of the journal is `docs/SESSION-REVIEW-2026-12-07.md`; the wave
+The review of the journal is `docs/archive/SESSION-REVIEW-2026-12-07.md`; the wave
 that repairs what it found is `waves/wave-i10.json`.
 
 **The commands.**
@@ -4524,7 +4524,7 @@ of the stand (29.4, 30.2, 31.1, 32.0.50) with the fixed test.
 ## The live answer of a real model — the delivery guard asks and the model answers (2026-12-11)
 
 The third live session of «Познай себя» (session-2-e8ed40, the reading
-of `docs/SESSION-REVIEW-2026-12-11.md`) ended three runs as completed
+of `docs/archive/SESSION-REVIEW-2026-12-11.md`) ended three runs as completed
 with zero `assistant-message` records while every finish summary
 claimed a delivery the journal contradicts.  Wave i75 gave the kernel
 the guard: a lone finish without words is refused with the truth once,
