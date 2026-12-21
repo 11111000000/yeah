@@ -6,6 +6,20 @@
 > with its own falsifier — quality is made at the source, and the
 > station answers with re-execution, not with trust.
 
+## Quickstart — the five steps
+
+1. **Branch.**  `git worktree add <path> -b feat/<slug> main` (a
+   worktree when you can; the main checkout never leaves `main`).
+2. **Wave.**  `./scripts/dev wave-next` — commit the stub
+   (`waves/wave-iNNN.json`) at once; a number picked by hand is a
+   collision with a parallel agent.
+3. **Change.**  The code, its test and its claim grow together; the
+   wave carries intent, check, promise and objection.
+4. **Pre-flight** (below): verify where you are — your hardware,
+   your time, without witnesses.
+5. **PR.**  Open it with the template; the station re-executes
+   everything on runners you do not control.
+
 ## The unit of contribution is a wave
 
 A PR is not a diff.  A PR is a wave: `waves/wave-iNNN.json` with intent,
@@ -13,6 +27,51 @@ check, promise and objection, allocated by `./scripts/dev wave-next` —
 a number picked by hand is a collision with a parallel agent.  A PR
 that changes `lib/`, `tests/`, `scripts/`, `plugin/`, `bench/` or
 `spec.json` without a new wave fails the `pr-contract` gate.
+
+## Pre-flight — verify before you send
+
+Run this in the root of your clone; it is the same gate the station
+runs, paid on your machine first:
+
+```sh
+./scripts/dev gate-fast          # the claims the change touches — the merge gate itself
+./scripts/dev byte-compile-all   # the kernel compiles without warnings
+./scripts/dev parens             # check-parens over lib/*.el
+./scripts/dev ert tests/unit/*.el
+./scripts/pr-contract main HEAD  # the contract of the diff: the wave, secrets, whitespace, the budget warning
+```
+
+`scripts/pr-contract` also answers a finished branch before the PR:
+`./scripts/pr-contract <base> <head> [labels...]`.  Its `--selftest`
+plants a fixture for every rule — a secret, trailing whitespace, a
+wave-less diff — and requires each verdict.
+
+Pre-flight is economy: the change fails at home, cheaply, without
+witnesses.  The station re-runs everything anyway; an attestation that
+rides with the diff is a claim, never a proof.
+
+## The protocol of an agent — any agent
+
+You may be Yeah itself, Codex, Claude or another harness; this
+repository does not care, and the gate does not distinguish.  The road
+is one:
+
+1. Read `AGENTS.md` first — it is the law of the checkout.
+2. Work in a branch; the main checkout never leaves `main`.
+3. The wave number comes from `./scripts/dev wave-next`; never pick
+   one by hand.
+4. Write the wave honestly: intent, check, promise, objection,
+   `refuted_by`.  The control must bite — break the subject and watch
+   the check go red; a check that cannot fail is a comment.
+5. Run the pre-flight; put commands, verdicts and `journal-query`
+   numbers into the PR — never prompts, file contents or secrets.
+6. The push and the PR are the human's decisions: the agent prepares,
+   the person signs (the DCO line).
+7. Unknown is not pass: a check that did not run says so, and neither
+   you nor the station may call it green.
+8. Yeah developing Yeah is allowed — the fixed point is the project's
+   purpose, and the journal proves it; another agent's work is judged
+   by the same wave, not by its vendor.
 
 ## The station re-executes; the attestation is a claim
 

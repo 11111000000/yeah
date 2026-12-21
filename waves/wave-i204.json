@@ -1,5 +1,21 @@
 {
   "id": "i204",
   "title": "the pre-flight guide: one road for every agent",
-  "intent": "stub"
+  "intent": "The owner named the goal of the contour: anyone who wants to develop through Yeah -- with Yeah itself or with another agent -- must have one clear way to verify the change before the PR, and clear guides for the agent that prepares it.  Wave i204 writes that road into CONTRIBUTING: a five-step quickstart (branch, wave, change, pre-flight, PR), the pre-flight itself as the exact commands the station later re-runs (gate-fast, byte-compile, parens, ERT, pr-contract over the diff), and the protocol of an agent -- addressed to any harness: Yeah, Codex, Claude or another.  The protocol's rules are the decentralized process in eight lines: AGENTS.md is the law, the branch never touches main, the wave number comes from wave-next, the control must bite, the attestation carries commands and numbers (never prompts, contents or secrets), the push and the PR are the human's decisions, unknown is not pass, and the fixed point -- Yeah developing Yeah -- is judged by the same wave as any other agent's work.",
+  "touches": [
+    "docs/CONTRIBUTING.md",
+    ".github/PULL_REQUEST_TEMPLATE.md",
+    "waves/wave-i204.json"
+  ],
+  "checks": [
+    "./scripts/pr-contract --selftest",
+    "./scripts/dev gate-fast",
+    "./scripts/dev map"
+  ],
+  "claims": [],
+  "objection": "A guide is paper: the decentralized process it describes still lives only where the method already runs, and a contributor without the local toolchain cannot pay the pre-flight.  The answer is the honest division the contour already states: pre-flight is economy, not proof -- the station re-executes everything, so a contributor who cannot run it at home loses convenience, not correctness; and the guide names the commands exactly, so any agent that can clone the repository can run them.",
+  "refuted_by": "a guide that hides the pre-flight behind prose without commands, an agent protocol that distinguishes Yeah from other harnesses, or a rule the station does not enforce",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "Docs-only wave of the guide: no new claims, no new gate -- it names the gates that exist.  The PR template now points at the quickstart and the agent protocol.  The mobile repository carries its own short pre-flight section in AGENTS.md (check-update.sh, mathc run, byte-compile) in its own commit."
 }

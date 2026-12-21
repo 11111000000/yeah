@@ -2,6 +2,10 @@
      docs/SECURITY-CHECKLIST.md.  The station re-executes every check:
      what you write here is a claim, and CI is the answer. -->
 
+> The five steps and the pre-flight commands live in
+> `docs/CONTRIBUTING.md` — "Quickstart" and "Pre-flight".  An agent of
+> any harness follows "The protocol of an agent" there.
+
 ## Wave
 
 - [ ] A new `waves/wave-iNNN.json` is part of this diff, allocated by
