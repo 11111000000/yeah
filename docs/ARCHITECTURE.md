@@ -515,8 +515,8 @@ the map of what is and is not protected is `docs/AGENT-SAFETY.md`.
 *Amended on 2026-11-19 (wave 76): the profile `auto` was added, the effect
 `allow` of a profile is honoured by the wire and by the approval of the
 attached path, and a rule may name every action with the wildcard. The
-decision of the owner is recorded in `docs/PASEO-INTEGRATION-PLAN.md` §5.1
-and in `docs/PLAN.md` §16.65.*
+decision of the owner is recorded in `docs/archive/PASEO-INTEGRATION-PLAN.md` §5.1
+and in `docs/archive/plan-history.md` §16.65.*
 
 ### D10 — Design rationale and verified facts live together
 

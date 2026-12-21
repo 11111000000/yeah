@@ -110,7 +110,7 @@ itself, and a dead socket raises the service again (wave 74).
 
 The default is still `spawn`, on purpose: which placement is canonical and
 what happens to the service after it dies is a decision of the owner
-(`docs/PASEO-INTEGRATION-PLAN.md` §5.3).
+(`docs/archive/PASEO-INTEGRATION-PLAN.md` §5.3).
 
 ## Steering
 

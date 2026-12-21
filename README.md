@@ -324,7 +324,7 @@ the number agree: the package now names its floor honestly.
   2026-12-08 tells the truth about the first self-development attempt:
   the turn that started the method never learned its green verdict and
   polled a frozen log until the owner interrupted it.  The reading is
-  `docs/SESSION-REVIEW-2026-12-08.md`, and the three traps of the loop
+  `docs/archive/SESSION-REVIEW-2026-12-08.md`, and the three traps of the loop
   are written into the trap log of `ELISP_BEST_PRACTICES.md`
   (§11.24–11.26): a liveness check that matches its own command line, a
   log that is watched instead of a process that is waited for, and a
@@ -403,7 +403,7 @@ Deliberately not built:
 | [`docs/SITE-STYLE.md`](docs/SITE-STYLE.md) | the voice of the site and of the journal — binding for every page and paper |
 | [`docs/ENGINEERING.md`](docs/ENGINEERING.md) | how the project is built, tested and operated |
 | [`docs/LIVE-EVIDENCE.md`](docs/LIVE-EVIDENCE.md) | the ledger of the runs against a real provider |
-| [`docs/PASEO-INTEGRATION-PLAN.md`](docs/PASEO-INTEGRATION-PLAN.md) | the integration with the orchestrator Paseo |
+| [`docs/archive/PASEO-INTEGRATION-PLAN.md`](docs/archive/PASEO-INTEGRATION-PLAN.md) | the integration with the orchestrator Paseo |
 | [`docs/DECENTRALIZED-DEVELOPMENT.md`](docs/DECENTRALIZED-DEVELOPMENT.md) | the map of the decentralized development: both repos, the three contours, what is fact and what is target |
 | `spec.json`, `waves/` | the claims of the standing specification and the history of the work units |
 

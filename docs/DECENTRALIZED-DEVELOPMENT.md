@@ -26,7 +26,7 @@
 
 Дополнение к decentralization по вертикали — вниз, в делегирование:
 ограниченные цепочки micro-run с явным handoff
-(`docs/AGENT-MICRO-RUNS-PLAN.md`, волна i119 закрыта 2026-12-14) и
+(`docs/archive/AGENT-MICRO-RUNS-PLAN.md`, волна i119 закрыта 2026-12-14) и
 протокол делегирования агентам (`docs/SUBAGENT-PROTOCOL.md`,
 2026-12-13), который появился из двух сорванных делегаций одного
 дня. Оба документа связывают одно: агент, который передал работу, не
@@ -53,8 +53,8 @@ repo»): волна называет репозиторий, в котором �
 | `docs/PR-VERIFICATION.md` (yeah) | что станция исполняет: гейты, деградация, человек-ревьюер | человек-ревьюер; автор PR |
 | `docs/MOBILE-CONTRIBUTION-ARCHITECTURE.md` (yeah) | «Русло»: три контура, тап `pr_create`, аттестат, обновление, теневой список | тот, кто проектирует мобильный вклад |
 | `docs/SUBAGENT-PROTOCOL.md` (yeah) | протокол делегирования: задача едет текстом, kickoff-гейт, критический путь не делегируется | делегатор — агент или человек |
-| `docs/AGENT-MICRO-RUNS-PLAN.md` (yeah) | цепочки micro-run: handoff, лимит, что не делать | агент, упирающийся в бюджет хода |
-| `docs/PASEO-INTEGRATION-PLAN.md` (yeah) | интеграция с оркестратором: разрывы, решения владельца, что закрыто | агент, работающий из Paseo |
+| `docs/archive/AGENT-MICRO-RUNS-PLAN.md` (yeah) | цепочки micro-run: handoff, лимит, что не делать | агент, упирающийся в бюджет хода |
+| `docs/archive/PASEO-INTEGRATION-PLAN.md` (yeah) | интеграция с оркестратором: разрывы, решения владельца, что закрыто | агент, работающий из Paseo |
 | `plugin/yeah-provider/` (yeah) | провайдер Yeah в Paseo: ACP, сокетный сервис, steering | агент-оркестратор |
 | `AGENTS.md` (yeah-mobile) | входная точка мобильного репозитория: worktree, релиз, pre-flight | любой агент в yeah-mobile |
 | `docs/update-audit.md` (yeah-mobile) | контур «к себе»: пин релиза, манифест sha256, staging, честная граница | тот, кто меняет обновление payload |
@@ -97,9 +97,9 @@ repo»): волна называет репозиторий, в котором �
    путь остаётся у тебя. Принял делегирование — назови границу задачи
    одной строкой до первой правки.
 5. Упёрся в бюджет хода — handoff и цепочка micro-run
-   (`docs/AGENT-MICRO-RUNS-PLAN.md`), не тихое продолжение в том же
+   (`docs/archive/AGENT-MICRO-RUNS-PLAN.md`), не тихое продолжение в том же
    run.
-6. Из Paseo — `docs/PASEO-INTEGRATION-PLAN.md` и
+6. Из Paseo — `docs/archive/PASEO-INTEGRATION-PLAN.md` и
    `plugin/yeah-provider/`: где живёт сервис, как ходит steering.
 7. В yeah-mobile: pre-flight в его `AGENTS.md` (claim через `mathc
    add`, верификатор, контроль, который меняет предмет).
@@ -116,7 +116,7 @@ repo»): волна называет репозиторий, в котором �
 | APK-side аудит в чистом процессе | цель; остаточный риск назван | там же, `update-audit.md` |
 | Цепочки micro-run (`handoff`, лимит) | факт: волна i119 закрыта 2026-12-14; живая цепь 2026-12-15 | `docs/PLAN.md` §18 |
 | Протокол делегирования | факт процесса с 2026-12-13 | `docs/SUBAGENT-PROTOCOL.md` |
-| Paseo: сервис, steering, ACP | большая часть закрыта 2026-11-19; открытые решения — §5 того плана | `docs/PASEO-INTEGRATION-PLAN.md` |
+| Paseo: сервис, steering, ACP | большая часть закрыта 2026-11-19; открытые решения — §5 того плана | `docs/archive/PASEO-INTEGRATION-PLAN.md` |
 
 ## 7. Известные несоответствия
 

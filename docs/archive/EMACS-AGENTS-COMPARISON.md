@@ -1,7 +1,7 @@
 # Сравнение Emacs-агентов — этап 3
 
-> **Дата:** 2026-12-11. Продолжает `docs/EMACS-AGENTS-LIST.md` (этап 1)
-> и `docs/EMACS-AGENTS-ANALYSIS.md` (этап 2). Источник — те же клоны
+> **Дата:** 2026-12-11. Продолжает `docs/archive/EMACS-AGENTS-LIST.md` (этап 1)
+> и `docs/archive/EMACS-AGENTS-ANALYSIS.md` (этап 2). Источник — те же клоны
 > `../emacs-agents-research/` и документы Yeah. Сравнение архитектуры,
 > не бенчмарк: очных прогонов «одна задача — все агенты» не было;
 > единственное измеренное — паритет Yeah с `pi` на `parity-set-v1`

@@ -24,8 +24,9 @@ not what it is guaranteed to do on a newer tree: a wave that lands after a
 measurement can change the behaviour it measured, and a claim of this file
 is a dated snapshot and not a promise. The checks that stand behind these
 words are named in §4; the refresh is §5; whether a defect of an older
-reading is still open is decided by `docs/PLAN.md` §17.1 (the
-«Repaired on…» marks) and the map of the current tree, not by the reading.
+reading is still open is decided by `docs/STATUS.md`, the map of the
+current tree and the archived ledger (`docs/archive/plan-2026-12-21.md`
+§17.1, the «Repaired on…» marks), not by the reading.
 
 ### The kernel and a turn
 
@@ -628,7 +629,7 @@ reading is still open is decided by `docs/PLAN.md` §17.1 (the
   and says the tool reads text).  Measured 2026-12-10:
   `./scripts/dev check tests/checks/check-a-read-of-a-binary-file-is-refused.el`
   (green in 0.2 s; the control that removes the sniff turns it red).
-  The live session of 2026-12-10 (`docs/SESSION-REVIEW-2026-12-10.md`)
+  The live session of 2026-12-10 (`docs/archive/SESSION-REVIEW-2026-12-10.md`)
   lost a run to the bytes of a screenshot before this rule.
 - An edit never lands on a file with unsaved changes of the person, and it
   never runs the local variables of the project.
@@ -734,7 +735,7 @@ reading is still open is decided by `docs/PLAN.md` §17.1 (the
   `./scripts/dev check tests/checks/check-a-wire-update-never-kills-its-run.el`
   (green in 0.5 s; the control that removes the layer turns it red with
   the `json-value-p` that killed the live run of
-  `docs/SESSION-REVIEW-2026-12-10.md`).
+  `docs/archive/SESSION-REVIEW-2026-12-10.md`).
 
 - ACP v1 over newline JSON-RPC, on stdio and over a local socket: real
   sessions, journal updates, streamed tool calls and cancellation. Over the
@@ -851,7 +852,7 @@ reading is still open is decided by `docs/PLAN.md` §17.1 (the
   (green in 0.4 s; the control -- the echo of a constant -- answers
   red by its own assertion).  The same commit lands the week's traps
   in ELISP_BEST_PRACTICES.md 11.31-11.35, the drain design proposal
-  (docs/SERVICE-STOP-VS-CLIENTS.md) and the sub-agent protocol
+  (docs/archive/SERVICE-STOP-VS-CLIENTS.md) and the sub-agent protocol
   (docs/SUBAGENT-PROTOCOL.md).
 - The check surface follows the delivery contract (2026-12-13,
   wave i111): the plan-mode loop finishes with a substantial plan
@@ -1102,8 +1103,10 @@ reading is still open is decided by `docs/PLAN.md` §17.1 (the
   needs the responses client).  Measured 2026-12-10: the live run answered
   red twice, with the children holding one record each.
 
-The full list with the evidence for every item is `docs/PLAN.md` §17.1; the
-decisions that only the owner may make are `docs/PLAN.md` §17.2. The short
+The full ledger with the evidence for every item is
+`docs/archive/plan-2026-12-21.md` §17.1; its distilled surface is
+`docs/PLAN.md` §17.1, and the decisions that only the owner may make are
+`docs/PLAN.md` §17.2. The short
 list:
 
 - **The answer and the bytes that carry it.** The live session of
@@ -1115,12 +1118,12 @@ list:
   whole answer travelled in thought chunks while the client printed
   only the finish summary — the system prompt names neither the
   language of the answer nor its channel.  The reading is
-  `docs/SESSION-REVIEW-2026-12-10.md`; all four repairs are measured
+  `docs/archive/SESSION-REVIEW-2026-12-10.md`; all four repairs are measured
   (wave i65, the binary refusal of `read`; wave i66, the text layer of
   the wire; wave i67, the journal binding of a todo call on every
   permission path; wave i68, the answer and its language in the system
   prompt).  The reading of 2026-12-11
-  (`docs/SESSION-REVIEW-2026-12-11.md`, session-2-e8ed40) adds the next
+  (`docs/archive/SESSION-REVIEW-2026-12-11.md`, session-2-e8ed40) adds the next
   layer: the prompt rule cannot turn the prose of glm-5.3 out of its
   thinking channel (the content channel of that shape carries an empty
   string or one stray character), and the kernel counts a `finish`
@@ -1143,7 +1146,7 @@ list:
   an announced next step still reads as a result, because
   `yeah-turn-plan-regexp` matches the announcement only in its pure forms.
   The plan of the repair of the mixed message is
-  `docs/PLAN-USABLE-2026-11.md` §1.1, and the verdict of a research-only
+  `docs/archive/PLAN-USABLE-2026-11.md` §1.1, and the verdict of a research-only
   run that never changes a file is a decision of the owner.
 - **The loop and the run it starts.** A session that starts a long check
   cannot see its verdict: the `bash` tool stops a command that is quiet
@@ -1153,7 +1156,7 @@ list:
   model. That session escaped into a detached process and a polling loop
   whose liveness check matched its own command line — the run finished
   green in 262 s and the session never learned it
-  (`docs/SESSION-REVIEW-2026-12-08.md`). The repair is measured since
+  (`docs/archive/SESSION-REVIEW-2026-12-08.md`). The repair is measured since
   2026-12-08 (wave i24): a live session ran the method, waited for its
   end with `job-wait`, read the exit code and the verdict of the run
   from the answer of the wait, and finished — the second wave made
@@ -1308,10 +1311,14 @@ list:
   `mcpServers` of a session are imported since the
   waves 42, 43 and 66, and the live session of 2026-12-07 used them; the
   older text of this line said they are ignored, and it was wrong. The
-  gaps are written down in `docs/PASEO-INTEGRATION-PLAN.md`.
+  gaps are written down in `docs/archive/PASEO-INTEGRATION-PLAN.md`.
 - **The life of the process.** A client that keeps the pipe of the server
-  open leaves an Emacs process alive, and some of those processes spin. The
-  spin is not localized yet.
+  open leaves an Emacs process alive.  The spin was localized and repaired
+  on 2026-12-01 (wave 149): the pump of the wire waited at zero seconds and
+  burned a core during a served turn; it now sleeps between the turns, and
+  two canaries hold the repair.  What stays open is the process left
+  behind: nothing closes the pipe of the server when the session of the
+  agent is over.
 
 ## 4. The evidence, and its levels
 
@@ -1338,7 +1345,7 @@ What was measured on 2026-12-03, on the tree that carries this file (the numbers
 | One run of the method | the runners serialize: the second run waits for the first (the check holds the lock for three seconds and the second run waits 2607 ms, 2026-12-08, wave i26) | `./scripts/dev check tests/checks/check-one-run-of-the-method-at-a-time.sh` |
 | The anchors of the diagrams | every anchor of the site names the definition it points at (`file:name`, wave i27): a file that grows moves its lines, and a name that the code still defines moves nowhere — 45 anchors of 8 pictures, all resolved | `./scripts/dev check tests/checks/check-every-diagram-points-at-files-that-exist.el` |
 | The require graph of the packages | the packages picture draws the 36 directed edges of require the code holds: 31 of the 36 pairs of packages joined, 5 of them in both directions, 5 absent, every package reaches every other one (wave i33, 2026-12-08) | `./scripts/dev check tests/checks/check-the-code-packages-diagram-names-every-module-of-the-kernel.el` |
-| The verdict of the method | green on 2026-12-08: every one of the 47 active claims holds, and the control of every one of them was shown to bite. The evidence was bound by the run of the method that the live session `session-2-8cbebf` started detached (47 of 47 claims, wall 262 s, `docs/SESSION-REVIEW-2026-12-08.md`) and read back with the map on the same tree; the map itself names the claims that exceed the advisory budget of 40 | `./scripts/dev map` |
+| The verdict of the method | green on 2026-12-08: every one of the 47 active claims holds, and the control of every one of them was shown to bite. The evidence was bound by the run of the method that the live session `session-2-8cbebf` started detached (47 of 47 claims, wall 262 s, `docs/archive/SESSION-REVIEW-2026-12-08.md`) and read back with the map on the same tree; the map itself names the claims that exceed the advisory budget of 40 | `./scripts/dev map` |
 | The transport to a live model | HTTP 200, the answer was a call of a tool; model glm-5.3-flash, host api.z.ai | `YEAH_TEST_KEY=$MINIMAX_API_KEY YEAH_TEST_HOST=api.z.ai YEAH_TEST_MODEL=glm-5.3-flash emacs -Q --batch -L lib -L . -L /home/az/.emacs.d/elpa/gptel-20261104.2111 -l tests/live/live-model-call.el` |
 | A live coding task | the file was repaired (`(+ a b)`), the test of the project passes, and the run ended in the state `completed`: the model called `finish` in the third turn.  The run of 2026-11-29 ended in the state `failed` with the work done, because the model described its next step three times instead of finishing | `emacs -Q --batch -L lib -L . -L .../gptel-20261104.2111 -l tests/live/live-coding-task.el` |
 | The task set of the benchmark | 24 tasks of `parity-set-v3`, including one skill task; every check fails on an untouched workspace, every harness that could not run is recorded as `skipped: no provider`, a provider-stopped run is `blocked` rather than a failure of the agent, and the filter selects exactly what it is asked for (2026-12-13, 4.3 s) | `./scripts/dev bench` |
@@ -1422,9 +1429,12 @@ and the command above is the way to it.
 
 ## 6. The road
 
-- `docs/PLAN.md` §17.1 — the open work of the code.
-- `docs/PLAN.md` §17.2 — the decisions of the owner.
-- `docs/ARCHITECTURE-CATCHUP-PLAN.md` — the order of the waves that bring the
-  code up to the architecture.
-- `docs/PASEO-INTEGRATION-PLAN.md` — the order of the work on the integration
-  with Paseo.
+- `docs/PLAN.md` — the live plan: the open work (§17.1) and the decisions
+  of the owner (§17.2).
+- `docs/archive/plan-2026-12-21.md` §17.1 — the full ledger of the open
+  work, with the «Repaired on…» marks of the closed defects.
+- `docs/archive/ARCHITECTURE-CATCHUP-PLAN.md` — archived on 2026-12-21:
+  the tracks landed; the verdict of the tree is `./scripts/dev map`.
+- `docs/archive/PASEO-INTEGRATION-PLAN.md` — archived on 2026-12-21: the
+  order of the work lives in `docs/archive/plan-history.md` §19, and the
+  open wire gaps are distilled in `docs/PLAN.md` §17.1.

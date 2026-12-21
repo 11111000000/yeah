@@ -4,7 +4,7 @@ The person saw «[System Error] ACP transport closed unexpectedly» at the end
 of an agent run, then «has No pending Run» on a re-send — while the agent
 kept working.  This document says what the journal and the daemon log
 measured about that hour, what the morning plan
-(`docs/HARNESS-QUALITY-PLAN-2026-12-08.md`) already fixed, and what the new
+(`docs/archive/HARNESS-QUALITY-PLAN-2026-12-08.md`) already fixed, and what the new
 evidence names as the next work.  Every number carries its timestamp and its
 command; a number without them is a memory.
 
