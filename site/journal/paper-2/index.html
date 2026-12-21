@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yeah: одно определение агентной среды для Emacs (n = 94) — The Yeah Journal of Unread Documentation</title>
+<meta name="description" content="A single continuous definition of an LLM-agent harness written in Emacs Lisp: the model proposes, the kernel disposes, the human owns. The fixed point is measured. The boundary is the account. Unknown is not pass.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#d9d9d9">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://11111000000.github.io/yeah/journal/paper-2/">
+<meta property="og:title" content="Yeah: одно определение агентной среды для Emacs (n = 94) — The Yeah Journal of Unread Documentation">
+<meta property="og:description" content="A single continuous definition of an LLM-agent harness written in Emacs Lisp: the model proposes, the kernel disposes, the human owns. The fixed point is measured. The boundary is the account. Unknown is not pass.">
+<meta property="og:image" content="https://11111000000.github.io/yeah/assets/og.png?v=3">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Yeah Journal of Unread Documentation: the social card of the site, a GNU Emacs frame with the name Yeah, Emacs Agent Harness.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Yeah: одно определение агентной среды (n = 94) — The Yeah Journal">
+<meta name="twitter:description" content="The model proposes, the kernel disposes, the human owns. Unknown is not pass.">
+
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../styles.css">
+
+<script>
+  (function () {
+    try {
+      if (window.localStorage.getItem("yeah-theme") === "dark") {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    } catch (error) { /* private mode: the default theme stands */ }
+  })();
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<div class="frame" id="frame">
+
+  <!-- ============================ 1. MENU BAR ============================ -->
+  <header class="menu-bar">
+    <div class="menu-bar__inner">
+      <a class="wordmark" href="../../" aria-label="Yeah — back to the site">
+        <span class="wordmark__paren" aria-hidden="true">(</span>
+        <span class="wordmark__mark" aria-hidden="true"></span>
+        <span class="wordmark__name">Yeah</span>
+        <span class="wordmark__paren" aria-hidden="true">)</span>
+      </a>
+
+      <nav class="menus" aria-label="Main menu">
+        <details class="menu" data-menu="file">
+          <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">F</span>ile</summary>
+          <ul class="menu__list" role="menu" aria-label="File">
+            <li role="none"><a role="menuitem" href="../../">Open Site…</a></li>
+            <li role="none"><a role="menuitem" href="../benchmark/">Open Benchmark…</a></li>
+            <li role="none"><a role="menuitem" href="../comparisons/">Open Comparison…</a></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/README.md" rel="noopener">Open File (README)</a></li>
+            <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah" rel="noopener">Open Directory (repository)</a></li>
+          </ul>
+        </details>
+
+        <details class="menu" data-menu="edit">
+          <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">E</span>dit</summary>
+          <ul class="menu__list" role="menu" aria-label="Edit">
+            <li role="none"><button type="button" role="menuitem" disabled>Read only</button></li>
+          </ul>
+        </details>
+
+        <details class="menu" data-menu="options">
+          <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">O</span>ptions</summary>
+          <ul class="menu__list" role="menu" aria-label="Options">
+            <li role="none"><button type="button" role="menuitem" data-action="theme-light">Theme: Emacs Default</button></li>
+            <li role="none"><button type="button" role="menuitem" data-action="theme-dark">Theme: Modus Vivendi</button></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><button type="button" role="menuitem" data-action="isearch">Incremental Search…</button></li>
+            <li role="none"><button type="button" role="menuitem" data-action="zoom-in">Zoom In</button></li>
+            <li role="none"><button type="button" role="menuitem" data-action="zoom-out">Zoom Out</button></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><button type="button" role="menuitem" data-action="toggle-chrome">Toggle Frame Chrome</button></li>
+          </ul>
+        </details>
+
+        <details class="menu" data-menu="buffers">
+          <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">B</span>uffers</summary>
+          <ul class="menu__list" role="menu" aria-label="Buffers">
+            <li role="none"><a role="menuitem" href="../">*scratch*</a></li>
+            <li role="none"><a role="menuitem" href="#top">*journal*</a></li>
+            <li role="none"><a role="menuitem" href="../comparisons/">*compare*</a></li>
+            <li role="none"><a role="menuitem" href="../benchmark/">*benchmark*</a></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><a role="menuitem" href="#paper-1">*paper-1*</a></li>
+            <li role="none"><a role="menuitem" href="#paper-2">*paper-2*</a></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><button type="button" role="menuitem" data-action="next-buffer">Next Buffer</button></li>
+            <li role="none"><button type="button" role="menuitem" data-action="previous-buffer">Previous Buffer</button></li>
+            <li role="none"><button type="button" role="menuitem" data-action="switch-to-buffer">Select Named Buffer…</button></li>
+          </ul>
+        <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">B</span>uffers</summary>
+          <ul class="menu__list" role="menu" aria-label="Buffers">
+            <li role="none"><a role="menuitem" href="../../">*scratch*</a></li>
+            <li role="none"><a role="menuitem" href="..">*journal*</a></li>
+            <li role="none"><a role="menuitem" href="../../comparisons/">*compare*</a></li>
+            <li role="none"><a role="menuitem" href="../../benchmark/">*benchmark*</a></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><a role="menuitem" href="#top">*paper-2*</a></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><button type="button" role="menuitem" data-action="next-buffer">Next Buffer</button></li>
+            <li role="none"><button type="button" role="menuitem" data-action="previous-buffer">Previous Buffer</button></li>
+            <li role="none"><button type="button" role="menuitem" data-action="switch-to-buffer">Select Named Buffer…</button></li>
+          </ul>
+        </details>
+
+        <details class="menu" data-menu="help">
+          <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">H</span>elp</summary>
+          <ul class="menu__list" role="menu" aria-label="Help">
+            <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/docs/SITE-STYLE.md" rel="noopener">C-h style</a></li>
+            <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/docs/SITE-DESIGN.md" rel="noopener">C-h design</a></li>
+          </ul>
+        </details>
+      </nav>
+
+      <div class="menu-bar__right">
+        <button type="button" class="theme-button" data-action="toggle-theme" aria-label="Change theme">
+          <span class="theme-button__swatch" aria-hidden="true"></span>
+          <span class="theme-button__label" data-theme-label>Emacs default</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================ 2. TAB BAR ============================ -->
+  <!-- The tab bar: the pages of the site.  The tab line below: the
+       buffers the window of this page displays. -->
+  <div class="tab-bar" role="tablist" aria-label="Pages of the site">
+    <div class="tab-bar__tabs">
+      <a class="tab tab--site" role="tab" href="../../" data-buffer="*scratch*" aria-selected="false"><span class="tab__name">*scratch*</span></a>
+      <a class="tab tab--site" role="tab" href=".." data-buffer="*journal*" aria-selected="true"><span class="tab__name">*journal*</span></a>
+      <a class="tab tab--site" role="tab" href="../../comparisons/" data-buffer="*compare*" aria-selected="false"><span class="tab__name">*compare*</span></a>
+      <a class="tab tab--site" role="tab" href="../../benchmark/" data-buffer="*benchmark*" aria-selected="false"><span class="tab__name">*benchmark*</span></a>
+      <a class="tab tab--site" role="tab" href="../../mobile/" data-buffer="*mobile*" aria-selected="false"><span class="tab__name">*mobile*</span></a>
+      <button type="button" class="tab tab--new" data-action="new-buffer" title="Switch to buffer" aria-label="Switch to buffer">+</button>
+    </div>
+  </div>
+
+  <div class="tab-line" role="tablist" aria-label="Windows of this page">
+    <div class="tab-line__tabs"><a class="tab" role="tab" href=".." aria-selected="false"><span class="tab__name">← журнал</span></a></div>
+  </div>
+
+  <!-- ============================ 3. HEADER LINE ============================ -->
+  <div class="header-line">
+    <div class="frame-width header-line__inner">
+      <span class="header-line__left">
+        <span class="header-line__item">The Yeah Journal of Unread Documentation</span>
+        <span class="header-line__sep" aria-hidden="true">·</span>
+        <span class="header-line__item">Vol. 0</span>
+      </span>
+      <span class="header-line__right">
+        <span class="header-line__item">Выпуск 2 · n = 94</span>
+      </span>
+    </div>
+  </div>
+
+  <!-- ============================ 4. THE BUFFER ============================ -->
+  <main id="main" class="buffer">
+    <div class="fringe" aria-hidden="true"></div>
+
+    <div class="buffer__content">
+            <span id="top" class="anchor"></span>
+
+<!-- ---------- paper 2 ---------- -->
+      <section class="window window--fundamental" id="paper-2" data-mode="Fundamental" data-buffer="*paper-2*" data-tabline="sections" data-tabline-root=".." data-tabline-root-name="← журнал" aria-labelledby="paper-2-title">
+        <div class="window__body">
+          <p class="comment">;; Вестник непрочитанной документации, том 0, выпуск 16.0.</p>
+          <h2 id="paper-2-title" class="headline">Yeah: одно определение агентной среды для Emacs (n = 94)</h2>
+
+          <p class="paper__meta">
+            <strong>Авторы:</strong> Yeah, Emacs Agent Harness¹<br>
+            ¹ объект исследования; см. «Конфликт интересов»<br>
+            <strong>Получена:</strong> 21 декабря 2026 года. Принятие неизвестно; неизвестное
+            у журнала и у шлюза слияния успехом не считается.<br>
+            <strong>DOI:</strong> 10.0000/неподвижная-точка
+          </p>
+
+          <div class="paper__abstract">
+            <h2>Abstract</h2>
+            <p>
+              A single continuous definition of an LLM-agent harness written in Emacs
+              Lisp. The harness lives inside Emacs as a platform and reaches the
+              reader across the whole range of that platform: from the desktop to an
+              Android APK that carries a Unix machine, a Lisp machine on top of it,
+              and the agent inside. The model proposes; the kernel disposes; the
+              human owns. The output of the model is data, never code. The journal
+              is append-only; the state, the interface and the cost fold out of it.
+              The fixed point is measured — 9.0% of waves are self-made
+              (<code>sh scripts/fixed-point-share</code>, 2026-12-16), which is to
+              say, not yet fixed. The boundary is the account, not a sandbox.
+              Unknown is not pass. The paper is the definition: the paragraphs are
+              append-only, the abstract is a fold of the body, and reference 1
+              points at the paper itself.
+            </p>
+          </div>
+
+          <h2 id="paper-2-annotation">Аннотация</h2>
+          <p class="paper__prose">
+            Определяется Yeah — среда исполнения языково-модельного агента на Emacs
+            Lisp. Среда живёт внутри Emacs и доходит до читателя во всём диапазоне
+            платформы: от настольного редактора до Android-приложения, где телефон
+            несёт юникс-машину, поверх неё — лисп-машину, а внутри неё — агента.
+            Имя проекта — рекурсивный акроним: Yeah, Emacs Agent Harness; Y в нём —
+            Y-комбинатор, комбинатор неподвижной точки. Это программа, а не шутка:
+            среда стремится к точке, в которой инструмент разработки совпадает с
+            предметом. Статья определяет предмет и попутно воспроизводит его
+            устройство: абзацы только дописываются, аннотация вычисляется из тела,
+            список литературы замкнут сам на себя.
+          </p>
+
+          <h3 id="paper-2-platform">Платформа</h3>
+          <p class="paper__prose">
+            Yeah занимает внутри Emacs положение
+            операционной системы. Файлы, процессы, внешние утилиты, пакеты,
+            диагностика — всё это платформа поглощает и превращает в первоклассные
+            объекты с общим программным интерфейсом. Несохранённый текст в буфере
+            считается состоянием. Функция переопределяется на ходу, без перезапуска.
+            Документация читается из живого символа.
+          </p>
+          <p class="paper__prose">
+            Человек десятилетиями расширял эту среду на Elisp — агенту этот капитал
+            достаётся по наследству. Инструмент регистрируется тем же механизмом,
+            что и пакет человека; разница в том, что у инструмента заявлен риск.
+            Читатель, ни разу из Emacs не выходивший, узнаёт об этом последним.
+          </p>
+
+          <h3 id="paper-2-phone">Телефон</h3>
+          <p class="paper__prose">
+            На Android среда собирается целиком, тремя
+            слоями. Внизу — юникс-машина: busybox приносит утилиты, git ведёт
+            проекты, ssh добирается до серверов, curl ходит в сеть с TLS. Поверх
+            юникса стоит лисп-машина — Emacs с живыми буферами и символами,
+            достраивающий утилиты до первоклассных объектов. Внутри лисп-машины
+            живёт агент (Yeah Mobile v0.41; состав и сроки — CHANGELOG, 19–21
+            декабря 2026).
+          </p>
+          <p class="paper__prose">
+            Кнопка «Обновить» подтягивает новый Elisp агента с GitHub, не трогая
+            APK; ключ и сессии остаются на месте. Мастер провайдера знает девять
+            диалектов, от Z.ai и OpenAI до локальной Ollama. Сплэш-экран называет
+            вещь сам:
+          </p>
+          <blockquote class="paper__quote">
+            <p>«an event-logged execution environment for an LLM agent — a Lisp
+            machine with an oracle, a Unix environment and a setup guide, one
+            application»</p>
+            <footer>— сплэш Yeah Mobile, v0.35, CHANGELOG, 2026-12-21</footer>
+          </blockquote>
+          <p class="paper__prose">
+            Цитата дословна; переводить редакция не стала — предмет высказался.
+          </p>
+
+          <h3 id="paper-2-machine">Машина</h3>
+          <p class="paper__prose">
+            Внутри платформы работает одна машина — машина
+            с оракулом. Оракул, модель, порождает описания действий; каждое остаётся
+            данными, кодом ему стать запрещено. Ядро — интерпретатор: связывает
+            описание с заявленной заранее семантикой зарегистрированного инструмента
+            или отказывает. Порождать смысл наугад нельзя. Дальше по порядку:
+            типизация аргументов, правила прав, исполнение эффекта, запись события
+            в ленту сессии.
+          </p>
+          <p class="paper__prose">
+            Лента с однократной записью: события нельзя стереть. Из ленты, как
+            свёртки, получаются состояние, интерфейс и стоимость. Правка — стрелка
+            из прочитанной версии в новую; если начало стрелки отстало от жизни,
+            она не прикладывается, и правка отвергается с перечитыванием. Роли
+            различимы — модель предлагает, ядро распоряжается, человек владеет, —
+            но машина одна.
+          </p>
+
+          <h3 id="paper-2-discipline">Дисциплина</h3>
+          <p class="paper__prose">
+            Прогон идёт под надзирателем. Бюджет задан,
+            завершение без эффекта считается провалом, вердикты трёхзначны: истина,
+            ложь, неизвестно. Каждое утверждение о системе фальсифицируемо; контроль
+            обязан уметь уронить проверку. Проверка, которая падать не умеет,
+            называется комментарием. Граница названа без прикрас: учётная запись.
+            Песочницы нет — в песочнице играют, здесь работают. Образ платформы
+            между сессиями исчезает; из всех участников проекта память хранит одна
+            лента.
+          </p>
+
+          <h3 id="paper-2-trajectory">Траектория</h3>
+          <p class="paper__prose">
+            Среда, включая человека, улучшает сама себя
+            через агента. Цель — неподвижная точка, где инструмент разработки
+            совпадает с предметом. Сейчас совпадение измерено на 9,0% волн: десять
+            из ста одиннадцати сделаны через ядро (<code>sh
+            scripts/fixed-point-share</code>, 2026-12-16). Ядро состоит из 94
+            модулей Elisp, по одному файлу на функцию (<code>ls lib/ | wc -l</code>,
+            2026-12-21), и подчиняется 60 активным утверждениям спецификации
+            (<code>./scripts/dev map</code>).
+          </p>
+          <p class="paper__prose">
+            Две эпохи искусственного интеллекта встречаются здесь, и проигравших в
+            этой встрече нет. Символьная эпоха отдала дисциплину, память и
+            платформу; нейронная — беглость; победитель — человек, обе работают на
+            него. Труд поделен, встреча записана в ленту.
+          </p>
+          <p class="paper__prose">
+            Форма статьи повторяет предмет. Текст дописывался; переписывания не
+            было. Аннотация — свёртка тела. Ссылка номер один указывает на саму
+            статью: неподвижная точка, пересаженная в список литературы, где ей и
+            место.
+          </p>
+
+          <h2 id="paper-2-conflict">Конфликт интересов</h2>
+          <p class="paper__prose">
+            Объект исследования — автор. Десять волн из ста одиннадцати сделаны
+            через него самого; статья частично написана сама собой, редакция
+            приводит цифру (<code>sh scripts/fixed-point-share</code>, 2026-12-16)
+            и относится к ней спокойно.
+          </p>
+
+          <h2 id="paper-2-refs">Литература</h2>
+          <ol class="paper__refs">
+            <li>Настоящая статья.</li>
+            <li>Yeah, README.md, v0.16.0; AGENTS.md, блок math-coding: 60 активных утверждений.</li>
+            <li>yeah-mobile, CHANGELOG.md, v0.30–v0.41, 2026-12-19 — 2026-12-21.</li>
+            <li>Turing (1939) — оракул; McCarthy (1960) — Лисп.</li>
+            <li>Abelson, Sussman. SICP, §4.1: The Metacircular Evaluator.</li>
+            <li>Anderson, J. P. (1972). Reference Monitor.</li>
+            <li>The Yeah Journal of Unread Documentation, вып. 1: n = 30, открытий README — 0.</li>
+          </ol>
+
+          <p class="note"><span class="face-comment">;;</span> Адрес для переписки: буфер <code>*scratch*</code>. <a href="..">Back to the journal.</a></p>
+        </div>
+
+        <div class="mode-line mode-line--inactive">
+          <span class="mode-line__name">*paper-2*</span>
+          <span>All</span>
+          <span>Fundamental</span>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ============================ 5. MODE LINE ============================ -->
+  <div class="mode-line mode-line--frame">
+    <span class="mode-line__name" data-buffer-name>*paper-2*</span>
+    <span data-mode>Fundamental</span>
+    <span class="mode-line__right">
+      <span data-position>Top</span>
+      <span data-line>L1</span>
+    </span>
+  </div>
+
+  <!-- ============================ 6. ECHO AREA ============================ -->
+  <div class="echo-area">
+    <label class="visually-hidden" for="minibuffer">Minibuffer</label>
+    <input id="minibuffer" class="echo-area__input" type="text" autocomplete="off" spellcheck="false">
+    <span class="echo-area__left">
+      <span class="echo-area__prompt" data-minibuffer-prompt aria-hidden="true">M-x </span>
+      <span class="echo-area__message" data-message></span>
+    </span>
+  </div>
+</div>
+
+<script src="../../script.js"></script>
+</body>
+</html>
