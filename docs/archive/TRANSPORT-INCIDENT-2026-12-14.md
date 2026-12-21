@@ -20,7 +20,7 @@ reading of evidence, not a repair: no code changed in this wave.
 The sentence is not Yeah's.  It is the verdict of Paseo's agent-manager on a
 provider stream that closed while the orchestrator still owed the provider a
 turn result — the same surface the incident of 2026-12-08
-(`docs/TRANSPORT-INCIDENT-2026-12-08.md`) dissected.  On 2026-12-14 the
+(`docs/archive/TRANSPORT-INCIDENT-2026-12-08.md`) dissected.  On 2026-12-14 the
 sentence appears exactly once in the day's log:
 
 ```

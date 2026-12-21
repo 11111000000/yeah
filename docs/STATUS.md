@@ -852,7 +852,7 @@ current tree and the archived ledger (`docs/archive/plan-2026-12-21.md`
   (green in 0.4 s; the control -- the echo of a constant -- answers
   red by its own assertion).  The same commit lands the week's traps
   in ELISP_BEST_PRACTICES.md 11.31-11.35, the drain design proposal
-  (docs/SERVICE-STOP-VS-CLIENTS.md) and the sub-agent protocol
+  (docs/archive/SERVICE-STOP-VS-CLIENTS.md) and the sub-agent protocol
   (docs/SUBAGENT-PROTOCOL.md).
 - The check surface follows the delivery contract (2026-12-13,
   wave i111): the plan-mode loop finishes with a substantial plan

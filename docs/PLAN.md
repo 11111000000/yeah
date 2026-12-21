@@ -99,9 +99,18 @@ The plan documents that had been executed or superseded moved to
   `docs/archive/SESSION-REVIEW-2026-12-11.md` — the session reviews of
   November and early December: readings of past trees.  The fresh review
   (`docs/SESSION-REVIEW-2026-12-19.md`) stays in `docs/`.
+- `docs/archive/TRANSPORT-INCIDENT-2026-12-08.md` …
+  `docs/archive/PLATFORM-SLICES.md` — the older incident reports
+  (the two transport incidents), the research analyses of the external
+  harnesses (`EMACS-AGENTS-*`), the context-window report on a past
+  revision, and the two proposals that their waves executed
+  (`SERVICE-STOP-VS-CLIENTS`, `PLATFORM-SLICES`).  The fresh incident
+  (`docs/SERVICE-CHURN-INCIDENT-2026-12-19.md`) and the evidence note the
+  open work still reads (`docs/UNPROVEN-IDS-2026-12-15.md`) stay in
+  `docs/`.
 
-The fresh session review, the incident reports and the research analyses
-stay in `docs/`: they are readings of past trees, not plans, and the
+The fresh review, the fresh incident and the notes the open work still
+reads stay in `docs/`; they are readings or records, not plans, and the
 entry point (`AGENTS.md`) carries the rule of how to read them.
 
 ## 11. Continuous quality and 1.0 release gates

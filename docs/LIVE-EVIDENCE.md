@@ -3940,7 +3940,7 @@ The evidence of the run: the summary is `bench/results/20261202T161440Z.jsonl`, 
 
 ## The study after the waves 155–156 — the diet of the schema and the fold of the loop
 
-The report on the window of the context (docs/CONTEXT-WINDOW-REPORT.ru.md) ended its plan with two waves that
+The report on the window of the context (docs/archive/CONTEXT-WINDOW-REPORT.ru.md) ended its plan with two waves that
 change what every request carries: the wave 155 put the descriptions of the tools on a diet (16 041 → 13 890
 characters of JSON, 4 011 → 3 473 tokens by the estimate of the kernel), and the wave 156 folded the result of
 every tool at the delivery to the model (4 000 characters for a reading, 1 500 for a search, 600 for a command —
