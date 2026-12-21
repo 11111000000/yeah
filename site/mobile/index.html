@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Yeah Mobile — Emacs 31.1 for Android</title>
-<meta name="description" content="Yeah Mobile: GNU Emacs 31.1 for Android with the Yeah agent, TLS and text shaping in one signed APK. Download v0.40, install steps and the build journal.">
+<meta name="description" content="Yeah Mobile: GNU Emacs 31.1 for Android with the Yeah agent, TLS and text shaping in one signed APK. Download v0.41, install steps and the build journal.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#d9d9d9">
 <meta property="og:type" content="website">
@@ -140,7 +140,7 @@
       <span class="header-line__left">
         <span class="header-line__item">Yeah Mobile</span>
         <span class="header-line__sep" aria-hidden="true">·</span>
-        <span class="header-line__item">v0.40</span>
+        <span class="header-line__item">v0.41</span>
       </span>
       <span class="header-line__right">
         <span class="header-line__item">arm64 · org.yeah.mobile</span>
@@ -164,20 +164,20 @@
             <img class="mobile-hero__icon" src="icon.png?v=2" alt="The Yeah Mobile application icon: the white Y mark over the brand purple.">
             <div>
               <h1 id="mobile-title" class="headline">Yeah Mobile</h1>
-              <p class="mobile-hero__sub">GNU Emacs 31.1 for Android · v0.40 · arm64</p>
+              <p class="mobile-hero__sub">GNU Emacs 31.1 for Android · v0.41 · arm64</p>
             </div>
           </div>
 
-          <a class="dl-button" href="https://github.com/11111000000/yeah-mobile/releases/download/v0.40/yeah-mobile-v0.40-arm64.apk">
+          <a class="dl-button" href="https://github.com/11111000000/yeah-mobile/releases/download/v0.41/yeah-mobile-v0.41-arm64.apk">
             <img class="dl-button__icon" src="icon.png?v=2" alt="">
             <span class="dl-button__text">
               <span class="dl-button__title">Download for Android</span>
-              <span class="dl-button__meta">v0.40 · arm64 · 64 MB · signed APK</span>
+              <span class="dl-button__meta">v0.41 · arm64 · 64 MB · signed APK</span>
             </span>
             <span class="dl-button__mx" aria-hidden="true">M-x yeah-download</span>
           </a>
 
-          <p class="mobile-sha">sha256 <code>fa8768a02a1567aedd1038a7e8c793077bce4a169d87d581bcfd99341f018127</code></p>
+          <p class="mobile-sha">sha256 <code>4aabad7f13bbaa763135a457c37921b3717838f36bd4d84e317588e0f58989a9</code></p>
 
           <p class="lead lead--wide">
             A private distribution of Emacs for Android: the kernel of
@@ -214,6 +214,17 @@
         <div class="window__body">
           <p class="comment">;; The journal of builds: what changed and why.</p>
           <h2 id="changelog-title" class="headline">The journal of builds</h2>
+
+          <p class="paper__meta"><strong>v0.41</strong> — 2026-12-21</p>
+          <ul>
+            <li>Every screen is re-enterable now: the profile question («Выберите профиль сессии») kills its view whatever exits it — a stale read-only view used to turn every later «Открыть агента» into «Buffer is read-only».</li>
+            <li>The splash names a different action per button: with the key configured there is one «Открыть агента», not two — the dead twin of the second one ate the taps.</li>
+            <li>«← Назад на главную» sits in the header line of the provider wizard and of the settings screen: the way home is visible without scrolling, and the preset picker lost its dead end.</li>
+            <li>The tool bar is back and visible: a one-line panel of custom buttons (Агент, Сессии, Ввод, Отправить, Стоп, Назад, Сплэш) always sits at the top of the screen — the native tool bar never drew its buttons on the port; «Назад» is the screen history (winner-undo).</li>
+            <li>The splash shows the real build version instead of «Сборка dev».</li>
+            <li>The build now walks the main user paths of the app (splash, wizard, open, second open, send, settings, profile question) by tapping the real buttons in batch Emacs — gate step 4.5, a broken path stops the build.</li>
+            <li>Installs as a regular update over v0.40 — the key and the sessions stay.</li>
+          </ul>
 
           <p class="paper__meta"><strong>v0.40</strong> — 2026-12-21</p>
           <ul>
