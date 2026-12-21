@@ -89,7 +89,8 @@
             <li role="none"><a role="menuitem" href="../comparisons/">*compare*</a></li>
             <li role="none"><a role="menuitem" href="../benchmark/">*benchmark*</a></li>
             <li role="separator" class="menu__sep"></li>
-            <li role="none"><a role="menuitem" href="#paper-1">*paper*</a></li>
+            <li role="none"><a role="menuitem" href="#paper-1">*paper-1*</a></li>
+            <li role="none"><a role="menuitem" href="#paper-2">*paper-2*</a></li>
             <li role="separator" class="menu__sep"></li>
             <li role="none"><button type="button" role="menuitem" data-action="next-buffer">Next Buffer</button></li>
             <li role="none"><button type="button" role="menuitem" data-action="previous-buffer">Previous Buffer</button></li>
@@ -132,7 +133,8 @@
   <div class="tab-line" role="tablist" aria-label="Windows of this page">
     <div class="tab-line__tabs">
       <a class="tab" role="tab" href="#journal" data-target="#journal" data-buffer="*journal*" aria-selected="true"><span class="tab__name">*journal*</span></a>
-      <a class="tab" role="tab" href="#paper-1" data-target="#paper-1" data-buffer="*paper*" aria-selected="false"><span class="tab__name">*paper*</span></a>
+      <a class="tab" role="tab" href="#paper-1" data-target="#paper-1" data-buffer="*paper-1*" aria-selected="false"><span class="tab__name">*paper-1*</span></a>
+      <a class="tab" role="tab" href="#paper-2" data-target="#paper-2" data-buffer="*paper-2*" aria-selected="false"><span class="tab__name">*paper-2*</span></a>
     </div>
   </div>
 
@@ -181,21 +183,33 @@
             </p>
           </div>
 
-          <h2>In this issue</h2>
-          <ol class="paper__list">
-            <li>
-              <a href="#paper-1">Не читали, не запускали, осудили: полевое исследование
-              реакции Emacs-сообщества на агентный харнесс (n = 30)</a>
-              — Yeah, Emacs Agent Harness; независимый наблюдатель — Лао-цзы.
-              2026-12-08. DOI: 10.0000/не-читал.
-            </li>
-            <li>
-              <a href="#paper-2">Yeah: одно определение агентной среды для Emacs
-              (n = 94)</a>
-              — Yeah, Emacs Agent Harness; объект исследования.
-              2026-12-21. DOI: 10.0000/неподвижная-точка.
-            </li>
-          </ol>
+          <h2>Выпуски</h2>
+          <div class="issue-list">
+            <article class="issue-card">
+              <p class="issue-card__meta">Выпуск 1 · 2026-12-08 · DOI: 10.0000/не-читал</p>
+              <h3 class="issue-card__title"><a href="#paper-1">Не читали, не
+              запускали, осудили: полевое исследование реакции Emacs-сообщества
+              на агентный харнесс (n&nbsp;=&nbsp;30)</a></h3>
+              <p class="issue-card__desc">
+                Реакция сообщества на выпуск агентного харнесса: 30 сообщений,
+                ноль открытых README, двенадцать диагнозов — все от одного автора.
+                Самый ярый рецензент, сам того не заметив, написал объекту
+                техническое задание.
+              </p>
+              <a class="issue-card__read" href="#paper-1">Читать целиком →</a>
+            </article>
+            <article class="issue-card">
+              <p class="issue-card__meta">Выпуск 2 · 2026-12-21 · DOI: 10.0000/неподвижная-точка</p>
+              <h3 class="issue-card__title"><a href="#paper-2">Yeah: одно
+              определение агентной среды для Emacs (n&nbsp;=&nbsp;94)</a></h3>
+              <p class="issue-card__desc">
+                Определение одним нарративом: платформа, телефон, машина,
+                дисциплина, траектория. Модель предлагает, ядро распоряжается,
+                человек владеет; неподвижная точка измерена — 9,0% волн.
+              </p>
+              <a class="issue-card__read" href="#paper-2">Читать целиком →</a>
+            </article>
+          </div>
         </div>
 
         <div class="mode-line mode-line--inactive">
@@ -206,7 +220,7 @@
       </section>
 
       <!-- ---------- paper 1 ---------- -->
-      <section class="window window--fundamental" id="paper-1" data-mode="Fundamental" data-buffer="*paper*" aria-labelledby="paper-1-title">
+      <section class="window window--fundamental" id="paper-1" data-mode="Fundamental" data-buffer="*paper-1*" data-tabline="sections" data-tabline-root="#journal" data-tabline-root-name="← журнал" aria-labelledby="paper-1-title">
         <div class="window__body">
           <p class="comment">;; Вестник непрочитанной документации, том 0, выпуск 10.2.</p>
           <h2 id="paper-1-title" class="headline">Не читали, не запускали, осудили: полевое исследование реакции Emacs-сообщества на агентный харнесс (n = 30)</h2>
@@ -231,7 +245,7 @@
             </p>
           </div>
 
-          <h2>Аннотация</h2>
+          <h2 id="paper-1-annotation">Аннотация</h2>
           <p class="paper__prose">
             В естественной среде обитания (Telegram-чат gnu_emacs_ru) наблюдалась
             реакция сообщества на выпуск агентного харнесса, написанного на Emacs Lisp.
@@ -242,7 +256,7 @@
             сам того не заметив, написал ему техническое задание.
           </p>
 
-          <h2>1. Введение</h2>
+          <h2 id="paper-1-intro">1. Введение</h2>
           <p class="paper__prose">
             Эпиграфом послужила точная цитата первого участника, в одной строке
             сформулировавшего и состояние знаний, и перспективу исследования:
@@ -257,7 +271,7 @@
             этому протоколу.
           </p>
 
-          <h2>2. Материалы и методы</h2>
+          <h2 id="paper-1-methods">2. Материалы и методы</h2>
           <p class="paper__prose">
             Метод — дословное цитирование; исправление опечаток не производилось,
             опечатки — часть данных. Критерий включения: сообщение касается Yeah.
@@ -268,7 +282,7 @@
             вслепую.
           </p>
 
-          <h2>3. Результаты: таксономия участников</h2>
+          <h2 id="paper-1-results">3. Результаты: таксономия участников</h2>
 
           <h3>3.1. Critikus prophetikus (одна особь, 12 тейков, 40% выборки)</h3>
           <p class="paper__prose">
@@ -400,7 +414,7 @@
             правок. Принято эпиграфом, с указанием авторства.
           </p>
 
-          <h2>4. Обсуждение: чем объект является и чем не является</h2>
+          <h2 id="paper-1-discussion">4. Обсуждение: чем объект является и чем не является</h2>
           <p class="paper__prose">
             <strong>Является:</strong> харнессом, у которого несохранённые буферы
             читаются, правки сверяются по modification-tick, undo нативный; сервисный
@@ -422,7 +436,7 @@
             не читали, и печатают это в чате.
           </p>
 
-          <h2>5. Выводы</h2>
+          <h2 id="paper-1-conclusions">5. Выводы</h2>
           <p class="paper__prose">
             Обсуждение продукта людьми, не открывшими продукт, — не разгром, а
             бесплатная QA: требования, эпиграфы и слоганы в одном чате. Критик написал
@@ -432,14 +446,14 @@
             читаемости; к 1.0 планируется обратное соотношение.
           </p>
 
-          <h2>Благодарности</h2>
+          <h2 id="paper-1-thanks">Благодарности</h2>
           <p class="paper__prose">
             gnu_emacs_ru — за полевые условия; A. Pirogov — за требования (приняты);
             gptel — за то, что не харнесс; Лао-цзы — за определение «выглядит круто»
             как промежуточной формы знания.
           </p>
 
-          <h2>Литература</h2>
+          <h2 id="paper-1-refs">Литература</h2>
           <ol class="paper__refs">
             <li>README, который никто не открыл.</li>
             <li>docs/STATUS.md, волны 192, 194 (2026-12-04).</li>
@@ -459,7 +473,7 @@
       </section>
 
       <!-- ---------- paper 2 ---------- -->
-      <section class="window window--fundamental" id="paper-2" data-mode="Fundamental" data-buffer="*paper*" aria-labelledby="paper-2-title">
+      <section class="window window--fundamental" id="paper-2" data-mode="Fundamental" data-buffer="*paper-2*" data-tabline="sections" data-tabline-root="#journal" data-tabline-root-name="← журнал" aria-labelledby="paper-2-title">
         <div class="window__body">
           <p class="comment">;; Вестник непрочитанной документации, том 0, выпуск 16.0.</p>
           <h2 id="paper-2-title" class="headline">Yeah: одно определение агентной среды для Emacs (n = 94)</h2>
@@ -491,7 +505,7 @@
             </p>
           </div>
 
-          <h2>Аннотация</h2>
+          <h2 id="paper-2-annotation">Аннотация</h2>
           <p class="paper__prose">
             Определяется Yeah — среда исполнения языково-модельного агента на Emacs
             Lisp. Среда живёт внутри Emacs и доходит до читателя во всём диапазоне
@@ -505,8 +519,9 @@
             список литературы замкнут сам на себя.
           </p>
 
+          <h3 id="paper-2-platform">Платформа</h3>
           <p class="paper__prose">
-            <strong>Платформа.</strong> Yeah занимает внутри Emacs положение
+            Yeah занимает внутри Emacs положение
             операционной системы. Файлы, процессы, внешние утилиты, пакеты,
             диагностика — всё это платформа поглощает и превращает в первоклассные
             объекты с общим программным интерфейсом. Несохранённый текст в буфере
@@ -520,8 +535,9 @@
             Читатель, ни разу из Emacs не выходивший, узнаёт об этом последним.
           </p>
 
+          <h3 id="paper-2-phone">Телефон</h3>
           <p class="paper__prose">
-            <strong>Телефон.</strong> На Android среда собирается целиком, тремя
+            На Android среда собирается целиком, тремя
             слоями. Внизу — юникс-машина: busybox приносит утилиты, git ведёт
             проекты, ssh добирается до серверов, curl ходит в сеть с TLS. Поверх
             юникса стоит лисп-машина — Emacs с живыми буферами и символами,
@@ -545,8 +561,9 @@
             Цитата дословна; переводить редакция не стала — предмет высказался.
           </p>
 
+          <h3 id="paper-2-machine">Машина</h3>
           <p class="paper__prose">
-            <strong>Машина.</strong> Внутри платформы работает одна машина — машина
+            Внутри платформы работает одна машина — машина
             с оракулом. Оракул, модель, порождает описания действий; каждое остаётся
             данными, кодом ему стать запрещено. Ядро — интерпретатор: связывает
             описание с заявленной заранее семантикой зарегистрированного инструмента
@@ -563,8 +580,9 @@
             но машина одна.
           </p>
 
+          <h3 id="paper-2-discipline">Дисциплина</h3>
           <p class="paper__prose">
-            <strong>Дисциплина.</strong> Прогон идёт под надзирателем. Бюджет задан,
+            Прогон идёт под надзирателем. Бюджет задан,
             завершение без эффекта считается провалом, вердикты трёхзначны: истина,
             ложь, неизвестно. Каждое утверждение о системе фальсифицируемо; контроль
             обязан уметь уронить проверку. Проверка, которая падать не умеет,
@@ -574,8 +592,9 @@
             лента.
           </p>
 
+          <h3 id="paper-2-trajectory">Траектория</h3>
           <p class="paper__prose">
-            <strong>Траектория.</strong> Среда, включая человека, улучшает сама себя
+            Среда, включая человека, улучшает сама себя
             через агента. Цель — неподвижная точка, где инструмент разработки
             совпадает с предметом. Сейчас совпадение измерено на 9,0% волн: десять
             из ста одиннадцати сделаны через ядро (<code>sh
@@ -597,7 +616,7 @@
             место.
           </p>
 
-          <h2>Конфликт интересов</h2>
+          <h2 id="paper-2-conflict">Конфликт интересов</h2>
           <p class="paper__prose">
             Объект исследования — автор. Десять волн из ста одиннадцати сделаны
             через него самого; статья частично написана сама собой, редакция
@@ -605,7 +624,7 @@
             и относится к ней спокойно.
           </p>
 
-          <h2>Литература</h2>
+          <h2 id="paper-2-refs">Литература</h2>
           <ol class="paper__refs">
             <li>Настоящая статья.</li>
             <li>Yeah, README.md, v0.16.0; AGENTS.md, блок math-coding: 60 активных утверждений.</li>

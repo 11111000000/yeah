@@ -1,0 +1,21 @@
+{
+  "id": "i205",
+  "title": "the journal becomes an index of issues; the tab line follows the reader",
+  "intent": "The journal page was one masthead with two full papers stacked under it, and one tab for both. The reader asked for the journal shape: an index of issues -- a block of entries, each with its number, title, description and a «Читать целиком» button -- and a tab line that follows the reader: on the index it moves between the papers, and inside a paper it names the sections of that paper, with the way back to the index first. Wave i205 gives each paper its own buffer (*paper-1*, *paper-2*), opts the papers into a two-level tab line with data-tabline (only the journal uses it; every other page keeps the static row), names the sections of both papers with ids, and teaches script.js to redraw the strip: delegation on the strip instead of per-tab binding, a snapshot of the default tabs, a renderer for the paper state, and a marker that follows the section the reader is in.",
+  "touches": [
+    "site/journal/index.html",
+    "site/styles.css",
+    "site/script.js",
+    "waves/wave-i205.json"
+  ],
+  "checks": [
+    "./scripts/dev gate-fast",
+    "./scripts/dev map"
+  ],
+  "claims": [],
+  "objection": "A dynamic tab line risks breaking the frame of every page that shares script.js. The answer is the opt-in: only a window with data-tabline=sections is redrawn, and the strip of every other page is byte-for-byte the row it shipped with (the snapshot restores it verbatim). The delegation replaces the per-tab binding with the same preventDefault/goTo/setActiveBuffer semantics, so static pages behave identically. A second risk is the anchor jump landing under the chrome; the sections carry scroll-margin-top, as the windows already do.",
+  "refuted_by": "a page whose tab line changes without a data-tabline window, a paper whose sections are absent from its tab line, a section jump that hides its heading under the bars, or a reader who cannot return from a paper to the index",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "Site-only wave: no kernel code, no new claims (the site claims are archived or dormant; the dormant the-four-page-site-is-one-frame is the parked debt of the fifth page -- its failures predate this wave and are unchanged by it). The static checks that ran green: node --check on script.js, the HTML stack walk of the journal page, the presence of every section id the tab line names."
+}
