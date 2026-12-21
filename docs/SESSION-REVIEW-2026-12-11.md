@@ -151,7 +151,7 @@ content-канал остаётся пустым или ловит один си
   пункт поверхности плагина.
 - Ход 1 пять раз прогонял `./scripts/dev map 2>&1 | tail/head/grep/
   sed` и четыре раза `mathc map --all` — привычка разбора вывода
-  bash-однострочниками из `docs/AGENT-QUALITY-PLAN.md` (П-1, П-7),
+  bash-однострочниками из `docs/archive/AGENT-QUALITY-PLAN.md` (П-1, П-7),
   не kernel-дефект.
 - Ловушка, укусившая и разбор: в 02:35 `./scripts/service-stop 2>&1 |
   tail` напечатал exit 0, настоящий код был 3 — код возврата команды

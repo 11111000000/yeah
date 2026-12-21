@@ -685,7 +685,7 @@ provider stopped talking.
 The two shapes are told apart by the journal, and the question "is a run that
 the provider silenced a failure of the agent or a run that was never
 measured" is not decided.  It stands in `docs/PLAN.md` §17.1 and in
-`docs/PLAN-NEXT.md`.  Nothing in this wave changes the number of the pilot:
+`docs/archive/PLAN-NEXT.md`.  Nothing in this wave changes the number of the pilot:
 the number above is the number the runner recorded.
 
 ## The live checks and the pilot after wave 37 (2026-11-16, 10:41–10:44)
@@ -1091,7 +1091,7 @@ checks*.
 `todo_add` — 4 nudges and 4 assistant messages, and every one of those messages
 is a plan: "I'll start by reading the repository rules", "I'll start by
 exploring the repository structure".  The tool `read` was called on `AGENTS.md`
-ten times, on `docs/PLAN.md` five times, on `docs/PLAN-NEXT.md` four times and on
+ten times, on `docs/PLAN.md` five times, on `docs/archive/PLAN-NEXT.md` four times and on
 `waves/wave-46.json` three times.  It read the whole of the rules of the
 repository, the plan, the check of the bridge, the claims of `spec.json` and the
 history of the commits, and then it started the whole suite of the checks of the
@@ -1877,7 +1877,7 @@ the name is a dead end.  The same check, two answers.
 `the-documentation-points-at-files-that-exist` appends the name of a file that is
 not there to `docs/PLAN.md` and expects the check to fall.  In the copy the check
 fell — but it fell on three other names (`tests/artifacts` in `README.md` and
-`docs/LIVE-EVIDENCE.md`, `bench/results` in `docs/PLAN-NEXT.md`) and not on the name
+`docs/LIVE-EVIDENCE.md`, `bench/results` in `docs/archive/PLAN-NEXT.md`) and not on the name
 the control had put there.  Reach was `subject`, the code after the control was 1,
 and the check had bitten for a reason that had nothing to do with the control.  A
 control of that kind proves that the check can fail, and nothing more.
@@ -2331,7 +2331,7 @@ The check of the wave is
 - The profile `plan` asks the person about `git_status`: in the second run of the
   day the turn stood until the person answered the permission.  This is the known
   gap of the profile without a person
-  (`docs/PASEO-INTEGRATION-PLAN.md` §3.11).
+  (`docs/archive/PASEO-INTEGRATION-PLAN.md` §3.11).
 - The second run of the day died: the OOM-killer of the host killed the kernel
   (SIGKILL) at 15:34:15, after the context of the run had grown past the window
   of the model (103385 tokens with a window of 60000).  The socket of the service
@@ -2539,7 +2539,7 @@ not a run of the agent over a task.
   rule is one live run per package (`docs/PLAN.md` §19.1, rule 5), and the
   last live run through the orchestrator was on 19 November 2026 (waves 72
   and 73, above).
-* The criteria of readiness of §4.3 of `docs/PASEO-INTEGRATION-PLAN.md` were
+* The criteria of readiness of §4.3 of `docs/archive/PASEO-INTEGRATION-PLAN.md` were
   not observed in the interface of Paseo: that needs a live run and a watching
   person.
 ## The live run of the package of the waves 87 to 89 (2026-11-20, 21:48 UTC)
@@ -3316,7 +3316,7 @@ mark.**  The gate finished all 182 requirements: form 1 is zero, form 2 is
 182 bites, form 3 is zero.  The map said `verdict: unknown` and named the
 reason itself: "the evidence of the-owner-decided-the-order-of-the-next-waves
 is stale (materials-changed)" -- the materials of that claim (`docs/PLAN.md`
-and `docs/ARCHITECTURE-CATCHUP-PLAN.md`) changed, because §16.115 and §16.116
+and `docs/archive/ARCHITECTURE-CATCHUP-PLAN.md`) changed, because §16.115 and §16.116
 are the records of the package.  The requirement of that claim is `kind:
 review, spec: owner`, and the method does not distinguish "everything is
 proved" from "everything is proved except the one point a person decides".
@@ -3455,7 +3455,7 @@ The file on the disk after the run:
 check ended in the state `failed`: the work was done, the test of the project
 passed, and the model described its next step three times instead of calling
 `finish`, so the budget of the nudges was spent and the run ended as a failed
-run (`docs/PLAN-USABLE-2026-11.md` §1.1).  The verdict of a run depends on the
+run (`docs/archive/PLAN-USABLE-2026-11.md` §1.1).  The verdict of a run depends on the
 model and not only on the harness, and the difference between the two rows is
 the difference between a model that finishes and a model that talks.  The
 harness did not change its verdict in between: what changed is that the row

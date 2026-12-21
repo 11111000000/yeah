@@ -51,18 +51,18 @@ content lives in `docs/STATUS.md`, `docs/PLAN.md` and
     journal — ironic, deadpan, binding for every page and every paper.
     `docs/SITE-DESIGN.md` owns the frame; `docs/SITE-STYLE.md` owns
     the prose.
-11. `docs/PASEO-INTEGRATION-PLAN.md` — the state of the integration with the
-   orchestrator Paseo, the gaps of the ACP surface and the order of the work;
-   the plugin of Paseo lives in `plugin/yeah-provider/` (TypeScript, outside
+11. `docs/archive/PASEO-INTEGRATION-PLAN.md` — archived on 2026-12-21: the
+   order of the work lives in `docs/archive/plan-history.md` §19, and the
+   open gaps of the ACP surface are distilled in `docs/PLAN.md` §17.1; the
+   plugin of Paseo lives in `plugin/yeah-provider/` (TypeScript, outside
    `lib/`, which stays Elisp only).
 12. `docs/archive/plan-history.md` §19 — the order of the work on the
     integration: the waves, the four points outside the plan of the owner,
     and the decisions that only the owner may make (moved out of
     `docs/PLAN.md` by the split of 2026-12-03).
-13. `docs/ARCHITECTURE-CATCHUP-PLAN.md` — the order of the waves that bring
-    the code up to the architecture: the tracks A, B and C of the code, the
-    waves of the diagrams (D) and of the documentation (E), and the decision
-    of the owner of 2026-11-20 that named that order.
+13. `docs/archive/ARCHITECTURE-CATCHUP-PLAN.md` — archived on 2026-12-21:
+    the tracks A–E are landed, and the verdict of the tree is
+    `./scripts/dev map`.
 14. `docs/CONTRIBUTING.md` — the contract of a contribution: the wave as
     the unit, the attestation as a claim the station re-executes, the
     protected paths and the negative procedures.
@@ -398,8 +398,9 @@ Verbs: mathc help mathc init mathc goal mathc add mathc run mathc map mathc next
   §18 — the plan of the open waves. The closed wave history (the old §16,
   both parts) lives in `docs/archive/plan-history.md`.
 - `docs/LIVE-EVIDENCE.md` — the live runs, with commands, dates and outcomes.
-- `docs/GAPS-2026-11.md`, `docs/IMPROVEMENTS-2026-12-03.md` — the open gaps
-  and the improvement plan derived from the live session of the harness.
+- `docs/archive/GAPS-2026-11.md`, `docs/archive/IMPROVEMENTS-2026-12-03.md` —
+  archived on 2026-12-21: readings of past trees; what is still open is
+  distilled in `docs/PLAN.md` §17.
 - `docs/SESSION-REVIEW-2026-12-03.md` — the review of the live session
   «Проанализируй Этот проект»: the same task died of context overflow on
   2026-11-30 and completed on 2026-12-03 on the code of the waves 151–157.

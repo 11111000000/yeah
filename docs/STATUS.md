@@ -24,8 +24,9 @@ not what it is guaranteed to do on a newer tree: a wave that lands after a
 measurement can change the behaviour it measured, and a claim of this file
 is a dated snapshot and not a promise. The checks that stand behind these
 words are named in §4; the refresh is §5; whether a defect of an older
-reading is still open is decided by `docs/PLAN.md` §17.1 (the
-«Repaired on…» marks) and the map of the current tree, not by the reading.
+reading is still open is decided by `docs/STATUS.md`, the map of the
+current tree and the archived ledger (`docs/archive/plan-2026-12-21.md`
+§17.1, the «Repaired on…» marks), not by the reading.
 
 ### The kernel and a turn
 
@@ -1102,8 +1103,10 @@ reading is still open is decided by `docs/PLAN.md` §17.1 (the
   needs the responses client).  Measured 2026-12-10: the live run answered
   red twice, with the children holding one record each.
 
-The full list with the evidence for every item is `docs/PLAN.md` §17.1; the
-decisions that only the owner may make are `docs/PLAN.md` §17.2. The short
+The full ledger with the evidence for every item is
+`docs/archive/plan-2026-12-21.md` §17.1; its distilled surface is
+`docs/PLAN.md` §17.1, and the decisions that only the owner may make are
+`docs/PLAN.md` §17.2. The short
 list:
 
 - **The answer and the bytes that carry it.** The live session of
@@ -1143,7 +1146,7 @@ list:
   an announced next step still reads as a result, because
   `yeah-turn-plan-regexp` matches the announcement only in its pure forms.
   The plan of the repair of the mixed message is
-  `docs/PLAN-USABLE-2026-11.md` §1.1, and the verdict of a research-only
+  `docs/archive/PLAN-USABLE-2026-11.md` §1.1, and the verdict of a research-only
   run that never changes a file is a decision of the owner.
 - **The loop and the run it starts.** A session that starts a long check
   cannot see its verdict: the `bash` tool stops a command that is quiet
@@ -1308,10 +1311,14 @@ list:
   `mcpServers` of a session are imported since the
   waves 42, 43 and 66, and the live session of 2026-12-07 used them; the
   older text of this line said they are ignored, and it was wrong. The
-  gaps are written down in `docs/PASEO-INTEGRATION-PLAN.md`.
+  gaps are written down in `docs/archive/PASEO-INTEGRATION-PLAN.md`.
 - **The life of the process.** A client that keeps the pipe of the server
-  open leaves an Emacs process alive, and some of those processes spin. The
-  spin is not localized yet.
+  open leaves an Emacs process alive.  The spin was localized and repaired
+  on 2026-12-01 (wave 149): the pump of the wire waited at zero seconds and
+  burned a core during a served turn; it now sleeps between the turns, and
+  two canaries hold the repair.  What stays open is the process left
+  behind: nothing closes the pipe of the server when the session of the
+  agent is over.
 
 ## 4. The evidence, and its levels
 
@@ -1422,9 +1429,12 @@ and the command above is the way to it.
 
 ## 6. The road
 
-- `docs/PLAN.md` §17.1 — the open work of the code.
-- `docs/PLAN.md` §17.2 — the decisions of the owner.
-- `docs/ARCHITECTURE-CATCHUP-PLAN.md` — the order of the waves that bring the
-  code up to the architecture.
-- `docs/PASEO-INTEGRATION-PLAN.md` — the order of the work on the integration
-  with Paseo.
+- `docs/PLAN.md` — the live plan: the open work (§17.1) and the decisions
+  of the owner (§17.2).
+- `docs/archive/plan-2026-12-21.md` §17.1 — the full ledger of the open
+  work, with the «Repaired on…» marks of the closed defects.
+- `docs/archive/ARCHITECTURE-CATCHUP-PLAN.md` — archived on 2026-12-21:
+  the tracks landed; the verdict of the tree is `./scripts/dev map`.
+- `docs/archive/PASEO-INTEGRATION-PLAN.md` — archived on 2026-12-21: the
+  order of the work lives in `docs/archive/plan-history.md` §19, and the
+  open wire gaps are distilled in `docs/PLAN.md` §17.1.

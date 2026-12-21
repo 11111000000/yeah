@@ -376,7 +376,7 @@ end of what was typed.
     Colour never carries the meaning alone: the shape, the line and the name
     carry it too, every diagram has a caption, and every picture has a text
     alternative for a reader who does not see it. The palette, the tool and
-    the placement are in `docs/SITE-DIAGRAMS-PLAN.md`.
+    the placement are in `docs/archive/SITE-DIAGRAMS-PLAN.md`.
 
 17. **The menus are native disclosures and the tabs are real links.** A
     menu is a `<details>` whose summary wears the face of the menu bar, and

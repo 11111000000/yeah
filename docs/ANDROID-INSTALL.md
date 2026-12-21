@@ -206,7 +206,7 @@ emacs -Q --batch -L ~/yeah/lib -l yeah-acp \
 
 Тогда телефон — сервер агента, а редактором остаётся приложение Emacs, а клиентом
 может быть любой ACP-клиент (в том числе Paseo; состояние интеграции — в
-`docs/PASEO-INTEGRATION-PLAN.md`). Здесь гит нужен только в Termux, и он там есть.
+`docs/archive/PASEO-INTEGRATION-PLAN.md`). Здесь гит нужен только в Termux, и он там есть.
 
 ---
 
