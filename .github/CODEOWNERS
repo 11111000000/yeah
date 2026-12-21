@@ -1,0 +1,11 @@
+# The constitution of the contribution contour (wave i200).
+# These paths change only under the eyes of the owner: a PR that
+# touches them carries the owner-reviewed label (scripts/pr-contract).
+/spec.json                                @11111000000
+/AGENTS.md                                @11111000000
+/SECURITY.md                              @11111000000
+/.github/                                 @11111000000
+/docs/CONTRIBUTING.md                     @11111000000
+/docs/PR-VERIFICATION.md                  @11111000000
+/docs/MOBILE-CONTRIBUTION-ARCHITECTURE.md @11111000000
+/docs/SECURITY-CHECKLIST.md               @11111000000

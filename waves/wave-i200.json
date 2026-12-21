@@ -1,5 +1,34 @@
 {
   "id": "i200",
   "title": "the contribution contour: pr-contract, protected paths and negative procedures",
-  "intent": "stub"
+  "intent": "The analysis of 2026-12-21 (the mobile contribution flow and its dialectic) named ten gaps of the planned contribution contour: the proof that rides with an artifact is authored by the interested party; the journal is private life, not cargo; the constitution is part of the attack surface; the auditor of an update must not run on the Elisp it judges; the tap screen must not be written by the model; CI and the model are a free resource for an attacker; the fixed point can be a fixed error; negative procedures are missing; the button does not know its target repo; and users are not homogeneous.  Wave i200 lands the half of the answer that lives in this repository: the gate of the contract.  scripts/pr-contract refuses a diff that changes the subject of the method (lib/, tests/, scripts/, plugin/, bench/, spec.json) without a new wave, and refuses a diff that changes the constitution without the owner-reviewed label; the PR template carries the attestation contract (a projection, never the journal), the routing between yeah and yeah-mobile, the security checklist walk and the DCO line; SECURITY.md opens the private channel; CONTRIBUTING, PR-VERIFICATION, SECURITY-CHECKLIST and MOBILE-CONTRIBUTION-ARCHITECTURE write the rules the gate enforces; the CI workflows gain per-PR concurrency and read-only permissions; CODEOWNERS names the constitution.",
+  "touches": [
+    "scripts/pr-contract",
+    ".github/CODEOWNERS",
+    ".github/PULL_REQUEST_TEMPLATE.md",
+    ".github/workflows/pr-contract.yml",
+    ".github/workflows/mathc-gate.yml",
+    ".github/workflows/elisp.yml",
+    "SECURITY.md",
+    "AGENTS.md",
+    "docs/CONTRIBUTING.md",
+    "docs/PR-VERIFICATION.md",
+    "docs/SECURITY-CHECKLIST.md",
+    "docs/MOBILE-CONTRIBUTION-ARCHITECTURE.md",
+    "spec.json",
+    "waves/wave-i200.json"
+  ],
+  "checks": [
+    "./scripts/pr-contract --selftest",
+    "./scripts/dev gate-fast",
+    "./scripts/dev map"
+  ],
+  "claims": [
+    "the-pr-contract-gate-bites"
+  ],
+  "objection": "A gate that demands a wave for every subject diff is bureaucracy that breeds its own thieves, and a protected-path label can become a rubber stamp.  The answer: the wave is already the unit of the method, the gate only refuses its absence, and the label is the owner's eyes on the very files that define the gate -- the loop closes nowhere else.  The docs carry the negative procedures (refusal with a reason, appeal as a new wave, private disclosure) so the contour has exits, not walls.",
+  "refuted_by": "the selftest passes a subject diff without a wave or a protected diff without the label; the map goes red; a PR that changes lib/ without waves/wave-iNNN.json turns pr-contract red in CI",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "Control proof of 2026-12-21: ./scripts/pr-contract --selftest green on the working tree; the sed that replaced [ -z \"$has_wave\" ] with [ -n \"\" ] turned the selftest red with 'a subject diff without a wave passed'; restored, the selftest is green again.  The gate lives in scripts/ and is covered by the claim the-pr-contract-gate-bites; the mobile half of the findings (the pinned release, the sha256 manifest and the APK-side audit) lands in the yeah-mobile repository as its own claim."
 }
