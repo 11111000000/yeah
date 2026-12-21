@@ -82,6 +82,18 @@ until they do, the merge rules, the journal debts and the masking
 waves stand exactly as `docs/PLAN.md` and `docs/AGENT-SAFETY.md` state
 them.
 
+## The maturity ladder of Contour C
+
+The destination names channels, promotion and revocation; the present
+is one contributor and one phone.  What is on now: the pinned release
+and the sha256 manifest — they guard the one user that exists.  What
+waits for its fact: the testing channel (the first users who ask for
+it), the promotion pipeline (the first mass users), the revocation
+list (the first incident a forward-fix cannot heal).  Until its fact,
+a fixed release heals forward, and `SECURITY.md` is the public
+chronicle — no mechanism is kept alive for a community that has not
+arrived yet.
+
 ## The shadows — born with the contour
 
 The dialectic that produced this document also produced its ten

@@ -1,5 +1,22 @@
 {
   "id": "i201",
   "title": "the maturity ladder: a mechanism arrives with its fact",
-  "intent": "stub"
+  "intent": "The dialectic of 2026-12-21 named the risk the contribution contour carried after its design passes: a plan written for an ecosystem of hundreds taxes the one person on the phone who exists. Wave i201 writes the maturity ladder into the documents: every mechanism of the contour carries the demographic fact or the scar that turns it on -- one contributor now, two or three participants, the first external PR, a weekly flow, the first incident, a second maintainer, mass users of updates. Two standing rules keep the ladder honest: a law is born from a scar or a demographic fact, never from fear (a rule that cites neither gets a sunset date), and a wave that adds a rule names the rule it removes or the human burden it automates (the net growth of laws is zero or less). The queue is measured, not legislated; the checklist thins as its items become deterministic checks; Contour C turns on the pin and the manifest now and waits for its facts for channels, promotion and revocation -- a fixed release heals forward.",
+  "touches": [
+    "docs/CONTRIBUTING.md",
+    "docs/PR-VERIFICATION.md",
+    "docs/SECURITY-CHECKLIST.md",
+    "docs/MOBILE-CONTRIBUTION-ARCHITECTURE.md",
+    "waves/wave-i201.json"
+  ],
+  "checks": [
+    "./scripts/dev gate-fast",
+    "./scripts/dev map"
+  ],
+  "claims": [],
+  "objection": "A ladder of triggers can become a plan that never commits: 'not yet' is a comfortable answer to everything, and a document full of future facts can excuse a present that builds nothing.  The answer: the triggers are events, not moods -- the second participant, the first external PR, the weekly flow and the first incident happen to the project, they are not decisions it postpones; and the present rung is not empty: the wave, the control, the PR contract and the pinned update carry the one contributor that exists today.  The ladder also risks breaking its own rule by adding a meta-law; it does not: the ladder adds no gate, no check and no quota -- it states when a future rule becomes legitimate, so the net growth of laws is zero.",
+  "refuted_by": "a document that legislates a mechanism ahead of its fact (a queue rule with no queue, a two-person rule with one maintainer, a channel system with one user), or a rule with no scar, no demographic fact and no sunset date",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "Docs-only wave of the maturity ladder: no claims, no code, no new gate.  The wave follows its own rule: it removes no law because it adds none -- it only names the fact at which each future law becomes legitimate.  The immediate queue it leaves behind: i202 (pr-contract v2, minimal: secret scan, whitespace, budget as a warning) and i204 (the mobile update: pinned release + sha256 manifest), everything else waiting on its trigger."
 }

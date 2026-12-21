@@ -64,6 +64,31 @@ A first PR gets the full human review; a history of green waves earns
 lighter checks.  Nobody is born trusted, nobody stays trusted on
 reputation alone — the accumulated evidence decides.
 
+## The maturity ladder — a mechanism arrives with its fact
+
+The contour above is the destination, not the present.  A rule that
+outlives the community it serves is a tax paid by people who do not
+exist; a rule introduced before its fact solves an imagined problem
+and creates a real one: maintenance.  The ladder names the fact that
+turns each mechanism on — no dates, no wishes, only events.
+
+| Fact | The minimum it turns on | What stays off |
+|---|---|---|
+| One contributor (today) | the wave, the control, the PR template, the checklist, `pr-contract` | review queues, SLA, the reviewer agent, CLA, the two-person rule |
+| Two or three participants | `CONTRIBUTORS.md` by wave, a mentor for a first PR, a trail of green waves, sampling reads of each other's PRs | formal roles, WIP limits, auto-merge of another's PR |
+| The first external PR | the full human review of that PR, the DCO line | branch protection, bots, required checks for everyone |
+| A weekly flow of PRs | branch protection and required checks, review sampling by rule, review metrics from `journal-query` | the reviewer agent while a person still keeps up |
+| The first incident or missed canary | a checklist item born from the scar, a deterministic check where one is possible, a blameless review | new laws "just in case" |
+| A second maintainer | a second CODEOWNER, the two-person rule for protected paths | — |
+| Mass users of updates | promotion: the full gate, the tag; forward-fix; `SECURITY.md` as the public chronicle | soak dashboards, telemetry |
+
+Two standing rules keep the ladder honest:
+
+1. **A law is born from a scar or a demographic fact, never from
+   fear.**  A rule that cites neither gets a sunset date.
+2. **A wave that adds a rule names the rule it removes or the human
+   burden it automates.**  The net growth of laws is zero or less.
+
 ## The person signs
 
 The PR template carries a DCO line.  The agent prepares the work; the
