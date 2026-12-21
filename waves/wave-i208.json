@@ -1,0 +1,18 @@
+{
+  "id": "i208",
+  "title": "the claim budget of the map is the project's own line: 80",
+  "intent": "The owner moved the budget of the active map from the tool to the project (az, 2026-12-21, in session: «это должно настраиваться в проектах, а не в math-coding'е самом — не нужно пересобирать» and «увеличь бюджет до 80»). mathc 7.4.6 reads the optional claim_budget field of spec.json; this wave names the line of this repository: 80. The tree carried 66 active claims on 2026-12-21 — each with a control that bites, none of them naming one change — and the map answered unknown on the budget of the tool's default (60) on every run since the waves i199, i203 and i206. The raise is recorded in the constitution, where the owner reviews it, and no rebuild of the tool is needed for the next one.",
+  "touches": [
+    "spec.json",
+    "waves/wave-i208.json"
+  ],
+  "checks": [
+    "./scripts/dev map"
+  ],
+  "claims": [],
+  "objection": "A budget named by the project can silence the split hint forever: the number 80 lives beside the claims it binds, in the file the owner reviews, instead of hiding in the binary of the tool; high-risk open claims stay loud at any size, and the map still names the line when a change crosses it.",
+  "refuted_by": "the map answers unknown on the claim budget again, or mathc rejects the claim_budget field of this spec",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "Constitution wave: spec.json is a protected path, and the change rides the owner's instruction of 2026-12-21. The tool side (the optional field, the default of 60, the ADR) is mathc 7.4.6 of the math-coding repository: docs/decisions/2026-12-21-claim-budget-per-project.md. The v0.48 mobile page rides the same branch and the same gate."
+}
