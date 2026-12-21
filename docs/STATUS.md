@@ -1231,6 +1231,23 @@ list:
   `./scripts/dev check tests/checks/check-a-survived-stall-names-its-duration-in-the-journal.el`
   (green in 1.9 s; the control that zeroes the gap turns it red with
   no record; the unit suite of the file is 8 of 8).
+- The heartbeat says nothing across a hidden frame (wave i199): the
+  beat that sees an iconified frame forgets the baseline, the first
+  beat after the return clears the suspension without a record, and a
+  real block of a visible frame is named again from the new baseline --
+  the phone wrote hours of stall on every return to the app, because
+  the OS hides the frame before it suspends the process, and the gap
+  the thaw measured was background time.  The opened agent is a whole
+  screen: the switches of the phone open the session sidebar beside
+  the transcript and the composer under it, and the cursor -- the
+  window the keyboard follows -- waits in the input, resumed sessions
+  included.  Measured 2026-12-21:
+  `./scripts/dev check tests/checks/check-a-hidden-frame-names-no-stall.el`
+  (green in 4.4 s; the control that makes the frame never iconified
+  turns it red) and
+  `./scripts/dev check tests/checks/check-the-opened-agent-shows-the-sidebar-and-the-composer.el`
+  (green in 0.45 s; the seds that delete the sidebar call or nil the
+  always switch turn it red); the unit suite of the file is 10 of 10.
 - The model reads the flight recorder itself: the tools
   `debug_recorder' and `debug_traces' (wave i94) arm the recorder and
   return its report without a question, and the report travels as one

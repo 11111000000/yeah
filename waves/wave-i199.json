@@ -1,0 +1,32 @@
+{
+  "id": "wave-i199",
+  "title": "the heartbeat skips the suspended frame; the opened agent is a whole screen",
+  "intent": "The walk of 2026-12-21 on the phone carried two defects.  First, the journal filled with `main-thread-stall' records of hours: the heartbeat of wave i93 measures the gap between two fires of the refresh timer, and on Android the gap across a backgrounded app is the OS suspending the process -- the OS hides the frame (`onStop' iconifies it, the port delivers ICONIFY) before it freezes it, so the fire that follows the thaw named background time a stall of a thread nobody was looking at.  Second, the tap on «Открыть агента» opened one pane and stranded the rest: no session list, no input field, the cursor nowhere a word could go.  The wave teaches the heartbeat to say nothing across a hidden frame (the beat that sees an iconified frame forgets the baseline; the first beat after the return clears the suspension and restarts it without a record; a real block of a visible frame is named again), and gives the open of an agent two switches the phone sets: the sidebar of sessions beside the transcript and the composer under it, with the cursor -- the window the phone's keyboard follows -- in the input.",
+  "touches": [
+    "lib/yeah-product.el",
+    "lib/yeah-sidebar.el",
+    "spec.json",
+    "tests/unit/test-yeah-product.el",
+    "tests/checks/check-a-hidden-frame-names-no-stall.el",
+    "tests/checks/check-the-opened-agent-shows-the-sidebar-and-the-composer.el",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "waves/wave-i199.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-a-hidden-frame-names-no-stall.el",
+    "./scripts/dev check tests/checks/check-the-opened-agent-shows-the-sidebar-and-the-composer.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [
+    "a-hidden-frame-names-no-stall",
+    "the-opened-agent-shows-the-sidebar",
+    "the-opened-agent-opens-with-the-cursor-in-the-composer"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the beat reads `frame-visible-p' of the selected frame, and a desktop can hold many frames.  The answer: the phone holds one, the desktop minimizes the same way, and the beat belongs to the frame the person looks at -- a frame hidden while another frame is worked in writes no stall, and that silence is background there too.  The second objection: a freeze that starts in the half second between the last visible beat and the iconify is still named a stall.  The answer: the window is small, the beat fires five times a second after the hide, and the freeze report prefers a number over silence -- unknown is not pass, but a witness that says nothing for a whole background hour is the defect this wave closes.  The third objection: composing on every open fights the decision that a resumed session opens the transcript.  The answer: the switch is opt-in (`yeah-product-compose-on-open-always'), the desktop default stays reading, and the person who taps «Открыть агента» came to speak -- an explicit intent to speak outranks the reading default.",
+  "refuted_by": "a silence the frame spent iconified writes a stall record, or the return starts a stall from the background silence, or a real block of a visible frame stops writing; or an open with the switches leaves the sidebar unlisted, the composer unopened, or the cursor outside the composer",
+  "note": "Measurements (2026-12-21).  The hidden-frame check: green in 4.4 s -- a real session buffer, a silence across an iconified frame writes nothing, the return clears the suspension without a record, a real one-second block of the visible frame writes exactly one record of 1100 ms in the honest range.  The open check: green in 0.45 s -- a resumed session on disk, the two switches set, the sidebar window lists the opened session, the transcript holds the main window, the composer of the session shows in the bottom window, and the selected window is the composer's.  The unit suite of the file: 10 of 10 green; byte-compilation clean.  The controls bite: the sed that makes the frame never iconified turns the hidden-frame check red («a silence across a hidden frame wrote a stall»), the sed that deletes the sidebar call turns the open check red, and the sed that nils the always switch turns it red again (the composer of the session goes missing).",
+  "made_by": "codex"
+}
