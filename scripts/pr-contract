@@ -15,6 +15,11 @@
 #    the constitution is itself part of the surface it guards, and only
 #    the eyes of the owner close that loop.
 #
+# 3. A diff that adds a secret or trailing whitespace fails: both are
+#    arithmetic, not judgment.  A diff above the readable budget warns
+#    and passes -- the budget is a norm the pre-flight teaches, not a
+#    law the gate polices (the maturity ladder, wave i201).
+#
 # Usage:
 #   scripts/pr-contract BASE HEAD [LABEL ...]   judge a diff of this repo
 #   scripts/pr-contract --selftest             fixture diffs, both verdicts
@@ -25,6 +30,7 @@ set -u
 subject_re='^(lib/|tests/|scripts/|plugin/|bench/|spec\.json)'
 protected_re='^(spec\.json|AGENTS\.md|SECURITY\.md|\.github/|docs/CONTRIBUTING\.md|docs/PR-VERIFICATION\.md|docs/MOBILE-CONTRIBUTION-ARCHITECTURE\.md|docs/SECURITY-CHECKLIST\.md)'
 wave_re='^waves/wave-i[0-9]+\.json$'
+secret_re='(ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|xox[bap]-[A-Za-z0-9-]{10,}'
 
 die() { echo "pr-contract: $*" >&2; exit 2; }
 
@@ -36,6 +42,7 @@ judge() {
   local labels="$*"
   local range="$base...$head"
   local changed added subject protected has_wave fail=0
+  local secrets ws lines files f
   changed=$(git -C "$repo" diff --name-only "$range" 2>/dev/null) \
     || die "cannot diff $range in $repo"
   [ -z "$changed" ] && { echo "pr-contract: no changes"; exit 0; }
@@ -57,6 +64,35 @@ judge() {
         fail=1
         ;;
     esac
+  fi
+  # 3a. Secrets: arithmetic, not judgment -- and the match is never
+  # echoed, only the file that carries it.
+  secrets=""
+  while IFS= read -r f; do
+    [ -z "$f" ] && continue
+    if git -C "$repo" diff "$range" -- "$f" 2>/dev/null \
+         | grep '^[+]' | grep -qE "$secret_re"; then
+      secrets="$secrets $f"
+    fi
+  done <<< "$changed"
+  if [ -n "$secrets" ]; then
+    echo "pr-contract: the diff adds what looks like a secret (the pattern is never printed):" >&2
+    printf '  %s\n' $secrets >&2
+    fail=1
+  fi
+  # 3b. Trailing whitespace: the standard hygiene of the diff itself.
+  ws=$(git -C "$repo" diff --check "$range" 2>/dev/null)
+  if [ -n "$ws" ]; then
+    echo "pr-contract: the diff adds trailing whitespace:" >&2
+    printf '%s\n' "$ws" | head -5 >&2
+    fail=1
+  fi
+  # 3c. The readable budget warns and passes: a norm, not a law.
+  lines=$(git -C "$repo" diff --numstat "$range" 2>/dev/null \
+            | awk '{a+=$1; d+=$2} END {print a+0+d+0}')
+  files=$(printf '%s\n' "$changed" | grep -c .)
+  if [ "$lines" -gt 400 ] || [ "$files" -gt 10 ]; then
+    echo "pr-contract: warning: the diff is large ($lines lines, $files files) -- consider stacked waves, each green on its own" >&2
   fi
   [ "$fail" -eq 0 ] && echo "pr-contract: the contract holds"
   exit "$fail"
@@ -88,17 +124,40 @@ selftest() {
   if ! "$0" --in "$tmp" "$base" HEAD >/dev/null 2>&1; then
     echo "selftest: a subject diff with a wave failed" >&2; exit 1
   fi
-  # 3. a protected path without the label fails.
+  # 3. a secret fails, and the gate never prints it.
+  echo '(setq key "ghp_012345678901234567890123456789012345")' > "$tmp/lib/secret.el"
+  git -C "$tmp" add -A && git -C "$tmp" commit -qm secret
+  if "$0" --in "$tmp" "$base" HEAD >/tmp/pr-contract-selftest.out 2>&1; then
+    echo "selftest: a diff with a secret passed" >&2; exit 1
+  fi
+  if grep -q 'ghp_' /tmp/pr-contract-selftest.out; then
+    echo "selftest: the gate printed the secret it found" >&2; exit 1
+  fi
+  # 4. trailing whitespace fails.
+  rm "$tmp/lib/secret.el"
+  printf '(provide "ws") \n' > "$tmp/lib/ws.el"
+  git -C "$tmp" add -A && git -C "$tmp" commit -qm whitespace
+  if "$0" --in "$tmp" "$base" HEAD >/dev/null 2>&1; then
+    echo "selftest: a diff with trailing whitespace passed" >&2; exit 1
+  fi
+  # 5. a large diff warns and passes: the budget is a norm.
+  rm "$tmp/lib/ws.el"
+  seq 1 450 | sed 's/^/;; line /' > "$tmp/lib/big.el"
+  git -C "$tmp" add -A && git -C "$tmp" commit -qm large
+  if ! "$0" --in "$tmp" "$base" HEAD >/dev/null 2>&1; then
+    echo "selftest: a merely large diff failed" >&2; exit 1
+  fi
+  # 6. a protected path without the label fails.
   echo "rule" >> "$tmp/docs/CONTRIBUTING.md"
   git -C "$tmp" add -A && git -C "$tmp" commit -qm protected-no-label
   if "$0" --in "$tmp" "$base" HEAD >/dev/null 2>&1; then
     echo "selftest: a protected diff without owner-reviewed passed" >&2; exit 1
   fi
-  # 4. the label is the owner's eyes on the constitution.
+  # 7. the label is the owner's eyes on the constitution.
   if ! "$0" --in "$tmp" "$base" HEAD owner-reviewed >/dev/null 2>&1; then
     echo "selftest: a protected diff with owner-reviewed failed" >&2; exit 1
   fi
-  # 5. an empty diff holds.
+  # 8. an empty diff holds.
   if ! "$0" --in "$tmp" "$base" "$base" >/dev/null 2>&1; then
     echo "selftest: an empty diff failed" >&2; exit 1
   fi

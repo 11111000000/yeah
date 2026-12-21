@@ -1,0 +1,25 @@
+{
+  "id": "i202",
+  "title": "pr-contract v2: the arithmetic of secrets, whitespace and size",
+  "intent": "The minimal queue of the maturity ladder named the next mechanism for the one contributor that exists: the arithmetic of the diff itself.  Wave i202 extends scripts/pr-contract with three rules that cost no judgment: a diff that adds what looks like a secret fails (the pattern is never echoed -- only the file that carries it), a diff that adds trailing whitespace fails (the standard hygiene of the diff itself), and a diff above the readable budget warns and passes -- the budget is a norm the pre-flight teaches, not a law the gate polices, exactly as the ladder of wave i201 prescribes.  The selftest carries a fixture for every verdict of every rule: the secret diff fails without printing the secret, the whitespace diff fails, the 450-line diff passes with a warning, and the wave and label rules of wave i200 still bite.",
+  "touches": [
+    "scripts/pr-contract",
+    "docs/PR-VERIFICATION.md",
+    "spec.json",
+    "waves/wave-i202.json"
+  ],
+  "checks": [
+    "./scripts/pr-contract --selftest",
+    "./scripts/dev check tests/checks/check-every-control-reaches-its-subject.el",
+    "./scripts/dev gate-fast --limit 900",
+    "./scripts/dev map"
+  ],
+  "claims": [
+    "the-pr-contract-v2-bites"
+  ],
+  "objection": "A secret pattern is a blacklist, and blacklists age: a provider prefix the regex never met passes the gate as clean.  The answer is honest scope: the rule is arithmetic for the prefixes the world uses today, not a promise of coverage; the claim says the gate fails a diff that adds a secret, and the falsifier names the patterns the selftest plants.  The budget-warning is the second objection -- a warning can be ignored -- but a law here would be a rule without its fact: the one contributor's own diffs are large by design (spec.json, the wave), and the ladder keeps the budget a norm until the flow of PRs makes it a scar.",
+  "refuted_by": "the selftest passes a secret or trailing-whitespace diff, fails a merely large diff, or prints the secret it found; the sed that empties the secret rule turns the selftest red; the map goes red",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "Control proof of 2026-12-21: ./scripts/pr-contract --selftest green on the working tree with fixtures for all eight verdicts; the sed that replaced [ -n \"$secrets\" ] with [ -n \"\" ] turned the selftest red with 'a diff with a secret passed'; restored, the selftest is green and check-every-control-reaches-its-subject answers 175 controls, every one reaching its subject.  The gate follows its own maturity ladder: the secret and whitespace rules are arithmetic (fail closed), the budget is a norm (warn, pass), and no rule was added without naming the mechanism it keeps out -- a taxonomy of obfuscation that stays unborn."
+}

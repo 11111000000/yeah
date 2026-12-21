@@ -8,7 +8,7 @@
 
 | Gate | What it proves |
 |---|---|
-| `pr-contract` | the wave is present and allocated; protected paths carry the owner's label |
+| `pr-contract` | the wave is present and allocated; protected paths carry the owner's label; the diff carries no secret and no trailing whitespace; a large diff warns |
 | `mathc-gate` | the map of the claims — unknown is not pass |
 | `elisp` (29.4, 30.2) | byte-compilation without warnings, the unit tests, relint |
 | `plugin` | typecheck and tests when `plugin/` changes |
