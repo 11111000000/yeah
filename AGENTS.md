@@ -405,10 +405,12 @@ Verbs: mathc help mathc init mathc goal mathc add mathc run mathc map mathc next
   (with the older session reviews): the review of the live session
   «Проанализируй Этот проект»: the same task died of context overflow on
   2026-11-30 and completed on 2026-12-03 on the code of the waves 151–157.
-- Every session review, incident report, gap analysis and quality plan in
-  `docs/` is **a reading of a past tree**: it describes the kernel as it
-  stood on the date in its title, not the current version. The defects it
-  names may have been repaired by later waves (§17.1 carries the
+- Every session review, incident report, gap analysis and quality plan is
+  **a reading of a past tree** and lives in `docs/archive/` — a new one
+  is written there directly, not in `docs/`. It describes the kernel as
+  it stood on the date in its title, not the current version. The
+  defects it names may have been repaired by later waves (the archived
+  ledger `docs/archive/plan-2026-12-21.md` §17.1 carries the
   «Repaired on…» marks) or replaced by new ones; before treating any of
   them as open work, check the current `docs/STATUS.md` and
   `./scripts/dev map`, and never copy a defect from an old reading into a

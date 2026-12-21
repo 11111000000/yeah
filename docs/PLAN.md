@@ -97,21 +97,27 @@ The plan documents that had been executed or superseded moved to
 - `docs/archive/REVIEW-2026-11-15.md` and
   `docs/archive/SESSION-REVIEW-2026-12-03.md` …
   `docs/archive/SESSION-REVIEW-2026-12-11.md` — the session reviews of
-  November and early December: readings of past trees.  The fresh review
-  (`docs/SESSION-REVIEW-2026-12-19.md`) stays in `docs/`.
+  November and early December, and the fresh review of 2026-12-19
+  (archived the day its live findings were distilled into §17.1):
+  every session review now lives in `docs/archive/`.
 - `docs/archive/TRANSPORT-INCIDENT-2026-12-08.md` …
   `docs/archive/PLATFORM-SLICES.md` — the older incident reports
-  (the two transport incidents), the research analyses of the external
+  (the two transport incidents and the churn incident of 2026-12-19),
+  the research analyses of the external
   harnesses (`EMACS-AGENTS-*`), the context-window report on a past
   revision, and the two proposals that their waves executed
-  (`SERVICE-STOP-VS-CLIENTS`, `PLATFORM-SLICES`).  The fresh incident
-  (`docs/SERVICE-CHURN-INCIDENT-2026-12-19.md`) and the evidence note the
-  open work still reads (`docs/UNPROVEN-IDS-2026-12-15.md`) stay in
-  `docs/`.
+  (`SERVICE-STOP-VS-CLIENTS`, `PLATFORM-SLICES`).  The evidence note
+  `docs/archive/UNPROVEN-IDS-2026-12-15.md` moved beside them: its
+  kernel recommendations are implemented (the client id rides the kernel
+  record since the decision of 2026-12-17) or deferred by the owner
+  (§17.2).
 
-The fresh review, the fresh incident and the notes the open work still
-reads stay in `docs/`; they are readings or records, not plans, and the
-entry point (`AGENTS.md`) carries the rule of how to read them.
+Every reading of a past tree — session review, incident report, gap
+analysis, quality plan — lives in `docs/archive/`, and a new one lands
+there directly: it is history the moment it is written, and the entry
+point (`AGENTS.md`) carries the rule of how to read it.  The live
+numbers are `docs/STATUS.md`; the live runs are
+`docs/LIVE-EVIDENCE.md`.
 
 ## 11. Continuous quality and 1.0 release gates
 
@@ -193,7 +199,11 @@ What is genuinely open today, each with its evidence:
    per-agent client id stops at the kernel record — the pass-through in
    `plugin/yeah-provider` is the open remainder.  The reading with the
    evidence of every gap is `docs/archive/PASEO-INTEGRATION-PLAN.md`; the
-   live state is `docs/PASEO-INTEGRATION.md`.
+   live state is `docs/PASEO-INTEGRATION.md`.  The process of the
+   server outlives the agent as well: nothing closes the pipe of the
+   server when the session of the agent is over (the spin itself was
+   repaired by wave 149), so a client that leaves its pipe open leaves
+   an Emacs process behind.
 5. **The margin of the freeze on a large read.**  The kernel repairs of
    December (waves i86–i89) hold; what stays open is the live redisplay
    measurement (a screen is owed to it), the incremental projection, and
@@ -222,10 +232,56 @@ What is genuinely open today, each with its evidence:
     the demo script reads its tools from the one chain, or the owner
     decides how the missing-instrument promise is measured on a host whose
     real home carries the instrument.
-11. **The thinking delta stream.**  The state of the thinking travels
-    (wave i69) and the excerpts travel whole (wave i23); the delta stream
-    of the words as they are produced stays open, bounded by the shapes of
-    gptel.
+11. **The map under parallel workers flaps.**  Three runs of
+    `gate-fast` on 2026-12-19 (06:13–06:18 UTC) answered
+    `every-control-reaches-its-subject: refuted`, while the same check
+    on the same tree and in the `git archive` copy answered 0, and a
+    full run with `MATHC_WORKERS=1` (373 s) answered green with a
+    control that bit.  The flap repeated on 2026-12-21: one gate
+    answered 3 on the map step, the next answered 0, and three later
+    runs (gate and map, on the branch and on the clean `main`)
+    answered 3 again on the same claims — the verdict of the map is
+    not stable, and the budget line names the same six claims every
+    time.  The mechanism is a hypothesis (the controls of parallel claims
+    break the shared checkout of the copy), not a measurement.  The
+    choice — `MATHC_WORKERS=1` in the rituals of this host, or the
+    isolation of the copies in mathc — is the owner's (§17.2).  The
+    reading is `docs/archive/SESSION-REVIEW-2026-12-19.md` §8.
+12. **The allocator of the waves does not see branch names.**  The
+    collision of 183/184 on 2026-12-19 happened because `wave-next`
+    counts the waves of the working tree and the wave stubs, not the
+    names of the local branches; the renumbering and the fix commit
+    `535aa2a` restored the wave file that a rebase had deleted.  The
+    candidate: scan the names of the local branches too.  The reading
+    is `docs/archive/SERVICE-CHURN-INCIDENT-2026-12-19.md` §4.
+13. **The socket check of the plugin is broken on `main`.**
+    `tests/checks/check-the-plugin-talks-to-the-core-over-the-socket.sh`
+    builds a launch without `accounts`, and `launchEnv` falls on
+    `accounts.map`; the claim behind it is archived, so the gate does
+    not hold the check.  The repair is a wave of its own.  The reading
+    is the same incident §4.
+14. **The memory of a long-lived service.**  The service that served
+    the long session-6 grew to 4.6 GB RSS (56 percent of the RAM of
+    the host, measured `ps -eo pid,rss` on 2026-12-19 11:31 UTC) and
+    was killed by memory together with a gate.  A budget of the memory
+    of the service is the open candidate.  The reading is the same
+    incident §4.
+15. **The margins of the fourth «Познай себя».**  From the reading of
+    `docs/archive/SESSION-REVIEW-2026-12-19.md`: a stray token resets
+    without a trace for the model (the person sees no stray, and the
+    model never learns its token died — §3.5); the kernel stamp of a
+    running core can disagree with the HEAD of the checkout it serves
+    (`237914a` against `630de5a`, §3.7); a handoff refused by the
+    validator at a spent budget has no corrective retry (§5); the
+    drought-nudge comes late and the plan «исследуй всё → пиши всё»
+    loses to the output budget (§6); the static input of a real
+    self-session holds about 25k tokens per read-only request
+    (2 957 888 cached over 79 requests, `journal-query`, 2026-12-19 —
+    the waves 153/155/156 dieted the bench session to 4 138 static
+    tokens, and the real session still pays twenty-five thousand); and
+    the procedural guard — the gate before `main` and the quiescence
+    of the live journals before the install — is a ritual the session
+    of 2026-12-19 skipped once, and a red check landed in `main`.
 
 ### 17.2 The decisions of the owner
 
@@ -263,6 +319,11 @@ Open today:
   `site/assets/og.png`; the stability of `paseo logs` after a restart of
   the daemon (the recommendation 4 of the transport incident of
   2026-12-14).
+- the map under parallel workers: `MATHC_WORKERS=1` in the rituals of
+  this host, or the isolation of the copies in mathc — the flap is
+  measured (three refuted runs of 2026-12-19; on 2026-12-21 the map
+  answered unknown, then green, then unknown three times on the same
+  claims), the mechanism is not (§17.1 item 11).
 
 The decisions already taken, in one paragraph each, so that nobody has to
 excavate them from the archive to know they exist:
