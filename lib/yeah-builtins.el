@@ -47,11 +47,15 @@ Bound by `yeah-turn' at dispatch from the turn, read here and never
 set: a call that repeats a failed call byte for byte cannot settle,
 and the refusal names the road instead of the same error again.")
 
-(defconst yeah-handoff--dump-directory "/tmp"
+(defconst yeah-handoff--dump-directory
+  (file-name-as-directory temporary-file-directory)
   "Where the kernel saves an oversized handoff field for the model.
 The dump is the kernel's own action: the model passes the path with a
 two-line summary instead of the content, and the next micro-run reads
-the file the kernel is known to have written.")
+the file the kernel is known to have written.  The directory is
+`temporary-file-directory', not a hard /tmp: the phone has no /tmp
+of its own (the live report of 2026-12-22 04:41), and a dump that
+cannot be written is a handoff that loses its field.")
 
 (defconst yeah-handoff--pointer-limit 300
   "The characters the kernel's state pointer may carry.
