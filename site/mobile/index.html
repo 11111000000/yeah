@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Yeah Mobile — Emacs 31.1 for Android</title>
-<meta name="description" content="Yeah Mobile: GNU Emacs 31.1 for Android with the Yeah agent, TLS and text shaping in one signed APK. Download v0.41, install steps and the build journal.">
+<meta name="description" content="Yeah Mobile: GNU Emacs 31.1 for Android with the Yeah agent, TLS and text shaping in one signed APK. Download v0.43, install steps and the build journal.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#d9d9d9">
 <meta property="og:type" content="website">
@@ -140,7 +140,7 @@
       <span class="header-line__left">
         <span class="header-line__item">Yeah Mobile</span>
         <span class="header-line__sep" aria-hidden="true">·</span>
-        <span class="header-line__item">v0.41</span>
+        <span class="header-line__item">v0.43</span>
       </span>
       <span class="header-line__right">
         <span class="header-line__item">arm64 · org.yeah.mobile</span>
@@ -164,20 +164,20 @@
             <img class="mobile-hero__icon" src="icon.png?v=2" alt="The Yeah Mobile application icon: the white Y mark over the brand purple.">
             <div>
               <h1 id="mobile-title" class="headline">Yeah Mobile</h1>
-              <p class="mobile-hero__sub">GNU Emacs 31.1 for Android · v0.41 · arm64</p>
+              <p class="mobile-hero__sub">GNU Emacs 31.1 for Android · v0.43 · arm64</p>
             </div>
           </div>
 
-          <a class="dl-button" href="https://github.com/11111000000/yeah-mobile/releases/download/v0.41/yeah-mobile-v0.41-arm64.apk">
+          <a class="dl-button" href="https://github.com/11111000000/yeah-mobile/releases/download/v0.43/yeah-mobile-v0.43-arm64.apk">
             <img class="dl-button__icon" src="icon.png?v=2" alt="">
             <span class="dl-button__text">
               <span class="dl-button__title">Download for Android</span>
-              <span class="dl-button__meta">v0.41 · arm64 · 64 MB · signed APK</span>
+              <span class="dl-button__meta">v0.43 · arm64 · 63 MB · signed APK</span>
             </span>
             <span class="dl-button__mx" aria-hidden="true">M-x yeah-download</span>
           </a>
 
-          <p class="mobile-sha">sha256 <code>4aabad7f13bbaa763135a457c37921b3717838f36bd4d84e317588e0f58989a9</code></p>
+          <p class="mobile-sha">sha256 <code>26c624e464463f2054256a512e6874b98168145e5e22954f5210870d305bc64c</code></p>
 
           <p class="lead lead--wide">
             A private distribution for Android, in three layers: a Unix
@@ -215,6 +215,22 @@
         <div class="window__body">
           <p class="comment">;; The journal of builds: what changed and why.</p>
           <h2 id="changelog-title" class="headline">The journal of builds</h2>
+
+          <p class="paper__meta"><strong>v0.43</strong> — 2026-12-21</p>
+          <ul>
+            <li>The native tool bar is back at the bottom: the regression was the v0.37 style pass that re-derived the tool bar window on every theme change (`modify-frame-parameters` of `tool-bar-position` after the bar was mapped) — the port dropped the window and never rebuilt it, while the doctor kept reporting «mode on, 7 items, icons resolve». Now the map and the position are set once before `tool-bar-mode` turns on, and a style pass paints the face and nothing else.</li>
+            <li>The header strip stays for the agent screen and the other screens — it complements the bar, it does not replace it.</li>
+            <li>The build gate holds the tool bar: the user-paths walk now checks the map items and that a style pass never moves the bar, so the v0.37 regression cannot return silently.</li>
+            <li>Installs as a regular update over v0.41 — the key and the sessions stay.</li>
+          </ul>
+
+          <p class="paper__meta"><strong>v0.42</strong> — 2026-12-21</p>
+          <ul>
+            <li>The button strip lives in the header line of every screen now — Агент · Сессии · Ввод · Меню · Назад · Сплэш, always at the top: the header line is the one thing this port renders reliably («← Назад» appeared there), while the native tool bar and a side-window panel both stayed invisible.</li>
+            <li>The bottom «← Назад» duplicate in the provider wizard is gone: the header road home is the one road.</li>
+            <li>«?» inside the agent opens a tappable menu (Спросить, Ввод, Правка, Стоп, Просмотр, Прочее) instead of the transient that errored on the phone — every journal command is one tap now.</li>
+            <li>Installs as a regular update over v0.41 — the key and the sessions stay.</li>
+          </ul>
 
           <p class="paper__meta"><strong>v0.41</strong> — 2026-12-21</p>
           <ul>
