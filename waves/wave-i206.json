@@ -1,0 +1,25 @@
+{
+  "id": "i206",
+  "title": "the phone chords survive the Russian layout and C-SPC fires once",
+  "intent": "The walk of 2026-12-21 on the phone with a physical keyboard and the Russian layout of Samsung named two defects. First: every modifier combination died, because the port takes the letter from the layout (EmacsWindow.getEventUnicodeChar) and Ctrl attaches to the Cyrillic letter (C-с) that no keymap binds -- the same death on the on-screen keyboard, where the committed Cyrillic letter meets the Ctrl of the modifier bar. Second: C-SPC turned the selection on and off at once, because EmacsView.onKeyPreIme relayed both the press and the release into onKeyDown, so Emacs saw two set-mark-commands per press and the second consecutive one deactivated the mark (lisp/simple.el:7466, \"Mark deactivated\"). Wave i206 lands the answer in yeah-mobile (branch fix/mobile-keyboard-chords, e13cc6c9): yeah-touch translates every ЙЦУКЕН chord to the Latin key of the same physical position in input-decode-map (32 keys x 7 prefixes C-/M-/C-M-/A-/C-A-/s-/H-; a plain Cyrillic letter carries no modifier bits and stays text), and the Java patch relays ACTION_DOWN only (marker yeah-mobile-keypreime-down). The honest limit stays on the record: no public API lets a regular app switch the system layout on focus -- after the translation that switch is unnecessary, because the chords work in both layouts.",
+  "touches": [
+    "yeah-mobile: payload/yeah-mobile/yeah/yeah-touch.el",
+    "yeah-mobile: tests/check-chord-translation.el",
+    "yeah-mobile: scripts/build-yeah-mobile.sh",
+    "yeah-mobile: patches/EmacsApplication-bootstrap.patch",
+    "yeah-mobile: docs/emacs-android-ui.md",
+    "site/mobile/index.html"
+  ],
+  "checks": [
+    "emacs -Q --batch -L payload/yeah-mobile/yeah -l tests/check-chord-translation.el",
+    "the yeah-mobile build gate runs the same check as its step 4.6",
+    "./scripts/dev gate-fast",
+    "./scripts/dev map"
+  ],
+  "claims": [],
+  "objection": "The translation table is a per-layout hack, and a second layout would need another table; swallowing the C-SPC release disables the double-C-SPC toggle-off gesture. The answer: the table is data, not logic -- a new layout is one defconst; the toggle-off stays reachable through C-g, and set-mark working at all beats a gesture the user could not use anyway (the mark turned off the moment the key went up). The second objection: the mobile work does not touch this repository's subject, so why is it a wave here. The answer: the wave is the unit of recorded work, the mobile releases ride this repository's site and journal, and the parent record is where the next reader looks first.",
+  "refuted_by": "tests/check-chord-translation.el exits 1 (a chord decodes wrong, plain text is translated, or the control fails to fail), or the built APK answers one C-SPC press-release on the phone with \"Mark set\" and then \"Mark deactivated\"",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "Evidence of 2026-12-21: the check answers \"OK: 224 chords decode positionally, plain text stays text, the control bites\" (emacs 30.2, batch); the control breaks the subject (the C- prefix removed) and the same assertion turns red, so the check can fail. The full patch (bootstrap + keypreime-down, 6 diff sections) applies on a pristine emacs-31.1 tree by the build's own reset-and-apply procedure, verified by hand in the shared build tree. The C-SPC double-delivery exists in upstream master java/org/gnu/emacs/EmacsView.java -- a bug report is owed to the tracker. The APK release carrying the fix is yeah-mobile v0.44; the mobile page of the site carries the same release."
+}
