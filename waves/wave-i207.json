@@ -1,0 +1,23 @@
+{
+  "id": "i207",
+  "title": "each paper is a page; the journal tab leads to the index of issues",
+  "intent": "Wave i205 drew the journal as one page with the papers stacked in it; the owner named the defect: a post is a separate page, and the tab of the journal leads to a list of all posts from which the reader opens each one. Wave i207 splits the journal into three pages: the index (journal/) keeps the masthead, the editorial policy and the issue cards, and each card opens its paper in its own directory (journal/paper-1/, journal/paper-2/). A paper page carries the whole frame -- the menu bar, the tab bar with *journal* selected, the header line, the mode line and the echo area -- and the tab line of the paper names its sections with the way back first: the back tab is a plain link to the index, because the index is a page now, and the browser turns the page the way it does for the site tabs. The dynamic tab line of i207 learns the cross-page root (data-tabline-root=\"..\"): a root that is not an anchor builds a tab without data-target, so the click is a navigation, not a scroll. The sitemap gains both paper addresses; the twitter card of a paper page names the paper, not the journal.",
+  "touches": [
+    "site/journal/index.html",
+    "site/journal/paper-1/index.html",
+    "site/journal/paper-2/index.html",
+    "site/script.js",
+    "site/sitemap.xml",
+    "waves/wave-i207.json"
+  ],
+  "checks": [
+    "./scripts/dev gate-fast",
+    "./scripts/dev map"
+  ],
+  "claims": [],
+  "objection": "A page per paper multiplies the places the frame must be drawn correctly, and a broken frame on a paper page is a paper the reader cannot leave. The answer is generation from one source and verification: all three pages validate with an empty tag stack, every asset path is relative and checked (styles, script, favicon, the site tabs, the Buffers menu), and the one-address and faces checks of the site answer green. The dynamic tab line stays opt-in: only a window with data-tabline=sections redraws its strip, and the strip of every other page is untouched.",
+  "refuted_by": "a paper page whose tab bar does not select *journal*, a card that opens an anchor instead of a page, a back tab that scrolls instead of turning the page, a paper section missing from its own tab line, or a page whose HTML does not close",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "Site-only wave on top of i205: no kernel code, no new claims. The static checks that ran green: node --check, the HTML stack walk of all three pages, the asset-path audit, check-site-one-address and check-site-faces. The dormant site-frame claim keeps its parked state: the fifth-page debt is unchanged by this wave."
+}

@@ -327,10 +327,21 @@
     if (!tabLineTabs) { return; }
     if (buffer && buffer.dataset.tabline === "sections") {
       var root = buffer.dataset.tablineRoot || "#top";
-      var rootEl = $(root);
-      var rootBuffer = rootEl && rootEl.dataset.buffer ? rootEl.dataset.buffer : "*scratch*";
       var rootName = buffer.dataset.tablineRootName || "← back";
-      var marks = [tabMarkup(root, rootName, rootBuffer)];
+      var marks = [];
+      if (root.charAt(0) === "#") {
+        /* The way back is a window of this page: the frame owns the
+           scroll, as it does for every tab of the line. */
+        var rootEl = $(root);
+        var rootBuffer = rootEl && rootEl.dataset.buffer ? rootEl.dataset.buffer : "*scratch*";
+        marks.push(tabMarkup(root, rootName, rootBuffer));
+      } else {
+        /* The way back leaves the page: a paper is a page of its own,
+           and the tab that returns to the index is a plain link -- the
+           browser turns the page, the way it does for the site tabs. */
+        marks.push('<a class="tab" role="tab" href="' + root + '" aria-selected="false">' +
+          '<span class="tab__name">' + rootName + "</span></a>");
+      }
       paperHeadings(buffer).forEach(function (heading) {
         marks.push(tabMarkup("#" + heading.id, heading.textContent, buffer.dataset.buffer));
       });
