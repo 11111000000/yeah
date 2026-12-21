@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Yeah Mobile — Emacs 31.1 for Android</title>
-<meta name="description" content="Yeah Mobile: GNU Emacs 31.1 for Android with the Yeah agent, TLS and text shaping in one signed APK. Download v0.44, install steps and the build journal.">
+<meta name="description" content="Yeah Mobile: GNU Emacs 31.1 for Android with the Yeah agent, TLS and text shaping in one signed APK. Download v0.45, install steps and the build journal.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#d9d9d9">
 <meta property="og:type" content="website">
@@ -140,7 +140,7 @@
       <span class="header-line__left">
         <span class="header-line__item">Yeah Mobile</span>
         <span class="header-line__sep" aria-hidden="true">·</span>
-        <span class="header-line__item">v0.44</span>
+        <span class="header-line__item">v0.45</span>
       </span>
       <span class="header-line__right">
         <span class="header-line__item">arm64 · org.yeah.mobile</span>
@@ -164,20 +164,20 @@
             <img class="mobile-hero__icon" src="icon.png?v=2" alt="The Yeah Mobile application icon: the white Y mark over the brand purple.">
             <div>
               <h1 id="mobile-title" class="headline">Yeah Mobile</h1>
-              <p class="mobile-hero__sub">GNU Emacs 31.1 for Android · v0.44 · arm64</p>
+              <p class="mobile-hero__sub">GNU Emacs 31.1 for Android · v0.45 · arm64</p>
             </div>
           </div>
 
-          <a class="dl-button" href="https://github.com/11111000000/yeah-mobile/releases/download/v0.44/yeah-mobile-v0.44-arm64.apk">
+          <a class="dl-button" href="https://github.com/11111000000/yeah-mobile/releases/download/v0.45/yeah-mobile-v0.45-arm64.apk">
             <img class="dl-button__icon" src="icon.png?v=2" alt="">
             <span class="dl-button__text">
               <span class="dl-button__title">Download for Android</span>
-              <span class="dl-button__meta">v0.44 · arm64 · 63 MB · signed APK</span>
+              <span class="dl-button__meta">v0.45 · arm64 · 63 MB · signed APK</span>
             </span>
             <span class="dl-button__mx" aria-hidden="true">M-x yeah-download</span>
           </a>
 
-          <p class="mobile-sha">sha256 <code>e08a02d6058b53bbbc9ab26ff4a63e6e38a67db1ff4dca8fabfb82ac7b3fd07f</code></p>
+          <p class="mobile-sha">sha256 <code>190007a28f397995c66524026e0cf0087df552f5401ff9f8fd634637c6b76379</code></p>
 
           <p class="lead lead--wide">
             A private distribution for Android, in three layers: a Unix
@@ -215,6 +215,13 @@
         <div class="window__body">
           <p class="comment">;; The journal of builds: what changed and why.</p>
           <h2 id="changelog-title" class="headline">The journal of builds</h2>
+
+          <p class="paper__meta"><strong>v0.45</strong> — 2026-12-21</p>
+          <ul>
+            <li>The splash names the Agent beside the build: «Сборка v0.45 · Агент 0.16.0 · Emacs 31.1 …» — the person sees which kernel the payload carries without opening the doctor; the splash gate refuses a build whose version.el lost the agent stamp or whose splash stopped rendering it.</li>
+            <li>Updates work again: the payload manifest matches the files it lists — v0.41–v0.44 shipped a stale manifest and the updater honestly refused every update (default-safe did its job; a v0.44 phone was stuck on the last good payload until this build).</li>
+            <li>Installs as a regular update over v0.44 — the key and the sessions stay.</li>
+          </ul>
 
           <p class="paper__meta"><strong>v0.44</strong> — 2026-12-21</p>
           <ul>
