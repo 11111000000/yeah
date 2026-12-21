@@ -48,3 +48,12 @@ Walk it with your own agent.  The answer to every item is evidence
 After *Обновить*, the receiver's agent walks the same list over the
 diff old→new before the new payload is trusted; the verdict lands in
 the journal, and unknown is not pass.
+
+## The list thins
+
+The only permitted growth of this list is negative: an item that
+becomes a deterministic check — a pattern, a hash, a gate — leaves the
+human list and joins the machine.  The list must get shorter with
+every incident, not longer; a checklist that only grows is a
+bureaucracy being born.  When a wave automates an item, the wave's
+note names the item it removed.

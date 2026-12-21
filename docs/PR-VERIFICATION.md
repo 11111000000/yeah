@@ -40,6 +40,20 @@ and proves its diversity, every PR is read by a person with
 prepares drafts only, never posts, never merges, and runs on the cheap
 GLM model.
 
+The agent-reviewer arrives with a fact, not a wish: the moment a human
+can no longer read the flow of PRs.  Until that fact, a person reads
+everything worth reading, and the reviewer agent stays a design, not a
+service.
+
+## The queue is measured, not legislated
+
+Review latency and work-in-progress are weather, not police: the
+`journal-query` numbers go on the wall, and a rule appears only when a
+measurement names its scar.  Until the flow of PRs is weekly, the
+branch-protection and required-check switches stay off.  A quota
+introduced before its queue is a law without a fact, and laws without
+facts breed the problems they promise to prevent.
+
 ## Numbers
 
 Every number in a review comes from `journal-query` with the command
