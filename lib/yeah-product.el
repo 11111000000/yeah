@@ -75,6 +75,24 @@ resumed session opens the transcript instead."
   :type 'boolean
   :group 'yeah-product)
 
+(defcustom yeah-product-sidebar-on-open nil
+  "Show the session sidebar when a session opens.
+The transcript then carries its navigation with it: the person sees
+where the sessions live without guessing at a command.  The phone sets
+this -- a tap on «Открыть агента» opened one pane and left the rest
+to be found by hand (the walk of 2026-12-21)."
+  :type 'boolean
+  :group 'yeah-product)
+
+(defcustom yeah-product-compose-on-open-always nil
+  "Open the prompt composer on every session open, fresh or resumed.
+The composer rides under the transcript and the cursor waits in it:
+the person who opens the agent came to speak, and a resumed session
+is no reason to make them ask for the input by hand.  The phone sets
+this (the walk of 2026-12-21)."
+  :type 'boolean
+  :group 'yeah-product)
+
 (defconst yeah-product--safe-tools
   (append yeah-approval-safe-read-actions yeah-approval-journal-actions)
   "Tools that do not need an interactive approval prompt.
@@ -99,6 +117,13 @@ held before renders the same view again for nothing.")
 The timer is the heartbeat of the interactive placement: it cannot
 fire while the main thread is frozen, and the gap between two fires
 is the stall the kernel survived.")
+
+(defvar-local yeah-product--suspended nil
+  "Non-nil while the frame of this session was last seen iconified.
+The OS hides the frame before it freezes the process: the silence the
+thaw then measures crosses a hidden frame and is suspension, not a
+frozen thread the person was looking at.  Without this the phone
+named hours of stall on every return to the app (2026-12-21).")
 
 (defvar-local yeah-product--profile nil
   "Permission profile of the current Yeah session.")
@@ -289,11 +314,29 @@ count changed moved; a session that holds its records stands still."
 A gap between two fires names a stall of the main thread: the timer
 cannot fire while the thread is frozen, and the fire that follows the
 thaw writes `main-thread-stall' with the duration of the silence into
-the journal of the session -- the number the next freeze report owes."
-  (let ((now (float-time)))
-    (when (and yeah-product--last-beat
-               (> (- now yeah-product--last-beat)
-                  yeah-product-stall-threshold))
+the journal of the session -- the number the next freeze report owes.
+A gap the frame spent iconified names nothing: the OS hid the frame
+before it suspended the process, so the silence is background time,
+not a frozen thread -- the phone wrote hours of stall on every return
+to the app (2026-12-21)."
+  (let ((now (float-time))
+        (iconified (eq (frame-visible-p (selected-frame)) 'icon)))
+    (cond
+     ;; The frame is away: the beats say nothing, the silence is
+     ;; suspension and starts no stall record.
+     (iconified
+      (setq yeah-product--last-beat nil
+            yeah-product--suspended t))
+     ;; The first beat after the return: the silence crossed a hidden
+     ;; frame, so it starts the baseline again instead of a record.
+     (yeah-product--suspended
+      (setq yeah-product--suspended nil
+            yeah-product--last-beat now))
+     ;; A visible frame held its silence past the threshold: the
+     ;; stall the kernel survived, with the number the report owes.
+     ((and yeah-product--last-beat
+           (> (- now yeah-product--last-beat)
+              yeah-product-stall-threshold))
       (when-let* ((session (and yeah-product--control
                                 (yeah-control-session
                                  yeah-product--control))))
@@ -302,8 +345,11 @@ the journal of the session -- the number the next freeze report owes."
          :duration_ms (round (* 1000 (- now yeah-product--last-beat))))
         (message
          "Yeah: интерфейс молчал %.1f с — M-x yeah-debrief назовёт это"
-         (- now yeah-product--last-beat))))
-    (setq yeah-product--last-beat now)))
+         (- now yeah-product--last-beat)))
+      (setq yeah-product--last-beat now))
+     ;; A beat inside the patience: only the baseline moves.
+     (t
+      (setq yeah-product--last-beat now)))))
 
 (defun yeah-product-refresh ()
   "Refresh the current Yeah session buffer."
@@ -489,6 +535,8 @@ input, and the input is what opens."
     ;; screen.  A resumed session opens the transcript the person left --
     ;; and an explicit COMPOSE opens the input over any transcript.
     (yeah-layout-show (yeah-journal-buffer journal) t)
+    (when yeah-product-sidebar-on-open
+      (yeah-sidebar-show root))
     (when (yeah-product--compose-on-open-p session compose)
       (with-current-buffer (yeah-journal-buffer journal)
         (yeah-journal-ask-command)))
@@ -503,6 +551,9 @@ input, and the input is what opens."
 (defun yeah-product--compose-on-open-p (session &optional force)
   "Return non-nil when opening SESSION should start in the composer."
   (or force
+      ;; The always switch is an explicit decision of the placement:
+      ;; it is honored wherever the open runs, batch included.
+      yeah-product-compose-on-open-always
       (and yeah-product-compose-on-open
            (not noninteractive)
            (yeah-product--fresh-session-p session))))

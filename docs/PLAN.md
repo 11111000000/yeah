@@ -1904,3 +1904,18 @@ updates instead of duplicating, and an empty key keeps the stored one.
 Claims: `the-wizard-writes-the-secret-only-into-the-keys-file` and
 `the-wizard-init-loads-and-defaults-the-account`, canary-bound with
 controls that bit (2026-12-20).  Wave record: `waves/wave-i196.json`.
+
+**Wave i199 — closed on 2026-12-21.**  The heartbeat of wave i93
+learned the suspended frame: the OS hides the frame before it freezes
+the process, so the beat that sees an iconified frame forgets the
+baseline and the first beat after the return clears the suspension
+without a record -- the phone had written hours of `main-thread-stall'
+on every return to the app.  The open of an agent became a whole
+screen: `yeah-product-sidebar-on-open' shows the session sidebar beside
+the transcript and `yeah-product-compose-on-open-always' ends every
+open with the composer under it, the cursor in the input -- the phone
+sets both, the desktop defaults stay reading.  Claims:
+`a-hidden-frame-names-no-stall`, `the-opened-agent-shows-the-sidebar`
+and `the-opened-agent-opens-with-the-cursor-in-the-composer`, bound to
+the two new checks with sed controls that bit (2026-12-21).  Wave
+record: `waves/wave-i199.json`.
