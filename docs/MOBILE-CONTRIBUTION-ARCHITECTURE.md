@@ -81,3 +81,28 @@ export and the APK-side audit land as waves with controls that bite;
 until they do, the merge rules, the journal debts and the masking
 waves stand exactly as `docs/PLAN.md` and `docs/AGENT-SAFETY.md` state
 them.
+
+## The shadows — born with the contour
+
+The dialectic that produced this document also produced its ten
+shadows: the negative knowledge the contour is built *against*, named
+here on paper before the first line of the button exists.  A shadow
+without a rule that absorbs it would be a beautiful anxiety; every
+line below names where its answer lives.
+
+| Shadow | The rule that absorbs it | Where |
+|---|---|---|
+| The proof that rides with the artifact is authored by the interested party | The artifact carries the falsifier; the station executes it on runners the author does not control | `docs/PR-VERIFICATION.md` |
+| The journal is private life, not cargo | The attestation is a projection: commands, verdicts, numbers; the journal stays on the device | this file, Contour B |
+| The constitution is part of the attack surface | Protected paths change only under the `owner-reviewed` label; `scripts/pr-contract` refuses the rest | `docs/CONTRIBUTING.md` |
+| The auditor of an update runs on the Elisp it judges | The audit reads from the immutable APK side; the first step pins the release and hashes the content | this file, Contour C |
+| The tap screen is written by the model | The summary of the tap is derived from the journal by code, never composed by prose | this file, Contour B |
+| CI and the model are a free resource for an attacker | Fork PRs run without secrets, per-PR concurrency, a first-time human gate, a review budget, degradation without the model | `docs/PR-VERIFICATION.md` |
+| The fixed point can be a fixed error | The reviewer is a person first; an agent-reviewer arrives later and only as diversity, never as the only reader | `docs/PR-VERIFICATION.md` |
+| Negative procedures are missing | Refusal names its reason, appeal is a new wave, a vulnerability travels the private channel | `docs/CONTRIBUTING.md`, `SECURITY.md` |
+| The button does not know its target repo | Routing is explicit: the core PR goes to `yeah`, the mobile layer to `yeah-mobile`, the wave names its repo | `docs/CONTRIBUTING.md` |
+| Users are not homogeneous | The update is default-safe without the audit; the audit is a capability, and trust is an accumulated track record | this file, Contour C |
+
+The one shadow the table cannot absorb is time: a rule on paper bites
+only when a control executes it.  Each row above arrives with its wave
+or it does not arrive at all — unknown is not pass.
