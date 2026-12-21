@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Yeah Mobile — Emacs 31.1 for Android</title>
-<meta name="description" content="Yeah Mobile: GNU Emacs 31.1 for Android with the Yeah agent, TLS and text shaping in one signed APK. Download v0.36, install steps and the build journal.">
+<meta name="description" content="Yeah Mobile: GNU Emacs 31.1 for Android with the Yeah agent, TLS and text shaping in one signed APK. Download v0.37, install steps and the build journal.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#d9d9d9">
 <meta property="og:type" content="website">
@@ -140,7 +140,7 @@
       <span class="header-line__left">
         <span class="header-line__item">Yeah Mobile</span>
         <span class="header-line__sep" aria-hidden="true">·</span>
-        <span class="header-line__item">v0.36</span>
+        <span class="header-line__item">v0.37</span>
       </span>
       <span class="header-line__right">
         <span class="header-line__item">arm64 · org.yeah.mobile</span>
@@ -164,20 +164,20 @@
             <img class="mobile-hero__icon" src="icon.png?v=2" alt="The Yeah Mobile application icon: the white Y mark over the brand purple.">
             <div>
               <h1 id="mobile-title" class="headline">Yeah Mobile</h1>
-              <p class="mobile-hero__sub">GNU Emacs 31.1 for Android · v0.36 · arm64</p>
+              <p class="mobile-hero__sub">GNU Emacs 31.1 for Android · v0.37 · arm64</p>
             </div>
           </div>
 
-          <a class="dl-button" href="https://github.com/11111000000/yeah-mobile/releases/download/v0.36/yeah-mobile-v0.36-arm64.apk">
+          <a class="dl-button" href="https://github.com/11111000000/yeah-mobile/releases/download/v0.37/yeah-mobile-v0.37-arm64.apk">
             <img class="dl-button__icon" src="icon.png?v=2" alt="">
             <span class="dl-button__text">
               <span class="dl-button__title">Download for Android</span>
-              <span class="dl-button__meta">v0.36 · arm64 · 63 MB · signed APK</span>
+              <span class="dl-button__meta">v0.37 · arm64 · 64 MB · signed APK</span>
             </span>
             <span class="dl-button__mx" aria-hidden="true">M-x yeah-download</span>
           </a>
 
-          <p class="mobile-sha">sha256 <code>0fdbd6bb067a2a967d6a5fcd90f9ed1d30ecc4be31aa6bc9361777c76fc2970f</code></p>
+          <p class="mobile-sha">sha256 <code>c7b5a544c6a2a4a6ceb572406fff6cbc9fe25f2b55ef262e931e87e2e13cfdcc</code></p>
 
           <p class="lead lead--wide">
             A private distribution of Emacs for Android: the kernel of
@@ -214,6 +214,19 @@
         <div class="window__body">
           <p class="comment">;; The journal of builds: what changed and why.</p>
           <h2 id="changelog-title" class="headline">The journal of builds</h2>
+
+          <p class="paper__meta"><strong>v0.37</strong> — 2026-12-21</p>
+          <ul>
+            <li>The wizard is a form now: fields draw as inputs between brand brackets and accept typing — the buffer-level read-only made every tap answer «Buffer is read-only», so the key could not be entered at all; the fence markers grow with the text.</li>
+            <li>«Настройки ключа» opens the wizard; the raw elisp file keeps its own «Файл настроек» button; splash buttons sit two per row so more of them fit on the launch board.</li>
+            <li>A visual settings screen rides in the payload: theme, the C-SPC owner, the long-press delay and turn notifications — each row applies at once and persists; the raw file stays one tap away.</li>
+            <li>The wizard validates its candidate before the file changes; every settings write is atomic (temp file, then rename) and stamps the lexical-binding cookie.</li>
+            <li>The tool bar gains «Сплэш» and re-derives its window on every style pass; buttons without an image stay textual, and the map is rebuilt at activation and after every theme change.</li>
+            <li>winner-mode is on by default: the mode-line taps undo and redo the screen history instead of cycling buffers.</li>
+            <li>The doctor names the tool bar state: mode, map items, whether the icons resolve.</li>
+            <li>The update fetch retries three times before naming GitHub silent.</li>
+            <li>Installs as a regular update over v0.36 — the key and the sessions stay.</li>
+          </ul>
 
           <p class="paper__meta"><strong>v0.36</strong> — 2026-12-21</p>
           <ul>
