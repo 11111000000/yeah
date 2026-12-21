@@ -1176,13 +1176,14 @@ list:
   2026-12-07. The claim behind it is archived, so the gate does not run the
   canary; the finding, with the mechanism, is `docs/PLAN.md` §17.1
   (2026-12-08).
-- **The road to the answer.** The reasoning of the model is not shown as
-  it is produced: the journal records bounded excerpts, and the wire
-  sends "waiting for the provider" as a thought chunk at the start of
-  every request.  Since wave i23 (2026-12-08) the excerpts travel whole
-  (the claim `the-road-to-the-answer-travels-whole`), and the placeholder
-  stays by the decision of 2026-12-05; what is open is the delta stream
-  of the thinking, and it is bounded by the shapes of gptel.
+- **The road to the answer.** The reasoning of the model reaches the
+  client as it is written since wave i191 (2026-12-19): the deltas of
+  the reasoning travel as `agent_thought_chunk` while the model writes,
+  and the settled records the fold flushes later carry only the suffix
+  the stream did not deliver.  The excerpts travel whole since wave i23
+  (the claim `the-road-to-the-answer-travels-whole`), and the wait
+  placeholder stays by the decision of 2026-12-05.  The wave record is
+  `waves/wave-i191.json`.
 - **The provider.** Decided by the owner on 2026-12-05 (az, recorded as
   the judgment claim `the-owner-decided-a-silenced-provider-is-a-failure`):
   a run the provider silenced counts as a failure of the agent, and the
