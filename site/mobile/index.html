@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Yeah Mobile — Emacs 31.1 for Android</title>
-<meta name="description" content="Yeah Mobile: GNU Emacs 31.1 for Android with the Yeah agent, TLS and text shaping in one signed APK. Download v0.46, install steps and the build journal.">
+<meta name="description" content="Yeah Mobile: GNU Emacs 31.1 for Android with the Yeah agent, TLS and text shaping in one signed APK. Download v0.47, install steps and the build journal.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#d9d9d9">
 <meta property="og:type" content="website">
@@ -140,7 +140,7 @@
       <span class="header-line__left">
         <span class="header-line__item">Yeah Mobile</span>
         <span class="header-line__sep" aria-hidden="true">·</span>
-        <span class="header-line__item">v0.46</span>
+        <span class="header-line__item">v0.47</span>
       </span>
       <span class="header-line__right">
         <span class="header-line__item">arm64 · org.yeah.mobile</span>
@@ -164,20 +164,20 @@
             <img class="mobile-hero__icon" src="icon.png?v=2" alt="The Yeah Mobile application icon: the white Y mark over the brand purple.">
             <div>
               <h1 id="mobile-title" class="headline">Yeah Mobile</h1>
-              <p class="mobile-hero__sub">GNU Emacs 31.1 for Android · v0.46 · arm64</p>
+              <p class="mobile-hero__sub">GNU Emacs 31.1 for Android · v0.47 · arm64</p>
             </div>
           </div>
 
-          <a class="dl-button" href="https://github.com/11111000000/yeah-mobile/releases/download/v0.46/yeah-mobile-v0.46-arm64.apk">
+          <a class="dl-button" href="https://github.com/11111000000/yeah-mobile/releases/download/v0.47/yeah-mobile-v0.47-arm64.apk">
             <img class="dl-button__icon" src="icon.png?v=2" alt="">
             <span class="dl-button__text">
               <span class="dl-button__title">Download for Android</span>
-              <span class="dl-button__meta">v0.46 · arm64 · 64 MB · signed APK</span>
+              <span class="dl-button__meta">v0.47 · arm64 · 64 MB · signed APK</span>
             </span>
             <span class="dl-button__mx" aria-hidden="true">M-x yeah-download</span>
           </a>
 
-          <p class="mobile-sha">sha256 <code>1b3449567d1b1a261965ebde6ffea6b6b51b39cc4419527c4dedab0087d461f3</code></p>
+          <p class="mobile-sha">sha256 <code>578221d4673d0a7e7db4084a6a44000fef8d2aa64997308b2432a85b5ca01efe</code></p>
 
           <p class="lead lead--wide">
             A private distribution for Android, in three layers: a Unix
@@ -215,6 +215,14 @@
         <div class="window__body">
           <p class="comment">;; The journal of builds: what changed and why.</p>
           <h2 id="changelog-title" class="headline">The journal of builds</h2>
+
+          <p class="paper__meta"><strong>v0.47</strong> — 2026-12-21</p>
+          <ul>
+            <li>The wizard repairs a broken settings file: when settings.el does not read — the unbalanced file of the walk answered «Открыть агента» with a bracket error, and the wizard answered «файл не менялся» — the wizard now writes a fresh file from the template with the typed key, and keeps the broken one as settings.el.broken-TIME.</li>
+            <li>The phone stops buzzing: the half-second refresh timer stays silent on a hidden frame and swallows an error in one beat — the error bell no longer rings every half second after the app is closed, until a force stop.</li>
+            <li>The header strip cannot break redisplay: an error inside it renders an empty strip, never an error loop.</li>
+            <li>Installs as a regular update over v0.46 — the key and the sessions stay.</li>
+          </ul>
 
           <p class="paper__meta"><strong>v0.46</strong> — 2026-12-21</p>
           <ul>
