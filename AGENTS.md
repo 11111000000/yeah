@@ -63,6 +63,9 @@ content lives in `docs/STATUS.md`, `docs/PLAN.md` and
     the code up to the architecture: the tracks A, B and C of the code, the
     waves of the diagrams (D) and of the documentation (E), and the decision
     of the owner of 2026-11-20 that named that order.
+14. `docs/CONTRIBUTING.md` — the contract of a contribution: the wave as
+    the unit, the attestation as a claim the station re-executes, the
+    protected paths and the negative procedures.
 
 If two sources contradict each other, report the contradiction in the open
 work item. Never resolve it by silently making documentation more optimistic.
@@ -93,6 +96,20 @@ optimistic.
   2026-12-13 saw wave-i105 twice).
 - Every new claim needs a control shown to bite. Every feature needs an
   observable end-to-end check appropriate to its layer.
+- A pull request is a wave: a diff that changes `lib/`, `tests/`,
+  `scripts/`, `plugin/`, `bench/` or `spec.json` without a new
+  `waves/wave-iNNN.json` fails `scripts/pr-contract`, and an
+  attestation that rides with the diff is a claim, never proof — the
+  station re-executes the checks.
+- The constitution is a protected path: `spec.json`, `AGENTS.md`,
+  `SECURITY.md`, `.github/`, `docs/CONTRIBUTING.md`,
+  `docs/PR-VERIFICATION.md`, `docs/MOBILE-CONTRIBUTION-ARCHITECTURE.md`
+  and `docs/SECURITY-CHECKLIST.md` change only under the
+  `owner-reviewed` label.
+- A mobile contribution pushes only to the user's fork, at the user's
+  tap, through the `pr_create` permissioned tool
+  (`docs/MOBILE-CONTRIBUTION-ARCHITECTURE.md`); a push of `origin/main`
+  stays authorized only by a merge into `main`, as below.
 - `lib/` is Elisp only. No C, Rust or shell scripts inside the kernel.
 - One feature per file; `(require 'yeah-acp)` loads `lib/yeah-acp.el`.
 - Public symbols use `yeah-`; internal helpers use `yeah--` or the module's

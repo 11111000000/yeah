@@ -16,6 +16,13 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: elisp-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   elisp:
     runs-on: ubuntu-latest

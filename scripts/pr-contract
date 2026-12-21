@@ -1,0 +1,117 @@
+#!/usr/bin/env bash
+# scripts/pr-contract — the gate of the contribution contract (wave i200).
+#
+# The contract has two rules, and both answer a finding of the analysis
+# of 2026-12-21:
+#
+# 1. A diff that changes the subject of the method (lib/, tests/,
+#    scripts/, plugin/, bench/ or spec.json) carries a new wave
+#    (waves/wave-iNNN.json).  The station re-executes the checks: an
+#    attestation that rides with the diff is a claim, never a proof.
+#
+# 2. A diff that changes the constitution (spec.json, AGENTS.md,
+#    SECURITY.md, .github/, the contribution docs or the security
+#    checklist) carries the owner-reviewed label.  The gate that guards
+#    the constitution is itself part of the surface it guards, and only
+#    the eyes of the owner close that loop.
+#
+# Usage:
+#   scripts/pr-contract BASE HEAD [LABEL ...]   judge a diff of this repo
+#   scripts/pr-contract --selftest             fixture diffs, both verdicts
+#
+# Exit codes: 0 pass, 1 fail, 2 usage error.  Unknown is never pass.
+set -u
+
+subject_re='^(lib/|tests/|scripts/|plugin/|bench/|spec\.json)'
+protected_re='^(spec\.json|AGENTS\.md|SECURITY\.md|\.github/|docs/CONTRIBUTING\.md|docs/PR-VERIFICATION\.md|docs/MOBILE-CONTRIBUTION-ARCHITECTURE\.md|docs/SECURITY-CHECKLIST\.md)'
+wave_re='^waves/wave-i[0-9]+\.json$'
+
+die() { echo "pr-contract: $*" >&2; exit 2; }
+
+repo_root() { git rev-parse --show-toplevel 2>/dev/null; }
+
+judge() {
+  # judge REPO BASE HEAD LABEL... -> prints reasons, exits 0/1.
+  local repo="$1" base="$2" head="$3"; shift 3
+  local labels="$*"
+  local range="$base...$head"
+  local changed added subject protected has_wave fail=0
+  changed=$(git -C "$repo" diff --name-only "$range" 2>/dev/null) \
+    || die "cannot diff $range in $repo"
+  [ -z "$changed" ] && { echo "pr-contract: no changes"; exit 0; }
+  added=$(git -C "$repo" diff --name-only --diff-filter=A "$range" 2>/dev/null) || true
+  subject=$(printf '%s\n' "$changed" | grep -E "$subject_re" || true)
+  protected=$(printf '%s\n' "$changed" | grep -E "$protected_re" || true)
+  has_wave=$(printf '%s\n' "$added" | grep -E "$wave_re" || true)
+  if [ -n "$subject" ] && [ -z "$has_wave" ]; then
+    echo "pr-contract: the diff changes the subject of the method without a new wave:" >&2
+    printf '  %s\n' $subject >&2
+    fail=1
+  fi
+  if [ -n "$protected" ]; then
+    case " $labels " in
+      *" owner-reviewed "*) ;;
+      *)
+        echo "pr-contract: the diff changes a protected path without the owner-reviewed label:" >&2
+        printf '  %s\n' $protected >&2
+        fail=1
+        ;;
+    esac
+  fi
+  [ "$fail" -eq 0 ] && echo "pr-contract: the contract holds"
+  exit "$fail"
+}
+
+selftest() {
+  local base
+  tmp=$(mktemp -d) || die "mktemp failed"
+  trap 'rm -rf "$tmp"' EXIT
+  git -C "$tmp" init -q
+  git -C "$tmp" config user.email selftest@yeah
+  git -C "$tmp" config user.name selftest
+  mkdir -p "$tmp/lib" "$tmp/docs" "$tmp/waves"
+  echo '(provide "a")' > "$tmp/lib/a.el"
+  echo "base" > "$tmp/docs/PLAN.md"
+  git -C "$tmp" add -A
+  git -C "$tmp" commit -qm base
+  base=$(git -C "$tmp" rev-parse HEAD)
+
+  # 1. a subject change without a wave fails.
+  echo '(provide "b")' > "$tmp/lib/b.el"
+  git -C "$tmp" add -A && git -C "$tmp" commit -qm subject-no-wave
+  if "$0" --in "$tmp" "$base" HEAD >/dev/null 2>&1; then
+    echo "selftest: a subject diff without a wave passed" >&2; exit 1
+  fi
+  # 2. the same diff with a wave holds.
+  echo '{}' > "$tmp/waves/wave-i900.json"
+  git -C "$tmp" add -A && git -C "$tmp" commit -qm with-wave
+  if ! "$0" --in "$tmp" "$base" HEAD >/dev/null 2>&1; then
+    echo "selftest: a subject diff with a wave failed" >&2; exit 1
+  fi
+  # 3. a protected path without the label fails.
+  echo "rule" >> "$tmp/docs/CONTRIBUTING.md"
+  git -C "$tmp" add -A && git -C "$tmp" commit -qm protected-no-label
+  if "$0" --in "$tmp" "$base" HEAD >/dev/null 2>&1; then
+    echo "selftest: a protected diff without owner-reviewed passed" >&2; exit 1
+  fi
+  # 4. the label is the owner's eyes on the constitution.
+  if ! "$0" --in "$tmp" "$base" HEAD owner-reviewed >/dev/null 2>&1; then
+    echo "selftest: a protected diff with owner-reviewed failed" >&2; exit 1
+  fi
+  # 5. an empty diff holds.
+  if ! "$0" --in "$tmp" "$base" "$base" >/dev/null 2>&1; then
+    echo "selftest: an empty diff failed" >&2; exit 1
+  fi
+  echo "pr-contract: selftest green (both verdicts of every rule)"
+}
+
+case "${1:-}" in
+  --selftest) selftest ;;
+  --in) shift; [ $# -ge 3 ] || die "usage: pr-contract --in REPO BASE HEAD [LABEL...]"
+        judge "$@" ;;
+  -h|--help) sed -n '2,25p' "$0" ;;
+  "") die "usage: pr-contract BASE HEAD [LABEL...] | --selftest" ;;
+  *) [ $# -ge 2 ] || die "usage: pr-contract BASE HEAD [LABEL...]"
+     root=$(repo_root) || die "not a git repository"
+     judge "$root" "$@" ;;
+esac

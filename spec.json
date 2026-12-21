@@ -12132,6 +12132,24 @@
       "register": "fact",
       "control": "sed -i 's/^      yeah-product-compose-on-open-always$/      nil/' lib/yeah-product.el",
       "waiver": null
+    },
+    {
+      "id": "the-pr-contract-gate-bites",
+      "text": "a pull request that changes the subject of the method without a new wave, or a protected path without the owner-reviewed label, fails scripts/pr-contract",
+      "scope": [ "scripts/" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "./scripts/pr-contract --selftest" }
+      ],
+      "falsifier": "the gate passes a subject diff without a wave, or a protected diff without the label",
+      "register": "fact",
+      "control": "sed -i 's/\\[ -z \"$has_wave\" \\]/[ -n \"\" ]/' scripts/pr-contract",
+      "waiver": null
     }
   ]
 }

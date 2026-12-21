@@ -1,0 +1,38 @@
+name: PR contract
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    paths:
+      - "scripts/pr-contract"
+      - ".github/workflows/pr-contract.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-contract-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: The contribution contract
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            base="${{ github.event.pull_request.base.sha }}"
+            head="${{ github.event.pull_request.head.sha }}"
+            labels="${{ join(github.event.pull_request.labels.*.name, ' ') }}"
+            ./scripts/pr-contract "$base" "$head" $labels
+          else
+            ./scripts/pr-contract --selftest
+          fi
