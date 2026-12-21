@@ -127,6 +127,70 @@
           (should (equal "main-thread-stall" (car stall)))
           (should (equal 2900 (plist-get (cdr stall) :duration_ms))))))))
 
+(ert-deftest yeah-product-beat-names-no-stall-across-a-hidden-frame ()
+  (with-temp-buffer
+    (let* ((clock 1000.0)
+           (written nil)
+           (session (list :path "/tmp/yeah-test-session.jsonl"
+                          :records (list 'a))))
+      (setq yeah-product--control (yeah-control--make :session session)
+            yeah-product--last-beat nil
+            yeah-product--suspended nil)
+      (cl-letf (((symbol-function 'float-time) (lambda () clock))
+                ((symbol-function 'frame-visible-p)
+                 (lambda (_frame) (if (>= clock 1001.0) 'icon t)))
+                ((symbol-function 'yeah-events-write)
+                 (lambda (session type &rest fields)
+                   (push (cons type fields) written)
+                   1)))
+        ;; The first visible beat only sets the baseline.
+        (yeah-product--note-beat)
+        (should (null written))
+        ;; The frame went away: the beats say nothing and forget the
+        ;; baseline -- the silence of the background is no evidence.
+        (setq clock 1003.0)
+        (yeah-product--note-beat)
+        (should (null written))
+        (should (null yeah-product--last-beat))
+        (should yeah-product--suspended)
+        ;; The return: the suspension clears, the baseline restarts,
+        ;; and the background silence writes no record.
+        (setq clock 4000.0)
+        (cl-letf (((symbol-function 'frame-visible-p)
+                   (lambda (_frame) t)))
+          (yeah-product--note-beat)
+          (should (null written))
+          (should-not yeah-product--suspended)
+          ;; A real block of the visible frame after the return is
+          ;; named again, from the new baseline only.
+          (setq clock 4002.5)
+          (let ((yeah-product-stall-threshold 2.0))
+            (yeah-product--note-beat))
+          (should (equal 1 (length written)))
+          (should (equal 2500 (plist-get (cdr (car written))
+                                         :duration_ms))))))))
+
+(ert-deftest yeah-product-compose-on-open-honors-the-always-switch ()
+  (let ((resumed (list :id "s1"))
+        (fresh (list :id "s2"))
+        (yeah-product-compose-on-open t)
+        (yeah-product-compose-on-open-always nil))
+    (cl-letf (((symbol-function 'yeah-product--fresh-session-p)
+               (lambda (session) (eq session fresh))))
+      ;; The default: an interactive fresh session composes, a resumed
+      ;; one reads, and a batch open stays quiet.
+      (let ((noninteractive nil))
+        (should (yeah-product--compose-on-open-p fresh))
+        (should-not (yeah-product--compose-on-open-p resumed)))
+      (should-not (yeah-product--compose-on-open-p fresh))
+      ;; The phone's switch: every open ends with an input field.
+      (setq yeah-product-compose-on-open-always t)
+      (should (yeah-product--compose-on-open-p resumed))
+      (should (yeah-product--compose-on-open-p fresh))
+      ;; The explicit force of a sidebar pick wins anyway.
+      (setq yeah-product-compose-on-open-always nil)
+      (should (yeah-product--compose-on-open-p resumed 'force)))))
+
 (ert-deftest yeah-mode-keymap-exposes-control-commands ()
   (should (eq (lookup-key yeah-mode-map (kbd "a")) #'yeah-product-ask))
   (should (eq (lookup-key yeah-mode-map (kbd "s")) #'yeah-product-steer))

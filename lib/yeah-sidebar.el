@@ -166,6 +166,37 @@ Return the number of sessions listed."
           (force-mode-line-update))))))
 
 ;;;###autoload
+(defun yeah-sidebar-show (&optional root)
+  "Show the Yeah session sidebar for ROOT beside the journal.
+The sidebar that is already open stays where it is: the road is
+idempotent, an open never closes what the person left open.  The
+sidebar lists the sessions of the project, marks the one the journal
+is reading and opens one on RET.  It refreshes here and on `g' --
+never on a timer.  Return the sidebar buffer."
+  (let* ((raw (or root
+                  (bound-and-true-p yeah-product--root)
+                  (when (fboundp 'project-current)
+                    (when-let* ((project (project-current nil default-directory)))
+                      (project-root project)))
+                  default-directory))
+         (root (yeah-sidebar--session-root raw))
+         (buffer (yeah-sidebar--buffer root))
+         (count 0))
+    (with-current-buffer buffer
+      (setq yeah-sidebar--root (expand-file-name root)))
+    (setq count (yeah-sidebar--render buffer))
+    (with-current-buffer buffer
+      (setq mode-line-format
+            (yeah-mode-line-count "sessions" count))
+      (unless (window-live-p (yeah-sidebar--window))
+        (display-buffer
+         buffer
+         `(display-buffer-in-side-window
+           (side . left) (slot . 0)
+           (window-width . ,yeah-sidebar-window-width))))
+      (current-buffer))))
+
+;;;###autoload
 (defun yeah-sidebar-toggle (&optional root)
   "Toggle the Yeah session sidebar for ROOT.
 With the sidebar open, close it; with it closed, open it beside the
@@ -176,27 +207,7 @@ and on `g' -- never on a timer."
   (let ((window (yeah-sidebar--window)))
     (if (window-live-p window)
         (delete-window window)
-      (let* ((raw (or root
-                       (bound-and-true-p yeah-product--root)
-                       (when (fboundp 'project-current)
-                         (when-let* ((project (project-current nil default-directory)))
-                           (project-root project)))
-                       default-directory))
-             (root (yeah-sidebar--session-root raw))
-             (buffer (yeah-sidebar--buffer root))
-             (count 0))
-        (with-current-buffer buffer
-          (setq yeah-sidebar--root (expand-file-name root)))
-        (setq count (yeah-sidebar--render buffer))
-        (with-current-buffer buffer
-          (setq mode-line-format
-                (yeah-mode-line-count "sessions" count))
-          (display-buffer
-           buffer
-           `(display-buffer-in-side-window
-             (side . left) (slot . 0)
-             (window-width . ,yeah-sidebar-window-width)))
-          (current-buffer))))))
+      (yeah-sidebar-show root))))
 
 (defun yeah-sidebar-note-current (root id)
   "Set the session ID that the journal of ROOT is showing.

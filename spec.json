@@ -11892,7 +11892,10 @@
     {
       "id": "the-sidebar-opens-the-composer-of-any-session",
       "text": "The pick of a session in the sidebar opens the composer of that session whatever its age: RET on a resumed session shows the transcript in the main window and the composer of the session in the bottom window, ready for input -- the gesture of the pick is the ask for input.",
-      "scope": [ "lib/yeah-product.el", "lib/yeah-sidebar.el", "tests/checks/check-the-sidebar-opens-the-composer.el" ],
+      "scope": [
+        "lib/yeah-product.el", "lib/yeah-sidebar.el",
+        "tests/checks/check-the-sidebar-opens-the-composer.el"
+      ],
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "low",
@@ -12056,6 +12059,78 @@
       "falsifier": "the generated init fails to load, drops a route, or a session does not start on the account the wizard named",
       "register": "fact",
       "control": "sed -i \"s/(setq gptel-model '%s)/(setq gptel-model nil)/\" lib/yeah-configure.el",
+      "waiver": null
+    },
+    {
+      "id": "a-hidden-frame-names-no-stall",
+      "text": "the heartbeat of the interactive placement says nothing across a hidden frame: the beat that sees an iconified frame forgets the baseline, the first beat after the return clears the suspension without a record, and a real block of a visible frame is named again from the new baseline -- the OS hides the frame before it suspends the process, so the silence of the background is not a stall of a thread the person was looking at (the phone wrote hours of stall on every return to the app, 2026-12-21)",
+      "scope": [
+        "lib/yeah-product.el",
+        "tests/checks/check-a-hidden-frame-names-no-stall.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-hidden-frame-names-no-stall.el"
+        }
+      ],
+      "falsifier": "a silence the frame spent iconified writes a stall record, or the return starts a stall from the background silence, or a real block of a visible frame stops writing",
+      "register": "fact",
+      "control": "sed -i \"s/(eq (frame-visible-p (selected-frame)) 'icon)/nil/\" lib/yeah-product.el",
+      "waiver": null
+    },
+    {
+      "id": "the-opened-agent-shows-the-sidebar",
+      "text": "an open that carries the sidebar switch shows the session list beside the transcript: the sidebar window lists the sessions of the project, the opened session among them, without stealing the main window -- a tap on «Открыть агента» on the phone opened one pane and left the navigation to be found by hand (2026-12-21)",
+      "scope": [
+        "lib/yeah-product.el", "lib/yeah-sidebar.el",
+        "tests/checks/check-the-opened-agent-shows-the-sidebar-and-the-composer.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-opened-agent-shows-the-sidebar-and-the-composer.el"
+        }
+      ],
+      "falsifier": "an open with the switch leaves no sidebar window, or the sidebar window shows another buffer, or the opened session is not listed",
+      "register": "fact",
+      "control": "sed -i 's/(yeah-sidebar-show root)/nil/' lib/yeah-product.el",
+      "waiver": null
+    },
+    {
+      "id": "the-opened-agent-opens-with-the-cursor-in-the-composer",
+      "text": "an open that carries the always switch ends with the input under the transcript: the composer of the session shows in the bottom window and the selected window -- the cursor the phone's keyboard follows -- is the composer's, resumed sessions included; the switch is the explicit decision of the placement, so a batch open that sets it is honored too",
+      "scope": [
+        "lib/yeah-product.el",
+        "tests/checks/check-the-opened-agent-shows-the-sidebar-and-the-composer.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-opened-agent-shows-the-sidebar-and-the-composer.el"
+        }
+      ],
+      "falsifier": "an open with the switch leaves no composer window, or the cursor stays outside the composer on a resumed session",
+      "register": "fact",
+      "control": "sed -i 's/^      yeah-product-compose-on-open-always$/      nil/' lib/yeah-product.el",
       "waiver": null
     }
   ]
