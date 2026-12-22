@@ -296,6 +296,36 @@ request is settled by `yeah-gptel--settle-dead-buffer' instead."
       (apply orig process args)
     (yeah-gptel--settle-dead-buffer process)))
 
+(defun yeah-gptel--guard-dead-request-buffer (orig fsm &rest args)
+  "Run ORIG for FSM only when the buffer the request was issued from lives.
+`gptel--handle-tool-use' runs its tool calls inside the `:buffer' that
+gptel recorded when the request was made, and that buffer can die while
+the response is in flight (a cancel, a temporary buffer): the sentinel
+then answered «error in process sentinel: Selecting deleted buffer».
+The output buffer of the process is not that buffer, so
+`yeah-gptel--guard-dead-buffer' does not see this case.  The request is
+settled the same way: out of the registry, process stopped, one
+structured error to the run."
+  (let* ((info (and (fboundp 'gptel-fsm-info) (gptel-fsm-info fsm)))
+         (buffer (and (listp info) (plist-get info :buffer))))
+    (if (or (null buffer) (buffer-live-p buffer))
+        (apply orig fsm args)
+      (let ((entry (and (boundp 'gptel--request-alist)
+                        (cl-find-if (lambda (candidate)
+                                      (eq (cadr candidate) fsm))
+                                    gptel--request-alist))))
+        (if entry
+            (yeah-gptel--settle-dead-buffer (car entry))
+          (when-let* ((callback (plist-get info :callback))
+                      ((functionp callback)))
+            (with-demoted-errors "yeah-gptel dead-buffer guard: %S"
+              (funcall callback
+                       (cons 'error
+                             "the buffer of the model request was deleted while it ran")
+                       info)))
+          (when (fboundp 'gptel--fsm-transition)
+            (ignore-errors (gptel--fsm-transition fsm 'ABRT))))))))
+
 (defvar yeah-gptel--dead-buffer-advice-installed nil
   "Non-nil when the dead-buffer guard sits on the filters of gptel.")
 
@@ -308,7 +338,10 @@ request is settled by `yeah-gptel--settle-dead-buffer' instead."
                       gptel-curl--stream-cleanup
                       gptel-curl--sentinel))
       (when (fboundp target)
-        (advice-add target :around #'yeah-gptel--guard-dead-buffer)))))
+        (advice-add target :around #'yeah-gptel--guard-dead-buffer)))
+    (when (fboundp 'gptel--handle-tool-use)
+      (advice-add 'gptel--handle-tool-use :around
+                  #'yeah-gptel--guard-dead-request-buffer))))
 
 (defun yeah-gptel-check-contract ()
   "Validate the gptel contract used by Yeah.
@@ -410,6 +443,8 @@ gptel's public shapes.  Failures and unknown shapes become `(error . REASON)'."
    ((or (stringp response) (eq response t)) response)
    ((and (consp response)
          (memq (car response) '(reasoning tool-call tool-result)))
+    response)
+   ((and (consp response) (eq (car response) 'error) (stringp (cdr response)))
     response)
    ((eq response 'abort) (cons 'error "the model request was aborted"))
    ((null response) (cons 'error (yeah-gptel--failure-reason info)))
@@ -790,6 +825,7 @@ answer travels as it arrives: it is the road, not the answer."
                                                  (yeah-text-valid system)
                                                system)
                                      :stream stream
+                                     :buffer (yeah-gptel--request-buffer)
                                      :context context
                                      :dry-run dry-run))
           (error
@@ -797,6 +833,27 @@ answer travels as it arrives: it is the road, not the answer."
            (when timer (cancel-timer timer))
            (when total-timer (cancel-timer total-timer))
            (signal (car err) (cdr err))))))))
+
+(defun yeah-gptel--request-buffer ()
+  "Return the long-lived buffer the requests of Yeah are issued from.
+gptel runs the tool calls of a request inside the buffer that was
+current when the request was made.  The continuation of a run is often
+called from a temporary buffer that dies before the response returns,
+and the sentinel then answered «Selecting deleted buffer» and the turn
+failed.  A buffer that only Yeah owns does not die under a request.
+The buffer is one for every request on purpose: a buffer that dies
+under a request is the defect this exists to stop.  The price is that
+concurrent requests share it -- the last caller rewrites
+`default-directory', and `gptel-abort' matches by buffer -- the
+abort of the kernel is scoped to the state machine
+(`yeah-gptel--abort-request'), so the price is a directory set by the
+most recent request, not a lost request."
+  (let ((directory default-directory)
+        (buffer (get-buffer-create " *yeah-gptel*")))
+    (with-current-buffer buffer
+      (setq-local buffer-undo-list t)
+      (setq default-directory directory))
+    buffer))
 
 (defun yeah-gptel-bind-tools (&optional buffer)
   "Advertise Yeah's registry as buffer-local gptel tools in BUFFER.
