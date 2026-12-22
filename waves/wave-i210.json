@@ -1,0 +1,21 @@
+{
+  "id": "i210",
+  "title": "the request road carries valid UTF-8",
+  "intent": "The live user day of 2026-12-22 (the stand of the phone) asked glm-5.3-flash one question; the model answered, and the continuation request died on json-value-p: a raw byte rode the transcript into the serializer of gptel and the whole run ended on a signal. The journal and the wire already sanitize this class with yeah-text-valid (the live session of 2026-12-10 taught both); the request road now walks the same wall: the prompt and the system the kernel hands gptel are valid UTF-8, whatever the stream put into the transcript.",
+  "touches": [
+    "lib/yeah-gptel.el",
+    "tests/checks/MANIFEST",
+    "waves/wave-i210.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-a-request-with-a-raw-byte-reaches-the-provider.el"
+  ],
+  "claims": [
+    "a-request-with-a-raw-byte-reaches-the-provider"
+  ],
+  "objection": "A wall that rewrites the prompt can hide a defect the provider should see: the raw byte is replaced, not named. The objection is met by the road itself -- yeah-text-valid replaces what cannot be text, the same road the journal and the wire already own, and the check proves a clean prompt passes whole; the sanitizer changes nothing an honest road carries.",
+  "refuted_by": "a request whose prompt or system carries a raw byte reaches json-serialize of gptel and answers the signal, or a clean prompt arrives rewritten",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "The stand found the defect: tests/live/user-day.el of yeah-mobile (fix/user-day-stand) answers red on the unsanitized road and green on this one. The control of the check plants the raw byte itself; no network is touched."
+}

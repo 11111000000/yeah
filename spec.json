@@ -12231,6 +12231,27 @@
       "register": "fact",
       "control": "sed -i \"s|(advice-add target :around #'yeah-gptel--guard-dead-buffer)|nil|\" lib/yeah-gptel.el",
       "waiver": null
+    },
+    {
+      "id": "a-request-with-a-raw-byte-reaches-the-provider",
+      "text": "The prompt and the system the kernel hands gptel are valid UTF-8: a transcript that carries a raw byte reaches the provider as text json-serialize accepts, and a clean prompt passes whole",
+      "scope": [ "lib/" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "emacs -Q --batch -L lib -l tests/checks/check-a-request-with-a-raw-byte-reaches-the-provider.el"
+        }
+      ],
+      "falsifier": "a request whose prompt or system carries a raw byte reaches json-serialize of gptel and answers the json-value-p signal, or a clean prompt arrives rewritten",
+      "register": "fact",
+      "control": "sed -i 's|(gptel-request (yeah-text-valid prompt)|(gptel-request prompt|' lib/yeah-gptel.el && sed -i 's|(yeah-text-valid system)|system|' lib/yeah-gptel.el",
+      "waiver": null
     }
   ],
   "claim_budget": 80
