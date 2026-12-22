@@ -430,7 +430,11 @@ live provider need credentials in the environment and are not part of CI:
 
 ## Contributors
 
-- **Igor Bykov** [@igrbkv](https://github.com/igrbkv) — testing, bug reports
+- **Igor Bykov** [@igrbkv](https://github.com/igrbkv) — testing, bug reports,
+  patches
+- **Roman Anysimov** [@BAIKALROMAN](https://github.com/BAIKALROMAN) —
+  patches (buttons)
+
   (the full list lives in [`CONTRIBUTORS.md`](CONTRIBUTORS.md))
 
 ## License
