@@ -1,0 +1,16 @@
+{
+  "id": "i213",
+  "title": "the mobile page carries v0.51",
+  "intent": "yeah-mobile released v0.51 (build 7226233d): the payload carries the parent main, the agent stamps 0.17.0, and the release is published with its asset and the .idsig at github.com/11111000000/yeah-mobile/releases/tag/v0.51. The mobile page carries the release the way the convention demands: the version in the header line, in the hero and in the button, the button pointing at releases/download/v0.51/, the sha256 of the artifact, and a line in the journal of builds quoting the changelog verbatim.",
+  "touches": [
+    "site/mobile/index.html",
+    "waves/wave-i213.json"
+  ],
+  "checks": [],
+  "claims": [],
+  "objection": "A page that quotes a changelog can drift from the artifact it names. The objection is met at the source: the sha256 is measured from the released APK itself (27f303de…), the button points at the release asset GitHub counts, and the journal bullets are copied verbatim from the changelog of yeah-mobile v0.51.",
+  "refuted_by": "the button names v0.51 but serves v0.50 or a raw file; the sha256 on the page differs from the released artifact; the journal section paraphrases the changelog",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "The v0.51 build itself is the mobile repository's work: the payload sync taught this release that the shared kernel files carry mobile deltas (the doctor's tool-bar probe of v0.50 lives in the payload, not in the parent lib), and the user-paths gate added after v0.50 read branding/ from the stage the script had cd-ed into -- fixed by 0408dfcb fix(build) in yeah-mobile."
+}
