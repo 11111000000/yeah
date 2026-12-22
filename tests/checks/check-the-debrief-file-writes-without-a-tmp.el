@@ -50,15 +50,27 @@
                   yeah-handoff--dump-directory)
           failures))
   ;; 3. The write the report promises lands, and holds what was given.
-  (let ((path (yeah-debrief--write-file "the probe of the debrief file")))
-    (unless (file-exists-p path)
-      (push "the promised report never landed" failures))
-    (let ((body nil))
-      (with-temp-buffer
-        (insert-file-contents path)
-        (setq body (buffer-string)))
-      (unless (string= body "the probe of the debrief file")
-        (push "the landed report holds another text" failures))))
+  (let ((path (condition-case err
+                  ;; A named failure, never a signal: the negative
+                  ;; control moves the report's road into a directory
+                  ;; that may not exist, and the check answers red by
+                  ;; its own word, not by a crash -- the run of the
+                  ;; method answers a crashed verifier inconclusive,
+                  ;; and inconclusive is not a wall.
+                  (yeah-debrief--write-file "the probe of the debrief file")
+                (error
+                 (push (format "the promised write signaled: %S" (cdr err))
+                       failures)
+                 nil))))
+    (when path
+      (unless (file-exists-p path)
+        (push "the promised report never landed" failures))
+      (let ((body nil))
+        (with-temp-buffer
+          (insert-file-contents path)
+          (setq body (buffer-string)))
+        (unless (string= body "the probe of the debrief file")
+          (push "the landed report holds another text" failures)))))
   (delete-directory home t)
   (dolist (failure failures)
     (message "debrief-no-tmp: %s" failure))
