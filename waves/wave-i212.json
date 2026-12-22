@@ -1,0 +1,18 @@
+{
+  "id": "i212",
+  "title": "the manifest control bites again",
+  "intent": "The release of v0.17.0 stopped on the map: the claim every-check-is-bound-or-listed answered inconclusive. The reason is the control's own success: wave i210 bound check-a-request-with-a-raw-byte-reaches-the-provider.el in spec.json, and that file was the manifest's first line -- the control deleted exactly that line, the check stayed green (the file is still bound by its claim), and the negative control could not fail. The control now deletes the manifest line of check-package-lint.el, a canary that lives only in the manifest, and the check answers «unbound canary» under the control, as its falsifier demands.",
+  "touches": [
+    "spec.json",
+    "waves/wave-i212.json"
+  ],
+  "checks": [],
+  "claims": [
+    "every-check-is-bound-or-listed"
+  ],
+  "objection": "A control that points at one manifest line can rot the same way again: the next wave binds check-package-lint.el in spec.json and the control goes stale. The objection is met by the shape of the falsifier: the claim holds while every manifest-only line bites; the map names inconclusive the day the chosen line stops being manifest-only, and the repair repeats one line at a time -- the map is the alarm, this wave is its answer.",
+  "refuted_by": "the control deletes a line whose file is bound elsewhere and the check answers green under the control; the verifier answers green while a check file is neither bound nor listed",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "spec.json is a protected path; the owner directed the release of v0.17.0 and the control repair is the owner-reviewed change this wave carries. Measured in the worktree: the old control answers green under itself (exit 0), the new one answers «unbound canary: tests/checks/check-package-lint.el» (exit 1), the untouched tree stays green (exit 0)."
+}
