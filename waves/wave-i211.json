@@ -1,0 +1,24 @@
+{
+  "id": "i211",
+  "title": "the request survives the death of its buffer",
+  "intent": "The live report of 2026-12-22 carried «error in process sentinel: Selecting deleted buffer»: gptel runs the tool calls of a request inside the buffer it recorded when the request was made, and the continuation of a run often starts from a temporary buffer that dies while the response is in flight. The dead-buffer guard of wave i209 watched only the output buffer of the curl process, so it never saw this case. The request now walks a persistent buffer of its own, a second guard settles a request whose origin buffer died anyway, and an (error . \"string\") of gptel reaches the run as the error it is instead of «unsupported gptel response shape».",
+  "touches": [
+    "lib/yeah-gptel.el",
+    "tests/checks/check-a-gptel-filter-on-a-dead-buffer-settles-the-run.el",
+    "tests/checks/check-gptel-request-shape.el",
+    "waves/wave-i211.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-a-gptel-filter-on-a-dead-buffer-settles-the-run.el",
+    "./scripts/dev check tests/checks/check-gptel-request-shape.el"
+  ],
+  "claims": [
+    "a-gptel-filter-on-a-dead-buffer-settles-the-run",
+    "gptel-request-shape-is-preserved"
+  ],
+  "objection": "A guard on the tool-use road can settle an honest request, and a persistent buffer can change what gptel sees. The objection is met by the check itself: case 6 proves a live request still reaches the original filter, case 7 proves a live buffer still runs the tool use and a dead one settles with one structured error, and the request-shape check now asserts the road carries its prompt and system unchanged into a live « *yeah-gptel*» buffer that is not the buffer of the caller.",
+  "refuted_by": "a request whose origin buffer dies crashes a sentinel with «Selecting deleted buffer» or settles with no structured error; a live request is settled by the guard; the prompt or system arrives rewritten; the request runs in the caller's own buffer",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "The diff arrived from a parallel checkout and passed the review of 2026-12-22: the diagnosis is confirmed against gptel-request.el (gptel--handle-tool-use selects the recorded :buffer), the tool-use case moved after the live-buffer case, the request-shape check gained the :buffer assertion, the shared-buffer price (default-directory of the last caller, abort scoped to the fsm) is documented in the source, and the second control of the dead-buffer check is written in its Commentary."
+}

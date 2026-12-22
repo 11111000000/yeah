@@ -30,6 +30,12 @@
 ;; turns this check red by its own signal: the call below reaches the
 ;; fake filter bare, and the fake answers «Selecting deleted buffer»
 ;; -- the signal the report carried.
+;; The tool-use guard answers a second control: point the install of
+;; its advice at nothing --
+;;   sed -i "s|#'yeah-gptel--guard-dead-request-buffer|nil|" lib/yeah-gptel.el
+;; -- and case 7 answers the same signal through its own assertions:
+;; the fake tool use runs into the dead request buffer and the run
+;; hears no structured error.
 
 ;;; Code:
 
@@ -125,6 +131,39 @@ through `boundp' and `assq', and the check owns the variable.")
             (push "the guard stopped an honest request" failures))
         (ignore-errors (delete-process live-process))
         (ignore-errors (kill-buffer live-buffer)))))
+    ;; 7. The tool-use handler runs in the buffer the request was issued
+    ;;    from; when that one died, the guard settles the run instead.
+    (let* ((req-buffer (generate-new-buffer " *yeah-gptel-req-check*"))
+           (req-answers nil)
+           (ran nil)
+           (req-fsm (list :buffer req-buffer
+                          :callback (lambda (response _info)
+                                      (push response req-answers)))))
+      (cl-letf (((symbol-function 'gptel-fsm-info) (lambda (f) f))
+                ((symbol-function 'gptel--handle-tool-use)
+                 (lambda (f)
+                   (with-current-buffer (plist-get f :buffer)
+                     (setq ran t)))))
+        (setq yeah-gptel--dead-buffer-advice-installed nil)
+        (advice-remove 'gptel--handle-tool-use
+                       #'yeah-gptel--guard-dead-request-buffer)
+        (yeah-gptel--install-dead-buffer-advice)
+        (gptel--handle-tool-use req-fsm)
+        (unless ran
+          (push "the guard stopped a tool use in a live buffer" failures))
+        (setq ran nil)
+        (kill-buffer req-buffer)
+        (condition-case err
+            (gptel--handle-tool-use req-fsm)
+          (error
+           (push (format "the tool-use guard answered a signal: %S" (cdr err))
+                 failures)))
+        (when ran
+          (push "the tool use ran in a dead buffer" failures))
+        (unless (cl-find-if (lambda (r) (eq (car-safe r) 'error)) req-answers)
+          (push "the run heard no error of the dead request buffer" failures))
+        (advice-remove 'gptel--handle-tool-use
+                       #'yeah-gptel--guard-dead-request-buffer)))
   (ignore-errors (delete-process process))
   (dolist (failure failures)
     (message "gptel-dead-buffer: %s" failure))
