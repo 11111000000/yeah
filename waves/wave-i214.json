@@ -1,0 +1,16 @@
+{
+  "id": "i214",
+  "title": "the mobile page carries v0.52",
+  "intent": "yeah-mobile released v0.52 (build b3a5dbf1): the tool bar buttons carry their icons. The brand stage of the tool bar existed as a function since the 2026-12-21 walk, but only the test called it -- the activation turned the mode on and never painted, and v0.51 drew seven blank buttons on the port's light bar (the live report of 2026-12-23, the doctor screenshot). The activation paints now, enable-theme-functions re-asserts the stage, and the user-paths gate carries P12d, which answers red when the wiring is lost. The page carries the release: the version in the header, hero and button, the button on releases/download/v0.52/, the measured sha256, the journal section quoting the changelog.",
+  "touches": [
+    "site/mobile/index.html",
+    "waves/wave-i214.json"
+  ],
+  "checks": [],
+  "claims": [],
+  "objection": "The page can name an artifact it does not serve. The objection is met at the source: the sha256 is measured from the released APK (967aa410...), the button points at the release asset GitHub counts, and the journal bullets are copied verbatim from the changelog of yeah-mobile v0.52.",
+  "refuted_by": "the button names v0.52 but serves another build; the sha256 differs from the released artifact; the journal paraphrases the changelog",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "The icon defect itself is the mobile repository's wave: the wiring fix, the theme hook and the P12d gate live in yeah-touch.el and tests/check-user-paths.el of yeah-mobile (commit b3a5dbf1, published as v0.52)."
+}
