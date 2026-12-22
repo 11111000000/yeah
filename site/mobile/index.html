@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Yeah Mobile — Emacs 31.1 for Android</title>
-<meta name="description" content="Yeah Mobile: GNU Emacs 31.1 for Android with the Yeah agent, TLS and text shaping in one signed APK. Download v0.48, install steps and the build journal.">
+<meta name="description" content="Yeah Mobile: GNU Emacs 31.1 for Android with the Yeah agent, TLS and text shaping in one signed APK. Download v0.50, install steps and the build journal.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#d9d9d9">
 <meta property="og:type" content="website">
@@ -140,7 +140,7 @@
       <span class="header-line__left">
         <span class="header-line__item">Yeah Mobile</span>
         <span class="header-line__sep" aria-hidden="true">·</span>
-        <span class="header-line__item">v0.48</span>
+        <span class="header-line__item">v0.50</span>
       </span>
       <span class="header-line__right">
         <span class="header-line__item">arm64 · org.yeah.mobile</span>
@@ -164,20 +164,20 @@
             <img class="mobile-hero__icon" src="icon.png?v=2" alt="The Yeah Mobile application icon: the white Y mark over the brand purple.">
             <div>
               <h1 id="mobile-title" class="headline">Yeah Mobile</h1>
-              <p class="mobile-hero__sub">GNU Emacs 31.1 for Android · v0.48 · arm64</p>
+              <p class="mobile-hero__sub">GNU Emacs 31.1 for Android · v0.50 · arm64</p>
             </div>
           </div>
 
-          <a class="dl-button" href="https://github.com/11111000000/yeah-mobile/releases/download/v0.48/yeah-mobile-v0.48-arm64.apk">
+          <a class="dl-button" href="https://github.com/11111000000/yeah-mobile/releases/download/v0.50/yeah-mobile-v0.50-arm64.apk">
             <img class="dl-button__icon" src="icon.png?v=2" alt="">
             <span class="dl-button__text">
               <span class="dl-button__title">Download for Android</span>
-              <span class="dl-button__meta">v0.48 · arm64 · 63 MB · signed APK</span>
+              <span class="dl-button__meta">v0.50 · arm64 · 63.3 MB · signed APK</span>
             </span>
             <span class="dl-button__mx" aria-hidden="true">M-x yeah-download</span>
           </a>
 
-          <p class="mobile-sha">sha256 <code>f9951c545270cba04ad107b00d9f8b82b2311c21a7accdfbb29cbe2eae7c7d29</code></p>
+          <p class="mobile-sha">sha256 <code>3dee9eca73c0ada81f3a25124de908961c6a2fd9907dc298f13238df0247bf63</code></p>
 
           <p class="lead lead--wide">
             A private distribution for Android, in three layers: a Unix
@@ -215,6 +215,19 @@
         <div class="window__body">
           <p class="comment">;; The journal of builds: what changed and why.</p>
           <h2 id="changelog-title" class="headline">The journal of builds</h2>
+
+          <p class="paper__meta"><strong>v0.50</strong> — 2026-12-22</p>
+          <ul>
+            <li>The pinch of the phone stops at the walls: the text scale now cannot leave -4…+8 steps, so a careless two-finger zoom no longer puts the transcript at a gigantic or a microscopic height with no way named back.</li>
+            <li>The live turn no longer dies on a raw byte: a stream chunk that splits one multi-byte character used to ride the next request and end the whole run on «json-value-p»; the request road carries valid UTF-8 now, the same wall the journal and the wire already own.</li>
+            <li>The debrief writes its report on Android: the report and the handoff dump go under the platform's temporary directory instead of a hard /tmp the phone does not have, so a half-alive Emacs still leaves the report on the disk.</li>
+            <li>A prompt no longer ends in «Selecting deleted buffer»: the journal takes no paint on a closed display buffer, and a model request whose buffer died is settled with one structured error in the records instead of crashing a process filter.</li>
+            <li>The splash names the build and the Agent again: the stamp rides at lib/yeah/version.el, where the bootstrap puts it, but the splash read it from beside lib/ since v0.41 — every release phone answered «Сборка dev · Агент неизвестно» while its APK carried both stamps; the user-paths gate stages the stamp where the phone keeps it now, so the gate walks the real load.</li>
+            <li>The version stamp is read from the phone layout: the splash, the doctor and the settings answer the version of the build they run, not the one beside lib/ of the APK.</li>
+            <li>The diagnostics render to the end: the tool bar probe counted its items in a scope that closed before the frame line read them, and the doctor died with «Symbol's value as variable is void: items»; both probes ride in one scope now.</li>
+            <li>The doctor's «Tool bar» line answers the native bar again — it looked for the custom panel v0.41 removed and always asked for action on a healthy build.</li>
+            <li>Installs as a regular update over v0.48 — the key and the sessions stay.</li>
+          </ul>
 
           <p class="paper__meta"><strong>v0.48</strong> — 2026-12-21</p>
           <ul>
