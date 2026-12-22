@@ -85,16 +85,23 @@
           (with-current-buffer buffer
             (setq asked-at (float-time))
             (yeah-product-ask "Create written.txt in the project root."))
-          ;; THE assertion, strict about time: the view must be open and
-          ;; undecided within five seconds while the run waits
+          ;; THE assertion, strict about liveness: the view must be
+          ;; open and undecided while the run waits.  The window is
+          ;; twenty seconds -- a machine under the gate's load answers
+          ;; slower than a quiet one, and the five-second window of
+          ;; the earlier shape flaked the claim inconclusive between
+          ;; two green runs of the same tree (the gates of 2026-12-22).
+          ;; The claim is «never blocks», not «fast»: a blocking
+          ;; control never opens the view at any window, and a run
+          ;; that finished would close the question forever.
           (setq view-open
                 (yeah-check--await
                  (lambda ()
                    (and (get-buffer "*Yeah Approval*")
-                        (< (- (float-time) asked-at) 5.0)
+                        (< (- (float-time) asked-at) 20.0)
                         (with-current-buffer "*Yeah Approval*"
                           (null yeah-approval--decided))))
-                 5))
+                 20))
           (unless view-open
             (push "the approval view did not open while the attached run was live"
                   failures))

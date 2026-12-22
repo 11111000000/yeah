@@ -1,0 +1,20 @@
+{
+  "id": "i215",
+  "title": "the attached-approval window survives a loaded gate",
+  "intent": "Three gates of one tree answered green, inconclusive and green on the same claim: an-attached-approval-never-blocks-the-editor opened its view inside a five-second window, and a machine under the gate's load answers slower than a quiet one -- the verifier failed in the original tree with nothing changed, and the method answered inconclusive honestly. The claim is «never blocks», not «fast»: the window is twenty seconds now, and the blocking control of thirty seconds still closes the view at any window, so the control bites as before.",
+  "touches": [
+    "tests/checks/check-an-attached-approval-does-not-block-the-editor.el",
+    "waves/wave-i215.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-an-attached-approval-does-not-block-the-editor.el"
+  ],
+  "claims": [
+    "an-attached-approval-never-blocks-the-editor"
+  ],
+  "objection": "A wider window can hide a real block that ends on its own: a control that blocks for ten seconds and yields would pass a twenty-second window. The objection is met by the control itself -- it blocks for thirty seconds, longer than the window, exactly the shape the falsifier names (a run that holds the editor for the whole wait); the check answers red under it, and the window measures the honest road only.",
+  "refuted_by": "the check answers green while the approval view never opens during a thirty-second block, or the verifier fails in an unmodified tree",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "Measured in the worktree of 2026-12-22: the verifier answers 0, the thirty-second control answers 1 (the approval view did not open while the attached run was live), the tree restores clean. The same margins flaked the gates of the mobile v0.51 page (inconclusive) and the release of v0.17.0 (green)."
+}
