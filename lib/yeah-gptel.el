@@ -18,6 +18,7 @@
 
 (require 'cl-lib)
 (require 'yeah-model)
+(require 'yeah-text)
 (require 'yeah-tools)
 (require 'gptel nil t)
 
@@ -773,12 +774,21 @@ answer travels as it arrives: it is the road, not the answer."
         (funcall arm t)
         (yeah-gptel--install-reasoning-advice)
         (yeah-gptel--install-dead-buffer-advice)
+        ;; The request road answers the wall the wire already owns: a
+        ;; transcript that carries a raw byte (a stream chunk can split
+        ;; one multi-byte character, and the split half rides the next
+        ;; prompt) reached `json-serialize' of gptel and the turn died
+        ;; on `json-value-p' -- the live user day of 2026-12-22.  The
+        ;; journal and the wire sanitize with `yeah-text-valid'; the
+        ;; request now walks the same road before gptel sees the text.
         (condition-case err
-            (setq fsm (gptel-request prompt
+            (setq fsm (gptel-request (yeah-text-valid prompt)
                                      :callback (lambda (response info)
                                                  (funcall deliver response
                                                           info))
-                                     :system system
+                                     :system (if (stringp system)
+                                                 (yeah-text-valid system)
+                                               system)
                                      :stream stream
                                      :context context
                                      :dry-run dry-run))
