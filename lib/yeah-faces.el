@@ -28,8 +28,15 @@
 (defcustom yeah-icons 'auto
   "When Yeah may decorate text labels with icons.
 With `auto', use `nerd-icons' only when it is available and the current
-display can show the resulting glyph.  With `never', use text alone."
+display can show the resulting glyph -- except on the Android build,
+whose font fallback answers `char-displayable-p' for private-use
+glyphs it draws as empty boxes: the phone walk of 2026-12-23 saw
+unreadable marks beside every touch button.  With `always', use
+`nerd-icons' whenever the package is present -- the explicit opt-in of
+a person who verified the font by hand.  With `never', use text
+alone."
   :type '(choice (const :tag "Use displayable icons when available" auto)
+                 (const :tag "Always use nerd-icons when present" always)
                  (const :tag "Never use icons" never))
   :group 'yeah-faces)
 
@@ -201,11 +208,24 @@ foreground changes the frame with it, and no color is hard-coded."
        (fboundp 'nerd-icons-codicon)
        #'nerd-icons-codicon))
 
+(defun yeah-faces--android-build-p ()
+  "Return non-nil when this Emacs is the Android build.
+The port's font fallback answers `char-displayable-p' for private-use
+glyphs it draws as empty boxes, so `auto' does not trust its answer.
+The predicate is a function -- not an inline call -- so a check can
+stub the build the way it stubs the visibility of a frame."
+  (featurep 'android))
+
 (defun yeah-faces--icon (kind override face)
   "Return an icon for KIND with FACE, or nil when it is unavailable.
 OVERRIDE is a literal icon string, `never', or nil for the default icon."
   (unless (or (eq yeah-icons 'never)
               (eq override 'never)
+              ;; The Android build cannot be trusted to say whether a
+              ;; private-use glyph renders: `auto' stays text there and
+              ;; `always' is the person's verified opt-in.
+              (and (eq yeah-icons 'auto)
+                   (yeah-faces--android-build-p))
               (not (display-multi-font-p))
               (not (fboundp 'char-displayable-p)))
     (let ((glyph

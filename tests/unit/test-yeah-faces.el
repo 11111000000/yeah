@@ -42,6 +42,32 @@
   (should (eq (default-value 'yeah-icons) 'auto))
   (should (get 'yeah-icons 'custom-type)))
 
+(ert-deftest yeah-faces-icon-auto-stays-text-on-the-android-build ()
+  "The Android font fallback answers `char-displayable-p' for
+private-use glyphs it draws as empty boxes -- the phone walk of
+2026-12-23 saw unreadable marks beside every touch button.  `auto'
+answers text there; only `always', the person's verified opt-in,
+keeps the icon."
+  (yeah-faces-test--with-mock-icons "Z"
+    (cl-letf (((symbol-function 'yeah-faces--android-build-p) (lambda () t)))
+      (let ((yeah-icons 'auto))
+        (should (equal "Send"
+                       (substring-no-properties
+                        (yeah-faces-label 'success "Send" "Z")))))
+      (let ((yeah-icons 'always))
+        (should (equal "Z Send"
+                       (substring-no-properties
+                        (yeah-faces-label 'success "Send" "Z"))))))))
+
+(ert-deftest yeah-faces-icon-auto-uses-icons-where-trust-is-possible ()
+  "Off the Android build a display that says a glyph is displayable
+is believed: `auto' keeps the decoration it promised."
+  (yeah-faces-test--with-mock-icons "Z"
+    (let ((yeah-icons 'auto))
+      (should (equal "Z Send"
+                     (substring-no-properties
+                      (yeah-faces-label 'success "Send" "Z")))))))
+
 (ert-deftest yeah-faces-all-semantic-faces-inherit-without-colors ()
   "Every semantic face inherits standard styling on light and dark frames."
   (dolist (background '(light dark))

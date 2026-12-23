@@ -282,6 +282,24 @@ What is genuinely open today, each with its evidence:
     the procedural guard — the gate before `main` and the quiescence
     of the live journals before the install — is a ritual the session
     of 2026-12-19 skipped once, and a red check landed in `main`.
+16. **The phone walk of 2026-12-23: the defects the tree cannot reach.**
+    The owner walked the phone and reported five defects.  Three were
+    repaired by wave i219 — every pick in the sidebar opened a new twin
+    journal buffer, the `main-thread-stall' records rendered as
+    top-level messages that grew with every freeze of the port, and
+    the icon decoration trusted the Android font fallback that draws
+    empty boxes beside the touch buttons.  What stays open lives
+    outside this tree: a swipe from the left answers buffer switching
+    instead of winner-mode (the binding is the phone's own touch
+    layer, which is not in this repository); the provider-settings
+    screen stays in place after its Save button (no provider-settings
+    buffer exists in the kernel, so the screen is also the phone's
+    own); and a stylus tap on the minibuffer hangs the port with an
+    endless buzz — a behaviour of the Emacs Android build whose cause
+    cannot be named from this host, and a hypothesis is not a repair.
+    Closing them needs the phone's init or the device itself; the
+    evidence is the owner's report and the screenshot of 2026-12-23
+    23:12 (Android 1440x2946), not a check this tree can run.
 
 ### 17.2 The decisions of the owner
 

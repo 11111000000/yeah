@@ -74,6 +74,30 @@
       (should (string-match-p "\\* Yeah[^\n]*\ndone" text))
       (should buffer-read-only))))
 
+(ert-deftest yeah-product-open-focuses-the-live-journal-of-the-session ()
+  "A session has one window: opening the session a second time --
+the pick in the sidebar -- focuses the journal that already reads it.
+Every tap used to grow a twin buffer with its own heartbeat, and the
+phone walk of 2026-12-23 watched the pile grow `main-thread-stall'
+records in the sessions it held."
+  (yeah-product-test--with-project
+    (let* ((transport (lambda (_prompt callback)
+                        (funcall callback "done")))
+           (answerer #'yeah-approval-policy-decision)
+           (first (yeah-product-open project transport answerer))
+           (id (with-current-buffer first
+                 (plist-get (yeah-control-session yeah-product--control)
+                            :id)))
+           (second (yeah-product-open project transport answerer
+                                      nil nil nil nil id t)))
+      (setq buffer second)
+      (should (eq first second))
+      (should (= 1 (length (cl-remove-if-not
+                            (lambda (candidate)
+                              (with-current-buffer candidate
+                                (derived-mode-p 'yeah-mode)))
+                            (buffer-list))))))))
+
 (ert-deftest yeah-product-doctor-does-not-print-secrets ()
   (let ((buffer (yeah-doctor)))
     (unwind-protect
