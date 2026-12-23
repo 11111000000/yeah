@@ -84,13 +84,26 @@ A session's name is a line, not a whole prompt."
     (unless id
       (user-error "No session is selected"))
     (if (functionp yeah-session-list--open)
-        (funcall yeah-session-list--open id)
+      (funcall yeah-session-list--open id)
       (user-error "No session opener is configured"))))
+
+(defun yeah-session-list--tap (event)
+  "Open the session of the row tapped in EVENT.
+A tap answers finger and stylus alike; the list of sessions is a
+touch screen, and RET is a key the phone does not carry (the walk
+of 2026-12-22).  The tap sets point from the event and walks the
+road of RET -- one implementation of the open, two roads in."
+  (interactive "e")
+  (mouse-set-point event)
+  (yeah-session-list-open-session))
 
 (defvar yeah-session-list-mode-map
   (let ((map (make-sparse-keymap)))
     (define-key map (kbd "RET") #'yeah-session-list-open-session)
     (define-key map (kbd "g") #'yeah-session-list-refresh)
+    (define-key map [mouse-1] #'yeah-session-list--tap)
+    (define-key map [down-mouse-1] #'yeah-session-list--tap)
+    (define-key map [mouse-3] #'yeah-session-list--tap)
     map)
   "Keymap for `yeah-session-list-mode'.")
 
