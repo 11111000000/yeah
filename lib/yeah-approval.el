@@ -329,6 +329,22 @@ nothing else.  Every other request is asked about."
   (or (yeah-approval-safe-read-decision request)
       (yeah-approval-journal-write-decision request)))
 
+(defun yeah-approval-standing-decision (request)
+  "Return the decision the standing rules give REQUEST, or nil.
+The rules the person, the project or the process wrote answer what
+they name, and a grant a person gave once is not asked for again:
+the standing rules are the policy of the person, and a question the
+profile leaves open is theirs to answer before the person is asked a
+second time.  The allow carries `:auto': the standing rules answered,
+and nobody was asked."
+  (let ((effect (yeah-perm-effect (plist-get request :action)
+                                  (plist-get request :resource))))
+    (when (eq effect 'allow)
+      (list :effect :allow :reply :once :auto t
+            :reason (format "the standing rules allow %s on %s"
+                            (plist-get request :action)
+                            (plist-get request :resource))))))
+
 ;;;; Remembered grants and policy
 
 (defun yeah-approval-remembers-p (decision)
@@ -439,6 +455,7 @@ the read answers itself and says why."
                             profile action)))
      (person
       (or (yeah-approval-no-question-decision request)
+          (yeah-approval-standing-decision request)
           (funcall person request)))
      (t
      (funcall (or person #'yeah-approval-policy-decision) request)))))
@@ -459,11 +476,16 @@ another, because no refusal said what to do instead."
 PERSON answers what the profile does not decide."
   (if (yeah-approval-async-answerer-p person)
       ;; A marked person keeps the whole composition deferred: what the
-      ;; profile decides answers at once, and what the profile leaves to
-      ;; the person waits for the person's answer -- the editor that
-      ;; carries the run never blocks on the question (the walk of
-      ;; 2026-12-18 froze the person's own Emacs here for the whole
-      ;; deadline of the synchronous ask).
+      ;; profile decides, what no question needs and what the standing
+      ;; rules allow answers at once, and what is truly left waits for
+      ;; the person's answer -- the editor that carries the run never
+      ;; blocks on the question (the walk of 2026-12-18 froze the
+      ;; person's own Emacs here for the whole deadline of the
+      ;; synchronous ask).  The sync branch below walked the
+      ;; no-question road from its birth; the async branch missed it,
+      ;; and the phone walk of 2026-12-24 was asked about `run-status'
+      ;; and `journal-query' -- two tools that declare the risk `read'
+      ;; and change nothing.
       (yeah-approval-async
        (lambda (request done)
          (let* ((rules (yeah-perm-profile profile))
@@ -473,8 +495,12 @@ PERSON answers what the profile does not decide."
                                               rules)
                           'ask)))
            (if (eq effect 'ask)
-               (funcall (yeah-approval-async-answerer-function person)
-                        request done)
+               (let ((decision (or (yeah-approval-no-question-decision request)
+                                   (yeah-approval-standing-decision request))))
+                 (if decision
+                     (funcall done decision)
+                   (funcall (yeah-approval-async-answerer-function person)
+                            request done)))
              (funcall done
                       (yeah-approval-profile-decision profile request nil))))))
     (lambda (request)

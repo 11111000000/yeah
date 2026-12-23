@@ -1,0 +1,45 @@
+{
+  "id": "i223",
+  "title": "the approval questions of the phone walk of 2026-12-24",
+  "intent": "The owner answered a permission question on the phone and the run stayed awaiting-approval. The journal of the walk shows why: two tools of one turn asked at once, the single approval view kept only the newest question, and the oldest waited for its deadline with no view and no answer -- the mode line said waiting approval while the person believed the question answered. Both tools (run-status and journal-query) declare the risk read and needed no question at all: the attached path asked them because its person answerer kept a second, stale name list instead of the kernel's no-question decision. The answer always was not remembered on that path (it behaved as once), and the answer buttons read as links and answered neither the stylus nor the finger of the phone. This wave repairs the approval surface the kernel owns: the view holds a queue of waiting questions, the async profile road asks the kernel's no-question and standing decisions before the person, the interactive answerer scopes and remembers the answer, the answer buttons answer RET, mouse-1 and mouse-3 with a button face, and the journal mode line names the count of the waiting questions and raises the view.",
+  "touches": [
+    "lib/yeah-approval-ui.el",
+    "lib/yeah-approval.el",
+    "lib/yeah-product.el",
+    "lib/yeah-ui.el",
+    "lib/yeah-mode-line.el",
+    "tests/unit/test-yeah-approval-ui.el",
+    "tests/unit/test-yeah-approval.el",
+    "tests/unit/test-yeah-product.el",
+    "tests/unit/test-yeah-ui.el",
+    "tests/unit/test-yeah-journal.el",
+    "tests/unit/test-yeah-interaction.el",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "spec.json",
+    "waves/wave-i223.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-approval-ui.el",
+    "./scripts/dev ert tests/unit/test-yeah-approval-async.el",
+    "./scripts/dev ert tests/unit/test-yeah-approval.el",
+    "./scripts/dev ert tests/unit/test-yeah-product.el",
+    "./scripts/dev ert tests/unit/test-yeah-ui.el",
+    "./scripts/dev ert tests/unit/test-yeah-journal.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev parens"
+  ],
+  "claims": [
+    "the-approval-raise-returns-the-live-question",
+    "an-async-profile-asks-no-safe-read",
+    "an-interactive-answer-remembers-its-scope",
+    "the-answer-buttons-answer-every-pointer",
+    "the-mode-line-counts-and-raises-waiting-questions"
+  ],
+  "objection": "The first objection: a queue of questions is a new global mutable variable, and the kernel forbids state that leaks permissions. The answer: the queue holds the live approval questions alone -- the request and its callback -- it is cleared question by question as the person answers, and the view it feeds is the one the kernel already owned (wave i220); the tracker of i220 held one question and lost the second, which is the leak the walk measured. The second objection: the button face and the pointer bindings are a phone's needs, not the kernel's. The answer: mouse-1 and mouse-3 are the mouse of a desktop too (the stylus is only the phone's report of it), the inverted stage reads as a button on every display, and the touch layer may repaint the paint -- the shape and the roads stay with the kernel. The third objection: the global indicator the owner asked for is not here. The answer: the kernel now owns the count and the raise road, and the tool bar of the phone lives in the phone's own repository; the open work names it.",
+  "refuted_by": "a second question replaces the first, an answer leaves the answered question in the queue, the async road asks about a safe read, an answer with a scope behaves as once, the stylus does not confirm, or the mode line names no count",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "Measurements (2026-12-23, worktree fix/approval-phone-walk). The six files of the surface answer 7+4+18+12+22+21 = 84 of 84, and the whole unit suite answers 921 of 921; byte-compile-all is clean and parens is green. The controls bit and the tree restored clean after each bite: the pop-to-car sed left the answered question in the queue and the approval-ui file answered red; the if-decision-to-if-nil sed sent the safe read to the person and the approval file answered red; the remember-answer sed dropped the scope and the product file answered red; the mouse-3 sed silenced the stylus and the approval-ui file answered red; the raise-to-ignore sed left the mode line dead and the journal file answered red. The first full-batch run caught the interaction test that killed the view without owing the queue its answer -- the old replace semantics hid the leak -- and the test now cleans the queue the way every caller must. The evidence of the walk is the owner's screenshot of 2026-12-24 05:34 (OCR: run-status Awaiting Approval, journal-query Running, the first approval empty -- Resource: nil, Arguments: [] -- and the mode line awaiting-approval)."
+}

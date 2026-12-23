@@ -132,6 +132,42 @@ names the run."
                                            ""))
                                        mode-line "")))))
 
+(ert-deftest yeah-journal-mode-line-counts-and-raises-the-waiting-questions ()
+  "The state of the mode line names how many questions wait, and the
+word is the road that raises the view: a person who reads
+`awaiting-approval' can act on it without hunting the buffer the
+question lives in.  The mode line is the one place the kernel owns on
+every surface that shows the journal."
+  (let* ((view (list :session (list :model "provider/model")
+                     :status (list :state 'awaiting-approval
+                                   :pending-approval-count 2)
+                     :usage (list :input 0 :output 0 :reported-p t)))
+         (mode-line (yeah-mode-line-journal view))
+         (state (car (cl-remove-if-not
+                      (lambda (part)
+                        (and (stringp part)
+                             (not (string-empty-p (substring-no-properties
+                                                   part)))))
+                      mode-line)))
+         (text (substring-no-properties state)))
+    (should (string-match-p "awaiting-approval·2" text))
+    (let ((map (get-text-property 0 'keymap state)))
+      (should (keymapp map))
+      (should (eq (lookup-key map [mode-line mouse-1])
+                  'yeah-approval-ui-raise))))
+  ;; a state with no count keeps the plain word and no keymap
+  (let* ((view (list :session (list :model "provider/model")
+                     :status (list :state 'running)
+                     :usage (list :input 0 :output 0 :reported-p t)))
+         (state (car (cl-remove-if-not
+                      (lambda (part)
+                        (and (stringp part)
+                             (not (string-empty-p (substring-no-properties
+                                                   part)))))
+                      (yeah-mode-line-journal view)))))
+    (should (string-match-p "running" (substring-no-properties state)))
+    (should-not (get-text-property 0 'keymap state))))
+
 (ert-deftest yeah-journal-update-preserves-a-reading-place ()
   (let* ((journal (yeah-journal-open
                    (yeah-journal-test--driver)

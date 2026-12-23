@@ -88,7 +88,10 @@ resource it acts on and the arguments it would run with."
           (should (string-match-p "/tmp/x.el" (buffer-string)))
           (should (string-match-p "old text" (buffer-string)))
           (should (string-match-p "new text" (buffer-string))))
-      (kill-buffer buffer))))
+      (kill-buffer buffer)
+      ;; the queue holds every waiting question now, and a test that
+      ;; only looks at the view still owes the queue its answer
+      (setq yeah-approval-ui--current nil))))
 
 (ert-deftest yeah-approval-answer-returns-the-decision-of-the-person ()
   "The shared approval view answers the question: the person decides once,

@@ -26,7 +26,13 @@
         (setq pos (match-beginning 0)
               cursor (1+ pos)))
       (should pos)
-      (should (get-text-property pos 'button render)))))
+      (let ((map (get-text-property pos 'keymap render)))
+        (should (keymapp map))
+        (should (eq (lookup-key map [mouse-1]) 'yeah-approval-allow-once))
+        (should (eq (lookup-key map [mouse-3]) 'yeah-approval-allow-once))
+        (should (eq (lookup-key map "\r") 'yeah-approval-allow-once)))
+      (should (eq (get-text-property pos 'face render)
+                  'yeah-approval-button)))))
 
 (ert-deftest yeah-approval-ui-an-undeclared-risk-is-never-a-pass ()
   "A tool that declares no risk reads as unknown, not as safe."
@@ -54,19 +60,25 @@
            (lambda (_decision) (setq answered t)))
           (should-not unread-command-events)
           (should-not answered))
-      (setq unread-command-events nil))))
+      (setq unread-command-events nil)
+      (setq yeah-approval-ui--current nil)
+      (when (get-buffer "*Yeah Approval*")
+        (kill-buffer "*Yeah Approval*")))))
 
 (ert-deftest yeah-approval-ui-raise-returns-the-live-question ()
   "The raise road shows the approval that waits, and stops when it is answered."
-  (let ((buffer (yeah-approval-open
-                 (list :action "bash" :resource "ls"
-                       :arguments '(:command "ls"))
-                 (lambda (_decision) nil))))
+  (let ((buffer nil))
+    (setq buffer (yeah-approval-open
+                  (list :action "bash" :resource "ls"
+                        :arguments '(:command "ls"))
+                  (lambda (_decision) nil)))
     (unwind-protect
         (progn
           ;; the open remembered the question that waits
           (should (buffer-live-p buffer))
-          (should (eq (plist-get yeah-approval-ui--current :buffer) buffer))
+          (should (= 1 (yeah-approval-ui-count)))
+          (should (eq (plist-get (car yeah-approval-ui--current) :request)
+                      (with-current-buffer buffer yeah-approval--request)))
           ;; the person walks away to another buffer
           (switch-to-buffer "*scratch*" t)
           (should-not (eq (window-buffer (selected-window)) buffer))
@@ -83,6 +95,99 @@
       (when (buffer-live-p buffer)
         (kill-buffer buffer))
       (setq yeah-approval-ui--current nil))))
+
+(ert-deftest yeah-approval-ui-a-second-question-waits-its-turn ()
+  "Two questions that wait together are both answerable.
+The second question does not take the view away from the first: the
+person answers the oldest, the next question takes the view, and both
+callbacks fire.  The phone walk of 2026-12-24 lost the oldest question
+exactly here -- the mode line read `awaiting-approval' after the
+person answered the only question they could see."
+  (let ((answers nil)
+        (buffer nil))
+    (unwind-protect
+        (progn
+          (setq buffer (yeah-approval-open
+                        (list :action "bash" :resource "first"
+                              :arguments '(:command "ls"))
+                        (lambda (reply) (push (cons "first" reply) answers))))
+          (yeah-approval-open
+           (list :action "edit" :resource "second"
+                 :arguments '(:path "/tmp/second"))
+           (lambda (reply) (push (cons "second" reply) answers)))
+          ;; both questions wait, and the view still shows the first
+          (should (= 2 (yeah-approval-ui-count)))
+          (should (equal "first"
+                         (plist-get (with-current-buffer buffer
+                                      yeah-approval--request)
+                                    :resource)))
+          ;; the header names the question the person owes besides this one
+          (should (string-match-p "2 waiting"
+                                  (substring-no-properties
+                                   (with-current-buffer buffer
+                                     (yeah-approval--header-line)))))
+          ;; answering the first does not finish the turn: the second
+          ;; question takes the view
+          (with-current-buffer buffer
+            (yeah-approval--decide :once))
+          (should (eq :once (cdr (assoc "first" answers))))
+          (should (buffer-live-p buffer))
+          (should (= 1 (yeah-approval-ui-count)))
+          (should (equal "second"
+                         (plist-get (with-current-buffer buffer
+                                      yeah-approval--request)
+                                    :resource)))
+          ;; answering the second closes the view and the queue
+          (with-current-buffer buffer
+            (yeah-approval--decide :reject))
+          (should (eq :reject (cdr (assoc "second" answers))))
+          (should (null yeah-approval-ui--current))
+          (should-not (get-buffer "*Yeah Approval*")))
+      (setq yeah-approval-ui--current nil)
+      (when (get-buffer "*Yeah Approval*")
+        (kill-buffer "*Yeah Approval*")))))
+
+(ert-deftest yeah-approval-ui-a-settled-question-leaves-the-queue ()
+  "A question whose deadline passed leaves the queue and the view.
+The question the person was reading keeps the expiry note; a question
+that waited behind it takes the view with the note above it, so no
+question sits in the queue as if the person could still answer it."
+  (let ((answers nil)
+        (buffer nil))
+    (unwind-protect
+        (progn
+          (setq buffer (yeah-approval-open
+                        (list :action "bash" :resource "first"
+                              :arguments '(:command "ls"))
+                        (lambda (reply) (push (cons "first" reply) answers))))
+          (yeah-approval-answer-async
+           (list :action "write" :resource "/tmp/expired"
+                 :arguments nil)
+           (lambda (decision)
+             (push (cons "second" (plist-get decision :effect)) answers))
+           0.1)
+          ;; the second question joined the queue behind the first
+          (should (= 2 (yeah-approval-ui-count)))
+          (let ((deadline (+ (float-time) 1.0)))
+            (while (and (> (yeah-approval-ui-count) 1)
+                        (< (float-time) deadline))
+              (accept-process-output nil 0.05)))
+          ;; the expired question left; the first still waits
+          (should (= 1 (yeah-approval-ui-count)))
+          (should (equal "first"
+                         (plist-get (plist-get (car yeah-approval-ui--current)
+                                               :request)
+                                    :resource)))
+          ;; the view still shows the first question, undisturbed
+          (should (equal "first"
+                         (plist-get (with-current-buffer buffer
+                                      yeah-approval--request)
+                                    :resource)))
+          ;; the expired question was refused on its own road
+          (should (eq :deny (cdr (assoc "second" answers)))))
+      (setq yeah-approval-ui--current nil)
+      (when (get-buffer "*Yeah Approval*")
+        (kill-buffer "*Yeah Approval*")))))
 
 (provide 'test-yeah-approval-ui)
 ;;; test-yeah-approval-ui.el ends here

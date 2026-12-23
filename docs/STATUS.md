@@ -472,6 +472,13 @@ current tree and the archived ledger (`docs/archive/plan-2026-12-21.md`
   `./scripts/dev check tests/checks/check-a-custom-tool-of-the-init-file-runs.el`
   and `./scripts/dev ert tests/unit/test-yeah-approval.el` (16 tests);
   each claim's control proven to bite its own check.
+  The async road of the profile answerer asks the same decisions (the
+  no-question decision and the standing rules) before it asks the
+  person, and the approval view holds every waiting question, not only
+  the newest.  Measured 2026-12-23:
+  `./scripts/dev ert tests/unit/test-yeah-approval.el` (18 tests) and
+  `./scripts/dev ert tests/unit/test-yeah-approval-ui.el` (7 tests);
+  the controls of wave i223 proven to bite their own checks.
 - A budget of the refusals: a call that the permission system did not let run
   is counted, and a run that keeps calling a refused tool ends as failed with
   a record that names the tool and the reason of the refusal.

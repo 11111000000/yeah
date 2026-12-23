@@ -153,6 +153,69 @@ the world, and the build profile asks the person about it."
     (yeah-tools-unregister "my_lookup")
     (yeah-tools-unregister "my_undecided")))
 
+(ert-deftest yeah-approval-async-profile-asks-no-safe-read ()
+  "The async road of the profile asks no safe read.
+The sync road walked the no-question road from its birth; the async
+road went straight to the person, and the phone walk of 2026-12-24
+was asked about `run-status' and `journal-query' -- tools that declare
+the risk `read' and change nothing."
+  (unwind-protect
+      (progn
+        (yeah-tools-register
+         (list :name "my_lookup"
+               :description "Read the person's own index."
+               :input (list (list :name "key" :type 'string))
+               :kind "read"
+               :risk "read"
+               :handler (lambda (key) key)))
+        (let* ((asked nil)
+               (person (yeah-approval-async
+                        (lambda (_request done)
+                          (setq asked t)
+                          (funcall done
+                                   (list :effect :allow :reply :once)))))
+               (answerer (yeah-approval-profile-answerer "build" person))
+               (answers nil))
+          (yeah-approval-resolve
+           answerer
+           (list :action "my_lookup" :resource "the-key")
+           (lambda (decision) (push decision answers)))
+          (should answers)
+          (should-not asked)
+          (should (eq :allow (plist-get (car answers) :effect)))
+          (should (string-match-p "safe read"
+                                  (or (plist-get (car answers) :reason) "")))))
+    (yeah-tools-unregister "my_lookup")))
+
+(ert-deftest yeah-approval-async-profile-consults-the-standing-rules ()
+  "A grant the standing rules carry is not asked for again.
+The person answered once, the rule remembers it, and the async road of
+the profile reads the standing policy before it asks the person a
+second time."
+  (unwind-protect
+      (progn
+        (yeah-perm-rules-reset-for-test)
+        (yeah-perm-rules-add
+         (yeah-perm-rule-make "edit" "/tmp/granted" 'allow))
+        (let* ((asked nil)
+               (person (yeah-approval-async
+                        (lambda (_request done)
+                          (setq asked t)
+                          (funcall done
+                                   (list :effect :allow :reply :once)))))
+               (answerer (yeah-approval-profile-answerer "build" person))
+               (answers nil))
+          (yeah-approval-resolve
+           answerer
+           (list :action "edit" :resource "/tmp/granted")
+           (lambda (decision) (push decision answers)))
+          (should answers)
+          (should-not asked)
+          (should (eq :allow (plist-get (car answers) :effect)))
+          (should (string-match-p "standing rules"
+                                  (or (plist-get (car answers) :reason) "")))))
+    (yeah-perm-rules-reset-for-test)))
+
 (defun yeah-approval-test--request ()
   "Return a request for permission to edit a file."
   (yeah-approval-request "edit" "/tmp/x" nil "call-1"))
