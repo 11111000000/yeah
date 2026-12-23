@@ -34,6 +34,16 @@
   "Interactive approval of Yeah tool calls."
   :group 'yeah)
 
+(defface yeah-approval-button
+  '((t :inverse-video t :height 1.2))
+  "Face of one answer button of the approval view.
+An inverted stage reads as a thing a person presses, on a screen and
+on a phone alike; an underlined word reads as a link, and the phone
+walk of 2026-12-24 expected buttons and met links.  The touch layer of
+a phone may repaint the stage with its own colours: the shape belongs
+to the kernel, the paint to the surface."
+  :group 'yeah-approval-ui)
+
 (defvar-local yeah-approval--request nil
   "The request shown in the current approval buffer.")
 
@@ -41,19 +51,27 @@
   "Function called with the selected reply.")
 
 (defvar yeah-approval-ui--current nil
-  "The question that waits for the person, as a plist.
-`:buffer' is the live approval view, `:request' the question
-itself.  A pending approval is never lost among the buffers of the
-phone: the strip of the agent names it, the journal record answers
-it, and the raise road shows it again from either end.")
+  "The questions that wait for the person, oldest first.
+Each element is a plist carrying `:request' and `:callback'.  The view
+shows the oldest question; a question that is answered or withdrawn
+leaves the queue and the next question takes the view, so a second
+question never replaces the first.  The phone walk of 2026-12-24 met
+two questions in one turn: the view kept the newest, the oldest was
+lost until its deadline refused it, and the mode line read
+`awaiting-approval' while the person believed the question answered.
+The count of the queue is the number of answers the person still owes.")
+
+(defun yeah-approval-ui-count ()
+  "Return the number of approval questions that wait for the person."
+  (length yeah-approval-ui--current))
 
 (defun yeah-approval-ui-raise ()
-  "Raise the approval that waits, when one waits."
+  "Raise the approval view when a question waits."
   (interactive)
-  (when-let* ((buffer (and (listp yeah-approval-ui--current)
-                           (plist-get yeah-approval-ui--current :buffer)))
-              ((buffer-live-p buffer)))
-    (yeah-layout-show buffer t)))
+  (when yeah-approval-ui--current
+    (when-let* ((buffer (get-buffer "*Yeah Approval*"))
+                ((buffer-live-p buffer)))
+      (yeah-layout-show buffer t))))
 
 (defvar-local yeah-approval--decided nil
   "Non-nil after the current approval has been decided.")
@@ -148,7 +166,7 @@ is; anything else prints as it reads."
    (t (list (yeah-approval--one-line arguments)))))
 
 (defun yeah-approval--choice-line ()
-  "Return the line of clickable choices the view answers with.
+  "Return the line of buttons the view answers with.
 An answer without a command of its own stays a plain line, never a
 button that does nothing."
   (mapconcat
@@ -157,10 +175,29 @@ button that does nothing."
             (cdr (assq (plist-get offer :answer)
                        yeah-approval--answer-commands))))
        (if (and command (fboundp command))
-           (yeah-faces-button (plist-get offer :label) command)
+           (yeah-approval--button (plist-get offer :label) command)
          (yeah-approval--offer-line offer))))
    (yeah-approval--offers)
    "  "))
+
+(defun yeah-approval--button (label command)
+  "Return LABEL as one answer button running COMMAND.
+The button answers RET, mouse-1 and mouse-3: the finger of a phone
+arrives as mouse-1, the stylus as mouse-3 (the walk of 2026-12-24),
+and the keyboard keeps its road.  The press stays unbound: a swipe
+that begins on a button must not answer the question -- the phone
+scrolls the view to read the diff, and a swipe that fired on the press
+would grant what the person only meant to scroll past (the walk of
+2026-12-23)."
+  (let ((map (make-sparse-keymap)))
+    (define-key map "\r" command)
+    (define-key map [mouse-1] command)
+    (define-key map [mouse-3] command)
+    (propertize (concat "  " label "  ")
+                'face 'yeah-approval-button
+                'mouse-face 'highlight
+                'help-echo (format "%s -- click, tap or RET" label)
+                'keymap map)))
 
 (defun yeah-approval--preview (request)
   "Return the diff preview plist for REQUEST, or nil."
@@ -216,12 +253,13 @@ the answer `session' and is accepted as well."
     (user-error "This request has already been answered"))
   (unless (yeah-approval-reply-p reply)
     (user-error "Unknown approval reply: %S" reply))
-  (let ((callback yeah-approval--callback))
-    (setf yeah-approval--decided t)
-    (setq yeah-approval-ui--current nil)
+  (let ((callback (plist-get (pop yeah-approval-ui--current) :callback)))
+    (setq yeah-approval--decided t)
     (when (functionp callback)
-      (funcall callback reply)))
-  (kill-buffer (current-buffer)))
+      (funcall callback reply))
+    (if yeah-approval-ui--current
+        (yeah-approval--show-question (current-buffer))
+      (kill-buffer (current-buffer)))))
 
 (defun yeah-approval-allow-once ()
   "Allow the current tool call once.
@@ -295,40 +333,78 @@ is discarded: a keystroke that predates the question belongs to the
 view it was aimed at, and a question with no answer may not become an
 effect -- least of all a session-wide grant answered by a key the
 person struck blind during the freeze of the machine (the report of
-2026-12-11, from Igor Bykov)."
+2026-12-11, from Igor Bykov).
+
+The question joins the queue of the waiting questions, oldest first.
+When a question already waits, the new question does not take the view
+away from it: the person answers the oldest first, and the next
+question takes the view the moment the answer leaves.  The input of
+the past is discarded when a question takes the view, not when it
+joins the queue -- a keystroke the person aimed at the question they
+are reading is not answered for them by the question that just
+arrived."
   (unless (listp request)
     (signal 'user-error (list "yeah-approval-open: REQUEST must be a plist")))
   (unless (functionp callback)
     (signal 'user-error (list "yeah-approval-open: CALLBACK must be a function")))
-  ;; The discard runs before the view exists: no key of the past can
-  ;; answer a question it never saw.  A key the person struck during a
-  ;; freeze of the machine sits in this input -- the report of
-  ;; 2026-12-11 could not tell afterwards whether its blind press had
-  ;; landed, and the next question must not inherit it.
-  (discard-input)
   (let ((buffer (get-buffer-create "*Yeah Approval*")))
     (with-current-buffer buffer
-      (yeah-approval-mode)
-      (setq yeah-approval--request request
-            yeah-approval--callback callback
+      (unless (derived-mode-p 'yeah-approval-mode)
+        (yeah-approval-mode)))
+    (setq yeah-approval-ui--current
+          (append yeah-approval-ui--current
+                  (list (list :request request :callback callback))))
+    (unless (with-current-buffer buffer
+              (and yeah-approval--request
+                   (not yeah-approval--decided)))
+      (yeah-approval--show-question buffer))
+    (yeah-layout-show buffer t)
+    buffer))
+
+(defun yeah-approval--show-question (buffer &optional note)
+  "Show the oldest waiting question of the queue in BUFFER.
+NOTE, when given, names the question that just left the view -- the
+expiry of the question the person was reading stays on the record
+above the question that takes its place."
+  (with-current-buffer buffer
+    (let ((entry (car yeah-approval-ui--current)))
+      ;; The discard runs before the question takes the view: no key of
+      ;; the past can answer a question it never saw.  A key the person
+      ;; struck during a freeze of the machine sits in this input -- the
+      ;; report of 2026-12-11 could not tell afterwards whether its
+      ;; blind press had landed, and the next question must not inherit
+      ;; it.
+      (discard-input)
+      (setq yeah-approval--request (plist-get entry :request)
+            yeah-approval--callback (plist-get entry :callback)
             yeah-approval--decided nil)
       (let ((inhibit-read-only t))
         (erase-buffer)
-        (insert (yeah-approval--render request))
+        (when note
+          (insert note "\n\n"))
+        (insert (yeah-approval--render (plist-get entry :request)))
         (goto-char (point-min)))
       (setq header-line-format
-            (list (propertize "Yeah approval" 'face 'mode-line-emphasis)
-                  "  "
-                  (propertize
-                   (mapconcat #'yeah-approval--offer-line
-                              (yeah-approval--offers)
-                              " · ")
-                   'face 'help-key-binding)))
-      (force-mode-line-update))
-    (setq yeah-approval-ui--current
-          (list :buffer buffer :request request))
-    (yeah-layout-show buffer t)
-    buffer))
+            (list '(:eval (yeah-approval--header-line))))
+      (force-mode-line-update))))
+
+(defun yeah-approval--header-line ()
+  "Return the header line of the approval view.
+The header carries the count of the questions that wait besides the
+one the view shows, so the person knows the answer they give is not
+the last one the run needs."
+  (concat
+   (propertize "Yeah approval" 'face 'mode-line-emphasis)
+   (when (> (length yeah-approval-ui--current) 1)
+     (concat "  "
+             (propertize (format "%d waiting"
+                                 (length yeah-approval-ui--current))
+                         'face 'yeah-faces-pending)))
+   "  "
+   (propertize (mapconcat #'yeah-approval--offer-line
+                           (yeah-approval--offers)
+                           " · ")
+               'face 'help-key-binding)))
 
 ;;;###autoload
 (defun yeah-approval-answer (request)
@@ -394,17 +470,36 @@ the view names the expiry and a late answer is refused."
                         (list :effect :deny :reply :reject
                               :reason (format "no answer within %s seconds"
                                               seconds)))
-               (when-let* ((buffer (get-buffer "*Yeah Approval*")))
-                 (with-current-buffer buffer
-                   (unless yeah-approval--decided
-                     (setq yeah-approval--decided :expired)
-                     (let ((inhibit-read-only t))
-                       (goto-char (point-max))
-                       (insert
-                        (format "\nThe question expired: nobody answered within %s seconds.\n"
-                                seconds))))))))))
+               (yeah-approval-ui--withdraw
+                request
+                (format "The question expired: nobody answered within %s seconds."
+                        seconds))))))
     (yeah-approval-open request callback)
     timer))
+
+(defun yeah-approval-ui--withdraw (request note)
+  "Withdraw the question REQUEST from the queue; NOTE names why it left.
+The answer arrived on another road -- the deadline of the question,
+not the person -- and a question that is settled must not sit in the
+queue as if the person could still answer it.  When the withdrawn
+question is the one the view shows, the note stays above the next
+question, or alone when no question waits: the person reads why the
+question they were considering is gone."
+  (setq yeah-approval-ui--current
+        (cl-remove-if (lambda (entry)
+                        (eq (plist-get entry :request) request))
+                      yeah-approval-ui--current))
+  (when-let* ((buffer (get-buffer "*Yeah Approval*"))
+              ((buffer-live-p buffer)))
+    (when (with-current-buffer buffer
+            (eq yeah-approval--request request))
+      (if yeah-approval-ui--current
+          (yeah-approval--show-question buffer note)
+        (with-current-buffer buffer
+          (setq yeah-approval--decided :expired)
+          (let ((inhibit-read-only t))
+            (goto-char (point-max))
+            (insert "\n" note "\n")))))))
 
 (provide 'yeah-approval-ui)
 ;;; yeah-approval-ui.el ends here

@@ -50,10 +50,34 @@
    ((memq state '(error unfinished cancelled)) 'yeah-faces-warning)
    (t 'yeah-faces-metadata)))
 
-(defun yeah-mode-line--state (state)
-  "Return STATE as a propertized word for the mode line."
-  (propertize (format "%s" (or state "idle"))
-              'face (yeah-mode-line--state-face state)))
+(defconst yeah-mode-line--approval-map
+  (let ((map (make-sparse-keymap)))
+    (define-key map [mode-line mouse-1] 'yeah-approval-ui-raise)
+    map)
+  "Keymap that raises the approval view from the state of the mode line.
+The command lives in `yeah-approval-ui' and is named by symbol: this
+module holds the shape of the pulse, not the view it raises.")
+
+(defun yeah-mode-line--state (state &optional pending-approvals)
+  "Return STATE as a propertized word for the mode line.
+PENDING-APPROVALS, when STATE is awaiting-approval, names how many
+questions wait; the word carries the road that raises the view, so a
+person who reads the state can act on it without hunting the buffer
+the question lives in.  The map is a constant and the count comes from
+the argument: the formatter still reads no buffer and holds no state."
+  (let ((text (if (and (eq state 'awaiting-approval)
+                       (numberp pending-approvals)
+                       (> pending-approvals 0))
+                  (format "%s·%d" state pending-approvals)
+                (format "%s" (or state "idle"))))
+        (face (yeah-mode-line--state-face state)))
+    (if (eq state 'awaiting-approval)
+        (propertize text
+                    'face face
+                    'keymap yeah-mode-line--approval-map
+                    'mouse-face 'highlight
+                    'help-echo "Raise the view of the waiting approval")
+      (propertize text 'face face))))
 
 (defun yeah-mode-line--model (model)
   "Return MODEL as a short mode-line segment."
@@ -81,7 +105,10 @@ live run, or nil when the run is not live."
                    " "
                    (propertize elapsed 'face 'yeah-faces-metadata)
                    "  "))
-           (list (yeah-mode-line--state state) "  ")
+          (list (yeah-mode-line--state
+                 state
+                 (plist-get status :pending-approval-count))
+                "  ")
           (when (not (string-empty-p (format "%s" (or model ""))))
             (list (yeah-mode-line--model model) "  "))
           (list (propertize usage 'face 'yeah-faces-pending)))))

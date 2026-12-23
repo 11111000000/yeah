@@ -904,6 +904,7 @@ objects as the new fields.  These aliases do not introduce another truth."
       (list :session (yeah-ui--projection-session projection)
             :status (list :state status-state
                           :active-tool-count active-count
+                          :pending-approval-count (length pending-approvals)
                           :error (yeah-ui--projection-error projection))
             :blocks blocks
             :pending-approvals pending-approvals

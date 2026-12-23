@@ -258,6 +258,13 @@ shows the run as finished."
     (should (equal (plist-get view :pending) (list approval)))
     (should (eq (plist-get view :pending) (plist-get view :pending-approvals)))
     (should (eq (plist-get (plist-get view :status) :state) 'awaiting-approval))
+    (should (= 1 (plist-get (plist-get view :status)
+                            :pending-approval-count)))
+    ;; the count falls when the decision resolves the approval
+    (should (= 0 (plist-get (plist-get (yeah-ui-view
+                                        (yeah-ui-fixture-parallel))
+                                       :status)
+                            :pending-approval-count)))
     (should (equal (plist-get view :capabilities)
                    '(:ask :steer :permissions :pending)))))
 

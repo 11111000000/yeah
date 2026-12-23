@@ -108,6 +108,50 @@ records in the sessions it held."
           (should-not (string-match-p "Bearer" text)))
       (kill-buffer buffer))))
 
+(ert-deftest yeah-product-async-answer-remembers-a-session-scope ()
+  "The answer of the person is remembered on the interactive road.
+The attached path has no run context to remember for it, so the
+answerer scopes the answer itself: the session answer writes the rules
+of the process, and the next question of the same kind is answered by
+the standing rules instead of asking the person again.  The phone walk
+of 2026-12-24 chose `always' and the answer behaved as `once'."
+  (let ((answers nil))
+    (unwind-protect
+        (progn
+          (yeah-perm-rules-reset-for-test)
+          (yeah-product--person-answerer-async
+           (list :action "edit" :resource "/tmp/granted"
+                 :args '(:path "/tmp/granted"))
+           (lambda (decision) (push decision answers)))
+          ;; the question waits in the view; the person answers for the
+          ;; session
+          (should (= 1 (yeah-approval-ui-count)))
+          (with-current-buffer "*Yeah Approval*"
+            (yeah-approval--decide :session))
+          (should (= 1 (length answers)))
+          (should (eq :session (plist-get (car answers) :scope)))
+          ;; the rule of the session lives in the rules of the process
+          (should (equal '(:action "edit" :resource "/tmp/granted"
+                                    :effect allow :scope :session)
+                         (car (yeah-perm-rules-list))))
+          ;; the next question of the same kind never opens a view
+          (let ((asked nil))
+            (yeah-product--person-answerer-async
+             (list :action "edit" :resource "/tmp/granted"
+                   :args '(:path "/tmp/granted"))
+             (lambda (decision) (push decision answers)))
+            (should-not asked)
+            (should (= 2 (length answers)))
+            (should (eq :allow (plist-get (car answers) :effect)))
+            (should (string-match-p
+                     "standing rules"
+                     (or (plist-get (car answers) :reason) "")))
+            (should (= 0 (yeah-approval-ui-count)))))
+      (setq yeah-approval-ui--current nil)
+      (when (get-buffer "*Yeah Approval*")
+        (kill-buffer "*Yeah Approval*"))
+      (yeah-perm-rules-reset-for-test))))
+
 (ert-deftest yeah-product-refresh-skips-a-session-that-stood-still ()
   (with-temp-buffer
     (let ((session (list :path "/tmp/yeah-test-session.jsonl"

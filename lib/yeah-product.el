@@ -93,12 +93,6 @@ this (the walk of 2026-12-21)."
   :type 'boolean
   :group 'yeah-product)
 
-(defconst yeah-product--safe-tools
-  (append yeah-approval-safe-read-actions yeah-approval-journal-actions)
-  "Tools that do not need an interactive approval prompt.
-The list is the shared one of the approval layer: a tool that only looks,
-and a tool that writes into the journal of the run, needs no question.")
-
 (defvar-local yeah-product--control nil
   "Controller for the current Yeah session buffer.")
 
@@ -184,32 +178,65 @@ A session is resumed by its file, so a person can quit and come back."
   "Answer REQUEST in the shared approval view.
 The view names the action, its target and the change it would make, and
 the person answers there: once, for the session, for the project, always for
-this resource, or reject.  A
-safe read needs no question at all."
-  (let ((action (plist-get request :action)))
-    (if (member action yeah-product--safe-tools)
-        (list :effect :allow :reply :once)
+this resource, or reject.  A question that needs no question -- a safe
+read, a note into the journal of the run, a grant the standing rules
+already carry -- answers itself; the person answers what remains."
+  (or (yeah-approval-no-question-decision request)
+      (yeah-approval-standing-decision request)
       (yeah-approval-answer
-       (list :action action
+       (list :action (plist-get request :action)
              :resource (or (plist-get request :resource) "")
-             :arguments (plist-get request :args))))))
+             :arguments (plist-get request :args)))))
 
 (defun yeah-product--person-answerer-async (request done)
   "Answer REQUEST as the person of the attached placement without blocking.
-DONE carries the decision whenever it exists.  A safe read answers at
-once; everything else opens the approval view, and DONE runs from the
-person's answer -- the editor's event loop never waits (the synchronous
-predecessor of this function froze the person's own Emacs for the whole
-deadline; the walk of 2026-12-18).  A question nobody answers is
-refused by the deadline of the view, and the refusal names the silence."
-  (let ((action (plist-get request :action)))
-    (if (member action yeah-product--safe-tools)
-        (funcall done (list :effect :allow :reply :once))
-      (yeah-approval-answer-async
-       (list :action action
-             :resource (or (plist-get request :resource) "")
-             :arguments (plist-get request :args))
-       (lambda (decision) (funcall done decision))))))
+DONE carries the decision whenever it exists.  A question that needs
+no question answers at once; everything else opens the approval view,
+and DONE runs from the person's answer -- the editor's event loop
+never waits (the synchronous predecessor of this function froze the
+person's own Emacs for the whole deadline; the walk of 2026-12-18).
+A question nobody answers is refused by the deadline of the view, and
+the refusal names the silence.
+
+The answer is remembered: the interactive attached path has no run
+context to remember for it, so the answerer scopes the answer itself.
+The session answer writes the rules of the process -- this Emacs --
+the project answer the file of the project, and the always answer the
+file of the user.  The phone walk of 2026-12-24 chose `always' and the
+answer behaved as `once': the next question asked again, because
+nothing on this road remembered what the person had granted."
+  (let ((question (list :action (plist-get request :action)
+                        :resource (or (plist-get request :resource) "")
+                        :arguments (plist-get request :args))))
+    (or (let ((decision (or (yeah-approval-no-question-decision request)
+                            (yeah-approval-standing-decision request))))
+          (when decision
+            (funcall done decision)
+            t))
+        (yeah-approval-answer-async
+         question
+         (lambda (decision)
+           (funcall done (yeah-product--remember-answer question decision)))))))
+
+(defun yeah-product--remember-answer (request decision)
+  "Return DECISION about REQUEST with the rule it names remembered.
+The scope of the answer is the scope of the carrier of this path: the
+session answer names the rules of the process, the project answer the
+file of the project, and the always answer the file of the user.  A
+refusal and a one-time answer remember nothing.  A rule that cannot be
+written -- a broken file of a carrier -- does not eat the answer: the
+decision still travels, and the message names the rule that was lost."
+  (if (not (eq (plist-get decision :effect) :allow))
+      decision
+    (let ((scoped (yeah-approval-scope-decision decision 'session)))
+      (when (yeah-approval-remembers-p scoped)
+        (when-let* ((rule (yeah-approval-remember-rule request scoped)))
+          (condition-case err
+              (yeah-perm-rule-store rule 'session #'yeah-perm-rules-add)
+            (error
+             (message "Yeah: the answer was not remembered: %s"
+                      (error-message-string err))))))
+      scoped)))
 
 ;;;###autoload
 (defun yeah-product-human-answerer (request)

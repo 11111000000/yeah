@@ -12318,10 +12318,8 @@
     },
     {
       "id": "the-approval-raise-returns-the-live-question",
-      "text": "the approval view remembers the buffer and the request that wait, its raise road shows the waiting view again, and the decision clears the road",
-      "scope": [
-        "lib/yeah-approval-ui.el", "tests/unit/test-yeah-approval-ui.el"
-      ],
+      "text": "the approval view holds every waiting question: a second question joins the queue behind the first, the view shows the oldest, answering one shows the next, and the raise road shows the view while any question waits",
+      "scope": [ "lib/yeah-approval-ui.el", "tests/unit/test-yeah-approval-ui.el" ],
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
@@ -12329,14 +12327,11 @@
       "archived": false,
       "risks": [],
       "requirements": [
-        {
-          "kind": "verifier",
-          "spec": "./scripts/dev ert tests/unit/test-yeah-approval-ui.el"
-        }
+        { "kind": "verifier", "spec": "./scripts/dev ert tests/unit/test-yeah-approval-ui.el" }
       ],
-      "falsifier": "a raise while an approval waits selects another buffer, or the raise road survives the decision",
+      "falsifier": "a second question replaces the first, an answer leaves the answered question in the queue, or the next question takes no view",
       "register": "fact",
-      "control": "sed -i \"s/(setq yeah-approval-ui--current/(setq yeah-approval-ui--broken/\" lib/yeah-approval-ui.el",
+      "control": "sed -i \"s/(pop yeah-approval-ui--current)/(car yeah-approval-ui--current)/\" lib/yeah-approval-ui.el",
       "waiver": null
     },
     {
@@ -12360,6 +12355,79 @@
       "falsifier": "a tap opens nothing, opens another row, or hands the opener the column vector instead of the session id",
       "register": "fact",
       "control": "sed -i \"/define-key map \\[mouse-1\\]/d\" lib/yeah-session-list.el",
+      "waiver": null
+    }
+,
+    {
+      "id": "an-async-profile-asks-no-safe-read",
+      "text": "the async road of the profile answerer asks the kernel's no-question decision and the standing rules before it asks the person: a safe read answers at once, and a grant the person already gave is not asked for again",
+      "scope": ["lib/yeah-approval.el", "tests/unit/test-yeah-approval.el"],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "./scripts/dev ert tests/unit/test-yeah-approval.el" }
+      ],
+      "falsifier": "the async road asks the person about a safe read or about an action the standing rules allow",
+      "register": "fact",
+      "control": "sed -i \"s/(if decision/(if nil/\" lib/yeah-approval.el",
+      "waiver": null
+    },
+    {
+      "id": "an-interactive-answer-remembers-its-scope",
+      "text": "the person's answer on the interactive attached road is scoped and remembered: the session answer writes the rules of the process, the project answer the file of the project, and the always answer the file of the user, so the next question of the same kind never opens a view",
+      "scope": ["lib/yeah-product.el", "tests/unit/test-yeah-product.el"],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "./scripts/dev ert tests/unit/test-yeah-product.el" }
+      ],
+      "falsifier": "an answer that names a scope behaves as an answer of once, the rule lands in the carrier of another scope, or the second question opens the view again",
+      "register": "fact",
+      "control": "sed -i \"s/(yeah-product--remember-answer question decision)/decision/\" lib/yeah-product.el",
+      "waiver": null
+    },
+    {
+      "id": "the-answer-buttons-answer-every-pointer",
+      "text": "each answer of the approval view renders as a button that answers RET, mouse-1 and mouse-3 with a face that reads as a button and not as a link",
+      "scope": ["lib/yeah-approval-ui.el", "tests/unit/test-yeah-approval-ui.el"],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "./scripts/dev ert tests/unit/test-yeah-approval-ui.el" }
+      ],
+      "falsifier": "the stylus (mouse-3) or the finger (mouse-1) does not confirm, or an answer reads as a link instead of a button",
+      "register": "fact",
+      "control": "sed -i \"/define-key map \\\\[mouse-3\\\\]/d\" lib/yeah-approval-ui.el",
+      "waiver": null
+    },
+    {
+      "id": "the-mode-line-counts-and-raises-waiting-questions",
+      "text": "the status of the journal view carries the count of the pending approvals, and the state word of the mode line names the count and raises the approval view",
+      "scope": ["lib/yeah-ui.el", "lib/yeah-mode-line.el", "tests/unit/test-yeah-ui.el", "tests/unit/test-yeah-journal.el"],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "./scripts/dev ert tests/unit/test-yeah-journal.el" }
+      ],
+      "falsifier": "the count is absent or wrong, or the state word raises nothing",
+      "register": "fact",
+      "control": "sed -i \"s/yeah-approval-ui-raise/ignore/\" lib/yeah-mode-line.el",
       "waiver": null
     }
   ],

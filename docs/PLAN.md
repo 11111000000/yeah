@@ -300,6 +300,33 @@ What is genuinely open today, each with its evidence:
     Closing them needs the phone's init or the device itself; the
     evidence is the owner's report and the screenshot of 2026-12-23
     23:12 (Android 1440x2946), not a check this tree can run.
+17. **The phone walk of 2026-12-24: the approval surface.**  The
+    owner answered a permission question on the phone and the run
+    stayed `awaiting-approval': two tools asked at once (`run-status'
+    and `journal-query'), the single approval view kept only the
+    newest question, and the oldest waited for its deadline with no
+    view and no answer.  Both tools declare the risk `read' and
+    needed no question at all — the attached path asked them anyway,
+    because its person answerer kept a second, stale name list
+    instead of the kernel's no-question decision.  The answer
+    `always' was not remembered on that path either, and the answer
+    buttons read as links and answered neither the stylus nor the
+    finger of the phone.  Wave i223 repairs the four that live in
+    this tree: the approval view holds a queue of waiting questions,
+    the async profile road asks the kernel's no-question and standing
+    decisions first, the interactive answerer scopes and remembers
+    the answer, and the answer buttons answer RET, mouse-1 and
+    mouse-3 with a button face.  What stays open lives in the
+    phone's own repository (yeah-mobile): the global tool bar does
+    not yet carry a `Разрешение' button that is always visible while
+    a question waits — the kernel now owns the count and the raise
+    road (`yeah-approval-ui-count', `yeah-approval-ui-raise', the
+    mode-line segment), and the touch layer of the phone must read
+    them into its toolbar.  The kernel cannot paint the phone's tool
+    bar from this tree; the evidence is the owner's report and the
+    screenshot of 2026-12-24 05:34 (the journal read `run-status
+    Awaiting Approval' and `journal-query Running', with the first
+    approval empty: `Resource: nil, Arguments: []').
 
 ### 17.2 The decisions of the owner
 
