@@ -1,0 +1,16 @@
+{
+  "id": "i216",
+  "title": "the mobile page carries v0.53",
+  "intent": "yeah-mobile released v0.53 (commit e6382ae8): the tool bar icons are visible. The live report of 2026-12-23 (the doctor screenshot of v0.52) showed seven blank buttons on the painted brand bar -- the port draws alpha as white inside the tool bar, and every icon was a transparent 48x48 glyph. The icons now bake the brand stage in, the build refuses a transparent icon (colour types 0, 4 and 6) with a named error, and the page carries the release: the version in the header, hero and button, the button on releases/download/v0.53/, the measured sha256, the journal section quoting the changelog.",
+  "touches": [
+    "site/mobile/index.html",
+    "waves/wave-i216.json"
+  ],
+  "checks": [],
+  "claims": [],
+  "objection": "The page can name an artifact it does not serve. The objection is met at the source: the sha256 is measured from the released APK (045f5f7a...), the button points at the release asset GitHub counts, and the journal bullets are copied verbatim from the changelog of yeah-mobile v0.53.",
+  "refuted_by": "the button names v0.53 but serves another build; the sha256 differs from the released artifact; the journal paraphrases the changelog",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "The icon fix itself is the mobile repository's wave: the baked icons, the opacity gate and the changelog live in yeah-mobile (commit e6382ae8, published as v0.53). The paint of the brand bar itself landed in v0.52 -- this release answers the second half: the pixels of the glyphs."
+}
