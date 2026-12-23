@@ -1,0 +1,24 @@
+{
+  "id": "i221",
+  "title": "the tap of the session list: the pointer walks the road of RET",
+  "intent": "The second mobile fork of the projection road, yeah-session-list.el, carries 26 lines: a tap handler, its keymap bindings and a close button of the touch layer.  The tap itself is platform-neutral Emacs -- mouse-set-point plus the open of the selected row -- and this wave absorbs it into the kernel: the tap answers mouse-1, down-mouse-1 and mouse-3 (the finger and the stylus of the walk of 2026-12-22), sets point from the event and calls the same command RET calls.  The absorption also repairs the fork's contract: the mobile tap handed the opener the column vector of the row, while the road of RET hands the session id -- one implementation of the open now answers the key and the pointer.  The close button of the header stays in the mobile fork: it is a child of the touch layer that the kernel does not carry.",
+  "touches": [
+    "lib/yeah-session-list.el",
+    "tests/unit/test-yeah-session-list.el",
+    "spec.json",
+    "waves/wave-i221.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-session-list.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev parens"
+  ],
+  "claims": [
+    "a-tap-opens-the-session-row"
+  ],
+  "objection": "The first objection: a tap is a phone's road, and the kernel is not the place of touch conveniences.  The answer: mouse-1 and mouse-3 are the mouse of a desktop too, the handler is six lines of standard Emacs, and a list that answers the key but not the pointer is half a list on every machine.  The second objection: the kernel version rewrites the fork instead of copying it, and the drift report of the projection still names the file.  The answer: the rewrite is the point -- the fork passed the column vector to the opener while the contract names the session id; the kernel keeps one open road, and the mobile fork shrinks to the close button it truly owns.",
+  "refuted_by": "a tap opens nothing, opens another row, or hands the opener the column vector instead of the session id",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "Measurements (2026-12-23, worktree feat/absorb-session-tap).  The file answers 6/6: the tap opens the row at the pointer with the session id, and the keymap answers mouse-1, down-mouse-1 and mouse-3.  Control -- the sed that removes the mouse-1 binding -- answers red with the keymap silent; the tree restored clean after the bite.  byte-compile-all is clean, parens is green."
+}

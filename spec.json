@@ -12338,6 +12338,29 @@
       "register": "fact",
       "control": "sed -i \"s/(setq yeah-approval-ui--current/(setq yeah-approval-ui--broken/\" lib/yeah-approval-ui.el",
       "waiver": null
+    },
+    {
+      "id": "a-tap-opens-the-session-row",
+      "text": "a tap through mouse-1, down-mouse-1 or mouse-3 opens the session row the way RET does, and the opener receives the session id",
+      "scope": [
+        "lib/yeah-session-list.el", "tests/unit/test-yeah-session-list.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-session-list.el"
+        }
+      ],
+      "falsifier": "a tap opens nothing, opens another row, or hands the opener the column vector instead of the session id",
+      "register": "fact",
+      "control": "sed -i \"/define-key map \\[mouse-1\\]/d\" lib/yeah-session-list.el",
+      "waiver": null
     }
   ],
   "claim_budget": 80
