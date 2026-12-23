@@ -135,6 +135,11 @@ PROJECTION is the projection the block joins."
        (if (equal "handed-off" (plist-get record :state))
            "turn handed off to the next micro-run"
          (format "turn %s" (or (plist-get record :state) "ended"))))
+      ("main-thread-stall"
+       (let ((ms (plist-get record :duration_ms)))
+         (if (numberp ms)
+             (format "main thread stalled %.1f s" (/ ms 1000.0))
+           "main thread stalled")))
       ("usage-summary"
        (format "%s in / %s out total%s"
                (or (plist-get record :input) "?")
@@ -745,6 +750,12 @@ It also sets STATE."
        (yeah-ui--queue-input projection record)
        (yeah-ui--bookkeeping projection record index)
        (yeah-ui--close-activity projection))
+      ("main-thread-stall"
+       ;; The stall is health telemetry, not conversation: the journal
+       ;; and the debrief keep the number, and the chat view carries
+       ;; one dimmed line instead of a growing pile of event names
+       ;; (the phone walk of 2026-12-23).
+       (yeah-ui--bookkeeping projection record index))
       ((or "input-taken" "input-recovered")
        (yeah-ui--dequeue-input projection record)
        (yeah-ui--bookkeeping projection record index)

@@ -332,6 +332,28 @@ shows the run as finished."
                      "todo: 1 of 2 done")))
     (should (equal (plist-get (nth 4 blocks) :event-type) "usage-summary"))))
 
+(ert-deftest yeah-ui-stall-records-become-quiet-blocks ()
+  "A stall of the main thread is health telemetry, not conversation:
+the chat view carries one dimmed line with the duration, and the
+event never renders as a top-level message.  The phone walk of
+2026-12-23 saw a session whose every visible line was
+`main-thread-stall event'."
+  (let* ((view (yeah-ui-view
+                (list (list :type "main-thread-stall" :id 1
+                            :duration_ms 2300)
+                      (list :type "main-thread-stall" :id 2
+                            :duration_ms 4100))))
+         (blocks (plist-get view :blocks)))
+    (should (= 2 (length blocks)))
+    (should (cl-every (lambda (block) (eq :bookkeeping (plist-get block :kind)))
+                      blocks))
+    (should (equal (mapcar (lambda (block) (plist-get block :text)) blocks)
+                   '("main thread stalled 2.3 s"
+                     "main thread stalled 4.1 s")))
+    (should (equal (mapcar (lambda (block) (plist-get block :event-type)) blocks)
+                   '("main-thread-stall" "main-thread-stall")))
+    (should (= 0 (length (yeah-ui-test--blocks view :event))))))
+
 (ert-deftest yeah-ui-steering-queue-lines-carry-the-text ()
   "A steering input is named for what it carries: the queue lines show
 the steering kind and its text, so the person reads what they sent into

@@ -294,6 +294,27 @@ count changed moved; a session that holds its records stands still."
     (not (and (eq session (car yeah-product--projection))
               (eql count (cdr yeah-product--projection))))))
 
+(defun yeah-product--live-session-buffer (session-id)
+  "Return the live journal buffer that reads SESSION-ID, or nil.
+A session is a durable thing with one window: a second open of the
+same session must focus the journal that already reads it, not grow a
+pile of twin buffers whose heartbeats each outlive the tap (the phone
+walk of 2026-12-23: every pick in the sidebar opened a new buffer, and
+the pile kept growing `main-thread-stall' records in the sessions it
+held).  The match is the session id -- ids are unique by construction
+-- and a buffer without a live control answers nothing."
+  (when (and session-id (stringp session-id) (not (string-empty-p session-id)))
+    (cl-loop for buffer in (buffer-list)
+             when (buffer-live-p buffer)
+             when (with-current-buffer buffer
+                    (and (derived-mode-p 'yeah-mode)
+                         yeah-product--control
+                         (equal session-id
+                                (plist-get
+                                 (yeah-control-session yeah-product--control)
+                                 :id))))
+             return buffer)))
+
 (defun yeah-product--refresh ()
   "Refresh the current session buffer when its journal changed."
   (let ((control yeah-product--control)
@@ -475,72 +496,92 @@ TRANSPORT and ANSWERER are optional kernel inputs used by tests and callers;
 interactive use defaults to gptel and one-key human approvals.
 PROFILE is the permission profile of the session: `plan' refuses the tools
 that change the world, `build' asks for them.  SESSION-ID, when given,
-resumes an existing session of the project instead of starting a new one.
+resumes an existing session of the project instead of starting a new one;
+when that session already has a live journal buffer, the open focuses the
+journal it reads -- one session, one window, no twin buffers.
 COMPOSE, when non-nil, opens the composer of the session whatever its age:
 the gesture that picked the session -- the pick in the sidebar -- asked for
 input, and the input is what opens."
-  (let* ((nudges (or nudges yeah-turn-default-max-nudges))
-         (root (or project-root (yeah-product-project-root)))
-         (session-root (yeah-product-session-root root))
-         (session (yeah-session-open (or session-id
-                                         (yeah-product--session-id root))
-                                     session-root
-                                     root))
-         (profile (or profile "build"))
-         (person (or answerer #'yeah-product--human-answerer))
-         (control
-          (yeah-control-new
-           session
-           (or transport
-               (lambda (prompt callback)
-                 (yeah-gptel-request
-                  prompt callback
-                  :system (yeah-product--system-prompt root))))
-           ;; The person of the attached placement answers in the approval
-           ;; view without blocking: the ask is deferred
-           ;; (yeah-turn--ask-later) and the decision arrives from the
-           ;; view's callback -- the synchronous ask froze the person's
-           ;; own Emacs for the whole deadline (the walk of 2026-12-18;
-           ;; paid the debt wave i163 named).  An answerer a caller named
-           ;; keeps its own contract.
-           (yeah-approval-profile-answerer
-            profile
-            (if answerer
-                person
-              (yeah-approval-async #'yeah-product--person-answerer-async)))
-           budget nudges frozen))
-         (buffer-name (format "*Yeah: %s*"
-                              (file-name-nondirectory
-                               (directory-file-name root))))
-         (journal (yeah-journal-open
-                   (yeah-product--driver control)
-                   (yeah-product--view control profile root)
-                   buffer-name)))
-    (plist-put session :project-root root)
-    (with-current-buffer (yeah-journal-buffer journal)
-      (yeah-mode)
-      (setq yeah-journal--current journal
-            yeah-product--control control
-            yeah-product--profile profile
-            yeah-product--root root
-            yeah-product--refresh-timer
-            (run-at-time yeah-product-refresh-interval
-                         yeah-product-refresh-interval
-                       (lambda ()
-                         (when (buffer-live-p (yeah-journal-buffer journal))
-                           (with-current-buffer (yeah-journal-buffer journal)
-                             (yeah-product--note-beat)
-                             (yeah-product--refresh)))))))
-    ;; A fresh session has nothing to read yet: the composer is the first
-    ;; screen.  A resumed session opens the transcript the person left --
-    ;; and an explicit COMPOSE opens the input over any transcript.
-    (yeah-layout-show (yeah-journal-buffer journal) t)
-    (when yeah-product-sidebar-on-open
-      (yeah-sidebar-show root))
-    (when (yeah-product--compose-on-open-p session compose)
-      (with-current-buffer (yeah-journal-buffer journal)
-        (yeah-journal-ask-command)))
-    (yeah-journal-buffer journal)))
+  (let* ((root (or project-root (yeah-product-project-root)))
+         (existing (yeah-product--live-session-buffer session-id)))
+    (if (buffer-live-p existing)
+        ;; The session is already open: its journal is the session's
+        ;; one window.  The pick focuses the journal that reads the
+        ;; session -- the view renders from the records the session
+        ;; holds, the sidebar marker follows, and no twin buffer, no
+        ;; second heartbeat and no second journal grow under the tap.
+        (with-current-buffer existing
+          (let ((open-session (yeah-control-session yeah-product--control)))
+            (yeah-product-render existing)
+            (yeah-sidebar-note-current (plist-get open-session :project)
+                                       (plist-get open-session :id))
+            (when (yeah-product--compose-on-open-p open-session compose)
+              (yeah-journal-ask-command)))
+          (yeah-layout-show existing t)
+          existing)
+      (let* ((nudges (or nudges yeah-turn-default-max-nudges))
+             (session-root (yeah-product-session-root root))
+             (session (yeah-session-open (or session-id
+                                             (yeah-product--session-id root))
+                                         session-root
+                                         root))
+             (profile (or profile "build"))
+             (person (or answerer #'yeah-product--human-answerer))
+             (control
+              (yeah-control-new
+               session
+               (or transport
+                   (lambda (prompt callback)
+                     (yeah-gptel-request
+                      prompt callback
+                      :system (yeah-product--system-prompt root))))
+               ;; The person of the attached placement answers in the approval
+               ;; view without blocking: the ask is deferred
+               ;; (yeah-turn--ask-later) and the decision arrives from the
+               ;; view's callback -- the synchronous ask froze the person's
+               ;; own Emacs for the whole deadline (the walk of 2026-12-18;
+               ;; paid the debt wave i163 named).  An answerer a caller named
+               ;; keeps its own contract.
+               (yeah-approval-profile-answerer
+                profile
+                (if answerer
+                    person
+                  (yeah-approval-async #'yeah-product--person-answerer-async)))
+               budget nudges frozen))
+             (buffer-name (format "*Yeah: %s*"
+                                  (file-name-nondirectory
+                                   (directory-file-name root))))
+             (journal (yeah-journal-open
+                       (yeah-product--driver control)
+                       (yeah-product--view control profile root)
+                       buffer-name)))
+        (plist-put session :project-root root)
+        (with-current-buffer (yeah-journal-buffer journal)
+          (yeah-mode)
+          (setq yeah-journal--current journal
+                yeah-product--control control
+                yeah-product--profile profile
+                yeah-product--root root
+                yeah-product--refresh-timer
+                (run-at-time yeah-product-refresh-interval
+                             yeah-product-refresh-interval
+                           (lambda ()
+                             (when (buffer-live-p (yeah-journal-buffer journal))
+                               (with-current-buffer
+                                   (yeah-journal-buffer journal)
+                                 (yeah-product--note-beat)
+                                 (yeah-product--refresh)))))))
+        ;; A fresh session has nothing to read yet: the composer is the
+        ;; first screen.  A resumed session opens the transcript the
+        ;; person left -- and an explicit COMPOSE opens the input over
+        ;; any transcript.
+        (yeah-layout-show (yeah-journal-buffer journal) t)
+        (when yeah-product-sidebar-on-open
+          (yeah-sidebar-show root))
+        (when (yeah-product--compose-on-open-p session compose)
+          (with-current-buffer (yeah-journal-buffer journal)
+            (yeah-journal-ask-command)))
+        (yeah-journal-buffer journal)))))
 
 (defun yeah-product--fresh-session-p (session)
   "Return non-nil when SESSION has no person message yet."

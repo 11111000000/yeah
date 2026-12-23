@@ -1255,6 +1255,19 @@ list:
   `./scripts/dev check tests/checks/check-the-opened-agent-shows-the-sidebar-and-the-composer.el`
   (green in 0.45 s; the seds that delete the sidebar call or nil the
   always switch turn it red); the unit suite of the file is 10 of 10.
+- One session, one window, and the stall stays quiet (wave i219): the
+  pick of a session that is already open focuses the journal that
+  reads it -- no twin buffer, no second heartbeat -- and a
+  `main-thread-stall' record renders as one dimmed bookkeeping line
+  with its duration instead of a top-level event message; the icon
+  decoration stays text on the Android build under `auto' (the
+  fallback answers `char-displayable-p' for private-use glyphs it
+  draws as empty boxes), with `always' as the verified opt-in.
+  Measured 2026-12-23:
+  `./scripts/dev ert tests/unit/test-yeah-product.el tests/unit/test-yeah-ui.el tests/unit/test-yeah-faces.el`
+  (52 of 52 green; the three controls -- the live-buffer lookup
+  disabled, the bookkeeping case deleted, the Android suppression
+  removed -- each turn their file red by its own assertion).
 - The model reads the flight recorder itself: the tools
   `debug_recorder' and `debug_traces' (wave i94) arm the recorder and
   return its report without a question, and the report travels as one

@@ -1,0 +1,32 @@
+{
+  "id": "i219",
+  "title": "the phone walk of 2026-12-23: one session, quiet stalls, honest icons",
+  "intent": "The owner walked the phone and reported five defects. Three of them live in this tree and are repaired here: every pick in the sidebar opened a new twin journal buffer whose heartbeat kept writing stall records; the stall records themselves rendered as top-level `main-thread-stall event' messages that grew with every freeze of the port; and the icon decoration trusted the Android font fallback, which answers `char-displayable-p' for private-use glyphs it draws as empty boxes. The remaining two defects -- the swipe that answers buffer switching instead of winner-mode, and the provider-settings screen that stays after Save -- live in the phone's own touch layer or in the Emacs port, not in this tree; they are recorded in docs/PLAN.md 17.1 as open work. The stylus tap on the minibuffer that hangs the port is recorded there too: its cause cannot be named from this host, and a hypothesis is not a repair.",
+  "touches": [
+    "lib/yeah-faces.el",
+    "lib/yeah-product.el",
+    "lib/yeah-ui.el",
+    "tests/unit/test-yeah-faces.el",
+    "tests/unit/test-yeah-product.el",
+    "tests/unit/test-yeah-ui.el",
+    "docs/PLAN.md",
+    "docs/STATUS.md",
+    "spec.json",
+    "waves/wave-i219.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-faces.el",
+    "./scripts/dev ert tests/unit/test-yeah-product.el",
+    "./scripts/dev ert tests/unit/test-yeah-ui.el"
+  ],
+  "claims": [
+    "icons-stay-text-on-the-android-build",
+    "the-opened-session-reuses-its-live-journal",
+    "a-stall-is-quiet-in-the-chat-view"
+  ],
+  "objection": "The phone's own touch layer is not in this repository, so the exact source of the unreadable marks beside its buttons cannot be verified from here: the repair covers the icons Yeah itself emits through `yeah-faces', and a literal glyph in the phone's init would survive it. The objection is met at the boundary that is ours: `auto' no longer trusts the Android fallback anywhere in the kernel, `always' remains the explicit opt-in of a verified font, and the open work names the phone layer as the place the owner must walk next.",
+  "refuted_by": "a second open of the same session returns a different live buffer; a stall renders as an event block or names no duration; a label on the Android build carries a private-use glyph under `auto'",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "The controls bit in the worktree of 2026-12-23: with the Android suppression removed the faces test answered red; with the bookkeeping case removed the ui test answered red; with the live-buffer lookup disabled the product test answered red. The tree restored clean after each bite and the three files answer 52 of 52. The screenshot of the walk (Android 1440x2946, 2026-12-23 23:12) carries the evidence of the report; the phone's init.el is not readable from this host, so the two open defects stay open."
+}
