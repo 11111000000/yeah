@@ -1,0 +1,16 @@
+{
+  "id": "i222",
+  "title": "the mobile page carries v0.57",
+  "intent": "yeah-mobile released v0.57 (built from the touch walk of 2026-12-23): the screen edges own the window history, the centre of the screen only scrolls, touch buttons draw as filled pills and answer on the release, the provider wizard returns to its origin after a successful save, the menus carry a Messages road that does not touch the minibuffer, and the agent inside carries the parent's i219 walk. The page carries the release: the version in the header, hero and button, the button on releases/download/v0.57/, the measured sha256, and the journal section quoting the changelog.",
+  "touches": [
+    "site/mobile/index.html",
+    "waves/wave-i222.json"
+  ],
+  "checks": [],
+  "claims": [],
+  "objection": "The page can name an artifact it does not serve. The objection is met at the source: the sha256 is measured from the released APK (86e166f0...), the button points at the release asset GitHub counts, and the journal bullets are copied verbatim from the changelog of yeah-mobile v0.57.",
+  "refuted_by": "the button names v0.57 but serves another build; the sha256 differs from the released artifact; the journal paraphrases the changelog",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "The APK left the mobile repository (the owner's rule of 2026-12-23): the artifacts directory is ignored, the release publishes the current build to GitHub Releases, and the publish guard rides the changelog commit. The v0.57 build carried the parent's kernel at bff6c02e."
+}

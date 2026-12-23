@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Yeah Mobile — Emacs 31.1 for Android</title>
-    <meta name="description" content="Yeah Mobile: GNU Emacs 31.1 for Android with the Yeah agent, TLS and text shaping in one signed APK. Download v0.55, install steps and the build journal.">
+    <meta name="description" content="Yeah Mobile: GNU Emacs 31.1 for Android with the Yeah agent, TLS and text shaping in one signed APK. Download v0.57, install steps and the build journal.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#d9d9d9">
 <meta property="og:type" content="website">
@@ -140,7 +140,7 @@
       <span class="header-line__left">
         <span class="header-line__item">Yeah Mobile</span>
         <span class="header-line__sep" aria-hidden="true">·</span>
-        <span class="header-line__item">v0.55</span>
+        <span class="header-line__item">v0.57</span>
       </span>
       <span class="header-line__right">
         <span class="header-line__item">arm64 · org.yeah.mobile</span>
@@ -164,20 +164,20 @@
             <img class="mobile-hero__icon" src="icon.png?v=2" alt="The Yeah Mobile application icon: the white Y mark over the brand purple.">
             <div>
               <h1 id="mobile-title" class="headline">Yeah Mobile</h1>
-              <p class="mobile-hero__sub">GNU Emacs 31.1 for Android · v0.55 · arm64</p>
+              <p class="mobile-hero__sub">GNU Emacs 31.1 for Android · v0.57 · arm64</p>
             </div>
           </div>
 
-          <a class="dl-button" href="https://github.com/11111000000/yeah-mobile/releases/download/v0.55/yeah-mobile-v0.55-arm64.apk">
+          <a class="dl-button" href="https://github.com/11111000000/yeah-mobile/releases/download/v0.57/yeah-mobile-v0.57-arm64.apk">
             <img class="dl-button__icon" src="icon.png?v=2" alt="">
             <span class="dl-button__text">
               <span class="dl-button__title">Download for Android</span>
-              <span class="dl-button__meta">v0.55 · arm64 · 63.3 MB · signed APK</span>
+              <span class="dl-button__meta">v0.57 · arm64 · 63.3 MB · signed APK</span>
             </span>
             <span class="dl-button__mx" aria-hidden="true">M-x yeah-download</span>
           </a>
 
-          <p class="mobile-sha">sha256 <code>a704ae3ed875d9ba0e9a86d281c346e06e17283debac57186a78713af7d38b86</code></p>
+          <p class="mobile-sha">sha256 <code>86e166f026f381f5be1a365a72000c910b1fe3ccae3ca9d8cb3e1857ac76ba17</code></p>
 
           <p class="lead lead--wide">
             A private distribution for Android, in three layers: a Unix
@@ -215,6 +215,16 @@
         <div class="window__body">
           <p class="comment">;; The journal of builds: what changed and why.</p>
           <h2 id="changelog-title" class="headline">The journal of builds</h2>
+
+          <p class="paper__meta"><strong>v0.57</strong> — 2026-12-23</p>
+          <ul>
+            <li>Swiping across the middle of the screen only scrolls: the screen history moved to the edges, where Android keeps it — a drag from the left edge walks back, one from the right edge walks forward, once per gesture.</li>
+            <li>A swipe that starts on a button no longer fires that button: touch buttons answer on the release, and they draw as filled pills instead of outlines whose one-pixel boxes the port drew displaced from their text.</li>
+            <li>Saving the provider wizard returns to the screen the person came from; an error on the form keeps the form for the fix.</li>
+            <li>«Сообщения» opens the message log from the phone's menus — the road that does not touch the minibuffer.</li>
+            <li>The agent inside is v0.17.0: a second pick of the same session focuses its journal instead of opening a twin, stall records stay quiet in the transcript, and icons stay text on Android unless a verified font opts in.</li>
+            <li>Installs as a regular update over v0.55 — the key and the sessions stay.</li>
+          </ul>
 
           <p class="paper__meta"><strong>v0.55</strong> — 2026-12-23</p>
           <ul>
