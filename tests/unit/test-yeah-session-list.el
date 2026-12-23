@@ -52,3 +52,29 @@
                 (list :id "b" :model "" :placement "")))))
     (should (equal 3 (length format-without)))
     (should (equal 5 (length format-with)))))
+
+(ert-deftest yeah-session-list-a-tap-opens-the-row-at-the-pointer ()
+  "A tap answers the pointer the way RET answers the key."
+  (let ((opened nil))
+    (cl-letf (((symbol-function 'mouse-set-point) (lambda (_event) nil)))
+      (with-temp-buffer
+        (yeah-session-list-mode)
+        (setq tabulated-list-format [("Session" 30 t)]
+              tabulated-list-entries
+              (list (list "session-1" (vector "one"))
+                    (list "session-2" (vector "two")))
+              yeah-session-list--open (lambda (id) (push id opened)))
+        (tabulated-list-init-header)
+        (tabulated-list-print)
+        (goto-char (point-min))
+        (search-forward "two")
+        (beginning-of-line)
+        (yeah-session-list--tap 'stub)
+        (should (equal '("session-2") opened))))
+    ;; the keymap answers the finger and the stylus, not the key alone
+    (should (eq #'yeah-session-list--tap
+                (lookup-key yeah-session-list-mode-map [mouse-1])))
+    (should (eq #'yeah-session-list--tap
+                (lookup-key yeah-session-list-mode-map [down-mouse-1])))
+    (should (eq #'yeah-session-list--tap
+                (lookup-key yeah-session-list-mode-map [mouse-3])))))
