@@ -56,5 +56,33 @@
           (should-not answered))
       (setq unread-command-events nil))))
 
+(ert-deftest yeah-approval-ui-raise-returns-the-live-question ()
+  "The raise road shows the approval that waits, and stops when it is answered."
+  (let ((buffer (yeah-approval-open
+                 (list :action "bash" :resource "ls"
+                       :arguments '(:command "ls"))
+                 (lambda (_decision) nil))))
+    (unwind-protect
+        (progn
+          ;; the open remembered the question that waits
+          (should (buffer-live-p buffer))
+          (should (eq (plist-get yeah-approval-ui--current :buffer) buffer))
+          ;; the person walks away to another buffer
+          (switch-to-buffer "*scratch*" t)
+          (should-not (eq (window-buffer (selected-window)) buffer))
+          ;; the raise road returns to the waiting view
+          (yeah-approval-ui-raise)
+          (should (eq (window-buffer (selected-window)) buffer))
+          ;; the answer closes the road: a later raise does nothing
+          (with-current-buffer buffer
+            (yeah-approval--decide :once))
+          (should-not yeah-approval-ui--current)
+          (switch-to-buffer "*scratch*" t)
+          (yeah-approval-ui-raise)
+          (should-not (eq (window-buffer (selected-window)) buffer)))
+      (when (buffer-live-p buffer)
+        (kill-buffer buffer))
+      (setq yeah-approval-ui--current nil))))
+
 (provide 'test-yeah-approval-ui)
 ;;; test-yeah-approval-ui.el ends here

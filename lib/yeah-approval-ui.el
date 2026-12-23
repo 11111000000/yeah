@@ -40,6 +40,21 @@
 (defvar-local yeah-approval--callback nil
   "Function called with the selected reply.")
 
+(defvar yeah-approval-ui--current nil
+  "The question that waits for the person, as a plist.
+`:buffer' is the live approval view, `:request' the question
+itself.  A pending approval is never lost among the buffers of the
+phone: the strip of the agent names it, the journal record answers
+it, and the raise road shows it again from either end.")
+
+(defun yeah-approval-ui-raise ()
+  "Raise the approval that waits, when one waits."
+  (interactive)
+  (when-let* ((buffer (and (listp yeah-approval-ui--current)
+                           (plist-get yeah-approval-ui--current :buffer)))
+              ((buffer-live-p buffer)))
+    (yeah-layout-show buffer t)))
+
 (defvar-local yeah-approval--decided nil
   "Non-nil after the current approval has been decided.")
 
@@ -203,6 +218,7 @@ the answer `session' and is accepted as well."
     (user-error "Unknown approval reply: %S" reply))
   (let ((callback yeah-approval--callback))
     (setf yeah-approval--decided t)
+    (setq yeah-approval-ui--current nil)
     (when (functionp callback)
       (funcall callback reply)))
   (kill-buffer (current-buffer)))
@@ -309,6 +325,8 @@ person struck blind during the freeze of the machine (the report of
                               " · ")
                    'face 'help-key-binding)))
       (force-mode-line-update))
+    (setq yeah-approval-ui--current
+          (list :buffer buffer :request request))
     (yeah-layout-show buffer t)
     buffer))
 

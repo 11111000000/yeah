@@ -12315,6 +12315,29 @@
       "register": "fact",
       "control": "python3 -c \"src = open('lib/yeah-ui.el').read(); src = src.replace('''      (\\\"main-thread-stall\\\"\\n       ;; The stall is health telemetry, not conversation: the journal\\n       ;; and the debrief keep the number, and the chat view carries\\n       ;; one dimmed line instead of a growing pile of event names\\n       ;; (the phone walk of 2026-12-23).\\n       (yeah-ui--bookkeeping projection record index))\\n''', ''); open('lib/yeah-ui.el','w').write(src)\"",
       "waiver": null
+    },
+    {
+      "id": "the-approval-raise-returns-the-live-question",
+      "text": "the approval view remembers the buffer and the request that wait, its raise road shows the waiting view again, and the decision clears the road",
+      "scope": [
+        "lib/yeah-approval-ui.el", "tests/unit/test-yeah-approval-ui.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-approval-ui.el"
+        }
+      ],
+      "falsifier": "a raise while an approval waits selects another buffer, or the raise road survives the decision",
+      "register": "fact",
+      "control": "sed -i \"s/(setq yeah-approval-ui--current/(setq yeah-approval-ui--broken/\" lib/yeah-approval-ui.el",
+      "waiver": null
     }
   ],
   "claim_budget": 80

@@ -1,0 +1,24 @@
+{
+  "id": "i220",
+  "title": "the approval raise road: the first mobile fork is absorbed into the kernel",
+  "intent": "The kernel payload of yeah-mobile became a checked projection (sync-kernel.sh, 2026-12-23), and the seven mobile forks are the remaining hand-carried drift.  The first of them, yeah-approval-ui.el, carries 18 lines that are platform-neutral Emacs: the view remembers the buffer and the request that wait, the raise road shows the waiting view again from either end, and the decision clears the road.  The wave absorbs the fork into the kernel unconditionally -- no featurep 'android' is needed, the phone only made the need visible -- so the fork can leave the exception list of the projection and become a copied file like every other kernel file.  Six forks remain for the same road: compose, doctor-ui, journal, product, session-list and sidebar.",
+  "touches": [
+    "lib/yeah-approval-ui.el",
+    "tests/unit/test-yeah-approval-ui.el",
+    "spec.json",
+    "waves/wave-i220.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-approval-ui.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev parens"
+  ],
+  "claims": [
+    "the-approval-raise-returns-the-live-question"
+  ],
+  "objection": "The first objection: the raise road smells of the phone, and the kernel is not the place of a mobile surface.  The answer: the code is when-let* and yeah-layout-show, the same roads the kernel already owns, and a lost approval is lost on a desktop too -- the phone only reported it first.  The second objection: the tracker is a new global mutable variable, and the kernel forbids state that leaks run context, permissions or sessions.  The answer: the variable holds the live approval view alone, carries no run context or permission, and is cleared the moment the question is answered -- the test holds both ends of that contract.",
+  "refuted_by": "a raise while an approval waits selects another buffer, or the raise road survives the decision",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "Measurements (2026-12-23, worktree feat/absorb-approval-ui).  The file answers 5/5: the raise selects the waiting buffer again, and a raise after the decision changes nothing.  Control one -- the sed that renames the tracker -- answers red with the raise road empty; the tree restored clean after the bite.  byte-compile-all is clean, parens is green."
+}
