@@ -1,0 +1,16 @@
+{
+  "id": "i217",
+  "title": "the mobile page carries v0.54",
+  "intent": "yeah-mobile released v0.54 (commit d4f914ce): the tool bar follows the screen and the session list is the road to a journal. The page carries the release: the version in the header, hero and button, the button on releases/download/v0.54/, the measured sha256, and the journal section quoting the changelog.",
+  "touches": [
+    "site/mobile/index.html",
+    "waves/wave-i217.json"
+  ],
+  "checks": [],
+  "claims": [],
+  "objection": "The page can name an artifact it does not serve. The objection is met at the source: the sha256 is measured from the released APK (a9ea5641...), the button points at the release asset GitHub counts, and the journal bullets are copied verbatim from the changelog of yeah-mobile v0.54.",
+  "refuted_by": "the button names v0.54 but serves another build; the sha256 differs from the released artifact; the journal paraphrases the changelog",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "The toolbar and navigation work itself is the mobile repository's release: yeah-mobile commit d4f914ce, published as v0.54. This wave only carries the release to the parent page."
+}
