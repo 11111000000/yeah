@@ -1,0 +1,16 @@
+{
+  "id": "i218",
+  "title": "the mobile page carries v0.55",
+  "intent": "yeah-mobile released v0.55 (build commit 049446dd): the phone layout hook accepts the wrapped two-argument road, so a configured key no longer turns setup into «Wrong number of arguments». The page carries the release: the version in the header, hero and button, the button on releases/download/v0.55/, the measured sha256, and the journal section quoting the changelog.",
+  "touches": [
+    "site/mobile/index.html",
+    "waves/wave-i218.json"
+  ],
+  "checks": [],
+  "claims": [],
+  "objection": "The page can name an artifact it does not serve. The objection is met at the source: the sha256 is measured from the released APK (a704ae3e...), the button points at the release asset GitHub counts, and the journal bullets are copied verbatim from the changelog of yeah-mobile v0.55.",
+  "refuted_by": "the button names v0.55 but serves another build; the sha256 differs from the released artifact; the journal paraphrases the changelog",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "The layout-advice fix is the mobile repository's work, published as v0.55. This wave only carries that hotfix to the parent page."
+}
