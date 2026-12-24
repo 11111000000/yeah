@@ -209,8 +209,10 @@ The heading carries the icon, the name, the state, the measured
 duration and the count of the lines the result holds; the arguments
 and the result are the body, folded by default in the chat view
 (`TAB' shows them).  The state draws as a chip while
-`yeah-presentation-chips' holds, and the counter rides on
-`yeah-presentation-counters'."
+`yeah-presentation-chips' holds, the counter rides on
+`yeah-presentation-counters', the body draws as a block while
+`yeah-presentation-blocks' holds, and a result that is a diff paints
+its lines while `yeah-presentation-diffs' holds."
   (let* ((level (or level 2))
          (name (or (plist-get tool :tool) (plist-get tool :name) "tool"))
          (state (or (plist-get tool :state) "unknown"))
@@ -237,10 +239,56 @@ and the result are the body, folded by default in the chat view
              "")
            (if (and result (not (equal result "")))
                (format "\n%s%s" prefix
-                       (yeah-journal--display-result result prefix))
+                       (yeah-journal--diffify
+                        (yeah-journal--display-result result prefix)))
              ""))))
     (concat heading
-            (propertize details 'face 'yeah-faces-output))))
+            (prog1 details
+              ;; The base faces ride ahead of the line faces the diff
+              ;; painted: the block keeps its background, the output
+              ;; keeps its pitch, and the added or removed line keeps
+              ;; its color.
+              (add-face-text-property
+               0 (length details) 'yeah-faces-output t details)
+              (when yeah-presentation-blocks
+                (add-face-text-property
+                 0 (length details) 'yeah-faces-block t details))))))
+
+(defun yeah-journal--diff-p (text)
+  "Return non-nil when TEXT carries the structure of a unified diff.
+A hunk header or a diff command names the result a diff: lines that
+merely begin with a plus or a minus keep the plain output face,
+because a log that talks about additions is not an addition."
+  (and (stringp text)
+       (string-match-p "^\\(@@ -\\|diff --git\\)" text)))
+
+(defun yeah-journal--diffify (text)
+  "Return TEXT with the faces of a unified diff on its lines.
+Added, removed and hunk lines take their semantic faces; the file
+headers and the context lines keep the face they were given.  TEXT is
+returned unchanged when it is no diff.  The answer is a copy: the
+string of the record is shared with the projection, and paint
+belongs to the display, not to the record."
+  (if (not (and yeah-presentation-diffs (yeah-journal--diff-p text)))
+      text
+    (let ((copy (copy-sequence text))
+          (pos 0))
+      (while (< pos (length copy))
+        (let* ((end (or (string-search "\n" copy pos) (length copy)))
+               (line (substring copy pos end))
+               (face (cond
+                      ((string-prefix-p "@@ -" line)
+                       'yeah-faces-diff-hunk)
+                      ((string-prefix-p "+++" line) nil)
+                      ((string-prefix-p "---" line) nil)
+                      ((string-prefix-p "+" line)
+                       'yeah-faces-diff-added)
+                      ((string-prefix-p "-" line)
+                       'yeah-faces-diff-removed))))
+          (when face
+            (add-face-text-property pos end face 'append copy))
+          (setq pos (1+ end))))
+      copy)))
 
 (defun yeah-journal--result-count (result)
   "Return the dim count of the lines RESULT holds, or nil.

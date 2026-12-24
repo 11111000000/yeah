@@ -27,6 +27,7 @@
 ;;; Code:
 
 (require 'button)
+(require 'diff-mode)
 (require 'subr-x)
 
 (declare-function nerd-icons-codicon "nerd-icons" (icon-name &rest args))
@@ -299,6 +300,34 @@ The box rides on the face's own foreground: the semantic face merged
 under it colors the label, and a theme that changes the foreground
 changes the chip with it.  A display that cannot draw boxes draws the
 text alone."
+  :group 'yeah-faces)
+
+(defface yeah-faces-block
+  '((((class color) (background light))
+     :extend t :background "grey95")
+    (((class color) (background dark))
+     :extend t :background "grey20"))
+  "Face of an output block: the whole body of a tool result.
+The background follows the frame's light or dark side and extends to
+the edge of the window, the way a source block of Org does; the words
+inside keep the faces they were given."
+  :group 'yeah-faces)
+
+(defface yeah-faces-diff-added
+  '((t :inherit diff-added))
+  "Face of an added line in the output of a tool.
+A result that carries a hunk header is a diff, and an added line
+says so with the standard face of additions."
+  :group 'yeah-faces)
+
+(defface yeah-faces-diff-removed
+  '((t :inherit diff-removed))
+  "Face of a removed line in the output of a tool."
+  :group 'yeah-faces)
+
+(defface yeah-faces-diff-hunk
+  '((t :inherit diff-hunk-header))
+  "Face of a hunk header in the output of a tool."
   :group 'yeah-faces)
 
 (defun yeah-faces-status (state &optional label chip)

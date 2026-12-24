@@ -69,7 +69,7 @@ stars; `yeah-presentation-markers` nil keeps them everywhere.
 | user-message | `:user` | `» User` + text |
 | assistant-message | `:assistant` | `● Yeah` + text |
 | reasoning | `:reasoning` | ` ▸ Reasoning` + text |
-| tool-request / tool-end | `:tool` in `:activity` | ` ▸` tool line: state chip, duration, result count |
+| tool-request / tool-end | `:tool` in `:activity` | ` ▸` tool line: state chip, duration, result count; the body draws as a block, a diff paints its lines |
 | permission-request / decision | `:approval` | ` ▸ Approval` |
 | finish | `:finish` | `▸ Finished` + summary |
 | error / cancel / steering / nudge / retry / unfinished / compaction / pruning / spawn / child-end / input-withdrawn | own kind | their block |
@@ -111,6 +111,17 @@ its type — so an unknown event is visible, not invisible.
   counts the lines its result holds (`· 12 lines`); the count is the
   record's own count, not the display's, because the display
   truncates and the record keeps the whole result.
+- `yeah-presentation-blocks` — when non-nil (default), the body of a
+  tool result draws as a block: the background of
+  `yeah-faces-block` behind the whole body, the way a source block
+  of Org reads.  The words, their faces and their fallbacks stay
+  exactly what they were.
+- `yeah-presentation-diffs` — when non-nil (default), a tool result
+  that is a diff paints its lines: added, removed and hunk lines take
+  the standard faces of `diff-added', `diff-removed' and
+  `diff-hunk-header'.  The diff is recognized by its structure -- a
+  hunk header or a diff command -- never by a plus or a minus alone,
+  because a log that talks about additions is not an addition.
 - `yeah-presentation-margins` — when non-nil (default), the transcript
   centers in its window: `yeah-presentation-body-width` (100) columns
   of text, equal margins on a graphic display that can spare the body

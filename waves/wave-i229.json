@@ -1,0 +1,28 @@
+{
+  "id": "wave-i229",
+  "title": "the body of a tool result reads as a block, and a diff paints its lines",
+  "intent": "The folded tool line learned its anatomy in i227; the body behind the fold still read as bare fixed-pitch words, and a diff read as a log.  Wave C of the presentation plan gives the body its two paints: the whole result draws as a block -- the background of the new `yeah-faces-block', light and dark, extending to the edge of the window the way a source block of Org does -- and a result that is a diff paints its lines with the standard faces of `diff-added', `diff-removed' and `diff-hunk-header'.  The diff is recognized by its structure, a hunk header or a diff command, never by a plus or a minus alone: a log that talks about additions is not an addition.  Both paints answer the presentation toggles `yeah-presentation-blocks' and `yeah-presentation-diffs', both on by default, and both off keeps the output of the stars byte for byte.  The line faces merge under the base faces, so the block keeps its background and the added line keeps its color.",
+  "touches": [
+    "lib/yeah-faces.el",
+    "lib/yeah-journal.el",
+    "lib/yeah-presentation.el",
+    "tests/unit/test-yeah-presentation.el",
+    "docs/UI-VIEWS.md",
+    "waves/wave-i229.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-presentation.el",
+    "./scripts/dev ert tests/unit/test-yeah-journal.el tests/unit/test-yeah-faces.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev parens",
+    "tests/pixel/check-interface-is-seen.sh",
+    "./scripts/dev gate-fast --limit 900",
+    "./scripts/dev map"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objjection": "The first objection: painting a log with the colors of a diff lies about what the record holds.  The answer: the recognition is structural -- `yeah-journal--diff-p' answers a hunk header or a diff command, and the unit test holds a plain plus-minus log as no diff.  The second objection: paint that mutated the record's string would corrupt the shared projection.  The answer: `yeah-journal--diffify' paints a copy, and the base faces ride on `add-face-text-property', so the characters are the same with both toggles off -- the byte-for-byte test holds.  The third objection: the faces of a diff are the faces of `diff-mode', a package the journal never loaded.  The answer: `yeah-faces' requires it -- the faces are built-in, the colors are deterministic, and a check that cannot tell green from grey is a comment.",
+  "refuted_by": "a log painted as a diff, or the record's string mutated, or the block that erased the line faces, or a toggle that does not restore the bare output",
+  "note": "Measurements (2026-12-24).  The presentation unit suite: 26 of 26 green.  The journal suite: 40 of 40 green, the faces suite with it.  The pixel check, the gate and the map are recorded in the merge note of this wave.",
+  "made_by": "codex"
+}
