@@ -50,6 +50,23 @@ cannot, or the value is empty, the stars stay."
   :type 'string
   :group 'yeah-presentation)
 
+(defcustom yeah-presentation-chips t
+  "When status labels of a run draw as chips.
+A chip is the semantic face inside the chip box (`yeah-faces-chip'):
+the text, the color and the fallback stay exactly what they were, and
+a display that cannot draw boxes draws the text alone.  Set this to
+nil to keep the bare status labels."
+  :type 'boolean
+  :group 'yeah-presentation)
+
+(defcustom yeah-presentation-counters t
+  "When a tool line counts the lines its result holds.
+The counter is the record's own count: the display truncates a long
+result, the record keeps it whole, and the folded summary says how
+much is behind the fold.  Set this to nil to keep the heading lean."
+  :type 'boolean
+  :group 'yeah-presentation)
+
 (defcustom yeah-presentation-machine-marker "▸"
   "Marker drawn for the machinery of a run: tools, approvals, events.
 Deeper outline levels indent the marker one column per level, so the

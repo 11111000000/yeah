@@ -61,7 +61,7 @@ stars; `yeah-presentation-markers` nil keeps them everywhere.
 | user-message | `:user` | `» User` + text |
 | assistant-message | `:assistant` | `● Yeah` + text |
 | reasoning | `:reasoning` | ` ▸ Reasoning` + text |
-| tool-request / tool-end | `:tool` in `:activity` | ` ▸` tool line with state |
+| tool-request / tool-end | `:tool` in `:activity` | ` ▸` tool line: state chip, duration, result count |
 | permission-request / decision | `:approval` | ` ▸ Approval` |
 | finish | `:finish` | `▸ Finished` + summary |
 | error / cancel / steering / nudge / retry / unfinished / compaction / pruning / spawn / child-end / input-withdrawn | own kind | their block |
@@ -95,6 +95,14 @@ its type — so an unknown event is visible, not invisible.
   draws semantic markers (`»`, `●`, `▸`) in place of the outline stars;
   the stars stay in the buffer text, and an undrawable glyph (or the
   Android build) falls back to the stars themselves.
+- `yeah-presentation-chips` — when non-nil (default), a status label
+  draws as a chip: the semantic face inside the box of
+  `yeah-faces-chip`; the text is the same either way, and a display
+  that cannot draw boxes draws the text alone.
+- `yeah-presentation-counters` — when non-nil (default), a tool line
+  counts the lines its result holds (`· 12 lines`); the count is the
+  record's own count, not the display's, because the display
+  truncates and the record keeps the whole result.
 - `yeah-product-compose-on-open` — when non-nil (default), a session
   with no person message yet opens the composer first: the input is the
   first thing on the screen, not something to guess at.  A resumed

@@ -205,9 +205,12 @@ copies keeps its own shape."
 
 (defun yeah-journal--render-tool (tool &optional level)
   "Return the rendered text of TOOL as an outline heading at LEVEL.
-The heading carries the icon, the name, the state and the measured
-duration; the arguments and the result are the body, folded by default
-in the chat view (`TAB' shows them)."
+The heading carries the icon, the name, the state, the measured
+duration and the count of the lines the result holds; the arguments
+and the result are the body, folded by default in the chat view
+(`TAB' shows them).  The state draws as a chip while
+`yeah-presentation-chips' holds, and the counter rides on
+`yeah-presentation-counters'."
   (let* ((level (or level 2))
          (name (or (plist-get tool :tool) (plist-get tool :name) "tool"))
          (state (or (plist-get tool :state) "unknown"))
@@ -221,9 +224,12 @@ in the chat view (`TAB' shows them)."
                    " "
                    (yeah-faces-label 'tool name)
                    "  "
-                   (yeah-faces-status state)
+                   (yeah-faces-status state nil yeah-presentation-chips)
                    (when duration
-                     (concat " " (yeah-faces-metadata duration)))))
+                     (concat " " (yeah-faces-metadata duration)))
+                   (let ((count (yeah-journal--result-count result)))
+                     (when count
+                       (concat " " (yeah-faces-metadata count))))))
          (details
           (concat
            (if args
@@ -235,6 +241,17 @@ in the chat view (`TAB' shows them)."
              ""))))
     (concat heading
             (propertize details 'face 'yeah-faces-output))))
+
+(defun yeah-journal--result-count (result)
+  "Return the dim count of the lines RESULT holds, or nil.
+The count is the record's own count: the display truncates a long
+result, the record keeps it whole, and the folded summary says how
+much is behind the fold.  Off with `yeah-presentation-counters'."
+  (when (and yeah-presentation-counters
+             (stringp result)
+             (not (string-empty-p result)))
+    (let ((lines (length (split-string result "\n" t))))
+      (format "· %d line%s" lines (if (= lines 1) "" "s")))))
 
 (defun yeah-journal--display-result (result prefix)
   "Return the display text of a tool RESULT at PREFIX indentation.

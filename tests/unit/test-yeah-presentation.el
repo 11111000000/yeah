@@ -144,3 +144,100 @@ machine property; their text keeps the stars the outline needs."
 
 (provide 'test-yeah-presentation)
 ;;; test-yeah-presentation.el ends here
+
+(defun yeah-presentation-test--faces (text)
+  "Return every face name the face property at 0 of TEXT names."
+  (let ((face (get-text-property 0 'face text)) (out nil))
+    (while (consp face)
+      (push (car face) out)
+      (setq face (cdr face)))
+    (when face (push face out))
+    (nreverse out)))
+
+(ert-deftest yeah-presentation-chips-and-counters-default-to-on ()
+  "Both tool-line decorations are on by default and have Customize types."
+  (should (eq (default-value 'yeah-presentation-chips) t))
+  (should (eq (default-value 'yeah-presentation-counters) t))
+  (should (get 'yeah-presentation-chips 'custom-type))
+  (should (get 'yeah-presentation-counters 'custom-type)))
+
+(ert-deftest yeah-presentation-chip-adds-the-box-and-keeps-the-text ()
+  "A chipped status is the same text with the chip box merged under the
+semantic face: the color stays semantic, the characters stay whole."
+  (let ((plain (yeah-faces-status "done"))
+        (chipped (yeah-faces-status "done" nil t)))
+    (should (equal (substring-no-properties plain)
+                   (substring-no-properties chipped)))
+    (should (memq 'yeah-faces-success
+                  (yeah-presentation-test--faces chipped)))
+    (should (memq 'yeah-faces-chip
+                  (yeah-presentation-test--faces chipped)))
+    (should-not (memq 'yeah-faces-chip
+                      (yeah-presentation-test--faces plain)))))
+
+(ert-deftest yeah-presentation-tool-line-chip-is-paint-not-text ()
+  "With counters off, the tool line reads the same with and without the
+chip: only the face speaks."
+  (let ((tool (list :tool "read" :state "done" :result "a\nb\nc")))
+    (should (equal
+             (substring-no-properties
+              (let ((yeah-presentation-chips t)
+                    (yeah-presentation-counters nil))
+                (yeah-journal--render-tool tool)))
+             (substring-no-properties
+              (let ((yeah-presentation-chips nil)
+                    (yeah-presentation-counters nil))
+                (yeah-journal--render-tool tool)))))
+    (let* ((text (let ((yeah-presentation-counters nil))
+                   (yeah-journal--render-tool tool)))
+           (pos (string-match-p "Done" text)))
+      (should (memq 'yeah-faces-chip
+                    (yeah-presentation-test--faces
+                     (substring text pos (+ pos 4))))))))
+
+(ert-deftest yeah-presentation-tool-line-counts-its-result ()
+  "The folded summary says how much the result holds: the record's own
+lines, singular and plural."
+  (let ((text (yeah-journal--render-tool
+               (list :tool "read" :state "done" :result "a\nb\nc"))))
+    (should (string-match-p "· 3 lines" text)))
+  (let ((text (yeah-journal--render-tool
+               (list :tool "read" :state "done" :result "one"))))
+    (should (string-match-p "· 1 line\\b" text)))
+  (should-not (string-match-p "line"
+                              (substring-no-properties
+                               (yeah-journal--render-tool
+                                (list :tool "read" :state "done"
+                                      :result "")))))
+  (should-not (string-match-p "line"
+                              (substring-no-properties
+                               (yeah-journal--render-tool
+                                (list :tool "read" :state "done"))))))
+
+(ert-deftest yeah-presentation-counter-counts-the-record-not-the-display ()
+  "A result past its display bound still counts whole: the record is
+the truth, the display truncates."
+  (let* ((yeah-journal-tool-result-max-chars 10)
+         (text (yeah-journal--render-tool
+                (list :tool "read" :state "done"
+                      :result "aaaa\nbbbb\ncccc"))))
+    (should (string-match-p "characters elided" text))
+    (should (string-match-p "· 3 lines" text))))
+
+(ert-deftest yeah-presentation-counters-off-keep-todays-heading ()
+  "With chips and counters off, the tool heading is the heading the
+stars drew: marker, name, state, duration -- and nothing else.  The
+marker still rides the display, the text keeps the stars."
+  (yeah-presentation-test--with-display t
+    (let ((yeah-presentation-chips nil)
+          (yeah-presentation-counters nil))
+      (let* ((text (yeah-journal--render-tool
+                    (list :tool "read" :state "done"
+                          :result "a\nb\nc")))
+             (plain (substring-no-properties text)))
+        (should (string-prefix-p "** read  Done" plain))
+        (should-not (string-match-p "· " plain))
+        (should (equal " ▸" (get-text-property 0 'display text)))))))
+
+(provide 'test-yeah-presentation)
+;;; test-yeah-presentation.el ends here
