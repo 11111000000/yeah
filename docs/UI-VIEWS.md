@@ -34,6 +34,14 @@ readable.
 |---|---|---|
 | Header line | identity | the brand, the short title, the current view, the hint that opens the menu |
 | Mode line | pulse | the live indicator and its elapsed time, the state, the model, the token usage in human units |
+
+The mode line of the journal stays this plain pulse by design (the
+owner's decision of 2026-12-24): a person's Emacs may carry its own
+mode line, and the kernel owes no fancy paint here.  Richer visual
+compositions -- zones, curved connectors -- are the mobile build's
+own layer (`yeah-look` in the yeah-mobile repository), not a kernel
+feature; anything visual the kernel adds later must answer a
+presentation toggle that is off by default.
 | Sidebar | navigation | the sessions of the project with their state and recency, the marker of the session the journal reads |
 
 The header fits the width it is asked to fit: the identity and the
