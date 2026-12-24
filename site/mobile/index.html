@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Yeah Mobile — Emacs 31.1 for Android</title>
-    <meta name="description" content="Yeah Mobile: GNU Emacs 31.1 for Android with the Yeah agent, TLS and text shaping in one signed APK. Download v0.59, install steps and the build journal.">
+    <meta name="description" content="Yeah Mobile: GNU Emacs 31.1 for Android with the Yeah agent, TLS and text shaping in one signed APK. Download v0.60, install steps and the build journal.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#d9d9d9">
 <meta property="og:type" content="website">
@@ -140,7 +140,7 @@
       <span class="header-line__left">
         <span class="header-line__item">Yeah Mobile</span>
         <span class="header-line__sep" aria-hidden="true">·</span>
-        <span class="header-line__item">v0.59</span>
+        <span class="header-line__item">v0.60</span>
       </span>
       <span class="header-line__right">
         <span class="header-line__item">arm64 · org.yeah.mobile</span>
@@ -164,20 +164,20 @@
             <img class="mobile-hero__icon" src="icon.png?v=2" alt="The Yeah Mobile application icon: the white Y mark over the brand purple.">
             <div>
               <h1 id="mobile-title" class="headline">Yeah Mobile</h1>
-              <p class="mobile-hero__sub">GNU Emacs 31.1 for Android · v0.59 · arm64</p>
+              <p class="mobile-hero__sub">GNU Emacs 31.1 for Android · v0.60 · arm64</p>
             </div>
           </div>
 
-          <a class="dl-button" href="https://github.com/11111000000/yeah-mobile/releases/download/v0.59/yeah-mobile-v0.59-arm64.apk">
+          <a class="dl-button" href="https://github.com/11111000000/yeah-mobile/releases/download/v0.60/yeah-mobile-v0.60-arm64.apk">
             <img class="dl-button__icon" src="icon.png?v=2" alt="">
             <span class="dl-button__text">
               <span class="dl-button__title">Download for Android</span>
-              <span class="dl-button__meta">v0.59 · arm64 · 63.3 MB · signed APK</span>
+              <span class="dl-button__meta">v0.60 · arm64 · 63.3 MB · signed APK</span>
             </span>
             <span class="dl-button__mx" aria-hidden="true">M-x yeah-download</span>
           </a>
 
-          <p class="mobile-sha">sha256 <code>2f81d8ca7931fb716ab2d8469e7d4fc76c8b4e67146e483b96667ee1acb7e31b</code></p>
+          <p class="mobile-sha">sha256 <code>ece15c8fc46959b8645270fe48d5b6703c98f616cdf49d45c0082e2c7dfad7c5</code></p>
 
           <p class="lead lead--wide">
             A private distribution for Android, in three layers: a Unix
@@ -215,6 +215,15 @@
         <div class="window__body">
           <p class="comment">;; The journal of builds: what changed and why.</p>
           <h2 id="changelog-title" class="headline">The journal of builds</h2>
+
+          <p class="paper__meta"><strong>v0.60</strong> — 2026-12-24</p>
+          <ul>
+            <li>The mode line of the journal dresses up: the left stage carries the live indicator, the elapsed time and the state; the right stage carries the model and the token usage; each stage closes with the curved NerdFont caps the APK's own font draws, and a narrow screen drops the model before it ever drops the state — the line always fits the phone.</li>
+            <li>The dress is the phone's own: the kernel keeps its plain pulse (the owner's decision of 2026-12-24, a person's Emacs may carry its own mode line), and `yeah-look-dressed` nil returns the plain pulse whole; the waiting approval keeps its tap.</li>
+            <li>The mark itself becomes the logo: the lilac Y with its circles stands without the disc, on the splash and on the launcher icon, and the background the Y floats on is the page behind it, not a circle the mark carries.</li>
+            <li>The body of a tool result reads as a block: the background behind the whole output, the way a source block of Org reads, and a result that is a diff paints its lines — added green, removed red, hunks dim.  The diff is recognized by its hunk headers, never by a plus in a log, and both paints answer `yeah-presentation-blocks` and `yeah-presentation-diffs`.</li>
+            <li>Installs as a regular update over v0.59 — the key and the sessions stay.</li>
+          </ul>
 
           <p class="paper__meta"><strong>v0.59</strong> — 2026-12-24</p>
           <ul>
