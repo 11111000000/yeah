@@ -652,9 +652,21 @@ file (`yeah-perm-effective-rules').  The effect is one of `:allow',
 `:deny' or `:ask'.  The last matching rule wins, and no match means
 `:ask'.  This is the query without the signal: a caller that has
 somewhere else to ask asks there."
-  (let ((last-match nil)
-        (rule nil)
-        (rest (or rules (yeah-perm-effective-rules))))
+  (let* ((rules (or rules (yeah-perm-effective-rules)))
+         ;; The evaluation of the living Emacs is the meta-capability:
+         ;; a wildcard -- the allow-everything of a profile or of a
+         ;; generous person -- never opens it, and only a rule that
+         ;; names the action exactly does.  The filter lives here, so
+         ;; every road of the decision -- the standing rules, the
+         ;; profile, the evaluate -- asks the same question.
+         (rules (if (equal action "eval")
+                    (seq-filter (lambda (rule)
+                                  (equal "eval" (plist-get rule :action)))
+                                rules)
+                  rules)))
+    (let ((last-match nil)
+          (rule nil)
+          (rest rules))
     (while rest
       (setq rule (car rest))
       (when (yeah-perm--rule-matches-p rule action resource)
@@ -662,7 +674,7 @@ somewhere else to ask asks there."
       (setq rest (cdr rest)))
     (if last-match
         (plist-get last-match :effect)
-      'ask)))
+        'ask))))
 
 (defun yeah-perm-evaluate (action resource &optional rules)
   "Evaluate `(ACTION RESOURCE)' against the current ruleset.

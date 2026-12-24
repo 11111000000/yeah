@@ -13571,6 +13571,32 @@
       "catches": null,
       "control_twin": null,
       "waiver": null
+    },
+    {
+      "id": "the-living-evaluation-asks-for-its-own-grant",
+      "text": "The evaluation of the living Emacs is the meta-capability: no wildcard opens it — the allow-everything of the auto profile or of a generous person does not match the action, only a rule that names eval exactly does (the filter lives in yeah-perm-effect, so every road of the decision asks the same question); the plan profile denies it; the handler evaluates the forms in order and answers with the printed value of the last one, bounded, and an unreadable or failing code is refused by name.",
+      "scope": [
+        "lib/yeah-eval.el", "lib/yeah-perm.el", "lib/yeah-builtins.el",
+        "tests/unit/test-yeah-eval.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-eval.el"
+        }
+      ],
+      "falsifier": "a wildcard rule opens the living evaluation, the auto profile allows it without a question, the plan profile does not deny it, the handler loses the value of the last form, or an unreadable code answers instead of being refused",
+      "register": "fact",
+      "control": "sed -i 's/(equal \"eval\" (plist-get rule :action))/(equal \"eval-X\" (plist-get rule :action))/' lib/yeah-perm.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
     }
   ],
   "claim_budget": 80

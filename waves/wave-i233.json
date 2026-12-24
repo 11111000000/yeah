@@ -1,0 +1,26 @@
+{
+  "id": "i233",
+  "title": "the evaluation of the living Emacs behind its own grant",
+  "intent": "The owner asked for the ability to evaluate Elisp in the living Emacs behind one explicit, revocable permission (the walk of 2026-12-24, the decision the plan carries in the item 18 of the open work). The kernel had no evaluation tool on purpose: the meta-capability can read the key of the API that lives in the same Emacs, and a wildcard rule would have opened it silently. This wave adds the tool `eval' (lib/yeah-eval.el, risk \"execute\", resource \"elisp\") and the carve-out the meta-capability needs: `yeah-perm-effect' filters the rules for the action `eval' to the rules that name the action exactly, so the allow-everything of the auto profile and of a generous person never opens it, the plan profile denies it, and the grant the person gives through the ordinary question is exact -- visible in the ledger of i231, counted by the mode line, taken back by the retract. The handler evaluates the forms in order, answers with the printed value of the last one bounded like every output, refuses an unreadable code by name, and an error of the code is a failed tool -- the Emacs of the person keeps living.",
+  "touches": [
+    "lib/yeah-eval.el",
+    "lib/yeah-perm.el",
+    "lib/yeah-builtins.el",
+    "tests/unit/test-yeah-eval.el",
+    "spec.json",
+    "waves/wave-i233.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-eval.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev parens"
+  ],
+  "claims": [
+    "the-living-evaluation-asks-for-its-own-grant"
+  ],
+  "objection": "The first objection: a permission rule is not a sandbox, and the eval tool runs with the power of the person's account -- calling it `safe' behind a grant would be a lie. The answer: the wave never calls it safe; the description of the tool names it the strongest tool, the plan profile denies it, the wildcards and the auto profile cannot open it, the grant is visible in the ledger and dies by one retract, and the owner made the decision on the record before the code (the instruction of 2026-12-24). The second objection: the auto mode (there is nobody to answer) should run unattended, and the carve-out breaks it. The answer: the auto mode runs what the person pre-granted; the living evaluation is the tool the person grants explicitly for the session or forever, and a run with nobody to answer simply does not use it -- the child road of i234 is the unattended road.",
+  "refuted_by": "a wildcard rule opens the living evaluation, the auto profile allows it without a question, the plan profile does not deny it, the handler loses the value of the last form, or an unreadable code answers instead of being refused",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "Measurements (2026-12-24, worktree /tmp/yeah-grants, branch feat/grants-ledger, after i231 and i232). The tests of the evaluation answer 5 of 5; byte-compile-all clean; parens 97 of 97. Minimal protocol of the owner of 2026-12-24: the long checks ride with the joint verification. The lambda button of the phone (the yes/no of the grant) rides with the tool-bar wave of yeah-mobile."
+}
