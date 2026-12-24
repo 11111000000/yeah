@@ -55,6 +55,8 @@ script_dir="$(cd "$(dirname "$0")" 2>/dev/null && pwd)"
 . "$script_dir/lib/copies.sh"
 # shellcheck source=scripts/lib/tools.sh
 . "$script_dir/lib/tools.sh"
+. "$script_dir/lib/station.sh"
+station_tmp
 
 # The search for Emacs is one thing and it lives in one place: the steps are
 # the environment, PATH, the profile of the user and the store of nix.
