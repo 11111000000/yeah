@@ -1,0 +1,23 @@
+{
+  "id": "wave-i226",
+  "title": "the word names the format the specification lives in",
+  "intent": "The v8 migration (8636daa) moved spec.json to schema_version 8 and the math-coding block to 79 claims with the verbs of the new format, but two places kept saying 7: the intro of AGENTS.md ('format version 7', 'schema_version: 7') and the literal of json-query-answers-the-spec-of-the-project, which expected a '7' in the tool's answer and started failing the unit suite the migration re-bound.  The rule says a contradiction of sources is never resolved by silently making documentation more optimistic: this wave names v8 in the entry point, and the test stops pinning the version at all -- it reads the fact from spec.json and compares the tool's answer to it, so the next format move breaks nothing.  AGENTS.md is a protected path: the diff carries the owner-reviewed label the constitution demands.",
+  "touches": [
+    "AGENTS.md",
+    "tests/unit/test-yeah-json-query.el",
+    "waves/wave-i226.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-json-query.el",
+    "./scripts/pr-contract main HEAD owner-reviewed",
+    "./scripts/pr-contract main HEAD",
+    "./scripts/dev gate-fast",
+    "./scripts/dev map"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: the test fix hides a regression -- if the tool answered a wrong version, reading the fact from the file would bless the wrong answer.  The answer: no -- the test still verifies the tool's answer against an independent reader (yeah-json-query--read, the bounded honest reader the tool itself is made of), and the two readers disagreeing still fails the test; what the wave removes is only the stale third copy of the truth.  The second objection: the migration commit 8636daa changed spec.json and AGENTS.md without a wave, and this wave does not litigate it.  The answer: true -- the migration predates this wave; this wave repairs the word it left behind and records the gap in the open.  The third objection: AGENTS.md stands outside the contract's subject list, so the wave is optional.  The answer: the wave exists for the constitution's rule, not the subject's -- a protected change carries its own record, and the label gate is its check.",
+  "refuted_by": "the contract passes this diff without the owner-reviewed label, or the ert suite passes with the literal restored to '7', or the intro still names version 7 while spec.json carries schema_version 8",
+  "note": "Measurements (2026-12-24).  The json-query test: green against the reading of spec.json (schema_version 8).  The label gate bites: the same diff without owner-reviewed answers 1 (protected path).  The restored literal bites: with '7' restored, the test answers nil against the fact.  The gate-fast after the merge re-binds unit-tests-pass -- the one claim the migration left refuted; 7 of the 8 unbound claims the migration left re-bound at 06:53, this is the eighth.",
+  "made_by": "codex"
+}
