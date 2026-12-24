@@ -1,0 +1,21 @@
+{
+  "id": "wave-i224",
+  "title": "the faces policy binds every non-ASCII decoration, not only the icon formatters",
+  "intent": "The walk of 2026-12-24 on the phone found the close button of the splash drawing as «27/15»: the label was the literal ✕ (U+2715), no font the Android build ships covers the Dingbats block, and the port rendered the glyphless box with the hex code -- the same defect class the faces policy already closed for nerd-icons (the walk of 2026-12-23) and the journal rule (the live run of 2026-12-19) closed for box drawing.  The policy said «every formatter retains a readable text label», but the close button is chrome, not a formatter, and it slipped through the wording.  The Commentary now binds every non-ASCII decoration: chrome that wants a symbol asks the build through `yeah-faces--android-build-p' and falls back to a text the bundled fonts carry.  The fix of the button itself lives in the mobile repository (fix/header-close-glyph), which projects this kernel change through sync-kernel.",
+  "touches": [
+    "lib/yeah-faces.el",
+    "waves/wave-i224.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-faces.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast",
+    "./scripts/dev map"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: a comment cannot be a wave, because no check can fail on prose.  The answer: the wave rides the existing claim `icons-stay-text-on-the-android-build', whose verifier and control re-execute on this diff (the gate runs the claims the change touched), and the wave exists because the contract requires one for any lib/ diff -- the documentation is the fix of the finding, and the code that answers it is bound by claims in the mobile repository.  The second objection: the wording now names the mobile walk of a day whose kernel change lives elsewhere.  The answer: the policy file is the one source of the rule, and the mobile repository quotes it through the projection -- a fact is said once at the source.",
+  "refuted_by": "the gate runs without the faces claim, or the byte-compilation of lib/yeah-faces.el warns, or the Commentary names no Android fallback for non-ASCII chrome",
+  "note": "Measurements (2026-12-24).  The faces unit suite: 19 of 19 green; byte-compilation of lib/yeah-faces.el clean; pr-contract holds.  The method run and the map could not bind evidence on this date: the current mathc binary refuses the parent's standing specification format (v7) and demands mathc migrate -- spec.json of the parent is a protected path, so the migration is the owner's call (flagged on 2026-12-24).  The blocked tooling is not a verdict on this diff; an earlier red was the sandbox refusing server sockets to the unit suite plus a truncated method copy.  Commentary-only change; no new claim (the existing faces claim re-runs as the control surface once the method binds again).  The paired mobile wave fix/header-close-glyph carries the two new claims with their own biting controls: the Android label never carries U+2715, and the tap target is the whole padded button.",
+  "made_by": "codex"
+}

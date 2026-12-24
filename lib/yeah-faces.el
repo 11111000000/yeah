@@ -13,6 +13,16 @@
 ;; Icons are optional decoration: every formatter retains a readable text
 ;; label when a package, display, font or glyph is unavailable.  This module
 ;; does not change themes, global face attributes or keybindings.
+;;
+;; The same rule binds every non-ASCII decoration, not only the icon
+;; formatters: a button label, a rule or any other chrome that rides a
+;; glyph must keep a text fallback on the Android build.  The port
+;; draws a character no shipped font covers as the glyphless box with
+;; its hex code -- the close ✕ of the splash drew as «27/15» on the
+;; walk of 2026-12-24 -- and `char-displayable-p' of the port cannot
+;; be trusted to name what it can draw.  Chrome that wants a symbol
+;; asks the build (`yeah-faces--android-build-p') and falls back to
+;; text the bundled fonts carry.
 
 ;;; Code:
 
