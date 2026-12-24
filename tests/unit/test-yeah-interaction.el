@@ -76,8 +76,9 @@ remember the decision; any other answer refuses."
               :deny)))
 
 (ert-deftest yeah-approval-view-names-the-action-the-target-and-the-arguments ()
-  "The approval view shows what the person is asked about: the action, the
-resource it acts on and the arguments it would run with."
+  "The approval view asks one line -- the action and the resource --
+and unfolds the arguments behind `d': the person answers without
+reading the diff, and what the tool would run with is one tap away."
   (let ((buffer (yeah-approval-open
                  (list :action "edit" :resource "/tmp/x.el"
                        :arguments '("old text" "new text"))
@@ -86,6 +87,10 @@ resource it acts on and the arguments it would run with."
         (with-current-buffer buffer
           (should (string-match-p "edit" (buffer-string)))
           (should (string-match-p "/tmp/x.el" (buffer-string)))
+          ;; the one line carries no arguments
+          (should-not (string-match-p "old text" (buffer-string)))
+          ;; the arguments unfold behind `d'
+          (yeah-approval-toggle-details)
           (should (string-match-p "old text" (buffer-string)))
           (should (string-match-p "new text" (buffer-string))))
       (kill-buffer buffer)
