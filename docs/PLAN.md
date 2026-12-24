@@ -328,6 +328,47 @@ What is genuinely open today, each with its evidence:
     Awaiting Approval' and `journal-query Running', with the first
     approval empty: `Resource: nil, Arguments: []').
 
+18. **The mobile road of 2026-12-24: the permissions of the person,
+    the evaluation of the kernel and the sources of the release.**
+    The owner chose the road of the next minor version after the walk
+    of the v0.60 build; the facts that ground it were measured on
+    2026-12-24.  The page of the site answered v0.60 after the
+    release of v0.61: the commit 11c39cd wrote the journal of builds
+    and left the header, the hero, the button and the sha256 of
+    v0.60, and the phone of the owner took v0.60 because the button
+    sent it there (the owner's report, 2026-12-24 17:00 UTC); the
+    release itself is live — `gh release view v0.61` answers the APK
+    of 66360049 bytes with the digest
+    `58c13a84599edc67b9246f53d2333f1189cbac1fc391ffd6b2eef1e5d7626227`
+    — and the commit d07a260 repaired the chrome.  The kernel of
+    v0.60 carries the approval queue of i223 but not the visitor
+    window of i230: the `KERNEL.sha' of v0.60 names b80e4a0, and
+    `git merge-base --is-ancestor a14b617 b80e4a0` answers 1 while the
+    same question over aeb07d6 of v0.61 answers 0 — the phone meets a
+    question that takes the screen until it takes v0.61.  (The
+    tool-bar remainder of item 17 is answered by v0.58 of yeah-mobile,
+    whose changelog names the button that carries the waiting
+    question; the reconciliation of the two texts rides with the road
+    below.)  The permission kernel holds no ledger of the standing
+    grants and no revoke: `yeah-perm-rules-list' answers and nothing
+    removes, so the answer `session' for Bash stays until the process
+    dies.  The approval view prints the action, the resource, the
+    arguments and the diff, where the owner asked for one line, a
+    picker of the queue and a blink of the waiting count.  The
+    network tools of the phone are broken by the build: ssh, scp and
+    ssh-keygen answer x86-64 ELF because the openssh build passes no
+    cross compiler, curl links a libcurl the APK does not carry, and
+    git is built NO_CURL, so no remote-https exists (`file` over the
+    tools of the yeah-mobile checkout, 2026-12-24).  The payload is a
+    copy with no `.git` (the owner's report of the phone,
+    2026-12-24), while the owner wants the sources of the release
+    wired to github.com/11111000000/yeah-mobile and pulled by git.
+    The owner also instructed the two evaluation roads: Emacs Lisp in
+    the living Emacs behind one explicit, revocable grant, and Emacs
+    Lisp in a child process always available; the standing decision of
+    §17.2 rides with the wave that implements the living road.  The
+    order of the waves is §18 T4.
+
 ### 17.2 The decisions of the owner
 
 None of these may be decided by an agent.  Each of them is recorded with
@@ -424,9 +465,47 @@ of the numbers.
 the ACP surface wait with §17.1, the choices wait in §17.2.  No agent
 decides them silently.
 
-**T4 - the immediate execution order.**  If the owner says nothing, the
-waves go in this order; each arrives with its check and its control, and
-a check that cannot fail is a comment:
+**T4 - the immediate execution order.**  The owner named the mobile
+road of 2026-12-24 (§17.1 item 18) the order of the next minor
+version; its waves ride first, each with its check and its control,
+and a check that cannot fail is a comment:
+
+1. the ledger of the standing grants (§17.1 item 18): the retract of
+   an allow rule from every carrier, the view that names the scope
+   and the origin of every grant, the indicator of what the person
+   gave, and the journal record of the revoke;
+2. the approval view of one line (§17.1 item 18): the question names
+   the action, the resource and the scope, the arguments and the
+   diff answer a key of their own, the queue opens as a list the
+   person picks from, and the waiting count blinks on a timer that
+   lives only while a question waits;
+3. the evaluation in the living Emacs behind one explicit grant
+   (§17.1 item 18): the wildcards and the auto profile do not open
+   it, the plan profile denies it, the grant lives in the ledger and
+   dies by one tap, and the wave records the decision of the owner
+   before the code;
+4. the evaluation in a child Emacs (§17.1 item 18): make-process, the
+   timeout of a check, the structured result, the analysis of the
+   boundary riding with the wave and the review of the owner before
+   the merge;
+5. the tools of the phone, in the yeah-mobile repository (§17.1 item
+   18): the openssh cross-compile, the static curl with the CA path
+   of the real payload, the git with remote-https, and the ssh-keygen
+   that works;
+6. the sources in the release, in the yeah-mobile repository (§17.1
+   item 18): the APK carries the tree as a shallow checkout with
+   origin on github.com/11111000000/yeah-mobile, and the update of
+   the payload pulls;
+7. the tool bar of the phone, in the yeah-mobile repository: it
+   reads the kernel's count and raise roads, blinks while a question
+   waits, and carries the state of the eval grant;
+8. the guide of the contributor: the phone's own configuration, the
+   edit of the payload, the clone of the kernel, the SSH key born on
+   the phone, and the PR to the parent;
+9. the release v0.62 of yeah-mobile.
+
+After that road, if the owner says nothing, the waves go in this
+order:
 
 1. the live delegation child-start gap (§17.1 item 2): the children's
    turns must start against the live provider, and
