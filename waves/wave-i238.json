@@ -1,0 +1,23 @@
+{
+  "id": "i238",
+  "title": "the site wears Fira",
+  "intent": "The owner chose the type of Yeah on 2026-12-24 -- Fira Code and Fira Sans everywhere, in all the elements of the interface -- and the site follows wave i237: Fira Sans for the prose, Fira Code for the code and the chrome. The IBM Plex of 2026-12-13 shipped the latin subset only, and the three pages with Russian (the comparisons, the journal, the mobile page) fell to the reader's system font; the Fira subsets carry Cyrillic natively. Fira Code ships code ligatures, and the rule of the frame did not move: the 51 rules that wear the mono stack set `font-variant-ligatures: none', so every character stays its own glyph. The pages were measured for what they need: thirteen characters of the latin subset, fifty-eight of cyrillic, one of greek -- so three subsets per face ship (twenty-one files, 382 KB), and the extended subsets (375 KB), measured to serve no character, were dropped. A page fetches only the subsets it shows: an English page 207 KB, a Russian page 287 KB.",
+  "touches": [
+    "site/styles.css",
+    "site/assets/fonts",
+    "docs/SITE-DESIGN.md",
+    "tests/checks/check-site-type.el",
+    "waves/wave-i238.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-site-type.el",
+    "./scripts/dev check tests/checks/check-site-*.el"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: the site reverses a decision of eleven days ago, and a document that changes its mind without a record lies about itself. The answer: SITE-DESIGN keeps the section of 2026-12-13 and adds the section of 2026-12-24 with the owner's choice and the measurements. The second objection: Fira Code fuses `->' and `<=' into single glyphs, and the frame has a rule against that shape of thing. The answer: the mono rules turn the ligatures off, and the new canary holds them to it -- the control that sed'ed the first switch out left it red. The third objection: the subsets are heavier than the latin-only Plex (139 KB). The answer: the weight is measured and paid on purpose -- an English page fetches 207 KB and a Russian page no longer reads in the reader's system font -- and the two extended subsets that served no character were dropped. The fourth objection: a canary with no control is a comment. The answer: it bit twice, on the ligature switch and on the Cyrillic file.",
+  "refuted_by": "the stylesheet names a family that is not Fira, a face names a file the site does not carry, no shipped subset covers a Cyrillic letter, a shipped file is named by no face, or a rule wears the mono stack with its ligatures on",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "Measurements (2026-12-24, worktree feat/fira-type). `check-site-type' answers 21 faces and 51 mono rules with their ligatures off; the nine site checks that existed answer green on the new type (10 files in 2.1 s). The control bit twice: the first `font-variant-ligatures: none' sed'ed out left the canary red on the rule, and the Cyrillic subset file removed left it red twice; the tree was green after each bite. The canary itself went through three defects before it could answer -- a cursor read after other matches (it looped into the limit of 120 s), a cursor bound outside its `let', and a plus read as a quantifier -- each caught by running it. The weight: 382,008 bytes in 21 woff2 files; latin 206,612; cyrillic 80,700; greek 94,696."
+}
