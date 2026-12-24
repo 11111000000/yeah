@@ -247,3 +247,4 @@ tests/checks/check-the-four-disciplines-have-distinct-openings.el
 tests/checks/check-the-plugin-contracts-page.el
 tests/checks/check-the-agent-task-cli.el
 tests/checks/check-wave-allocator-discipline.el
+tests/checks/check-the-station-tmp-is-protected.sh
