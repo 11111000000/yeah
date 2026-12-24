@@ -103,6 +103,12 @@ its type — so an unknown event is visible, not invisible.
   counts the lines its result holds (`· 12 lines`); the count is the
   record's own count, not the display's, because the display
   truncates and the record keeps the whole result.
+- `yeah-presentation-margins` — when non-nil (default), the transcript
+  centers in its window: `yeah-presentation-body-width` (100) columns
+  of text, equal margins on a graphic display that can spare the body
+  plus a breathing edge of four columns on each side.  The margins
+  follow the window configuration and never touch the terminal, the
+  phone or the narrow window, which read the text edge to edge.
 - `yeah-product-compose-on-open` — when non-nil (default), a session
   with no person message yet opens the composer first: the input is the
   first thing on the screen, not something to guess at.  A resumed

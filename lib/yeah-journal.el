@@ -812,6 +812,7 @@ the run is alive, then the state, the model and the human usage."
         (force-mode-line-update)))
     (yeah-journal--apply-view journal view)
     (yeah-journal--restore-window-state buffer state nil)
+    (yeah-journal--apply-margins)
     journal))))
 
 ;;;; The driver of the buffer
@@ -1113,6 +1114,17 @@ children toggle."
     ["Diff" yeah-journal-diff]
     ["Bury" yeah-journal-bury]))
 
+(defun yeah-journal--apply-margins ()
+  "Center the transcript of this journal in its window.
+The margins live on the windows that show the journal and only on a
+graphic display wide enough to spare the body; the phone and the
+narrow window read the text edge to edge."
+  (when (window-live-p (selected-window))
+    (if (and yeah-presentation-margins (display-graphic-p))
+        (yeah-layout-center (selected-window)
+                            yeah-presentation-body-width)
+      (set-window-margins (selected-window) 0 0))))
+
 (define-derived-mode yeah-journal-mode special-mode "Yeah"
   "A read-only journal of one Yeah session."
   (require 'yeah-mode-line)
@@ -1120,6 +1132,9 @@ children toggle."
   (setq-local outline-regexp "^\\*+ ")
   (outline-minor-mode 1)
   (visual-line-mode 1)
+  (add-hook 'window-configuration-change-hook
+            #'yeah-journal--apply-margins nil t)
+  (yeah-journal--apply-margins)
   (add-hook 'kill-buffer-hook
             (lambda ()
               (when yeah-journal--spinner-timer

@@ -1,0 +1,30 @@
+{
+  "id": "wave-i228",
+  "title": "the transcript centers in wide graphic windows",
+  "intent": "A transcript on a wide monitor reads as a ribbon of text stretched edge to edge; the reading of the person deserves the centered body the reference configs give their prose (olivetti in pro, the body width of the writer).  Wave D of the presentation plan gives the journal reading margins: `yeah-presentation-body-width' (100) columns of text, equal margins on a graphic window that can spare the body plus a breathing edge of four columns on each side.  The margins live on the windows that show the journal and follow the window configuration, so a resize re-centers and a split clears.  The layout stays the one owner of geometry and holds no state: `yeah-layout-center' takes the body width it is given, and the computation runs on the window's total column span with margins included, so a change of the margins never changes the answer -- the centering cannot oscillate.  The phone, the terminal and the narrow window read edge to edge, and `yeah-presentation-margins' nil keeps the transcript full width everywhere.",
+  "touches": [
+    "lib/yeah-layout.el",
+    "lib/yeah-journal.el",
+    "lib/yeah-presentation.el",
+    "tests/unit/test-yeah-layout.el",
+    "tests/unit/test-yeah-presentation.el",
+    "docs/MODULES.md",
+    "docs/UI-VIEWS.md",
+    "waves/wave-i228.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-layout.el tests/unit/test-yeah-presentation.el",
+    "./scripts/dev ert tests/unit/test-yeah-journal.el tests/unit/test-yeah-faces.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev parens",
+    "tests/pixel/check-interface-is-seen.sh",
+    "./scripts/dev gate-fast --limit 900",
+    "./scripts/dev map"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: margins computed from the body width oscillate -- the margins shrink the body, the next computation shrinks the margins, and every window change redraws.  The answer: the computation runs on `window-total-width', the span that includes the margins, so the margins cannot move their own answer; the test centers twice and asserts the same margins.  The second objection: the terminal and the phone have no place for margins.  The answer: the margins ride on `display-graphic-p' and the breathing edge, the off test covers the narrow window, the terminal and the toggle, and the pixel check runs in a terminal and keeps its verdict.  The third objection: a margin that leaked onto the composer or the sidebar would break the surfaces.  The answer: the hook is buffer-local on the journal, whose windows are the main windows, and the layout center takes only the window it is given.",
+  "refuted_by": "margins that move when they are re-applied, or a terminal window that grows margins, or a toggle that does not clear them",
+  "note": "Measurements (2026-12-24).  The presentation suite: 27 of 27 green (the margins tests included).  The layout suite: 7 of 7 green, with a real batch frame resized to 220 columns.  The journal and faces suites and the gate are recorded in the merge note of this wave.",
+  "made_by": "codex"
+}

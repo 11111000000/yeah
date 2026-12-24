@@ -89,3 +89,36 @@
 
 (provide 'test-yeah-layout)
 ;;; test-yeah-layout.el ends here
+
+(ert-deftest yeah-layout-margins-center-a-wide-window ()
+  "A wide window gets equal margins that spare the body."
+  (should (equal '(50 . 50) (yeah-layout--margins 200 100)))
+  (should (equal '(4 . 4) (yeah-layout--margins 108 100))))
+
+(ert-deftest yeah-layout-margins-nil-when-the-window-fills-itself ()
+  "A window that cannot spare the body plus a breathing edge fills
+itself edge to edge."
+  (should-not (yeah-layout--margins 106 100))
+  (should-not (yeah-layout--margins 100 100))
+  (should-not (yeah-layout--margins 90 100))
+  (should-not (yeah-layout--margins 200 0))
+  (should-not (yeah-layout--margins nil 100)))
+
+(ert-deftest yeah-layout-center-sets-and-clears-the-margins-of-a-window ()
+  "Center sets equal margins on a real window and clears them when the
+body cannot fit; the total span the margins are computed from never
+changes, so the centering cannot oscillate."
+  (yeah-layout-test--with-clean-frame
+    (let ((width (frame-width)))
+      (unwind-protect
+          (progn
+            (set-frame-width (selected-frame) 220)
+            (should (equal '(60 . 60)
+                           (yeah-layout-center (selected-window) 100)))
+            (should (= 100 (window-body-width (selected-window))))
+            (should (equal '(60 . 60)
+                           (yeah-layout-center (selected-window) 100)))
+            (should-not (yeah-layout-center (selected-window) 1000))
+            (should (= (window-total-width (selected-window))
+                       (window-body-width (selected-window)))))
+        (set-frame-width (selected-frame) width)))))
