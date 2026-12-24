@@ -243,6 +243,15 @@ Signals `user-error' on a malformed argument."
   (append (list :action action :resource resource :effect effect)
           (when scope (list :scope scope))))
 
+(defvar yeah-perm--grant-count nil
+  "The cached number of allow rules that stand, or nil when it is unknown.
+The writers of the rules drop the cache and the mode line reads it:
+the pulse of a run redraws often, and reading the files of the
+carriers that often would make the policy of the person the price of
+every redraw.  A file that changed outside this Emacs leaves the
+number stale until the rules are written here again -- the ledger
+itself reads the rules every time it opens.")
+
 (defun yeah-perm-rules-add (rule)
   "Append RULE to the current agent's permission ruleset.
 Returns RULE.  Signals `user-error' if RULE is malformed."
@@ -457,15 +466,6 @@ rules of the process come last: they are the rules that the Emacs
 holds in its memory, and they are the freshest."
   (append (yeah-perm-file-rules) (yeah-perm-rules-list)))
 
-(defvar yeah-perm--grant-count nil
-  "The cached number of allow rules that stand, or nil when it is unknown.
-The writers of the rules drop the cache and the mode line reads it:
-the pulse of a run redraws often, and reading the files of the
-carriers that often would make the policy of the person the price of
-every redraw.  A file that changed outside this Emacs leaves the
-number stale until the rules are written here again -- the ledger
-itself reads the rules every time it opens.")
-
 (defun yeah-perm-grants ()
   "Return the allow rules that stand now, with the carrier of each.
 Every element is a plist that carries the rule under `:rule' and the
@@ -524,7 +524,16 @@ Return the rules that were taken back, each as a plist of
 `yeah-perm-grants' -- the rule and the carrier it came from.  Signals
 `user-error' on an ACTION that is not a string or a RESOURCE that is
 neither a string nor nil, and when a rules file cannot be read: a
-rule that cannot be read is never ignored."
+rule that cannot be read is never ignored.
+
+The retract reads before it moves: every carrier is read and the rules
+to take back are named first, and a file that cannot be read stops the
+retract before a single rule has moved.  The first version of this
+function emptied the rules of the process before it read the first
+file, so a broken file left the retract half done -- the grant of the
+process gone, the grant of the file standing.  A file that cannot be
+written still stops the retract midway and names the file: that
+failure is the disk, and it is not hidden."
   (unless (stringp action)
     (signal 'user-error
             (list (format "yeah-perm-rules-retract: ACTION must be a string, got %S"
@@ -535,24 +544,36 @@ rule that cannot be read is never ignored."
                           (type-of resource)))))
   (let* ((split (yeah-perm--retract-split (yeah-perm-rules-list)
                                            action resource))
+         ;; The first phase reads every carrier that keeps a file and
+         ;; names the rules it would lose.  Nothing has moved yet.
+         (plans
+          (mapcar
+           (lambda (entry)
+             (list :origin (yeah-perm-scope-name (nth 0 entry))
+                   :file (funcall (nth 3 entry))
+                   :split (yeah-perm--retract-split
+                           (or (yeah-perm--read-rules-file
+                                (funcall (nth 3 entry)))
+                               nil)
+                           action resource)))
+           (seq-filter (lambda (entry) (nth 3 entry))
+                       (reverse yeah-perm--carriers))))
          (retracted (mapcar (lambda (rule) (list :origin "process" :rule rule))
                             (plist-get split :retracted))))
-    (setq yeah-perm--rules (plist-get split :kept))
-    (dolist (entry (reverse yeah-perm--carriers))
-      (when-let* ((file-fn (nth 3 entry)))
-        (let* ((file (funcall file-fn))
-               (rules (yeah-perm--read-rules-file file))
-               (file-split (yeah-perm--retract-split (or rules nil)
-                                                     action resource))
-               (origin (yeah-perm-scope-name (nth 0 entry))))
-          (when (plist-get file-split :retracted)
-            (yeah-perm--write-rules-file file (plist-get file-split :kept))
-            (setq retracted
-                  (append retracted
-                          (mapcar (lambda (rule)
-                                    (list :origin origin :rule rule))
-                                  (plist-get file-split :retracted))))))))
+    ;; The second phase moves what the first one named.  Every read is
+    ;; behind us here, so the rules move together or not at all.
     (setq yeah-perm--grant-count nil)
+    (setq yeah-perm--rules (plist-get split :kept))
+    (dolist (plan plans)
+      (when (plist-get (plist-get plan :split) :retracted)
+        (yeah-perm--write-rules-file (plist-get plan :file)
+                                     (plist-get (plist-get plan :split) :kept))
+        (setq retracted
+              (append retracted
+                      (mapcar (lambda (rule)
+                                (list :origin (plist-get plan :origin)
+                                      :rule rule))
+                              (plist-get (plist-get plan :split) :retracted))))))
     retracted))
 
 (defun yeah-perm-rule-store (rule &optional carrier store)
@@ -653,17 +674,25 @@ file (`yeah-perm-effective-rules').  The effect is one of `:allow',
 `:ask'.  This is the query without the signal: a caller that has
 somewhere else to ask asks there."
   (let* ((rules (or rules (yeah-perm-effective-rules)))
-         ;; The evaluation of the living Emacs is the meta-capability:
-         ;; a wildcard -- the allow-everything of a profile or of a
-         ;; generous person -- never opens it, and only a rule that
-         ;; names the action exactly does.  The filter lives here, so
-         ;; every road of the decision -- the standing rules, the
-         ;; profile, the evaluate -- asks the same question.
-         (rules (if (equal action "eval")
-                    (seq-filter (lambda (rule)
-                                  (equal "eval" (plist-get rule :action)))
-                                rules)
-                  rules)))
+          ;; The evaluation of the living Emacs is the meta-capability:
+          ;; a wildcard -- the allow-everything of a profile or of a
+          ;; generous person -- never opens it, and only a rule that
+          ;; names the action exactly does.  The filter lives here, so
+          ;; every road of the decision -- the standing rules, the
+          ;; profile, the evaluate -- asks the same question.
+          ;;
+          ;; A refusal stands however wide it is written.  The filter
+          ;; drops a wide ALLOW and nothing else: the first version kept
+          ;; the rules that named the action exactly and dropped every
+          ;; other rule, so `deny * *' -- the person who refused
+          ;; everything -- refused the living Emacs not at all, and the
+          ;; call asked instead of being refused.
+          (rules (if (equal action "eval")
+                     (seq-filter (lambda (rule)
+                                   (or (not (eq (plist-get rule :effect) 'allow))
+                                       (equal "eval" (plist-get rule :action))))
+                                 rules)
+                   rules)))
     (let ((last-match nil)
           (rule nil)
           (rest rules))

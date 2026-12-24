@@ -339,5 +339,39 @@ risk is named too, because a risk that is not known changes the world."
     (should (string-match-p "yeah-perm-rules-retract: ACTION"
                             (error-message-string err)))))
 
+(ert-deftest yeah-perm-rules-retract-reads-before-it-moves ()
+  "A broken rules file stops the retract before a single rule moves.
+The first version of the retract emptied the rules of the process
+before it read the first file: a broken file of the user left the
+grant of the process gone and the grant of the file standing -- the
+person asked for one thing and got half of it."
+  (let* ((home (yeah-perm-test--temp-directory "yeah-perm-home"))
+         (project (yeah-perm-test--temp-directory "yeah-perm-project"))
+         (broken (expand-file-name "yeah/rules.json" home))
+         (yeah-perm-config-home nil))
+    (unwind-protect
+        (cl-letf (((symbol-function 'yeah-perm--project-rules-file)
+                   (lambda () (expand-file-name ".yeah/rules.json" project))))
+          (let ((yeah-perm-config-home home))
+            (yeah-perm-rules-reset-for-test)
+            (yeah-perm-rules-add (yeah-perm-rule-make "bash" "shell" 'allow))
+            ;; the file of the user is read first, and it is broken
+            (make-directory (file-name-directory broken) t)
+            (with-temp-file broken
+              (insert "{not a list of rules"))
+            (let ((err nil))
+              (condition-case e
+                  (yeah-perm-rules-retract "bash")
+                (user-error (setq err e)))
+              ;; the refusal names the file
+              (should err)
+              (should (string-match-p "is broken"
+                                      (error-message-string err))))
+            ;; and nothing moved: the rule of the process still stands
+            (should (eq 'allow (yeah-perm-effect "bash" "shell"
+                                                (yeah-perm-rules-list))))))
+      (ignore-errors (delete-file broken))
+      (yeah-perm-rules-reset-for-test))))
+
 (provide 'test-yeah-perm)
 ;;; test-yeah-perm.el ends here

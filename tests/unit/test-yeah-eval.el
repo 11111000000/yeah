@@ -89,5 +89,31 @@ exactly does."
                                "eval" "elisp" (yeah-perm-profile "plan")))))
       (yeah-perm-rules-reset-for-test)))))
 
+(ert-deftest yeah-eval-a-wide-refusal-refuses-the-living-evaluation ()
+  "A refusal stands however wide it is written.
+The carve-out drops a wide allow and keeps every refusal: `deny * *'
+-- the person who refused everything -- refuses the living Emacs too.
+The first version of the filter kept only the rules that named `eval'
+exactly, so the wide refusal was dropped and the call asked instead of
+being refused."
+  ;; the wide refusal alone
+  (should (eq 'deny (yeah-perm-effect "eval" "elisp"
+                                      (list (yeah-perm-rule-make "*" "*" 'deny)))))
+  ;; a refusal of the resource alone stands as well
+  (should (eq 'deny (yeah-perm-effect
+                     "eval" "elisp"
+                     (list (yeah-perm-rule-make "eval" "*" 'deny)))))
+  ;; the exact grant opens it over an earlier wide refusal
+  (should (eq 'allow (yeah-perm-effect
+                      "eval" "elisp"
+                      (list (yeah-perm-rule-make "*" "*" 'deny)
+                            (yeah-perm-rule-make "eval" "elisp" 'allow)))))
+  ;; and a later wide refusal closes it again: the last match wins
+  (should (eq 'deny (yeah-perm-effect
+                     "eval" "elisp"
+                     (list (yeah-perm-rule-make "eval" "elisp" 'allow)
+                           (yeah-perm-rule-make "*" "*" 'deny))))))
+
+
 (provide 'test-yeah-eval)
 ;;; test-yeah-eval.el ends here
