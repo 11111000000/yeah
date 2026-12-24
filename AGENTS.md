@@ -151,10 +151,24 @@ optimistic.
   red verdict of the gate stops the merge, and the unknown of the map
   between full runs is accepted (unknown is not pass, and the weekly full
   run recomputes it).  The full gate is a weekly ritual: the schedule of
-  the orchestrator starts it once a week in this checkout, and its red or
+  the orchestrator starts it once a week in this checkout, it runs again
+  before every release (owner decision of 2026-12-24), and its red or
   unknown verdict stops work until it is settled.  When the map is stale
   after the week's work, the merge gate pays for the backlog with a raised
-  limit: `./scripts/dev gate-fast --limit 900`.
+limit: `./scripts/dev gate-fast --limit 900`.
+
+**The long checks run before a release (owner decision of
+2026-12-24).**  Coding avoids long runs of anything: the full
+`mathc run`, the full unit suite, the long builds and every other run
+that holds minutes belong to the release ritual and run once, on the
+tree that is about to be tagged, right before the tag.  The coding loop
+runs the short things only: `parens`, one unit file, one check, one
+claim, one short command — and waits for nothing by polling.  A merge
+whose fast gate is red only because of the environment (the red is
+proven to live outside the tree, with the measurement in the merge
+message) merges with that fact named; the release gate is where the
+tree is proven.  The weekly full gate stays the ritual that keeps an
+idle tree from drifting.
 
 The detailed rationale and additional rules are in `docs/ENGINEERING.md` and
 `ELISP_BEST_PRACTICES.md`. Update documentation whenever behavior changes;
