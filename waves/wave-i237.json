@@ -1,0 +1,33 @@
+{
+  "id": "i237",
+  "title": "every Yeah surface reads in Fira",
+  "intent": "The owner chose the type of Yeah on 2026-12-24: Fira Code and Fira Sans everywhere, in all the elements of the interface, after the measured walk of the same day -- the Cyrillic of both Fira faces carries the weight of their Latin within two percent, and the beauty was the owner's eye. Until this wave the family was nobody's: the kernel set no font, the phone drew Fira Code only because its bootstrap wrote it, and the desktop read in whatever the system carried (DejaVu Sans Mono here). The wave gives the type one owner: `yeah-faces-mono-family' (\"Fira Code\") and `yeah-faces-prose-family' (\"Fira Sans\") in yeah-faces, and `yeah-faces-adopt', which every surface calls when its mode starts -- the journal, the attached and the service views, the composer, the approval, the doctor, the session list and the sidebar. The remapping is local to the buffer and carries a family and nothing else, so the height, the weight and the colors stay the frame's and the type scale of i235 still steps a small phone frame down under it. A family the display does not carry is asked for by name and not remapped, and the kernel never changes the font of the frame.",
+  "touches": [
+    "lib/yeah-faces.el",
+    "lib/yeah-approval-ui.el",
+    "lib/yeah-compose.el",
+    "lib/yeah-doctor-ui.el",
+    "lib/yeah-journal.el",
+    "lib/yeah-session-list.el",
+    "lib/yeah-sidebar.el",
+    "tests/unit/test-yeah-faces.el",
+    "docs/UI-VIEWS.md",
+    "docs/MODULES.md",
+    "waves/wave-i237.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-faces.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev parens",
+    "./scripts/dev gate-fast --limit 900",
+    "./scripts/dev map"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: a family the display lacks is not a neutral remapping -- measured on a real frame of Emacs 30.2 under Xvfb, a buffer remapped to a name the display does not know was drawn in a proportional face (Fira Sans) and not in the font of the frame, which on a machine without Fira would turn a monospace journal proportional. The answer: `yeah-faces--available-p' asks for the family by name in `font-family-list', and the control that sed'ed the check out left the absent-family test red. The second objection: a kernel that sets fonts breaks its own rule and the person's frame. The answer: the remapping is local to the buffer -- and the first draft leaked: a plain `setq' on `face-remapping-alist' wrote the global value in Emacs 30.2, the new tests went red on it, and the wave writes `setq-local' like `text-scale-mode' does. The third objection: a remapped default would freeze the height and undo the type scale of i235. The answer: the remapping carries the family alone, and the same frame measured the surface at 26 px at the base and 18 px after the frame stepped down, the height of an unremapped Fira Code line. The fourth objection: the budget of claims is full (80 of 80), so the feature has no standing claim. The answer: it rides the checks of its wave the way the margins of i228 and the type scale of i235 did.",
+  "refuted_by": "a Yeah surface that keeps the font of the frame while Fira Code is on the display, a buffer outside Yeah whose type moved, a display without the family that draws a journal in a proportional face, or a step of the type scale the surface does not follow",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "Measurements (2026-12-24, worktree feat/fira-type). The faces suite answers 23 of 23 (four tests new); the whole unit suite, byte-compile-all, parens, gate-fast and the map are recorded in the merge note. The control bit twice and the tree was green after each bite: the adopt call sed'ed out of the composer left `yeah-faces-every-surface-reads-in-the-type-of-yeah' red, and the availability check sed'ed out left `yeah-faces-adopt-never-remaps-a-family-the-display-lacks' red. The real frame: Emacs 30.2 under Xvfb with the fonts of the yeah-mobile checkout in a private fontconfig -- Fira Code as the font of the frame, a buffer remapped to Fira Sans measured 26 px at the base and 18 px after the frame's default went to 100, and a buffer remapped to an absent family was drawn by Fira Sans. The same frame showed Fira Code fusing ->, =>, != and <= into single glyphs through HarfBuzz: the ligatures are a decision of the owner (the kernel cannot switch them per buffer) and ride their own wave. Fira Sans itself still has no surface that asks for `variable-pitch': the prose of the answers is the next wave."
+}

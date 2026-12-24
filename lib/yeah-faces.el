@@ -23,6 +23,11 @@
 ;; be trusted to name what it can draw.  Chrome that wants a symbol
 ;; asks the build (`yeah-faces--android-build-p') and falls back to
 ;; text the bundled fonts carry.
+;;
+;; The type of a surface is a remapping local to the buffer
+;; (`yeah-faces-adopt'): a family rides into the Yeah buffers, the font
+;; of the frame is never touched, and a family the display does not
+;; carry is not remapped at all.
 
 ;;; Code:
 
@@ -49,6 +54,25 @@ alone."
   :type '(choice (const :tag "Use displayable icons when available" auto)
                  (const :tag "Always use nerd-icons when present" always)
                  (const :tag "Never use icons" never))
+  :group 'yeah-faces)
+
+(defcustom yeah-faces-mono-family "Fira Code"
+  "Family of the fixed-pitch type of every Yeah surface.
+A journal, a composer, a sidebar, an approval or a doctor view reads
+in this family when the display carries it.  The kernel never
+changes the font of the frame: the family rides a remapping that is
+local to the buffer, a display without the family keeps the frame's
+own type, and nil keeps it everywhere."
+  :type '(choice (const :tag "The font of the frame" nil) string)
+  :group 'yeah-faces)
+
+(defcustom yeah-faces-prose-family "Fira Sans"
+  "Family of the proportional type of every Yeah surface.
+It answers `variable-pitch' inside a Yeah buffer -- the face the
+prose of an answer takes -- under the same rule as
+`yeah-faces-mono-family': local to the buffer, and only where the
+display carries the family."
+  :type '(choice (const :tag "The font of the frame" nil) string)
   :group 'yeah-faces)
 
 (defface yeah-faces-user-heading
@@ -260,6 +284,37 @@ glyphs it draws as empty boxes, so `auto' does not trust its answer.
 The predicate is a function -- not an inline call -- so a check can
 stub the build the way it stubs the visibility of a frame."
   (featurep 'android))
+
+(defun yeah-faces--available-p (family)
+  "Return non-nil when the display carries the font FAMILY.
+An absent family is not a neutral remapping: the display would draw
+the buffer in whatever font it substitutes for a name it does not
+know -- a proportional face in a monospace buffer, measured on a
+real frame of Emacs 30.2 -- so the family is asked for by name."
+  (and (stringp family)
+       (not (string-empty-p family))
+       (member family (font-family-list))
+       t))
+
+(defun yeah-faces-adopt ()
+  "Make the current buffer read in the type of Yeah.
+Every surface of Yeah calls this when its mode starts: the default
+and the fixed-pitch faces take `yeah-faces-mono-family', and the
+variable-pitch face takes `yeah-faces-prose-family'.  The
+remappings are local to the buffer and ride on top of the type of
+the frame -- the height, the weight and the colors stay the
+frame's, so a scale that steps the frame down still steps the
+surface down.  A family the display does not carry is not
+remapped, and a nil family leaves its face alone.  Return the
+remapping table of the buffer."
+  (dolist (entry (list (cons 'default yeah-faces-mono-family)
+                       (cons 'fixed-pitch yeah-faces-mono-family)
+                       (cons 'variable-pitch yeah-faces-prose-family)))
+    (when (yeah-faces--available-p (cdr entry))
+      (let ((remap (list (car entry) :family (cdr entry))))
+        (setq-local face-remapping-alist
+              (cons remap (delete remap face-remapping-alist))))))
+  face-remapping-alist)
 
 (defun yeah-faces-glyph (glyph &optional fallback)
   "Return GLYPH when the display can be trusted to draw it.

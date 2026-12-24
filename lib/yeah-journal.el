@@ -1218,6 +1218,7 @@ narrow window read the text edge to edge."
   ;; The lines breathe where the display has pixels to spare.
   (when-let* ((spacing (yeah-presentation-typography-line-spacing)))
     (setq-local line-spacing spacing))
+  (yeah-faces-adopt)
   (add-hook 'window-configuration-change-hook
             #'yeah-journal--apply-margins nil t)
   (yeah-journal--apply-margins)

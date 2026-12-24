@@ -111,7 +111,7 @@ here, and every name here is a file of `lib/'.
 ## The person's entrance
 
 - `yeah.el` — Yeah, the Emacs Agent Harness
-- `yeah-faces.el` — semantic presentation primitives
+- `yeah-faces.el` — semantic presentation primitives and the type of the surfaces
 - `yeah-presentation.el` — semantic display markers of the journal
 - `yeah-presentation-typography.el` — the type of the prose of a message
 - `yeah-layout.el` — the one owner of Yeah's window geometry
@@ -139,4 +139,4 @@ here, and every name here is a file of `lib/'.
 - `yeah-subagent.el` is the child run itself (session, lineage, depth);
   `yeah-delegate.el` is the `delegate` tool a model calls, on agent presets.
 
-96 files, one feature each (ELISP_BEST_PRACTICES §1.2).
+97 files, one feature each (ELISP_BEST_PRACTICES §1.2).

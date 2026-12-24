@@ -1,0 +1,25 @@
+{
+  "id": "i239",
+  "title": "a composer completion survives a project it cannot list",
+  "intent": "The gate of i237 and i238 ran red on an incident of the host: a stray, invalid .git appeared at /tmp, `project-current' answered a Git project for every temporary directory under it, and `project-files' signalled 128 through the @-mention completion of the composer. The same road is real on any machine: a composer writing in a directory under a repository whose git refuses the person answers 'dubious ownership' and the completion dies. The wave guards the candidates: a project that cannot be listed answers no files, and the composer falls back to the files of the directory it writes in -- the road it already takes with no project at all. The candidates stay real: the directory the person writes in and the live buffers.",
+  "touches": [
+    "lib/yeah-compose.el",
+    "tests/unit/test-yeah-compose.el",
+    "waves/wave-i239.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-compose.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev parens",
+    "./scripts/dev gate-fast --limit 900",
+    "./scripts/dev map"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: catching an error and answering less is a false success, and the method forbids it. The answer: the refusal of a listing is not the refusal of the completion -- the candidates stay the directory the person writes in and the live buffers, the road the code already declares for no project, and a project that lists fine keeps its project files. The second objection: the incident lives in /tmp, not in the kernel. The answer: the kernel measured its own exposure on the incident -- the composer of a person whose git refuses them dies the same death on a real machine -- and the gate of i237 proved it: one red test, on a tree the wave had not touched.",
+  "refuted_by": "a composer whose completion dies when the project cannot be listed, or a composer that answers a project's files where it cannot list them",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "Measurements (2026-12-24, worktree feat/fira-type). The incident: /tmp/.git -- empty, invalid, owned by az, born 2026-12-24 20:54 -- turned /tmp into a 'vc Git' project for project-current; the compose completion test went red on every tree of this host, including main at 89fae42 without this branch. The stray moved aside to /tmp/.git-stray-20261224T2054 and the host recreated it within minutes, so the kernel carries the guard and the environment keeps its own. The control: the condition-case sed'ed out left `yeah-compose-completion-survives-a-project-it-cannot-list' red with the very 128 of the incident."
+}

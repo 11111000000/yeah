@@ -446,6 +446,42 @@ The reasons, against the alternatives:
   subset only, with `font-display: swap` so the page is readable while
   the faces travel.
 
+## The type, 2026-12-24
+
+The owner chose the type of Yeah: **Fira Code and Fira Sans everywhere**,
+in all the elements of the interface — the Emacs surfaces (wave i237)
+and the site. The site follows: Fira Sans for the prose, Fira Code for
+the code and the chrome. The section above stays as the record of the
+eleven days of Plex.
+
+The reasons and the measurements (2026-12-24):
+
+- **One family across the product.** A reader who moves from the phone
+  to the journal to the site reads one type; until this date the site
+  and the Emacs surfaces answered in two.
+- **The Cyrillic of Plex never shipped.** The latin subset only: the
+  three pages with Russian (the comparisons, the journal, the mobile
+  page) fell to the reader's system font. Fira Sans and Fira Code carry
+  Cyrillic natively, and the Cyrillic strokes of both Fira faces weigh
+  within two percent of their Latin — Fira Code +1.1 % in the lowercase
+  and +0.2 % in the caps, Fira Sans +1.6 % and +0.9 %.
+- **Fira Code ships ligatures; the site turns them off.** The rule of
+  the frame did not move — every character stays its own glyph, what a
+  person reads is what a person would copy — so the 51 rules that wear
+  the mono stack set `font-variant-ligatures: none`.
+- **Three subsets per face, measured.** The pages use thirteen
+  characters of the latin subset, fifty-eight of cyrillic and one of
+  greek (`Σ`). `latin-ext` and `cyrillic-ext` were downloaded, measured
+  to serve no character of the site, and dropped.
+- **The weight of the evidence is 382 KB in twenty-one files.** The
+  seven latin subsets (207 KB) are what an English page fetches; a
+  Russian page adds the cyrillic subset (81 KB); the greek subset
+  (95 KB) travels only where a Greek letter shows. The latin-only Plex
+  weighed 139 KB. `font-display: swap` stays.
+- **Arrows and checks still fall back.** `←`, `→`, `★`, `✓` and `✗`
+  are in no shipped subset; they read in the system font, as they did
+  under Plex.
+
 ## The verification
 
 The design was checked in a real browser, not by reading the CSS. Chromium was
