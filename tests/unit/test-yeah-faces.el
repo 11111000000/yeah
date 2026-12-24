@@ -22,7 +22,12 @@
     yeah-faces-code
     yeah-faces-output
     yeah-faces-key-hint
-    yeah-faces-button))
+    yeah-faces-button
+    yeah-faces-prose
+    yeah-faces-prose-heading-1
+    yeah-faces-prose-heading-2
+    yeah-faces-prose-heading-3
+    yeah-faces-prose-quote))
 
 (defmacro yeah-faces-test--with-mock-icons (glyph &rest body)
   "Run BODY with a displayable mock icon provider returning GLYPH."
@@ -136,6 +141,25 @@ is believed: `auto' keeps the decoration it promised."
       (should (equal (substring-no-properties
                       (yeah-faces-label 'tool "Чтение"))
                      "Чтение")))))
+
+(ert-deftest yeah-faces-second-font-needs-a-display-that-can-be-trusted ()
+  "The prose takes a second font only where the display has one and its
+fallback can be trusted: a text terminal, a frame with one font and the
+Android build -- whose fallback boxes a missing letter -- answer nil."
+  (cl-letf (((symbol-function 'display-graphic-p)
+             (lambda (&optional _frame) t))
+            ((symbol-function 'display-multi-font-p)
+             (lambda (&optional _frame) t))
+            ((symbol-function 'yeah-faces--android-build-p) (lambda () nil)))
+    (should (yeah-faces-second-font-p))
+    (cl-letf (((symbol-function 'yeah-faces--android-build-p) (lambda () t)))
+      (should-not (yeah-faces-second-font-p)))
+    (cl-letf (((symbol-function 'display-multi-font-p)
+               (lambda (&optional _frame) nil)))
+      (should-not (yeah-faces-second-font-p)))
+    (cl-letf (((symbol-function 'display-graphic-p)
+               (lambda (&optional _frame) nil)))
+      (should-not (yeah-faces-second-font-p)))))
 
 (ert-deftest yeah-faces-terminal-display-falls-back-to-text ()
   "A display without multiple fonts never loads the icon provider."

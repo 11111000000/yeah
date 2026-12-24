@@ -5,8 +5,9 @@
 # server, and the screen is photographed with ImageMagick.  The check asserts
 # that the picture of the interface holds more than one colour, that it
 # differs from the picture of an empty buffer (the pixels come from the
-# interface), and that the journal and the approval view are not the same
-# screen.
+# interface), that the journal and the approval view are not the same
+# screen, and that the type of the prose is paint on the screen: the same
+# answer with the type on and the type off must not photograph the same.
 #
 # Nothing is compared against a stored picture: a stored picture fails on
 # every machine whose fonts differ, and a check that fails for that reason
@@ -124,12 +125,16 @@ take_picture() {
 journal="$artifacts/journal.png"
 empty="$artifacts/empty.png"
 approval="$artifacts/approval.png"
+prose="$artifacts/prose.png"
+prose_plain="$artifacts/prose-plain.png"
 
 take_picture journal "$journal" || failed "the journal could not be photographed"
 take_picture empty "$empty" || failed "the empty screen could not be photographed"
 take_picture approval "$approval" || failed "the approval view could not be photographed"
+take_picture prose "$prose" || failed "the typed answer could not be photographed"
+take_picture prose-plain "$prose_plain" || failed "the plain answer could not be photographed"
 
-for file in "$journal" "$empty" "$approval"; do
+for file in "$journal" "$empty" "$approval" "$prose" "$prose_plain"; do
   [ -s "$file" ] || failed "the picture $file is empty"
 done
 
@@ -153,6 +158,16 @@ case "$changed" in
 esac
 [ "$changed" -gt 150 ] || failed "the journal and the approval view look the same: $changed pixels differ"
 
-say "the interface is on the screen: $count colours, $changed pixels between the journal and the approval view"
+typed="$(difference "$prose" "$prose_plain")"
+case "$typed" in
+  ''|*[!0-9]*) failed "the typed and the plain answer could not be compared" ;;
+esac
+# The two pictures hold the same words, so the caret -- the one thing that
+# may blink between two takes -- is one cell.  The type paints a heading, a
+# span of code and the markers of a quotation, which is many cells: a pass
+# that changed nothing on the screen must not pass here.
+[ "$typed" -gt 500 ] || failed "the type of the prose changes nothing on the screen: $typed pixels differ"
+
+say "the interface is on the screen: $count colours, $changed pixels between the journal and the approval view, $typed pixels between the typed and the plain answer"
 say "pictures: $artifacts"
 exit 0
