@@ -292,17 +292,31 @@ icon package, display or glyph is unavailable."
                   rendered)
                 'help-echo plain)))
 
-(defun yeah-faces-status (state &optional label)
+(defface yeah-faces-chip
+  '((t :box (:line-width 1 :style flat-button)))
+  "Face of a status chip.
+The box rides on the face's own foreground: the semantic face merged
+under it colors the label, and a theme that changes the foreground
+changes the chip with it.  A display that cannot draw boxes draws the
+text alone."
+  :group 'yeah-faces)
+
+(defun yeah-faces-status (state &optional label chip)
   "Return a readable status label for STATE.
 STATE may be a run state or a tool outcome.  LABEL overrides the default
-human-readable state name; a nil or blank LABEL still produces text.  The
-semantic face and optional icon are additions, never the only indication
-of state."
+human-readable state name; a nil or blank LABEL still produces text.  CHIP
+non-nil draws the label as a chip: the semantic face stays the color, and
+the chip box rides on it -- the text is the same either way.  The semantic
+face, the optional icon and the chip are additions, never the only
+indication of state."
   (let* ((normalized (yeah-faces--normalize-kind state))
          (kind (or (cdr (assq normalized yeah-faces--status-kinds)) 'metadata))
          (text (yeah-faces--label-text
                 label (yeah-faces--humanize normalized "Unknown")))
          (rendered (yeah-faces-label kind text)))
+    (when chip
+      (add-face-text-property
+       0 (length rendered) 'yeah-faces-chip 'append rendered))
     (propertize rendered
                 'help-echo (format "State: %s" (substring-no-properties text)))))
 

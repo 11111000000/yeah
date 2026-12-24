@@ -1,0 +1,28 @@
+{
+  "id": "wave-i227",
+  "title": "the tool line says how much it holds: state chip, duration, result count",
+  "intent": "The folded tool line is the summary a person reads, and a summary that names only the state leaves the person guessing how much is behind the fold.  Wave B of the presentation plan gives the line its anatomy from Magit's folded sections: the state draws as a chip -- the semantic face inside the box of the new `yeah-faces-chip', the text unchanged -- and the line counts the lines its result holds (`· 12 lines`), the record's own count, not the display's, because the display truncates and the record keeps the whole result.  Both decorations answer the presentation toggles: `yeah-presentation-chips' and `yeah-presentation-counters', both on by default, both off keeps the heading of the stars byte for byte.  A display that cannot draw boxes draws the text alone.",
+  "touches": [
+    "lib/yeah-faces.el",
+    "lib/yeah-journal.el",
+    "lib/yeah-presentation.el",
+    "tests/unit/test-yeah-presentation.el",
+    "docs/UI-VIEWS.md",
+    "waves/wave-i227.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-presentation.el",
+    "./scripts/dev ert tests/unit/test-yeah-journal.el tests/unit/test-yeah-faces.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev parens",
+    "tests/pixel/check-interface-is-seen.sh",
+    "./scripts/dev gate-fast",
+    "./scripts/dev map"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: a chip that changed the state text would turn paint into content.  The answer: the chip merges `yeah-faces-chip' under the semantic face with `add-face-text-property' append -- the lower-priority face supplies only the box, the characters are identical, and the unit test holds both renders against each other byte for byte.  The second objection: a counter that counted the display would lie about a truncated result.  The answer: the count is taken from the record's result before `yeah-journal--display-result' truncates, and the test binds a 10-character display bound over a 3-line result and asserts `characters elided' beside `· 3 lines'.  The third objection: the decorations must be switchable, the rule of the owner.  The answer: both toggles are Customize booleans in the presentation group, and the off test asserts the heading of the stars byte for byte.",
+  "refuted_by": "a chip that changes the state text, or a counter that counts the truncated display, or a toggle that does not restore the heading of the stars",
+  "note": "Measurements (2026-12-24).  The presentation unit suite: 16 of 16 green.  The journal suite: 40 of 40 green.  The faces suite: 19 of 19 green.  The full unit suite, the pixel check, the gate and the map are recorded in the merge note of this wave.",
+  "made_by": "codex"
+}
