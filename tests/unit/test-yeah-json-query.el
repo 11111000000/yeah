@@ -110,10 +110,19 @@
       (delete-file path))))
 
 (ert-deftest json-query-answers-the-spec-of-the-project ()
-  (let ((version (yeah-json-query-tool "spec.json" "schema_version"))
-        (ids (yeah-json-query-tool "spec.json" "claims[].id")))
+  (let* ((version (yeah-json-query-tool "spec.json" "schema_version"))
+         (ids (yeah-json-query-tool "spec.json" "claims[].id"))
+         ;; The tool must answer with the version the standing
+         ;; specification actually carries.  The literal here went
+         ;; stale when the format moved from 7 to 8 (the walk of
+         ;; 2026-12-24) -- a literal goes stale at every move, so the
+         ;; test reads the fact and compares the answer to it.
+         (expected (number-to-string
+                    (plist-get (yeah-json-query--read "spec.json")
+                               :schema_version))))
     (should (plist-get version :ok))
-    (should (string-match-p "7" (plist-get version :content)))
+    (should (string-match-p (regexp-quote expected)
+                            (plist-get version :content)))
     (should (plist-get ids :ok))
     (should (>= (plist-get (plist-get ids :metadata) :total) 400))
     (should (= (plist-get (plist-get ids :metadata) :count) 20))))
