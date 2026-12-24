@@ -1,1 +1,28 @@
-{}
+{
+  "id": "wave-i240",
+  "title": "a runner checks the station's temporary directory before its children run",
+  "intent": "The station's sandbox leaves an empty /tmp/.git beside /tmp/.agents (born 2026-12-24 19:44:34, the same millisecond as the .agents and .codex of the workspace; it returns after every removal, now read-only).  A temporary directory under /tmp is then inside a repository of its own: `project-current' answers (vc Git \"/tmp/\") for any temporary directory, `git ls-files' exits 128 in it, and the unit suite answered 986 of 987 on a green tree -- the one red being yeah-compose-completion-offers-files-and-buffers-after-at, reproduced on main itself.  The repair belongs to the station, not to this tree; this wave only stops carrying the checks through the stray repository: the new scripts/lib/station.sh is sourced by both runners (scripts/dev and scripts/gate) before their children run, and a TMPDIR that is unset or under /tmp is replaced by a private directory of the person's cache ($HOME/.cache/yeah/tmp, named by YEAH_STATION_TMPDIR), while a TMPDIR the caller chose outside /tmp is kept and, when the private directory cannot be created, the caller's TMPDIR stays.  The end to end is measured on the polluted station: with the default TMPDIR the full suite answers 987 of 987 where it answered 986 of 987 before the diff.",
+  "touches": [
+    "scripts/dev",
+    "scripts/gate",
+    "scripts/lib/station.sh",
+    "tests/checks/check-the-station-tmp-is-protected.sh",
+    "docs/ENGINEERING.md",
+    "waves/wave-i240.json"
+  ],
+  "checks": [
+    "bash tests/checks/check-the-station-tmp-is-protected.sh",
+    "TMPDIR=/tmp ./scripts/dev ert tests/unit/test-yeah-compose.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "bash -n scripts/dev scripts/gate scripts/lib/station.sh tests/checks/check-the-station-tmp-is-protected.sh",
+    "./scripts/pr-contract main HEAD",
+    "./scripts/dev gate-fast --limit 900",
+    "./scripts/dev map"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: deleting the stray /tmp/.git would fix the station once. The answer: the sandbox recreates it (it returned after removals and is now read-only), so the tree carries its own protection, and the station's repair is reported to the owner.  The second objection: replacing a caller's TMPDIR under /tmp overrides a deliberate choice. The answer: a TMPDIR under /tmp is exactly what the stray repository poisons, and the caller can name a directory outside /tmp or YEAH_STATION_TMPDIR; the wave never replaces a TMPDIR outside /tmp, tested.  The third objection: when the private directory cannot be created, a silent fallback to /tmp hides the failure. The answer: the fallback keeps the caller's TMPDIR unchanged, which is the honest station's default, and the case is tested with an uncreatable candidate.  The fourth objection: a check that cannot fail is a comment. The answer: the control was run by hand -- with station_tmp neutered the compose suite answers red with the same status 128 the stray repository produces and the check answers 1; with the lib restored it answers 0 -- and the unit suite is red on main before the diff and green after it, which is the biting end to end.",
+  "refuted_by": "a runner sends its children under /tmp with an unset TMPDIR, or replaces a TMPDIR the caller chose outside /tmp, or invents a directory when the private one cannot be created, or the compose suite stays red with TMPDIR=/tmp through a runner that sources the lib",
+  "note": "Measurements (2026-12-24).  The station check: exit 0 on the polluted station (/tmp/.git present, mode dr-xr-xr-x, touched 21:04); its end to end ran the compose suite with TMPDIR=/tmp through the protected runner -- green.  The control: station_tmp neutered, the compose suite red with Failed (status 128): git --no-pager ls-files, the check answered 1; the lib restored, 0.  The full unit suite with the default TMPDIR: 987 of 987 (986 of 987 before the diff, the red reproduced on main at 20:07).  `bash -n' on both runners, the lib and the check: clean.  `./scripts/dev gate-fast --limit 900' and `./scripts/dev map' are recorded in the merge note of this wave.  The shell of the runner is bash: `local' inside station_tmp is POSIX-bash, and both callers are bash scripts.",
+  "made_by": "codex"
+}

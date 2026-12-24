@@ -45,6 +45,9 @@ usage() {
 
 dir="$(cd "$(dirname "$0")" && pwd)"
 root="$(cd "$dir/.." && pwd)"
+# The station's temporary directory: see scripts/lib/station.sh.
+. "$dir/lib/station.sh"
+station_tmp
 
 # The limit of one attempt, and the number of attempts.  A run that was
 # killed is started again; a run that answered is not: an answer of the

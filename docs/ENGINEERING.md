@@ -88,6 +88,18 @@ sources or dependencies. Never load code from that directory in Yeah.
   before the public alpha.
 - No global keybindings are installed by default. No unsolicited minor modes,
   global hooks or changes to the user's gptel setup.
+- A runner (`scripts/dev`, `scripts/gate`) checks the station's temporary
+  directory before its children run (`scripts/lib/station.sh`): a `TMPDIR`
+  that is unset or under `/tmp` is replaced by a private directory of the
+  person's cache (`$HOME/.cache/yeah/tmp`, named by `YEAH_STATION_TMPDIR`),
+  and a `TMPDIR` the caller chose outside `/tmp` is kept.  The reason is a
+  station that leaves stray repositories in the system temporary directory:
+  this one leaves an empty `/tmp/.git` (2026-12-24), which makes
+  `project.el` answer a bogus project for every temporary directory and
+  turned a green tree red for one unit test.  When the private directory
+  cannot be created, the caller's `TMPDIR` stays -- the repair belongs to
+  the station, and the runner only stops carrying its children through the
+  stray repository.
 
 ## 3. Module and state discipline
 
