@@ -320,7 +320,8 @@ took the prompt."
   (add-hook 'kill-buffer-hook
             (lambda ()
               (setq yeah-compose--sent t))
-            nil t))
+            nil t)
+  (yeah-faces-adopt))
 
 ;;;###autoload
 (defun yeah-compose-open (target &optional kind initial session)

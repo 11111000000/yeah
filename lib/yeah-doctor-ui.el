@@ -255,7 +255,8 @@ CHECKS are the diagnostics that were run."
 (define-derived-mode yeah-doctor-ui-mode special-mode "Yeah-Doctor"
   "Show Yeah's local diagnostics."
   (setq-local buffer-read-only t)
-  (visual-line-mode 1))
+  (visual-line-mode 1)
+  (yeah-faces-adopt))
 
 ;;;###autoload
 (defun yeah-doctor-ui-open ()

@@ -128,7 +128,8 @@ column that answers no question."
 (define-derived-mode yeah-session-list-mode tabulated-list-mode "Yeah-Sessions"
   "List the sessions of one Yeah project."
   (setq-local mode-line-format (yeah-mode-line-plain "sessions"))
-  (setq-local tabulated-list-padding 1))
+  (setq-local tabulated-list-padding 1)
+  (yeah-faces-adopt))
 
 (defun yeah-session-list--populate (sessions)
   "Fill the current list buffer with SESSIONS.

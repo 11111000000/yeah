@@ -246,7 +246,8 @@ stays closed -- navigation follows the person, not the other way."
               "  "
               (propertize "RET open · g · q"
                           'face 'shadow
-                          'help-echo "RET open · g refresh · q close"))))
+                          'help-echo "RET open · g refresh · q close")))
+  (yeah-faces-adopt))
 
 (provide 'yeah-sidebar)
 ;;; yeah-sidebar.el ends here

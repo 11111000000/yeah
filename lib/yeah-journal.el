@@ -1180,6 +1180,7 @@ narrow window read the text edge to edge."
   (setq-local outline-regexp "^\\*+ ")
   (outline-minor-mode 1)
   (visual-line-mode 1)
+  (yeah-faces-adopt)
   (add-hook 'window-configuration-change-hook
             #'yeah-journal--apply-margins nil t)
   (yeah-journal--apply-margins)

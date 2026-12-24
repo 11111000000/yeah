@@ -111,7 +111,7 @@ here, and every name here is a file of `lib/'.
 ## The person's entrance
 
 - `yeah.el` — Yeah, the Emacs Agent Harness
-- `yeah-faces.el` — semantic presentation primitives
+- `yeah-faces.el` — semantic presentation primitives and the type of the surfaces
 - `yeah-presentation.el` — semantic display markers of the journal
 - `yeah-layout.el` — the one owner of Yeah's window geometry
 - `yeah-type-scale.el` — the phone's type follows its window

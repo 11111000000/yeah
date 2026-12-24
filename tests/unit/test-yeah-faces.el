@@ -263,5 +263,87 @@ is believed: `auto' keeps the decoration it promised."
                  "Action"))
   (should-error (yeah-faces-button "Bad" nil) :type 'user-error))
 
+;;; The type of a surface
+
+(defconst yeah-faces-test--surfaces
+  '(yeah-journal-mode yeah-mode yeah-service-ui-mode yeah-compose-mode
+    yeah-approval-mode yeah-doctor-ui-mode yeah-session-list-mode
+    yeah-sidebar-mode)
+  "Every major mode of a Yeah surface.")
+
+(ert-deftest yeah-faces-adopt-remaps-the-type-of-a-surface ()
+  "A surface that adopts reads in the mono family and keeps its
+prose in the proportional family; another buffer is not touched,
+and adopting twice adds no second entry."
+  (let ((other (generate-new-buffer " *faces other*")))
+    (unwind-protect
+        (cl-letf (((symbol-function 'font-family-list)
+                   (lambda () '("DejaVu Sans Mono" "Fira Code" "Fira Sans"))))
+          (with-temp-buffer
+            (yeah-faces-adopt)
+            (should (local-variable-p 'face-remapping-alist))
+            (should (equal '(:family "Fira Code")
+                           (cdr (assq 'default face-remapping-alist))))
+            (should (equal '(:family "Fira Code")
+                           (cdr (assq 'fixed-pitch face-remapping-alist))))
+            (should (equal '(:family "Fira Sans")
+                           (cdr (assq 'variable-pitch face-remapping-alist))))
+            (yeah-faces-adopt)
+            (should (= 1 (cl-count-if (lambda (entry)
+                                        (eq (car entry) 'default))
+                                      face-remapping-alist)))
+            (should-not (local-variable-p 'face-remapping-alist other))))
+      (kill-buffer other))))
+
+(ert-deftest yeah-faces-adopt-never-remaps-a-family-the-display-lacks ()
+  "A name the display does not carry is left alone: the display
+would draw the buffer in a font of its own choosing."
+  (cl-letf (((symbol-function 'font-family-list)
+             (lambda () '("DejaVu Sans Mono"))))
+    (with-temp-buffer
+      (yeah-faces-adopt)
+      (should-not (assq 'default face-remapping-alist))
+      (should-not (assq 'fixed-pitch face-remapping-alist))
+      (should-not (assq 'variable-pitch face-remapping-alist)))))
+
+(ert-deftest yeah-faces-adopt-follows-the-families-and-honours-nil ()
+  "The remapping carries the families as they are set, and a nil
+family leaves its face alone."
+  (cl-letf (((symbol-function 'font-family-list)
+             (lambda () '("PT Mono" "PT Sans"))))
+    (with-temp-buffer
+      (let ((yeah-faces-mono-family "PT Mono")
+            (yeah-faces-prose-family "PT Sans"))
+        (yeah-faces-adopt)
+        (should (equal '(:family "PT Mono")
+                       (cdr (assq 'default face-remapping-alist))))
+        (should (equal '(:family "PT Sans")
+                       (cdr (assq 'variable-pitch face-remapping-alist)))))
+      (let ((yeah-faces-mono-family nil)
+            (yeah-faces-prose-family nil))
+        (kill-local-variable 'face-remapping-alist)
+        (yeah-faces-adopt)
+        (should-not (assq 'default face-remapping-alist))
+        (should-not (assq 'variable-pitch face-remapping-alist))))))
+
+(ert-deftest yeah-faces-every-surface-reads-in-the-type-of-yeah ()
+  "Each mode of a Yeah surface adopts: the journal, the attached
+and the service views, the composer, the approval, the doctor, the
+session list and the sidebar."
+  (require 'yeah-product)
+  (require 'yeah-service-ui)
+  (cl-letf (((symbol-function 'font-family-list)
+             (lambda () '("Fira Code" "Fira Sans"))))
+    (dolist (mode yeah-faces-test--surfaces)
+      (let ((buffer (generate-new-buffer (format " *faces %s*" mode))))
+        (unwind-protect
+            (with-current-buffer buffer
+              (funcall mode)
+              (should (equal '(:family "Fira Code")
+                             (cdr (assq 'default face-remapping-alist))))
+              (should (equal '(:family "Fira Sans")
+                             (cdr (assq 'variable-pitch face-remapping-alist)))))
+          (and (buffer-live-p buffer) (kill-buffer buffer)))))))
+
 (provide 'test-yeah-faces)
 ;;; test-yeah-faces.el ends here

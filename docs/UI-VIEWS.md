@@ -138,6 +138,14 @@ its type — so an unknown event is visible, not invisible.
   answer — and the type climbs back when the window grows.  Only the
   Android build on a graphic display applies it; a desktop frame keeps
   the person's type.
+- `yeah-faces-mono-family` — `"Fira Code"` (default): the fixed-pitch
+  family every Yeah surface reads in — the journal, the composer, the
+  sidebar, the approval and the doctor views — and
+  `yeah-faces-prose-family` — `"Fira Sans"` (default): the family
+  `variable-pitch` answers inside them.  Both ride a remapping that is
+  local to the buffer; the frame keeps its own font.  A display that
+  does not carry the family keeps the type of the frame, and nil keeps
+  it everywhere.
 - `yeah-product-compose-on-open` — when non-nil (default), a session
   with no person message yet opens the composer first: the input is the
   first thing on the screen, not something to guess at.  A resumed
@@ -196,6 +204,21 @@ is unavailable.
   full value in the tooltip, and offers every kernel answer as a button
   beside its key.  A tool that declares no risk reads as
   `risk: unknown` — an unknown declaration never softens the rule.
+
+### The type of a surface
+
+Every Yeah surface reads in the same type: `yeah-faces-adopt` runs when
+its mode starts and remaps `default` and `fixed-pitch` to
+`yeah-faces-mono-family` and `variable-pitch` to
+`yeah-faces-prose-family` — for the Fira pair the owner chose on
+2026-12-24.  The remapping is local to the buffer and carries a family
+and nothing else: the height, the weight and the colors stay the
+frame's, so `yeah-type-scale` still steps a small phone frame down
+under it (measured on a frame of Emacs 30.2: 26 px to 18 px with the
+frame).  A family the display does not carry is not remapped — a
+missing name is not neutral, the display would draw the buffer in
+whatever font it substitutes — and the kernel never changes the font of
+the frame itself.
 
 The ACP surface is untouched: these are projections of the same journal
 into the Emacs buffer.  A client that speaks the wire sees the records,
