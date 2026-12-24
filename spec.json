@@ -13518,6 +13518,33 @@
       "catches": null,
       "control_twin": null,
       "waiver": null
+    },
+    {
+      "id": "a-grant-that-was-given-can-be-taken-back",
+      "text": "The allow rules a person gave can be taken back: the retract removes them from every carrier — the process, the file of the project and the file of the user — leaves the deny rules of the same action alone, the count the mode line reads follows, the record of the revoke carries the action and the count, and the ledger renders what stands.",
+      "scope": [
+        "lib/yeah-perm.el", "lib/yeah-grants-ui.el", "lib/yeah-events.el",
+        "lib/yeah-mode-line.el", "lib/yeah-journal.el", "lib/yeah-ui.el",
+        "tests/unit/test-yeah-perm.el", "tests/checks/check-grants-ledger.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-grants-ledger.el"
+        }
+      ],
+      "falsifier": "an allow rule survives the retract in any carrier, a deny rule of the same action is taken, the count after the retract still names a rule, the revoke record loses the action or the count, or a wrong action is not refused by name",
+      "register": "fact",
+      "control": "sed -i 's/yeah-perm-rules-retract: ACTION must be a string/yeah-perm-rules-retract-X: ACTION must be a string/' lib/yeah-perm.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
     }
   ],
   "claim_budget": 80

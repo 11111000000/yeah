@@ -1,0 +1,32 @@
+{
+  "id": "i231",
+  "title": "the ledger of the standing grants and the revoke",
+  "intent": "The owner chose the mobile road of 2026-12-24 (the plan's item 18): a grant that was given is a rule that stands until somebody takes it back, and the permission kernel had no retract -- `yeah-perm-rules-list' answered and nothing removed, so the answer `session' for Bash stayed until the process died, and the report of the phone asked for a grant the person can see and take back. This wave gives the rules a retract: `yeah-perm-rules-retract' takes the allow rules of an action from every carrier -- the memory of the process, the file of the project and the file of the user -- atomically through the road every writer uses, leaves the deny rules of the same action alone, and returns what it took with the carrier of each. The ledger (`lib/yeah-grants-ui.el') names every grant that stands -- the action, the resource, the scope and the carrier -- and takes them back by key, as a visitor in a bottom window. The mode line counts what the person gave (`grant·N') and opens the ledger on a click. The revoke is a journal record: the event `permission-revoke' carries the action, the resource and the count, and it goes to the journal of the session the ledger was opened from.",
+  "touches": [
+    "lib/yeah-perm.el",
+    "lib/yeah-events.el",
+    "lib/yeah-grants-ui.el",
+    "lib/yeah-mode-line.el",
+    "lib/yeah-journal.el",
+    "lib/yeah-ui.el",
+    "tests/unit/test-yeah-perm.el",
+    "tests/checks/check-grants-ledger.el",
+    "spec.json",
+    "waves/wave-i231.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-perm.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev check tests/checks/check-grants-ledger.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev parens"
+  ],
+  "claims": [
+    "a-grant-that-was-given-can-be-taken-back"
+  ],
+  "objection": "The first objection: the mode line reads the files of the carriers on every redraw, and the pulse of a run redraws often. The answer: the count is cached (`yeah-perm--grant-count') and dropped by every writer of the rules, so the redraw pays nothing in the steady state; a file that changed outside this Emacs leaves the number stale until the rules are written here again, the ledger reads the rules every time it opens, and the staleness is named in the docstring of the cache. The second objection: the revoke is an action of the person outside a turn, and the journal records runs. The answer: the record goes to the journal of the session the ledger was opened from -- the journal the person was reading carries what the person did -- and a ledger opened outside a journal retracts without a record rather than inventing a session for it.",
+  "refuted_by": "an allow rule survives the retract in any carrier, a deny rule of the same action is taken, the count after the retract still names a rule, the revoke record loses the action or the count, the ledger cannot be opened, or a wrong action is not refused by name",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "Measurements (2026-12-24, worktree /tmp/yeah-grants, branch feat/grants-ledger). The unit suite of the permissions answers 22 of 22; byte-compile-all is clean; parens 96 of 96. The canary check-grants-ledger answers green and the control bites: the sed that breaks the message of the wrong action leaves the check red with 'a wrong action is not refused by name', and the restored tree answers green again. The check needs the socket of the life: the sandbox of the author's session blocks the bind (the same error every check meets there), the run outside the sandbox answers green. The phone integration rides with the tool-bar wave: the mode line and the ledger are kernel roads, and the fork of yeah-journal.el of the phone carries its own dress."
+}

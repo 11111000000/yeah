@@ -76,6 +76,9 @@
     (:type "permission-auto"
      :required (:action :resource :effect)
      :optional (:scope :reason))
+    (:type "permission-revoke"
+     :required (:action :count)
+     :optional (:resource))
     (:type "tool-end"
      :required (:tool :ok :payload)
      :optional (:details :kind :exit_code :duration_ms :error))

@@ -250,6 +250,7 @@ Returns RULE.  Signals `user-error' if RULE is malformed."
     (signal 'user-error
             (list (format "yeah-perm-rules-add: malformed rule %S" rule))))
   (setq yeah-perm--rules (append yeah-perm--rules (list rule)))
+  (setq yeah-perm--grant-count nil)
   rule)
 
 (defun yeah-perm-rules-list ()
@@ -456,6 +457,104 @@ rules of the process come last: they are the rules that the Emacs
 holds in its memory, and they are the freshest."
   (append (yeah-perm-file-rules) (yeah-perm-rules-list)))
 
+(defvar yeah-perm--grant-count nil
+  "The cached number of allow rules that stand, or nil when it is unknown.
+The writers of the rules drop the cache and the mode line reads it:
+the pulse of a run redraws often, and reading the files of the
+carriers that often would make the policy of the person the price of
+every redraw.  A file that changed outside this Emacs leaves the
+number stale until the rules are written here again -- the ledger
+itself reads the rules every time it opens.")
+
+(defun yeah-perm-grants ()
+  "Return the allow rules that stand now, with the carrier of each.
+Every element is a plist that carries the rule under `:rule' and the
+name of the carrier that holds it under `:origin': `global' and
+`project' are the files of the user and of the project, and `process'
+is the memory of this Emacs.  The order follows the effective rules:
+the broadest carrier first, the freshest last."
+  (append
+   (let ((grants nil))
+     (dolist (entry (reverse yeah-perm--carriers))
+       (when-let* ((file-fn (nth 3 entry)))
+         (let ((origin (yeah-perm-scope-name (nth 0 entry))))
+           (dolist (rule (yeah-perm--read-rules-file (funcall file-fn)))
+             (when (eq (plist-get rule :effect) 'allow)
+               (push (list :origin origin :rule rule) grants))))))
+     (nreverse grants))
+   (mapcar (lambda (rule) (list :origin "process" :rule rule))
+           (seq-filter (lambda (rule) (eq (plist-get rule :effect) 'allow))
+                       (yeah-perm-rules-list)))))
+
+(defun yeah-perm-grants-count ()
+  "Return the number of allow rules that stand now.
+The number is cached (`yeah-perm--grant-count'): the writers of the
+rules drop the cache, and an unknown number is computed once and
+held.  The cache is the price of a mode line that redraws often
+without reading a file on every redraw."
+  (or yeah-perm--grant-count
+      (setq yeah-perm--grant-count (length (yeah-perm-grants)))))
+
+(defun yeah-perm--retract-split (rules action resource)
+  "Split RULES around the allow rules of ACTION and RESOURCE.
+A rule is retracted when it allows, when its action is ACTION and
+when its resource is RESOURCE -- or any resource, when RESOURCE is
+nil.  Deny rules never move: this road takes back what it gave, and a
+refusal is a decision the person made as well.  Return a plist of
+`:retracted' and `:kept'."
+  (let ((retracted nil)
+        (kept nil))
+    (dolist (rule rules)
+      (if (and (eq (plist-get rule :effect) 'allow)
+               (equal action (plist-get rule :action))
+               (or (null resource)
+                   (equal resource (plist-get rule :resource))))
+          (push rule retracted)
+        (push rule kept)))
+    (list :retracted (nreverse retracted) :kept (nreverse kept))))
+
+(defun yeah-perm-rules-retract (action &optional resource)
+  "Take back the allow rules of ACTION from every carrier.
+RESOURCE, when given, narrows the retract to the rules of that one
+resource; nil takes every resource of the action.  The rules of the
+process leave the memory of this Emacs, and the rules of the files of
+the project and of the user are written back without them, atomically,
+through the road every writer uses.  Deny rules are never touched.
+Return the rules that were taken back, each as a plist of
+`yeah-perm-grants' -- the rule and the carrier it came from.  Signals
+`user-error' on an ACTION that is not a string or a RESOURCE that is
+neither a string nor nil, and when a rules file cannot be read: a
+rule that cannot be read is never ignored."
+  (unless (stringp action)
+    (signal 'user-error
+            (list (format "yeah-perm-rules-retract: ACTION must be a string, got %S"
+                          (type-of action)))))
+  (unless (or (null resource) (stringp resource))
+    (signal 'user-error
+            (list (format "yeah-perm-rules-retract: RESOURCE must be a string or nil, got %S"
+                          (type-of resource)))))
+  (let* ((split (yeah-perm--retract-split (yeah-perm-rules-list)
+                                           action resource))
+         (retracted (mapcar (lambda (rule) (list :origin "process" :rule rule))
+                            (plist-get split :retracted))))
+    (setq yeah-perm--rules (plist-get split :kept))
+    (dolist (entry (reverse yeah-perm--carriers))
+      (when-let* ((file-fn (nth 3 entry)))
+        (let* ((file (funcall file-fn))
+               (rules (yeah-perm--read-rules-file file))
+               (file-split (yeah-perm--retract-split (or rules nil)
+                                                     action resource))
+               (origin (yeah-perm-scope-name (nth 0 entry))))
+          (when (plist-get file-split :retracted)
+            (yeah-perm--write-rules-file file (plist-get file-split :kept))
+            (setq retracted
+                  (append retracted
+                          (mapcar (lambda (rule)
+                                    (list :origin origin :rule rule))
+                                  (plist-get file-split :retracted))))))))
+    (setq yeah-perm--grant-count nil)
+    retracted))
+
 (defun yeah-perm-rule-store (rule &optional carrier store)
   "Store RULE in the carrier of the scope that RULE carries.
 CARRIER is the carrier of the path that stores the rule, and STORE is
@@ -464,6 +563,7 @@ in a file is written here.
 A scope that has no carrier, a scope that holds no rule and a scope
 whose carrier the path does not hold, are refused by name: the rule is
 never written into the carrier of another scope.  Return RULE."
+  (setq yeah-perm--grant-count nil)
   (let* ((scope (plist-get rule :scope))
          (entry (yeah-perm--carrier-entry scope)))
     (cond
@@ -525,6 +625,7 @@ in a file are taken back as well: a test that leaves a rule in the file
 of the user has changed the machine of the person, and a test does not
 change the machine of the person."
   (yeah-perm--forget-written-rules)
+  (setq yeah-perm--grant-count nil)
   (setq yeah-perm--rules nil))
 
 ;;;; Evaluation
