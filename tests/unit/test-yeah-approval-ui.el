@@ -309,5 +309,129 @@ as buttons glued to each other on both axes."
       (should (eq (get-text-property 0 'face line)
                   'yeah-approval-button)))))
 
+(ert-deftest yeah-approval-ui-the-footer-is-pressed-not-written ()
+  "The paperwork and the queue are pressed things, not a line of
+text: a phone has no keyboard, and the list of the questions was a
+road nobody could walk there.  The list is offered only when another
+question waits behind the one the view shows."
+  (let* ((request (list :action "bash" :resource "shell"))
+         (render (yeah-approval--render request)))
+    (unwind-protect
+        (progn
+          ;; one question: the details are a pressed thing
+          (should (string-match "d · details" render))
+          (let ((pos (match-beginning 0)))
+            (let ((map (get-text-property pos 'keymap render)))
+              (should (keymapp map))
+              (should (eq (lookup-key map [mouse-1])
+                          'yeah-approval-toggle-details))
+              (should (eq (lookup-key map "\r")
+                          'yeah-approval-toggle-details)))
+            ;; the footer is quieter than the answers: it is no answer
+            (should (eq (get-text-property pos 'face render)
+                        'yeah-faces-press)))
+          ;; a list of one question names the question the person reads
+          (should-not (string-match-p "all questions" render))
+          ;; the key of the list stays on the keyboard for a queue of one
+          (should (eq (lookup-key yeah-approval-mode-map "l")
+                      'yeah-approval-ui-pick))
+          ;; two questions wait: the list is offered as a pressed thing
+          (setq yeah-approval-ui--current
+                (list (list :request request :callback #'ignore)
+                      (list :request request :callback #'ignore)))
+          (let ((render (yeah-approval--render request)))
+            (should (string-match "l · all questions (2)" render))
+            (let ((map (get-text-property (match-beginning 0) 'keymap render)))
+              (should (eq (lookup-key map [mouse-1]) 'yeah-approval-ui-pick))
+              (should (eq (lookup-key map [mouse-3]) 'yeah-approval-ui-pick)))))
+      (setq yeah-approval-ui--current nil))))
+
+(ert-deftest yeah-approval-ui-q-gives-the-window-back-to-the-question ()
+  "The list is a visitor in the window of the question: `q' closes it
+without choosing, and the question that still waits is shown again in
+that window.  A queue that emptied while the list was open takes the
+window away, as the last answer does."
+  (let ((first (list :request (list :action "bash" :resource "first")
+                     :callback #'ignore))
+        (second (list :request (list :action "edit" :resource "second")
+                      :callback #'ignore)))
+    (unwind-protect
+        (progn
+          (yeah-approval-open (plist-get first :request) #'ignore)
+          (setq yeah-approval-ui--current (list first second))
+          (yeah-approval-ui-pick)
+          (let ((window (yeah-layout-question-window))
+                (list (get-buffer "*Yeah Approvals*")))
+            ;; the list took the window of the question
+            (should (eq (window-buffer window) list))
+            ;; its rows are pressed things, and each names its question
+            (with-current-buffer list
+              (goto-char (point-min))
+              (re-search-forward "second")
+              (should (eq (get-text-property (point) 'face)
+                          'yeah-faces-press))
+              (should (eq (plist-get
+                           (get-text-property (point) 'yeah-approval-entry)
+                           :request)
+                          (plist-get second :request))))
+            ;; q: the list goes and nothing is chosen
+            (with-current-buffer list
+              (yeah-approval-ui-close-list))
+            (should-not (get-buffer "*Yeah Approvals*"))
+            (should (= 2 (yeah-approval-ui-count)))
+            (should (eq (plist-get (car yeah-approval-ui--current) :request)
+                        (plist-get first :request)))
+            ;; the question takes its window back, the oldest first
+            (should (window-live-p window))
+            (should (eq (window-buffer window) (get-buffer "*Yeah Approval*")))
+            (should (equal "first"
+                           (plist-get (with-current-buffer (window-buffer window)
+                                        yeah-approval--request)
+                                      :resource)))
+            ;; the queue empties while the list is open: q takes the
+            ;; window away
+            (yeah-approval-ui-pick)
+            (setq yeah-approval-ui--current nil)
+            (with-current-buffer (get-buffer "*Yeah Approvals*")
+              (yeah-approval-ui-close-list))
+            (should-not (yeah-layout-question-window))
+            (should-not (get-buffer "*Yeah Approvals*"))))
+      (setq yeah-approval-ui--current nil)
+      (yeah-layout-hide-question)
+      (dolist (name '("*Yeah Approvals*" "*Yeah Approval*"))
+        (when (get-buffer name)
+          (kill-buffer (get-buffer name)))))))
+
+(ert-deftest yeah-approval-ui-a-tap-past-the-word-raises-the-row ()
+  "A tap that lands past the last word of a row is a tap on the row:
+the row is the line, and the finger of a phone does not move point.
+The first version read the question under the tap alone, and a tap
+on the air of the row answered «No question at point»."
+  (let ((first (list :request (list :action "bash" :resource "first")
+                     :callback #'ignore))
+        (second (list :request (list :action "edit" :resource "second")
+                      :callback #'ignore)))
+    (unwind-protect
+        (progn
+          (yeah-approval-open (plist-get first :request) #'ignore)
+          (setq yeah-approval-ui--current (list first second))
+          (yeah-approval-ui-pick)
+          (with-current-buffer (get-buffer "*Yeah Approvals*")
+            (goto-char (point-min))
+            (re-search-forward "second")
+            ;; the event of a tap names a place past the last word
+            (let ((last-input-event
+                   (list 'mouse-1
+                         (list (selected-window) (line-end-position)))))
+              (yeah-approval-ui-raise-at-point)))
+          (should (eq (plist-get (car yeah-approval-ui--current) :request)
+                      (plist-get second :request)))
+          (should-not (get-buffer "*Yeah Approvals*")))
+      (setq yeah-approval-ui--current nil)
+      (yeah-layout-hide-question)
+      (dolist (name '("*Yeah Approvals*" "*Yeah Approval*"))
+        (when (get-buffer name)
+          (kill-buffer (get-buffer name)))))))
+
 (provide 'test-yeah-approval-ui)
 ;;; test-yeah-approval-ui.el ends here
