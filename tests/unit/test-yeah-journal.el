@@ -535,3 +535,97 @@ under the body, not under the heading."
                         (match-beginning 0))))
             (should-not (get-char-property body 'invisible))))
       (yeah-journal-close journal))))
+
+(defun yeah-journal-test--prose-view (user assistant)
+  "Return a VIEW with the person's message USER and the answer ASSISTANT."
+  (yeah-ui-view
+   (list (list :type "user-message" :id 1 :payload user)
+         (list :type "reasoning" :id 2 :payload "# raw thought")
+         (list :type "assistant-message" :id 3 :payload assistant))))
+
+(ert-deftest yeah-journal-types-the-prose-in-the-chat-view-alone ()
+  "The chat view types the prose of a message: a heading of the answer
+takes the face of its level, a quotation leans, a span of code shows as
+code.  The journal view is the audit: it shows the words as they came,
+and the reasoning -- machinery, not prose -- is never typed."
+  (let* ((journal (yeah-journal-open
+                   (yeah-journal-test--driver)
+                   (yeah-journal-test--prose-view
+                    "> said" "## Plan\n\nRun `this` first.")
+                   "*Yeah prose typed*")))
+    (unwind-protect
+        (with-current-buffer (yeah-journal-buffer journal)
+          (dolist (words (list (cons "Plan" 'yeah-faces-prose-heading-2)
+                               (cons "said" 'yeah-faces-prose-quote)
+                               (cons "this" 'yeah-faces-code)))
+            (goto-char (point-min))
+            (search-forward (car words))
+            (should (memq (cdr words)
+                          (ensure-list (get-text-property (1- (point)) 'face)))))
+          ;; the reasoning is machinery: its hashes are not a heading
+          (goto-char (point-min))
+          (search-forward "raw thought")
+          (should-not (get-text-property (1- (point))
+                                         'yeah-presentation-typography-heading))
+          ;; the audit shows the words as they came
+          (yeah-journal-toggle-view)
+          (should-not (cl-some
+                       (lambda (position)
+                         (or (get-text-property position
+                                                'yeah-presentation-typography-heading)
+                             (memq 'yeah-faces-code
+                                   (ensure-list (get-text-property position 'face)))))
+                       (number-sequence (point-min) (point-max))))
+          ;; and the chat view types the prose again
+          (yeah-journal-toggle-view)
+          (goto-char (point-min))
+          (search-forward "Plan")
+          (should (get-text-property (1- (point))
+                                     'yeah-presentation-typography-heading)))
+      (yeah-journal-close journal))))
+
+(ert-deftest yeah-journal-prose-reads-in-the-second-font-where-there-is-one ()
+  "On a display with a second font the words of a message take it and
+the lines breathe; the line of a speaker keeps the default type."
+  (cl-letf (((symbol-function 'display-graphic-p)
+             (lambda (&optional _frame) t))
+            ((symbol-function 'display-multi-font-p)
+             (lambda (&optional _frame) t))
+            ((symbol-function 'yeah-faces--android-build-p) (lambda () nil)))
+    (let ((journal (yeah-journal-open
+                    (yeah-journal-test--driver)
+                    (yeah-journal-test--prose-view "a question" "an answer")
+                    "*Yeah prose pitched*")))
+      (unwind-protect
+          (with-current-buffer (yeah-journal-buffer journal)
+            (should (local-variable-p 'line-spacing))
+            (should (equal line-spacing yeah-presentation-line-spacing))
+            (dolist (words '("a question" "an answer"))
+              (goto-char (point-min))
+              (search-forward words)
+              (should (memq 'yeah-faces-prose
+                            (ensure-list (get-text-property (1- (point))
+                                                            'face)))))
+            (goto-char (point-min))
+            (search-forward "User")
+            (should-not (memq 'yeah-faces-prose
+                              (ensure-list (get-text-property (1- (point))
+                                                              'face)))))
+        (yeah-journal-close journal)))))
+
+(ert-deftest yeah-journal-lines-breathe-only-where-the-display-has-pixels ()
+  "A terminal has no pixels to spare: the journal keeps the spacing of
+the frame and the words keep the default type."
+  (let ((journal (yeah-journal-open
+                  (yeah-journal-test--driver)
+                  (yeah-journal-test--prose-view "a question" "an answer")
+                  "*Yeah prose terminal*")))
+    (unwind-protect
+        (with-current-buffer (yeah-journal-buffer journal)
+          (should-not (local-variable-p 'line-spacing))
+          (goto-char (point-min))
+          (search-forward "an answer")
+          (should-not (memq 'yeah-faces-prose
+                            (ensure-list (get-text-property (1- (point))
+                                                            'face)))))
+      (yeah-journal-close journal))))

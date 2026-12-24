@@ -16,7 +16,7 @@
 ;; The environment says which view to draw and where to say that the
 ;; screen is ready:
 ;;
-;;   YEAH_PIXEL_VIEW   journal, empty or approval
+;;   YEAH_PIXEL_VIEW   journal, empty, approval, prose or prose-plain
 ;;   YEAH_PIXEL_READY  the file to write when the screen is ready
 ;;   YEAH_PIXEL_HOLD   how long to leave the view on the screen, in seconds
 
@@ -74,6 +74,37 @@ differ by is the interface and nothing else."
       (set-buffer-modified-p nil))
     (switch-to-buffer buffer)))
 
+(defconst render-interface--prose-answer
+  "## Start here
+
+Read `yeah-presentation.el` first.
+
+> A quotation that leans.
+
+Then run the checks."
+  "An answer that carries a heading, a span of code and a quotation.")
+
+(defun render-interface--prose (typed)
+  "Draw the journal of an answer with a heading, code and a quotation.
+TYPED non-nil lets the presentation type the prose; nil keeps the words
+as they were written.  What the two pictures differ by is the type
+alone, and nothing else."
+  (let ((yeah-presentation-typography typed)
+        (view (yeah-ui-view
+               (list (list :type "user-message" :id 1
+                           :payload "How do I start?")
+                     (list :type "assistant-message" :id 2
+                           :payload render-interface--prose-answer))))
+        (buffer (get-buffer-create "*Yeah picture prose*")))
+    (with-current-buffer buffer
+      (yeah-journal-mode)
+      (set-buffer-modified-p nil))
+    (switch-to-buffer buffer)
+    (let ((journal (yeah-journal--make :buffer buffer :driver nil)))
+      (yeah-journal-full-render journal view))
+    (with-current-buffer buffer
+      (set-buffer-modified-p nil))))
+
 (defun render-interface--ready (marker)
   "Say that the screen is ready by writing MARKER."
   (when marker
@@ -92,6 +123,8 @@ differ by is the interface and nothing else."
      ((string= view "journal") (render-interface--journal))
      ((string= view "empty") (render-interface--empty))
      ((string= view "approval") (render-interface--approval))
+     ((string= view "prose") (render-interface--prose t))
+     ((string= view "prose-plain") (render-interface--prose nil))
      (t (error "render-interface: unknown view `%s'" view)))
     (redisplay t)
     (sit-for 0.5)

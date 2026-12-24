@@ -128,6 +128,40 @@ foreground changes the frame with it, and no color is hard-coded."
   "Face for local text buttons."
   :group 'yeah-faces)
 
+(defface yeah-faces-prose
+  '((t :inherit variable-pitch))
+  "Face of the prose of a message.
+The prose is neither code nor a log: where the display has a second
+font it can trust (`yeah-faces-second-font-p'), the words read in
+`variable-pitch' while code, tables and pasted blocks keep the fixed
+pitch.  The face carries the family alone -- the size, the weight and
+the color stay the person's."
+  :group 'yeah-faces)
+
+(defface yeah-faces-prose-heading-1
+  '((t :inherit bold :height 1.3))
+  "Face of the title of a first-level heading inside a message.
+The scale is the one NANO Emacs gives its writer -- 1.3, 1.15, 1.05 --
+the step of a document read on a screen and not the shout of a title
+page.  The face carries no family: the heading follows the prose where
+there is a second font and the default type where there is not."
+  :group 'yeah-faces)
+
+(defface yeah-faces-prose-heading-2
+  '((t :inherit bold :height 1.15))
+  "Face of the title of a second-level heading inside a message."
+  :group 'yeah-faces)
+
+(defface yeah-faces-prose-heading-3
+  '((t :inherit bold :height 1.05))
+  "Face of the title of a heading of the third level and deeper."
+  :group 'yeah-faces)
+
+(defface yeah-faces-prose-quote
+  '((t :inherit italic))
+  "Face of the words of a quotation inside a message."
+  :group 'yeah-faces)
+
 (defconst yeah-faces--kind-specs
   '((user :face yeah-faces-user-heading :label "User" :icon "nf-cod-account")
     (assistant :face yeah-faces-assistant-heading :label "Assistant" :icon "nf-cod-hubot")
@@ -242,6 +276,21 @@ decoration is an addition, never a replacement of the text."
            (char-displayable-p (string-to-char glyph)))
       glyph
     fallback))
+
+(defun yeah-faces-second-font-p ()
+  "Return non-nil when the display has a second font the prose can trust.
+A graphic display with more than one font has one, and Emacs falls back
+to another font for a character the chosen font lacks.  The Android
+build promises neither: its fallback draws a missing letter as the
+glyphless box (the walks of 2026-12-23 and 2026-12-24), and a
+proportional font without the letters of the person's language would
+box the whole message -- so the prose keeps the default type there.
+A text terminal has one font set and no families to choose.  The
+predicate is a function -- not an inline call -- so a check can stub
+the display the way it stubs the build."
+  (and (display-graphic-p)
+       (display-multi-font-p)
+       (not (yeah-faces--android-build-p))))
 
 (defun yeah-faces--icon (kind override face)
   "Return an icon for KIND with FACE, or nil when it is unavailable.

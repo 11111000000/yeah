@@ -1,0 +1,33 @@
+{
+  "id": "wave-i236",
+  "title": "the prose of a message reads as prose: pitch, headings, quotations and air",
+  "intent": "Wave B of the presentation plan gives the words of a message their type. The prose of a message is neither code nor a log: where the display has a second font it can trust, the words read in `variable-pitch' while code, tables and pasted blocks keep the fixed pitch; a line that opens with hashes is a heading -- the hashes dim and the title stands taller by its level (1.3, 1.15, 1.05, the step NANO Emacs gives its writer); a line that opens with `>' leans; a span between backticks shows as code; and the lines of the journal breathe a tenth of their height on a graphic display. The pass lives in the new `yeah-presentation-typography' and is display-only: it adds faces to a copy of the text, changes no character, and takes the chat view alone -- the journal view stays the audit and shows the words as they came. Every part yields on its own switch, all on by default, and a nil master answers the text it was given. The pass needs no package: the station has no `markdown-mode', so a typography built on the adapter could not be checked here; the recognizer is small on purpose -- fences, indented code, table lines, ATX headings, quotations and inline code -- and where the optional adapter also paints a heading, a settle step keeps the height the pass gave it.",
+  "touches": [
+    "lib/yeah-faces.el",
+    "lib/yeah-journal.el",
+    "lib/yeah-presentation-typography.el",
+    "tests/unit/test-yeah-presentation-typography.el",
+    "tests/unit/test-yeah-faces.el",
+    "tests/unit/test-yeah-journal.el",
+    "tests/pixel/check-interface-is-seen.sh",
+    "tests/pixel/render-interface.el",
+    "docs/MODULES.md",
+    "docs/UI-VIEWS.md",
+    "waves/wave-i236.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-presentation-typography.el",
+    "./scripts/dev ert tests/unit/test-yeah-journal.el tests/unit/test-yeah-faces.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev parens",
+    "tests/pixel/check-interface-is-seen.sh",
+    "./scripts/dev gate-fast",
+    "./scripts/dev map"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: a proportional font is a promise a display may not keep -- on the Android build the fallback draws a missing letter as the glyphless box, and a font without the letters of the person's language would box the whole message. The answer: the pitch asks `yeah-faces-second-font-p', which answers nil for a text terminal, a frame with one font and the Android build, and the unit suite walks all four and finds no prose face.  The second objection: code in a proportional font loses its shape. The answer: fences, indented lines, table rows and inline spans never take the prose face, on any display, with the switches on or off, and a line of hashes inside a fence is tested to stay code.  The third objection: the optional Markdown adapter and this pass both reach a heading, and two heights on one line flicker. The answer: the settle step removes the adapter's heading faces on a line the pass typed and only there, tested with a list of faces and with a line the pass did not type.  The fourth objection: a check that cannot fail is a comment. The answer: the pixel check photographs the same answer with the type on and off and demands the pictures differ; its control was run -- two takes of one view differ by 0 pixels and the check answers 1 -- and the unit suite breaks the display stubs, every switch and the recognizer, each broken version failing a real assertion.",
+  "refuted_by": "a character of a message changes with the type, or the journal view carries a face of the type, or a terminal or the Android build shows the prose face, or code takes the prose face, or a nil switch still paints, or two takes of the same answer photograph differently by more than the caret",
+  "note": "Measurements (2026-12-24). The typography unit suite: 16 of 16 green. The journal suite: 24 of 24 (21 before). The faces suite: 20 of 20 (19 before). The full unit suite: 987 of 987 green with TMPDIR outside /tmp. `scripts/dev byte-compile-all': exit 0, clean. `scripts/dev parens': 97 files, 0 unbalanced. The pixel check, under Xvfb with `xterm -fa Monospace': 732 colours, 20233 pixels between the journal and the approval view, 1431 pixels between the typed and the plain answer; the control of the new assertion -- two takes of the same view -- differ by 0 and the check answers 1.  A finding of the station, not of this diff: with the default TMPDIR=/tmp the full suite answers 986 of 987, the one red being `yeah-compose-completion-offers-files-and-buffers-after-at', reproduced on main before this diff. Its cause was measured: the Paseo sandbox leaves an empty /tmp/.git beside /tmp/.agents (both born 2026-12-24 19:44:34, the same millisecond as .agents and .codex of the workspace), `project-current' then answers (vc Git \"/tmp/\") for any temporary directory, and `git ls-files' exits 128. The directory is recreated by the sandbox and is not the tree's to remove; the gate of this wave ran with TMPDIR outside /tmp, and the station's repair belongs to the sandbox or to a wave of scripts/dev.",
+  "made_by": "codex"
+}

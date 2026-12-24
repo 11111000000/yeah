@@ -64,6 +64,19 @@ column of indent per outline level.  A display that cannot be trusted
 to draw a glyph, and the Android build always, keeps the literal
 stars; `yeah-presentation-markers` nil keeps them everywhere.
 
+The prose of a message is typed in the chat view alone
+(`lib/yeah-presentation-typography.el`): where the display has a second
+font it can trust, the words read in `variable-pitch` while code,
+tables and pasted blocks keep the fixed pitch; a line that opens with
+hashes is a heading — the hashes dim and the title stands taller by its
+level; a line that opens with `>` leans; a span between backticks shows
+as code.  The pass adds faces to a copy of the text and changes no
+character, so the journal view shows the words exactly as they were
+recorded.  It needs no package: the optional Markdown adapter
+(`yeah-journal-fontify`) still paints bold, italics and links where
+`markdown-mode` is installed, and a heading keeps the height the pass
+gave it.
+
 | Journal record | Block kind | Chat view |
 |---|---|---|
 | user-message | `:user` | `» User` + text |
@@ -128,6 +141,21 @@ its type — so an unknown event is visible, not invisible.
   plus a breathing edge of four columns on each side.  The margins
   follow the window configuration and never touch the terminal, the
   phone or the narrow window, which read the text edge to edge.
+- `yeah-presentation-typography` — when non-nil (default), the chat
+  view sets the type of the prose of a message.  Each part yields on
+  its own: `yeah-presentation-prose-pitch` (on) reads the words in
+  `variable-pitch` on a display with a second font it can trust — never
+  a text terminal, a frame with one font or the Android build, whose
+  fallback would box the letters a proportional font lacks;
+  `yeah-presentation-headings` (on) dims the hashes of a heading and
+  stands its title taller (`yeah-faces-prose-heading-1` 1.3, `-2` 1.15,
+  `-3` 1.05 and deeper); `yeah-presentation-quotes` (on) dims the marker
+  of a quotation and leans its words; `yeah-presentation-code` (on)
+  gives inline code `yeah-faces-code` and dims the line of a fence;
+  `yeah-presentation-line-spacing` (0.1, a fraction of the line height)
+  lets the lines breathe on a graphic display, and nil keeps the
+  spacing of the frame.  Code keeps the fixed pitch whatever the
+  switches say.
 - `yeah-type-scale` — when non-nil (default), the phone steps the
   default type down in a small frame: one step
   (`yeah-type-scale-step`, 0.9) while the frame is merely short or
