@@ -113,6 +113,7 @@ here, and every name here is a file of `lib/'.
 - `yeah.el` — Yeah, the Emacs Agent Harness
 - `yeah-faces.el` — semantic presentation primitives
 - `yeah-presentation.el` — semantic display markers of the journal
+- `yeah-layout.el` — the one owner of Yeah's window geometry
 - `yeah-markdown.el` — optional Markdown fontification
 - `yeah-doctor-ui.el` — actionable Yeah diagnostics
 - `yeah-mode-line.el` — the pulse of a session: state, model, usage

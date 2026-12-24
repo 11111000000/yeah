@@ -67,6 +67,22 @@ much is behind the fold.  Set this to nil to keep the heading lean."
   :type 'boolean
   :group 'yeah-presentation)
 
+(defcustom yeah-presentation-margins t
+  "When the transcript centers in its window.
+The margins live on the windows that show a journal and only on a
+graphic display wide enough to spare the body plus a breathing edge;
+the phone and the narrow window read the text edge to edge.  Set this
+to nil to keep the transcript full width."
+  :type 'boolean
+  :group 'yeah-presentation)
+
+(defcustom yeah-presentation-body-width 100
+  "Columns of transcript text the reading margins center.
+A window keeps its margins only when it can spare this body plus a
+breathing edge of four columns on each side."
+  :type 'integer
+  :group 'yeah-presentation)
+
 (defcustom yeah-presentation-machine-marker "▸"
   "Marker drawn for the machinery of a run: tools, approvals, events.
 Deeper outline levels indent the marker one column per level, so the

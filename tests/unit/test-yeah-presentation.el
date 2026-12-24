@@ -241,3 +241,56 @@ marker still rides the display, the text keeps the stars."
 
 (provide 'test-yeah-presentation)
 ;;; test-yeah-presentation.el ends here
+
+(ert-deftest yeah-presentation-margins-default-to-on-with-a-body ()
+  "The reading margins are on by default and carry a body width."
+  (should (eq (default-value 'yeah-presentation-margins) t))
+  (should (= 100 (default-value 'yeah-presentation-body-width)))
+  (should (get 'yeah-presentation-margins 'custom-type))
+  (should (get 'yeah-presentation-body-width 'custom-type)))
+
+(ert-deftest yeah-journal-margins-center-a-wide-graphic-window ()
+  "A graphic window wide enough to spare the body gets equal margins."
+  (let ((set nil))
+    (cl-letf (((symbol-function 'display-graphic-p) (lambda () t))
+              ((symbol-function 'window-live-p) (lambda (&optional _) t))
+              ((symbol-function 'window-total-width)
+               (lambda (&optional _) 200))
+              ((symbol-function 'set-window-margins)
+               (lambda (_window left right) (setq set (cons left right)))))
+      (yeah-journal--apply-margins)
+      (should (equal set '(50 . 50))))))
+
+(ert-deftest yeah-journal-margins-clear-when-narrow-or-tty-or-off ()
+  "The narrow window, the terminal and the off toggle read edge to edge."
+  (let ((set nil))
+    (cl-letf (((symbol-function 'display-graphic-p) (lambda () t))
+              ((symbol-function 'window-live-p) (lambda (&optional _) t))
+              ((symbol-function 'window-total-width)
+               (lambda (&optional _) 106))
+              ((symbol-function 'set-window-margins)
+               (lambda (_window left right) (setq set (cons left right)))))
+      (yeah-journal--apply-margins)
+      (should (equal set '(0 . 0)))))
+  (let ((set nil))
+    (cl-letf (((symbol-function 'display-graphic-p) (lambda () nil))
+              ((symbol-function 'window-live-p) (lambda (&optional _) t))
+              ((symbol-function 'set-window-margins)
+               (lambda (_window left right) (setq set (cons left right)))))
+      (yeah-journal--apply-margins)
+      (should (equal set '(0 . 0)))))
+  (let ((set nil) (yeah-presentation-margins nil))
+    (cl-letf (((symbol-function 'display-graphic-p) (lambda () t))
+              ((symbol-function 'window-live-p) (lambda (&optional _) t))
+              ((symbol-function 'set-window-margins)
+               (lambda (_window left right) (setq set (cons left right)))))
+      (yeah-journal--apply-margins)
+      (should (equal set '(0 . 0))))))
+
+(ert-deftest yeah-journal-mode-installs-the-margin-hook ()
+  "The margins follow the window configuration of the journal."
+  (with-temp-buffer
+    (yeah-journal-mode)
+    (should (memq #'yeah-journal--apply-margins
+                  (buffer-local-value
+                   'window-configuration-change-hook (current-buffer))))))

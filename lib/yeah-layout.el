@@ -116,5 +116,29 @@ the composer, where its mode raises the system keyboard."
     (when select (select-window window))
     buffer))
 
+(defun yeah-layout--margins (total body)
+  "Return (LEFT . RIGHT) columns that center BODY in TOTAL, or nil.
+Nil when the window cannot spare the body plus a breathing edge of
+four columns on each side: a window narrower than its body fills
+itself edge to edge.  TOTAL is the window's whole column span with
+its margins included, so a change of the margins never changes the
+answer."
+  (when (and (integerp total) (> total 0)
+             (integerp body) (> body 0) (< body total))
+    (let ((margin (/ (- total body) 2)))
+      (when (>= margin 4)
+        (cons margin margin)))))
+
+(defun yeah-layout-center (window body)
+  "Center BODY columns of text in WINDOW, or clear its margins.
+Return the margins when they were set, nil when the window cannot
+spare the body and the margins were cleared instead."
+  (if-let* ((margins (yeah-layout--margins (window-total-width window) body)))
+      (progn
+        (set-window-margins window (car margins) (cdr margins))
+        margins)
+    (set-window-margins window 0 0)
+    nil))
+
 (provide 'yeah-layout)
 ;;; yeah-layout.el ends here
