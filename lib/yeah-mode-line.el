@@ -66,19 +66,25 @@ module holds the shape of the pulse, not the view it raises.")
 The command lives in `yeah-grants-ui' and is named by symbol: this
 module holds the shape of the pulse, not the ledger it opens.")
 
-(defun yeah-mode-line--state (state &optional pending-approvals)
+(defun yeah-mode-line--state (state &optional pending-approvals blink)
   "Return STATE as a propertized word for the mode line.
 PENDING-APPROVALS, when STATE is awaiting-approval, names how many
 questions wait; the word carries the road that raises the view, so a
 person who reads the state can act on it without hunting the buffer
-the question lives in.  The map is a constant and the count comes from
-the argument: the formatter still reads no buffer and holds no state."
-  (let ((text (if (and (eq state 'awaiting-approval)
+the question lives in.  BLINK, when non-nil in the awaiting state,
+names the bright phase of the blink: the word alternates between
+bright and quiet while a question waits, and the phase comes from the
+argument -- the formatter still reads no buffer and holds no state."
+  (let* ((waiting (and (eq state 'awaiting-approval)
                        (numberp pending-approvals)
-                       (> pending-approvals 0))
-                  (format "%s·%d" state pending-approvals)
-                (format "%s" (or state "idle"))))
-        (face (yeah-mode-line--state-face state)))
+                       (> pending-approvals 0)))
+         (text (if waiting
+                   (format "%s·%d" state pending-approvals)
+                 (format "%s" (or state "idle"))))
+         (face (cond
+                ((and waiting blink) 'yeah-faces-pending)
+                (waiting 'yeah-faces-dimmed)
+                (t (yeah-mode-line--state-face state)))))
     (if (eq state 'awaiting-approval)
         (propertize text
                     'face face
@@ -109,12 +115,13 @@ when the person gave nothing."
     (propertize (truncate-string-to-width short 24 nil nil "…")
                 'face 'yeah-faces-metadata)))
 
-(defun yeah-mode-line-journal (view &optional glyph elapsed grants)
+(defun yeah-mode-line-journal (view &optional glyph elapsed grants blink)
   "Return the mode-line format of a journal VIEW.
 GLYPH and ELAPSED are the live indicator and the elapsed time of a
 live run, or nil when the run is not live.  GRANTS, when a positive
 number, names the allow rules that stand now; the word it draws opens
-the ledger that takes them back."
+the ledger that takes them back.  BLINK is the phase of the blink of
+the waiting word."
   (let* ((status (or (plist-get view :status) '()))
          (state (plist-get status :state))
          (session (or (plist-get view :session) '()))
@@ -131,7 +138,8 @@ the ledger that takes them back."
                    "  "))
           (list (yeah-mode-line--state
                  state
-                 (plist-get status :pending-approval-count))
+                 (plist-get status :pending-approval-count)
+                 blink)
                 "  ")
           (when grant-word
             (list grant-word "  "))

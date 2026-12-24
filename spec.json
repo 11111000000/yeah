@@ -13545,6 +13545,32 @@
       "catches": null,
       "control_twin": null,
       "waiver": null
+    },
+    {
+      "id": "the-approval-view-asks-one-line-and-blinks",
+      "text": "The question the person answers is one line -- the action, the resource and the risk -- the paperwork (the arguments, the resource, the preview) unfolds behind the key d, the answer buttons keep a line of air between neighbours and carry the hotkey of the answer, the waiting word of the mode line blinks while a question waits, and the queue opens as a list the person picks from.",
+      "scope": [
+        "lib/yeah-approval-ui.el", "lib/yeah-mode-line.el",
+        "lib/yeah-journal.el", "tests/unit/test-yeah-approval-ui.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-approval-ui.el"
+        }
+      ],
+      "falsifier": "the question prints its arguments unasked, the answer buttons share one background without a line of air between neighbours, the waiting word does not blink while a question waits, or the queue cannot be opened as a list",
+      "register": "fact",
+      "control": "sed -i 's/(setq yeah-approval-ui--blink (not yeah-approval-ui--blink))/(setq yeah-approval-ui--blink nil)/' lib/yeah-approval-ui.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
     }
   ],
   "claim_budget": 80

@@ -9,18 +9,22 @@
 (require 'ert)
 (require 'yeah-approval-ui)
 
-(ert-deftest yeah-approval-ui-renders-risk-arguments-and-choices ()
-  "The question names the declared risk, its arguments and its choices."
+(ert-deftest yeah-approval-ui-renders-the-question-and-the-choices ()
+  "The minimal view names the question and its choices; the paperwork
+waits behind the key `d'."
   (let ((render (yeah-approval--render
                  (list :action "edit" :resource "/tmp/example"
                        :arguments '(:path "/tmp/example"
                                     :content "hello\nworld")))))
     (should (string-match-p "risk:" render))
-    (should (string-match-p "path: /tmp/example" render))
-    ;; a multi-line value shows one line and keeps its full text
-    (should (string-match-p "hello" render))
+    ;; the question is one line: the action and the resource of it
+    (should (string-match-p "edit" render))
+    (should (string-match-p "/tmp/example" render))
+    ;; the paperwork waits behind the key `d'
+    (should-not (string-match-p "path: /tmp/example" render))
+    (should (string-match-p "details" render))
     ;; every kernel answer with a command is offered as a button too;
-    ;; the plain offer line is named first, the button comes last
+    ;; the button carries the hotkey of the answer and its label
     (let ((pos nil) (cursor 0))
       (while (string-match "Allow once" render cursor)
         (setq pos (match-beginning 0)
@@ -30,9 +34,69 @@
         (should (keymapp map))
         (should (eq (lookup-key map [mouse-1]) 'yeah-approval-allow-once))
         (should (eq (lookup-key map [mouse-3]) 'yeah-approval-allow-once))
-        (should (eq (lookup-key map "\r") 'yeah-approval-allow-once)))
+      (should (eq (lookup-key map "\r") 'yeah-approval-allow-once)))
       (should (eq (get-text-property pos 'face render)
-                  'yeah-approval-button)))))
+                  'yeah-approval-button))
+      (should (string-match-p "o · Allow once" render))
+      ;; the answers keep a line of air between neighbours: the walk of
+      ;; 2026-12-25 read same-background buttons as one block
+      (should (string-match-p "Allow once[ \t]*\n\n" render))
+      ;; the paperwork unfolds behind `d'
+      (let ((yeah-approval--details-p t))
+        (let ((details (yeah-approval--render
+                        (list :action "edit" :resource "/tmp/example"
+                              :arguments '(:path "/tmp/example"
+                                           :content "hello\nworld")))))
+          (should (string-match-p "path: /tmp/example" details))
+          (should (string-match-p "hello" details))
+          (should (string-match-p "Preview" details)))))))
+
+(ert-deftest yeah-approval-ui-the-queue-opens-as-a-list ()
+  "The picker names every question that waits, and raising one moves
+it to the head of the queue."
+  (let ((first (list :request (list :action "bash" :resource "first")
+                     :callback #'ignore))
+        (second (list :request (list :action "edit" :resource "second")
+                      :callback #'ignore))
+        (buffer (get-buffer-create "*Yeah Approvals*")))
+    (unwind-protect
+        (progn
+          (setq yeah-approval-ui--current (list first second))
+          (with-temp-buffer
+            (yeah-approval-ui-pick)
+            (let ((list (get-buffer "*Yeah Approvals*")))
+              (with-current-buffer list
+                (should (string-match-p "bash  ·  first" (buffer-string)))
+                (should (string-match-p "edit  ·  second" (buffer-string)))
+                ;; the entry at point is the one the property carries
+                (should (eq (get-text-property (point-min)
+                                               'yeah-approval-entry)
+                            nil)))))
+          ;; raise the second: the queue moves it to the head
+          (setq yeah-approval-ui--current (list first second))
+          (with-current-buffer (get-buffer "*Yeah Approvals*")
+            (goto-char (point-min))
+            (re-search-forward "second")
+            (yeah-approval-ui-raise-at-point))
+          (should (eq (plist-get (car yeah-approval-ui--current) :request)
+                      (plist-get second :request))))
+      (setq yeah-approval-ui--current nil)
+      (when (buffer-live-p buffer)
+        (kill-buffer buffer)))))
+
+(ert-deftest yeah-approval-ui-the-blink-flips-only-while-a-question-waits ()
+  "The tick flips the phase; the stop clears the timer and the phase."
+  (let ((yeah-approval-ui--blink nil)
+        (yeah-approval-ui--blink-timer nil))
+    (yeah-approval-ui--blink-start)
+    (should yeah-approval-ui--blink-timer)
+    (yeah-approval-ui--blink-tick)
+    (should (eq yeah-approval-ui--blink t))
+    (yeah-approval-ui--blink-tick)
+    (should (null yeah-approval-ui--blink))
+    (yeah-approval-ui--blink-stop)
+    (should (null yeah-approval-ui--blink-timer))
+    (should (null yeah-approval-ui--blink))))
 
 (ert-deftest yeah-approval-ui-an-undeclared-risk-is-never-a-pass ()
   "A tool that declares no risk reads as unknown, not as safe."
