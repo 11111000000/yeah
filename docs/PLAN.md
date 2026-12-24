@@ -368,6 +368,19 @@ What is genuinely open today, each with its evidence:
     Lisp in a child process always available; the standing decision of
     §17.2 rides with the wave that implements the living road.  The
     order of the waves is §18 T4.
+    Two reports of the walk that followed: the owner's verdict on the
+    pills of v0.61 is that the plain icons were fine and the change
+    was not wanted (the report of 2026-12-24, with the screenshot of
+    the phone) — the wave of the tool bar returns the plain icons and
+    rewrites the check that enforces the pills.  And the owner
+    reported that the answer `a' for Bash still asked again on the
+    phone, while the kernel road is green: the batch check of
+    2026-12-24 wrote the rule through the same answerer and the next
+    call — with another command — answered itself ("the standing
+    rules allow bash on shell"); the failure lives in the environment
+    of the phone (the path of the rules file or its state), the
+    diagnosis rides with the tools wave, and a store that fails must
+    leave a journal record instead of a minibuffer message.
 
 ### 17.2 The decisions of the owner
 
@@ -498,7 +511,9 @@ and a check that cannot fail is a comment:
    the payload pulls;
 7. the tool bar of the phone, in the yeah-mobile repository: it
    reads the kernel's count and raise roads, blinks while a question
-   waits, and carries the state of the eval grant;
+   waits, and carries the state of the eval grant; the icons return
+   to the plain stage of the owner's verdict of 2026-12-24, and the
+   check of the pills is rewritten with them;
 8. the guide of the contributor: the phone's own configuration, the
    edit of the payload, the clone of the kernel, the SSH key born on
    the phone, and the PR to the parent;
