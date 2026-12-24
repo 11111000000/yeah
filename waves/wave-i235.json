@@ -1,0 +1,28 @@
+{
+  "id": "i235",
+  "title": "the phone steps its type down in a small frame",
+  "intent": "The owner asked on 2026-12-24 for the mobile version only: when the window becomes small, short or narrow, the type steps down so the content fits, never to a microscopic size, and the module is on by default. The wave answers with yeah-type-scale: the default face of an Android frame steps down by `yeah-type-scale-step' (0.9) while the frame is short on lines (below 24) or narrow on columns (below 28), takes the floor (0.8) while it is below half of either bound, and never falls below `yeah-type-scale-minimum-height' (10pt) -- a base already below the floor is never raised. The measure is the frame's pixel grid read at the base type -- the current metrics scaled back on exact integer ratios -- so a step the scale itself took cannot move the answer, and a frame whose grid is roomy again climbs back to the value the scale captured, `unspecified' included. The gate is the phone itself: the Android build on a graphic display, checked before the base is even captured, and `yeah-type-scale' nil climbs every frame back. The base is captured once per frame in a frame parameter, a font the person chose later is forgotten on `after-setting-font-hook', and a frame whose base cannot be named (batch, tty) is left alone. The module loads with the person's entrance (yeah-product) and installs itself only where the gate holds.",
+  "touches": [
+    "lib/yeah-type-scale.el",
+    "lib/yeah-product.el",
+    "tests/unit/test-yeah-type-scale.el",
+    "docs/MODULES.md",
+    "docs/UI-VIEWS.md",
+    "waves/wave-i235.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-type-scale.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev parens",
+    "./scripts/dev gate-fast --limit 900",
+    "./scripts/dev map"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: a type that follows its own size oscillates -- the step changes the font, the font changes the metrics, the next measure changes the answer. The answer: the grid is read at the base type on exact integer ratios (pixel x current over metric x base), so a step cannot move the grid, and the idempotence test applies the update and both hooks three times and asserts the same height and the silence of the second call. The second objection: a desktop person whose window shrinks would find the global font changed behind their back. The answer: the gate refuses before the capture -- the desktop test stubs a base and a small grid to give the gate something to refuse, and the control that removed the Android predicate left that test red with 126 applied to a desktop frame. The third objection: small becomes microscopic. The answer: the floor is bounded in both worlds -- 0.8 of the base and 10pt absolute -- and the control that stripped the absolute floor left the floor test red at 88 against 100. The fourth objection: the scale would fight the person's own font. The answer: the base is captured once and restored to the captured value, a later font change is forgotten by hook, and the batch frame's tty face names no base, so the capture refuses instead of guessing.",
+  "refuted_by": "the type of a desktop frame moves, a small phone window reads below 0.8 of its base or below 10pt, a step of the scale moves its own answer, a frame that grows back keeps the stepped type, or a toggle-off leaves the type stepped down",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "Measurements (2026-12-24, worktree feat/mobile-type-scale). The type-scale suite answers 15 of 15; the whole unit suite 967 of 967 (34 seconds); byte-compile-all is clean; parens 96 of 96; gate-fast answers green and the map answers green (claims 80 of the budget 80; no claim added -- the feature rides the wave's checks, the way the margins of wave i228 did). The control bit twice, and the tree was green again after each bite: the Android predicate sed'ed out of the gate left `yeah-type-scale-phone-p-requires-the-build-and-the-display' and `yeah-type-scale-update-frame-leaves-a-desktop-frame-alone' red (exit 1); the absolute floor sed'ed out of the policy left `yeah-type-scale-height-never-crosses-the-absolute-floor' red (= 100 88, exit 1). The dormant module-map canary answers red in the tree before and after this wave for four modules this wave did not add (yeah-accounts, yeah-configure, yeah-delivery-health, yeah-gptel-providers); this wave names its own module and repairs the drifted count line (80 -> 96, measured), and the four names belong to their own wave. The honest end-to-end is the device: the measure is the frame's pixel grid, and the release walk of yeah-mobile v0.62 carries the phone verdict."
+}

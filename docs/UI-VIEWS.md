@@ -128,6 +128,16 @@ its type — so an unknown event is visible, not invisible.
   plus a breathing edge of four columns on each side.  The margins
   follow the window configuration and never touch the terminal, the
   phone or the narrow window, which read the text edge to edge.
+- `yeah-type-scale` — when non-nil (default), the phone steps the
+  default type down in a small frame: one step
+  (`yeah-type-scale-step`, 0.9) while the frame is merely short or
+  narrow, the floor (`yeah-type-scale-floor`, 0.8) while it is tiny,
+  and never below `yeah-type-scale-minimum-height` (10pt), so a small
+  window reads smaller, never microscopic.  The measure is the frame's
+  pixel grid read at the base type — the scale cannot move its own
+  answer — and the type climbs back when the window grows.  Only the
+  Android build on a graphic display applies it; a desktop frame keeps
+  the person's type.
 - `yeah-product-compose-on-open` — when non-nil (default), a session
   with no person message yet opens the composer first: the input is the
   first thing on the screen, not something to guess at.  A resumed
