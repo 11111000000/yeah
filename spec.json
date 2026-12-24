@@ -13492,6 +13492,32 @@
       "catches": null,
       "control_twin": null,
       "waiver": null
+    },
+    {
+      "id": "the-question-is-a-visitor-not-a-resident",
+      "text": "the approval question appears in a temporary bottom window of its own -- a visitor that carries the yeah-question parameter -- the layout under it stays the person's, every answer takes one line of stage of its own, and the window goes away the moment the last answer leaves, so the screen never changes hands",
+      "scope": [
+        "lib/yeah-layout.el", "lib/yeah-approval-ui.el",
+        "tests/unit/test-yeah-approval-ui.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-approval-ui.el"
+        }
+      ],
+      "falsifier": "the question replaces the main window, the window survives the last answer, or the answers sit glued on one line",
+      "register": "fact",
+      "control": "sed -i \"s/(yeah-layout-show-question buffer t)/(yeah-layout-show buffer t)/\" lib/yeah-approval-ui.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
     }
   ],
   "claim_budget": 80

@@ -1,0 +1,26 @@
+{
+  "id": "i230",
+  "title": "the approval question is a visitor, not a resident",
+  "intent": "The owner answered a permission question on the phone and the question had replaced the whole screen: the approval view rode the main-window road (yeah-layout-show), and the layout the person was reading -- the journal -- vanished behind it. The same walk read the answers as buttons glued to each other: five answers on one line, each a bare link, with no line of its own and no stage of its own. This wave gives the question its own road in the layout: yeah-layout-show-question displays the view in a temporary bottom side window that carries the yeah-question parameter -- the way a scratch window appears -- the journal and the composer stay exactly where the person left them, and yeah-layout-hide-question deletes the window the moment the last answer leaves, so the screen never changes hands. The answers take one line of stage each -- a row of answers on a phone is a row of mis-taps -- and the decide captures its buffer before the window dies: deleting the selected window moves the selection, and the selection carries the current buffer with it, so a kill of the buffer that is current after the move kills the person's scratch, not the question.",
+  "touches": [
+    "lib/yeah-layout.el",
+    "lib/yeah-approval-ui.el",
+    "tests/unit/test-yeah-approval-ui.el",
+    "spec.json",
+    "waves/wave-i230.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-approval-ui.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev parens"
+  ],
+  "claims": [
+    "the-question-is-a-visitor-not-a-resident"
+  ],
+  "objection": "The first objection: a second display road in the layout is a second behavior. The answer: the question is not a resident surface -- the journal and the composer are the residents, the question is a visitor that owns a window for its lifetime, and the parameter (yeah-question) is the whole contract between the layout and the view; the main-window road stays for the surfaces that live there. The second objection: the window deletion may change the current buffer, and the kill after it killed the wrong buffer -- the walk would have lost the scratch. The answer: the decide captures its buffer before the window dies, and the test pins the kill by name.",
+  "refuted_by": "the question replaces the main window, the window survives the last answer, the answer buttons sit glued on one line, or the kill after the window death lands on a foreign buffer",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "Measurements (2026-12-24, worktree feat/approval-window). The approval-ui file answers 9 of 9, the whole unit suite 946 of 946; byte-compile-all is clean and parens 95 of 95. The control bit: the show road sed'ed back to yeah-layout-show left the visitor test red, and the tree restored green after the bite. The map answers green; one full-run flap of the wave allocator (the known §17.1 item 11) answered red once and resolved on the follow-up run."
+}
