@@ -1,0 +1,29 @@
+{
+  "id": "wave-i225",
+  "title": "the journal speaks with semantic markers, not Org stars",
+  "intent": "The journal is a conversation with machinery, not an Org document, and its outline levels are semantic: the person, Yeah, and the machinery of the run.  The walk through the reference configs (pro, lispm, NANO, org-modern, Magit) showed the same split, and the owner asked for the semantic markers as wave A of the presentation plan.  The stars stay in the buffer text -- outline navigation, folding and copying keep working -- and only the display changes: » for the person, ● for Yeah, ▸ for machinery, one column of indent per level.  A display that cannot be trusted to draw a glyph, and the Android build always, keeps the literal stars; `yeah-presentation-markers' nil keeps them everywhere, so a person with their own decoration turns the layer off in one setting.  The new module `yeah-presentation' owns the paint, the journal owns the truth, and the new public `yeah-faces-glyph' is the one place that decides whether a display can be trusted with a non-ASCII decoration.",
+  "touches": [
+    "lib/yeah-faces.el",
+    "lib/yeah-journal.el",
+    "lib/yeah-presentation.el",
+    "tests/unit/test-yeah-presentation.el",
+    "docs/MODULES.md",
+    "docs/UI-VIEWS.md",
+    "waves/wave-i225.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-presentation.el",
+    "./scripts/dev ert tests/unit/test-yeah-journal.el tests/unit/test-yeah-faces.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev parens",
+    "tests/pixel/check-interface-is-seen.sh",
+    "./scripts/dev gate-fast",
+    "./scripts/dev map"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: a marker that changes the buffer text would break the outline the journal folds with.  The answer: the marker rides the `display' text property, the unit suite walks `outline-next-heading' over rendered headings and asserts the buffer still reads `* Yeah', and the navigation test fails the moment paint leaks into text.  The second objection: the phone walk of 2026-12-23 and the splash walk of 2026-12-24 saw the Android build draw glyphless boxes for glyphs `char-displayable-p' claims.  The answer: `yeah-faces-glyph' does not trust the Android build at all, and the Android unit test keeps the stars there; every fallback is the star itself, never an invented ASCII decoration.  The third objection: a check that cannot fail is a comment.  The answer: the suite breaks the display stub, the Android stub, the marker table and the outline walk, and each broken version fails a real assertion.",
+  "refuted_by": "a heading's buffer text changes with the marker, or `outline-next-heading' skips a marked heading, or the Android build draws the glyphless box, or `yeah-presentation-markers' nil still shows a marker",
+  "note": "Measurements (2026-12-24).  The presentation unit suite: 10 of 10 green.  The journal suite: 40 of 40 green.  The faces suite: 19 of 19 green.  `scripts/dev byte-compile-all': exit 0, clean.  `scripts/dev parens': 95 files checked, 0 unbalanced.  The pixel check, under Xvfb with `xterm -fa Monospace': the interface is on the screen, 725 colours, 18108 pixels between the journal and the approval view; it ran outside the sandbox because the sandbox refuses the server socket of the frame server (the same blocked tooling the faces wave i224 recorded).  The glyph defaults are chosen by measured font coverage, not by taste: `fc-match monospace:charset=23FA' answers Noto Color Emoji (an emoji font, not a text glyph), so the assistant marker is ● (U+25CF); » (U+00BB) and ▸ (U+25B8) are answered by DejaVu Sans Mono.  The method run and the map are recorded in the merge note of this wave.",
+  "made_by": "codex"
+}

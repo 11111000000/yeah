@@ -25,6 +25,7 @@
 (require 'yeah-compose)
 (require 'yeah-faces)
 (require 'yeah-layout)
+(require 'yeah-presentation)
 (require 'yeah-mode-line)
 (require 'yeah-markdown)
 (require 'yeah-sidebar)
@@ -153,13 +154,28 @@ converted, so what is shown is what the record says."
         ((< duration-ms 1000) (format "%dms" duration-ms))
         (t (format "%.1fs" (/ duration-ms 1000.0)))))
 
+(defun yeah-journal--outline-stars (level face kind &optional machine)
+  "Return the outline stars of a heading at LEVEL with FACE.
+KIND names the semantic kind of the heading: the presentation layer
+may replace the stars on the display with a semantic marker, while
+the text keeps the stars the outline needs.  MACHINE marks the
+heading as part of the machinery of the run."
+  (let ((stars (make-string level ?*)))
+    (put-text-property 0 (length stars) 'face face stars)
+    (when machine
+      (put-text-property 0 (length stars) 'yeah-journal-machine t stars))
+    (let ((marker (yeah-presentation-marker kind level)))
+      (when marker
+        (put-text-property 0 (length stars) 'display marker stars)))
+    stars))
+
 (defun yeah-journal--heading-line (level face kind label &optional clock)
   "Return an outline heading at LEVEL for a journal block.
 FACE colors the outline stars, KIND carries the semantic icon and face,
 LABEL is the heading text, and CLOCK is the record's own clock, shown
 dimmed.  The text stays readable without an icon package: the label is
 the fallback of `yeah-faces-label'."
-  (concat (propertize (make-string level ?*) 'face face)
+  (concat (yeah-journal--outline-stars level face kind)
           " "
           (yeah-faces-label kind label)
           (when (and clock (not (string-empty-p clock)))
@@ -200,9 +216,8 @@ in the chat view (`TAB' shows them)."
          (duration (yeah-journal--duration (plist-get tool :duration-ms)))
          (prefix (make-string (1+ level) ?\s))
          (heading (concat
-                   (propertize (make-string level ?*)
-                               'face 'yeah-faces-tool-name
-                               'yeah-journal-machine t)
+                   (yeah-journal--outline-stars
+                    level 'yeah-faces-tool-name 'tool t)
                    " "
                    (yeah-faces-label 'tool name)
                    "  "
@@ -254,8 +269,8 @@ what the truth is."
                        prefix resource
                        (if args (format "\n%sArguments: %S" prefix args) ""))))
     (concat
-     (propertize (make-string level ?*) 'face 'yeah-faces-pending
-                 'yeah-journal-machine t)
+     (yeah-journal--outline-stars
+      level 'yeah-faces-pending 'approval t)
      " "
      (yeah-faces-label 'pending "Approval")
      "\n"
@@ -273,7 +288,7 @@ what the truth is."
                       (yeah-journal--render-tool child 2))
                     "\n")))
     (concat
-     (propertize "*" 'face 'yeah-faces-metadata 'yeah-journal-machine t)
+     (yeah-journal--outline-stars 1 'yeah-faces-metadata 'activity t)
      " "
      (yeah-faces-label 'metadata "Activity")
      (if (equal text "") "" (concat "\n" text)))))

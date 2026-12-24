@@ -226,6 +226,22 @@ The predicate is a function -- not an inline call -- so a check can
 stub the build the way it stubs the visibility of a frame."
   (featurep 'android))
 
+(defun yeah-faces-glyph (glyph &optional fallback)
+  "Return GLYPH when the display can be trusted to draw it.
+Otherwise return FALLBACK, or nil when FALLBACK is absent.  The
+Android build is not trusted in any mode: its font fallback answers
+`char-displayable-p' for glyphs it draws as empty boxes (the walks
+of 2026-12-23 and 2026-12-24), so chrome asks the build first and
+keeps the text it was given.  A nil or empty GLYPH answers FALLBACK:
+decoration is an addition, never a replacement of the text."
+  (if (and (stringp glyph)
+           (not (string-empty-p glyph))
+           (not (yeah-faces--android-build-p))
+           (fboundp 'char-displayable-p)
+           (char-displayable-p (string-to-char glyph)))
+      glyph
+    fallback))
+
 (defun yeah-faces--icon (kind override face)
   "Return an icon for KIND with FACE, or nil when it is unavailable.
 OVERRIDE is a literal icon string, `never', or nil for the default icon."
