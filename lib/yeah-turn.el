@@ -1489,6 +1489,15 @@ another shape may write, and a repeat of it stays a new question."
        (let ((args (plist-get slot :args)))
          (and (listp args) (stringp (car args)) (car args)))))
 
+(defconst yeah-turn--read-only-kinds
+  '("read" "search" "fetch")
+  "The kinds of a tool that cannot change the world.
+A tool of another kind may write, and the narration nudge names a tool: a
+nudge that asks the model to write is a write.  The live run of 2026-12-01
+was nudged to call the tool of the edit in a task of reading, and the model
+spent eight minutes on the defect it had found and edited the repository of
+the person.")
+
 (defun yeah-turn--note-settled-call (turn slot)
   "Note in TURN the settled call of SLOT.
 A call of a writing kind and a bash command that is not a reading
@@ -3061,6 +3070,11 @@ REASON is the failure of the summary request, as the journal keeps it."
     (when (eq (yeah-turn-state turn) 'compacting)
       (yeah-turn--continue-batch turn))))
 
+(defconst yeah-turn--task-heading-limit 2000
+  "How many characters of the question of the run the heading carries.
+A question of a person is short; the limit is the guard against a prompt
+that carries a file in it.")
+
 (defun yeah-turn--compact-now (turn transport)
   "Compact the session of TURN, on TRANSPORT, and continue the run when it is done.
 The summary is asked again when the provider dropped the request: a request
@@ -4064,11 +4078,6 @@ takes it for a result ends without the effect and looks done."
   (and (stringp answer)
        (string-blank-p answer)))
 
-(defconst yeah-turn--task-heading-limit 2000
-  "How many characters of the question of the run the heading carries.
-A question of a person is short; the limit is the guard against a prompt
-that carries a file in it.")
-
 (defun yeah-turn--task-heading (turn)
   "Return the heading that pins the question TURN answers, or nil.
 The heading is not part of the window of the run: the work of the run
@@ -4164,6 +4173,10 @@ eighteen minutes, and the model could not tell where the work stood."
                "\n")
               "\n"))))
 
+(defconst yeah-turn--path-regexp
+  "\\(?:[A-Za-z0-9_.-]+/\\)?[A-Za-z0-9_.-]+\\.[A-Za-z0-9_]+\\b"
+  "Regexp matching a file name in an answer of the model.")
+
 (defun yeah-turn--artifact-text (turn)
   "Return, for TURN, the text that names the files this run changed.
 The state of the work holds the results of the last calls; the results
@@ -4185,10 +4198,6 @@ because no message it read carried them back."
       (format "The run changed these files: %s.\n\n"
               (mapconcat #'identity (nreverse paths) ", ")))))
 
-(defconst yeah-turn--path-regexp
-  "\\(?:[A-Za-z0-9_.-]+/\\)?[A-Za-z0-9_.-]+\\.[A-Za-z0-9_]+\\b"
-  "Regexp matching a file name in an answer of the model.")
-
 (defun yeah-turn--answer-path (answer)
   "Return the file name the model names in ANSWER, or nil.
 Used to name the exact call a narration nudge should ask for."
@@ -4196,15 +4205,6 @@ Used to name the exact call a narration nudge should ask for."
        (let ((case-fold-search nil))
          (when (string-match yeah-turn--path-regexp answer)
            (match-string 0 answer)))))
-
-(defconst yeah-turn--read-only-kinds
-  '("read" "search" "fetch")
-  "The kinds of a tool that cannot change the world.
-A tool of another kind may write, and the narration nudge names a tool: a
-nudge that asks the model to write is a write.  The live run of 2026-12-01
-was nudged to call the tool of the edit in a task of reading, and the model
-spent eight minutes on the defect it had found and edited the repository of
-the person.")
 
 (defun yeah-turn--unused-path-tool (turn)
   "Return the first uncalled tool of TURN with a path argument, or nil.
