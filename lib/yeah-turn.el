@@ -931,13 +931,46 @@ the run ended and what it cost, without summing records by hand."
                    (list (format "yeah-turn: cannot read the name of a tool: %S"
                                  tool))))))
 
-(defun yeah-turn--resource (args)
-  "Return the resource of ARGS as the rules of the permission system match it.
-The resource is the first argument of ARGS when that argument names a thing,
-and the printed arguments otherwise.  The rules match `read' on a file by
-the path and not by a printed list of arguments."
-  (or (and (listp args) (stringp (car args)) (car args))
-      (format "%S" args)))
+(defun yeah-turn--outside-directory-p (directory)
+  "Return non-nil when DIRECTORY names a place outside the project.
+A nil or empty DIRECTORY names no place: the call runs where the session
+runs, and that place is the project."
+  (and (stringp directory)
+       (not (string-empty-p directory))
+       (not (file-in-directory-p (expand-file-name directory)
+                                 (yeah-perm--project-root)))))
+
+(defun yeah-turn--resource (name args)
+  "Return the resource of a call of NAME with ARGS as the rules match it.
+The resource is the thing a rule is about, and a grant remembers the
+thing and not the words of one call:
+
+  * a call that names a path is about that file, and the resource is
+    the path: the rules match a read or an edit by the file;
+  * a call that names a directory outside the project is about what its
+    tool touches at that place, and the resource is the name the tool
+    declares and the directory;
+  * every other call is about what its tool says it touches, and the
+    resource is the name the tool declares: the shell it runs in, the
+    repository it writes into;
+  * a tool that declares no resource keeps the oldest meaning: the first
+    argument when it is a string, the printed arguments otherwise.
+
+The phone walk of 2026-12-24: the answer `always' for Bash was written
+on the text of one command -- the first argument of `bash' is the
+command -- and the next command was another resource and asked again."
+  (let* ((named (yeah-tools-named-args name args))
+         (path (plist-get named :path))
+         (directory (plist-get named :directory))
+         (declared (yeah-tools-resource (yeah-tools-get name))))
+    (cond
+     ((and (stringp path) (not (string-empty-p path))) path)
+     ((not declared)
+      (or (and (listp args) (stringp (car args)) (car args))
+          (format "%S" args)))
+     ((yeah-turn--outside-directory-p directory)
+      (concat declared ":" (file-name-as-directory (expand-file-name directory))))
+     (t declared))))
 
 (defvar yeah-turn--failing nil
   "Non-nil while a turn records a failure.
@@ -1259,7 +1292,7 @@ ANSWERER is whose answer the decision of the slot carries."
          (named-args (yeah-tools-named-args name args))
          (resource (if (equal name "finish")
                        "the run"
-                     (yeah-turn--resource args)))
+                     (yeah-turn--resource name args)))
          (tool-call-id (format "%s-call-%d" (yeah-turn-id turn)
                                (+ (yeah-turn-calls turn) index 1)))
          (request-event-id
@@ -1329,7 +1362,13 @@ ANSWERER answers the question of the slot when it is asked."
                   :resource (plist-get slot :resource)
                   :effect "allow"
                   :scope scope
-                  :reason (plist-get decision :reason)))
+                  ;; DETAIL is the reason the decision names; the
+                  ;; decision here is the positional list of
+                  ;; `yeah-turn--decide', and a plist lookup in it
+                  ;; found nothing -- the record said that the rules
+                  ;; allowed and never said which rule (the walk of
+                  ;; 2026-12-24).
+                  :reason detail))
       (plist-put slot :refused nil)
       (plist-put slot :deferred nil))
      (t

@@ -81,6 +81,8 @@ it to the head of the queue."
           (should (eq (plist-get (car yeah-approval-ui--current) :request)
                       (plist-get second :request))))
       (setq yeah-approval-ui--current nil)
+      ;; the picker is a visitor: its window goes away with the test
+      (yeah-layout-hide-question)
       (when (buffer-live-p buffer)
         (kill-buffer buffer)))))
 
