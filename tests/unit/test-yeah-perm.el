@@ -313,6 +313,49 @@ risk is named too, because a risk that is not known changes the world."
                                (yeah-perm--read-rules-file file))))))))
       (yeah-perm-rules-reset-for-test))))
 
+(ert-deftest yeah-perm-rules-retract-takes-from-the-one-carrier-named ()
+  "ORIGIN narrows the retract to the one carrier it names.
+The grant of the project and the grant of the user of one action are
+two grants: the ledger shows them as two rows, and a row takes back
+its own grant and no other.  The first version knew every carrier or
+none."
+  (let ((home (yeah-perm-test--temp-directory "yeah-perm-home"))
+        (project (yeah-perm-test--temp-directory "yeah-perm-project"))
+        (yeah-perm-config-home nil))
+    (unwind-protect
+        (cl-letf (((symbol-function 'yeah-perm--project-rules-file)
+                   (lambda () (expand-file-name ".yeah/rules.json" project))))
+          (let ((yeah-perm-config-home home))
+            (yeah-perm-rules-reset-for-test)
+            (yeah-perm-rule-store
+             (yeah-perm-rule-make "bash" "shell" 'allow :global))
+            (yeah-perm-rule-store
+             (yeah-perm-rule-make "bash" "shell" 'allow :project))
+            (yeah-perm-rules-add (yeah-perm-rule-make "bash" "shell" 'allow))
+            ;; the row of the project takes back the grant of the project
+            (let ((retracted (yeah-perm-rules-retract "bash" "shell" "project")))
+              (should (equal '("project")
+                             (mapcar (lambda (grant) (plist-get grant :origin))
+                                     retracted))))
+            (should (equal '("global" "process")
+                           (mapcar (lambda (grant) (plist-get grant :origin))
+                                   (yeah-perm-grants))))
+            ;; the row of the memory of this Emacs takes back its own
+            (yeah-perm-rules-retract "bash" "shell" "process")
+            (should (equal '("global")
+                           (mapcar (lambda (grant) (plist-get grant :origin))
+                                   (yeah-perm-grants))))
+            ;; an origin no carrier answers to is refused by name
+            (let ((err nil))
+              (condition-case e
+                  (yeah-perm-rules-retract "bash" "shell" "elsewhere")
+                (user-error (setq err e)))
+              (should err)
+              (should (string-match-p "yeah-perm-rules-retract: ORIGIN"
+                                      (error-message-string err))))
+            (should (= 1 (length (yeah-perm-grants))))))
+      (yeah-perm-rules-reset-for-test))))
+
 (ert-deftest yeah-perm-grants-count-follows-the-rules ()
   "The count of the grants follows the rules and the retract drops it."
   (let ((home (yeah-perm-test--temp-directory "yeah-perm-home"))
