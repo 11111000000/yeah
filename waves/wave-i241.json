@@ -1,0 +1,32 @@
+{
+  "id": "i241",
+  "title": "the revision of the grant waves: the printer that cuts while it prints, the job ledger that forgets, the child on the one road of processes, and the controls that bite",
+  "intent": "The owner said go on the revision of the waves the flash sub-agents made (the check-point of 2026-12-24). This wave is the revision itself. The print of the living evaluation (`yeah-eval--print') cuts at the limit while it prints: the first version built the whole printed value in the memory of the person's Emacs only to throw it away (measured: 302076 characters of strings for an answer of a thousand), answered a circle of two with the lie (1 2 1 2 . #2), and failed a value nested deep with the raw error of the printer; now the print runs with `print-circle' and the answer says it was cut. The whatever-value fix: the last value is the answer whatever symbol it is -- the first version told \"no forms\" of the symbol it used as its own marker. The job ledger of the process road forgot nothing: every call of bash kept its settled job forever (256 KB a call); now the ledger keeps the last 32 and forgets the rest by name. The child evaluation rides the one road of processes (`yeah-process--run'): the first version spun `accept-process-output' up to 120 seconds against the rule of the kernel, executed only the first form of a batch --eval, and lost the printed value. The composer of @-mentions no longer dies with a broken project backend above the directory: a backend that cannot answer hands the question to the plain files of the directory. The approval view names the arguments behind `d' (the contract of i230), and the test of the interaction follows it. And the two weak controls the check-point named are made to bite: the control of the answer buttons deletes the mouse-3 binding where it now lives (lib/yeah-faces.el), and the control of the child timeout names the message of the job road (lib/yeah-process.el) -- both proven by applying them to a copy and watching the verifier fail. spec.json changes only in the control and scope of these two claims of the session's own waves (i223, i234); the owner reviews the diff.",
+  "touches": [
+    "lib/yeah-eval.el",
+    "lib/yeah-eval-child.el",
+    "lib/yeah-process.el",
+    "lib/yeah-ui.el",
+    "lib/yeah-compose.el",
+    "tests/unit/test-yeah-eval.el",
+    "tests/unit/test-yeah-eval-child.el",
+    "tests/unit/test-yeah-process.el",
+    "tests/unit/test-yeah-interaction.el",
+    "spec.json",
+    "waves/wave-i241.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-eval.el tests/unit/test-yeah-eval-child.el tests/unit/test-yeah-process.el tests/unit/test-yeah-interaction.el tests/unit/test-yeah-compose.el tests/unit/test-yeah-approval-ui.el tests/unit/test-yeah-grants-ui.el tests/unit/test-yeah-perm.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev parens"
+  ],
+  "claims": [
+    "the-child-evaluation-is-the-standing-road",
+    "the-answer-buttons-answer-every-pointer"
+  ],
+  "objection": "The first objection: the revision touches spec.json, a protected path. The answer: the change is two control strings and one scope of the session's own claims, both now proven to bite, and the diff goes to the owner's review before any merge. The second objection: the full gate is red in this worktree. The answer: 29 refuted claims are evidence bound by earlier runs inside the sandbox that forbids loopback sockets (main reads unknown with the same environment; the full ERT escalated answers 994 of 994); the minimal protocol of the owner of 2026-12-24 keeps the long checks for the joint verification.",
+  "refuted_by": "the print builds the printed giant as a string, a circle prints as a lie, a deep value fails the tool, the last value of a marker symbol is reported as no forms, the job ledger grows without bound, the child spins the event loop or runs on a second road, the composer dies with a broken project backend, or the two controls still do not bite",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "Measurements (2026-12-24, worktree /tmp/yeah-grants, branch feat/grants-ledger at 47b1820 + this wave). Full ERT escalated: 994 of 994 (0 unexpected). byte-compile-all clean. parens 98 of 98. The controls: applied to a copy, the timeout test fails (1 of 8) and the pointer tests fail (2 of 14). Environment facts: /tmp/.git is an empty read-only directory the sandbox materializes, project-current reads it as a Git repository and project-files answers 128 -- the composer fix degrades instead of dying. main moved twice during the session (89fae42, 9470014, 5069588); the merge waits for the owner's revision."
+}
