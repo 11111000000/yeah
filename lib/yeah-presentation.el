@@ -1,0 +1,88 @@
+;;; yeah-presentation.el --- semantic display markers -*- lexical-binding: t; -*-
+;;
+;; Copyright (C) 2026  Petr Kosov
+;;
+;; This file is part of Yeah.
+;;
+;; Yeah is free software: you can redistribute it and/or modify
+;; it under the terms of the Apache License, Version 2.0.
+
+;;; Commentary:
+;;
+;; The presentation layer of Yeah interfaces: what a heading looks
+;; like on the screen, never what it says.  A marker rides the
+;; `display' text property, so the outline stars stay in the buffer,
+;; folding and navigation keep working, and a display that cannot be
+;; trusted to draw a glyph falls back to the stars themselves.
+;;
+;; The journal is a conversation with machinery, not an Org document:
+;; speakers and machinery are semantic levels, and the markers say
+;; which is which.  A nil `yeah-presentation-markers' returns the
+;; journal to the literal outline stars, byte for byte.
+
+;;; Code:
+
+(require 'yeah-faces)
+
+(defgroup yeah-presentation nil
+  "Display-only presentation of Yeah interfaces."
+  :group 'yeah)
+
+(defcustom yeah-presentation-markers t
+  "When Yeah replaces outline stars with semantic markers.
+The markers are display-only: the stars stay in the buffer text, so
+outline navigation and folding keep working, and every fallback is
+the star itself.  Set this to nil to keep the literal Org-style
+stars -- for example, when a person's own mode already decorates
+the journal."
+  :type 'boolean
+  :group 'yeah-presentation)
+
+(defcustom yeah-presentation-user-marker "»"
+  "Marker drawn for the person's messages in place of outline stars.
+The marker must be a glyph a display can be trusted to draw; when it
+cannot, or the value is empty, the stars stay."
+  :type 'string
+  :group 'yeah-presentation)
+
+(defcustom yeah-presentation-assistant-marker "●"
+  "Marker drawn for Yeah's replies in place of outline stars."
+  :type 'string
+  :group 'yeah-presentation)
+
+(defcustom yeah-presentation-machine-marker "▸"
+  "Marker drawn for the machinery of a run: tools, approvals, events.
+Deeper outline levels indent the marker one column per level, so the
+depth the stars counted stays readable."
+  :type 'string
+  :group 'yeah-presentation)
+
+(defun yeah-presentation--speaker-marker (kind)
+  "Return the speaker marker of KIND, or nil for machinery."
+  (pcase kind
+    ('user yeah-presentation-user-marker)
+    ('assistant yeah-presentation-assistant-marker)
+    (_ nil)))
+
+(defun yeah-presentation-marker (kind level)
+  "Return display text for the outline stars of a heading, or nil.
+KIND is the semantic kind of the heading (`user', `assistant' or any
+machinery kind such as `tool'); LEVEL is the outline level of its
+stars.  The answer rides the `display' property on the stars: the
+text keeps the stars, so outline navigation, folding and copying
+keep working.  A nil answer keeps the stars as they are -- the
+feature is off, the marker is empty, or the display cannot be
+trusted to draw the glyph (the Android build is never trusted; see
+the faces policy of `yeah-faces-glyph')."
+  (when yeah-presentation-markers
+    (let* ((speaker (yeah-presentation--speaker-marker kind))
+           (glyph (yeah-faces-glyph
+                   (or speaker yeah-presentation-machine-marker))))
+      (cond
+       ((not glyph) nil)
+       (speaker glyph)
+       ((<= level 1) glyph)
+       (t (concat (make-string (1- level) ?\s) glyph))))))
+
+(provide 'yeah-presentation)
+;;; yeah-presentation.el ends here

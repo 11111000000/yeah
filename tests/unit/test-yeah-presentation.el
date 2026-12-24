@@ -1,0 +1,146 @@
+;;; test-yeah-presentation.el --- ERT tests for yeah-presentation -*- lexical-binding: t; no-byte-compile: t -*-
+;;
+;; Copyright (C) 2026  Petr Kosov
+;;
+;; Part of Yeah.
+
+;;; Code:
+
+(require 'ert)
+(require 'cl-lib)
+(require 'yeah-faces)
+(require 'yeah-journal)
+(require 'yeah-presentation)
+(require 'outline)
+
+(defmacro yeah-presentation-test--with-display (displayable &rest body)
+  "Run BODY with a display whose `char-displayable-p' answers DISPLAYABLE."
+  (declare (indent 1))
+  `(cl-letf (((symbol-function 'yeah-faces--android-build-p) (lambda () nil))
+             ((symbol-function 'char-displayable-p) (lambda (_glyph) ,displayable)))
+     ,@body))
+
+(defmacro yeah-presentation-test--on-android (&rest body)
+  "Run BODY as the Android build, which is never trusted for glyphs."
+  (declare (indent 0))
+  `(cl-letf (((symbol-function 'yeah-faces--android-build-p) (lambda () t))
+             ((symbol-function 'char-displayable-p) (lambda (_glyph) t)))
+     ,@body))
+
+(ert-deftest yeah-presentation-markers-default-to-on ()
+  "Markers are on by default and have a Customize type."
+  (should (eq (default-value 'yeah-presentation-markers) t))
+  (should (get 'yeah-presentation-markers 'custom-type)))
+
+(ert-deftest yeah-presentation-marker-off-is-the-identity ()
+  "A nil setting returns nil: the stars stay the stars, byte for byte."
+  (let ((yeah-presentation-markers nil))
+    (should-not (yeah-presentation-marker 'user 1))
+    (should-not (yeah-presentation-marker 'assistant 1))
+    (should-not (yeah-presentation-marker 'tool 2))))
+
+(ert-deftest yeah-presentation-marker-names-the-speakers ()
+  "Speakers carry their own markers; machinery carries the machine marker."
+  (yeah-presentation-test--with-display t
+    (should (equal "»" (yeah-presentation-marker 'user 1)))
+    (should (equal "●" (yeah-presentation-marker 'assistant 1)))
+    (should (equal "▸" (yeah-presentation-marker 'tool 1)))
+    (should (equal "▸" (yeah-presentation-marker 'reasoning 1)))))
+
+(ert-deftest yeah-presentation-marker-keeps-the-level-readable ()
+  "A machinery heading one level deeper indents its marker one column,
+so the depth the stars counted is not lost to the paint."
+  (yeah-presentation-test--with-display t
+    (should (equal "▸" (yeah-presentation-marker 'tool 1)))
+    (should (equal " ▸" (yeah-presentation-marker 'tool 2)))
+    (should (equal "  ▸" (yeah-presentation-marker 'tool 3)))))
+
+(ert-deftest yeah-presentation-marker-falls-back-to-stars-when-undrawable ()
+  "A display that cannot draw the glyph keeps the literal stars."
+  (yeah-presentation-test--with-display nil
+    (should-not (yeah-presentation-marker 'user 1))
+    (should-not (yeah-presentation-marker 'tool 2))))
+
+(ert-deftest yeah-presentation-marker-stays-stars-on-the-android-build ()
+  "The Android build is not trusted to say what it can draw: the walks
+of 2026-12-23 and 2026-12-24 saw glyphless boxes, so the stars stay."
+  (yeah-presentation-test--on-android
+    (should-not (yeah-presentation-marker 'user 1))
+    (should-not (yeah-presentation-marker 'assistant 1))
+    (should-not (yeah-presentation-marker 'tool 2))))
+
+(ert-deftest yeah-presentation-marker-allows-a-personal-glyph ()
+  "A person may choose their own marker; an empty choice is the stars."
+  (yeah-presentation-test--with-display t
+    (let ((yeah-presentation-user-marker "λ"))
+      (should (equal "λ" (yeah-presentation-marker 'user 1))))
+    (let ((yeah-presentation-user-marker ""))
+      (should-not (yeah-presentation-marker 'user 1)))))
+
+(ert-deftest yeah-presentation-heading-keeps-the-text ()
+  "The marker is paint, not text: the heading without properties is the
+heading of the stars, and only the display property speaks the marker."
+  (yeah-presentation-test--with-display t
+    (let* ((plain (let ((yeah-presentation-markers nil))
+                    (yeah-journal--heading-line
+                     1 'default 'user "User" "14:32")))
+           (marked (let ((yeah-presentation-markers t))
+                     (yeah-journal--heading-line
+                      1 'default 'user "User" "14:32"))))
+      (should (equal "* User 14:32" (substring-no-properties plain)))
+      (should (equal (substring-no-properties plain)
+                     (substring-no-properties marked)))
+      (should (equal "»" (get-text-property 0 'display marked)))
+      (should-not (get-text-property 0 'display plain)))))
+
+(ert-deftest yeah-presentation-marker-keeps-outline-navigation ()
+  "The stars stay in the buffer, so outline navigation and folding keep
+working exactly as they did before the paint."
+  (yeah-presentation-test--with-display t
+    (let* ((user (yeah-journal--heading-line
+                  1 'default 'user "User"))
+           (assistant (yeah-journal--heading-line
+                       1 'default 'assistant "Yeah")))
+      (with-temp-buffer
+        (insert user "\n" assistant "\n")
+        (outline-minor-mode 1)
+        (goto-char (point-min))
+        (should (outline-on-heading-p t))
+        (should (equal "»" (get-text-property (point) 'display)))
+        (outline-next-heading)
+        (should (looking-at "\\* Yeah"))
+        (should (equal "●" (get-text-property (point) 'display)))))))
+
+(ert-deftest yeah-presentation-marker-marks-the-machinery ()
+  "Tool, approval and activity headings carry the machine marker and the
+machine property; their text keeps the stars the outline needs."
+  (yeah-presentation-test--with-display t
+    (let* ((tool (yeah-journal--render-tool
+                  (list :tool "read" :state "done" :result "ok")))
+           (approval (yeah-journal--render-approval
+                      (list :action "read" :resource "/tmp/example"
+                            :state "pending")))
+           (activity (yeah-journal--render-activity
+                      (list :children nil))))
+      (dolist (text (list tool approval activity))
+        (should (get-text-property 0 'yeah-journal-machine text)))
+      (should (equal " ▸" (get-text-property 0 'display tool)))
+      (should (equal " ▸" (get-text-property 0 'display approval)))
+      (should (equal "▸" (get-text-property 0 'display activity)))
+      (should (string-prefix-p "** read" (substring-no-properties tool)))
+      (should (string-prefix-p "** Approval"
+                               (substring-no-properties approval)))
+      (should (string-prefix-p "* Activity"
+                               (substring-no-properties activity)))
+      (let ((yeah-presentation-markers nil))
+        (dolist (text (list (yeah-journal--render-tool
+                             (list :tool "read" :state "done"
+                                   :result "ok"))
+                            (yeah-journal--render-approval
+                             (list :action "read" :state "pending"))
+                            (yeah-journal--render-activity
+                             (list :children nil))))
+          (should-not (get-text-property 0 'display text)))))))
+
+(provide 'test-yeah-presentation)
+;;; test-yeah-presentation.el ends here

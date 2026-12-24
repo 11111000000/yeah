@@ -47,14 +47,23 @@ polls -- it refreshes on demand and on the note an open journal leaves.
 
 ## Record → block
 
+The transcript is a conversation with machinery, not an Org document:
+the outline stars stay in the buffer text (folding and navigation
+keep working), but on the display the presentation layer
+(`lib/yeah-presentation.el`) draws semantic markers instead — `»`
+for the person, `●` for Yeah, `▸` for the machinery of the run, one
+column of indent per outline level.  A display that cannot be trusted
+to draw a glyph, and the Android build always, keeps the literal
+stars; `yeah-presentation-markers` nil keeps them everywhere.
+
 | Journal record | Block kind | Chat view |
 |---|---|---|
-| user-message | `:user` | `* User` + text |
-| assistant-message | `:assistant` | `* Yeah` + text |
-| reasoning | `:reasoning` | `* Reasoning` + text |
-| tool-request / tool-end | `:tool` in `:activity` | tool line with state |
-| permission-request / decision | `:approval` | `* Approval` |
-| finish | `:finish` | `* Finished` + summary |
+| user-message | `:user` | `» User` + text |
+| assistant-message | `:assistant` | `● Yeah` + text |
+| reasoning | `:reasoning` | ` ▸ Reasoning` + text |
+| tool-request / tool-end | `:tool` in `:activity` | ` ▸` tool line with state |
+| permission-request / decision | `:approval` | ` ▸ Approval` |
+| finish | `:finish` | `▸ Finished` + summary |
 | error / cancel / steering / nudge / retry / unfinished / compaction / pruning / spawn / child-end / input-withdrawn | own kind | their block |
 | input-queued, input-taken, input-recovered | `:bookkeeping` | `· prompt queued` etc. |
 | turn-start, turn-end | `:bookkeeping` | `· turn started` / `· turn completed` |
@@ -82,6 +91,10 @@ its type — so an unknown event is visible, not invisible.
   animated indicator and its elapsed time in the mode line; the
   indicator stops when the run stops.  It is a display, not a poll: no
   process is watched and no log is read.
+- `yeah-presentation-markers` — when non-nil (default), the journal
+  draws semantic markers (`»`, `●`, `▸`) in place of the outline stars;
+  the stars stay in the buffer text, and an undrawable glyph (or the
+  Android build) falls back to the stars themselves.
 - `yeah-product-compose-on-open` — when non-nil (default), a session
   with no person message yet opens the composer first: the input is the
   first thing on the screen, not something to guess at.  A resumed
