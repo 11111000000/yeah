@@ -381,6 +381,17 @@ What is genuinely open today, each with its evidence:
     of the phone (the path of the rules file or its state), the
     diagnosis rides with the tools wave, and a store that fails must
     leave a journal record instead of a minibuffer message.
+    Three more reports of the walk (2026-12-24 17:43 UTC): the answer
+    buttons of a choice form stand one under another on one background
+    and read as one block — the person asks for a visible distance
+    between the buttons and a border that survives the wrap of a row
+    (the port draws `:box' displaced, so the border must not rest on
+    it); the «настроить модель» button of the splash stands larger
+    than its neighbours and keeps standing out after the model is
+    configured; and the line that says the keys are not configured
+    keeps showing after they are — the splash knows the state
+    (`yeah-splash--key-present-p'), the line does not follow it.  The
+    waves of the phone carry the three.
 
 ### 17.2 The decisions of the owner
 
@@ -491,7 +502,9 @@ and a check that cannot fail is a comment:
    the action, the resource and the scope, the arguments and the
    diff answer a key of their own, the queue opens as a list the
    person picks from, and the waiting count blinks on a timer that
-   lives only while a question waits;
+   lives only while a question waits; the answer buttons keep a
+   visible boundary between neighbours — a line of the background of
+   the buffer and a border that survives the wrap of a row;
 3. the evaluation in the living Emacs behind one explicit grant
    (§17.1 item 18): the wildcards and the auto profile do not open
    it, the plan profile denies it, the grant lives in the ledger and
@@ -513,7 +526,10 @@ and a check that cannot fail is a comment:
    reads the kernel's count and raise roads, blinks while a question
    waits, and carries the state of the eval grant; the icons return
    to the plain stage of the owner's verdict of 2026-12-24, and the
-   check of the pills is rewritten with them;
+   check of the pills is rewritten with them; the splash answers the
+   same walk — the «настроить модель» button no longer stands above
+   its neighbours once the model is configured, and the line of the
+   missing key stops showing once the key is set;
 8. the guide of the contributor: the phone's own configuration, the
    edit of the payload, the clone of the kernel, the SSH key born on
    the phone, and the PR to the parent;
