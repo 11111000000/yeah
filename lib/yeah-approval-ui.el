@@ -71,7 +71,7 @@ The count of the queue is the number of answers the person still owes.")
   (when yeah-approval-ui--current
     (when-let* ((buffer (get-buffer "*Yeah Approval*"))
                 ((buffer-live-p buffer)))
-      (yeah-layout-show buffer t))))
+      (yeah-layout-show-question buffer t))))
 
 (defvar-local yeah-approval--decided nil
   "Non-nil after the current approval has been decided.")
@@ -166,19 +166,25 @@ is; anything else prints as it reads."
    (t (list (yeah-approval--one-line arguments)))))
 
 (defun yeah-approval--choice-line ()
-  "Return the line of buttons the view answers with.
+  "Return the block of buttons the view answers with.
 An answer without a command of its own stays a plain line, never a
-button that does nothing."
+button that does nothing.  One answer takes one line: a row of
+answers on a phone is a row of mis-taps, and a line of its own
+gives the finger a target the width of the question -- the walk of
+2026-12-24 read the row as buttons glued to each other, on both
+axes."
   (mapconcat
    (lambda (offer)
      (let ((command
             (cdr (assq (plist-get offer :answer)
                        yeah-approval--answer-commands))))
        (if (and command (fboundp command))
-           (yeah-approval--button (plist-get offer :label) command)
-         (yeah-approval--offer-line offer))))
+           (concat (yeah-approval--button
+                    (plist-get offer :label) command)
+                   "\n")
+         (concat (yeah-approval--offer-line offer) "\n"))))
    (yeah-approval--offers)
-   "  "))
+   ""))
 
 (defun yeah-approval--button (label command)
   "Return LABEL as one answer button running COMMAND.
@@ -188,12 +194,14 @@ and the keyboard keeps its road.  The press stays unbound: a swipe
 that begins on a button must not answer the question -- the phone
 scrolls the view to read the diff, and a swipe that fired on the press
 would grant what the person only meant to scroll past (the walk of
-2026-12-23)."
+2026-12-23).  The stage keeps a column of air on each side of the
+word: a button whose tap target is the whole stage is a button the
+finger cannot miss."
   (let ((map (make-sparse-keymap)))
     (define-key map "\r" command)
     (define-key map [mouse-1] command)
     (define-key map [mouse-3] command)
-    (propertize (concat "  " label "  ")
+    (propertize (concat "    " label "    ")
                 'face 'yeah-approval-button
                 'mouse-face 'highlight
                 'help-echo (format "%s -- click, tap or RET" label)
@@ -257,9 +265,18 @@ the answer `session' and is accepted as well."
     (setq yeah-approval--decided t)
     (when (functionp callback)
       (funcall callback reply))
-    (if yeah-approval-ui--current
-        (yeah-approval--show-question (current-buffer))
-      (kill-buffer (current-buffer)))))
+    (let ((dead (current-buffer)))
+      (if yeah-approval-ui--current
+          (yeah-approval--show-question (current-buffer))
+        ;; the question was a visitor: the window goes away the moment
+        ;; the last answer leaves, and the layout the person had
+        ;; returns.  The buffer is captured before the window dies:
+        ;; deleting the selected window moves the selection, and the
+        ;; selection carries the current buffer with it -- a kill of
+        ;; the buffer that is current after the move kills the person's
+        ;; scratch, not the question.
+        (yeah-layout-hide-question)
+        (kill-buffer dead)))))
 
 (defun yeah-approval-allow-once ()
   "Allow the current tool call once.
@@ -358,7 +375,7 @@ arrived."
               (and yeah-approval--request
                    (not yeah-approval--decided)))
       (yeah-approval--show-question buffer))
-    (yeah-layout-show buffer t)
+    (yeah-layout-show-question buffer t)
     buffer))
 
 (defun yeah-approval--show-question (buffer &optional note)

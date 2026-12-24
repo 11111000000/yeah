@@ -140,5 +140,61 @@ spare the body and the margins were cleared instead."
     (set-window-margins window 0 0)
     nil))
 
+(defun yeah-layout-question-window ()
+  "Return the live window that shows an approval question, or nil.
+The window carries the `yeah-question' parameter the show road set,
+so this module names no buffer of another module: the parameter is
+the whole contract between the layout and the view."
+  (cl-find-if
+   (lambda (window)
+     (and (window-live-p window)
+          (window-parameter window 'yeah-question)))
+   (window-list)))
+
+(defun yeah-layout--question-height (window)
+  "Return the height of the question window WINDOW.
+The question carries its own text and its own answers: the window
+gets the room the buffer needs, capped at three fifths of the frame
+-- a question that outgrows the cap scrolls inside its window while
+the layout under it stays the person's."
+  (let ((needed
+         (with-current-buffer (window-buffer window)
+           (+ 2 (count-lines (point-min) (point-max)))))
+        (cap (max 10 (floor (* 0.6 (frame-height
+                                    (window-frame window)))))))
+    (min needed cap)))
+
+(defun yeah-layout-show-question (buffer &optional select)
+  "Show BUFFER -- an approval question -- in a temporary window.
+The question is a visitor, not a resident: it appears the way a
+scratch window appears, in a bottom window of its own that carries
+the `yeah-question' parameter, and the layout under it -- the
+journal, the composer -- stays exactly where the person left it.
+The window goes away when the question is answered; the road back
+is `yeah-layout-hide-question'.  SELECT moves the selection into
+the question."
+  (unless (buffer-live-p buffer)
+    (signal 'user-error
+            (list "yeah-layout-show-question: BUFFER is not live")))
+  (let ((window (display-buffer
+                 buffer
+                 `(display-buffer-in-side-window
+                   (side . bottom) (slot . -1)
+                   (window-height .
+                    yeah-layout--question-height)))))
+    (set-window-parameter window 'yeah-question t)
+    (when select (select-window window))
+    buffer))
+
+(defun yeah-layout-hide-question ()
+  "Delete the window that shows the approval question.
+Return non-nil when a window was deleted, nil when no question
+window was live.  The space returns to the layout the person had --
+the question never replaced it, so there is nothing to restore."
+  (when-let* ((window (yeah-layout-question-window)))
+    (condition-case nil
+        (progn (delete-window window) t)
+      (error nil))))
+
 (provide 'yeah-layout)
 ;;; yeah-layout.el ends here
