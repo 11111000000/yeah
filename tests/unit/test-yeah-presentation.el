@@ -294,3 +294,92 @@ marker still rides the display, the text keeps the stars."
     (should (memq #'yeah-journal--apply-margins
                   (buffer-local-value
                    'window-configuration-change-hook (current-buffer))))))
+
+(defun yeah-presentation-test--line-face (text line)
+  "Return the face list at the start of LINE in the diffified TEXT."
+  (let ((pos (string-search line text)))
+    (yeah-presentation-test--faces (substring text pos (+ pos 2)))))
+
+(ert-deftest yeah-presentation-blocks-and-diffs-default-to-on ()
+  "Both body decorations are on by default and have Customize types."
+  (should (eq (default-value 'yeah-presentation-blocks) t))
+  (should (eq (default-value 'yeah-presentation-diffs) t))
+  (should (get 'yeah-presentation-blocks 'custom-type))
+  (should (get 'yeah-presentation-diffs 'custom-type)))
+
+(ert-deftest yeah-presentation-diff-p-needs-the-structure-of-a-diff ()
+  "A hunk header or a diff command names a diff; a plus in a log
+does not, because a log that talks about additions is not an
+addition."
+  (should (yeah-journal--diff-p "@@ -1,2 +1,2 @@\n x\n+added"))
+  (should (yeah-journal--diff-p "diff --git a/x b/x\n--- a/x\n+++ b/x"))
+  (should-not (yeah-journal--diff-p "+ a log line\n- another log line"))
+  (should-not (yeah-journal--diff-p nil))
+  (should-not (yeah-journal--diff-p "")))
+
+(ert-deftest yeah-presentation-diffify-paints-the-structured-lines ()
+  "Added, removed and hunk lines take their faces; the file headers
+and the context lines keep the face they were given; the characters
+stay whole."
+  (let* ((source "@@ -1,2 +1,2 @@\n context\n+added\n-removed\n+++ b/x\n--- a/x")
+         (text (yeah-journal--diffify source)))
+    (should (equal source (substring-no-properties text)))
+    (should (memq 'yeah-faces-diff-hunk
+                  (yeah-presentation-test--line-face text "@@")))
+    (should (memq 'yeah-faces-diff-added
+                  (yeah-presentation-test--line-face text "+a")))
+    (should (memq 'yeah-faces-diff-removed
+                  (yeah-presentation-test--line-face text "-r")))
+    (should-not (memq 'yeah-faces-diff-added
+                      (yeah-presentation-test--line-face text "++")))
+    (should-not (memq 'yeah-faces-diff-removed
+                      (yeah-presentation-test--line-face text "--")))
+    (should-not (memq 'yeah-faces-diff-added
+                      (yeah-presentation-test--line-face text " c")))
+    ;; The paint is a copy and the characters are whole.
+    ))
+
+(ert-deftest yeah-presentation-diffify-off-returns-the-text-unpainted ()
+  "With the toggle off the diff keeps the plain output face."
+  (let* ((source "@@ -1,2 +1,2 @@\n+added")
+         (text (let ((yeah-presentation-diffs nil))
+                 (yeah-journal--diffify source))))
+    (should (equal source text))
+    (should (eq source text))))
+
+(ert-deftest yeah-presentation-tool-output-wears-block-and-diff-faces ()
+  "The body of a tool result draws as a block, and a diff result
+paints its lines -- the characters are the same either way."
+  (let* ((diff "@@ -1,1 +1,1 @@\n-old\n+new")
+         (tool (list :tool "edit" :state "done" :result diff))
+         (text (yeah-journal--render-tool tool))
+         (pos (string-search "+new" text)))
+    (should (memq 'yeah-faces-diff-added
+                  (yeah-presentation-test--faces (substring text pos (+ pos 4)))))
+    (should (memq 'yeah-faces-block
+                  (yeah-presentation-test--faces (substring text pos (+ pos 4)))))
+    (let ((plain (let ((yeah-presentation-blocks nil)
+                       (yeah-presentation-diffs nil))
+                   (yeah-journal--render-tool tool))))
+      (should (equal (substring-no-properties text)
+                     (substring-no-properties plain)))
+      (let ((pos (string-search "+new" plain)))
+        (should-not (memq 'yeah-faces-block
+                          (yeah-presentation-test--faces
+                           (substring plain pos (+ pos 4)))))
+        (should-not (memq 'yeah-faces-diff-added
+                          (yeah-presentation-test--faces
+                           (substring plain pos (+ pos 4)))))))))
+
+(ert-deftest yeah-presentation-non-diff-output-stays-plain ()
+  "A result with no structure of a diff paints no line: a log stays
+a log."
+  (let* ((text (yeah-journal--render-tool
+                (list :tool "run" :state "done" :result "+ a log line")))
+         (pos (string-search "+ a log line" text)))
+    (should (memq 'yeah-faces-block
+                  (yeah-presentation-test--faces
+                   (substring text pos (+ pos 2)))))
+    (should-not (memq 'yeah-faces-diff-added
+                      (yeah-presentation-test--faces
+                       (substring text pos (+ pos 2)))))))

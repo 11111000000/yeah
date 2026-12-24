@@ -67,6 +67,24 @@ much is behind the fold.  Set this to nil to keep the heading lean."
   :type 'boolean
   :group 'yeah-presentation)
 
+(defcustom yeah-presentation-blocks t
+  "When the output of a tool draws as a block.
+The block is the background of `yeah-faces-block' behind the whole
+body of the result: the words, their faces and their fallbacks stay
+exactly what they were.  Set this to nil to keep the bare output."
+  :type 'boolean
+  :group 'yeah-presentation)
+
+(defcustom yeah-presentation-diffs t
+  "When a tool result that is a diff paints its lines.
+The diff is recognized by its structure -- a hunk header or a diff
+command -- never by a plus or a minus alone, because a log that talks
+about additions is not an addition.  Added, removed and hunk lines
+take the standard faces of `diff-added', `diff-removed' and
+`diff-hunk-header'."
+  :type 'boolean
+  :group 'yeah-presentation)
+
 (defcustom yeah-presentation-margins t
   "When the transcript centers in its window.
 The margins live on the windows that show a journal and only on a
