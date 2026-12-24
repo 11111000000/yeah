@@ -129,6 +129,30 @@
     (insert "plain words")
     (should-not (yeah-compose--completion-at-point))))
 
+(ert-deftest yeah-compose-completion-survives-a-project-it-cannot-list ()
+  "A project whose files cannot be listed -- a git that refuses the
+person, a repository that only looks like one -- is not a
+completion: the composer falls back to the files of the directory
+it writes in."
+  (yeah-compose-test--with-composer
+    (let ((temp (make-temp-file "yeah-compose-test" t)))
+      (unwind-protect
+          (progn
+            (write-region "" nil (expand-file-name "alpha.txt" temp))
+            (setq default-directory temp)
+            (insert "@al")
+            (cl-letf (((symbol-function 'project-current)
+                       (lambda (&optional _ maybe) 'yeah-compose-test--broken))
+                      ((symbol-function 'project-files)
+                       (lambda (_)
+                         (error "Failed (status 128): git --no-pager ls-files"))))
+              (let* ((data (yeah-compose--completion-at-point))
+                     (candidates (nth 2 data)))
+                (should data)
+                (should (member "alpha.txt" candidates))
+                (should (member "*scratch*" candidates)))))
+        (delete-directory temp t)))))
+
 (ert-deftest yeah-compose-a-refused-send-keeps-the-draft-editable ()
   "A send whose target fails leaves the draft: the window is not locked.
 The prompt never left, the text stays, and the next send is allowed."
