@@ -114,6 +114,7 @@ here, and every name here is a file of `lib/'.
 - `yeah-faces.el` — semantic presentation primitives
 - `yeah-presentation.el` — semantic display markers of the journal
 - `yeah-layout.el` — the one owner of Yeah's window geometry
+- `yeah-type-scale.el` — the phone's type follows its window
 - `yeah-markdown.el` — optional Markdown fontification
 - `yeah-doctor-ui.el` — actionable Yeah diagnostics
 - `yeah-mode-line.el` — the pulse of a session: state, model, usage
@@ -137,4 +138,4 @@ here, and every name here is a file of `lib/'.
 - `yeah-subagent.el` is the child run itself (session, lineage, depth);
   `yeah-delegate.el` is the `delegate` tool a model calls, on agent presets.
 
-80 files, one feature each (ELISP_BEST_PRACTICES §1.2).
+96 files, one feature each (ELISP_BEST_PRACTICES §1.2).

@@ -25,6 +25,7 @@
 (require 'yeah-input)
 (require 'yeah-journal)
 (require 'yeah-layout)
+(require 'yeah-type-scale)
 (require 'yeah-skill)
 (require 'yeah-org)
 (require 'yeah-result)
