@@ -10,8 +10,8 @@
 > self-inspection and a fixed point where Yeah can develop and verify Yeah.
 > These are goals, not assertions about today's prototype.
 >
-> This repository is governed by **math-coding**, format version 7:
-> `spec.json` holds the standing specification (`schema_version: 7`) and the
+> This repository is governed by **math-coding**, format version 8:
+> `spec.json` holds the standing specification (`schema_version: 8`) and the
 > claims, `waves/*.json` holds the historical work units, and evidence comes
 > from checks bound by `mathc run`.  Version 4 is frozen and archived at
 > `waves/spec-v4.json`; its evidence is not current.
