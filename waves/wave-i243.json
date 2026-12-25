@@ -1,0 +1,33 @@
+{
+  "id": "wave-i243",
+  "title": "the walk of the screens: every interactive command opens its surface, three caught screens repaired",
+  "intent": "The release acceptance asked one question the gate never answered: do all screens open.  The walk answers it by calling every interactive command of the kernel the way a person calls it -- on its own surface, with the person's answers scripted -- and asserting that the screen opens or the command refuses by user-error, and that the case leaves no timer, no process and no minibuffer behind.  A twin holds the walk whole: the table names every interactive command of lib/, once, so a new screen cannot skip the walk and a stale row cannot survive a renamed command; the two menu-bar poppers are named exempt, with the reason that a menu pops by event and its items are what the walk already covers.  After every case the walk drains: anything still alive that the case made is a failure.  The walk caught three screens that did not open -- the composer's add file died on `(buffer-local-value ... nil)', the shell opened into a read-only insert, and the trash restore called cl-find with a broken argument -- and the three are repaired here, each covered by the same walk that caught it.  Limits, said plainly: the walk scripts completing-read, so the completion road itself is not its subject; it runs in batch, so the graphic frame stays the pixel check's; the ten service cases need a Unix socket, and blocked is not pass -- the walk answers 3, never 0, when the sockets are refused.",
+  "touches": [
+    "lib/yeah-compose.el",
+    "lib/yeah-shell.el",
+    "lib/yeah-trash.el",
+    "tests/checks/check-every-screen-opens.el",
+    "spec.json",
+    "docs/STATUS.md",
+    "waves/wave-i243.json"
+  ],
+  "checks": [
+    "emacs -Q --batch -L lib -L . -l tests/checks/check-every-screen-opens.el",
+    "./scripts/dev check tests/checks/check-every-screen-opens.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev parens",
+    "./scripts/dev ert tests/unit/test-yeah-compose.el tests/unit/test-yeah-shell.el tests/unit/test-yeah-trash.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/pr-contract main HEAD",
+    "./scripts/dev gate-fast --limit 900",
+    "./scripts/dev map"
+  ],
+  "claims": [
+    "every-screen-opens"
+  ],
+  "commitment": [],
+  "objection": "The first objection: a walk that scripts the person's answers proves the command, not the conversation.  The answer: said in the file's own commentary -- the completion road is not what the walk proves; the prompts the person reads are Emacs's own, and the units cover them.  The second objection: a batch walk never sees the graphic frame, so the margins and the markers walk nowhere.  The answer: the graphic frame is the pixel check's subject, and the two instruments now say so about each other.  The third objection: three repairs ride with one instrument, and a wave is one unit.  The answer: the unit is the walk's verdict -- the wave is not green while a screen it caught stays broken, and each repair is a case the walk runs red before and green after.  The fourth objection: the mode rows are cheap -- a mode command turns a mode on and asserts nothing.  The answer: the assertion is derived-mode-p in the buffer the walk made, and the drain still judges what the mode left behind.  The fifth objection: a control that breaks a sidebar call is one command of one file.  The answer: the claim's subject is lib/ whole, the twin is the second half of the same claim, and deleting one row of the table fails it by its own assertion.",
+  "refuted_by": "a screen that fails to open, or a command that answers a broken screen with success, or an interactive command no case of the walk names, refutes the claim",
+  "note": "Measurements (2026-12-25, the sandbox of this station, where a listening socket is refused).  The walk: 73 cases passed, 0 failed, 10 service cases blocked -- exit 3, and blocked is not pass; command `emacs -Q --batch -L lib -L . -l tests/checks/check-every-screen-opens.el`.  The control bites on a copy of the tree: the sed that breaks `(yeah-sidebar--window)' answers exit 1 with three red sidebar cases.  `./scripts/dev byte-compile-all': exit 0, clean.  `./scripts/dev parens': 0 unbalanced.  The check road itself needs the life socket of the runner, which the sandbox denies -- the whole walk, with the ten service cases against the walk's own service, runs outside the sandbox and is the release reading's first entry.  The budget of the claims stands at 84 active of a budget of 80 before this wave's claim; the reconciliation of the slots is the owner's.",
+  "made_by": "codex"
+}

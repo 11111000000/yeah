@@ -772,6 +772,20 @@ current tree and the archived ledger (`docs/archive/plan-2026-12-21.md`
 
 ### The interface
 
+- The walk of the screens: every interactive command of the kernel opens
+  its surface, answers or refuses by `user-error`, and leaves no timer,
+  process or minibuffer behind, and the walk names every interactive
+  command of `lib/` -- 83 cases over 73 commands and 10 modes.  The walk
+  caught three screens that did not open (the composer's `add file`
+  died on a nil buffer, the shell opened into a read-only insert, the
+  trash restore called `cl-find` with a broken argument), and the three
+  are repaired here.  Measured 2026-12-25, inside the sandbox where a
+  socket is refused: 73 passed, 0 failed, 10 service cases blocked --
+  blocked is not pass, and the walk with the service block whole runs
+  outside the sandbox (`emacs -Q --batch -L lib -L . -l
+  tests/checks/check-every-screen-opens.el`).  The control bites: the
+  sed that breaks `yeah-sidebar-toggle` answers 1 with three red
+  sidebar cases.
 - The journal mode: one event-derived view, updates that preserve the reading
   position, outline folding, semantic faces, and a separate multiline
   composer with a bounded history.

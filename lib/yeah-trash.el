@@ -199,13 +199,12 @@ were thrown away; the person chooses one and it comes back."
     (unless choice
       (user-error "The trash is empty"))
     (let ((entry (cl-find choice entries
-                          (lambda (entry)
-                            (string= choice
-                                     (format "%s (from %s)"
-                                             (file-name-nondirectory
-                                              (plist-get entry :info))
-                                             (plist-get entry :path))))
-                          :test #'equal)))
+                          :test #'equal
+                          :key (lambda (entry)
+                                 (format "%s (from %s)"
+                                         (file-name-nondirectory
+                                          (plist-get entry :info))
+                                         (plist-get entry :path))))))
       (message "restored %s" (yeah-trash-restore (plist-get entry :info))))))
 
 (defun yeah-trash--delete (path)
