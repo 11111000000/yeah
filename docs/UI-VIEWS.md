@@ -255,6 +255,12 @@ missing name is not neutral, the display would draw the buffer in
 whatever font it substitutes — and the kernel never changes the font of
 the frame itself.
 
+The ligatures the owner accepted (2026-12-25): HarfBuzz shapes the code
+inside a message as it will — Fira Mono was weighed for the mono and
+declined — and the kernel carries no switch for shaping.  The site
+keeps its own rule: the rules that wear its mono stack turn the
+ligatures off there.
+
 The ACP surface is untouched: these are projections of the same journal
 into the Emacs buffer.  A client that speaks the wire sees the records,
 not the rendering.
