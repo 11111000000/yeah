@@ -13624,6 +13624,32 @@
       "catches": null,
       "control_twin": null,
       "waiver": null
+    },
+    {
+      "id": "the-exporter-prints-what-the-runner-wrote",
+      "text": "The exporter of the benchmark (bench/export-site.el) prints what the runner wrote and nothing else: a record of the site carries the fields of the record of the runner, a number is a number and a null stays a null -- until wave i248 every null became the string null, and all 29 published records said the share was a word; the entry of the index says what the header of the run says and what each harness did under sides, and a run without a header says header false; tasks.json is the manifest; a journal or a transcript that carries a value the environment holds under the name of a key is refused before it reaches the data; the export is idempotent and prunes the journals of the runs beyond the cap.",
+      "scope": [
+        "bench/export-site.el", "site/benchmark/data",
+        "tests/checks/check-the-exporter-prints-what-the-runner-wrote.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-exporter-prints-what-the-runner-wrote.el"
+        }
+      ],
+      "falsifier": "a null published as a string, a value the runner never wrote, an entry of the index that contradicts the header of its run, a transcript that carries a key inside the data, or two exports of one run that differ in a byte",
+      "register": "fact",
+      "control": "sed -i 's/:null-object nil/:null-object :null/' bench/export-site.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
     }
   ],
   "claim_budget": 80

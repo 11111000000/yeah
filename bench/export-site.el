@@ -13,83 +13,185 @@
 ;; writes.  One command publishes one run:
 ;;
 ;;   emacs -Q --batch -l bench/export-site.el -- --export RUN-ID \
-;;     [--model MODEL] [--set SET] [--cap N]
+;;     [--model MODEL] [--set SET] [--cap N] [--root DIR]
 ;;
-;; The export writes three things under site/benchmark/data/:
+;; The export writes these under site/benchmark/data/:
 ;;
-;;   index.json          the list of the published runs, newest first
-;;   RUN-ID.json         the records of one run, journals named
-;;   RUN-ID/sessions/    the full journals of the run
+;;   index.json          the list of the published runs, newest first,
+;;                       each carrying what the header of the run says
+;;   RUN-ID.json         the records of the run, one per line, every
+;;                       journal and transcript named
+;;   RUN-ID/sessions/    the journals of the Yeah harness and the
+;;                       transcripts of the external one
+;;   tasks.json          the task set: the id, the title and the
+;;                       category of every task, read from the manifest
 ;;
-;; The journals of the older runs are pruned beyond --cap (the
-;; newest three by default): a summary lives forever, a journal is
-;; a recent artifact.  The export is idempotent: the same inputs
-;; write the same bytes, in a stable order, so the diffs in git
-;; stay readable.
+;; The model and the set come from the header the runner writes
+;; (bench/results/RUN-ID.meta.json, wave i247).  A run older than the
+;; header takes them from --model and --set, and the version of Yeah is
+;; read back out of git at the instant of the run; the entry of the
+;; index says so (`header: false').
+;;
+;; The journals of the older runs are pruned beyond --cap (the newest
+;; three by default): a summary lives forever, a journal is a recent
+;; artifact.  The export is idempotent: the same inputs write the same
+;; bytes, in a stable order, so the diffs in git stay readable.  A null
+;; stays a null -- a value the runner did not measure is never written
+;; as a string, a zero or a guess -- and a file that carries a value the
+;; environment holds as a key is refused before it reaches the data.
 
 ;;; Code:
 
 (require 'json)
 (require 'cl-lib)
 
+;; The manifest defines these when it is loaded; the task set is read at
+;; the export, never baked into this file.
+(defvar yeah-bench-manifest)
+(defvar yeah-bench-set-id)
+(defvar yeah-bench-categories)
+
 (defconst yeah-bench-export--this-file
   (when (boundp 'load-file-name) load-file-name)
   "The file this library was loaded from.")
 
-(defun yeah-bench-export--root ()
-  "Return the root of the checkout that holds bench/ and site/."
-  (if yeah-bench-export--this-file
-      (file-name-as-directory
-       (expand-file-name ".." (file-name-directory yeah-bench-export--this-file)))
-    default-directory))
+(defun yeah-bench-export--root (&optional named)
+  "Return the root of the checkout: NAMED, or the directory that holds bench/."
+  (file-name-as-directory
+   (expand-file-name (if named
+                         named
+                       (if yeah-bench-export--this-file
+                           (expand-file-name ".." (file-name-directory yeah-bench-export--this-file))
+                         default-directory)))))
 
 (defun yeah-bench-export--parse-args (args)
   "Parse the command line ARGS into a plist of the export request."
-  (let ((out (list :run nil :model "unknown" :set "parity-set-v4" :cap 3)))
+  (let ((out (list :run nil :model nil :set nil :cap 3 :root nil)))
     (while args
-      (pcase (car args)
-        ("--" nil)
-        ("--export" (setq args (cdr args) out (plist-put out :run (car args))))
-        ("--model" (setq args (cdr args) out (plist-put out :model (car args))))
-        ("--set" (setq args (cdr args) out (plist-put out :set (car args))))
-        ("--cap" (setq args (cdr args)
-                      out (plist-put out :cap (string-to-number (car args)))))
-        (other (error "export-site: unknown argument: %s" other)))
-      (setq args (cdr args)))
+      (let ((argument (car args)))
+        (setq args (cdr args))
+        (pcase argument
+          ("--" nil)
+          ("--export" (setq out (plist-put out :run (car args))))
+          ("--model" (setq out (plist-put out :model (car args))))
+          ("--set" (setq out (plist-put out :set (car args))))
+          ("--cap" (setq out (plist-put out :cap (string-to-number (car args)))))
+          ("--root" (setq out (plist-put out :root (yeah-bench-export--root (car args)))))
+          (other (error "export-site: unknown argument: %s" other)))
+        (unless (member argument '("--" other))
+          (setq args (cdr args)))))
     (unless (plist-get out :run)
       (error "export-site: --export needs the run id"))
     out))
 
+(defun yeah-bench-export--parse (text &optional object-type)
+  "Parse the JSON TEXT: a null is nil and a false is `json-false'.
+An object is a plist unless OBJECT-TYPE names another shape."
+  (json-parse-string text
+                     :object-type (or object-type 'plist)
+                     :array-type 'list
+                     :null-object nil
+                     :false-object json-false))
+
+(defun yeah-bench-export--file-string (path)
+  "Return the text of the file at PATH, or nil when it is not there."
+  (when (file-readable-p path)
+    (with-temp-buffer (insert-file-contents path) (buffer-string))))
+
+(defun yeah-bench-export--run (directory command)
+  "Run COMMAND (a list) in DIRECTORY; return the output, or nil when it fails."
+  (let* ((buffer (generate-new-buffer " *yeah-bench-export*"))
+         (deadline (+ (float-time) 20))
+         (process (let ((default-directory directory))
+                    (make-process :name "yeah-bench-export"
+                                  :buffer buffer
+                                  :command command
+                                  :connection-type 'pipe
+                                  :noquery t)))
+         (output nil))
+    (while (and (process-live-p process) (< (float-time) deadline))
+      (accept-process-output process 0.1))
+    (when (process-live-p process)
+      (kill-process process)
+      (accept-process-output process 0.1))
+    (setq output (and (= 0 (process-exit-status process))
+                      (with-current-buffer buffer (buffer-string))))
+    (kill-buffer buffer)
+    output))
+
+(defun yeah-bench-export--git (root arguments)
+  "Return the first line `git ARGUMENTS' prints in ROOT, or nil."
+  (let ((output (yeah-bench-export--run root (cons "git" arguments))))
+    (when (and output (not (string-empty-p (string-trim output))))
+      (car (split-string (string-trim output) "\n")))))
+
+(defun yeah-bench-export--when (run)
+  "Return the ISO instant of the run id RUN, or the id itself."
+  (if (and (= (length run) 16)
+           (string-match
+            "\\`\\([0-9]\\{4\\}\\)\\([0-9]\\{2\\}\\)\\([0-9]\\{2\\}\\)T\\([0-9]\\{2\\}\\)\\([0-9]\\{2\\}\\)\\([0-9]\\{2\\}\\)Z\\'"
+            run))
+      (concat (match-string 1 run) "-" (match-string 2 run) "-"
+              (match-string 3 run) "T" (match-string 4 run) ":"
+              (match-string 5 run) ":" (match-string 6 run) "Z")
+    run))
+
+(defun yeah-bench-export--header (run root model set)
+  "Return the header of RUN under ROOT as a plist.
+The header is the one the runner wrote (bench/results/RUN.meta.json).
+A run that wrote none gets one recovered: the instant is the id, the
+revision is the commit git names at that instant, the version is the
+VERSION of that commit, and the model and the set are the arguments;
+the plist then carries `:recovered' so that nobody reads it as the
+runner's word."
+  (let* ((path (expand-file-name (concat "bench/results/" run ".meta.json") root))
+         (text (yeah-bench-export--file-string path)))
+    (if text
+        (yeah-bench-export--parse text)
+      (let* ((instant (yeah-bench-export--when run))
+             (commit (and (string-match-p "\\`[0-9]\\{4\\}-" instant)
+                          (yeah-bench-export--git
+                           root (list "log" (concat "--until=" instant)
+                                      "-1" "--format=%H"))))
+             (version (or (and commit
+                               (yeah-bench-export--git
+                                root (list "show" (concat commit ":VERSION"))))
+                          (string-trim (or (yeah-bench-export--file-string
+                                            (expand-file-name "VERSION" root))
+                                           "")))))
+        (list :run run
+              :started_at instant
+              :finished_at nil
+              :yeah_version (and (> (length version) 0) version)
+              :yeah_commit commit
+              :yeah_dirty nil
+              :emacs_version nil
+              :set (or set "parity-set-v4")
+              :harnesses (list (list :name "yeah" :model model))
+              :note nil
+              :recovered t)))))
+
 (defun yeah-bench-export--records (run root)
-  "Return the parsed records of RUN from ROOT/bench/results."
-  (let* ((path (expand-file-name
-                (concat "bench/results/" run ".jsonl") root))
-         (records nil))
+  "Return the records of RUN under ROOT/bench/results, each with its number.
+A record is (NUMBER . PLIST); the number is the line the runner wrote it
+on, which is the order the tasks ran in."
+  (let* ((path (expand-file-name (concat "bench/results/" run ".jsonl") root))
+         (records nil)
+         (number 0))
     (unless (file-exists-p path)
       (error "export-site: no results file: %s" path))
     (with-temp-buffer
       (insert-file-contents path)
       (goto-char (point-min))
       (while (not (eobp))
-        (let ((line (buffer-substring-no-properties
-                     (line-beginning-position) (line-end-position))))
-          (when (> (length line) 2)
-            (push (json-parse-string line
-                                     :object-type 'plist
-                                     :array-type 'list)
-                  records)))
+        (let ((line (string-trim (buffer-substring-no-properties
+                                  (line-beginning-position)
+                                  (line-end-position)))))
+          (unless (string-empty-p line)
+            (setq number (1+ number))
+            (push (cons number (yeah-bench-export--parse line)) records)))
         (forward-line 1)))
-    ;; The stable order: harness, then task -- the same input, the
-    ;; same bytes.
-    (nreverse
-     (cl-sort records
-              (lambda (a b)
-                (or (string-lessp (plist-get a :harness)
-                                  (plist-get b :harness))
-                    (and (string-equal (plist-get a :harness)
-                                       (plist-get b :harness))
-                         (string-lessp (plist-get a :task)
-                                       (plist-get b :task)))))))))
+    (nreverse records)))
 
 (defun yeah-bench-export--median (numbers)
   "Return the median of the NUMBERS, or nil."
@@ -101,54 +203,11 @@
           (nth mid sorted)
         (/ (+ (nth (1- mid) sorted) (nth mid sorted)) 2.0)))))
 
-(defun yeah-bench-export--when (run)
-  "Return the ISO instant of the run id RUN, or the id itself."
-  (if (and (= (length run) 16) (string-match
-                                "\\`\\([0-9]\\{4\\}\\)\\([0-9]\\{2\\}\\)\\([0-9]\\{2\\}\\)T\\([0-9]\\{2\\}\\)\\([0-9]\\{2\\}\\)\\([0-9]\\{2\\}\\)Z\\'"
-                                run))
-      (concat (match-string 1 run) "-" (match-string 2 run) "-"
-              (match-string 3 run) "T" (match-string 4 run) ":"
-              (match-string 5 run) ":" (match-string 6 run) "Z")
-    run))
-
-(defun yeah-bench-export--summary (records run model set)
-  "Return the index entry of one run's RECORDS."
-  (let ((n (length records))
-        (passed 0) (failed 0) (blocked 0) (skipped 0) (other 0)
-        (in 0) (out 0) (calls 0) (requests 0)
-        (walls nil)
-        (harnesses nil))
-    (dolist (r records)
-      (let ((status (or (plist-get r :status) "unknown")))
-        (pcase status
-          ("passed" (cl-incf passed))
-          ("failed" (cl-incf failed))
-          ("blocked" (cl-incf blocked))
-          ("skipped" (cl-incf skipped))
-          (_ (cl-incf other)))
-        (cl-incf in (or (plist-get r :input_tokens) 0))
-        (cl-incf out (or (plist-get r :output_tokens) 0))
-        (cl-incf calls (or (plist-get r :tool_calls) 0))
-        (cl-incf requests (or (plist-get r :model_requests) 0))
-        (when (plist-get r :wall_clock_seconds)
-          (push (plist-get r :wall_clock_seconds) walls)))
-      (cl-pushnew (plist-get r :harness) harnesses :test #'string-equal))
-    (list :run run
-          :when (yeah-bench-export--when run)
-          :set set
-          :model model
-          :harnesses (nreverse harnesses)
-          :tasks n
-          :passed passed
-          :failed failed
-          :blocked blocked
-          :skipped skipped
-          :other other
-          :input_tokens in
-          :output_tokens out
-          :tool_calls calls
-          :model_requests requests
-          :wall_clock_median (yeah-bench-export--median walls))))
+(defun yeah-bench-export--tasks (root)
+  "Return the task set under ROOT as an alist of (ID . TASK)."
+  (load (expand-file-name "bench/manifest.el" root) nil t)
+  (mapcar (lambda (task) (cons (plist-get task :id) task))
+          (and (boundp 'yeah-bench-manifest) yeah-bench-manifest)))
 
 (defun yeah-bench-export--journal-for (task sessions-dir)
   "Return the journal file in SESSIONS-DIR that belongs to TASK, or nil.
@@ -165,91 +224,314 @@ naming."
                   (string-suffix-p (concat "-" task ".jsonl") stem)))))
      (directory-files sessions-dir t "\\.jsonl\\'"))))
 
-(defun yeah-bench-export--write (path content)
-  "Write CONTENT to PATH as utf-8, with the final newline."
+(defun yeah-bench-export--secrets ()
+  "Return the entries of the environment that hold a key, as NAME=VALUE.
+The values are never said aloud: an error of this file names the
+variable and not what it holds."
+  (cl-remove-if-not
+   (lambda (entry)
+     (and (stringp entry)
+          (string-match-p "\\`[A-Z0-9_]*\\(KEY\\|TOKEN\\|SECRET\\|PASSWORD\\)=" entry)))
+   process-environment))
+
+(defun yeah-bench-export--secret-in (text)
+  "Return the NAME of the key whose value TEXT carries, or nil.
+Only the name travels: a value the environment holds under the name of
+a key is never said, not by an error and not by a backtrace."
+  (let ((entry (cl-find-if
+                 (lambda (candidate)
+                   (let ((cut (string-match "=" candidate)))
+                     (and cut
+                          (> (- (length candidate) cut 1) 7)
+                          (string-match-p (regexp-quote
+                                           (substring candidate (1+ cut)))
+                                          text))))
+                 (yeah-bench-export--secrets))))
+    (and entry (substring entry 0 (string-match "=" entry)))))
+
+(defun yeah-bench-export--carries-secret (text)
+  "Return the name of the key whose value TEXT carries, or nil.
+A scan that fails is an error that names no value: the environment it
+reads holds keys, and the message of an error must not repeat them."
+  (condition-case err
+      (yeah-bench-export--secret-in text)
+    (error (error "export-site: the scan for secrets failed (%s)" (car err)))))
+
+(defun yeah-bench-export--publish-file (source target)
+  "Copy SOURCE to TARGET unless it carries a key of the environment."
+  (let ((text (yeah-bench-export--file-string source)))
+    (when text
+      (let ((secret (yeah-bench-export--carries-secret text)))
+        (when secret
+          (error "export-site: %s carries the value of %s; the site must never show it"
+                 (file-name-nondirectory source) secret))))
+    (make-directory (file-name-directory target) t)
+    (copy-file source target t)))
+
+(defun yeah-bench-export--enrich (run records tasks root data-dir)
+  "Copy the journals and transcripts of RUN; return the site's records.
+RECORDS are the records of the runner, TASKS the task set, ROOT the
+checkout and DATA-DIR the directory of the site.  A record of the site
+carries the category and the title of its task, the journal of the Yeah
+harness and the transcript of an external one, named relative to the
+directory of the run."
+  (let* ((sessions (expand-file-name (concat "bench/results/" run "/sessions") root))
+         (target (expand-file-name (concat run "/sessions") data-dir))
+         (out nil))
+    (dolist (entry records)
+      (let* ((record (cdr entry))
+             (task (plist-get record :task))
+             (known (cdr (assoc task tasks)))
+             (journal (yeah-bench-export--journal-for task sessions))
+             (transcript (plist-get record :transcript))
+             (transcript (and (stringp transcript)
+                              (file-exists-p (expand-file-name transcript sessions))
+                              (file-name-nondirectory transcript))))
+        (when journal
+          (yeah-bench-export--publish-file
+           journal (expand-file-name (file-name-nondirectory journal) target)))
+        (when transcript
+          (yeah-bench-export--publish-file (expand-file-name transcript sessions)
+                                           (expand-file-name transcript target)))
+        (push (list :seq (car entry)
+                    :task task
+                    :title (plist-get known :title)
+                    :category (plist-get known :category)
+                    :harness (plist-get record :harness)
+                    :status (plist-get record :status)
+                    :check_exit (plist-get record :check_exit)
+                    :reason (plist-get record :reason)
+                    :input_tokens (plist-get record :input_tokens)
+                    :output_tokens (plist-get record :output_tokens)
+                    :tool_calls (plist-get record :tool_calls)
+                    :model_requests (plist-get record :model_requests)
+                    :result_share (plist-get record :result_share)
+                    :wall_clock_seconds (plist-get record :wall_clock_seconds)
+                    :started_at (plist-get record :started_at)
+                    :check_seconds (plist-get record :check_seconds)
+                    :journal (and journal (concat "sessions/" (file-name-nondirectory journal)))
+                    :transcript (and transcript (concat "sessions/" transcript)))
+              out)))
+    (nreverse out)))
+
+(defun yeah-bench-export--side (name records model)
+  "Return what the harness NAME did in RECORDS, as an alist for the index.
+Only what the records hold is said: a median of nothing is null, the
+tokens are known only when a request of the model was counted, and the
+journal is read only when a record names one."
+  (let* ((mine (cl-remove-if-not
+                (lambda (record) (equal (plist-get record :harness) name))
+                records))
+         (value (lambda (key)
+                  (mapcar (lambda (record) (or (plist-get record key) 0)) mine)))
+         (count (lambda (status)
+                  (cl-count-if (lambda (record)
+                                 (equal (plist-get record :status) status))
+                               mine)))
+         (passed (cl-remove-if-not
+                  (lambda (record) (equal (plist-get record :status) "passed"))
+                  mine))
+         (wall (funcall value :wall_clock_seconds))
+         (shares (cl-remove-if-not
+                  #'numberp
+                  (mapcar (lambda (record) (plist-get record :result_share)) passed))))
+    (list (cons 'harness name)
+          (cons 'model model)
+          (cons 'journal
+                (if (cl-some (lambda (record) (plist-get record :journal)) mine)
+                    "read" "not read"))
+          (cons 'transcripts
+                (cl-count-if (lambda (record) (plist-get record :transcript)) mine))
+          (cons 'tasks (length mine))
+          (cons 'passed (funcall count "passed"))
+          (cons 'failed (funcall count "failed"))
+          (cons 'blocked (funcall count "blocked"))
+          (cons 'skipped (funcall count "skipped"))
+          (cons 'not_available (funcall count "not-available"))
+          (cons 'input_tokens (apply #'+ (funcall value :input_tokens)))
+          (cons 'output_tokens (apply #'+ (funcall value :output_tokens)))
+          (cons 'tokens_known
+                (if (> (apply #'+ (funcall value :model_requests)) 0) t json-false))
+          (cons 'tool_calls (apply #'+ (funcall value :tool_calls)))
+          (cons 'model_requests (apply #'+ (funcall value :model_requests)))
+          (cons 'wall_clock_median (yeah-bench-export--median wall))
+          (cons 'wall_clock_median_passed
+                (yeah-bench-export--median
+                 (mapcar (lambda (record)
+                           (plist-get record :wall_clock_seconds))
+                         passed)))
+          (cons 'wall_total (apply #'+ wall))
+          (cons 'result_share_median (yeah-bench-export--median shares)))))
+
+(defun yeah-bench-export--entry (run header records)
+  "Return the entry of the index for RUN.
+The entry carries what the header of the run says and, under `sides',
+what each harness did.  The fields the page read before the sides
+existed are kept and speak for the side of Yeah, or for the first side
+when Yeah did not run."
+  (let* ((names (delete-dups
+                 (mapcar (lambda (record) (plist-get record :harness)) records)))
+         (declared (plist-get header :harnesses))
+         (model-of (lambda (name)
+                     (plist-get (seq-find (lambda (harness)
+                                           (equal (plist-get harness :name) name))
+                                         declared)
+                                :model)))
+         (sides (mapcar (lambda (name)
+                          (yeah-bench-export--side name records
+                                                   (funcall model-of name)))
+                        names))
+         (yeah (seq-find (lambda (side) (equal (cdr (assq 'harness side)) "yeah"))
+                         sides))
+         (lead (or yeah (car sides)))
+         (field (lambda (key) (cdr (assq key lead))))
+         (ran (cl-count-if (lambda (side)
+                             (> (+ (cdr (assq 'passed side))
+                                   (cdr (assq 'failed side)))
+                                0))
+                           sides))
+         (journals (if (or (cl-some (lambda (record) (plist-get record :journal)) records)
+                           (cl-some (lambda (record) (plist-get record :transcript)) records))
+                       "present" "none")))
+    (list (cons 'run run)
+          (cons 'when (plist-get header :started_at))
+          (cons 'started_at (plist-get header :started_at))
+          (cons 'finished_at (plist-get header :finished_at))
+          (cons 'set (plist-get header :set))
+          (cons 'model (cdr (assq 'model lead)))
+          (cons 'yeah_version (plist-get header :yeah_version))
+          (cons 'yeah_commit (plist-get header :yeah_commit))
+          (cons 'yeah_dirty (plist-get header :yeah_dirty))
+          (cons 'emacs_version (plist-get header :emacs_version))
+          (cons 'header (if (plist-get header :recovered) json-false t))
+          (cons 'note (plist-get header :note))
+          (cons 'compare (if (> ran 1) t json-false))
+          (cons 'harnesses names)
+          (cons 'journals journals)
+          (cons 'tasks (funcall field 'tasks))
+          (cons 'passed (funcall field 'passed))
+          (cons 'failed (funcall field 'failed))
+          (cons 'blocked (funcall field 'blocked))
+          (cons 'skipped (funcall field 'skipped))
+          (cons 'other (funcall field 'not_available))
+          (cons 'input_tokens (funcall field 'input_tokens))
+          (cons 'output_tokens (funcall field 'output_tokens))
+          (cons 'tool_calls (funcall field 'tool_calls))
+          (cons 'model_requests (funcall field 'model_requests))
+          (cons 'wall_clock_median (funcall field 'wall_clock_median))
+          (cons 'sides sides))))
+
+(defun yeah-bench-export--write (path text)
+  "Write TEXT to PATH as utf-8, with the final newline."
   (let ((dir (file-name-directory path)))
     (when dir (make-directory dir t)))
   (with-temp-file path
-    (set-buffer-file-coding-system 'utf-8)
-    (insert content)
-    (unless (string-suffix-p "\n" content)
-      (insert "\n"))))
+    (let ((coding-system-for-write 'utf-8))
+      (insert text)
+      (unless (string-suffix-p "\n" text)
+        (insert "\n")))))
+
+(defun yeah-bench-export--write-array (path items)
+  "Write ITEMS, a list, to PATH as a JSON array with one item per line."
+  (yeah-bench-export--write
+   path
+   (if items
+       (concat "[\n" (string-join (mapcar #'json-encode items) ",\n") "\n]\n")
+     "[]\n")))
+
+(defun yeah-bench-export--write-tasks (path root)
+  "Write the task set under ROOT to PATH: one task per line."
+  (load (expand-file-name "bench/manifest.el" root) nil t)
+  (let ((tasks (mapcar
+                (lambda (task)
+                  (json-encode (list (cons "id" (plist-get task :id))
+                                     (cons "title" (plist-get task :title))
+                                     (cons "category" (plist-get task :category)))))
+                yeah-bench-manifest)))
+    (yeah-bench-export--write
+     path
+     (concat "{\n"
+             "  \"set\": " (json-encode yeah-bench-set-id) ",\n"
+             "  \"categories\": " (json-encode yeah-bench-categories) ",\n"
+             "  \"tasks\": [\n" (string-join tasks ",\n") "\n  ]\n"
+             "}\n"))))
+
+(defun yeah-bench-export--index (data-dir)
+  "Return the entries of the index under DATA-DIR, as alists."
+  (let ((text (yeah-bench-export--file-string
+               (expand-file-name "index.json" data-dir))))
+    (if (and text (not (string-empty-p (string-trim text))))
+        (yeah-bench-export--parse text 'alist)
+      nil)))
 
 (defun yeah-bench-export--prune-journals (data-dir cap keep-run)
-  "Delete the session journals of the runs beyond the newest CAP.
+  "Delete the journals of the runs beyond the newest CAP.
 KEEP-RUN is always spared: the export that runs right now must not
-prune what it just wrote."
-  (let* ((dirs (cl-remove-if-not
-                (lambda (d)
-                  (and (file-directory-p (expand-file-name "sessions" d))
-                       (not (string-equal (file-name-nondirectory
-                                           (directory-file-name d))
-                                          keep-run))))
-                (directory-files data-dir t
-                                 directory-files-no-dot-files-regexp))))
+prune what it just wrote, even when it is an older run exported again."
+  (let ((dirs (sort (cl-remove-if-not
+                    (lambda (d)
+                      (file-directory-p (expand-file-name "sessions" d)))
+                    (directory-files data-dir t
+                                     directory-files-no-dot-files-regexp))
+                   #'string-greaterp)))
     ;; The ids sort chronologically: 20261220T032215Z, and so on.
-    (setq dirs (sort dirs #'string-greaterp))
     (dolist (d (nthcdr cap dirs))
-      (delete-directory (expand-file-name "sessions" d) t)
-      (message "export-site: pruned the journals of %s"
-               (file-name-nondirectory (directory-file-name d))))))
+      (unless (string-equal (file-name-nondirectory (directory-file-name d))
+                            keep-run)
+        (delete-directory (expand-file-name "sessions" d) t)
+        (message "export-site: pruned the journals of %s"
+                 (file-name-nondirectory (directory-file-name d)))))))
 
 (defun yeah-bench-export (args)
-  "Publish one bench run under site/benchmark/data/."
+  "Publish one run under site/benchmark/data/ and return the directory."
   (let* ((request (yeah-bench-export--parse-args args))
-         (root (yeah-bench-export--root))
+         (root (yeah-bench-export--root (plist-get request :root)))
          (run (plist-get request :run))
-         (model (plist-get request :model))
-         (set (plist-get request :set))
          (cap (plist-get request :cap))
          (data-dir (expand-file-name "site/benchmark/data" root))
-         (records (yeah-bench-export--records run root))
-         (sessions-dir (expand-file-name
-                        (concat "bench/results/" run "/sessions") root))
-         (enriched nil))
-    (make-directory (expand-file-name (concat run "/sessions") data-dir) t)
-    (dolist (r records)
-      (let* ((journal (yeah-bench-export--journal-for
-                       (plist-get r :task) sessions-dir))
-             (copy (and journal
-                        (concat "sessions/"
-                                (file-name-nondirectory journal)))))
-        (when journal
-          (copy-file journal
-                     (expand-file-name copy (expand-file-name run data-dir))
-                     t))
-        (push (append r (when copy (list :journal copy))) enriched)))
-    (setq enriched (nreverse enriched))
-    ;; The records of the run.
-    (yeah-bench-export--write
+         (header (yeah-bench-export--header
+                  run root (plist-get request :model) (plist-get request :set)))
+         (records (yeah-bench-export--enrich
+                   run (yeah-bench-export--records run root)
+                   (yeah-bench-export--tasks root) root data-dir))
+         (entry (yeah-bench-export--entry run header records))
+         (index (cl-remove-if (lambda (other) (equal (cdr (assq 'run other)) run))
+                              (yeah-bench-export--index data-dir))))
+    ;; The records of the run, one per line, in the order the runner
+    ;; wrote them (the number of each record keeps that order).
+    (yeah-bench-export--write-array
      (expand-file-name (concat run ".json") data-dir)
-     (json-encode (apply #'vector enriched)))
-    ;; The index: the newest run first.
-    (let* ((index-path (expand-file-name "index.json" data-dir))
-           (index (when (file-exists-p index-path)
-                    (json-parse-string
-                     (with-temp-buffer
-                       (insert-file-contents index-path)
-                       (buffer-string))
-                     :object-type 'plist :array-type 'list)))
-           (index (cl-remove-if
-                   (lambda (entry)
-                     (string-equal (plist-get entry :run) run))
-                   index))
-           (entry (yeah-bench-export--summary enriched run model set))
-           ;; The newest run first, whatever order the runs were
-           ;; exported in: the run id itself is a sortable instant.
-           (index (cl-sort (cons entry index)
-                           (lambda (a b)
-                             (string-greaterp (plist-get a :run)
-                                              (plist-get b :run))))))
-      (yeah-bench-export--write
-       index-path
-       (json-encode (apply #'vector index)))
-      (yeah-bench-export--prune-journals data-dir cap run)
-      (message "export-site: %s published -- %d records, %d tasks, %d passed"
-               run (length enriched) (plist-get entry :tasks)
-               (plist-get entry :passed)))))
+     (sort (copy-sequence records)
+           (lambda (a b) (< (plist-get a :seq) (plist-get b :seq)))))
+    ;; The task set, read from the manifest.
+    (yeah-bench-export--write-tasks (expand-file-name "tasks.json" data-dir) root)
+    ;; The journals of the runs beyond the cap go first: the index then
+    ;; says of every run whether its journals are still there.
+    (yeah-bench-export--prune-journals data-dir cap run)
+    (yeah-bench-export--write-array
+     (expand-file-name "index.json" data-dir)
+     (sort (mapcar
+            (lambda (an-entry)
+              (let ((copy (copy-sequence an-entry)))
+                (when (and (equal (cdr (assq 'journals copy)) "present")
+                           (not (file-directory-p
+                                 (expand-file-name
+                                  (concat (cdr (assq 'run copy)) "/sessions")
+                                  data-dir))))
+                  (setcdr (assq 'journals copy) "pruned"))
+                copy))
+            (cons entry index))
+           (lambda (a b) (string-greaterp (cdr (assq 'run a)) (cdr (assq 'run b))))))
+    (message "export-site: %s published -- %d records; %s"
+             run (length records)
+             (mapconcat (lambda (side)
+                          (format "%s %d of %d passed"
+                                  (cdr (assq 'harness side))
+                                  (cdr (assq 'passed side))
+                                  (cdr (assq 'tasks side))))
+                        (cdr (assq 'sides entry))
+                        "; "))
+    data-dir))
 
 (provide 'yeah-bench-export)
 

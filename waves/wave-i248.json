@@ -1,1 +1,33 @@
-{}
+{
+  "id": "i248",
+  "title": "the exporter prints what the runner wrote: nulls, headers, the task set, and a guard against keys",
+  "intent": "The page of the benchmark draws what bench/export-site.el writes, and nothing checked the exporter. It turned every JSON null into the string \"null\" -- json-parse-string answers the keyword :null and json-encode writes a keyword as its name -- so all 29 published records said \"result_share\":\"null\": the runner had said it measured nothing, and the site said the share was a word. The index knew a run by its date, its set and a model passed by a flag; nothing of the version, the revision, the instants or the second harness. The wave rewrites the exporter around the header the runner writes since i247: the entry of the index carries what the header says and, under sides, what each harness did (so a run of two harnesses is one entry and not a mixture); a run older than the header says header false, takes the set and the model from the arguments and reads its version back out of git at the instant of the run; the records of a run are published one per line in the order the runner wrote them, with the title and the category of the task, the journal of the Yeah harness and the transcript of an external one; tasks.json is the manifest; the three published runs of 2026-12-20 are exported again and now say 0.15.0 at 5fa78b1. history.json is written by hand from docs/LIVE-EVIDENCE.md: the two pilots and the six comparisons of 2026-12-07 whose records are gone, each with its source and with nothing the source does not state. The exporter refuses a journal or a transcript that carries a value the environment holds under the name of a key. A new check builds a checkout of three runs in a temporary directory and holds the exporter to eight promises.",
+  "touches": [
+    "bench/export-site.el",
+    "bench/README.md",
+    "site/benchmark/data/index.json",
+    "site/benchmark/data/20261220T032155Z.json",
+    "site/benchmark/data/20261220T032215Z.json",
+    "site/benchmark/data/20261220T033211Z.json",
+    "site/benchmark/data/tasks.json",
+    "site/benchmark/data/history.json",
+    "tests/checks/check-the-exporter-prints-what-the-runner-wrote.el",
+    "spec.json",
+    "waves/wave-i248.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-exporter-prints-what-the-runner-wrote.el",
+    "./scripts/dev check tests/checks/check-the-benchmark-readme-names-what-the-runner-writes.el tests/checks/check-site-links.el",
+    "./scripts/dev gate-fast --limit 900",
+    "./scripts/dev map"
+  ],
+  "claims": [
+    "the-exporter-prints-what-the-runner-wrote"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the owner chose to amend the existing claims instead of adding new ones, and the wave adds one. The answer: no living claim covers the exporter -- the two claims of the benchmark that speak of records are archived, and mathc refuses to revive an archived claim (\"revive it in a new claim instead\"); the two dormant claims were amended in place by i247, and this one is new because nothing else could carry it. The second objection: history.json is a file of numbers written by a hand, on a page that promises that no hand sits between the runner and its numbers. The answer: the file is labelled as what it is -- every entry names its source and says that its records are gone -- and the charts mark its points as such; the alternative is a history that vanishes, and a page that shows only the runs that survive is a page with a three-day memory. The third objection: the secret guard reads the environment of the person who exports. The answer: it reads the values only to refuse a file that contains one, and it names the variable and never the value -- the first draft of the guard did not: a backtrace of a failing scan repeated the environment, and an error message of a leaked fixture repeated the entry; the wave found both in its own check and repaired both, and the check now asserts that the refusal names the variable alone. The fourth objection: the prune kept one run more than its cap. The answer: measured in the check (the kept run was taken out of the count before the cap was applied); the newest cap runs keep their journals, and a run exported again is spared even when it is older.",
+  "refuted_by": "a null published as a string, an entry of the index that contradicts the header of its run or mixes two harnesses, a task set that is not the manifest, a transcript that carries a key inside the data, two exports of one run that differ in a byte, or a merge gate that stays green with any of these",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "Measurements (2026-12-25, worktree feat/bench-page). The three published runs exported again with the new exporter: `export-site: 20261220T032215Z published -- 27 records; yeah 26 of 27 passed'; the index says of each yeah_version 0.15.0, yeah_commit 5fa78b1a..., header false; 35 files under data/, and a repeated export of the three runs in another order wrote the same 35 digests. The check: exit 0. The controls, each from a copy restored afterwards: the null read back as a keyword (`sed -i 's/:null-object nil/:null-object :null/'`) -- six failures, among them `index.json carries the string null' and `a second export of the same runs wrote other bytes', exit 1; the secret guard silenced -- `the run of the leaking transcript reached the data', exit 1. The compile of the four bench files with byte-compile-error-on-warn: exit 0. Found on the way: json-encode writes a keyword as a string and the JSON false is json-false, not :false; directory-files with a fullify flag answers absolute names, and the first copy of a journal copied it onto itself; and a backtrace in batch mode repeats the arguments of every frame -- the environment included -- which is why the scan for secrets catches its own errors and names the kind alone."
+}

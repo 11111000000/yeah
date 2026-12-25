@@ -57,37 +57,34 @@ The page `site/benchmark/` renders its numbers from
 run's results:
 
 ```sh
-./scripts/dev bench --export RUN-ID [--model MODEL]
+./scripts/dev bench --export RUN-ID [--model MODEL] [--set SET] [--cap N]
 ```
 
-It writes `data/index.json` (the list of the published runs, newest
-first), `data/RUN-ID.json` (the records of the run, each naming its
-journal) and `data/RUN-ID/sessions/` (the full journals).  The export is
-idempotent — the same run writes the same bytes — and the journals of
-the older runs are pruned beyond the newest three; a summary lives
-forever, a journal is a recent artifact.  Committing `data/` is the
-publication: the Pages workflow deploys `site/**` as it is.
+It writes `data/index.json` (the published runs, newest first, each
+carrying what the header of the run says and, under `sides`, what each
+harness did), `data/RUN-ID.json` (the records of the run, one per line,
+in the order the runner wrote them, each naming its journal or its
+transcript), `data/RUN-ID/sessions/` (the full journals of the Yeah
+harness and the transcripts of an external one) and `data/tasks.json`
+(the task set, read from the manifest).  The model and the set come from
+the header of the run; a run older than the header takes them from
+`--model` and `--set`, and the version of Yeah is read back out of git at
+the instant of the run — the entry of the index says so with
+`"header": false`.
 
-The self-check proves two halves, without any model, without credentials and
-without a network:
+`data/history.json` is not written by the exporter.  It holds the runs
+whose records are gone — the pilots and the six comparisons of
+2026-12-07 — transcribed from `docs/LIVE-EVIDENCE.md`, each with its
+source, and nothing beyond what the source states.
 
-1. **The task set is measurable.**  Every task exists, has a non-empty
-   prompt, has an executable `check.sh`, and that check **fails on an
-   untouched workspace**.  A check that passes before the work is a rubber
-   stamp, and the self-check says so and fails.
-2. **The runner is honest.**  The self-check runs the Yeah harness path with
-   no provider credentials — it removes `YEAH_TEST_KEY` for the run, whatever
-   the machine holds — writes the records to a scratch directory under the
-   temporary directory (never to `results/`), and reads them back.  Every
-   task must be recorded as `skipped` with the reason `no provider`, and **no
-   task may be recorded as `passed`**: a harness that could not run is never
-   a pass, and never a failure of the agent either.  If the runner recorded
-   a pass for a harness that did not run, the self-check says so and fails.
-
-The measurement gives every task to every configured harness.  For each task
-the runner creates a fresh temporary workspace, copies `setup/` into it, hands
-the task to the harness, and then runs the task's `check.sh` in that
-workspace.  The check decides the outcome; the runner never decides it.
+The export is idempotent — the same run writes the same bytes — and the
+journals of the older runs are pruned beyond the newest `--cap` (three
+by default); a summary lives forever, a journal is a recent artifact.  A
+null stays a null: a value the runner did not measure is never written as
+a string, a zero or a guess.  A journal or a transcript that carries a
+value the environment holds under the name of a key is refused before it
+reaches the data.  Committing `data/` is the publication: the Pages
+workflow deploys `site/**` as it is.
 
 ## The fairness of the apparatus
 
