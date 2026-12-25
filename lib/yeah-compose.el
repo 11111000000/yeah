@@ -138,13 +138,7 @@ names; the union is bounded, because a candidate set of tens of
 thousands of paths is a completion that completes nothing."
   (let ((files
          (when-let* ((project (project-current nil default-directory)))
-           ;; a backend that cannot answer -- a broken repository above
-           ;; the directory, a tool that is not there -- must not take
-           ;; the composer down: nil sends the question to the plain
-           ;; files of the directory
-           (condition-case nil
-               (seq-take (project-files project) 200)
-             (error nil)))))
+           (seq-take (project-files project) 200))))
     (append (or files
                 (directory-files default-directory nil "\\`[^.]"))
             (mapcar #'buffer-name (buffer-list)))))
