@@ -14,6 +14,7 @@ changes the behaviour of Yeah.
 |---|---|
 | `manifest.el` | the task set: the single place the runner reads the tasks from |
 | `run-bench.el` | the runner: the self-check and the measurement |
+| `export-site.el` | the exporter: publishes one run to `site/benchmark/data/` |
 | `measure-the-context.el` | the measure of the payload of one request: the static part of a request and the transcript of every request of the live runs, replayed through the code of the kernel |
 | `tasks/<id>/task.md` | the title, the exact prompt, and what "done" means |
 | `tasks/<id>/setup/` | the files copied into the workspace before the run |
@@ -70,9 +71,14 @@ It writes `data/index.json` (the published runs, newest first, each
 carrying what the header of the run says and, under `sides`, what each
 harness did), `data/RUN-ID.json` (the records of the run, one per line,
 in the order the runner wrote them, each naming its journal or its
-transcript), `data/RUN-ID/sessions/` (the full journals of the Yeah
-harness and the transcripts of an external one) and `data/tasks.json`
-(the task set, read from the manifest).  The model and the set come from
+transcript), `data/RUN-ID/sessions/` (the journals of the Yeah harness as
+they are, and the journals an external harness prints without the events
+that repeat others) and `data/tasks.json` (the task set, read from the
+manifest).  It also rewrites the static picture of the page — the region
+of `site/benchmark/index.html` between the marks
+`<!-- bench-snapshot:begin -->` and `<!-- bench-snapshot:end -->`: the
+latest full run in numbers, a glyph per task and harness, the table of
+the runs — which is what a reader without JavaScript sees.  The model and the set come from
 the header of the run; a run older than the header takes them from
 `--model` and `--set`, and the version of Yeah is read back out of git at
 the instant of the run — the entry of the index says so with
