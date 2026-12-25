@@ -364,6 +364,18 @@
         (let ((result (yeah-bench--run root (list "sh" "-c" "echo hello") 10)))
           (unless (equal (cdr result) "hello\n")
             (push (format "the output of a command carries %S" (cdr result)) failures)))
+        ;; The standard output can be kept apart from the error output: a
+        ;; journal with a warning in it is a transcript.
+        (let* ((errors (generate-new-buffer " *yeah-check-stderr*"))
+               (result (yeah-bench--run root (list "sh" "-c"
+                                                   "echo out; echo err 1>&2")
+                                        10 errors))
+               (said (with-current-buffer errors (buffer-string))))
+          (kill-buffer errors)
+          (unless (and (equal (cdr result) "out\n") (equal said "err\n"))
+            (push (format "the output %S and the error %S are not kept apart"
+                          (cdr result) said)
+                  failures)))
         (let* ((sessions (expand-file-name "transcript" root))
                (name (yeah-bench--write-transcript sessions "pi" "a-task" "pi says hello")))
           (unless (and (equal name "pi--a-task.log")

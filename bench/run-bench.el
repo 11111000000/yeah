@@ -313,9 +313,12 @@ measured nothing would look like a pilot that measured everything."
 
 ;;; The processes.
 
-(defun yeah-bench--run (directory command &optional timeout)
+(defun yeah-bench--run (directory command &optional timeout stderr-buffer)
   "Run COMMAND in DIRECTORY and return (STATUS . OUTPUT).
-STATUS is the exit code of the command, or 124 when it had to be stopped."
+STATUS is the exit code of the command, or 124 when it had to be stopped.
+OUTPUT is what the command printed on its standard output and, unless
+STDERR-BUFFER names a buffer, on its standard error too; with the buffer,
+the error output goes to it and OUTPUT is the standard output alone."
   (let* ((buffer (generate-new-buffer " *yeah-bench-run*"))
          (deadline (+ (float-time) (or timeout yeah-bench--check-timeout)))
          ;; A process takes its working directory from `default-directory'.
@@ -324,6 +327,7 @@ STATUS is the exit code of the command, or 124 when it had to be stopped."
                                   :buffer buffer
                                   :command command
                                   :connection-type 'pipe
+                                  :stderr stderr-buffer
                                   ;; The default sentinel writes "Process
                                   ;; ... finished" into the buffer, and that
                                   ;; note is not the output of the command:
@@ -679,8 +683,8 @@ when the harness printed nothing."
 
 (defun yeah-bench--external-harness (task workspace prompt session-root)
   "Give TASK to the external harness in WORKSPACE with PROMPT.
-Return the outcome of the harness; the transcript of the harness is
-written under SESSION-ROOT."
+Return the outcome of the harness; the journal or the transcript of the
+harness is written under SESSION-ROOT."
   (let ((template (yeah-bench--external-template)))
     (if (null template)
         (list :outcome "not-available" :reason "no external harness is configured")
@@ -689,34 +693,49 @@ written under SESSION-ROOT."
                 :reason (format "the external harness %s is not installed"
                                 (car (split-string template))))
         (let* ((command (yeah-bench--external-command template workspace prompt))
+               (errors (generate-new-buffer " *yeah-bench-run-stderr*"))
                ;; The harness gets the end of its standard input at once.  A
                ;; harness that reads it waits for the end of the pipe, and the
                ;; pipe of the runner never ends: the harness would wait for
-               ;; the whole turn timeout and be counted as a failure that the
-               ;; harness never had a chance to avoid.
+               ;; the whole turn timeout and be counted as a failure that
+               ;; the harness never had a chance to avoid.
                (result (yeah-bench--run workspace
                                          (list "sh" "-c"
                                                (format "%s < /dev/null"
                                                        (string-join command " ")))
-                                         yeah-bench--turn-timeout))
-               (output (cdr result))
+                                         yeah-bench--turn-timeout errors))
+               ;; The standard output is kept apart from the error output:
+               ;; a harness that prints its journal on the standard output
+               ;; prints its warnings on the error output, and a journal
+               ;; with a warning in it is a transcript.
+               (printed (cdr result))
+               (warnings (unwind-protect
+                             (with-current-buffer errors (buffer-string))
+                           (kill-buffer errors)))
+               (output (if (string-empty-p warnings)
+                           printed
+                         (concat printed
+                                 (if (or (string-empty-p printed)
+                                         (string-suffix-p "\n" printed))
+                                     "" "\n")
+                                 warnings)))
                (tail (if (> (length output) 8000)
                          (substring output (- (length output) 8000))
-                       output)))
-          (let* ((written (yeah-bench--write-transcript
-                           session-root (yeah-bench--external-name)
-                           (plist-get task :id) output))
-                 ;; A harness that prints its own journal as JSON lines is
-                 ;; read like the journal of Yeah; one that prints prose is
-                 ;; kept as a transcript that nobody parses.
-                 (journal (and written
-                               (yeah-bench--json-lines-p output)
-                               written)))
-            (list :outcome "ran"
-                  :note (format "the external harness exited with %s" (car result))
-                  :journal journal
-                  :transcript (and (null journal) written)
-                  :provider-error (yeah-bench--provider-error tail))))))))
+                       output))
+               (journal-p (yeah-bench--json-lines-p printed))
+               ;; A harness that prints its own journal as JSON lines is
+               ;; read like the journal of Yeah, and the file holds the
+               ;; journal alone; one that prints prose is kept as a
+               ;; transcript that nobody parses.
+               (written (yeah-bench--write-transcript
+                         session-root (yeah-bench--external-name)
+                         (plist-get task :id)
+                         (if journal-p printed output))))
+          (list :outcome "ran"
+                :note (format "the external harness exited with %s" (car result))
+                :journal (and journal-p written)
+                :transcript (and (null journal-p) written)
+                :provider-error (yeah-bench--provider-error tail)))))))
 
 ;;; The measurement.
 
