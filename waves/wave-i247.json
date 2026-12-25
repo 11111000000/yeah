@@ -1,0 +1,23 @@
+{
+  "id": "wave-i247",
+  "title": "the approval surface reads in the type of Yeah",
+  "intent": "The Fira waves taught every surface of Yeah to read in the type of Yeah and the test walks the modes of `yeah-faces-test--surfaces' -- approval included.  The grants wave rewrote the question into a one-line contract and carried the corrected interaction test, but `yeah-approval-mode' never calls `yeah-faces-adopt': its buffer keeps the frame type, the test answers red on main itself, and the red blocks every merge gate on the station (the mode-line wave of i242 stumbled into it first and attributed it).  The repair is the call the contract already names -- one line in the mode setup -- and the red test passes again.",
+  "touches": [
+    "lib/yeah-approval-ui.el",
+    "waves/wave-i247.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-faces.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "bash -n lib/yeah-approval-ui.el",
+    "./scripts/pr-contract main HEAD",
+    "./scripts/dev gate-fast --limit 900",
+    "./scripts/dev map"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: the Fira test is red on main, so the red is somebody else's finding and this wave carries somebody else's fix.  The answer: yes -- the red was born in the grants wave and attributed by the mode-line wave first; the owner's road for a blocking station red has been a tiny repair wave before the work that waits on it (the json-query repair of wave i226 rode the same way), and the repair restores the contract the Fira waves wrote: every surface reads in the type of Yeah.  The second objection: maybe the approval surface is exempt now -- a one-line question might read in the frame type on purpose.  The answer: nothing in the grants wave or its records says so; the Fira waves' contract says every surface, and the test list -- extended by the same waves -- names approval among the surfaces.  If the owner wants the approval exempt, the call is one deletion and the test follows; until that decision, the contract stands.",
+  "refuted_by": "a fresh yeah-approval-mode buffer keeps the frame type (face-remapping-alist carries no default family) while the test walks the surfaces, or the call breaks the one-line question view",
+  "note": "Measurements (2026-12-25).  Before the repair, on main itself: the faces suite answered 23 of 24, the red being yeah-faces-every-surface-reads-in-the-type-of-yeah (attributed by the mode-line wave, reproduced at 97845b6 before its merge).  After the repair, on this branch: the faces suite answers green.  The full unit suite, the gate and the map are recorded in the merge note of this wave.",
+  "made_by": "codex"
+}

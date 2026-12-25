@@ -1,1 +1,31 @@
-{}
+{
+  "id": "wave-i246",
+  "title": "the mode line carries the decoration icon of its kind when yeah-icons can be trusted",
+  "intent": "The pulse of the journal reads words where NANO's line reads words and icons: the state of the run stands beside its decoration icon (sync while running, watch while questions wait, check when finished, warning when interrupted), and the standing-grants word stands beside a shield.  The icons ride the existing policy, not a new one: the new public `yeah-faces-icon' renders the icon `yeah-faces--kind-specs' names for a kind -- `yeah-icons', the display, the fonts and the Android build all have to agree, exactly as `yeah-faces-label' demands -- and a grants kind joins the specs so the shield has a name.  The icon is a separate chunk with the face its provider gave it: a blanket propertize of the line would set the default family on a glyph whose font is the decoration's own and draw a box.  A state that names no kind, a station without the provider, a text terminal and the Android build all read the words alone.  The NANO composition is untouched: the icons ride both the composed and the flat shape.",
+  "touches": [
+    "lib/yeah-faces.el",
+    "lib/yeah-mode-line.el",
+    "tests/unit/test-yeah-mode-line.el",
+    "tests/unit/test-yeah-faces.el",
+    "docs/UI-VIEWS.md",
+    "waves/wave-i246.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-mode-line.el",
+    "./scripts/dev ert tests/unit/test-yeah-faces.el",
+    "./scripts/dev ert tests/unit/test-yeah-journal.el tests/unit/test-yeah-presentation.el tests/unit/test-yeah-presentation-typography.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev parens",
+    "tests/pixel/check-interface-is-seen.sh",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/pr-contract main HEAD",
+    "./scripts/dev gate-fast --limit 900",
+    "./scripts/dev map"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: icons by a literal glyph string would work without touching faces.  The answer: a literal glyph propertized with a face of no family draws the default font over a private-use codepoint -- the box the walks of 2026-12-23 and 2026-12-24 saw -- so the icon goes through the provider the way `yeah-faces-label' does, and the wrapper is the public `yeah-faces-icon'.  The second objection: the Android build cannot be trusted about private-use glyphs.  The answer: `yeah-faces-icon' rides `yeah-faces--icon', which never trusts the build in auto, and the unit suite keeps the words alone there.  The third objection: the icon could carry the road (keymap) of the state.  The answer: the icon is decoration and carries none; the word it precedes keeps the road, and the suite reads the keymap at the word.  The fourth objection: a check that cannot fail is a comment.  The answer: the suite mocks the provider and walks never/auto/Android/no-kind -- every broken gate fails a real assertion -- and the icon-carrying and icon-less pictures differ at the pixel layer through the typed-answer comparison already in the pixel check.",
+  "refuted_by": "an icon rides the text on a text terminal, on the Android build or with yeah-icons never; or the state word loses its color to the icon; or the keymap of the waiting word moves onto the icon; or the composed and the flat shapes disagree about the icon",
+  "note": "Measurements (2026-12-25).  The mode-line unit suite: 16 of 16 (9 before, the icon tests added).  The faces suite and the journal suite: green (the grants kind joins `yeah-faces--kind-specs' and the icon tests of the policy run against it).  `scripts/dev byte-compile-all': exit 0, clean.  `scripts/dev parens': 97 files, 0 unbalanced.  The pixel check: 732 colours, 20233 pixels between the journal and the approval view, 1431 pixels between the typed and the plain answer -- the terminal of the pixel check carries no Nerd Icons provider, so the icons yield to the words there, which is the policy working.  The full unit suite, the gate and the map are recorded in the merge note of this wave.",
+  "made_by": "codex"
+}

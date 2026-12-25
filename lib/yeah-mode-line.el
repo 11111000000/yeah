@@ -53,6 +53,17 @@
    ((memq state '(error unfinished cancelled)) 'yeah-faces-warning)
    (t 'yeah-faces-metadata)))
 
+(defconst yeah-mode-line--state-icons
+  '((running . running)
+    (awaiting-approval . pending)
+    (completed . success)
+    (error . error)
+    (unfinished . warning)
+    (cancelled . warning))
+  "The decoration kind of every pulse state that carries an icon.
+A state that names no kind reads as text alone: the idle and the
+unknown stay quiet.")
+
 (defconst yeah-mode-line--approval-map
   (let ((map (make-sparse-keymap)))
     (define-key map [mode-line mouse-1] 'yeah-approval-ui-raise)
@@ -88,7 +99,9 @@ names the bright phase of the blink: the word alternates between
 bright and quiet while a question waits, and the phase comes from the
 argument -- the formatter still reads no buffer and holds no state.
 The word reads strong: the semantic face keeps the color, `bold'
-keeps the weight, and the two merge in the face list."
+keeps the weight, and the two merge in the face list.  The state
+carries the decoration icon of its kind (`yeah-mode-line--state-icons')
+ahead of the word when the display can be trusted with one."
   (let* ((waiting (and (eq state 'awaiting-approval)
                        (numberp pending-approvals)
                        (> pending-approvals 0)))
@@ -98,14 +111,23 @@ keeps the weight, and the two merge in the face list."
          (face (cond
                 ((and waiting blink) 'yeah-faces-pending)
                 (waiting 'yeah-faces-dimmed)
-                (t (yeah-mode-line--state-face state)))))
-    (if (eq state 'awaiting-approval)
-        (propertize text
-                    'face (list face 'bold)
-                    'keymap yeah-mode-line--approval-map
-                    'mouse-face 'highlight
-                    'help-echo "Raise the view of the waiting approval")
-      (propertize text 'face (list face 'bold)))))
+                (t (yeah-mode-line--state-face state))))
+         (icon (when-let* ((kind (cdr (assq state
+                                           yeah-mode-line--state-icons))))
+                 (yeah-faces-icon kind face)))
+         (lead (if icon (concat icon " ") ""))
+         (body (if (eq state 'awaiting-approval)
+                   (propertize text
+                               'face (list face 'bold)
+                               'keymap yeah-mode-line--approval-map
+                               'mouse-face 'highlight
+                               'help-echo
+                               "Raise the view of the waiting approval")
+                 (propertize text 'face (list face 'bold)))))
+    ;; The icon keeps the face its provider gave it: a blanket
+    ;; propertize of the whole line would set the default family on a
+    ;; glyph whose font is the decoration's own.
+    (concat lead body)))
 
 (defun yeah-mode-line--grants (count)
   "Return COUNT of standing grants as a propertized word, or nil.
@@ -114,11 +136,16 @@ reads the count can act on it without hunting the rules.  A count of
 zero or an unknown count names nothing: the mode line stays quiet
 when the person gave nothing."
   (when (and (numberp count) (> count 0))
-    (propertize (format "grant·%d" count)
-                'face 'yeah-faces-pending
-                'keymap yeah-mode-line--grants-map
-                'mouse-face 'highlight
-                'help-echo "Open the ledger of the standing grants")))
+    (let ((icon (yeah-faces-icon 'grants 'yeah-faces-pending))
+          (word (propertize (format "grant·%d" count)
+                            'face 'yeah-faces-pending
+                            'keymap yeah-mode-line--grants-map
+                            'mouse-face 'highlight
+                            'help-echo
+                            "Open the ledger of the standing grants")))
+      (if icon
+          (concat icon " " word)
+        word))))
 
 (defun yeah-mode-line--model (model)
   "Return MODEL as a short mode-line segment."

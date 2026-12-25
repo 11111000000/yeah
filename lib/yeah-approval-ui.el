@@ -589,7 +589,11 @@ The refusal is forgotten: nothing is written into the rules."
   "Approve or refuse one Yeah tool call."
   (setq-local mode-line-format (yeah-mode-line-plain "approval"))
   (setq-local buffer-read-only t)
-  (visual-line-mode 1))
+  (visual-line-mode 1)
+  ;; Every surface of Yeah reads in the type of Yeah; the approval
+  ;; missed its call when the list view rewrote the question (wave
+  ;; i244 carried the corrected test that caught it).
+  (yeah-faces-adopt))
 
 ;;;###autoload
 (defun yeah-approval-open (request callback)
