@@ -487,7 +487,7 @@
   /* ------------------------------------------------------------ *
    * The race of one run: every task on a line of time.
    *
-   * The instants come from the records (started_at, wave i247).  A run
+   * The instants come from the records (started_at, wave i250).  A run
    * older than the instants is placed by the sum of its wall clocks in
    * the order the runner wrote the records -- an approximation, and the
    * picture says so.

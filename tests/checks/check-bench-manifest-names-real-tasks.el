@@ -23,7 +23,7 @@
 ;; directory of the task, exactly the resolution bench/run-bench.el
 ;; documents).
 ;;
-;; Since wave i247 the check also holds every entry to a :category of the
+;; Since wave i250 the check also holds every entry to a :category of the
 ;; closed list `yeah-bench-categories' and the file to the id of its set
 ;; (`yeah-bench-set-id'): the page of the benchmark draws a chart by
 ;; category and labels every run by its set.
@@ -115,7 +115,7 @@
                             id dir-name)
                     failures)))))))
   ;; Every entry carries a category of the closed list, an id of its own,
-  ;; and the file names the set (wave i247): the page of the benchmark
+  ;; and the file names the set (wave i250): the page of the benchmark
   ;; draws a chart by category and labels every run by its set, and a
   ;; task without a category is a column no chart can place.
   (dolist (entry yeah-bench-manifest)

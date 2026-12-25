@@ -33,7 +33,7 @@
 ;; runs.  The script of the page replaces it when it runs.
 ;;
 ;; The model and the set come from the header the runner writes
-;; (bench/results/RUN-ID.meta.json, wave i247).  A run older than the
+;; (bench/results/RUN-ID.meta.json, wave i250).  A run older than the
 ;; header takes them from --model and --set, and the version of Yeah is
 ;; read back out of git at the instant of the run; the entry of the
 ;; index says so (`header: false').
@@ -332,7 +332,7 @@ directory of the run."
              (task (plist-get record :task))
              (known (cdr (assoc task tasks)))
              ;; The runner names the journal of a record since wave
-             ;; i247; a record of an older run is matched by the name
+             ;; i250; a record of an older run is matched by the name
              ;; of its task.
              (journal (let ((named (plist-get record :journal)))
                         (if (stringp named)

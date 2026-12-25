@@ -1,5 +1,5 @@
 {
-  "id": "i247",
+  "id": "i250",
   "title": "the runner writes the truth of a run: its header, its instants, and the share it never measured",
   "intent": "A run of the benchmark could not say what it was. The runner wrote eleven fields per task and nothing about the run: no version of Yeah, no revision, no task set, no model per harness -- the exporter received the model and the set by flags from a hand, and the page claimed that no hand sat between the runner and its numbers. A record carried the wall-clock of the harness and no instant, so a run could not be placed on a line of time. And `result_share' had never been measured: the ratio was computed inside the `dolist' and thrown away, the reader answered nil for every journal, all 29 published records said null, and the README, the page and the plan said the share was measured -- while the byte-compiler had been saying `value from call to / is unused' at that very line, and nobody compiled the bench. The wave gives the run a header (results/RUN.meta.json: started and finished instants, version, revision, dirty flag, Emacs, the set, the tasks, what each harness ran on, the note of the person), gives every record `started_at' and `check_seconds', keeps the transcript of an external harness under the sessions of the run, gives every task a category of a closed list and the manifest the id of its set, and moves one closing paren so that the reader says the share. It is the second wave of the redraw of the page of the benchmark: the charts of the waves that follow draw what this wave writes.",
   "touches": [
@@ -9,7 +9,7 @@
     "spec.json",
     "tests/checks/check-bench-manifest-names-real-tasks.el",
     "tests/checks/check-the-benchmark-records-what-it-cost.el",
-    "waves/wave-i247.json"
+    "waves/wave-i250.json"
   ],
   "checks": [
     "./scripts/dev check tests/checks/check-bench-runner-guard-and-filter.el tests/checks/check-the-benchmark-records-what-it-cost.el",

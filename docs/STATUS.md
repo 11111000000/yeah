@@ -1448,7 +1448,7 @@ owner's (`docs/PLAN.md` §17.2).  The costs: the median wall clock per passed
 task is 16.0 s for Yeah against 11.7 s for `pi`, a ratio of 1.37, under the
 2× bar of the `cost-flag`; the tokens per passed task are 6 493 against
 17 643 — `pi` prints its own journal, and the runner reads it since wave
-i247.  Two limits travel with the numbers: both sides sit at the ceiling of
+i250.  Two limits travel with the numbers: both sides sit at the ceiling of
 the set, and the harnesses speak two dialects of one endpoint.
 
 ## 5. How to refresh this file

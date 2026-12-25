@@ -5279,7 +5279,7 @@ day, either: a run had no header (no version of Yeah, no revision, no
 instant per task), the share of the results the model read had never been
 measured -- the reader computed it inside its loop and threw it away --
 and the journal a harness prints was thrown away unread, so a competitor
-had a pass count and a wall clock and nothing else.  Waves i247 and i248
+had a pass count and a wall clock and nothing else.  Waves i250 and i248
 repaired the apparatus; this section is the first measurement it carries.
 
 Both sides ran on **glm-5.3-flash of the first Z.ai account**: Yeah through
@@ -5364,7 +5364,7 @@ dirty; the transcript of a harness went to the root of the run instead of
 its sessions; the finished header carried its instant twice; the dirty flag
 of a clean tree was the string "false"; a journal that prints a line per
 delta of a word was cut mid-line as prose; and the error output of a
-harness was merged into its journal.  Each was repaired in wave i247 with
+harness was merged into its journal.  Each was repaired in wave i250 with
 an assertion that bites.  The first attempt at run 1 was stopped at its
 fifth task (pi printed prose, not its journal) and was not published; the
 smoke runs were not published either.

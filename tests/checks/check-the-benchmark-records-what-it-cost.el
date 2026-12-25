@@ -31,7 +31,7 @@
 ;; 3. A journal that is not there, and a journal that a run left half written,
 ;;    are read without dying and without a price.
 ;; 4. The reader says what share of the results of the tools reached the
-;;    model.  Until wave i247 the ratio was computed inside the loop and
+;;    model.  Until wave i250 the ratio was computed inside the loop and
 ;;    thrown away: the reader answered nil for every journal, every
 ;;    published record said null, and the byte-compiler had been saying
 ;;    "value from call to / is unused" the whole time -- nobody compiled

@@ -201,7 +201,7 @@ read whole, and a longer one is read folded, with its beginning and with its
 end.  The marker of the fold counts in the numerator, so the number is an
 upper bound of the share of the result itself, and it is `null` for a harness
 whose journal the runner does not read and for a run that returned no result
-of any tool.  (Until wave i247 the reader computed the share inside its loop
+of any tool.  (Until wave i250 the reader computed the share inside its loop
 and threw it away: every published record said `null`.  The byte-compiler
 had said so — *value from call to `/` is unused* — and nobody compiled the
 bench.)  The record also says when the task started (`started_at`, an
