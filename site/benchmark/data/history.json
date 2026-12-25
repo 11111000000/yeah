@@ -1,0 +1,376 @@
+{
+ "schema": 1,
+ "note": "The runs the runner no longer holds. bench/results/ is not in git, and the records of these runs are gone from the disk too: each entry here is transcribed from the document its source names and carries only what that document states -- no task, no journal, no instant of a task. The entries of index.json are written by the exporter from the records of the runner; the entries of this file were written by a hand from the live evidence, and a chart marks them as such. Transcribed on 2026-12-25 (wave i248).",
+ "runs": [
+  {
+   "run": "20261124T021700Z",
+   "when": "2026-11-24T02:17:00Z",
+   "when_precision": "minute",
+   "granularity": "aggregate",
+   "records_kept": false,
+   "set": "pilot-10",
+   "model": "MiniMax-M3.1-Flash",
+   "yeah_version": "0.3.0",
+   "compare": true,
+   "harnesses": [
+    "yeah",
+    "pi"
+   ],
+   "sides": [
+    {
+     "harness": "yeah",
+     "model": "MiniMax-M3.1-Flash",
+     "tasks": 10,
+     "passed": 9,
+     "failed": 1,
+     "status_by_task": {
+      "read-answer": "passed",
+      "fix-failing-test": "passed",
+      "write-new-file": "passed",
+      "change-existing-behaviour": "passed",
+      "run-command-and-report": "passed",
+      "refactor-with-callers": "failed",
+      "diagnose-a-failure": "passed",
+      "write-documentation": "passed",
+      "emacs-introspection": "passed",
+      "implement-with-tests": "passed"
+     }
+    },
+    {
+     "harness": "pi",
+     "model": "MiniMax-M3.1-Flash",
+     "tasks": 10,
+     "passed": 10,
+     "failed": 0
+    }
+   ],
+   "losses": [
+    {
+     "harness": "yeah",
+     "task": "refactor-with-callers",
+     "how": "the model read the files, described its next step three times, called thirteen tools, and the run never finished"
+    }
+   ],
+   "note": "The first pilot, on the tree of main. The model of the Yeah side is written nowhere in the artifacts of this run; the page of the benchmark names MiniMax-M3.1-Flash for both sides.",
+   "source": "docs/LIVE-EVIDENCE.md -- The pilot of ten tasks, 2026-11-24 (02:17 and 02:51-03:06 UTC)"
+  },
+  {
+   "run": "20261124T025101Z",
+   "when": "2026-11-24T02:51:01Z",
+   "granularity": "aggregate",
+   "records_kept": false,
+   "set": "pilot-10",
+   "model": "MiniMax-M3.1-Flash",
+   "yeah_version": "0.3.0",
+   "compare": true,
+   "harnesses": [
+    "yeah",
+    "pi"
+   ],
+   "sides": [
+    {
+     "harness": "yeah",
+     "model": "MiniMax-M3.1-Flash",
+     "tasks": 10,
+     "passed": 10,
+     "failed": 0
+    },
+    {
+     "harness": "pi",
+     "model": "MiniMax-M3.1-Flash",
+     "tasks": 10,
+     "passed": 10,
+     "failed": 0
+    }
+   ],
+   "note": "The second pilot, on the tree of wave 112. Five of the ten turns of Yeah ended in the state failed while the check of the task passed: the check is the arbiter. The same code had measured 9 of 10 two hours earlier.",
+   "source": "docs/LIVE-EVIDENCE.md -- The pilot of ten tasks, 2026-11-24 (02:17 and 02:51-03:06 UTC)"
+  },
+  {
+   "run": "20261202T161440Z",
+   "when": "2026-12-02T16:14:40Z",
+   "granularity": "aggregate",
+   "records_kept": false,
+   "set": null,
+   "model": "glm-5.3-flash",
+   "yeah_version": "0.4.0",
+   "compare": false,
+   "harnesses": [
+    "yeah"
+   ],
+   "sides": [
+    {
+     "harness": "yeah",
+     "model": "glm-5.3-flash",
+     "tasks": 1,
+     "passed": 1,
+     "failed": 0,
+     "wall_total": 30.6,
+     "tool_calls": 10,
+     "input_tokens": 29870,
+     "output_tokens": 1440
+    }
+   ],
+   "note": "A spot run of write-new-file on the third Z.ai account: one task, passed. It measured the shape of the journal, not the quality of the harness. The set of its day is named nowhere in the record.",
+   "source": "docs/LIVE-EVIDENCE.md -- The measurement of 2026-12-02 16:14"
+  },
+  {
+   "run": null,
+   "when": "2026-12-02",
+   "when_precision": "day",
+   "granularity": "aggregate",
+   "records_kept": false,
+   "set": null,
+   "model": null,
+   "yeah_version": "0.4.0",
+   "compare": false,
+   "harnesses": [
+    "yeah"
+   ],
+   "sides": [
+    {
+     "harness": "yeah",
+     "tasks": 1,
+     "passed": 1,
+     "failed": 0,
+     "wall_total": 38.8,
+     "tool_calls": 16,
+     "input_tokens": 40077,
+     "output_tokens": null
+    }
+   ],
+   "note": "The second spot run of write-new-file of that day. Its id and its date to the minute are not in the record; the numbers are those the page of the benchmark carried. The set of its day is named nowhere in the record.",
+   "source": "site/benchmark/index.html -- the window *runs*, row 2026-12-02 (the page before the redraw)"
+  },
+  {
+   "run": "20261207T075937Z",
+   "when": "2026-12-07T07:59:37Z",
+   "granularity": "aggregate",
+   "records_kept": false,
+   "set": "parity-set-v1",
+   "model": "glm-4.5-air",
+   "yeah_version": "0.10.1",
+   "compare": true,
+   "harnesses": [
+    "yeah",
+    "pi"
+   ],
+   "sides": [
+    {
+     "harness": "yeah",
+     "model": "glm-4.5-air",
+     "tasks": 21,
+     "passed": 21,
+     "failed": 0,
+     "wall_total": 641,
+     "input_tokens": 349001,
+     "output_tokens": 32997
+    },
+    {
+     "harness": "pi",
+     "model": "glm-4.5-air",
+     "tasks": 21,
+     "passed": 21,
+     "failed": 0,
+     "wall_total": 323,
+     "tokens_known": false
+    }
+   ],
+   "note": "The first comparison on parity-set-v1, run 1 of 3: glm-4.5-air of the third Z.ai account on both sides. Yeah speaks the OpenAI-compatible endpoint and pi the anthropic-messages endpoint of the same host.",
+   "source": "docs/LIVE-EVIDENCE.md -- The first comparison on parity-set-v1, three runs on glm-4.5-air of the third account (2026-12-07)"
+  },
+  {
+   "run": "20261207T081606Z",
+   "when": "2026-12-07T08:16:06Z",
+   "granularity": "aggregate",
+   "records_kept": false,
+   "set": "parity-set-v1",
+   "model": "glm-4.5-air",
+   "yeah_version": "0.10.1",
+   "compare": true,
+   "harnesses": [
+    "yeah",
+    "pi"
+   ],
+   "sides": [
+    {
+     "harness": "yeah",
+     "model": "glm-4.5-air",
+     "tasks": 21,
+     "passed": 21,
+     "failed": 0,
+     "wall_total": 551,
+     "input_tokens": 342393,
+     "output_tokens": 24286
+    },
+    {
+     "harness": "pi",
+     "model": "glm-4.5-air",
+     "tasks": 21,
+     "passed": 21,
+     "failed": 0,
+     "wall_total": 347,
+     "tokens_known": false
+    }
+   ],
+   "note": "The first comparison on parity-set-v1, run 2 of 3.",
+   "source": "docs/LIVE-EVIDENCE.md -- The first comparison on parity-set-v1, three runs on glm-4.5-air of the third account (2026-12-07)"
+  },
+  {
+   "run": "20261207T083119Z",
+   "when": "2026-12-07T08:31:19Z",
+   "granularity": "aggregate",
+   "records_kept": false,
+   "set": "parity-set-v1",
+   "model": "glm-4.5-air",
+   "yeah_version": "0.10.1",
+   "compare": true,
+   "harnesses": [
+    "yeah",
+    "pi"
+   ],
+   "sides": [
+    {
+     "harness": "yeah",
+     "model": "glm-4.5-air",
+     "tasks": 21,
+     "passed": 21,
+     "failed": 0,
+     "wall_total": 773,
+     "input_tokens": 399810,
+     "output_tokens": 44205
+    },
+    {
+     "harness": "pi",
+     "model": "glm-4.5-air",
+     "tasks": 21,
+     "passed": 21,
+     "failed": 0,
+     "wall_total": 333,
+     "tokens_known": false
+    }
+   ],
+   "note": "The first comparison on parity-set-v1, run 3 of 3. Over the three runs the median wall clock per passed task is 26.1 s for Yeah against 14.5 s for pi; both sides sat at the ceiling of the set, so the margin was not measured.",
+   "source": "docs/LIVE-EVIDENCE.md -- The first comparison on parity-set-v1, three runs on glm-4.5-air of the third account (2026-12-07)"
+  },
+  {
+   "run": "20261207T112621Z",
+   "when": "2026-12-07T11:26:21Z",
+   "granularity": "aggregate",
+   "records_kept": false,
+   "set": "parity-set-v1",
+   "model": "glm-5.3-flash",
+   "yeah_version": "0.10.2",
+   "compare": true,
+   "harnesses": [
+    "yeah",
+    "pi"
+   ],
+   "sides": [
+    {
+     "harness": "yeah",
+     "model": "glm-5.3-flash",
+     "tasks": 21,
+     "passed": 21,
+     "failed": 0,
+     "wall_clock_median": 22.5
+    },
+    {
+     "harness": "pi",
+     "model": "glm-5.3-flash",
+     "tasks": 21,
+     "passed": 21,
+     "failed": 0,
+     "wall_clock_median": 12.5,
+     "tokens_known": false
+    }
+   ],
+   "note": "The second comparison on parity-set-v1, run 1 of 3: glm-5.3-flash of the first Z.ai account on both sides.",
+   "source": "docs/LIVE-EVIDENCE.md -- The second comparison on parity-set-v1, three runs on glm-5.3-flash of the first account (2026-12-07)"
+  },
+  {
+   "run": "20261207T114233Z",
+   "when": "2026-12-07T11:42:33Z",
+   "granularity": "aggregate",
+   "records_kept": false,
+   "set": "parity-set-v1",
+   "model": "glm-5.3-flash",
+   "yeah_version": "0.10.2",
+   "compare": true,
+   "harnesses": [
+    "yeah",
+    "pi"
+   ],
+   "sides": [
+    {
+     "harness": "yeah",
+     "model": "glm-5.3-flash",
+     "tasks": 21,
+     "passed": 20,
+     "failed": 1,
+     "wall_clock_median": 22.2
+    },
+    {
+     "harness": "pi",
+     "model": "glm-5.3-flash",
+     "tasks": 21,
+     "passed": 21,
+     "failed": 0,
+     "wall_clock_median": 11.4,
+     "tokens_known": false
+    }
+   ],
+   "losses": [
+    {
+     "harness": "yeah",
+     "task": "change-existing-behaviour",
+     "how": "a finish against the model's own verification: the journal names the unbalanced parens, and the run finished anyway"
+    }
+   ],
+   "note": "The second comparison on parity-set-v1, run 2 of 3.",
+   "source": "docs/LIVE-EVIDENCE.md -- The second comparison on parity-set-v1, three runs on glm-5.3-flash of the first account (2026-12-07)"
+  },
+  {
+   "run": "20261207T115702Z",
+   "when": "2026-12-07T11:57:02Z",
+   "granularity": "aggregate",
+   "records_kept": false,
+   "set": "parity-set-v1",
+   "model": "glm-5.3-flash",
+   "yeah_version": "0.10.2",
+   "compare": true,
+   "harnesses": [
+    "yeah",
+    "pi"
+   ],
+   "sides": [
+    {
+     "harness": "yeah",
+     "model": "glm-5.3-flash",
+     "tasks": 21,
+     "passed": 20,
+     "failed": 1,
+     "wall_clock_median": 31.3
+    },
+    {
+     "harness": "pi",
+     "model": "glm-5.3-flash",
+     "tasks": 21,
+     "passed": 21,
+     "failed": 0,
+     "wall_clock_median": 10.1,
+     "tokens_known": false
+    }
+   ],
+   "losses": [
+    {
+     "harness": "yeah",
+     "task": "change-existing-behaviour",
+     "how": "the finish coin: the model reported a result without calling finish once and described its next step five times"
+    }
+   ],
+   "note": "The second comparison on parity-set-v1, run 3 of 3. Over the three runs Yeah spent 499 638 input and 93 326 output tokens, and the median wall clock per passed task is 22.9 s against 11.5 s for pi, under the 2x bar of the cost-flag; this run alone measured a ratio of 3.1.",
+   "source": "docs/LIVE-EVIDENCE.md -- The second comparison on parity-set-v1, three runs on glm-5.3-flash of the first account (2026-12-07)"
+  }
+ ]
+}

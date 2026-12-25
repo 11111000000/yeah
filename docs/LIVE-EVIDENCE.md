@@ -5269,3 +5269,108 @@ of the agent carried `YEAH_TEST_HOST=api.minimax.io` and
 `YEAH_TEST_MODEL=MiniMax-M3.1-Flash`, and every invocation above
 overrides both -- the summary line of the driver names the host and
 the model it actually ran, per the lesson of that day.
+
+## The first comparison on parity-set-v4 — three runs, Yeah against pi (2026-12-25)
+
+The standing set grew to twenty-seven tasks on 2026-12-20, and no
+comparative run had measured it: the page of the benchmark said so and
+waited.  The runner could not have carried one before the waves of this
+day, either: a run had no header (no version of Yeah, no revision, no
+instant per task), the share of the results the model read had never been
+measured -- the reader computed it inside its loop and threw it away --
+and the journal a harness prints was thrown away unread, so a competitor
+had a pass count and a wall clock and nothing else.  Waves i250 and i248
+repaired the apparatus; this section is the first measurement it carries.
+
+Both sides ran on **glm-5.3-flash of the first Z.ai account**: Yeah through
+`api.z.ai/api/paas/v4/chat/completions` (the OpenAI-compatible dialect),
+pi through its provider `zai_coding` (the anthropic-messages dialect of the
+same host and the same key).  pi printed its own journal (`--mode json`),
+and the runner read the tokens, the requests and the calls of tools off it
+for the first time.  The revision of Yeah is `101731c7` (the header of each
+run names it): `main` at the merge of i244 plus the waves of the bench,
+which touch no file of `lib/` -- the kernel is the kernel of v0.17.0.
+
+What was run (the key is not written; the shell of the agent carried the
+MiniMax host and model, and every invocation below overrides both):
+
+```sh
+export YEAH_BENCH_GPTEL_PATH=~/.emacs.d/elpa/gptel-20261104.2111 \
+       YEAH_TEST_HOST=api.z.ai YEAH_TEST_MODEL=glm-5.3-flash \
+       YEAH_TEST_ENDPOINT=/api/paas/v4/chat/completions \
+       YEAH_BENCH_EXTERNAL_COMMAND='pi -p --no-session --mode json --model zai_coding/glm-5.3-flash %prompt%' \
+       YEAH_BENCH_EXTERNAL_NAME=pi
+# the smoke test of the transport, one task on both sides: 20261225T143404Z, both passed
+YEAH_TEST_KEY="$ZAI_API_KEY" YEAH_BENCH_NOTE='…run N of 3…' ./scripts/dev bench --run   # three times
+./scripts/dev bench --export 20261225T143449Z   # and the two others
+```
+
+Three independent full runs, the twenty-seven tasks of `parity-set-v4`,
+the check of the task as the only judge:
+
+| Run (UTC) | Yeah | pi | Yeah median wall | pi median wall | Yeah tokens in / out | pi tokens in / out |
+|---|---|---|---|---|---|---|
+| 14:34–14:53 (`20261225T143449Z`) | 27 of 27 | 27 of 27 | 16.0 s | 12.9 s | 195 712 / 37 728 | 442 437 / 16 596 |
+| 14:54–15:10 (`20261225T145400Z`) | 27 of 27 | 27 of 27 | 15.7 s | 12.1 s | 113 426 / 25 038 | 478 483 / 20 628 |
+| 15:11–15:28 (`20261225T151155Z`) | 27 of 27 | 27 of 27 | 16.9 s | 11.0 s | 117 165 / 36 842 | 455 511 / 15 398 |
+
+The aggregate, over the three runs (the command is the python over the
+three results files, quoted in the note of wave i249): Yeah passed **81 of
+81** and pi **81 of 81**; no task was lost by either side.  The median wall
+clock per passed task is 16.0 s for Yeah against 11.7 s for pi -- a ratio
+of **1.37**; Yeah was the faster side on 6, 8 and 3 of the 27 tasks of the
+three runs.  The calls of tools are 575 against 384 (7.1 against 4.7 per
+passed task) and the requests to the model 477 against 394 (5.9 against
+4.9).  The tokens are 426 303 in and 99 608 out for Yeah against 1 376 431
+in and 52 622 out for pi: **6 493 against 17 643 tokens per passed task**.
+The share of the results of the tools that reached the model was measured
+for the first time on every record of Yeah: the median is 1.00 and the
+minimum 0.04 (the task that floods its output).
+
+The rule of `bench/README.md`, applied to the published comparison:
+
+- **validity** -- the same model (glm-5.3-flash), the same account (the
+  first, ZAI) and the same host (api.z.ai) on both sides, and every one of
+  the twenty-seven tasks ran on each side (the rule asks for sixteen);
+- **the noise rule** -- the raw difference of every run is 0; three
+  independent runs were made anyway;
+- **parity** -- **no verdict is claimed.**  The floors (at least 20 of 24,
+  within one task of the comparator; the aggregate 60 of 72) were declared
+  for `parity-set-v3` and were not renewed when the set grew to twenty-seven
+  tasks; the owner's decision is still open (`docs/PLAN.md` §17.2).  Read
+  onto this set, both sides sit at its ceiling: the set does not
+  discriminate between the harnesses at this model, and the margin is not
+  measured.  The page of the benchmark says so in the strip above its
+  charts instead of drawing a verdict;
+- **cost** -- a separate verdict: the ratio of the wall clocks, 1.37, is
+  under the bar of 2 of the `cost-flag`; the token half of the cost rule
+  could be computed for the first time, and Yeah is the lower side of it.
+
+Two limits travel with the numbers, and neither is hidden:
+
+1. **The ceiling.**  Both sides passed every task of every run.  A
+   comparison that would show a margin needs a harder set or a weaker
+   model; the set is the standing one.
+2. **The dialect and the model.**  Yeah speaks the OpenAI-compatible
+   endpoint and pi the anthropic-messages endpoint of the same host -- the
+   same difference the pilot and the two comparisons of 2026-12-07 named.
+   The verdict is of glm-5.3-flash of the first account and transfers to no
+   other model.
+
+The apparatus learned on the way, and the smoke test is what taught it
+(one task, both sides, 14:09–14:34 UTC): the sentinel of Emacs wrote its
+note into the output of every command, so the header called a clean tree
+dirty; the transcript of a harness went to the root of the run instead of
+its sessions; the finished header carried its instant twice; the dirty flag
+of a clean tree was the string "false"; a journal that prints a line per
+delta of a word was cut mid-line as prose; and the error output of a
+harness was merged into its journal.  Each was repaired in wave i250 with
+an assertion that bites.  The first attempt at run 1 was stopped at its
+fifth task (pi printed prose, not its journal) and was not published; the
+smoke runs were not published either.
+
+The evidence of the runs is `bench/results/20261225T143449Z.jsonl`,
+`bench/results/20261225T145400Z.jsonl` and `bench/results/20261225T151155Z.jsonl`
+with their headers and their journals beside them, and -- for the first
+time -- on the site: `site/benchmark/data/` holds the records of the three
+runs and their journals, and the page of the benchmark draws them.

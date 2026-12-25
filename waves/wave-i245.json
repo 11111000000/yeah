@@ -1,0 +1,29 @@
+{
+  "id": "i245",
+  "title": "the frame is one frame again: five site tabs, and the window of the results has a tab",
+  "intent": "The page of the benchmark opens a window *bench results* (2026-12-20) that no tab of the tab line names and no Buffers entry lists, and the site grew a fifth page on 2026-12-19 (*mobile*) while check-site-frame still asked for four site tabs. Two frame checks answered red on main since then and nobody saw it: check-site-frame is bound to a dormant claim and is listed in no manifest. The wave gives the window its tab and its Buffers entry, teaches the check the five pages and their five tabs, and adds *mobile* to the Buffers menu of the four older pages, because the Buffers menu is the map of the whole site. The dormant claim the-four-page-site-is-one-frame is amended in place -- the owner chose to amend the existing claims instead of adding new ones (2026-12-25): it names five tabs now, and its verifier runs check-site-windows beside the frame check. It stays dormant: it is bound to docs/site-waves/wave-4-owner-decisions.md, whose digest changed on 2026-12-13 without a review, and an active claim in that state answers the merge gate unknown (measured: gate-fast at 13:23 UTC -- 'the-four-page-site-is-one-frame outdated (source changed)', verdict unknown) until the owner runs mathc review-source. The wave does not take that review in the owner's name. It is the first wave of the redraw of the page of the benchmark (i246 onward).",
+  "touches": [
+    "site/benchmark/index.html",
+    "site/index.html",
+    "site/journal/index.html",
+    "site/comparisons/index.html",
+    "tests/checks/check-site-frame.el",
+    "spec.json",
+    "waves/wave-i245.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-site-frame.el tests/checks/check-site-one-address.el tests/checks/check-site-windows.el",
+    "./scripts/dev check tests/checks/check-site-nojs.el tests/checks/check-site-links.el tests/checks/check-site-sharing.el tests/checks/check-site-help.el tests/checks/check-site-history.el",
+    "./scripts/dev gate-fast --limit 900",
+    "./scripts/dev map"
+  ],
+  "claims": [
+    "the-four-page-site-is-one-frame"
+  ],
+  "commitment": [],
+  "objection": "The first objection: a wave that edits four pages to add one Buffers entry is wider than its defect. The answer: the Buffers menu is the map of the whole site (docs/SITE-DESIGN.md, the menu bar of Emacs 30.2), and a map that omits the fifth page lies on every page that carries it; the edit is one line per page and the frame check reads every one of them. The second objection: a claim that stays dormant does not bite at the merge. The answer: measured -- activated, the claim made the gate answer unknown on a debt that is the owner's to settle (the digest of its ADR changed on 2026-12-13), and a gate of unknown is not a gate either; the claim is amended and waits for the owner's review-source, and the checks themselves ran green with their control in this wave. The third objection: the wave rewrites the text of a claim, and a rewritten claim is a new claim wearing an old name. The answer: the change is the count of the pages and one more verifier; the falsifier grew by one clause and says so; the owner chose this road knowingly (the form of 2026-12-25).",
+  "refuted_by": "a page whose tab bar carries a number of site tabs other than five, a window of the benchmark page that no tab names, a Buffers menu that omits *mobile* or *bench results*, or a merge gate that stays green with either",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "Measurements (2026-12-25, worktree feat/bench-page, main at c67f1c7). Before, ./scripts/dev check tests/checks/check-site-*.el answered exit 1: site-frame -- 'the tab bar carries 5 site tabs, not 4' on the four older pages and 'the Buffers menu does not list the window *bench results*'; site-windows -- 'benchmark/index.html: the window *bench results* has no tab'. After: every check of site-* answers exit 0, 'site-frame: the five pages are one frame'. The control bit: sed -i '/tab--site/d' site/journal/index.html answered 'journal: the tab bar carries 0 site tabs, not 5', exit 1; the page restored, exit 0. Found and left alone: the File menu of the journal, the comparison, the benchmark and the mobile page does not open the mobile page (only the main page does), and check-site-frame does not ask for it; docs/SITE-DESIGN.md still says the site is four pages."
+}

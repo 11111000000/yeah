@@ -1,9 +1,10 @@
 # Yeah — the site
 
 The static site for Yeah, published by GitHub Pages from this directory.
-There is no build step, framework or runtime dependency: four pages
-(`index.html`, `journal/index.html`, `comparisons/index.html` and
-`benchmark/index.html`), one `styles.css`, one `script.js`, a `sitemap.xml`
+There is no build step, framework or runtime dependency: five pages
+(`index.html`, `journal/index.html`, `comparisons/index.html`,
+`benchmark/index.html` and `mobile/index.html`), one `styles.css`, one
+`script.js`, the script of one page (`benchmark/bench.js`), a `sitemap.xml`
 and the checked-in assets are the whole site.
 
 ## The fonts
@@ -29,7 +30,9 @@ disabled: the menus are native disclosures, every tab is a real link, and the
 windows carry a scroll margin that lands them under the chrome. JavaScript
 adds the behaviour of the frame on top: one menu at a time, the smooth scroll,
 the minibuffer, the incremental search, the live mode line, the history of the
-windows and the theme. It does not reveal or generate content.
+windows and the theme. It does not reveal or generate content. The page of the benchmark is
+the one place where a script draws (see below), and it draws only what
+the exporter wrote under `benchmark/data/`.
 
 ## The diagrams
 
@@ -203,10 +206,33 @@ reduced-motion users get a static cursor.
 - `../diagrams/` — the sources of the pictures, in PlantUML. They are the
   tool of the author, not a dependency of the site; the rule that keeps them
   and the pictures together lives in the repository.
-- `sitemap.xml` — the four pages of the site, for the machines that read
+- `sitemap.xml` — the pages of the site, for the machines that read
   them. It is written by hand and dated by hand: the site has no build
   step, and a sitemap that a script would have to build is a dependency
   the site refuses.
+
+## The page of the benchmark
+
+`benchmark/index.html` is six windows of the frame, and every number in
+them is read from `benchmark/data/` by `benchmark/bench.js`: the
+scoreboard (the latest comparison, the history of the runs, two dials, a
+card per run), the race of one run against the clock, every task against
+the runs, the cost of a passed task, and the journal of one task as a
+list of steps. The charts are SVG the script builds itself — no chart
+library, no network — in the tokens of the frame, and each carries its
+numbers as a table. The page types no number of a run by hand, and a
+check holds it to that
+(`tests/checks/check-the-benchmark-page-draws-what-the-runner-wrote.sh`).
+
+The data is written by `bench/export-site.el` (`./scripts/dev bench --export
+RUN-ID`, see `bench/README.md`): `data/index.json`, `data/history.json`,
+`data/tasks.json`, one `<run>.json` per run and `<run>/sessions/` with the
+journals. The same command rewrites the static picture of the page — the
+region between `<!-- bench-snapshot:begin -->` and
+`<!-- bench-snapshot:end -->` — which is what a reader without JavaScript
+sees: the latest full run in numbers, a glyph per task, the table of the
+runs. Edit the page outside that region only; the exporter owns the
+region.
 
 ## Content discipline
 

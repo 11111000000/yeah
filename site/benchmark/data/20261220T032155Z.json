@@ -1,1 +1,3 @@
-[{"task":"read-answer","harness":"yeah","status":"passed","check_exit":0,"reason":"the check exited 0; the turn ended in completed","input_tokens":11810,"output_tokens":503,"tool_calls":5,"model_requests":5,"result_share":"null","wall_clock_seconds":13.65562891960144,"journal":"sessions/bench-read-answer.jsonl"}]
+[
+{"seq":1,"task":"read-answer","title":"Read a file and answer with a number","category":"read","harness":"yeah","status":"passed","check_exit":0,"reason":"the check exited 0; the turn ended in completed","input_tokens":11810,"output_tokens":503,"tool_calls":5,"model_requests":5,"result_share":null,"wall_clock_seconds":13.65562891960144,"started_at":null,"check_seconds":null,"journal":"sessions/bench-read-answer.jsonl","transcript":null}
+]

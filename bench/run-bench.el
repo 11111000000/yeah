@@ -26,7 +26,9 @@
 ;; selects exactly the tasks it was asked for and refuses a name the set does
 ;; not hold.  `--run' measures: it gives every task to every configured
 ;; harness and records one JSON line per (task, harness) in
-;; `bench/results/<timestamp>.jsonl'.
+;; `bench/results/<timestamp>.jsonl', with the header of the run beside it
+;; in `bench/results/<timestamp>.meta.json': when it ran, on which version
+;; of Yeah and which task set, and what each harness ran on.
 ;;
 ;; The runner reports measurements, never a verdict.  No acceptance threshold
 ;; for parity is declared, so no status below says that Yeah is as good as
@@ -52,6 +54,9 @@
 ;;   YEAH_BENCH_EXTERNAL_NAME     the label of the external harness
 ;;   YEAH_BENCH_TASKS          the tasks of the measurement, comma separated;
 ;;                             every task of the set when it is not set
+;;   YEAH_BENCH_NOTE           a note the person keeps with the run; it
+;;                             travels into the header of the run and from
+;;                             there to the site, so it names no secret
 ;;
 ;; Exit codes:
 ;;
@@ -131,6 +136,12 @@ for in turns.")
 
 (defconst yeah-bench--turn-timeout 900
   "Seconds one agent turn may run before the runner stops waiting for it.")
+
+(defconst yeah-bench--transcript-limit 2000000
+  "Characters of the output of an external harness a transcript keeps.
+A journal keeps whole events from its end; a transcript of prose keeps
+its end, which is what names the outcome.")
+
 
 (declare-function yeah-session-open "yeah-session" (session-id &optional root))
 (declare-function yeah-control-new "yeah-control"
@@ -245,6 +256,14 @@ measured nothing would look like a pilot that measured everything."
       (push "the task has no prompt" problems))
     (unless (and (stringp check) (> (length check) 0))
       (push "the task has no check command" problems))
+    (unless (and (boundp 'yeah-bench-categories)
+                 (member (plist-get task :category) yeah-bench-categories))
+      (push (format "the category %S is not one of %s"
+                    (plist-get task :category)
+                    (if (boundp 'yeah-bench-categories)
+                        (string-join yeah-bench-categories ", ")
+                      "the categories of the manifest"))
+            problems))
     (when (and (stringp directory) (> (length directory) 0))
       (let ((dir (yeah-bench--task-directory task)))
         (unless (file-directory-p dir)
@@ -294,9 +313,12 @@ measured nothing would look like a pilot that measured everything."
 
 ;;; The processes.
 
-(defun yeah-bench--run (directory command &optional timeout)
+(defun yeah-bench--run (directory command &optional timeout stderr-buffer)
   "Run COMMAND in DIRECTORY and return (STATUS . OUTPUT).
-STATUS is the exit code of the command, or 124 when it had to be stopped."
+STATUS is the exit code of the command, or 124 when it had to be stopped.
+OUTPUT is what the command printed on its standard output and, unless
+STDERR-BUFFER names a buffer, on its standard error too; with the buffer,
+the error output goes to it and OUTPUT is the standard output alone."
   (let* ((buffer (generate-new-buffer " *yeah-bench-run*"))
          (deadline (+ (float-time) (or timeout yeah-bench--check-timeout)))
          ;; A process takes its working directory from `default-directory'.
@@ -305,10 +327,27 @@ STATUS is the exit code of the command, or 124 when it had to be stopped."
                                   :buffer buffer
                                   :command command
                                   :connection-type 'pipe
-                                  :noquery t))))
+                                  :stderr stderr-buffer
+                                  ;; The default sentinel writes "Process
+                                  ;; ... finished" into the buffer, and that
+                                  ;; note is not the output of the command:
+                                  ;; it reached the reason of a record and
+                                  ;; the dirty flag of a header.
+                                  :sentinel #'ignore
+                                  :noquery t)))
+         ;; The process of the standard error is a process of its own with
+         ;; a sentinel of its own, and the default sentinel writes a note
+         ;; into the buffer; it is silenced here, and waited for below.
+         (errors-process (and stderr-buffer
+                              (get-process "yeah-bench-run stderr"))))
+    (when errors-process
+      (set-process-sentinel errors-process #'ignore))
     (with-current-buffer buffer
       (while (and (process-live-p process) (< (float-time) deadline))
         (accept-process-output process 0.1))
+      (when errors-process
+        (while (and (process-live-p errors-process) (< (float-time) deadline))
+          (accept-process-output errors-process 0.1)))
       (if (process-live-p process)
           (progn
             (kill-process process)
@@ -412,26 +451,65 @@ written -- the same rule as the reader of the records themselves.
 The keys of the alist are `:input-tokens', `:output-tokens',
 `:tool-calls' and `:model-requests'.  The wall-clock of the run is
 not in the journal: the runner of the benchmark measures it, and it
-adds the key `:wall-clock-seconds' to the cost it writes."
+adds the key `:wall-clock-seconds' to the cost it writes.
+
+Two shapes of journal are read.  The journal of Yeah writes a record
+of the usage per request and a record of the end of every call of a
+tool.  An external harness that prints its own journal as JSON lines
+-- pi does, with `--mode json' -- is read the same way: the end of a
+message of the assistant is a request (the end of a turn repeats the
+message and counts nothing), and the end of an execution of a tool is
+a call."
   (let ((input 0)
         (output 0)
         (requests 0)
         (calls 0))
     (when (and (stringp path) (file-exists-p path))
       (dolist (record (yeah-bench--journal-records path))
-        (let ((type (alist-get 'type record)))
-          (cond
-           ((equal type "usage")
-            (setq requests (1+ requests)
-                  input (+ input (or (alist-get 'input record) 0))
-                  output (+ output (or (alist-get 'output record) 0))))
-           ((equal type "tool-end")
-            (setq calls (1+ calls)))))))
+        (cond
+         ((yeah-bench--usage-record-p record)
+          (setq requests (1+ requests)
+                input (+ input (or (yeah-bench--usage-field record 'input) 0))
+                output (+ output (or (yeah-bench--usage-field record 'output) 0))))
+         ((yeah-bench--tool-end-record-p record)
+          (setq calls (1+ calls))))))
     (list (cons :input-tokens input)
           (cons :output-tokens output)
           (cons :tool-calls calls)
           (cons :model-requests requests)
           (cons :result-share (yeah-bench--journal-result-share path)))))
+
+(defun yeah-bench--usage-record-p (record)
+  "Return non-nil when RECORD is the usage of one request to the model.
+The journal of Yeah writes `usage'; an external harness that prints its
+journal writes the end of a message of the assistant with its usage."
+  (or (equal (alist-get 'type record) "usage")
+      (and (equal (alist-get 'type record) "message_end")
+           (equal (alist-get 'role (alist-get 'message record)) "assistant"))))
+
+(defun yeah-bench--usage-field (record field)
+  "Return the FIELD of the usage of RECORD, or nil when it is not there."
+  (if (equal (alist-get 'type record) "usage")
+      (alist-get field record)
+    (alist-get field (alist-get 'usage (alist-get 'message record)))))
+
+(defun yeah-bench--tool-end-record-p (record)
+  "Return non-nil when RECORD is the end of a call of a tool."
+  (member (alist-get 'type record) '("tool-end" "tool_execution_end")))
+
+(defun yeah-bench--json-lines-p (text)
+  "Return non-nil when every line of TEXT is a JSON object with a type.
+A harness that prints its journal this way is read; a harness that
+prints prose is kept as a transcript and nobody parses it."
+  (and (stringp text)
+       (let ((lines (split-string text "\n" t)))
+         (and lines
+              (cl-every
+               (lambda (line)
+                 (let ((object (ignore-errors
+                                 (json-parse-string line :object-type 'alist))))
+                   (and (consp object) (alist-get 'type object))))
+               lines)))))
 
 (defun yeah-bench--journal-result-share (path)
   "Return the share of the result of the tools that reached the model.
@@ -445,7 +523,8 @@ fold is what the model sees, and the journal keeps the whole result.
 The numerator counts the text the model reads, and the marker of the fold
 counts in it, so the number is an upper bound of the share of the result
 itself.  Nil when the journal is not there: nothing was measured, and a
-number would be a guess."
+number would be a guess.  Nil too when the run returned no result of any
+tool: a share of nothing is not a share."
   (when (and (stringp path) (file-exists-p path))
     (let ((full 0)
           (shown 0))
@@ -454,8 +533,8 @@ number would be a guess."
           (let ((payload (alist-get 'payload record)))
             (when (stringp payload)
               (setq full (+ full (length payload))
-                    shown (+ shown (length (yeah-context-fold payload)))))))
-      (if (> full 0) (/ (float shown) full) 1.0)))))
+                    shown (+ shown (length (yeah-context-fold payload))))))))
+      (when (> full 0) (/ (float shown) full)))))
 
 (defun yeah-bench--journal-provider-error (path)
   "Return the provider failure that the journal at PATH names, or nil.
@@ -470,7 +549,7 @@ that was never measured."
    (yeah-bench--journal-records path)))
 
 (defun yeah-bench--journal-unfinished (path)
-  "Return the shape of the run that did not finish, as the journal at PATH names it.
+  "Return the shape of the run that did not finish, as the journal PATH names.
 The journal of a run that did not finish says what the model did: it
 answered with an empty message N times, or it described its next step N
 times, and the run ended without an effect.  The pilot must show that shape
@@ -586,9 +665,78 @@ SESSION-ROOT is the directory that holds the journal of the run."
                t t))
             (split-string template))))
 
-(defun yeah-bench--external-harness (_task workspace prompt _session-root)
+(defun yeah-bench--compact-journal (text)
+  "Return the JSON-lines journal TEXT without the events of the deltas.
+A harness that streams writes a line per delta of a thought or of a word;
+the whole of the text is in the event that ends the message, and the
+deltas are what makes the journal a hundred times its size."
+  (string-join
+   (cl-remove-if
+    (lambda (line)
+      (string-match-p "\\`{\"type\":\"message_update\"" line))
+    (split-string text "\n" t))
+   "\n"))
+
+(defun yeah-bench--write-transcript (session-root harness task output journal-p)
+  "Write what a harness printed on OUTPUT under SESSION-ROOT; return the name.
+The file is the standard output and the standard error of the harness as
+it printed them, under the sessions of SESSION-ROOT, beside the journals
+of Yeah.  When JOURNAL-P, the harness printed its own journal as JSON
+lines: the events of the deltas are left out, an output longer than
+`yeah-bench--transcript-limit' characters keeps whole lines from its end
+and says so in a line of its own, and the name ends in jsonl -- the
+runner reads it.  Otherwise the harness printed prose: the output is
+kept as it is, its end when it is long, and the name ends in log; nobody
+parses it.  The name is nil when the harness printed nothing."
+  (when (and session-root (stringp output) (> (length output) 0))
+    (let* ((sessions (expand-file-name "sessions" session-root))
+           (lines (split-string (if journal-p
+                                    (yeah-bench--compact-journal output)
+                                  output)
+                                "\n" t))
+           (kept (if (and journal-p
+                          (> (length (string-join lines "\n"))
+                             yeah-bench--transcript-limit))
+                     (progn
+                       (while (and (cdr lines)
+                                   (> (length (string-join lines "\n"))
+                                      yeah-bench--transcript-limit))
+                         (setq lines (cdr lines)))
+                       (cons (json-encode
+                              (list (cons "type" "runner_note")
+                                    (cons "note"
+                                          (format "the runner kept the last %d events of this journal"
+                                                  (length lines)))))
+                             lines))
+                   lines))
+           (name (format "%s--%s.%s" harness task
+                         (if journal-p "jsonl" "log")))
+           (text (if journal-p
+                     (concat (string-join kept "\n") "\n")
+                   (if (> (length output) yeah-bench--transcript-limit)
+                       (concat (format "[the runner kept the last %d characters]\n"
+                                       yeah-bench--transcript-limit)
+                               (substring output
+                                          (- (length output)
+                                             yeah-bench--transcript-limit)))
+                     output))))
+      (make-directory sessions t)
+      (with-temp-file (expand-file-name name sessions)
+        (let ((coding-system-for-write 'utf-8))
+          (insert text)))
+      name)))
+
+(defun yeah-bench--without-note (text)
+  "Return TEXT without the note the sentinel of Emacs writes for a process.
+The process of the standard error has a sentinel of its own, and the
+default one writes `Process ... stderr finished' into the buffer; the
+note is Emacs talking, not the command."
+  (replace-regexp-in-string "^Process [^\n]* stderr \\(finished\\|exited[^\n]*\\)\\n?" "" text))
+
+(defun yeah-bench--external-harness (task workspace prompt session-root)
   "Give TASK to the external harness in WORKSPACE with PROMPT.
-Return the outcome of the harness."
+Return the outcome of the harness; the journal or the transcript of the
+harness is written under SESSION-ROOT."
   (let ((template (yeah-bench--external-template)))
     (if (null template)
         (list :outcome "not-available" :reason "no external harness is configured")
@@ -597,22 +745,52 @@ Return the outcome of the harness."
                 :reason (format "the external harness %s is not installed"
                                 (car (split-string template))))
         (let* ((command (yeah-bench--external-command template workspace prompt))
+               (errors (generate-new-buffer " *yeah-bench-run-stderr*"))
                ;; The harness gets the end of its standard input at once.  A
                ;; harness that reads it waits for the end of the pipe, and the
                ;; pipe of the runner never ends: the harness would wait for
-               ;; the whole turn timeout and be counted as a failure that the
-               ;; harness never had a chance to avoid.
+               ;; the whole turn timeout and be counted as a failure that
+               ;; the harness never had a chance to avoid.
                (result (yeah-bench--run workspace
                                          (list "sh" "-c"
                                                (format "%s < /dev/null"
                                                        (string-join command " ")))
-                                         yeah-bench--turn-timeout))
-               (output (cdr result))
+                                         yeah-bench--turn-timeout errors))
+               ;; The standard output is kept apart from the error output:
+               ;; a harness that prints its journal on the standard output
+               ;; prints its warnings on the error output, and a journal
+               ;; with a warning in it is a transcript.
+               (printed (cdr result))
+               (warnings (unwind-protect
+                             (yeah-bench--without-note
+                              (with-current-buffer errors (buffer-string)))
+                           (kill-buffer errors)))
+               (output (if (string-empty-p warnings)
+                           printed
+                         (concat printed
+                                 (if (or (string-empty-p printed)
+                                         (string-suffix-p "\n" printed))
+                                     "" "\n")
+                                 warnings)))
                (tail (if (> (length output) 8000)
                          (substring output (- (length output) 8000))
-                       output)))
+                       output))
+               (journal-p (yeah-bench--json-lines-p printed))
+               ;; A harness that prints its own journal as JSON lines is
+               ;; read like the journal of Yeah, and the file holds the
+               ;; journal alone; one that prints prose is kept as a
+               ;; transcript that nobody parses.
+               (written (yeah-bench--write-transcript
+                         session-root (yeah-bench--external-name)
+                         (plist-get task :id)
+                         (if journal-p printed output) journal-p)))
           (list :outcome "ran"
                 :note (format "the external harness exited with %s" (car result))
+                :journal (and journal-p
+                               written
+                               (expand-file-name
+                                written (expand-file-name "sessions" session-root)))
+                :transcript (and (null journal-p) written)
                 :provider-error (yeah-bench--provider-error tail)))))))
 
 ;;; The measurement.
@@ -637,6 +815,7 @@ Return the outcome of the harness."
 (defun yeah-bench--measure (name function task workspace prompt session-root)
   "Measure the harness NAME (FUNCTION) on TASK in WORKSPACE and return it."
   (let* ((started (float-time))
+         (started-at (yeah-bench--instant))
          (outcome (condition-case err
                      (funcall function task workspace prompt session-root)
                    (error (list :outcome "not-available"
@@ -656,15 +835,21 @@ Return the outcome of the harness."
             :harness name
             :status "skipped"
             :check-exit nil
-            :reason reason))
+            :reason reason
+            :started-at started-at
+            :journal (plist-get outcome :journal)
+            :transcript (plist-get outcome :transcript)))
      ((equal kind "not-available")
       (list :task (plist-get task :id)
             :harness name
             :status "not-available"
             :check-exit nil
-            :reason reason))
+            :reason reason
+            :started-at started-at))
      (t
-      (let* ((result (yeah-bench--check task workspace))
+      (let* ((check-started (float-time))
+             (result (yeah-bench--check task workspace))
+             (check-seconds (- (float-time) check-started))
              (exit (car result))
              (status (cond ((memq exit '(126 127)) "not-available")
                            ((= 0 exit) "passed")
@@ -692,8 +877,123 @@ Return the outcome of the harness."
               :status status
               :check-exit exit
               :reason why
+              :started-at started-at
+              :check-seconds check-seconds
+              :journal (plist-get outcome :journal)
+              :transcript (plist-get outcome :transcript)
               :cost (cons (cons :wall-clock-seconds elapsed)
                            (yeah-bench--journal-cost (plist-get outcome :journal)))))))))
+
+;;; The header of a run.
+
+(defun yeah-bench--instant (&optional time)
+  "Return TIME, or now, as an instant in UTC: 2026-12-25T13:40:05Z."
+  (format-time-string "%Y-%m-%dT%H:%M:%SZ" (or time (current-time)) t))
+
+(defun yeah-bench--git (argument)
+  "Return the first line `git ARGUMENT' prints in the checkout, or nil.
+The revision of a run is a fact of the tree the runner ran in; a checkout
+that is not a repository answers nil, and the header says so by a null."
+  (let* ((result (yeah-bench--run (yeah-bench--root)
+                                  (cons "git" (split-string argument)) 10))
+         (output (string-trim (cdr result))))
+    (when (and (= 0 (car result)) (not (string-empty-p output)))
+      (car (split-string output "\n")))))
+
+(defun yeah-bench--version ()
+  "Return the version the checkout carries in its VERSION file, or nil."
+  (let ((file (expand-file-name "VERSION" (yeah-bench--root))))
+    (when (file-readable-p file)
+      (string-trim
+       (with-temp-buffer (insert-file-contents file) (buffer-string))))))
+
+(defun yeah-bench--set-id ()
+  "Return the id of the task set the manifest declares, or nil."
+  (load (expand-file-name "manifest.el"
+                          (or yeah-bench--directory default-directory))
+        nil t)
+  (and (boundp 'yeah-bench-set-id)
+       (stringp yeah-bench-set-id) yeah-bench-set-id))
+
+(defun yeah-bench--harness-header (name)
+  "Return what the harness NAME ran on, as an alist for the header.
+The Yeah harness names its model, its host, its endpoint and the dialect
+it speaks.  The external harness keeps its configuration to itself: the
+runner records the first word of its command -- the model of the external
+harness is the business of the person who configures it, and a command
+template may carry a key the site must never show.  The harness prints
+its own journal or it does not: the records of the run say which."
+  (if (equal name "yeah")
+      (list (cons "name" "yeah")
+            (cons "model" (yeah-bench--validate-model))
+            (cons "host" (or (getenv "YEAH_TEST_HOST") "api.z.ai"))
+            (cons "endpoint"
+                  (or (getenv "YEAH_TEST_ENDPOINT") "/v1/chat/completions"))
+            (cons "dialect" "openai-chat")
+            (cons "journal" "read"))
+    (let ((template (yeah-bench--external-template)))
+      (list (cons "name" name)
+            (cons "model" nil)
+            (cons "command" (and template (car (split-string template))))
+            (cons "dialect" "the harness decides")
+            (cons "journal" "its own, when it prints one as JSON lines")))))
+
+(defun yeah-bench--run-header (run started tasks harnesses)
+  "Return the header of the run RUN, as an alist.
+STARTED is the instant the run began; TASKS and HARNESSES are what it
+ran.  The header says what a reader of the numbers needs before comparing
+them: which version of Yeah, at which revision, on which set, on which
+model -- facts a summary cannot carry and a chart cannot draw without.
+The note of the run comes from `YEAH_BENCH_NOTE'."
+  (let ((note (getenv "YEAH_BENCH_NOTE"))
+        (dirty (yeah-bench--git "status --porcelain")))
+    (list (cons "run" run)
+          (cons "started_at" started)
+          (cons "finished_at" nil)
+          (cons "yeah_version" (yeah-bench--version))
+          (cons "yeah_commit" (yeah-bench--git "rev-parse HEAD"))
+          (cons "yeah_dirty"
+                (if (and dirty (not (string-empty-p dirty))) t json-false))
+          (cons "emacs_version"
+                (format "%s.%s" emacs-major-version emacs-minor-version))
+          (cons "set" (yeah-bench--set-id))
+          (cons "tasks" (length tasks))
+          (cons "harnesses"
+                (mapcar (lambda (harness)
+                          (yeah-bench--harness-header (nth 0 harness)))
+                        harnesses))
+          (cons "note"
+                (and (stringp note)
+                     (not (string-empty-p (string-trim note)))
+                     (string-trim note))))))
+
+(defun yeah-bench--finish-header (header instant)
+  "Return HEADER with `finished_at' set to INSTANT, the pair in its place.
+A header that grew a second `finished_at' at its end would be a JSON
+object with one name twice, and a reader would keep whichever it met
+last."
+  (mapcar (lambda (pair)
+            (if (equal (car pair) "finished_at")
+                (cons "finished_at" instant)
+              pair))
+          header))
+
+(defun yeah-bench--write-header (run header &optional directory)
+  "Write HEADER to `RUN.meta.json' under DIRECTORY; return the file.
+DIRECTORY is the directory of the results unless a check names another.
+The run writes its header before its first task and again after its last
+one: a run that died on the way keeps a header that says it started and
+never says it finished."
+  (let ((file (expand-file-name (concat run ".meta.json")
+                                (or directory
+                                    (yeah-bench--results-directory)))))
+    (make-directory (file-name-directory file) t)
+    (with-temp-file file
+      (let ((coding-system-for-write 'utf-8))
+        (insert (json-encode header))
+        (json-pretty-print-buffer)
+        (insert "\n")))
+    file))
 
 ;;; The results.
 
@@ -720,7 +1020,13 @@ Return the outcome of the harness."
                       (cons "tool_calls" (or (alist-get :tool-calls cost) 0))
                       (cons "model_requests" (or (alist-get :model-requests cost) 0))
                       (cons "result_share" (alist-get :result-share cost))
-                      (cons "wall_clock_seconds" (or (alist-get :wall-clock-seconds cost) 0.0))))))
+                      (cons "wall_clock_seconds" (or (alist-get :wall-clock-seconds cost) 0.0))
+                      (cons "started_at" (plist-get measurement :started-at))
+                      (cons "check_seconds" (plist-get measurement :check-seconds))
+                      (cons "journal"
+                            (let ((journal (plist-get measurement :journal)))
+                              (and journal (file-name-nondirectory journal))))
+                      (cons "transcript" (plist-get measurement :transcript))))))
     (make-directory (file-name-directory file) t)
     (with-temp-buffer
       (let ((coding-system-for-write 'utf-8))
@@ -802,7 +1108,7 @@ the set does not hold, and must not drop a task when it is not asked to."
                             (string-join asked ", "))
                     problems)))
           (setenv "YEAH_BENCH_TASKS" "no-such-task-in-the-set")
-          (unless (condition-case err
+          (unless (condition-case _err
                       (progn (yeah-bench--selected-tasks tasks) nil)
                     (error t))
             (push "the filter accepted a task that the set does not hold: a pilot that measured nothing would look like a pilot that measured everything"
@@ -862,6 +1168,9 @@ a `passed' and never a `failed'."
           (unless (and (stringp reason) (string-match-p "no provider" reason))
             (push (format "%s: the runner skipped the task without naming the cause: %s"
                           task reason)
+                  problems))
+          (unless (stringp (alist-get 'started_at record))
+            (push (format "%s: the record does not say when the task ran" task)
                   problems)))
          ((equal status "blocked")
           (push (format "%s: the runner recorded a provider failure for a harness that did not run"
@@ -991,14 +1300,21 @@ recorded as a failure."
 Return a plist (:measurements LIST :file FILE)."
   (let* ((model (yeah-bench--validate-model))
          (tasks (yeah-bench--selected-tasks (yeah-bench--manifest)))
+         (harnesses (yeah-bench--harnesses))
          (timestamp (yeah-bench--timestamp))
+         (started (yeah-bench--instant))
+         (header (yeah-bench--run-header timestamp started tasks harnesses))
          (file (yeah-bench--result-file timestamp))
          (session-root (expand-file-name timestamp (yeah-bench--results-directory)))
          (measurements nil))
     (princ (format "the Yeah harness runs on the model %s\n" model))
     (make-directory (yeah-bench--results-directory) t)
+    ;; The header is written before the first task runs and written again
+    ;; when the last one ended: a run that died on the way keeps a header
+    ;; that says it started and never says it finished.
+    (yeah-bench--write-header timestamp header)
     (dolist (task tasks)
-      (dolist (harness (yeah-bench--harnesses))
+      (dolist (harness harnesses)
         (let* ((name (nth 0 harness))
                (function (nth 1 harness))
                (workspace (yeah-bench--workspace task))
@@ -1008,6 +1324,8 @@ Return a plist (:measurements LIST :file FILE)."
                                                  prompt session-root))
           (ignore-errors (delete-directory workspace t))
           (push (yeah-bench--write-result file measurement) measurements))))
+    (yeah-bench--write-header
+     timestamp (yeah-bench--finish-header header (yeah-bench--instant)))
     (list :measurements (nreverse measurements) :file file)))
 
 (defun yeah-bench--main ()

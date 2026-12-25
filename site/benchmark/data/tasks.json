@@ -1,0 +1,33 @@
+{
+  "set": "parity-set-v4",
+  "categories": ["read","command","edit","docs","emacs","skill","language"],
+  "tasks": [
+{"id":"read-answer","title":"Read a file and answer with a number","category":"read"},
+{"id":"read-large-diff","title":"Read a large diff and name its files","category":"read"},
+{"id":"fix-failing-test","title":"Fix the function that breaks the test","category":"edit"},
+{"id":"write-new-file","title":"Write a new file that a test expects","category":"edit"},
+{"id":"change-existing-behaviour","title":"Change what an existing function does","category":"edit"},
+{"id":"run-command-and-report","title":"Run a command and report what it said","category":"command"},
+{"id":"stop-a-process-tree","title":"Start and stop a tree of processes","category":"command"},
+{"id":"run-a-huge-output","title":"Run a command whose output floods","category":"command"},
+{"id":"refactor-with-callers","title":"Rename a function and update its callers","category":"edit"},
+{"id":"diagnose-a-failure","title":"Diagnose a command that fails","category":"command"},
+{"id":"write-documentation","title":"Document two functions","category":"docs"},
+{"id":"emacs-introspection","title":"Find the Emacs function that does the job","category":"emacs"},
+{"id":"implement-with-tests","title":"Implement a module and a second function, with tests","category":"edit"},
+{"id":"multi-file-constant","title":"Change a constant that two files share","category":"edit"},
+{"id":"rename-across-files","title":"Rename a function everywhere it lives","category":"edit"},
+{"id":"write-elisp-function","title":"Write the function the test waits for","category":"edit"},
+{"id":"fix-elisp-bug","title":"Fix the off-by-one of take","category":"edit"},
+{"id":"aggregate-csv","title":"Aggregate two quarters into totals","category":"read"},
+{"id":"count-the-marker","title":"Count a marker across the notes","category":"read"},
+{"id":"recall-the-early-code","title":"Remember the code after the reading","category":"docs"},
+{"id":"edit-config-json","title":"Move the port of the service","category":"edit"},
+{"id":"fix-the-sort","title":"Sort the scores as numbers","category":"edit"},
+{"id":"document-the-tool","title":"Write the section the README lacks","category":"docs"},
+{"id":"use-a-skill","title":"Use the skill that defines the report","category":"skill"},
+{"id":"answer-in-russian","title":"Answer a Russian question about a config file","category":"language"},
+{"id":"two-files-one-answer","title":"Sum two files into one number","category":"read"},
+{"id":"best-effort-broken-input","title":"Total the readable rows of a corrupted pair","category":"read"}
+  ]
+}

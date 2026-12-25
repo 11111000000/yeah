@@ -399,6 +399,27 @@ What is genuinely open today, each with its evidence:
     (`yeah-splash--key-present-p'), the line does not follow it.  The
     waves of the phone carry the three.
 
+19. **The benchmark: what the comparison of 2026-12-25 leaves open.**
+    The first comparison on `parity-set-v4` is published (three runs,
+    Yeah 81 of 81 against `pi` 81 of 81, `docs/LIVE-EVIDENCE.md`, the last
+    section) and the page of the benchmark draws it (wave i249).  Six
+    things stay open.  (a) The floors of parity were declared for
+    `parity-set-v3` and were not renewed for the twenty-seven tasks of
+    `parity-set-v4`: the page draws no verdict until the owner decides
+    (§17.2).  (b) Both sides sit at the ceiling of the set on
+    glm-5.3-flash; a set that discriminates between the harnesses at this
+    model is not built.  (c) `AGENTS.md` says `CHANGELOG.md` changes in
+    the release commit, and no `CHANGELOG.md` is in the tree: the notes
+    of a release live in the message of its tag.  The contradiction is
+    reported here and not resolved.  (d) The claim
+    `the-four-page-site-is-one-frame` is bound to an ADR whose digest
+    changed on 2026-12-13; it is amended in place to five pages and stays
+    dormant until the owner runs `mathc review-source`.  (e) The File menu
+    of the journal, the comparison and the mobile page does not open the
+    mobile page; only the main page and the benchmark do.  (f) `pi` times
+    its messages and not its tools: the page shows the tools of a step as
+    the gap between two answers and says so.
+
 ### 17.2 The decisions of the owner
 
 None of these may be decided by an agent.  Each of them is recorded with

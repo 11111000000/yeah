@@ -10,11 +10,12 @@ previous design was a dark, "hacker" page: a plum-and-black palette,
 monospace everywhere, a fake terminal header. It was competent and it was not
 about Emacs.
 
-The site is four pages and a set of assets: `site/index.html`,
+The site is five pages and a set of assets: `site/index.html`,
 `site/journal/index.html`, `site/comparisons/index.html`,
-`site/benchmark/index.html`, one
-`site/styles.css`, one `site/script.js` they share, a `site/sitemap.xml`
-and `site/assets/`. `site/README.md` says how to run and publish it.
+`site/benchmark/index.html`, `site/mobile/index.html`, one
+`site/styles.css`, one `site/script.js` they share, the script of one
+page (`site/benchmark/bench.js`), a `site/sitemap.xml` and
+`site/assets/`. `site/README.md` says how to run and publish it.
 
 ## The question
 
@@ -104,16 +105,17 @@ that work on them; `lisp/menu-bar.el` names them:
 ```
 
 The site has the same shape, read at the level of the whole site: the
-four buffers of the frame are the pages (`*scratch*` is `/`, `*journal*`
+five buffers of the frame are the pages (`*scratch*` is `/`, `*journal*`
 is `site/journal/`, `*compare*` is `site/comparisons/`, `*benchmark*` is
-`site/benchmark/`), and the second
+`site/benchmark/`, `*mobile*` is `site/mobile/`), and the second
 group of the menu holds the windows of the current page — on `/` the
 seventeen windows from `*diff*` to `*about*` (the `*scratch*` window is the
 page itself and lives in the first group), on the journal the `*paper*`
 window, on the comparison the six windows from `*taxonomy*` to
-`*conclusion*`, on the benchmark the six windows from `*runs*` to
-`*run*`. A separator, and then `Next Buffer`, `Previous Buffer`
-and `Select Named Buffer…`; the first two walk the four buffers of the
+`*conclusion*`, on the mobile page the two windows `*mobile*` and
+`*changelog*`, on the benchmark the six windows from `*scoreboard*` to
+`*method*`. A separator, and then `Next Buffer`, `Previous Buffer`
+and `Select Named Buffer…`; the first two walk the five buffers of the
 site, and a turn of a buffer is a turn of the page — the honest reading
 of what `switch-to-buffer` does to a window. The voice of the prose that
 fills this frame is `docs/SITE-STYLE.md`; the journal of the site
@@ -305,7 +307,7 @@ end of what was typed.
 2. **Light is the default** (§ *Two facts that settled the direction*).
 3. **The menu bar is the one of Emacs 30.2:** File, Edit, Options, Buffers,
    Tools, Help — with the mnemonics of the real ones, and the same six menus
-   on every page of the site. The Buffers menu lists the four buffers of
+   on every page of the site. The Buffers menu lists the five buffers of
    the site, the windows of the current page, and the three commands that
    work on them. The Buffers menu is the map of the site. The File menu
    still opens a page the way it opens a file — `Open Site…`,
@@ -671,18 +673,56 @@ of the Emacs mirror (`lisp`, `etc/themes`, `src`):
 `GNU Emacs 30.2.png`, `Screenshot of GNU Emacs 27.1 on GNOME.png` and
 `GNU Emacs 25.png` from Wikimedia Commons.
 
-**The benchmark results, live.** The page of the benchmark opens with
-its numbers, not with its apparatus: the first window is the table of
-the published runs, and every number in it was written by the runner,
-not by a hand. `bench/export-site.el` turns a run's records into
-`site/benchmark/data/` — the index of the runs, the records of one
-run, and the full journals — and the page reads those files back: the
-runs, then the tasks of one run, then the journal of one task, whole.
-The journals are fetched when asked for, the reasoning inside folds
-shut, the raw JSONL and the download ride one click away. The
-journals of the older runs are pruned beyond the newest three: a
-summary lives forever, a journal is a recent artifact. Without
-JavaScript the data stays reachable as plain files — the JSON links
-replace the widget, and the prose of the page does not depend on it.
-(2026-12-20, the wave of the site's own honesty: the numbers the
-runner wrote are the numbers the person reads.)
+**The page of the benchmark draws what the runner wrote.** (Wave i249,
+2026-12-25; it replaces the reading of 2026-12-20, which was a table of
+the runs with the journal of a task as raw JSON.) The page is six
+windows of the frame — `*scoreboard*`, `*race*`, `*tasks*`, `*cost*`,
+`*journal*`, `*method*` — and the apparatus, which was the body of the
+page, is the last of them, folded. The first window opens on the
+numbers: the latest comparison in four figures and one sentence, the
+history of the runs as a chart, two dials, and a card per run with its
+version and its losses.
+
+Three rules hold the page, and a check holds the rules
+(`tests/checks/check-the-benchmark-page-draws-what-the-runner-wrote.sh`,
+fourteen tests under Node):
+
+1. **No number of a run is typed into the page.** The page reads
+   `site/benchmark/data/` — the index, the history, the task set, the
+   records of a run, the journals — and draws. Outside the static
+   picture (below) and the window of the method, which quotes the floors
+   the owner declared, the page carries no run id, no count of tasks, no
+   date and no mark of a chart; the check reads the HTML and refuses each.
+2. **Every picture says what it is and carries its numbers.** A chart is
+   an SVG the script builds on a viewBox, in the tokens of the frame —
+   no library, no network — with a label for a reader who does not see,
+   a caption, and under it the table of the numbers it stands on. A
+   status is a glyph before it is a colour. Where the data is missing the
+   page says so: a run that kept no instant is placed by the sum of its
+   wall clocks and says so, a side without a journal is drawn as a
+   partial polygon and named, an aggregate of the live evidence wears a
+   hollow mark, and no verdict is drawn on a set whose floors the owner
+   did not renew.
+3. **A journal is read, not dumped.** The journal of Yeah and the journal
+   a harness prints (`pi --mode json`) fold into the same steps — a
+   request to the model with the tools it led to, the time and the tokens
+   of each — under a strip of time and a rail of steps. The machinery of
+   the kernel folds into the cards it belongs to, the reasoning folds
+   shut, a long result folds after its first lines, the code wears the
+   font-lock of the frame, and a script inside a tool result stays text.
+   The raw file is one click away.
+
+Without JavaScript the page keeps its frame and the reader sees the
+**static picture**: the exporter writes it into the page between two
+marks — the latest full run in four numbers, a glyph per task and
+harness, the table of the runs — and the script replaces it when it
+runs. The picture is the exporter's, so it holds the first rule too.
+
+The harnesses have two colours and no others: Yeah wears the keyword
+(the colour of the mark of Yeah), the other harness wears the builtin.
+The tokens of font-lock colour the code; the faces of the frame colour
+everything else; the stylesheet of the page names no colour of its own
+(`check-site-faces`). The journals of the older runs are pruned beyond
+the newest three: a summary lives forever, a journal is a recent
+artifact, and the journal a harness prints is published without the
+events that repeat others.
