@@ -185,6 +185,67 @@ there is a second font and the default type where there is not."
   '((t :inherit italic))
   "Face of the words of a quotation inside a message."
   :group 'yeah-faces)
+(defface yeah-faces-press
+  '((t :inverse-video t))
+  "Face of a thing a person presses: a stage, not a link.
+An inverted stage reads as a thing a person presses, on a screen and
+on a phone alike; an underlined word reads as a link, and the phone
+walk of 2026-12-24 expected buttons and met links.  The answer buttons
+of the approval view and the rows of the ledger of the grants wear it,
+so one thing that is pressed looks like one thing.  The touch layer of
+a phone may repaint the stage with its own colours: the shape belongs
+to the kernel, the paint to the surface."
+  :group 'yeah-faces)
+
+(defun yeah-faces-pressable (label command &optional face &rest properties)
+  "Return LABEL as one thing a person presses, running COMMAND.
+The thing answers RET, `mouse-1' and `mouse-3': the finger of a phone
+arrives as `mouse-1' and the stylus as `mouse-3' (the walk of 2026-12-24),
+and the keyboard keeps its road.  The press stays unbound: a swipe
+that begins on a button must not fire it -- the phone scrolls the
+question to read the diff, and a swipe that fired on the press would
+grant what the person only meant to scroll past (the walk of
+2026-12-23).  The stage keeps a column of air on each side of the
+word: a button whose tap target is the whole stage is a button the
+finger cannot miss.
+
+FACE is the stage, and the default is the stage of every pressed
+thing (`yeah-faces-press'): a view may ask for its own -- the answers
+of the approval view are a little larger than the rows of a list.
+PROPERTIES are more text properties of the thing, and they are placed
+on the whole row, so a command may find its own subject where the
+press landed.
+
+This is the one road of a pressed thing in a buffer: the answers of a
+question, the rows of the ledger of the grants and the rows of the
+queue of the questions all go through it.  A second keymap of the
+same three events would be a second behaviour of the same press."
+  (let ((map (make-sparse-keymap)))
+    (define-key map "\r" command)
+    (define-key map [mouse-1] command)
+    (define-key map [mouse-3] command)
+    (apply #'propertize
+           (concat "    " label "    ")
+           'face (or face 'yeah-faces-press)
+           'mouse-face 'highlight
+           'help-echo (format "%s -- click, tap or RET" label)
+           'keymap map
+           properties)))
+
+(defun yeah-faces-row-value (position property)
+  "Return the value of PROPERTY of the pressed row at POSITION, or nil.
+A tap may land past the last word of a row, on the air of its stage or
+beyond the end of its line: the row is the line, and the line names
+its subject from its first character to its end.  POSITION outside
+the buffer names no row."
+  (when (and (integerp position)
+             (<= (point-min) position)
+             (<= position (point-max)))
+    (or (get-text-property position property)
+        (save-excursion
+          (goto-char position)
+          (or (get-text-property (line-end-position) property)
+              (get-text-property (line-beginning-position) property))))))
 
 (defconst yeah-faces--kind-specs
   '((user :face yeah-faces-user-heading :label "User" :icon "nf-cod-account")

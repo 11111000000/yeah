@@ -20,6 +20,11 @@
 
 (require 'cl-lib)
 
+;; `read-eval' is special: the reader of an old record binds it to nil
+;; so that `#.' never runs, and a binding of a lexical file is no
+;; binding of a special variable unless the file says so.
+(defvar read-eval)
+
 (cl-defstruct (yeah-ui--projection (:constructor yeah-ui--make-projection))
   session
   capabilities

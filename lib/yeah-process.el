@@ -33,6 +33,7 @@
 ;;; Code:
 
 (require 'cl-lib)
+(require 'subr-x)
 (require 'yeah-result)
 (require 'yeah-shell-guard)
 
@@ -92,7 +93,11 @@ handover of its handle."
   timer
   handover-timer
   done
+  ;; COMMAND is the text the journal of the job names -- the command of
+  ;; the shell, or the code of a child Emacs -- and TOOL is the tool the
+  ;; note of the answer names: the model reads which tool started the job.
   command
+  (tool "bash")
   directory
   timeout
   idle
@@ -135,7 +140,7 @@ handover of its handle."
                    (expand-file-name (or directory default-directory)))))
     (unless (file-directory-p expanded)
       (signal 'user-error
-              (list (format "yeah-process-bash: not a directory: %s"
+              (list (format "yeah-process: not a directory: %s"
                             expanded))))
     expanded))
 
@@ -199,6 +204,7 @@ answers."
         :timeout (yeah-process--job-timed-out job)
         :command (yeah-process--job-command job)
         :directory (yeah-process--job-directory job)
+        :tool (yeah-process--job-tool job)
         :timeout-seconds (yeah-process--job-timeout job)
         :idle-seconds (yeah-process--job-idle job)
         :output-bytes (yeah-process--job-output-bytes job)
@@ -248,7 +254,8 @@ never settled has no length to name."
 The note is what the model reads of the answer: the id of the job is the
 only handle the model has, and a handle that is not named is a handle the
 model does not use."
-  (format "bash %s: %s"
+  (format "%s %s: %s"
+          (yeah-process--job-tool job)
           (yeah-process--job-id job)
           (or state (yeah-process--state-text job))))
 
@@ -355,97 +362,123 @@ handle of the job keeps that answer.  Return the job's result."
      (process-exit-status process)
      nil)))
 
-(defun yeah-process-bash (args done)
-  "Run a Bash ARGS specification and eventually call DONE exactly once.
-ARGS contains COMMAND, optional TIMEOUT seconds, optional DIRECTORY and
-optional IDLE seconds without output.  Return the job ID immediately."
-  (yeah-process--list-length args "bash" 1 4)
-  (let ((command (nth 0 args))
-        (timeout (or (nth 1 args) yeah-process--default-timeout))
-        (directory (nth 2 args))
-        (idle (nth 3 args)))
-    (unless (stringp command)
-      (signal 'user-error (list "yeah-process-bash: command must be a string")))
-    (unless (and (integerp timeout) (> timeout 0))
-      (signal 'user-error
-              (list "yeah-process-bash: timeout must be a positive integer")))
-    ;; The life of a job is the time the model asks for, and the call of
-    ;; the job waits for it for a shorter time: a command that outlives the
-    ;; wait is answered with the handle of the job, and the run reads the
-    ;; job instead of waiting for a process that nobody waits for.  The run
-    ;; cancels its jobs when the run ends, so a job does not outlive the
-    ;; run that started it.
-    (when (> timeout yeah-process--job-timeout-limit)
-      (signal 'user-error
-              (list (format "yeah-process-bash: the timeout must not be longer than %d seconds"
-                            yeah-process--job-timeout-limit))))
-    (unless (or (null directory) (stringp directory))
-      (signal 'user-error
-              (list "yeah-process-bash: directory must be a string")))
-    (unless (or (null idle) (and (integerp idle) (> idle 0)))
-      (signal 'user-error
-              (list "yeah-process-bash: idle must be a positive integer")))
-    (unless (functionp done)
-      (signal 'user-error (list "yeah-process-bash: done must be a function")))
-    ;; The guard of the shell decides before the process starts: a command
-    ;; that destroys in place is refused by name, and the reason of the
-    ;; refusal is the message of the failure.
-    (yeah-shell-guard-check command)
-    (let* ((directory (yeah-process--directory directory))
-           (id (yeah-process--new-id))
-           (buffer (generate-new-buffer (format " *yeah-process-%s*" id)))
-           (job (yeah-process--make-job
-                 :id id
-                 :run-id yeah-process--current-run-id
-                 :buffer buffer
-                :done done
-                :command command
-                :directory directory
-                :timeout timeout
-                :idle idle
-                :started (float-time))))
-      (condition-case err
-          (progn
-            (let* ((default-directory directory)
-                   (stderr-process
-                    (make-pipe-process
-                     :name (format "yeah-stderr-%s" id)
-                     :buffer buffer
-                     :coding '(utf-8 . utf-8)
-                     :noquery t
-                     :filter (lambda (_process chunk)
-                               (yeah-process--ingest job buffer chunk))
-                     :sentinel (lambda (_process _event) nil))))
-              (setf (yeah-process--job-stderr-process job) stderr-process)
-              (setf (yeah-process--job-process job)
-                    (make-process
-                     :name (format "yeah-process-%s" id)
-                     :buffer buffer
-                     :command (list "sh" "-c" (yeah-shell-guard--wrap command))
-                     :coding '(utf-8 . utf-8)
-                     :connection-type 'pipe
-                     :noquery t
-                     :stderr stderr-process
-                     :filter (lambda (_process chunk)
-                               (yeah-process--ingest job buffer chunk))
-                     :sentinel (lambda (process _event)
-                                 (yeah-process--sentinel job process)))))
-            (puthash id job yeah-process--jobs)
-            (setf (yeah-process--job-timer job)
-                  (run-at-time
-                   timeout nil
-                   (lambda ()
-                     (yeah-process--settle job "timeout" nil t t))))
-            ;; The call waits for the job, and a job that outlives the wait
-            ;; is handed over with its handle: the run goes on, and the
-            ;; model reads the job with the tools of the job.
-            (when (> timeout yeah-process--call-wait)
-              (setf (yeah-process--job-handover-timer job)
-                    (run-at-time yeah-process--call-wait nil
-                                 (lambda ()
-                                   (yeah-process--handover job)))))
-            (yeah-process--arm-idle-timer job)
-            id)
+(defvar yeah-process--kept-settled 32
+  "How many settled jobs stay in the registry, the newest ones.
+A job that settled kept its tail and its record for the life of the
+Emacs, and the registry only grew: every command of the shell left up
+to the tail of its output behind, and the Emacs of a phone lives for
+days.  The oldest settled jobs leave when the bound is passed; a job
+that still runs never leaves, and a job that left is refused by name
+when it is read -- its output is in the journal of its run.  The
+variable is a variable and not a constant because the check of the
+bound plays it with a small number.")
+
+(defun yeah-process--forget-old-jobs ()
+  "Forget the settled jobs past the bound, the oldest first.
+The room is made for the job about to be added: after it settles, the
+registry holds at most `yeah-process--kept-settled' settled jobs."
+  (let ((settled
+         (sort (seq-filter #'yeah-process--job-settled
+                           (hash-table-values yeah-process--jobs))
+               (lambda (a b)
+                 (< (yeah-process--job-started a)
+                    (yeah-process--job-started b))))))
+    (while (> (length settled) (1- yeah-process--kept-settled))
+      (remhash (yeah-process--job-id (pop settled)) yeah-process--jobs))))
+
+(cl-defun yeah-process--run (done argv &key tool command directory timeout idle)
+  "Start the job for ARGV, and eventually call DONE exactly once.
+This is the one start of a managed process: the Bash tool starts `sh
+-c' through it, and the evaluation in a child Emacs starts the child
+-- a second copy of the timers, the tail and the sentinel would be a
+second behaviour of the job.  COMMAND is the text the journal of the
+job names, TOOL the tool the note of the answer names (`bash' when
+nobody says), DIRECTORY the working directory of the process, TIMEOUT
+the seconds the job may live and IDLE the seconds it may stay quiet.
+
+The output is the tail of the two pipes (`yeah-process--output-tail'),
+cut while it streams: a flood spends the memory of the tail and not the
+memory of the flood.  The job settles once -- by its sentinel, by the
+timer of its life, by the timer of its silence or by a cancellation --
+and the road that wins is the one that calls DONE.  The call of the
+job waits for it for `yeah-process--call-wait' seconds and no longer:
+a job that outlives the wait is handed over with its handle, and the
+run that started it cancels it when the run ends.  Return the job ID
+at once."
+  (unless (functionp done)
+    (signal 'user-error (list "yeah-process--run: done must be a function")))
+  (unless (and (listp argv) argv (cl-every #'stringp argv))
+    (signal 'user-error
+            (list "yeah-process--run: argv must be a non-empty list of strings")))
+  (unless (and (integerp timeout) (> timeout 0))
+    (signal 'user-error
+            (list "yeah-process--run: timeout must be a positive integer")))
+  ;; The life of a job is the time the model asks for, and it has a
+  ;; ceiling: a job that outlives the run is cancelled by the run, and
+  ;; a job that may live forever is a job nobody can bound.
+  (when (> timeout yeah-process--job-timeout-limit)
+    (signal 'user-error
+            (list (format "yeah-process--run: the timeout must not be longer than %d seconds"
+                          yeah-process--job-timeout-limit))))
+  (unless (stringp directory)
+    (signal 'user-error
+            (list "yeah-process--run: directory must be a string")))
+  (unless (or (null idle) (and (integerp idle) (> idle 0)))
+    (signal 'user-error
+            (list "yeah-process--run: idle must be a positive integer")))
+  (let* ((id (yeah-process--new-id))
+         (buffer (generate-new-buffer (format " *yeah-process-%s*" id)))
+         (job (yeah-process--make-job
+               :id id
+               :run-id yeah-process--current-run-id
+               :buffer buffer
+               :done done
+               :command command
+               :tool (or tool "bash")
+               :directory directory
+               :timeout timeout
+               :idle idle
+               :started (float-time))))
+    (condition-case err
+        (progn
+          (let* ((default-directory directory)
+                 (stderr-process
+                  (make-pipe-process
+                   :name (format "yeah-stderr-%s" id)
+                   :buffer buffer
+                   :coding '(utf-8 . utf-8)
+                   :noquery t
+                   :filter (lambda (_process chunk)
+                             (yeah-process--ingest job buffer chunk))
+                   :sentinel (lambda (_process _event) nil))))
+            (setf (yeah-process--job-stderr-process job) stderr-process)
+            (setf (yeah-process--job-process job)
+                  (make-process
+                   :name (format "yeah-process-%s" id)
+                   :buffer buffer
+                   :command argv
+                   :coding '(utf-8 . utf-8)
+                   :connection-type 'pipe
+                   :noquery t
+                   :stderr stderr-process
+                   :filter (lambda (_process chunk)
+                             (yeah-process--ingest job buffer chunk))
+                   :sentinel (lambda (process _event)
+                               (yeah-process--sentinel job process)))))
+          (yeah-process--forget-old-jobs)
+          (puthash id job yeah-process--jobs)
+          (setf (yeah-process--job-timer job)
+                (run-at-time
+                 timeout nil
+                 (lambda ()
+                   (yeah-process--settle job "timeout" nil t t))))
+          (when (> timeout yeah-process--call-wait)
+            (setf (yeah-process--job-handover-timer job)
+                  (run-at-time yeah-process--call-wait nil
+                               (lambda ()
+                                 (yeah-process--handover job)))))
+          (yeah-process--arm-idle-timer job)
+          id)
         (error
          (let ((process (yeah-process--job-process job))
                (stderr-process (yeah-process--job-stderr-process job)))
@@ -460,7 +493,30 @@ optional IDLE seconds without output.  Return the job ID immediately."
          (when (buffer-live-p buffer)
            (kill-buffer buffer))
          (remhash id yeah-process--jobs)
-         (signal (car err) (cdr err)))))))
+         (signal (car err) (cdr err))))))
+
+(defun yeah-process-bash (args done)
+  "Run a Bash ARGS specification and eventually call DONE exactly once.
+ARGS contains COMMAND, optional TIMEOUT seconds, optional DIRECTORY and
+optional IDLE seconds without output.  Return the job ID immediately."
+  (yeah-process--list-length args "bash" 1 4)
+  (let ((command (nth 0 args))
+        (timeout (or (nth 1 args) yeah-process--default-timeout))
+        (directory (nth 2 args))
+        (idle (nth 3 args)))
+    (unless (stringp command)
+      (signal 'user-error (list "yeah-process-bash: command must be a string")))
+    ;; The guard of the shell decides before the process starts: a command
+    ;; that destroys in place is refused by name, and the reason of the
+    ;; refusal is the message of the failure.
+    (yeah-shell-guard-check command)
+    (yeah-process--run
+     done
+     (list "sh" "-c" (yeah-shell-guard--wrap command))
+     :command command
+     :directory (yeah-process--directory directory)
+     :timeout timeout
+     :idle idle)))
 
 (defun yeah-process--lookup (id operation)
   "Return job ID's record, or signal a user error for OPERATION."
@@ -469,7 +525,8 @@ optional IDLE seconds without output.  Return the job ID immediately."
             (list (format "yeah-process-%s: id must be a string" operation))))
   (or (gethash id yeah-process--jobs)
       (signal 'user-error
-              (list (format "yeah-process-%s: the job %s is gone -- a job id is only good in the run that started it and while the job lives; the ids of the jobs of this run are in the answers of bash" operation id)))))
+              (list (format "yeah-process-%s: the job %s is gone -- a job id is only good in the run that started it, and the oldest settled jobs are forgotten (%d stay); the output of a job is in the journal of its run, and the ids of the jobs of this run are in the answers of the tools that started them"
+                          operation id yeah-process--kept-settled)))))
 
 (defun yeah-process-job-status (id)
   "Return ID's status, exit metadata, and a bounded output excerpt."

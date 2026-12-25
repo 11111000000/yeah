@@ -224,22 +224,42 @@ nothing on this road remembered what the person had granted."
 The scope of the answer is the scope of the carrier of this path: the
 session answer names the rules of the process, the project answer the
 file of the project, and the always answer the file of the user.  A
-refusal and a one-time answer remember nothing.  A rule that cannot be
-written -- a broken file of a carrier -- does not eat the answer: the
-decision still travels, and the message names the rule that was lost."
+refusal and a one-time answer remember nothing.
+
+A rule that cannot be written does not eat the answer, and does not
+pretend to stand either.  The call runs, and the decision comes back as
+the answer of this call alone -- `once' -- with a reason that names the
+answer the person gave and the rule that was lost.  The journal then
+says what happened.  The first version returned the scoped answer with
+a message on the screen: the record claimed a standing grant that did
+not exist, the message was gone in seconds, and the next call asked
+again for a permission the person believed he had given."
   (if (not (eq (plist-get decision :effect) :allow))
       decision
     (let ((scoped (yeah-approval-scope-decision decision 'session)))
       (when (yeah-approval-remembers-p scoped)
-        (when-let* ((rule (yeah-approval-remember-rule request scoped)))
-          (condition-case err
-              (yeah-perm-rule-store rule 'session #'yeah-perm-rules-add)
-            (error
-             (message "Yeah: the answer was not remembered: %s"
-                      (error-message-string err))))))
+        (when-let* ((rule (yeah-approval-remember-rule request scoped))
+                    (failure
+                     (condition-case err
+                         (progn
+                           (yeah-perm-rule-store rule 'session
+                                                 #'yeah-perm-rules-add)
+                           nil)
+                       (error (error-message-string err)))))
+          (message "Yeah: the answer was not remembered: %s" failure)
+          (setq scoped
+                (list :effect :allow
+                      :reply :once
+                      :scope :once
+                      :reason
+                      (format "the answer %s was not remembered: %s; the call runs once and the next call asks again"
+                              (string-trim (symbol-name
+                                            (or (plist-get scoped :reply)
+                                                :once))
+                                           ":")
+                              failure)))))
       scoped)))
 
-;;;###autoload
 (defun yeah-product-human-answerer (request)
   "Answer REQUEST through a one-key approval of the person.
 This is the answerer of the attached placement: the run lives in the
