@@ -10550,7 +10550,7 @@
       ],
       "falsifier": "the bottom is off and the run of the live shape ends failed with zero delivered words, the answer lost in the thinking",
       "register": "fact",
-      "control": "sed -i 's/(yeah-turn--thinking-bottom-p turn)/nil/' lib/yeah-turn.el makes the check of the same file answer red with the failures of the live session",
+      "control": "sed -i 's/(yeah-turn--thinking-bottom-p turn)/nil/' lib/yeah-turn.el",
       "catches": null,
       "control_twin": null,
       "waiver": null
@@ -10576,7 +10576,7 @@
       ],
       "falsifier": "the refusal stays blind about the note and the model repeats the say-finish path",
       "register": "fact",
-      "control": "sed -i 's/it is not the answer/it is the answer/' lib/yeah-turn.el makes the check of the same file answer red",
+      "control": "sed -i 's/it is not the answer/it is the answer/' lib/yeah-turn.el",
       "catches": null,
       "control_twin": null,
       "waiver": null
@@ -10602,7 +10602,7 @@
       ],
       "falsifier": "the refusal advises the summary path the guard does not count and the literal follower is refused again, paying a full provider round for the contradiction",
       "register": "fact",
-      "control": "sed -i 's/The summary is not the road/The summary is a road the guard also counts/' lib/yeah-turn.el makes the check of the same file answer red",
+      "control": "sed -i 's/The summary is not the road/The summary is a road the guard also counts/' lib/yeah-turn.el",
       "catches": null,
       "control_twin": null,
       "waiver": null
@@ -10654,7 +10654,7 @@
       ],
       "falsifier": "the reset fires on the refusal tool-end and the mid-sentence open travels raw, and the delivered answer loses the first round's words or opens on a fragment",
       "register": "fact",
-      "control": "sed -i 's/(string-match-p \"-refusal-\"/(string-match-p \"-never-\"/' lib/yeah-turn.el turns the refusal road red, and turning the mid-sentence read to nil turns the splice shape red",
+      "control": "sed -i 's/(string-match-p \"-refusal-\"/(string-match-p \"-never-\"/' lib/yeah-turn.el",
       "catches": null,
       "control_twin": null,
       "waiver": null
@@ -10680,7 +10680,7 @@
       ],
       "falsifier": "the bottom is off and the overshoot run ends failed with zero delivered words, the answer lost in the thinking",
       "register": "fact",
-      "control": "sed -i 's/(yeah-turn--thinking-bottom-p turn)/nil/' lib/yeah-turn.el makes the check of the same file answer red with the run failed and the answer lost",
+      "control": "sed -i 's/(yeah-turn--thinking-bottom-p turn)/nil/' lib/yeah-turn.el",
       "catches": null,
       "control_twin": null,
       "waiver": null
@@ -10706,7 +10706,7 @@
       ],
       "falsifier": "a worst-case session in an 80-column window overflows the header, the menu hint or the view falls off the right edge, or usage shows raw token counts",
       "register": "fact",
-      "control": "sed -i 's/(or width yeah-journal--default-header-width)/240/' lib/yeah-journal.el makes the header ignore the width it was asked to fit, and the check answers red with its own words",
+      "control": "sed -i 's/(or width yeah-journal--default-header-width)/240/' lib/yeah-journal.el",
       "catches": null,
       "control_twin": null,
       "waiver": null
@@ -10785,7 +10785,7 @@
       ],
       "falsifier": "a journal closed while its run is live ends with no terminal record and reads running forever, and a running session in the list wears the lie silently",
       "register": "fact",
-      "control": "sed -i 's/(when (yeah-control-active-turn control)/(when nil/' lib/yeah-product.el makes the close of the journal cancel nothing, and the check answers red by its own assertion",
+      "control": "sed -i 's/(when (yeah-control-active-turn control)/(when nil/' lib/yeah-product.el",
       "catches": null,
       "control_twin": null,
       "waiver": null
@@ -10811,7 +10811,7 @@
       ],
       "falsifier": "the composer shows a naked buffer with no frame, or the frame is text the person would copy by accident",
       "register": "fact",
-      "control": "sed -i 's/(yeah-compose--ensure-frame)/(ignore)/' lib/yeah-compose.el leaves the composer frameless, and the check answers red by its own assertion",
+      "control": "sed -i 's/(yeah-compose--ensure-frame)/(ignore)/' lib/yeah-compose.el",
       "catches": null,
       "control_twin": null,
       "waiver": null
@@ -10837,7 +10837,7 @@
       ],
       "falsifier": "the list promises 'g refreshes' while g is bound to nothing, or the refresh keeps the stale entries or columns of the last read",
       "register": "fact",
-      "control": "sed -i '/kbd \"g\") #.yeah-session-list-refresh/d' lib/yeah-session-list.el leaves g unbound, and the check answers red by its own assertion",
+      "control": "sed -i '/kbd \"g\") #.yeah-session-list-refresh/d' lib/yeah-session-list.el",
       "catches": null,
       "control_twin": null,
       "waiver": null
@@ -10863,7 +10863,7 @@
       ],
       "falsifier": "the sidebar header is truncated by its own window, or a key the hint names (RET, g, q) is lost at the default width",
       "register": "fact",
-      "control": "sed -i 's/RET open · g · q/RET open · g refresh · q close/' lib/yeah-sidebar.el widens the hint to 45 columns inside a 34-column window, and the check answers red by its own assertion",
+      "control": "sed -i 's/RET open · g · q/RET open · g refresh · q close/' lib/yeah-sidebar.el",
       "catches": null,
       "control_twin": null,
       "waiver": null
