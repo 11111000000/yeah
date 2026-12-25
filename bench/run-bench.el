@@ -324,6 +324,12 @@ STATUS is the exit code of the command, or 124 when it had to be stopped."
                                   :buffer buffer
                                   :command command
                                   :connection-type 'pipe
+                                  ;; The default sentinel writes "Process
+                                  ;; ... finished" into the buffer, and that
+                                  ;; note is not the output of the command:
+                                  ;; it reached the reason of a record and
+                                  ;; the dirty flag of a header.
+                                  :sentinel #'ignore
                                   :noquery t))))
     (with-current-buffer buffer
       (while (and (process-live-p process) (< (float-time) deadline))
@@ -611,8 +617,9 @@ SESSION-ROOT is the directory that holds the journal of the run."
 The transcript is the standard output and the standard error of the
 harness as it printed them: the runner reads no journal of an external
 harness, and the transcript is what there is to read.  An output longer
-than `yeah-bench--transcript-limit' characters keeps its end.  The name
-is nil when the harness printed nothing."
+than `yeah-bench--transcript-limit' characters keeps its end.  The file
+goes under the sessions of SESSION-ROOT, beside the journals of Yeah.  The
+name is nil when the harness printed nothing."
   (when (and session-root (stringp output) (> (length output) 0))
     (let* ((name (format "%s--%s.log" harness task))
            (text (if (> (length output) yeah-bench--transcript-limit)
@@ -622,10 +629,11 @@ is nil when the harness printed nothing."
                                         (- (length output)
                                            yeah-bench--transcript-limit)))
                    output)))
-      (make-directory session-root t)
-      (with-temp-file (expand-file-name name session-root)
-        (let ((coding-system-for-write 'utf-8))
-          (insert text)))
+      (let ((sessions (expand-file-name "sessions" session-root)))
+        (make-directory sessions t)
+        (with-temp-file (expand-file-name name sessions)
+          (let ((coding-system-for-write 'utf-8))
+            (insert text))))
       name)))
 
 (defun yeah-bench--external-harness (task workspace prompt session-root)
@@ -832,6 +840,17 @@ The note of the run comes from `YEAH_BENCH_NOTE'."
                 (and (stringp note)
                      (not (string-empty-p (string-trim note)))
                      (string-trim note))))))
+
+(defun yeah-bench--finish-header (header instant)
+  "Return HEADER with `finished_at' set to INSTANT, the pair in its place.
+A header that grew a second `finished_at' at its end would be a JSON
+object with one name twice, and a reader would keep whichever it met
+last."
+  (mapcar (lambda (pair)
+            (if (equal (car pair) "finished_at")
+                (cons "finished_at" instant)
+              pair))
+          header))
 
 (defun yeah-bench--write-header (run header &optional directory)
   "Write HEADER to `RUN.meta.json' under DIRECTORY; return the file.
@@ -1177,8 +1196,7 @@ Return a plist (:measurements LIST :file FILE)."
           (ignore-errors (delete-directory workspace t))
           (push (yeah-bench--write-result file measurement) measurements))))
     (yeah-bench--write-header
-     timestamp
-     (append header (list (cons "finished_at" (yeah-bench--instant)))))
+     timestamp (yeah-bench--finish-header header (yeah-bench--instant)))
     (list :measurements (nreverse measurements) :file file)))
 
 (defun yeah-bench--main ()

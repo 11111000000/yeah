@@ -299,7 +299,29 @@
                   (push "the header of a run that did not end says it ended" failures))
                 (unless (equal (alist-get 'started_at read) "2026-12-25T13:40:05Z")
                   (push "the start of the run does not survive the file of the header"
-                        failures)))
+                        failures))
+                (let ((finished (yeah-bench--finish-header header "2100-01-01T00:00:07Z")))
+                  (unless (and (= (cl-count-if (lambda (pair)
+                                                 (equal (car pair) "finished_at"))
+                                               finished)
+                                  1)
+                               (equal (yeah-check--field finished "finished_at")
+                                      "2100-01-01T00:00:07Z"))
+                    (push "the finished header does not carry one instant of its end"
+                          failures))))
+        ;; 6b. the output of a command is the output of the command, and a
+        ;;     transcript goes under the sessions of the run.
+        (let ((result (yeah-bench--run root (list "sh" "-c" "echo hello") 10)))
+          (unless (equal (cdr result) "hello\n")
+            (push (format "the output of a command carries %S" (cdr result)) failures)))
+        (let* ((sessions (expand-file-name "transcript" root))
+               (name (yeah-bench--write-transcript sessions "pi" "a-task" "pi says hello")))
+          (unless (and (equal name "pi--a-task.log")
+                       (file-exists-p (expand-file-name "sessions/pi--a-task.log" sessions)))
+            (push (format "the transcript %S is not under the sessions of the run" name)
+                  failures))
+          (unless (null (yeah-bench--write-transcript sessions "pi" "quiet" ""))
+            (push "a harness that printed nothing has a transcript" failures)))
             (if saved-model (setenv "YEAH_TEST_MODEL" saved-model)
               (setenv "YEAH_TEST_MODEL" nil))
             (if saved-named
