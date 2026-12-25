@@ -75,7 +75,7 @@ compositions."
     (let* ((line (if composed
                      (yeah-mode-line-test--line
                       (yeah-mode-line-journal
-                       yeah-mode-line-test--view nil nil composed))
+                       yeah-mode-line-test--view nil nil nil nil composed))
                    (car (yeah-mode-line-test--words
                          (yeah-mode-line-journal
                           yeah-mode-line-test--view)))))
