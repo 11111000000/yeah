@@ -56,6 +56,68 @@
     (should (> (length printed) 30000))
     (should (string-match-p "truncated" printed))))
 
+(ert-deftest yeah-eval-a-giant-is-cut-while-it-prints ()
+  "A giant is cut while it prints: the answer is bounded and says so,
+and the Emacs never builds the printed giant as a string.
+The first version printed the whole value into a string and cut the
+string after: a list of a hundred thousand elements was built in the
+memory of the person's Emacs only to be thrown away.  The characters
+of the strings made since the call (`memory-use-counts', the fifth
+counter) tell which of the two ran: a list makes no string, and the
+print of the whole list makes three hundred thousand characters of
+one."
+  (let ((yeah-eval--result-limit 1000)
+        (before (nth 4 (memory-use-counts))))
+    (let ((printed (yeah-eval "(make-list 100000 -1)")))
+      (should (string-prefix-p "(-1 -1 -1" printed))
+      (should (string-match-p "truncated" printed))
+      (should (< (length printed) 1100))
+      (should (< (- (nth 4 (memory-use-counts)) before) 20000)))))
+
+(ert-deftest yeah-eval-a-circle-prints-with-its-labels-and-ends ()
+  "A circular value prints with its labels, and the print ends.
+The first version printed without `print-circle' and answered a
+circle of two with (1 2 1 2 . #2): a lie, and nothing said so.  A
+print cut in the middle leaves the printer whole: the next circle
+prints with its labels too."
+  (should (equal "#1=(1 2 . #1#)"
+                 (yeah-eval "(setq yeah-eval-test--circle (list 1 2))
+ (setcdr (cdr yeah-eval-test--circle) yeah-eval-test--circle)
+ yeah-eval-test--circle")))
+  ;; the whole circle is fourteen characters: a limit of ten cuts it
+  (let ((yeah-eval--result-limit 10))
+    (should (equal "#1=(1 2 . \n[truncated: the value prints longer than 10 characters]"
+                   (yeah-eval "yeah-eval-test--circle"))))
+  (should (equal "#1=(1 2 . #1#)" (yeah-eval "yeah-eval-test--circle"))))
+
+(ert-deftest yeah-eval-a-deep-value-prints ()
+  "A value nested a thousand deep prints, and is cut at the limit.
+The plain printer takes a deep structure for a circle and fails the
+tool with \"Apparently circular structure being printed\"; the first
+version failed so on a value the code makes in three lines."
+  ;; the limit is bound before the call that reads it: the bindings of
+  ;; one `let' are made together, and a call in a sibling binding
+  ;; would run with the limit of the day
+  (let ((yeah-eval--result-limit 100))
+    (let ((printed (yeah-eval
+                    "(setq yeah-eval-test--deep nil)
+ (dotimes (_ 1000)
+   (setq yeah-eval-test--deep (list yeah-eval-test--deep)))
+ yeah-eval-test--deep")))
+      ;; a hundred open parentheses, then the cut: the cut is where
+      ;; the limit is, to the character
+      (should (equal 100 (cl-count-if (lambda (char) (eq char ?\())
+                                      printed)))
+      (should (string-prefix-p "((((((((" printed))
+      (should (string-match-p "truncated" printed)))))
+
+(ert-deftest yeah-eval-whatever-the-last-value-is-the-answer ()
+  "The last value is the answer, whatever it is: nil, a symbol, even
+the symbol the first version used as its own marker of \"no forms\"."
+  (should (equal "nil" (yeah-eval "nil")))
+  (should (equal "yeah-eval--no-forms" (yeah-eval "'yeah-eval--no-forms")))
+  (should (equal "(no forms: CODE held none)" (yeah-eval "  \n\t"))))
+
 (ert-deftest yeah-eval-no-wildcard-opens-the-living-evaluation ()
   "The allow-everything of a person or of a profile never opens the
 evaluation of the living Emacs: only a rule that names `eval'
@@ -88,6 +150,32 @@ exactly does."
             (should (eq 'deny (yeah-perm-effect
                                "eval" "elisp" (yeah-perm-profile "plan")))))
       (yeah-perm-rules-reset-for-test)))))
+
+(ert-deftest yeah-eval-a-wide-refusal-refuses-the-living-evaluation ()
+  "A refusal stands however wide it is written.
+The carve-out drops a wide allow and keeps every refusal: `deny * *'
+-- the person who refused everything -- refuses the living Emacs too.
+The first version of the filter kept only the rules that named `eval'
+exactly, so the wide refusal was dropped and the call asked instead of
+being refused."
+  ;; the wide refusal alone
+  (should (eq 'deny (yeah-perm-effect "eval" "elisp"
+                                      (list (yeah-perm-rule-make "*" "*" 'deny)))))
+  ;; a refusal of the resource alone stands as well
+  (should (eq 'deny (yeah-perm-effect
+                     "eval" "elisp"
+                     (list (yeah-perm-rule-make "eval" "*" 'deny)))))
+  ;; the exact grant opens it over an earlier wide refusal
+  (should (eq 'allow (yeah-perm-effect
+                      "eval" "elisp"
+                      (list (yeah-perm-rule-make "*" "*" 'deny)
+                            (yeah-perm-rule-make "eval" "elisp" 'allow)))))
+  ;; and a later wide refusal closes it again: the last match wins
+  (should (eq 'deny (yeah-perm-effect
+                     "eval" "elisp"
+                     (list (yeah-perm-rule-make "eval" "elisp" 'allow)
+                           (yeah-perm-rule-make "*" "*" 'deny))))))
+
 
 (provide 'test-yeah-eval)
 ;;; test-yeah-eval.el ends here

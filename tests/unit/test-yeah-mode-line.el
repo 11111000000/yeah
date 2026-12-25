@@ -20,6 +20,23 @@
         :usage (list :input 1719980 :output 527244 :reported-p t))
   "A live view of a running session with a reported usage.")
 
+(defmacro yeah-mode-line-test--with-icons (glyph &rest body)
+  "Run BODY with a displayable mock icon provider returning GLYPH."
+  (declare (indent 1))
+  `(cl-letf (((symbol-function 'display-multi-font-p)
+              (lambda (&optional _frame) t))
+             ((symbol-function 'char-displayable-p)
+              (lambda (_glyph) t))
+             ((symbol-function 'yeah-faces--android-build-p)
+              (lambda () nil))
+             ((symbol-function 'yeah-faces--icon-provider)
+              (lambda ()
+                (lambda (_name &rest args)
+                  (propertize ,glyph
+                              'face (plist-get args :face)
+                              'display '(raise 0))))))
+     ,@body))
+
 (defun yeah-mode-line-test--faces (string position)
   "Return the faces STRING carries at POSITION, without the nil marker."
   (delq nil (ensure-list (get-text-property position 'face string))))
@@ -179,6 +196,99 @@ the left, exactly as a check does."
     (should (string-suffix-p "10 in / 2 out"
                              (substring-no-properties line)))
     (should (<= (string-width line) 60))))
+
+
+(ert-deftest yeah-mode-line-journal-state-carries-its-icon ()
+  "A running state carries its decoration icon before the word, and the
+icon rides the same semantic face the word rides."
+  (yeah-mode-line-test--with-icons "I"
+    (let* ((result (yeah-mode-line-journal yeah-mode-line-test--view))
+           (text (mapconcat (lambda (part)
+                              (if (stringp part) part ""))
+                            result ""))
+           (position (string-match-p "I running" text)))
+      (should position)
+      (should (equal (yeah-mode-line-test--faces text position)
+                     '(yeah-faces-running)))
+      (should (memq 'yeah-faces-running
+                    (yeah-mode-line-test--faces
+                     text (string-match-p "running" text)))))))
+
+(ert-deftest yeah-mode-line-journal-waiting-carries-its-icon-and-road ()
+  "The waiting state carries the watch icon, its questions and the road
+that raises the view, all strong."
+  (yeah-mode-line-test--with-icons "W"
+    (let* ((view (list :session (list :model "provider/model")
+                       :status (list :state 'awaiting-approval
+                                     :pending-approval-count 2)
+                       :usage (list :input 0 :output 0 :reported-p t)))
+           (result (yeah-mode-line-journal view))
+           (text (mapconcat (lambda (part)
+                              (if (stringp part) part ""))
+                            result ""))
+           (position (string-match-p "awaiting-approval\u00b72" text)))
+      (should position)
+      (let ((map (get-text-property position 'keymap text)))
+        (should (keymapp map))
+        (should (eq (lookup-key map [mode-line mouse-1])
+                    'yeah-approval-ui-raise))))))
+
+(ert-deftest yeah-mode-line-journal-grants-carry-their-icon ()
+  "A standing grant carries the shield icon before the count."
+  (yeah-mode-line-test--with-icons "G"
+    (let* ((grant (yeah-mode-line--grants 2))
+           (text (substring-no-properties grant))
+           (position (string-match-p "G grant\u00b72" text)))
+      (should position)
+      (should (equal (yeah-mode-line-test--faces grant position)
+                     '(yeah-faces-pending))))))
+
+(ert-deftest yeah-mode-line-journal-icons-yield-when-the-switch-says-never ()
+  "With `yeah-icons' never no glyph rides the text."
+  (let ((yeah-icons 'never))
+    (yeah-mode-line-test--with-icons "I"
+      (should (equal (substring-no-properties
+                      (car (yeah-mode-line-test--words
+                            (yeah-mode-line-journal
+                             yeah-mode-line-test--view))))
+                     "running")))))
+
+(ert-deftest yeah-mode-line-journal-icons-yield-on-the-android-build ()
+  "The Android build is never trusted with a decoration glyph: the walk
+of 2026-12-23 saw boxes."
+  (yeah-mode-line-test--with-icons "I"
+    (cl-letf (((symbol-function 'yeah-faces--android-build-p)
+               (lambda () t)))
+      (should (equal (substring-no-properties
+                      (car (yeah-mode-line-test--words
+                            (yeah-mode-line-journal
+                             yeah-mode-line-test--view))))
+                     "running")))))
+
+(ert-deftest yeah-mode-line-journal-a-state-that-names-no-kind-stays-quiet ()
+  "The idle state names no decoration kind: it reads as text alone even
+when the provider is at hand."
+  (yeah-mode-line-test--with-icons "I"
+    (let ((view (list :session (list :model "")
+                      :status (list :state 'idle)
+                      :usage (list :input 0 :output 0 :reported-p t))))
+      (should (equal (substring-no-properties
+                      (car (yeah-mode-line-test--words
+                            (yeah-mode-line-journal view))))
+                     "idle")))))
+
+(ert-deftest yeah-mode-line-journal-icons-yield-without-a-provider ()
+  "Without the Nerd Icons provider installed, the mode line reads as
+text alone -- and the suite proves it by not mocking the provider."
+  (should (equal (substring-no-properties
+                  (car (yeah-mode-line-test--words
+                        (yeah-mode-line-journal
+                         yeah-mode-line-test--view))))
+                 "running"))
+  (should-not (get-text-property 0 'display
+                                 (car (yeah-mode-line-test--words
+                                       (yeah-mode-line-journal
+                                        yeah-mode-line-test--view))))))
 
 (provide 'test-yeah-mode-line)
 ;;; test-yeah-mode-line.el ends here

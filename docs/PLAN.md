@@ -377,10 +377,16 @@ What is genuinely open today, each with its evidence:
     phone, while the kernel road is green: the batch check of
     2026-12-24 wrote the rule through the same answerer and the next
     call — with another command — answered itself ("the standing
-    rules allow bash on shell"); the failure lives in the environment
-    of the phone (the path of the rules file or its state), the
-    diagnosis rides with the tools wave, and a store that fails must
-    leave a journal record instead of a minibuffer message.
+    rules allow bash on shell"), and the first diagnosis blamed the
+    environment of the phone (the path of the rules file or its
+    state).  The revision of 2026-12-24 withdrew that diagnosis: the
+    defect lived in the kernel — the key of a grant was the text of
+    the command, so the rule the phone wrote for one command never
+    covered the next — and the key is now the name of the thing the
+    action acts on; a rule that cannot be written answers once and
+    says so in the journal instead of a minibuffer message.  The
+    repair rides with the grant waves (the ledger i231 and the
+    revision i241 of this branch).
     Three more reports of the walk (2026-12-24 17:43 UTC): the answer
     buttons of a choice form stand one under another on one background
     and read as one block — the person asks for a visible distance

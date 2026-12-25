@@ -11,15 +11,32 @@
 ;;
 ;; The evaluation of Elisp in a child Emacs is the standing road: the
 ;; person asked for it to be always possible, and the child is why it
-;; can be.  The child Emacs (`the same binary, --batch') takes the
-;; code, answers on its stdout and dies -- a crash of the code is a
-;; crash of the child, a hang of the code is bounded by the timeout,
-;; and the parent keeps living.  The boundary stays honest: the child
-;; runs with the account of the person, so it is isolation from the
-;; crash and from the hang, not isolation from the account -- this
-;; module is not a sandbox, and the analysis of a real process
-;; boundary is the wave that waits for the review of the owner
-;; (docs/PLAN.md #13).
+;; can be.  The child Emacs (`-Q --batch', the binary that carries this
+;; kernel, no user configuration) takes the code, answers on its stdout
+;; and dies -- a crash of the code is a crash of the child, a hang of
+;; the code is bounded by the timeout, and the parent keeps living.
+;;
+;; The child is a job like the job of the shell (`yeah-process--run'):
+;; the one start of a managed process, the tail of its output, the
+;; timers of its life, the handle of a job that outlives the call.  The
+;; first version waited for the child by spinning the event loop for up
+;; to two minutes -- the editor froze under its own question.
+;;
+;; Two roads the first version took were wrong, and both answered
+;; `exit: 0'.  `--eval' evaluates ONE form of its argument: the forms
+;; after the first were never evaluated (Emacs 30.2, measured on
+;; 2026-12-24: three forms, the last printed nothing, exit 0), and the
+;; value of the code was never printed at all.  Now the code is a string
+;; literal inside a reader, the reader reads the forms to the end of the
+;; string and evaluates them in order, and the value of the last one is
+;; printed.
+;;
+;; The boundary stays honest: the child runs with the account of the
+;; person, so it is isolation from the crash and from the hang, not
+;; isolation from the account -- this module is not a sandbox.  A
+;; platform whose Emacs is no executable of its own may be unable to
+;; start the child at all; that failure is a failed tool, named, and
+;; never a false success.
 ;;
 ;; The permission road is the ordinary road of the kernel: the first
 ;; call asks, a standing grant covers the next, and the journal
@@ -30,97 +47,118 @@
 ;;; Code:
 
 (require 'cl-lib)
+(require 'yeah-process)
 
-(defconst yeah-eval-child--result-limit 32768
-  "The bound of the output the tool answers with.")
+(defconst yeah-eval-child--argument-limit 120000
+  "The longest argument, in bytes, the child is started with.
+The code rides the command line of the child inside its reader, and
+Linux bounds one argument at 131072 bytes (`MAX_ARG_STRLEN').  A longer
+code is refused by name before anything starts; the model writes the
+code to a file and loads the file in the child.")
 
 (defcustom yeah-eval-child-timeout 120
   "Seconds a child evaluation may run before it is stopped.
-The refusal names the timeout: unknown is never pass."
+The job settles as a timeout and its answer names it: unknown is never
+pass.  The ceiling of every job (`yeah-process--job-timeout-limit')
+bounds it."
   :type 'integer
   :group 'yeah)
 
-(defun yeah-eval-child (code &optional timeout)
-  "Evaluate CODE in a child Emacs and answer with its output.
-CODE runs in `emacs -Q --batch' -- the same binary that carries this
-kernel, no user configuration, no init file.  TIMEOUT bounds the
-child: a child that runs over it is stopped and the tool refuses by
-name.  The answer carries the output of the child (stdout and stderr,
-bounded) and its exit status."
-  (unless (stringp code)
+(defcustom yeah-eval-child-emacs nil
+  "The Emacs that evaluates as the child, or nil for this one.
+nil names the binary that carries this kernel: the same version and
+the same libraries, with no user configuration.  A platform whose
+Emacs is no executable of its own -- the port of Android loads its
+Emacs inside the process of the application -- names the executable
+of a child here.  Nothing named and nothing to start is a failed tool
+that says so."
+  :type '(choice (const :tag "the Emacs that carries this kernel" nil)
+                 (file :tag "an executable of Emacs"))
+  :group 'yeah)
+
+(defconst yeah-eval-child--reader
+  '(condition-case err
+       (with-temp-buffer
+         (insert yeah-eval-child--code)
+         (goto-char (point-min))
+         (let ((value 'yeah-eval-child--no-forms))
+           (while (progn (skip-chars-forward " \t\r\n\f") (not (eobp)))
+             (setq value (eval (read (current-buffer)) t)))
+           (unless (eq value 'yeah-eval-child--no-forms)
+             (let ((print-circle t)) (prin1 value))
+             (terpri))))
+     (end-of-file
+      (message "yeah-eval-child: the code does not read: a form is not closed")
+      (kill-emacs 1))
+     (error
+      (message "yeah-eval-child: %s" (error-message-string err))
+      (kill-emacs 1)))
+  "The forms the child evaluates around its code.
+The reader is data here and one form on the command line: the forms of
+the code are read from the string to its end and evaluated in order,
+the value of the last one is printed, and an error -- of the code or
+of its reading -- is the exit of the child with the code 1 and the
+name of the error on its output.  `print-circle' keeps a circular
+structure from printing forever.")
+
+(defun yeah-eval-child--argument (code)
+  "Return the one argument the child is given: the reader around CODE.
+The argument is printed in ASCII: the command line is decoded by the
+locale of the child, and a child started without a locale reads its
+argument as Latin-1 -- the code arrives as the code whatever the
+locale is."
+  (let ((print-escape-nonascii t)
+        (print-escape-multibyte t))
+    (prin1-to-string
+     `(let ((yeah-eval-child--code ,code))
+        ,yeah-eval-child--reader))))
+
+(defun yeah-eval-child--binary ()
+  "Return the Emacs binary to run as the child."
+  (or yeah-eval-child-emacs
+      (expand-file-name invocation-name invocation-directory)))
+
+(defun yeah-eval-child (args done)
+  "Evaluate CODE in a child Emacs; DONE receives the result of its job.
+ARGS is CODE and an optional TIMEOUT in seconds.  The forms of CODE
+are read in order and evaluated in order, and the output of the child
+is the printed value of the last one.  The job is the job of every
+managed process: it settles once -- by the exit of the child, by its
+timeout or by a cancellation -- and DONE is called with its result,
+which names the job, its state and its exit code.  A child that is
+still running when the call has waited for it is handed over with its
+handle, like a command of the shell.  Return the job ID at once."
+  (unless (and (listp args) (= (length args) 1) (stringp (nth 0 args)))
     (signal 'user-error
             (list (format "yeah-eval-child: CODE must be a string, got %S"
-                          (type-of code)))))
-  (unless (or (null timeout) (and (integerp timeout) (> timeout 0)))
-    (signal 'user-error
-            (list (format "yeah-eval-child: TIMEOUT must be a positive integer, got %S"
-                          (type-of timeout)))))
-  (let* ((seconds (or timeout yeah-eval-child-timeout))
-         (binary (expand-file-name invocation-name invocation-directory))
-         (buffer (generate-new-buffer " *yeah-eval-child*"))
-         (err-buffer (generate-new-buffer " *yeah-eval-child-err*"))
-         (process nil)
-         (done nil)
-         (deadline (+ (float-time) seconds))
-         (answer nil))
-    (unwind-protect
-        (progn
-          (setq process
-                (make-process
-                 :name "yeah-eval-child"
-                 :buffer buffer
-                 :command (list binary "-Q" "--batch" "--eval" code)
-                 :connection-type 'pipe
-                 :stderr err-buffer
-                 :noquery t
-                 :sentinel (lambda (_process _event) (setq done t))))
-          (while (and (not done) (< (float-time) deadline))
-            (accept-process-output process 0.2))
-          (cond
-           ((process-live-p process)
-            (delete-process process)
-            (signal 'user-error
-                    (list (format "yeah-eval-child: the child did not answer within %d seconds: unknown is never pass"
-                                  seconds))))
-           (t
-            (let* ((raw (with-current-buffer buffer (buffer-string)))
-                   (err (with-current-buffer err-buffer (buffer-string)))
-                   (output (if (> (length raw) yeah-eval-child--result-limit)
-                               (concat
-                                (substring raw 0 yeah-eval-child--result-limit)
-                                (format "\n[truncated: %d > %d characters]"
-                                        (length raw)
-                                        yeah-eval-child--result-limit))
-                             raw))
-                   (status (process-exit-status process)))
-              (setq answer
-                    (format "%s%s\nexit: %d"
-                            (if (string-empty-p output)
-                                "(no output)"
-                              output)
-                            (if (string-empty-p err)
-                                ""
-                              (concat "\nstderr: " err))
-                            status))))))
-      (when (and process (process-live-p process))
-        (delete-process process))
-      (when (buffer-live-p buffer)
-        (kill-buffer buffer))
-      (when (buffer-live-p err-buffer)
-        (kill-buffer err-buffer)))
-    answer))
+                          (type-of (car args))))))
+  (let* ((code (nth 0 args))
+         (argument (yeah-eval-child--argument code)))
+    (when (> (string-bytes argument) yeah-eval-child--argument-limit)
+      (signal 'user-error
+              (list (format
+                     "yeah-eval-child: the code is too long for the command line of the child (%d bytes, at most %d): write it to a file and load the file in the child"
+                     (string-bytes argument)
+                     yeah-eval-child--argument-limit))))
+    (yeah-process--run
+     done
+     (list (yeah-eval-child--binary) "-Q" "--batch" "--eval" argument)
+     :tool "eval-child"
+     :command code
+     :directory default-directory
+     :timeout yeah-eval-child-timeout)))
 
 (defun yeah-eval-child-tools ()
   "Return the specification of the evaluation in a child Emacs."
   (list
    (list :name "eval-child"
-         :description "Evaluate Elisp code in a child Emacs (the same binary, batch mode, no init) and answer with its output and exit status. The child protects this Emacs: a crash of the code is a crash of the child, a hang is bounded by the timeout, and the agent keeps living. The child runs with the account of the person -- it is not a security sandbox. The ordinary permission road covers it: the first call asks, a standing grant covers the next, the journal records both. Use it for experiments that may crash or hang, and for Elisp that needs a bare Emacs."
-         :input (list (list :name "code" :type 'string)
-                      (list :name "timeout" :type 'integer :duration t
-                            :optional t))
+         :description "Evaluate Elisp code in a child Emacs (this binary, -Q --batch, no init) and answer with the printed value of the last form. The forms are evaluated in order. The child protects this Emacs: a crash of the code is a crash of the child, a hang is bounded by the timeout, and the agent keeps living. The child runs with the account of the person -- it is not a security sandbox. An error of the code is the exit of the child with code 1 and the name of the error. The answer is the answer of a job: it names the job, its state and its exit code; a child that outlives the call answers with its handle, read with job-status and job-read. The ordinary permission road covers it: the first call asks, a standing grant covers the next, the journal records both. Use it for experiments that may crash or hang, and for Elisp that needs a bare Emacs."
+         :input (list (list :name "code" :type 'string))
          :kind "execute"
          :risk "execute"
          :resource "elisp-child"
+         :timeout yeah-process--job-timeout-limit
+         :async t
          :handler #'yeah-eval-child)))
 
 (provide 'yeah-eval-child)

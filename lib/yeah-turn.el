@@ -932,13 +932,46 @@ the run ended and what it cost, without summing records by hand."
                    (list (format "yeah-turn: cannot read the name of a tool: %S"
                                  tool))))))
 
-(defun yeah-turn--resource (args)
-  "Return the resource of ARGS as the rules of the permission system match it.
-The resource is the first argument of ARGS when that argument names a thing,
-and the printed arguments otherwise.  The rules match `read' on a file by
-the path and not by a printed list of arguments."
-  (or (and (listp args) (stringp (car args)) (car args))
-      (format "%S" args)))
+(defun yeah-turn--outside-directory-p (directory)
+  "Return non-nil when DIRECTORY names a place outside the project.
+A nil or empty DIRECTORY names no place: the call runs where the session
+runs, and that place is the project."
+  (and (stringp directory)
+       (not (string-empty-p directory))
+       (not (file-in-directory-p (expand-file-name directory)
+                                 (yeah-perm--project-root)))))
+
+(defun yeah-turn--resource (name args)
+  "Return the resource of a call of NAME with ARGS as the rules match it.
+The resource is the thing a rule is about, and a grant remembers the
+thing and not the words of one call:
+
+  * a call that names a path is about that file, and the resource is
+    the path: the rules match a read or an edit by the file;
+  * a call that names a directory outside the project is about what its
+    tool touches at that place, and the resource is the name the tool
+    declares and the directory;
+  * every other call is about what its tool says it touches, and the
+    resource is the name the tool declares: the shell it runs in, the
+    repository it writes into;
+  * a tool that declares no resource keeps the oldest meaning: the first
+    argument when it is a string, the printed arguments otherwise.
+
+The phone walk of 2026-12-24: the answer `always' for Bash was written
+on the text of one command -- the first argument of `bash' is the
+command -- and the next command was another resource and asked again."
+  (let* ((named (yeah-tools-named-args name args))
+         (path (plist-get named :path))
+         (directory (plist-get named :directory))
+         (declared (yeah-tools-resource (yeah-tools-get name))))
+    (cond
+     ((and (stringp path) (not (string-empty-p path))) path)
+     ((not declared)
+      (or (and (listp args) (stringp (car args)) (car args))
+          (format "%S" args)))
+     ((yeah-turn--outside-directory-p directory)
+      (concat declared ":" (file-name-as-directory (expand-file-name directory))))
+     (t declared))))
 
 (defvar yeah-turn--failing nil
   "Non-nil while a turn records a failure.
@@ -1260,7 +1293,7 @@ ANSWERER is whose answer the decision of the slot carries."
          (named-args (yeah-tools-named-args name args))
          (resource (if (equal name "finish")
                        "the run"
-                     (yeah-turn--resource args)))
+                     (yeah-turn--resource name args)))
          (tool-call-id (format "%s-call-%d" (yeah-turn-id turn)
                                (+ (yeah-turn-calls turn) index 1)))
          (request-event-id
@@ -1330,7 +1363,13 @@ ANSWERER answers the question of the slot when it is asked."
                   :resource (plist-get slot :resource)
                   :effect "allow"
                   :scope scope
-                  :reason (plist-get decision :reason)))
+                  ;; DETAIL is the reason the decision names; the
+                  ;; decision here is the positional list of
+                  ;; `yeah-turn--decide', and a plist lookup in it
+                  ;; found nothing -- the record said that the rules
+                  ;; allowed and never said which rule (the walk of
+                  ;; 2026-12-24).
+                  :reason detail))
       (plist-put slot :refused nil)
       (plist-put slot :deferred nil))
      (t
@@ -1489,6 +1528,15 @@ another shape may write, and a repeat of it stays a new question."
   (and (equal "bash" (plist-get slot :name))
        (let ((args (plist-get slot :args)))
          (and (listp args) (stringp (car args)) (car args)))))
+
+(defconst yeah-turn--read-only-kinds
+  '("read" "search" "fetch")
+  "The kinds of a tool that cannot change the world.
+A tool of another kind may write, and the narration nudge names a tool: a
+nudge that asks the model to write is a write.  The live run of 2026-12-01
+was nudged to call the tool of the edit in a task of reading, and the model
+spent eight minutes on the defect it had found and edited the repository of
+the person.")
 
 (defun yeah-turn--note-settled-call (turn slot)
   "Note in TURN the settled call of SLOT.
@@ -3068,6 +3116,11 @@ REASON is the failure of the summary request, as the journal keeps it."
     (when (eq (yeah-turn-state turn) 'compacting)
       (yeah-turn--continue-batch turn))))
 
+(defconst yeah-turn--task-heading-limit 2000
+  "How many characters of the question of the run the heading carries.
+A question of a person is short; the limit is the guard against a prompt
+that carries a file in it.")
+
 (defun yeah-turn--compact-now (turn transport)
   "Compact the session of TURN, on TRANSPORT, and continue the run when it is done.
 The summary is asked again when the provider dropped the request: a request
@@ -4072,11 +4125,6 @@ takes it for a result ends without the effect and looks done."
   (and (stringp answer)
        (string-blank-p answer)))
 
-(defconst yeah-turn--task-heading-limit 2000
-  "How many characters of the question of the run the heading carries.
-A question of a person is short; the limit is the guard against a prompt
-that carries a file in it.")
-
 (defun yeah-turn--task-heading (turn)
   "Return the heading that pins the question TURN answers, or nil.
 The heading is not part of the window of the run: the work of the run
@@ -4172,6 +4220,10 @@ eighteen minutes, and the model could not tell where the work stood."
                "\n")
               "\n"))))
 
+(defconst yeah-turn--path-regexp
+  "\\(?:[A-Za-z0-9_.-]+/\\)?[A-Za-z0-9_.-]+\\.[A-Za-z0-9_]+\\b"
+  "Regexp matching a file name in an answer of the model.")
+
 (defun yeah-turn--artifact-text (turn)
   "Return, for TURN, the text that names the files this run changed.
 The state of the work holds the results of the last calls; the results
@@ -4193,10 +4245,6 @@ because no message it read carried them back."
       (format "The run changed these files: %s.\n\n"
               (mapconcat #'identity (nreverse paths) ", ")))))
 
-(defconst yeah-turn--path-regexp
-  "\\(?:[A-Za-z0-9_.-]+/\\)?[A-Za-z0-9_.-]+\\.[A-Za-z0-9_]+\\b"
-  "Regexp matching a file name in an answer of the model.")
-
 (defun yeah-turn--answer-path (answer)
   "Return the file name the model names in ANSWER, or nil.
 Used to name the exact call a narration nudge should ask for."
@@ -4204,15 +4252,6 @@ Used to name the exact call a narration nudge should ask for."
        (let ((case-fold-search nil))
          (when (string-match yeah-turn--path-regexp answer)
            (match-string 0 answer)))))
-
-(defconst yeah-turn--read-only-kinds
-  '("read" "search" "fetch")
-  "The kinds of a tool that cannot change the world.
-A tool of another kind may write, and the narration nudge names a tool: a
-nudge that asks the model to write is a write.  The live run of 2026-12-01
-was nudged to call the tool of the edit in a task of reading, and the model
-spent eight minutes on the defect it had found and edited the repository of
-the person.")
 
 (defun yeah-turn--unused-path-tool (turn)
   "Return the first uncalled tool of TURN with a path argument, or nil.

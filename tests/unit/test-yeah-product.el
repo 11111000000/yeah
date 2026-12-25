@@ -152,6 +152,58 @@ of 2026-12-24 chose `always' and the answer behaved as `once'."
         (kill-buffer "*Yeah Approval*"))
       (yeah-perm-rules-reset-for-test))))
 
+(ert-deftest yeah-product-remember-answer-writes-the-rule-of-a-file-carrier ()
+  "The answer `global' of the person is a rule in the file of the user.
+The decision keeps the scope the person chose, and the grant stands in
+the carrier of that scope."
+  (let ((home (make-temp-file "yeah-product-home" t))
+        (yeah-perm-config-home nil))
+    (unwind-protect
+        (let ((yeah-perm-config-home home))
+          (yeah-perm-rules-reset-for-test)
+          (let ((decision (yeah-product--remember-answer
+                           (list :action "eval" :resource "elisp")
+                           (list :effect :allow :reply :global))))
+            (should (eq :global (plist-get decision :scope)))
+            (should (equal '((:action "eval" :resource "elisp" :effect allow
+                              :scope :global))
+                            (mapcar (lambda (grant) (plist-get grant :rule))
+                                    (seq-filter
+                                     (lambda (grant)
+                                       (equal "global" (plist-get grant :origin)))
+                                     (yeah-perm-grants)))))))
+      (yeah-perm-rules-reset-for-test)
+      (ignore-errors (delete-directory home t)))))
+
+(ert-deftest yeah-product-remember-answer-a-rule-that-cannot-be-written-runs-once ()
+  "A rule that cannot be written does not pretend to stand.
+The file of the user is broken: the call still runs, and the decision
+is the answer of this call alone, with a reason that names the answer
+the person gave and the loss.  The first version returned the scoped
+answer, and the journal claimed a grant that did not exist."
+  (let ((home (make-temp-file "yeah-product-home" t))
+        (yeah-perm-config-home nil))
+    (unwind-protect
+        (let* ((yeah-perm-config-home home)
+               (file (expand-file-name "yeah/rules.json" home)))
+          (yeah-perm-rules-reset-for-test)
+          (make-directory (file-name-directory file) t)
+          (with-temp-file file
+            (insert "{broken"))
+          (let* ((decision (yeah-product--remember-answer
+                            (list :action "eval" :resource "elisp")
+                            (list :effect :allow :reply :global)))
+                 (reason (or (plist-get decision :reason) "")))
+            (should (eq :allow (plist-get decision :effect)))
+            (should (eq :once (plist-get decision :reply)))
+            (should (eq :once (plist-get decision :scope)))
+            (should (string-match-p "not remembered" reason))
+            (should (string-match-p "global" reason))
+            ;; and no rule stands anywhere
+            (should (null (yeah-perm-rules-list)))))
+      (yeah-perm-rules-reset-for-test)
+      (ignore-errors (delete-directory home t)))))
+
 (ert-deftest yeah-product-refresh-skips-a-session-that-stood-still ()
   (with-temp-buffer
     (let ((session (list :path "/tmp/yeah-test-session.jsonl"

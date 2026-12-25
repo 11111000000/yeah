@@ -306,5 +306,61 @@
           (should-not (yeah-process--job-settled job))
           (should-not (yeah-process--job-waiters job)))))))
 
+(ert-deftest yeah-process-the-registry-forgets-old-settled-jobs ()
+  "A job that settled stays readable, and the newest ones do: the
+registry only grew -- every command left its record and the tail of
+its output behind for the life of the Emacs, and the Emacs of a phone
+lives for days.  A job that still runs is never forgotten."
+  (yeah-process-test--with-registry
+    (let ((yeah-process--kept-settled 2))
+      (cl-labels
+          ((run (text)
+             (let ((id (yeah-process-bash
+                        (list (format "printf %s" text)) #'ignore)))
+               (yeah-process-test--wait
+                (lambda ()
+                  (yeah-process--job-settled (gethash id yeah-process--jobs))))
+               id)))
+        (let ((first (run "one"))
+              (second (run "two")))
+          ;; two settled jobs: both are readable
+          (should (gethash first yeah-process--jobs))
+          (should (gethash second yeah-process--jobs))
+          (let ((third (run "three")))
+            ;; the third settled: the oldest left, the two newest stay
+            (should-not (gethash first yeah-process--jobs))
+            (should (gethash second yeah-process--jobs))
+            (should (gethash third yeah-process--jobs))
+            ;; a job that left is refused by name when it is read
+            (let ((err nil))
+              (condition-case e
+                  (yeah-process-job-status first)
+                (user-error (setq err e)))
+              (should (string-match-p "job-1 is gone"
+                                      (error-message-string err))))))
+        ;; a job that still runs is never forgotten
+        (let ((long (yeah-process-bash (list "sleep 5") #'ignore)))
+          (dotimes (_ 3) (run "x"))
+          (should (gethash long yeah-process--jobs)))))))
+
+(ert-deftest yeah-process-the-note-names-the-tool-that-started-the-job ()
+  "The note of the answer names the tool: a job of a child Emacs is not
+a job of the shell."
+  (yeah-process-test--with-registry
+    (let ((result nil))
+      (let ((id (yeah-process--run
+                 (lambda (r) (setq result r))
+                 (list "sh" "-c" "printf child")
+                 :tool "eval-child" :command "(prin1 1)"
+                 :directory default-directory :timeout 10 :idle nil)))
+        (yeah-process-test--wait
+         (lambda () (yeah-process--job-settled (gethash id yeah-process--jobs)))))
+      (should (string-prefix-p "eval-child job-" (plist-get result :note)))
+      (should (equal "eval-child"
+                     (plist-get (plist-get result :metadata) :tool)))
+      (should (equal "(prin1 1)"
+                     (plist-get (plist-get result :metadata) :command)))
+      (should (equal "child" (plist-get result :content))))))
+
 (provide 'test-yeah-process)
 ;;; test-yeah-process.el ends here

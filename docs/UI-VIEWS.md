@@ -33,7 +33,7 @@ readable.
 | Surface | Its job | What it carries |
 |---|---|---|
 | Header line | identity | the brand, the short title, the current view, the hint that opens the menu |
-| Mode line | pulse | composed like a NANO line: the state reads first, in the color of its criticality and strong, the model follows dimmed, and the token usage in human units stands at the right edge (`yeah-presentation-mode-line`); without it the parts follow one another from the left |
+| Mode line | pulse | composed like a NANO line: the state reads first, in the color of its criticality and strong, the model follows dimmed, and the token usage in human units stands at the right edge (`yeah-presentation-mode-line`); without it the parts follow one another from the left.  The state and the standing-grants word carry their decoration icon when `yeah-icons` and the display can be trusted with one |
 
 The mode line of the journal stays this plain pulse by design (the
 owner's decision of 2026-12-24): a person's Emacs may carry its own
