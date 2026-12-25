@@ -13627,7 +13627,7 @@
     },
     {
       "id": "the-exporter-prints-what-the-runner-wrote",
-      "text": "The exporter of the benchmark (bench/export-site.el) prints what the runner wrote and nothing else: a record of the site carries the fields of the record of the runner, a number is a number and a null stays a null -- until wave i248 every null became the string null, and all 29 published records said the share was a word; the entry of the index says what the header of the run says and what each harness did under sides, and a run without a header says header false; tasks.json is the manifest; a journal or a transcript that carries a value the environment holds under the name of a key is refused before it reaches the data; the export is idempotent and prunes the journals of the runs beyond the cap.",
+      "text": "The exporter of the benchmark (bench/export-site.el) prints what the runner wrote and nothing else: a record of the site carries the fields of the record of the runner, a number is a number and a null stays a null -- until wave i248 every null became the string null, and all 29 published records said the share was a word; the entry of the index says what the header of the run says and what each harness did under sides, and a run without a header says header false; tasks.json is the manifest; a journal or a transcript that carries a value the environment holds under the name of a key is refused before it reaches the data; the export is idempotent and prunes the journals of the runs beyond the cap; the journal a harness prints is published without the events that repeat others and the journal of Yeah as it is; and the static picture of the runs is written into the page between its two marks -- the latest full run in numbers, a glyph per task and harness, the table of the runs -- for a reader without JavaScript.",
       "scope": [
         "bench/export-site.el", "site/benchmark/data",
         "tests/checks/check-the-exporter-prints-what-the-runner-wrote.el"
@@ -13644,9 +13644,36 @@
           "spec": "./scripts/dev check tests/checks/check-the-exporter-prints-what-the-runner-wrote.el"
         }
       ],
-      "falsifier": "a null published as a string, a value the runner never wrote, an entry of the index that contradicts the header of its run, a transcript that carries a key inside the data, or two exports of one run that differ in a byte",
+      "falsifier": "a null published as a string, a value the runner never wrote, an entry of the index that contradicts the header of its run, a transcript that carries a key inside the data, or two exports of one run that differ in a byte, a journal published with the events that repeat others, or a page between whose marks the static picture is not what the runs say",
       "register": "fact",
       "control": "sed -i 's/:null-object nil/:null-object :null/' bench/export-site.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
+    },
+    {
+      "id": "the-benchmark-page-draws-what-the-runner-wrote",
+      "text": "The page of the benchmark draws what the runner wrote and nothing else: the frame of the site with six windows (the scoreboard, the race, the tasks, the cost, the journal, the method), a tab and a Buffers entry for each; no number of a run is typed into the page by hand -- outside the static picture the exporter writes and the window of the method that quotes the declared floors, the page carries no run id, no count of tasks, no date and no mark of a chart; the history draws one mark per run and hollow for an aggregate whose records were not kept; the criteria are scaled against the better side and a side without a journal is said; the race places every task on the line of time and says when a run kept no instant; a verdict is drawn only where the owner declared a floor; the journal of Yeah and the journal a harness prints fold into the same steps with their tools, permissions and usage, a script inside a tool result stays text, and every figure says what it is and carries its numbers.",
+      "scope": [
+        "site/benchmark/index.html", "site/benchmark/bench.js",
+        "tests/support/yeah-benchmark-page.mjs",
+        "tests/checks/check-the-benchmark-page-draws-what-the-runner-wrote.sh"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-benchmark-page-draws-what-the-runner-wrote.sh"
+        }
+      ],
+      "falsifier": "a number of a run typed into the page, a window without a tab, a chart without its numbers, a mark for a run that was not measured, a verdict on a set whose floors were not declared, a journal that does not fold into steps, a script that runs out of a tool result, or a merge gate that stays green with any of these",
+      "register": "fact",
+      "control": "sed -i 's/return { kind: \"step\", n: number/return { kind: \"notice\", n: number/' site/benchmark/bench.js",
       "catches": null,
       "control_twin": null,
       "waiver": null

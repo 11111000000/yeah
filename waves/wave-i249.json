@@ -1,1 +1,42 @@
-{}
+{
+  "id": "i249",
+  "title": "the page of the benchmark draws what the runner wrote, and the first comparison on parity-set-v4 is published",
+  "intent": "The page of the benchmark was a page of methodology with a table beside it: eight windows, seven of prose, three tables typed by hand (the pilot, the history, twenty-seven titles), one chart of six bars whose widths were typed too, and a journal shown as raw JSON, one card per record. The goal of the page is a reader's: to see how Yeah stands against a competitor, run by run, on every criterion, and to read how one task went. The wave builds that page from nothing, in the frame of the site: six windows (the scoreboard, the race, the tasks, the cost, the journal, the method folded), the charts as SVG the script draws itself from site/benchmark/data/ -- the history of the runs with the version of Yeah under each block, two dials (the criteria and the categories), the race of one run against the clock with a bar per harness per task, every task against the runs, the cost of a passed task -- and the journal of a task as a list of steps, the journal of Yeah and the journal pi prints folded alike, with icons, the font-lock of the frame on the code, the reasoning folded shut and a long result folded after its first lines. Three rules hold the page and a check holds the rules: no number of a run is typed into the page; every picture says what it is and carries its numbers; a journal is read, not dumped. Where the data is missing the page says so instead of drawing. The exporter writes the static picture into the page between two marks for a reader without JavaScript, and publishes the journal a harness prints without the events that repeat others. And the wave publishes the first comparison on the standing set: three runs of Yeah against pi on glm-5.3-flash of the first Z.ai account, Yeah 81 of 81 and pi 81 of 81 -- measured on the apparatus of i247 and i248, with the header of each run naming the revision 101731c7. No verdict is drawn: the floors of parity were declared for parity-set-v3 and were not renewed for twenty-seven tasks, and the strip of the page says so.",
+  "touches": [
+    "bench/export-site.el",
+    "bench/README.md",
+    "docs/LIVE-EVIDENCE.md",
+    "docs/PLAN.md",
+    "docs/SITE-DESIGN.md",
+    "docs/STATUS.md",
+    "site/README.md",
+    "site/benchmark/bench.js",
+    "site/benchmark/data/",
+    "site/benchmark/index.html",
+    "site/script.js",
+    "site/styles.css",
+    "spec.json",
+    "tests/checks/check-the-benchmark-page-draws-what-the-runner-wrote.sh",
+    "tests/checks/check-the-exporter-prints-what-the-runner-wrote.el",
+    "tests/support/yeah-benchmark-page.mjs",
+    "waves/wave-i249.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-benchmark-page-draws-what-the-runner-wrote.sh",
+    "./scripts/dev check tests/checks/check-site-*.el tests/checks/check-the-site-shows-*.el",
+    "./scripts/dev check tests/checks/check-the-exporter-prints-what-the-runner-wrote.el tests/checks/check-the-benchmark-records-what-it-cost.el tests/checks/check-bench-runner-guard-and-filter.el tests/checks/check-bench-manifest-names-real-tasks.el tests/checks/check-the-benchmark-readme-names-what-the-runner-writes.el",
+    "./scripts/dev bench",
+    "./scripts/dev gate-fast --limit 900",
+    "./scripts/dev map"
+  ],
+  "claims": [
+    "the-benchmark-page-draws-what-the-runner-wrote",
+    "the-exporter-prints-what-the-runner-wrote"
+  ],
+  "commitment": [],
+  "objection": "The first objection: a page drawn by a script breaks the promise that the site reveals nothing without JavaScript. The answer: the frame, the tabs, the menus and the method read without a script, and the exporter writes the static picture of the runs into the page between two marks -- four numbers, a glyph per task and harness, the table of the runs -- so the reader without a script sees the latest comparison and not an empty window; the check reads the page and holds the marks to what the runs say. The second objection: a chart without a chart library is a chart without axes, tooltips or scales. The answer: the axes, the scales and the tooltips are the little the page needs, and they are a hundred lines each; a library would be the first runtime dependency of a site that has none, and would colour its charts with a palette of its own. Every picture carries a label, a caption and the table of its numbers. The third objection: the dials scale every criterion against the better side, which is a reading and not a measurement. The answer: the scale is declared in the caption and in the note, the numbers themselves stand in the table under the dial, and a side without a journal is drawn as a partial polygon and named, never put at a rim it did not earn. The fourth objection: the comparison of 2026-12-25 is published with a page that shows it, and both sides passed everything, so the page celebrates. The answer: the strip above the charts says what the rule says -- valid for parity, no verdict because the floors were not renewed for the standing set, the cost at 1.54 the wall clock of the comparator under the bar of the cost-flag -- and the caption of the history says that a hollow mark is an aggregate whose records were not kept. The page measures; it does not cheer. The fifth objection: the journals of three runs weigh 7.5 MB in git. The answer: a journal is a recent artifact by the standing rule (the newest three runs keep theirs, the older ones are pruned, a summary lives forever); the journal a harness prints is published without the events that repeat others, which were a third of its size; and the tokens of the competitor could be read for the first time because the journal was kept at all.",
+  "refuted_by": "a number of a run in the HTML of the page outside the static picture, a chart without the table of its numbers, a mark for a run that was not measured, a verdict on a set whose floors were not renewed, a journal that does not fold into steps, a page that shows nothing without JavaScript, a merge gate that stays green with any of these",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "Measurements (2026-12-25, worktree feat/bench-page). The checks, through the official runner: the twelve canaries of the site answer exit 0 in 1.9 s; the check of the page answers 14 of 14 under Node 22 in 0.2 s; the exporter, the record, the runner, the manifest and the README answer exit 0 in 3.9 s; the self-check answers exit 0. The controls: every step of a journal turned into a notice (`sed -i 's/return { kind: \"step\", n: number/return { kind: \"notice\", n: number/' site/benchmark/bench.js`) -- `not ok 9 the journal of Yeah folds into steps' and `not ok 10 the journal a harness prints folds into the same steps', exit 1; a count typed into the page by hand (`<p>Yeah passed 27 of 27 on 2026-12-25.</p>') -- `not ok 2 no number of a run is typed into the page by hand: a count of tasks is typed into the page', exit 1; the list of the events that repeat others emptied in the exporter -- `the journal of pi is published as 9 lines; six were expected', exit 1; the write of the static picture taken out -- `the static picture between the marks of the page is not what the runs say', exit 1. The comparison, three independent runs of the twenty-seven tasks, 14:34-15:28 UTC, glm-5.3-flash of the first Z.ai account on both sides, the revision of Yeah 101731c7: Yeah 81 of 81 and pi 81 of 81; the median wall clock per passed task 16.0 s against 11.7 s, a ratio of 1.37 over the three runs (the latest run alone measures 1.54); 6 493 against 17 643 tokens per passed task; Yeah the faster side on 6, 8 and 3 of the 27 tasks; the share of the results read measured for the first time on every record of Yeah (median 1.00, minimum 0.04). The page was looked at in the shared Chromium headless at 1440 px in both themes and without its script; the screenshots ride with the report of the wave. Found and left alone: pi times its messages and not its tools, so the strip of a step shows the gap between two answers and says so; the first attempt at run 1 (pi printing prose) was stopped at its fifth task and not published."
+}
