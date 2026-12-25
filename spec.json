@@ -6802,7 +6802,7 @@
       ],
       "falsifier": "a docstring of lib/ breaks one of the conventions of checkdoc",
       "register": "fact",
-      "control": "sed -i 's|  \"Return the resource of ARGS|  \"Returns the resource of ARGS|' lib/yeah-turn.el",
+      "control": "sed -i 's|  \"Return the resource of a call of NAME|  \"Returns the resource of a call of NAME|' lib/yeah-turn.el",
       "catches": null,
       "control_twin": null,
       "waiver": null

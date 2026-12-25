@@ -387,7 +387,7 @@ registry holds at most `yeah-process--kept-settled' settled jobs."
       (remhash (yeah-process--job-id (pop settled)) yeah-process--jobs))))
 
 (cl-defun yeah-process--run (done argv &key tool command directory timeout idle)
-  "Start the job that runs ARGV, and eventually call DONE exactly once.
+  "Start the job for ARGV, and eventually call DONE exactly once.
 This is the one start of a managed process: the Bash tool starts `sh
 -c' through it, and the evaluation in a child Emacs starts the child
 -- a second copy of the timers, the tail and the sentinel would be a

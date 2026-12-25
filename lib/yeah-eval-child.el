@@ -102,7 +102,7 @@ name of the error on its output.  `print-circle' keeps a circular
 structure from printing forever.")
 
 (defun yeah-eval-child--argument (code)
-  "Return the one argument the child evaluates: the reader around CODE.
+  "Return the one argument the child is given: the reader around CODE.
 The argument is printed in ASCII: the command line is decoded by the
 locale of the child, and a child started without a locale reads its
 argument as Latin-1 -- the code arrives as the code whatever the
@@ -114,7 +114,7 @@ locale is."
         ,yeah-eval-child--reader))))
 
 (defun yeah-eval-child--binary ()
-  "Return the Emacs binary that starts as the child."
+  "Return the Emacs binary to run as the child."
   (or yeah-eval-child-emacs
       (expand-file-name invocation-name invocation-directory)))
 

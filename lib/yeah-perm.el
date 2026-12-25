@@ -526,7 +526,7 @@ refusal is a decision the person made as well.  Return a plist of
 RESOURCE, when given, narrows the retract to the rules of that one
 resource; nil takes every resource of the action.  ORIGIN, when given,
 names the one carrier to take them from, by the name a grant reports
-(`yeah-perm-grants'): `global', `project' or `process'; nil takes them
+\(`yeah-perm-grants'): `global', `project' or `process'; nil takes them
 from every carrier at once.  The rules of the process leave the memory
 of this Emacs, and the rules of the files of the project and of the
 user are written back without them, atomically, through the road every

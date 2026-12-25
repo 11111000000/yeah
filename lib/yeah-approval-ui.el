@@ -286,7 +286,7 @@ The question is one line -- the action, its resource and the words of
 the call, the risk -- and the answers take one line of stage each,
 with a line of air between neighbours.  The verbose block -- the
 resource, the arguments, the preview -- unfolds behind `d'
-(`yeah-approval-toggle-details'): the person answers the question,
+\(`yeah-approval-toggle-details'): the person answers the question,
 not the paperwork, and the paperwork is never lost."
   (let* ((action (or (plist-get request :action) "tool"))
          (resource (or (plist-get request :resource) ""))

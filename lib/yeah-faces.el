@@ -142,8 +142,8 @@ to the kernel, the paint to the surface."
 
 (defun yeah-faces-pressable (label command &optional face &rest properties)
   "Return LABEL as one thing a person presses, running COMMAND.
-The thing answers RET, mouse-1 and mouse-3: the finger of a phone
-arrives as mouse-1 and the stylus as mouse-3 (the walk of 2026-12-24),
+The thing answers RET, `mouse-1' and `mouse-3': the finger of a phone
+arrives as `mouse-1' and the stylus as `mouse-3' (the walk of 2026-12-24),
 and the keyboard keeps its road.  The press stays unbound: a swipe
 that begins on a button must not fire it -- the phone scrolls the
 question to read the diff, and a swipe that fired on the press would

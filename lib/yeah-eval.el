@@ -43,7 +43,7 @@ The same bound the output of every tool carries.")
 CODE is one or many Elisp forms: the forms read in order and evaluate
 in order, and the answer carries the printed value of the last one,
 bounded by `yeah-eval--result-limit' while it prints
-(`yeah-eval--print').  An error of the code is a failed tool: the
+\(`yeah-eval--print').  An error of the code is a failed tool: the
 refusal names the error, and the Emacs keeps living.  Whatever the last
 value is -- a symbol, nil, a circle -- the answer is that value: the
 first version told \"no forms\" of the symbol it used as its own

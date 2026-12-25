@@ -215,7 +215,7 @@ it either way.  Return the window."
 (defun yeah-grants-ui-close ()
   "Close the ledger, and give its window back to the question that waits.
 The ledger is a visitor that sat in the window of a question
-(`yeah-approval-ui-restore'): when it goes, the question that still
+\(`yeah-approval-ui-restore'): when it goes, the question that still
 waits is shown again in that window, and no question waiting -- the
 window goes away and the layout the person had returns.  A person is
 never left with a blinking mode line and no question to answer."
