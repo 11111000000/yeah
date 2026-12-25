@@ -827,7 +827,7 @@ The note of the run comes from `YEAH_BENCH_NOTE'."
           (cons "yeah_version" (yeah-bench--version))
           (cons "yeah_commit" (yeah-bench--git "rev-parse HEAD"))
           (cons "yeah_dirty"
-                (if (and dirty (not (string-empty-p dirty))) t :false))
+                (if (and dirty (not (string-empty-p dirty))) t json-false))
           (cons "emacs_version"
                 (format "%s.%s" emacs-major-version emacs-minor-version))
           (cons "set" (yeah-bench--set-id))

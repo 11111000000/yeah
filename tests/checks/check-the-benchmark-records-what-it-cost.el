@@ -255,7 +255,7 @@
                   (push (format "the header names the revision %S"
                                 (yeah-check--field header "yeah_commit"))
                         failures))
-                (unless (memq (yeah-check--field header "yeah_dirty") '(t :false))
+                (unless (memq (yeah-check--field header "yeah_dirty") '(t json-false))
                   (push (format "the header says the tree is dirty: %S"
                                 (yeah-check--field header "yeah_dirty"))
                         failures))
@@ -300,6 +300,18 @@
                 (unless (equal (alist-get 'started_at read) "2026-12-25T13:40:05Z")
                   (push "the start of the run does not survive the file of the header"
                         failures))
+                ;; A clean tree is a fact of the tree, so git is asked
+                ;; nothing here: the dirty flag of a clean tree is false,
+                ;; whatever the state of the checkout the check runs in.
+                (let ((clean (cl-letf (((symbol-function 'yeah-bench--git)
+                                        (lambda (_argument) nil)))
+                            (yeah-bench--run-header "20261225T134005Z"
+                                                    "2026-12-25T13:40:05Z"
+                                                    tasks nil))))
+                  (unless (eq (yeah-check--field clean "yeah_dirty") json-false)
+                    (push (format "the header of a clean tree says dirty %S"
+                                  (yeah-check--field clean "yeah_dirty"))
+                          failures)))
                 (let ((finished (yeah-bench--finish-header header "2100-01-01T00:00:07Z")))
                   (unless (and (= (cl-count-if (lambda (pair)
                                                  (equal (car pair) "finished_at"))
