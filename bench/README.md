@@ -41,6 +41,12 @@ refuses a task whose category is not in the list.
 ```sh
 ./scripts/dev bench          # the self-check: no model, no credentials, no network
 ./scripts/dev bench --run    # the measurement: needs credentials, or a comparable harness
+
+# a comparison: Yeah and pi on the same model and the same account
+YEAH_TEST_KEY=… YEAH_TEST_HOST=api.z.ai YEAH_TEST_MODEL=glm-5.3-flash \
+YEAH_TEST_ENDPOINT=/api/paas/v4/chat/completions \
+YEAH_BENCH_EXTERNAL_COMMAND='pi -p --no-session --mode json --model zai_coding/glm-5.3-flash %prompt%' \
+YEAH_BENCH_EXTERNAL_NAME=pi YEAH_BENCH_NOTE='what this run is' ./scripts/dev bench --run
 ```
 
 The same thing without the wrapper:
@@ -172,7 +178,7 @@ Every run writes one JSON line per (task, harness) to
 header of the run to `results/<timestamp>.meta.json`:
 
 ```json
-{"task":"read-answer","harness":"yeah","status":"skipped","check_exit":null,"reason":"no provider","input_tokens":0,"output_tokens":0,"tool_calls":0,"model_requests":0,"result_share":null,"wall_clock_seconds":0.0,"started_at":"2026-12-25T13:40:05Z","check_seconds":null,"transcript":null}
+{"task":"read-answer","harness":"yeah","status":"skipped","check_exit":null,"reason":"no provider","input_tokens":0,"output_tokens":0,"tool_calls":0,"model_requests":0,"result_share":null,"wall_clock_seconds":0.0,"started_at":"2026-12-25T13:40:05Z","check_seconds":null,"journal":null,"transcript":null}
 ```
 
 The fields are the task, the harness, the status, the exit code of the check
@@ -196,13 +202,17 @@ bench.)  The record also says when the task started (`started_at`, an
 instant in UTC) and how long the check of the task took (`check_seconds`,
 `null` when the check did not run): the wall-clock of the harness and the
 time of the check are two different things, and a run that goes task by
-task can be placed on a line of time only with the first.  The name of the
-transcript of an external harness rides in `transcript`: what the harness
-printed on its standard output and error, as it printed it, kept under the
-sessions of the run — the runner reads no journal of an external harness,
-and the transcript is what there is to read.  It is `null` for the Yeah
-harness, whose journal is read instead.  The table is the same information,
-for the eye.
+task can be placed on a line of time only with the first.  `journal` names
+the journal of the record under the sessions of the run: the journal the
+Yeah harness writes, or the journal an external harness prints as JSON
+lines — `pi` does, with `--mode json`, and the runner reads its tokens,
+its requests and its calls of tools the same way it reads the journal of
+Yeah (the end of a message of the assistant is a request, the end of an
+execution of a tool is a call).  A harness that prints prose gets a
+`transcript` instead — its output as it printed it, which nobody parses —
+and its tokens and its calls are not known, which the record says with
+zeros and a share of `null`.  Both are `null` for a harness that did not
+run.  The table is the same information, for the eye.
 
 The header of the run (`<timestamp>.meta.json`) says what a reader needs
 before comparing two runs: the id of the run, when it started and when it

@@ -122,6 +122,44 @@
                           (alist-get :model-requests cost))
                   failures)))
 
+        ;; 1b. the journal an external harness prints as JSON lines is read
+        ;;     the same way: the end of a message of the assistant is a
+        ;;     request, the end of a turn is not, and the end of an
+        ;;     execution of a tool is a call.
+        (yeah-check--write-journal
+         journal
+         (list (list (cons 'type "message_end")
+                     (cons 'message (list (cons 'role "assistant")
+                                          (cons 'usage (list (cons 'input 100)
+                                                             (cons 'output 20))))))
+               (list (cons 'type "tool_execution_end"))
+               (list (cons 'type "message_end")
+                     (cons 'message (list (cons 'role "assistant")
+                                          (cons 'usage (list (cons 'input 300)
+                                                             (cons 'output 5))))))
+               (list (cons 'type "turn_end")
+                     (cons 'message (list (cons 'role "assistant")
+                                          (cons 'usage (list (cons 'input 400)
+                                                             (cons 'output 25))))))))
+        (let ((cost (yeah-bench--journal-cost journal)))
+          (unless (and (equal (alist-get :input-tokens cost) 400)
+                       (equal (alist-get :output-tokens cost) 25)
+                       (equal (alist-get :model-requests cost) 2)
+                       (equal (alist-get :tool-calls cost) 1))
+            (push (format "the reader of a journal an external harness prints says %S; the journal holds 400 in, 25 out, 2 requests and 1 call" cost)
+                  failures)))
+        (unless (yeah-bench--json-lines-p "{\"type\":\"a\"}\n{\"type\":\"b\"}\n")
+          (push "two JSON lines with a type are not read as a journal" failures))
+        (when (yeah-bench--json-lines-p "hello\n{\"type\":\"b\"}\n")
+          (push "a transcript that starts with prose is read as a journal" failures))
+        ;; The journal of Yeah goes back for the record of the measurement.
+        (yeah-check--write-journal
+         journal
+         (list (yeah-check--usage 100 20)
+               (yeah-check--usage 50 5)
+               (yeah-check--tool-end "read")
+               (yeah-check--tool-end "edit")))
+
         ;; 2. the record of a measurement carries the cost.
         (let* ((measurement (list :task "a-task"
                                    :harness "yeah"
@@ -255,7 +293,7 @@
                   (push (format "the header names the revision %S"
                                 (yeah-check--field header "yeah_commit"))
                         failures))
-                (unless (memq (yeah-check--field header "yeah_dirty") '(t json-false))
+                (unless (memq (yeah-check--field header "yeah_dirty") (list t json-false))
                   (push (format "the header says the tree is dirty: %S"
                                 (yeah-check--field header "yeah_dirty"))
                         failures))

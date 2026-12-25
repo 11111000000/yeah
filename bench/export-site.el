@@ -282,7 +282,15 @@ directory of the run."
       (let* ((record (cdr entry))
              (task (plist-get record :task))
              (known (cdr (assoc task tasks)))
-             (journal (yeah-bench-export--journal-for task sessions))
+             ;; The runner names the journal of a record since wave
+             ;; i247; a record of an older run is matched by the name
+             ;; of its task.
+             (journal (let ((named (plist-get record :journal)))
+                        (if (stringp named)
+                            (and (string-suffix-p ".jsonl" named)
+                                 (file-exists-p (expand-file-name named sessions))
+                                 named)
+                          (yeah-bench-export--journal-for task sessions))))
              (transcript (plist-get record :transcript))
              (transcript (and (stringp transcript)
                               (file-exists-p (expand-file-name transcript sessions))

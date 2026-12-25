@@ -437,26 +437,65 @@ written -- the same rule as the reader of the records themselves.
 The keys of the alist are `:input-tokens', `:output-tokens',
 `:tool-calls' and `:model-requests'.  The wall-clock of the run is
 not in the journal: the runner of the benchmark measures it, and it
-adds the key `:wall-clock-seconds' to the cost it writes."
+adds the key `:wall-clock-seconds' to the cost it writes.
+
+Two shapes of journal are read.  The journal of Yeah writes a record
+of the usage per request and a record of the end of every call of a
+tool.  An external harness that prints its own journal as JSON lines
+-- pi does, with `--mode json' -- is read the same way: the end of a
+message of the assistant is a request (the end of a turn repeats the
+message and counts nothing), and the end of an execution of a tool is
+a call."
   (let ((input 0)
         (output 0)
         (requests 0)
         (calls 0))
     (when (and (stringp path) (file-exists-p path))
       (dolist (record (yeah-bench--journal-records path))
-        (let ((type (alist-get 'type record)))
-          (cond
-           ((equal type "usage")
-            (setq requests (1+ requests)
-                  input (+ input (or (alist-get 'input record) 0))
-                  output (+ output (or (alist-get 'output record) 0))))
-           ((equal type "tool-end")
-            (setq calls (1+ calls)))))))
+        (cond
+         ((yeah-bench--usage-record-p record)
+          (setq requests (1+ requests)
+                input (+ input (or (yeah-bench--usage-field record 'input) 0))
+                output (+ output (or (yeah-bench--usage-field record 'output) 0))))
+         ((yeah-bench--tool-end-record-p record)
+          (setq calls (1+ calls))))))
     (list (cons :input-tokens input)
           (cons :output-tokens output)
           (cons :tool-calls calls)
           (cons :model-requests requests)
           (cons :result-share (yeah-bench--journal-result-share path)))))
+
+(defun yeah-bench--usage-record-p (record)
+  "Return non-nil when RECORD is the usage of one request to the model.
+The journal of Yeah writes `usage'; an external harness that prints its
+journal writes the end of a message of the assistant with its usage."
+  (or (equal (alist-get 'type record) "usage")
+      (and (equal (alist-get 'type record) "message_end")
+           (equal (alist-get 'role (alist-get 'message record)) "assistant"))))
+
+(defun yeah-bench--usage-field (record field)
+  "Return the FIELD of the usage of RECORD, or nil when it is not there."
+  (if (equal (alist-get 'type record) "usage")
+      (alist-get field record)
+    (alist-get field (alist-get 'usage (alist-get 'message record)))))
+
+(defun yeah-bench--tool-end-record-p (record)
+  "Return non-nil when RECORD is the end of a call of a tool."
+  (member (alist-get 'type record) '("tool-end" "tool_execution_end")))
+
+(defun yeah-bench--json-lines-p (text)
+  "Return non-nil when every line of TEXT is a JSON object with a type.
+A harness that prints its journal this way is read; a harness that
+prints prose is kept as a transcript and nobody parses it."
+  (and (stringp text)
+       (let ((lines (split-string text "\n" t)))
+         (and lines
+              (cl-every
+               (lambda (line)
+                 (let ((object (ignore-errors
+                                 (json-parse-string line :object-type 'alist))))
+                   (and (consp object) (alist-get 'type object))))
+               lines)))))
 
 (defun yeah-bench--journal-result-share (path)
   "Return the share of the result of the tools that reached the model.
@@ -614,14 +653,16 @@ SESSION-ROOT is the directory that holds the journal of the run."
 
 (defun yeah-bench--write-transcript (session-root harness task output)
   "Write OUTPUT under SESSION-ROOT; return the name of the transcript.
-The transcript is the standard output and the standard error of the
-harness as it printed them: the runner reads no journal of an external
-harness, and the transcript is what there is to read.  An output longer
-than `yeah-bench--transcript-limit' characters keeps its end.  The file
-goes under the sessions of SESSION-ROOT, beside the journals of Yeah.  The
-name is nil when the harness printed nothing."
+The file is the standard output and the standard error of the harness as
+it printed them, under the sessions of SESSION-ROOT, beside the journals
+of Yeah.  Its extension is jsonl when every line is a JSON object -- the
+harness prints its own journal, and the runner reads it -- and log when
+the harness prints prose, which nobody parses.  An output longer than
+`yeah-bench--transcript-limit' characters keeps its end.  The name is nil
+when the harness printed nothing."
   (when (and session-root (stringp output) (> (length output) 0))
-    (let* ((name (format "%s--%s.log" harness task))
+    (let* ((name (format "%s--%s.%s" harness task
+                         (if (yeah-bench--json-lines-p output) "jsonl" "log")))
            (text (if (> (length output) yeah-bench--transcript-limit)
                      (concat (format "[the runner kept the last %d characters]\n"
                                      yeah-bench--transcript-limit)
@@ -662,12 +703,20 @@ written under SESSION-ROOT."
                (tail (if (> (length output) 8000)
                          (substring output (- (length output) 8000))
                        output)))
-          (list :outcome "ran"
-                :note (format "the external harness exited with %s" (car result))
-                :transcript (yeah-bench--write-transcript
-                             session-root (yeah-bench--external-name)
-                             (plist-get task :id) output)
-                :provider-error (yeah-bench--provider-error tail)))))))
+          (let* ((written (yeah-bench--write-transcript
+                           session-root (yeah-bench--external-name)
+                           (plist-get task :id) output))
+                 ;; A harness that prints its own journal as JSON lines is
+                 ;; read like the journal of Yeah; one that prints prose is
+                 ;; kept as a transcript that nobody parses.
+                 (journal (and written
+                               (yeah-bench--json-lines-p output)
+                               written)))
+            (list :outcome "ran"
+                  :note (format "the external harness exited with %s" (car result))
+                  :journal journal
+                  :transcript (and (null journal) written)
+                  :provider-error (yeah-bench--provider-error tail))))))))
 
 ;;; The measurement.
 
@@ -713,6 +762,7 @@ written under SESSION-ROOT."
             :check-exit nil
             :reason reason
             :started-at started-at
+            :journal (plist-get outcome :journal)
             :transcript (plist-get outcome :transcript)))
      ((equal kind "not-available")
       (list :task (plist-get task :id)
@@ -754,6 +804,7 @@ written under SESSION-ROOT."
               :reason why
               :started-at started-at
               :check-seconds check-seconds
+              :journal (plist-get outcome :journal)
               :transcript (plist-get outcome :transcript)
               :cost (cons (cons :wall-clock-seconds elapsed)
                            (yeah-bench--journal-cost (plist-get outcome :journal)))))))))
@@ -793,10 +844,10 @@ that is not a repository answers nil, and the header says so by a null."
   "Return what the harness NAME ran on, as an alist for the header.
 The Yeah harness names its model, its host, its endpoint and the dialect
 it speaks.  The external harness keeps its configuration to itself: the
-runner records the first word of its command and the fact that it reads
-no journal of it -- the model of the external harness is the business of
-the person who configures it, and a command template may carry a key the
-site must never show."
+runner records the first word of its command -- the model of the external
+harness is the business of the person who configures it, and a command
+template may carry a key the site must never show.  The harness prints
+its own journal or it does not: the records of the run say which."
   (if (equal name "yeah")
       (list (cons "name" "yeah")
             (cons "model" (yeah-bench--validate-model))
@@ -810,7 +861,7 @@ site must never show."
             (cons "model" nil)
             (cons "command" (and template (car (split-string template))))
             (cons "dialect" "the harness decides")
-            (cons "journal" "not read")))))
+            (cons "journal" "its own, when it prints one as JSON lines")))))
 
 (defun yeah-bench--run-header (run started tasks harnesses)
   "Return the header of the run RUN, as an alist.
@@ -897,6 +948,9 @@ never says it finished."
                       (cons "wall_clock_seconds" (or (alist-get :wall-clock-seconds cost) 0.0))
                       (cons "started_at" (plist-get measurement :started-at))
                       (cons "check_seconds" (plist-get measurement :check-seconds))
+                      (cons "journal"
+                            (let ((journal (plist-get measurement :journal)))
+                              (and journal (file-name-nondirectory journal))))
                       (cons "transcript" (plist-get measurement :transcript))))))
     (make-directory (file-name-directory file) t)
     (with-temp-buffer
