@@ -137,10 +137,10 @@ for in turns.")
 (defconst yeah-bench--turn-timeout 900
   "Seconds one agent turn may run before the runner stops waiting for it.")
 
-(defconst yeah-bench--transcript-limit 200000
+(defconst yeah-bench--transcript-limit 2000000
   "Characters of the output of an external harness a transcript keeps.
-The end of the output is what names the outcome; the beginning of a long
-one is the harness talking to itself.")
+A journal keeps whole events from its end; a transcript of prose keeps
+its end, which is what names the outcome.")
 
 
 (declare-function yeah-session-open "yeah-session" (session-id &optional root))
@@ -665,30 +665,65 @@ SESSION-ROOT is the directory that holds the journal of the run."
                t t))
             (split-string template))))
 
-(defun yeah-bench--write-transcript (session-root harness task output)
-  "Write OUTPUT under SESSION-ROOT; return the name of the transcript.
+(defun yeah-bench--compact-journal (text)
+  "Return the JSON-lines journal TEXT without the events of the deltas.
+A harness that streams writes a line per delta of a thought or of a word;
+the whole of the text is in the event that ends the message, and the
+deltas are what makes the journal a hundred times its size."
+  (string-join
+   (cl-remove-if
+    (lambda (line)
+      (string-match-p "\\`{\"type\":\"message_update\"" line))
+    (split-string text "\n" t))
+   "\n"))
+
+(defun yeah-bench--write-transcript (session-root harness task output journal-p)
+  "Write what a harness printed on OUTPUT under SESSION-ROOT; return the name.
 The file is the standard output and the standard error of the harness as
 it printed them, under the sessions of SESSION-ROOT, beside the journals
-of Yeah.  Its extension is jsonl when every line is a JSON object -- the
-harness prints its own journal, and the runner reads it -- and log when
-the harness prints prose, which nobody parses.  An output longer than
-`yeah-bench--transcript-limit' characters keeps its end.  The name is nil
-when the harness printed nothing."
+of Yeah.  When JOURNAL-P, the harness printed its own journal as JSON
+lines: the events of the deltas are left out, an output longer than
+`yeah-bench--transcript-limit' characters keeps whole lines from its end
+and says so in a line of its own, and the name ends in jsonl -- the
+runner reads it.  Otherwise the harness printed prose: the output is
+kept as it is, its end when it is long, and the name ends in log; nobody
+parses it.  The name is nil when the harness printed nothing."
   (when (and session-root (stringp output) (> (length output) 0))
-    (let* ((name (format "%s--%s.%s" harness task
-                         (if (yeah-bench--json-lines-p output) "jsonl" "log")))
-           (text (if (> (length output) yeah-bench--transcript-limit)
-                     (concat (format "[the runner kept the last %d characters]\n"
-                                     yeah-bench--transcript-limit)
-                             (substring output
-                                        (- (length output)
-                                           yeah-bench--transcript-limit)))
-                   output)))
-      (let ((sessions (expand-file-name "sessions" session-root)))
-        (make-directory sessions t)
-        (with-temp-file (expand-file-name name sessions)
-          (let ((coding-system-for-write 'utf-8))
-            (insert text))))
+    (let* ((sessions (expand-file-name "sessions" session-root))
+           (lines (split-string (if journal-p
+                                    (yeah-bench--compact-journal output)
+                                  output)
+                                "\n" t))
+           (kept (if (and journal-p
+                          (> (length (string-join lines "\n"))
+                             yeah-bench--transcript-limit))
+                     (progn
+                       (while (and (cdr lines)
+                                   (> (length (string-join lines "\n"))
+                                      yeah-bench--transcript-limit))
+                         (setq lines (cdr lines)))
+                       (cons (json-encode
+                              (list (cons "type" "runner_note")
+                                    (cons "note"
+                                          (format "the runner kept the last %d events of this journal"
+                                                  (length lines)))))
+                             lines))
+                   lines))
+           (name (format "%s--%s.%s" harness task
+                         (if journal-p "jsonl" "log")))
+           (text (if journal-p
+                     (concat (string-join kept "\n") "\n")
+                   (if (> (length output) yeah-bench--transcript-limit)
+                       (concat (format "[the runner kept the last %d characters]\n"
+                                       yeah-bench--transcript-limit)
+                               (substring output
+                                          (- (length output)
+                                             yeah-bench--transcript-limit)))
+                     output))))
+      (make-directory sessions t)
+      (with-temp-file (expand-file-name name sessions)
+        (let ((coding-system-for-write 'utf-8))
+          (insert text)))
       name)))
 
 (defun yeah-bench--without-note (text)
@@ -748,10 +783,13 @@ harness is written under SESSION-ROOT."
                (written (yeah-bench--write-transcript
                          session-root (yeah-bench--external-name)
                          (plist-get task :id)
-                         (if journal-p printed output))))
+                         (if journal-p printed output) journal-p)))
           (list :outcome "ran"
                 :note (format "the external harness exited with %s" (car result))
-                :journal (and journal-p written)
+                :journal (and journal-p
+                               written
+                               (expand-file-name
+                                written (expand-file-name "sessions" session-root)))
                 :transcript (and (null journal-p) written)
                 :provider-error (yeah-bench--provider-error tail)))))))
 

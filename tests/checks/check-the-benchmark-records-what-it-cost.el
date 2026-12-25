@@ -377,13 +377,25 @@
                           (cdr result) said)
                   failures)))
         (let* ((sessions (expand-file-name "transcript" root))
-               (name (yeah-bench--write-transcript sessions "pi" "a-task" "pi says hello")))
+               (name (yeah-bench--write-transcript sessions "pi" "a-task" "pi says hello" nil)))
           (unless (and (equal name "pi--a-task.log")
                        (file-exists-p (expand-file-name "sessions/pi--a-task.log" sessions)))
             (push (format "the transcript %S is not under the sessions of the run" name)
                   failures))
-          (unless (null (yeah-bench--write-transcript sessions "pi" "quiet" ""))
-            (push "a harness that printed nothing has a transcript" failures)))
+          (unless (null (yeah-bench--write-transcript sessions "pi" "quiet" "" nil))
+            (push "a harness that printed nothing has a transcript" failures))
+        ;; A journal is kept without the deltas, in whole lines, and a
+        ;; journal too long for the limit says so in a line of its own.
+        (let* ((journal (concat "{\"type\":\"message_update\",\"delta\":\"a\"}\n"
+                                "{\"type\":\"message_end\",\"message\":{\"role\":\"assistant\"}}\n"))
+               (name (yeah-bench--write-transcript sessions "pi" "j-task" journal t))
+               (kept (with-temp-buffer
+                       (insert-file-contents
+                        (expand-file-name name (expand-file-name "sessions" sessions)))
+                       (buffer-string))))
+          (unless (and (equal name "pi--j-task.jsonl")
+                       (equal kept "{\"type\":\"message_end\",\"message\":{\"role\":\"assistant\"}}\n"))
+            (push (format "the journal %S is kept as %S" name kept) failures))))
             (if saved-model (setenv "YEAH_TEST_MODEL" saved-model)
               (setenv "YEAH_TEST_MODEL" nil))
             (if saved-named
