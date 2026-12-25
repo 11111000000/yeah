@@ -277,7 +277,7 @@
                 (setenv "YEAH_BENCH_MODEL_NAMED_BY_OWNER" nil)
                 ;; A template may carry a key: the header must not.
                 (setenv "YEAH_BENCH_EXTERNAL_COMMAND"
-                        "opencode run --api-key sk-SECRETSECRETSECRETSECRET1234 %workspace% %prompt%")
+                        "opencode run --api-key THEFIXTUREKEY0123456789XYZ %workspace% %prompt%")
                 (setenv "YEAH_BENCH_EXTERNAL_NAME" "opencode")
                 (setenv "YEAH_BENCH_NOTE" "  the first comparison on the standing set  ")
                 (setq header (yeah-bench--run-header
@@ -327,7 +327,7 @@
                       text (with-temp-buffer (insert-file-contents file)
                                             (buffer-string))
                       read (json-parse-string text :object-type 'alist))
-                (when (string-match-p "sk-SECRET" text)
+                (when (string-match-p "THEFIXTUREKEY" text)
                   (push "a key of the command template reached the header of the run"
                         failures))
                 (unless (equal (alist-get 'yeah_commit read)
