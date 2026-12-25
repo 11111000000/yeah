@@ -12,12 +12,13 @@
 ;; The site is a GNU Emacs frame, and a frame is one thing: the reader who
 ;; turns from the main page to the journal must stay inside the same
 ;; frame, not land in a page that draws a smaller one.  This check reads
-;; the four HTML pages of the site and holds them to the contract of the
+;; the five HTML pages of the site and holds them to the contract of the
 ;; frame:
 ;;
-;;   1. every page carries the same four site tabs -- *scratch*,
-;;      *journal*, *compare* and *benchmark* -- with the hrefs of the pages they name,
-;;      and exactly one of them is selected: the tab of the page itself;
+;;   1. every page carries the same five site tabs -- *scratch*,
+;;      *journal*, *compare*, *benchmark* and *mobile* -- with the hrefs of
+;;      the pages they name, and exactly one of them is selected: the tab
+;;      of the page itself (the page of Yeah Mobile joined on 2026-12-19);
 ;;   2. the Buffers menu of every page lists the four buffers of the
 ;;      site and every window (`data-buffer') of that page, so the menu
 ;;      is the map of the whole site and not of one page;
@@ -40,7 +41,7 @@
 ;; check fails by its own assertion.  A frame check
 ;; that cannot see a broken frame is a comment.
 ;;
-;; Exit codes: 0 -- the four pages are one frame; 1 -- they are not.
+;; Exit codes: 0 -- the five pages are one frame; 1 -- they are not.
 
 ;;; Code:
 
@@ -125,9 +126,9 @@ inside `save-match-data', so a loop that walks a page with
     (when (string-empty-p page)
       (yeah-check--fail "the page %s is not to be read" file))
     (let ((tabs (yeah-check--site-tabs page)))
-      (unless (= (length tabs) 4)
-        (yeah-check--fail "%s: the tab bar carries %d site tabs, not 4"
-                          label (length tabs)))
+      (unless (= (length tabs) (length expected))
+        (yeah-check--fail "%s: the tab bar carries %d site tabs, not %d"
+                          label (length tabs) (length expected)))
       (when (equal (mapcar (lambda (tab) (cdr (assq 'buffer tab))) tabs)
                    (mapcar #'car expected))
         (cl-loop for tab in tabs
@@ -172,31 +173,42 @@ inside `save-match-data', so a loop that walks a page with
         (when (string-match-p "class=\"tab tab--site\"[^>]*data-target" page)
           (yeah-check--fail "%s: a site tab carries a window target" label))))))
 
-;; The four pages, their site tabs and the tab of the page itself.
+;; The five pages, their site tabs and the tab of the page itself.
 (yeah-check--page-tabs "index.html"
                        '(("*scratch*" . "#top")
                          ("*journal*" . "journal/")
                          ("*compare*" . "comparisons/")
-                         ("*benchmark*" . "benchmark/"))
+                         ("*benchmark*" . "benchmark/")
+                         ("*mobile*" . "mobile/"))
                        "*scratch*")
 (yeah-check--page-tabs "journal/index.html"
                        '(("*scratch*" . "../")
                          ("*journal*" . "#top")
                          ("*compare*" . "../comparisons/")
-                         ("*benchmark*" . "../benchmark/"))
+                         ("*benchmark*" . "../benchmark/")
+                         ("*mobile*" . "../mobile/"))
                        "*journal*")
 (yeah-check--page-tabs "comparisons/index.html"
                        '(("*scratch*" . "../")
                          ("*journal*" . "../journal/")
                          ("*compare*" . "#top")
-                         ("*benchmark*" . "../benchmark/"))
+                         ("*benchmark*" . "../benchmark/")
+                         ("*mobile*" . "../mobile/"))
                        "*compare*")
 (yeah-check--page-tabs "benchmark/index.html"
                        '(("*scratch*" . "../")
                          ("*journal*" . "../journal/")
                          ("*compare*" . "../comparisons/")
-                         ("*benchmark*" . "#top"))
+                         ("*benchmark*" . "#top")
+                         ("*mobile*" . "../mobile/"))
                        "*benchmark*")
+(yeah-check--page-tabs "mobile/index.html"
+                       '(("*scratch*" . "../")
+                         ("*journal*" . "../journal/")
+                         ("*compare*" . "../comparisons/")
+                         ("*benchmark*" . "../benchmark/")
+                         ("*mobile*" . "#top"))
+                       "*mobile*")
 
 ;; The footer of the main page: the map without the metaphor.
 (let ((page (yeah-check--page "index.html")))
@@ -219,7 +231,7 @@ inside `save-match-data', so a loop that walks a page with
   (message "site-frame: %s" failure))
 (if yeah-check--failures
     (kill-emacs 1)
-  (message "site-frame: the four pages are one frame")
+  (message "site-frame: the five pages are one frame")
   (kill-emacs 0))
 
 ;;; check-site-frame.el ends here.
