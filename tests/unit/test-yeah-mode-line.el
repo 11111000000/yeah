@@ -60,7 +60,7 @@ the usage to the edge the window asked for."
   (let* ((width 60)
          (line (yeah-mode-line-test--line
                 (yeah-mode-line-journal
-                 yeah-mode-line-test--view nil nil width))))
+                 yeah-mode-line-test--view nil nil nil nil width))))
     (should (string-suffix-p "1.7M in / 527K out"
                              (substring-no-properties line)))
     (should (string-prefix-p "running" (substring-no-properties line)))
@@ -103,7 +103,7 @@ not."
     (dolist (composed '(nil 60))
       (let* ((raw (if composed
                       (list "" (yeah-mode-line-test--line
-                                (yeah-mode-line-journal view nil nil composed)))
+                                (yeah-mode-line-journal view nil nil nil nil composed)))
                     (yeah-mode-line-journal view nil nil)))
              (line (mapconcat (lambda (part)
                                 (if (stringp part) part ""))
@@ -123,7 +123,7 @@ window truncates."
   (let* ((width 20)
          (line (yeah-mode-line-test--line
                 (yeah-mode-line-journal
-                 yeah-mode-line-test--view nil nil width))))
+                 yeah-mode-line-test--view nil nil nil nil width))))
     (should (string-suffix-p "1.7M in / 527K out"
                              (substring-no-properties line)))
     (should (string-match-p "model-with-a-long-name"
@@ -134,7 +134,7 @@ window truncates."
   "The glyph and the elapsed time open the composed line."
   (let ((line (yeah-mode-line-test--line
                (yeah-mode-line-journal
-                yeah-mode-line-test--view "⠋" "12s" 60))))
+                yeah-mode-line-test--view "⠋" "12s" nil nil 60))))
     (should (string-prefix-p "⠋ 12s  running"
                              (substring-no-properties line)))))
 
@@ -174,7 +174,7 @@ the left, exactly as a check does."
                      :status (list :state 'running)
                      :usage (list :input 10 :output 2 :reported-p t)))
          (line (yeah-mode-line-test--line
-                (yeah-mode-line-journal view nil nil 60))))
+                (yeah-mode-line-journal view nil nil nil nil 60))))
     (should (string-prefix-p "running" (substring-no-properties line)))
     (should (string-suffix-p "10 in / 2 out"
                              (substring-no-properties line)))
