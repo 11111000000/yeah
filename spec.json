@@ -11784,7 +11784,7 @@
     },
     {
       "id": "the-bench-manifest-names-real-tasks",
-      "text": "the manifest of the parity benchmark (parity-set-v3, bench/manifest.el) names only real tasks: every :directory of every entry of `yeah-bench-manifest' exists under bench/tasks/ and carries an executable check.sh, and the :check of the entry names exactly that check.sh -- the runner resolves a word that starts with `./' against the directory of the task, so the judge an entry names is the judge its directory carries",
+      "text": "the manifest of the parity benchmark (parity-set-v4, bench/manifest.el) names only real tasks: every :directory of every entry of `yeah-bench-manifest' exists under bench/tasks/ and carries an executable check.sh, and the :check of the entry names exactly that check.sh -- the runner resolves a word that starts with `./' against the directory of the task, so the judge an entry names is the judge its directory carries; every entry carries a :category of the closed list `yeah-bench-categories' of the manifest and an id of its own, and the file names the id of its set (`yeah-bench-set-id') -- the page of the benchmark draws a chart by category and labels every run by its set",
       "scope": [
         "bench/manifest.el",
         "tests/checks/check-bench-manifest-names-real-tasks.el"
@@ -11792,7 +11792,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "dormant",
+      "status": "active",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -11801,7 +11801,7 @@
           "spec": "./scripts/dev check tests/checks/check-bench-manifest-names-real-tasks.el"
         }
       ],
-      "falsifier": "the manifest names a :directory that does not exist under bench/tasks, or a task whose check.sh is missing or not executable, or a :check that names a judge other than the check.sh of its own directory",
+      "falsifier": "the manifest names a :directory that does not exist under bench/tasks, or a task whose check.sh is missing or not executable, or a :check that names a judge other than the check.sh of its own directory, or a task without a category of the closed list, or a manifest that names no set",
       "register": "fact",
       "control": "sed -i 's/\"bench\\/tasks\\/read-answer\"/\"bench\\/tasks\\/read-answe\"/' bench/manifest.el",
       "catches": null,
@@ -11836,24 +11836,25 @@
     },
     {
       "id": "the-bench-runner-names-and-guards-the-model",
-      "text": "The runner of the parity benchmark names and guards the model of a live run: `yeah-bench--run-bench' starts with `yeah-bench--validate-model', which returns the cheap model the owner named for live test runs (2026-12-08, glm-5.3-flash) when the environment names nothing, keeps the run on it when the environment names it, errors before any measurement when the environment names a model the owner has not named for that run by setting YEAH_BENCH_MODEL_NAMED_BY_OWNER, and runs the named model only under that naming. The filter of the measurement refuses a name the task set does not hold, and the arguments the runner does not know exit 2 with the usage: a command that is not asked for anything never answers done. The self-check of the runner proves this honesty without a provider.",
+      "text": "The runner of the parity benchmark names and guards the model of a live run: `yeah-bench--run-bench' starts with `yeah-bench--validate-model', which returns the cheap model the owner named for live test runs (2026-12-08, glm-5.3-flash) when the environment names nothing, keeps the run on it when the environment names it, errors before any measurement when the environment names a model the owner has not named for that run by setting YEAH_BENCH_MODEL_NAMED_BY_OWNER, and runs the named model only under that naming. The filter of the measurement refuses a name the task set does not hold, and the arguments the runner does not know exit 2 with the usage: a command that is not asked for anything never answers done. The self-check of the runner proves this honesty without a provider. The record of a measurement says when the task ran and how long its check took; the header of the run names the version of Yeah, its revision, the task set and what each harness ran on, and never carries a key of a command template; and the reader of the journal says what share of the results of the tools reached the model -- until wave i247 the ratio was computed inside the loop and thrown away, and every published record said null.",
       "scope": [
         "bench/run-bench.el",
-        "tests/checks/check-bench-runner-guard-and-filter.el"
+        "tests/checks/check-bench-runner-guard-and-filter.el",
+        "tests/checks/check-the-benchmark-records-what-it-cost.el"
       ],
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "dormant",
+      "status": "active",
       "archived": false,
       "risks": [],
       "requirements": [
         {
           "kind": "verifier",
-          "spec": "./scripts/dev check tests/checks/check-bench-runner-guard-and-filter.el"
+          "spec": "./scripts/dev check tests/checks/check-bench-runner-guard-and-filter.el tests/checks/check-the-benchmark-records-what-it-cost.el"
         }
       ],
-      "falsifier": "the run starts without the door of the model, or the door lets a model the owner did not name into a live run, or the filter accepts a task the set does not hold, or an unknown mode answers done without the usage",
+      "falsifier": "the run starts without the door of the model, or the door lets a model the owner did not name into a live run, or the filter accepts a task the set does not hold, or an unknown mode answers done without the usage, or a record without the instant the task ran, or a header that names no version of Yeah or carries a key, or a share that is nil for a journal that holds results",
       "register": "fact",
       "control": "sed -i 's/(or (getenv \"YEAH_TEST_MODEL\") yeah-bench--cheap-model)/(or (getenv \"YEAH_TEST_MODEL\") \"MiniMax-M3.1-Flash\")/' bench/run-bench.el",
       "catches": null,

@@ -23,13 +23,19 @@
 ;; directory of the task, exactly the resolution bench/run-bench.el
 ;; documents).
 ;;
+;; Since wave i247 the check also holds every entry to a :category of the
+;; closed list `yeah-bench-categories' and the file to the id of its set
+;; (`yeah-bench-set-id'): the page of the benchmark draws a chart by
+;; category and labels every run by its set.
+;;
 ;; The negative control bites at the subject itself: renaming a
 ;; :directory in bench/manifest.el to a path that does not exist makes
 ;; this check answer 1, so a manifest that names a phantom task cannot
-;; keep the claim.
+;; keep the claim.  A :category taken out of an entry answers 1 the same
+;; way.
 ;;
-;; Exit codes: 0 -- every entry names a real task with a check; 1 --
-;; it does not.
+;; Exit codes: 0 -- every entry names a real task with a check and a
+;; category; 1 -- one does not.
 
 ;;; Code:
 
@@ -108,6 +114,24 @@
               (push (format "%s: check.sh in %S is not executable"
                             id dir-name)
                     failures)))))))
+  ;; Every entry carries a category of the closed list, an id of its own,
+  ;; and the file names the set (wave i247): the page of the benchmark
+  ;; draws a chart by category and labels every run by its set, and a
+  ;; task without a category is a column no chart can place.
+  (dolist (entry yeah-bench-manifest)
+    (unless (member (plist-get entry :category) yeah-bench-categories)
+      (push (format "%s: :category %S is not one of %S"
+                    (plist-get entry :id)
+                    (plist-get entry :category)
+                    yeah-bench-categories)
+            failures)))
+  (unless (and (stringp yeah-bench-set-id)
+               (string-match-p "\\`parity-set-v[0-9]+\\'" yeah-bench-set-id))
+    (push (format "the manifest names the set %S" yeah-bench-set-id) failures))
+  (let ((ids (mapcar (lambda (entry) (plist-get entry :id)) yeah-bench-manifest)))
+    (unless (equal ids (delete-dups (copy-sequence ids)))
+      (push "two entries of the manifest share an id" failures)))
+
   (dolist (failure failures)
     (message "bench-manifest-names-real-tasks: %s" failure))
   (if failures

@@ -18,7 +18,9 @@ changes the behaviour of Yeah.
 | `tasks/<id>/task.md` | the title, the exact prompt, and what "done" means |
 | `tasks/<id>/setup/` | the files copied into the workspace before the run |
 | `tasks/<id>/check.sh` | the command that judges the task, run in the workspace |
-| `results/` | the result files of the runs (not in git) |
+| `results/<run>.jsonl` | the records of a run, one JSON line per task and harness (not in git) |
+| `results/<run>.meta.json` | the header of a run: when it ran, on which version of Yeah, on which set, on what each harness ran (not in git) |
+| `results/<run>/sessions/` | the journals of the Yeah harness and the transcripts of the external one (not in git) |
 
 The task set of twenty-seven tasks covers reading and aggregation (including
 a unified diff of about 500 KB), code changes and tests, commands and
@@ -27,7 +29,12 @@ command whose output floods), documentation and context recall, Emacs
 introspection, skills, answers in the person's language (a Russian
 question answered in Russian), and best-effort reads of corrupted input.  The `use-a-skill` task checks that the agent
 activates the matching Agent Skill and follows the read-only reference that
-defines the report.
+defines the report.  Every task carries exactly one category of the closed
+list `yeah-bench-categories` of the manifest — `read`, `command`, `edit`,
+`docs`, `emacs`, `skill`, `language` — and the manifest names its set
+(`yeah-bench-set-id`, `parity-set-v4`): the page of the benchmark draws a
+chart by category and labels every run by its set, and the self-check
+refuses a task whose category is not in the list.
 
 ## How to run it
 
@@ -164,17 +171,18 @@ and fails when the row does not answer `blocked`.
 ## The results
 
 Every run writes one JSON line per (task, harness) to
-`results/<timestamp>.jsonl`, and prints a comparison table:
+`results/<timestamp>.jsonl`, prints a comparison table, and writes the
+header of the run to `results/<timestamp>.meta.json`:
 
 ```json
-{"task":"read-answer","harness":"yeah","status":"skipped","check_exit":null,"reason":"no provider","input_tokens":0,"output_tokens":0,"tool_calls":0,"model_requests":0,"result_share":null,"wall_clock_seconds":0.0}
+{"task":"read-answer","harness":"yeah","status":"skipped","check_exit":null,"reason":"no provider","input_tokens":0,"output_tokens":0,"tool_calls":0,"model_requests":0,"result_share":null,"wall_clock_seconds":0.0,"started_at":"2026-12-25T13:40:05Z","check_seconds":null,"transcript":null}
 ```
 
 The fields are the task, the harness, the status, the exit code of the check
 (`null` when the check did not run), a short reason, and what the run cost:
 the input and the output tokens, the number of the calls of the tools, the
 number of the requests to the model, the share of the result that reached the
-model and the wall-clock of the run.  The cost
+model and the wall-clock of the harness.  The cost
 is read from the journal of the run; a run that wrote no journal — a harness
 that could not run — costs nothing, and the fields of the cost are zero.  The
 share `result_share` is the number of the characters of the results of the
@@ -183,8 +191,37 @@ that the journal holds: a result that fits into the limit of the context is
 read whole, and a longer one is read folded, with its beginning and with its
 end.  The marker of the fold counts in the numerator, so the number is an
 upper bound of the share of the result itself, and it is `null` for a harness
-whose journal the runner does not read.  The
-table is the same information, for the eye.
+whose journal the runner does not read and for a run that returned no result
+of any tool.  (Until wave i247 the reader computed the share inside its loop
+and threw it away: every published record said `null`.  The byte-compiler
+had said so — *value from call to `/` is unused* — and nobody compiled the
+bench.)  The record also says when the task started (`started_at`, an
+instant in UTC) and how long the check of the task took (`check_seconds`,
+`null` when the check did not run): the wall-clock of the harness and the
+time of the check are two different things, and a run that goes task by
+task can be placed on a line of time only with the first.  The name of the
+transcript of an external harness rides in `transcript`: what the harness
+printed on its standard output and error, as it printed it, kept under the
+sessions of the run — the runner reads no journal of an external harness,
+and the transcript is what there is to read.  It is `null` for the Yeah
+harness, whose journal is read instead.  The table is the same information,
+for the eye.
+
+The header of the run (`<timestamp>.meta.json`) says what a reader needs
+before comparing two runs: the id of the run, when it started and when it
+ended (`finished_at` stays `null` for a run that died on the way — the
+header is written before the first task and again after the last one), the
+version of Yeah (`yeah_version`) and the revision it ran at (`yeah_commit`;
+`yeah_dirty` is true when the tree had uncommitted changes), the version of
+Emacs, the id of the task set, the number of the tasks, what each harness
+ran on, and the note of the run.  The Yeah harness names its model, its
+host, its endpoint and its dialect; an external harness keeps its
+configuration to itself — the header records the first word of its command
+and that the runner reads no journal of it — because the model of the
+external harness is the business of the person who configures it, and a
+command template may carry a key.  The header never carries a key.  The
+note is the person's: `YEAH_BENCH_NOTE` in the environment of the run, and
+it travels to the site, so it names no secret either.
 
 ## The thresholds
 
