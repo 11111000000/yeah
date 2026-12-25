@@ -840,7 +840,11 @@ the run is alive, then the state, the model and the human usage."
                     yeah-journal--spinner-start)
            (yeah-journal--spinner-elapsed))
          (yeah-perm-grants-count)
-         yeah-approval-ui--blink)
+         yeah-approval-ui--blink
+         ;; The width composes the line: the metrics stand at the right
+         ;; edge while the person keeps the NANO composition on.
+         (when yeah-presentation-mode-line
+           (yeah-journal--header-width)))
       (yeah-mode-line-plain "journal"))))
 
 (defun yeah-journal--spinner-stop (journal)

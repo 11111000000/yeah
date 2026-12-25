@@ -33,7 +33,7 @@ readable.
 | Surface | Its job | What it carries |
 |---|---|---|
 | Header line | identity | the brand, the short title, the current view, the hint that opens the menu |
-| Mode line | pulse | the live indicator and its elapsed time, the state, the model, the token usage in human units |
+| Mode line | pulse | composed like a NANO line: the state reads first, in the color of its criticality and strong, the model follows dimmed, and the token usage in human units stands at the right edge (`yeah-presentation-mode-line`); without it the parts follow one another from the left |
 
 The mode line of the journal stays this plain pulse by design (the
 owner's decision of 2026-12-24): a person's Emacs may carry its own
@@ -112,6 +112,13 @@ its type — so an unknown event is visible, not invisible.
   animated indicator and its elapsed time in the mode line; the
   indicator stops when the run stops.  It is a display, not a poll: no
   process is watched and no log is read.
+- `yeah-presentation-mode-line` — when non-nil (default), the mode line
+  of a journal is composed like a NANO line: the state reads first, in
+  the color of its criticality and strong, the model follows dimmed, and
+  the token usage stands at the right edge of the window.  A width below
+  the two lengths keeps one space: a narrow window reads the pulse first
+  and the metrics yield.  Set this to nil to keep the parts following one
+  another from the left.
 - `yeah-presentation-markers` — when non-nil (default), the journal
   draws semantic markers (`»`, `●`, `▸`) in place of the outline stars;
   the stars stay in the buffer text, and an undrawable glyph (or the

@@ -12,8 +12,11 @@
 ;; The mode line of a Yeah window is the pulse of the run: while the
 ;; header line carries the identity of the conversation, the mode line
 ;; carries what is happening -- the live indicator and its elapsed
-;; time, the state of the run, the model and the token usage in human
-;; units.  Every formatter here is a pure function of its arguments:
+;; time, the state of the run, the standing grants, the model and the
+;; token usage in human units.  With a width, the pulse is composed
+;; the way NANO composes a line: the state reads first, in the color
+;; of its criticality and strong, and the metrics stand at the right
+;; edge.  Every formatter here is a pure function of its arguments:
 ;; no buffer is read, no state is held, so a check can hold the shape
 ;; without a window and the mode line of a window stays cheap to
 ;; redraw.
@@ -66,6 +69,15 @@ module holds the shape of the pulse, not the view it raises.")
 The command lives in `yeah-grants-ui' and is named by symbol: this
 module holds the shape of the pulse, not the ledger it opens.")
 
+(defun yeah-mode-line--compose (left right width)
+  "Return LEFT and RIGHT on one line that fills WIDTH columns.
+The filler between them pushes the metrics to the right edge, the way
+NANO's modeline composes a line; a WIDTH below the two lengths keeps
+one space -- a narrow window reads the pulse first, and the metrics
+yield."
+  (let ((pad (max 1 (- width (string-width left) (string-width right)))))
+    (concat left (make-string pad ?\s) right)))
+
 (defun yeah-mode-line--state (state &optional pending-approvals blink)
   "Return STATE as a propertized word for the mode line.
 PENDING-APPROVALS, when STATE is awaiting-approval, names how many
@@ -74,7 +86,9 @@ person who reads the state can act on it without hunting the buffer
 the question lives in.  BLINK, when non-nil in the awaiting state,
 names the bright phase of the blink: the word alternates between
 bright and quiet while a question waits, and the phase comes from the
-argument -- the formatter still reads no buffer and holds no state."
+argument -- the formatter still reads no buffer and holds no state.
+The word reads strong: the semantic face keeps the color, `bold'
+keeps the weight, and the two merge in the face list."
   (let* ((waiting (and (eq state 'awaiting-approval)
                        (numberp pending-approvals)
                        (> pending-approvals 0)))
@@ -87,11 +101,11 @@ argument -- the formatter still reads no buffer and holds no state."
                 (t (yeah-mode-line--state-face state)))))
     (if (eq state 'awaiting-approval)
         (propertize text
-                    'face face
+                    'face (list face 'bold)
                     'keymap yeah-mode-line--approval-map
                     'mouse-face 'highlight
                     'help-echo "Raise the view of the waiting approval")
-      (propertize text 'face face))))
+      (propertize text 'face (list face 'bold)))))
 
 (defun yeah-mode-line--grants (count)
   "Return COUNT of standing grants as a propertized word, or nil.
@@ -115,13 +129,17 @@ when the person gave nothing."
     (propertize (truncate-string-to-width short 24 nil nil "…")
                 'face 'yeah-faces-metadata)))
 
-(defun yeah-mode-line-journal (view &optional glyph elapsed grants blink)
+(defun yeah-mode-line-journal (view &optional glyph elapsed grants blink width)
   "Return the mode-line format of a journal VIEW.
 GLYPH and ELAPSED are the live indicator and the elapsed time of a
 live run, or nil when the run is not live.  GRANTS, when a positive
 number, names the allow rules that stand now; the word it draws opens
 the ledger that takes them back.  BLINK is the phase of the blink of
-the waiting word."
+the waiting word.  WIDTH, when a number, composes the line the way
+NANO composes one: the state reads first, the standing grants follow,
+and the metrics stand at the right edge of WIDTH columns.  Without
+WIDTH the parts follow one another from the left, which is what a
+check reads."
   (let* ((status (or (plist-get view :status) '()))
          (state (plist-get status :state))
          (session (or (plist-get view :session) '()))
@@ -129,7 +147,7 @@ the waiting word."
          (usage (yeah-mode-line--usage (plist-get view :usage)))
         (live (and glyph elapsed))
         (grant-word (yeah-mode-line--grants grants))
-        (parts
+        (left
          (append
            (when live
              (list (propertize glyph 'face 'yeah-faces-running)
@@ -144,9 +162,13 @@ the waiting word."
           (when grant-word
             (list grant-word "  "))
           (when (not (string-empty-p (format "%s" (or model ""))))
-            (list (yeah-mode-line--model model) "  "))
-          (list (propertize usage 'face 'yeah-faces-pending)))))
-    (append '("") parts)))
+            (list (yeah-mode-line--model model) "  "))))
+        (right (propertize usage 'face 'yeah-faces-pending)))
+    ;; A WIDTH is the runner's word: the journal hands one only while
+    ;; the person keeps the NANO composition on.
+    (if (numberp width)
+        (list "" (yeah-mode-line--compose (apply #'concat left) right width))
+      (append '("") left (list right)))))
 
 (defun yeah-mode-line-plain (label)
   "Return a plain mode-line format naming LABEL."
