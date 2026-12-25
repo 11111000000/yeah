@@ -261,6 +261,7 @@ the buffer names no row."
     (success :face yeah-faces-success :label "Success" :icon "nf-cod-check")
     (warning :face yeah-faces-warning :label "Warning" :icon "nf-cod-warning")
     (error :face yeah-faces-error :label "Error" :icon "nf-cod-error")
+    (grants :face yeah-faces-pending :label "Grants" :icon "nf-cod-shield")
     (code :face yeah-faces-code :label "Code" :icon "nf-cod-code")
     (output :face yeah-faces-output :label "Output" :icon "nf-cod-output")
     (key-hint :face yeah-faces-key-hint :label "Key" :icon "nf-cod-record_keys")
@@ -392,6 +393,16 @@ decoration is an addition, never a replacement of the text."
            (char-displayable-p (string-to-char glyph)))
       glyph
     fallback))
+
+(defun yeah-faces-icon (kind face)
+  "Return the default decoration icon of KIND in FACE, or nil.
+KIND names a semantic kind (`running', `success', `grants' and their
+neighbors); the icon is the one `yeah-faces--kind-specs' names for it,
+rendered through the Nerd Icons provider.  The same policy as every
+decoration applies: `yeah-icons', the display, the fonts and the
+Android build all have to agree before a glyph rides the text; nil
+means the text alone."
+  (yeah-faces--icon kind nil face))
 
 (defun yeah-faces-second-font-p ()
   "Return non-nil when the display has a second font the prose can trust.

@@ -590,6 +590,10 @@ The refusal is forgotten: nothing is written into the rules."
   (setq-local mode-line-format (yeah-mode-line-plain "approval"))
   (setq-local buffer-read-only t)
   (visual-line-mode 1)
+  ;; Every surface of Yeah reads in the type of Yeah; the approval
+  ;; missed its call when the list view rewrote the question (wave
+  ;; i244 carried the corrected test that caught it; the repair also
+  ;; landed from the mode-line branch as a587904).
   (yeah-faces-adopt))
 
 ;;;###autoload
