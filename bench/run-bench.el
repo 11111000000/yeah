@@ -334,10 +334,20 @@ the error output goes to it and OUTPUT is the standard output alone."
                                   ;; it reached the reason of a record and
                                   ;; the dirty flag of a header.
                                   :sentinel #'ignore
-                                  :noquery t))))
+                                  :noquery t)))
+         ;; The process of the standard error is a process of its own with
+         ;; a sentinel of its own, and the default sentinel writes a note
+         ;; into the buffer; it is silenced here, and waited for below.
+         (errors-process (and stderr-buffer
+                              (get-process "yeah-bench-run stderr"))))
+    (when errors-process
+      (set-process-sentinel errors-process #'ignore))
     (with-current-buffer buffer
       (while (and (process-live-p process) (< (float-time) deadline))
         (accept-process-output process 0.1))
+      (when errors-process
+        (while (and (process-live-p errors-process) (< (float-time) deadline))
+          (accept-process-output errors-process 0.1)))
       (if (process-live-p process)
           (progn
             (kill-process process)
@@ -681,6 +691,13 @@ when the harness printed nothing."
             (insert text))))
       name)))
 
+(defun yeah-bench--without-note (text)
+  "Return TEXT without the note the sentinel of Emacs writes for a process.
+The process of the standard error has a sentinel of its own, and the
+default one writes `Process ... stderr finished' into the buffer; the
+note is Emacs talking, not the command."
+  (replace-regexp-in-string "^Process [^\n]* stderr \\(finished\\|exited[^\n]*\\)\\n?" "" text))
+
 (defun yeah-bench--external-harness (task workspace prompt session-root)
   "Give TASK to the external harness in WORKSPACE with PROMPT.
 Return the outcome of the harness; the journal or the transcript of the
@@ -710,7 +727,8 @@ harness is written under SESSION-ROOT."
                ;; with a warning in it is a transcript.
                (printed (cdr result))
                (warnings (unwind-protect
-                             (with-current-buffer errors (buffer-string))
+                             (yeah-bench--without-note
+                              (with-current-buffer errors (buffer-string)))
                            (kill-buffer errors)))
                (output (if (string-empty-p warnings)
                            printed
