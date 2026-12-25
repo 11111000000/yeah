@@ -23,7 +23,9 @@
 ;; it, and holds the exporter to seven things:
 ;;
 ;;   1. a record of the site is the record of the runner: the same
-;;      fields, a number a number, and a null a null;
+;;      fields, a number a number, and a null a null; the journal an
+;;      external harness prints is published without the events that
+;;      repeat others, and the journal of Yeah as it is;
 ;;   2. no file of the data carries the string "null";
 ;;   3. the entry of the index says what the header says (the set, the
 ;;      model, the version, the revision, the end of the run, the note),
@@ -40,7 +42,11 @@
 ;;      name of a key is refused, and the refusal names the variable and
 ;;      never the value;
 ;;   8. beyond the cap the journals of the older runs are pruned and the
-;;      index says so.
+;;      index says so;
+;;   9. the static picture of the runs is written into the page between
+;;      its two marks: the latest full run in numbers, a glyph per task
+;;      and harness, the table of the runs -- and a page without the marks
+;;      is left alone.
 ;;
 ;; The control of the claim reads the null back as a keyword again
 ;; (`:null-object :null'): every null becomes the string "null", and the
@@ -66,6 +72,10 @@
 
 (load (expand-file-name "bench/export-site.el" yeah-check--root) nil t)
 
+(defun yeah-check--read (path)
+  "Return the text of the file at PATH."
+  (with-temp-buffer (insert-file-contents path) (buffer-string)))
+
 (defun yeah-check--write (path text)
   "Write TEXT to PATH, making the directory."
   (make-directory (file-name-directory path) t)
@@ -86,15 +96,18 @@
       (progn (yeah-bench-export arguments) nil)
     (error (format "%s" (error-message-string err)))))
 
-(defun yeah-check--digest (directory)
-  "Return the sha256 of every file under DIRECTORY, in the order of their names."
+(defun yeah-check--digest (directory page)
+  "Return the sha256 of every file under DIRECTORY and of PAGE, by name."
   (mapcar (lambda (file)
             (secure-hash 'sha256 (with-temp-buffer (insert-file-contents file)
                                     (buffer-string))))
-          (sort (directory-files-recursively directory "" nil nil t) #'string<)))
+          (sort (cons page (directory-files-recursively directory "" nil nil t))
+                #'string<)))
 
 (let* ((root (make-temp-file "yeah-bench-export" t))
        (data (expand-file-name "site/benchmark/data" root))
+       (page (expand-file-name "site/benchmark/index.html" root))
+       (plain (expand-file-name "site/benchmark/plain.html" root))
        (new "20991231T235959Z")
        (old "20991230T235959Z")
        (leaky "20991229T235959Z")
@@ -103,6 +116,10 @@
   (unwind-protect
       (progn
         (yeah-check--write (expand-file-name "VERSION" root) "9.9.9\n")
+        ;; The page that asks for the static picture, and one that does not.
+        (yeah-check--write page (concat "<div id=\"bench-strip\"><!-- bench-snapshot:begin -->"
+                                        "<!-- bench-snapshot:end --></div>\n"))
+        (yeah-check--write plain "<div><!-- bench-snapshot:end --><!-- bench-snapshot:begin --></div>\n")
         ;; The manifest of the fixture: two tasks, one set.
         (yeah-check--write
          (expand-file-name "bench/manifest.el" root)
@@ -119,7 +136,8 @@
          (concat
           "{\"task\":\"a\",\"harness\":\"yeah\",\"status\":\"passed\",\"check_exit\":0,\"reason\":\"the check exited 0\",\"input_tokens\":100,\"output_tokens\":10,\"tool_calls\":2,\"model_requests\":2,\"result_share\":0.5,\"wall_clock_seconds\":2.5,\"started_at\":\"2099-12-31T23:59:59Z\",\"check_seconds\":0.25}\n"
           "{\"task\":\"b\",\"harness\":\"yeah\",\"status\":\"skipped\",\"check_exit\":null,\"reason\":\"no provider\",\"input_tokens\":0,\"output_tokens\":0,\"tool_calls\":0,\"model_requests\":0,\"result_share\":null,\"wall_clock_seconds\":0.0,\"started_at\":\"2100-01-01T00:00:02Z\",\"check_seconds\":null}\n"
-          "{\"task\":\"b\",\"harness\":\"pi\",\"status\":\"failed\",\"check_exit\":1,\"reason\":\"the check exited 1: wrong\",\"input_tokens\":0,\"output_tokens\":0,\"tool_calls\":0,\"model_requests\":0,\"result_share\":null,\"wall_clock_seconds\":4.0,\"started_at\":\"2100-01-01T00:00:02Z\",\"check_seconds\":0.5,\"transcript\":\"pi--b.log\"}\n"))
+          "{\"task\":\"b\",\"harness\":\"pi\",\"status\":\"failed\",\"check_exit\":1,\"reason\":\"the check exited 1: wrong\",\"input_tokens\":0,\"output_tokens\":0,\"tool_calls\":0,\"model_requests\":0,\"result_share\":null,\"wall_clock_seconds\":4.0,\"started_at\":\"2100-01-01T00:00:02Z\",\"check_seconds\":0.5,\"transcript\":\"pi--b.log\"}\n"
+          "{\"task\":\"a\",\"harness\":\"pi\",\"status\":\"passed\",\"check_exit\":0,\"reason\":\"the check exited 0\",\"input_tokens\":100,\"output_tokens\":20,\"tool_calls\":1,\"model_requests\":1,\"result_share\":null,\"wall_clock_seconds\":3.0,\"started_at\":\"2100-01-01T00:00:06Z\",\"check_seconds\":0.1,\"journal\":\"pi--a.jsonl\"}\n"))
         (yeah-check--write
          (expand-file-name (concat "bench/results/" new ".meta.json") root)
          (concat
@@ -135,6 +153,20 @@
         (yeah-check--write
          (expand-file-name (concat "bench/results/" new "/sessions/pi--b.log") root)
          "pi says hello\n")
+        ;; the journal pi prints: ten events, four of which repeat others
+        (yeah-check--write
+         (expand-file-name (concat "bench/results/" new "/sessions/pi--a.jsonl") root)
+         (concat
+          "{\"type\":\"session\",\"id\":\"s1\"}\n"
+          "{\"type\":\"turn_start\"}\n"
+          "{\"type\":\"message_start\",\"message\":{\"role\":\"system\"}}\n"
+          "{\"type\":\"message_start\",\"message\":{\"role\":\"assistant\",\"timestamp\":1}}\n"
+          "{\"type\":\"message_end\",\"message\":{\"role\":\"assistant\",\"usage\":{\"input\":100,\"output\":20}}}\n"
+          "{\"type\":\"tool_execution_start\",\"toolCallId\":\"c1\",\"toolName\":\"read\"}\n"
+          "{\"type\":\"tool_execution_update\",\"toolCallId\":\"c1\",\"partialResult\":{}}\n"
+          "{\"type\":\"tool_execution_end\",\"toolCallId\":\"c1\",\"toolName\":\"read\",\"result\":\"x\"}\n"
+          "{\"type\":\"turn_end\",\"message\":{\"role\":\"assistant\"}}\n"
+          "{\"type\":\"agent_end\",\"messages\":[]}\n"))
         ;; A run older than the header: no meta file, a null in the record.
         (yeah-check--write
          (expand-file-name (concat "bench/results/" old ".jsonl") root)
@@ -184,9 +216,9 @@
                (first (nth 0 records))
                (second (nth 1 records))
                (third (nth 2 records)))
-          (unless (= (length records) 3)
-            (push (format "the run of three records is published as %d" (length records)) failures))
-          (unless (equal (mapcar (lambda (record) (alist-get 'seq record)) records) '(1 2 3))
+          (unless (= (length records) 4)
+            (push (format "the run of four records is published as %d" (length records)) failures))
+          (unless (equal (mapcar (lambda (record) (alist-get 'seq record)) records) '(1 2 3 4))
             (push "the records are not in the order the runner wrote them" failures))
           (unless (equal (alist-get 'result_share first) 0.5)
             (push (format "the share 0.5 is published as %S" (alist-get 'result_share first)) failures))
@@ -203,7 +235,24 @@
                        (equal (alist-get 'started_at first) "2099-12-31T23:59:59Z"))
             (push "the instant and the time of the check do not survive" failures))
           (unless (equal (alist-get 'transcript third) "sessions/pi--b.log")
-            (push (format "the transcript is named %S" (alist-get 'transcript third)) failures)))
+            (push (format "the transcript is named %S" (alist-get 'transcript third)) failures))
+          (unless (equal (alist-get 'journal (nth 3 records)) "sessions/pi--a.jsonl")
+            (push (format "the journal of pi is named %S" (alist-get 'journal (nth 3 records))) failures)))
+        ;; 1c. the journal an external harness prints is published without
+        ;;     the events that repeat others, and with every event the
+        ;;     page reads; the journal of Yeah is published as it is.
+        (let* ((published (expand-file-name (concat new "/sessions/pi--a.jsonl") data))
+               (lines (split-string (yeah-check--read published) "\n" t)))
+          (unless (and (= (length lines) 6)
+                       (not (string-match-p "agent_end\|turn_end\|tool_execution_update\|\"role\":\"system\""
+                                            (yeah-check--read published)))
+                       (string-match-p "message_end" (yeah-check--read published)))
+            (push (format "the journal of pi is published as %d lines; six were expected, without the events that repeat others"
+                          (length lines))
+                  failures)))
+        (unless (equal (yeah-check--read (expand-file-name (concat new "/sessions/bench-a.jsonl") data))
+                       "{\"type\":\"usage\",\"input\":100,\"output\":10}\n")
+          (push "the journal of Yeah is not published as it is" failures))
         ;; 2. no file says null as a word.
         (dolist (file (directory-files-recursively data "" nil nil t))
           (when (string-match-p "\"null\"" (with-temp-buffer (insert-file-contents file)
@@ -236,11 +285,12 @@
                        (= (alist-get 'skipped yeah) 1)
                        (eq (alist-get 'tokens_known yeah) t)
                        (equal (alist-get 'wall_clock_median yeah) 1.25)
-                       (= (alist-get 'tasks pi) 1)
+                       (= (alist-get 'tasks pi) 2)
                        (= (alist-get 'failed pi) 1)
+                       (= (alist-get 'passed pi) 1)
                        (= (alist-get 'transcripts pi) 1)
-                       (equal (alist-get 'journal pi) "not read")
-                       (eq (alist-get 'tokens_known pi) json-false)
+                       (equal (alist-get 'journal pi) "read")
+                       (eq (alist-get 'tokens_known pi) t)
                        (null (alist-get 'model pi)))
             (push (format "the sides do not say what each harness did: %S" sides) failures))
           (unless (and (equal (alist-get 'set older) "parity-set-v9")
@@ -248,8 +298,26 @@
                        (eq (alist-get 'header older) json-false)
                        (eq (alist-get 'compare older) json-false)
                        (null (alist-get 'yeah_commit older))
-                       (equal (alist-get 'yeah_version older) "9.9.9"))
+                       ;; no git answers in the fixture, so no version is known:
+                       ;; the VERSION of the checkout today is not the version of that day
+                       (null (alist-get 'yeah_version older)))
             (push (format "the old run does not say that its header is a recovery: %S" older) failures)))
+        ;; 9. the static picture is written between the marks of the page.
+        (let ((text (yeah-check--read page)))
+          (unless (and (= (length (split-string text "<!-- bench-snapshot:begin -->")) 2)
+                       (= (length (split-string text "<!-- bench-snapshot:end -->")) 2)
+                       (string-match-p "The run of 2099-12-31 23:59 on parity-set-v7" text)
+                       (= (length (split-string text "class=\"bench-snap-task ")) 5)
+                       (string-match-p "yeah passed</dt><dd>1<small> of 2" text)
+                       (string-match-p "pi passed</dt><dd>1<small> of 2" text)
+                       (string-match-p "No verdict is drawn" text)
+                       (string-match-p ">2099-12-30 23:59</th><td>parity-set-v9</td><td>old-model</td><td>—</td><td>yeah 1 of 1</td>" text))
+            (push (format "the static picture between the marks of the page is not what the runs say: %s"
+                          (truncate-string-to-width (string-trim text) 400))
+                  failures)))
+        (unless (equal (yeah-check--read plain)
+                       "<div><!-- bench-snapshot:end --><!-- bench-snapshot:begin --></div>\n")
+          (push "a page whose marks are in the wrong order was written" failures))
         ;; 4. tasks.json is the manifest.
         (let ((tasks (yeah-check--json (expand-file-name "tasks.json" data))))
           (unless (and (equal (alist-get 'set tasks) "fixture-set-v1")
@@ -275,11 +343,11 @@
                           (mapcar (lambda (e) (alist-get 'journals e)) index))
                   failures)))
         ;; 6. the export is idempotent.
-        (let ((before (yeah-check--digest data)))
+        (let ((before (yeah-check--digest data page)))
           (yeah-check--export "--export" old "--root" root "--model" "old-model"
                               "--set" "parity-set-v9")
           (yeah-check--export "--export" new "--root" root "--cap" "1")
-          (unless (equal before (yeah-check--digest data))
+          (unless (equal before (yeah-check--digest data page))
             (push "a second export of the same runs wrote other bytes" failures))))
     (unwind-protect
         (progn (setenv "YEAH_FIXTURE_API_KEY" nil)

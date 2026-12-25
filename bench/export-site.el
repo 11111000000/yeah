@@ -26,6 +26,12 @@
 ;;   tasks.json          the task set: the id, the title and the
 ;;                       category of every task, read from the manifest
 ;;
+;; and it rewrites one region of site/benchmark/index.html, between the
+;; marks <!-- bench-snapshot:begin --> and <!-- bench-snapshot:end -->:
+;; the static picture a reader without JavaScript sees -- the latest full
+;; run in four numbers, every task of it as a glyph, the table of the
+;; runs.  The script of the page replaces it when it runs.
+;;
 ;; The model and the set come from the header the runner writes
 ;; (bench/results/RUN-ID.meta.json, wave i247).  A run older than the
 ;; header takes them from --model and --set, and the version of Yeah is
@@ -35,8 +41,10 @@
 ;; The journals of the older runs are pruned beyond --cap (the newest
 ;; three by default): a summary lives forever, a journal is a recent
 ;; artifact.  The export is idempotent: the same inputs write the same
-;; bytes, in a stable order, so the diffs in git stay readable.  A null
-;; stays a null -- a value the runner did not measure is never written
+;; bytes, in a stable order, so the diffs in git stay readable.  The journal
+;; an external harness prints loses the events that repeat others (the end
+;; of an agent, the end of a turn, the updates of an execution); the
+;; journal of Yeah is published as it is.  A null stays a null -- a value the runner did not measure is never written
 ;; as a string, a zero or a guess -- and a file that carries a value the
 ;; environment holds as a key is refused before it reaches the data.
 
@@ -153,16 +161,18 @@ runner's word."
                           (yeah-bench-export--git
                            root (list "log" (concat "--until=" instant)
                                       "-1" "--format=%H"))))
-             (version (or (and commit
-                               (yeah-bench-export--git
-                                root (list "show" (concat commit ":VERSION"))))
-                          (string-trim (or (yeah-bench-export--file-string
-                                            (expand-file-name "VERSION" root))
-                                           "")))))
+             ;; The version is the VERSION of that commit and nothing
+             ;; else: without a git that answers, the version is not
+             ;; known, and the VERSION of the checkout today is not it.
+             (version (and commit
+                           (yeah-bench-export--git
+                            root (list "show" (concat commit ":VERSION"))))))
         (list :run run
               :started_at instant
               :finished_at nil
-              :yeah_version (and (> (length version) 0) version)
+              :yeah_version (and (stringp version)
+                                 (not (string-empty-p (string-trim version)))
+                                 (string-trim version))
               :yeah_commit commit
               :yeah_dirty nil
               :emacs_version nil
@@ -257,16 +267,55 @@ reads holds keys, and the message of an error must not repeat them."
       (yeah-bench-export--secret-in text)
     (error (error "export-site: the scan for secrets failed (%s)" (car err)))))
 
+(defconst yeah-bench-export--redundant
+  '("agent_end" "turn_end" "tool_execution_update")
+  "The events of a journal an external harness prints that repeat others.
+The end of an agent carries every message again, the end of a turn
+carries the message that just ended, and an update of an execution of
+a tool is a preview of its end.  The page reads none of them, and they
+were more than a third of what the smoke test of the comparison
+printed.")
+
+(defun yeah-bench-export--journal-for-site (text)
+  "Return the journal TEXT as the site publishes it.
+The journal of Yeah is published as it is.  A journal an external
+harness prints as JSON lines (the first event names a session) loses
+the events that repeat others: the site is a recent artifact, not an
+archive.  Anything else -- prose, a half written line -- is published
+as it is."
+  (let ((lines (split-string text "\n" t)))
+    (when (and lines
+               (string-match-p "\\`{\"type\":\"session\"" (car lines)))
+      (setq lines
+            (cl-remove-if-not
+             (lambda (line)
+               (let ((object (ignore-errors
+                               (json-parse-string line :object-type 'plist))))
+                 (and (consp object)
+                      (not (member (plist-get object :type)
+                                   yeah-bench-export--redundant))
+                      (not (and (equal (plist-get object :type) "message_start")
+                                (not (equal
+                                      (plist-get (plist-get object :message) :role)
+                                      "assistant")))))))
+             lines)))
+    (if lines (concat (string-join lines "\n") "\n") "")))
+
 (defun yeah-bench-export--publish-file (source target)
-  "Copy SOURCE to TARGET unless it carries a key of the environment."
+  "Publish SOURCE as TARGET unless it carries a key of the environment.
+A journal is compacted first (see `yeah-bench-export--journal-for-site')."
   (let ((text (yeah-bench-export--file-string source)))
     (when text
       (let ((secret (yeah-bench-export--carries-secret text)))
         (when secret
           (error "export-site: %s carries the value of %s; the site must never show it"
-                 (file-name-nondirectory source) secret))))
-    (make-directory (file-name-directory target) t)
-    (copy-file source target t)))
+                 (file-name-nondirectory source) secret)))
+      (make-directory (file-name-directory target) t)
+      (let ((coding-system-for-write 'utf-8))
+        (with-temp-file target
+          (insert (if (string-suffix-p ".jsonl" source)
+                      (yeah-bench-export--journal-for-site text)
+                    text)))))))
 
 (defun yeah-bench-export--enrich (run records tasks root data-dir)
   "Copy the journals and transcripts of RUN; return the site's records.
@@ -297,7 +346,8 @@ directory of the run."
                               (file-name-nondirectory transcript))))
         (when journal
           (yeah-bench-export--publish-file
-           journal (expand-file-name (file-name-nondirectory journal) target)))
+           (expand-file-name journal sessions)
+           (expand-file-name (file-name-nondirectory journal) target)))
         (when transcript
           (yeah-bench-export--publish-file (expand-file-name transcript sessions)
                                            (expand-file-name transcript target)))
@@ -490,6 +540,181 @@ prune what it just wrote, even when it is an older run exported again."
         (message "export-site: pruned the journals of %s"
                  (file-name-nondirectory (directory-file-name d)))))))
 
+(defun yeah-bench-export--escape (text)
+  "Return TEXT with the four characters of HTML said as themselves."
+  (replace-regexp-in-string
+   "&" "&amp;"
+   (replace-regexp-in-string
+    "<" "&lt;"
+    (replace-regexp-in-string
+     ">" "&gt;"
+     (replace-regexp-in-string
+      "\"" "&quot;" (format "%s" (or text "")))))))
+
+(defun yeah-bench-export--glyph (status)
+  "Return the glyph of STATUS: a status is a glyph before it is a colour."
+  (pcase status
+    ("passed" "✓")
+    ("failed" "✗")
+    ("blocked" "▣")
+    ("skipped" "○")
+    (_ "–")))
+
+(defconst yeah-bench-export--snapshot-begin "<!-- bench-snapshot:begin -->"
+  "The mark that opens the static picture of the runs in the page.")
+
+(defconst yeah-bench-export--snapshot-end "<!-- bench-snapshot:end -->"
+  "The mark that closes it.")
+
+(defun yeah-bench-export--snapshot-run (index)
+  "Return the entry of INDEX the static picture shows: the newest run that
+measured the whole of its set.  A spot run of one task is a record too,
+and it is not what a reader without a script opens on."
+  (let ((fullest (make-hash-table :test 'equal)))
+    (dolist (entry index)
+      (let* ((sides (cdr (assq 'sides entry)))
+             (count (apply #'max 0 (mapcar (lambda (side)
+                                             (or (cdr (assq 'tasks side)) 0))
+                                           sides))))
+        (puthash (or (cdr (assq 'set entry)) "")
+                 (max count (gethash (or (cdr (assq 'set entry)) "") fullest 0))
+                 fullest)))
+    (seq-find (lambda (entry)
+                (let ((sides (cdr (assq 'sides entry))))
+                  (and sides
+                       (apply #'max 0 (mapcar (lambda (side)
+                                                (or (cdr (assq 'tasks side)) 0))
+                                              sides))
+                       (>= (apply #'max 0 (mapcar (lambda (side)
+                                                    (or (cdr (assq 'tasks side)) 0))
+                                                  sides))
+                           (gethash (or (cdr (assq 'set entry)) "") fullest 0)))))
+              index)))
+
+(defun yeah-bench-export--snapshot-html (data-dir)
+  "Return the static picture of the published runs, as HTML.
+A reader without JavaScript, and a crawler, sees what the script would
+draw first: the latest full run in four numbers, every task of it as a
+glyph, and the table of the runs.  The script replaces it when it runs."
+  (let* ((index (yeah-bench-export--index data-dir))
+         (entry (and index (yeah-bench-export--snapshot-run index)))
+         (sides (and entry (cdr (assq 'sides entry))))
+         (records (and entry
+                       (yeah-bench-export--file-string
+                        (expand-file-name (concat (cdr (assq 'run entry)) ".json")
+                                          data-dir))))
+         (records (and records (yeah-bench-export--parse records 'alist)))
+         (version (lambda (an-entry)
+                    (if (cdr (assq 'yeah_version an-entry))
+                        (concat "v" (cdr (assq 'yeah_version an-entry)))
+                      nil)))
+         (out "<div class=\"bench-snapshot\">"))
+    (when entry
+      (setq out (concat out "<dl class=\"bench-snap\">"))
+      (dolist (side sides)
+        (setq out (concat out
+                          "<div><dt>"
+                          (yeah-bench-export--escape (cdr (assq 'harness side)))
+                          " passed</dt><dd>"
+                          (number-to-string (cdr (assq 'passed side)))
+                          "<small> of " (number-to-string (cdr (assq 'tasks side)))
+                          "</small></dd></div>")))
+      (setq out (concat out
+                        "<div><dt>model</dt><dd class=\"bench-snap--text\">"
+                        (yeah-bench-export--escape (or (cdr (assq 'model entry)) "not named"))
+                        "</dd></div><div><dt>Yeah</dt><dd class=\"bench-snap--text\">"
+                        (yeah-bench-export--escape (or (funcall version entry) "version not kept"))
+                        "</dd></div></dl>"
+                        "<p class=\"bench-snap__verdict\">The run of "
+                        (yeah-bench-export--escape
+                         (yeah-bench-export--moment
+                          (yeah-bench-export--when (cdr (assq 'run entry)))))
+                        " on "
+                        (yeah-bench-export--escape (or (cdr (assq 'set entry)) "a set not named"))
+                        ". "
+                        (if (= (length sides) 1)
+                            "No competitor ran in this run."
+                          "Both sides ran the same tasks.")
+                        " No verdict is drawn: the floors of parity were declared for parity-set-v3 and were not renewed for this set.</p>"))
+      (when records
+        (setq out (concat out "<div class=\"bench-snap__tasks\">"))
+        (dolist (side sides)
+          (let ((name (cdr (assq 'harness side))))
+            (setq out (concat out "<span class=\"bench-snap__lane"
+                              (if (string-equal name "yeah") " is-yeah" " is-other")
+                              "\">" (yeah-bench-export--escape name)
+                              "</span><ol class=\"bench-snap-strip\" aria-label=\""
+                              (yeah-bench-export--escape name)
+                              " on every task of the run, in the order of the records\">"))
+            (dolist (record (seq-filter (lambda (record)
+                                          (equal (cdr (assq 'harness record)) name))
+                                        records))
+              (let ((status (or (cdr (assq 'status record)) "")))
+                (setq out (concat out
+                                  "<li class=\"bench-snap-task bench-status--"
+                                  (replace-regexp-in-string "[^a-z-]" "" status)
+                                  "\" title=\""
+                                  (yeah-bench-export--escape
+                                   (concat (or (cdr (assq 'title record)) (cdr (assq 'task record)))
+                                           ": " status))
+                                  "\">" (yeah-bench-export--glyph status) "</li>"))))
+            (setq out (concat out "</ol>"))))
+        (setq out (concat out "</div>")))
+      (setq out (concat out
+                        "<div class=\"ref-table-wrap\"><table class=\"ref-table bench-table\">"
+                        "<caption class=\"visually-hidden\">The published runs</caption>"
+                        "<thead><tr><th scope=\"col\">Run</th><th scope=\"col\">Set</th>"
+                        "<th scope=\"col\">Model</th><th scope=\"col\">Yeah</th>"
+                        "<th scope=\"col\">Passed, by harness</th></tr></thead><tbody>"))
+      (dolist (other index)
+        (setq out (concat out "<tr><th scope=\"row\">"
+                          (yeah-bench-export--escape
+                           (yeah-bench-export--moment
+                            (yeah-bench-export--when (cdr (assq 'run other)))))
+                          "</th><td>"
+                          (yeah-bench-export--escape (or (cdr (assq 'set other)) "—"))
+                          "</td><td>"
+                          (yeah-bench-export--escape (or (cdr (assq 'model other)) "—"))
+                          "</td><td>"
+                          (yeah-bench-export--escape (or (funcall version other) "—"))
+                          "</td><td>"
+                          (string-join
+                           (mapcar (lambda (side)
+                                     (yeah-bench-export--escape
+                                      (format "%s %d of %d"
+                                              (cdr (assq 'harness side))
+                                              (cdr (assq 'passed side))
+                                              (cdr (assq 'tasks side)))))
+                                   (cdr (assq 'sides other)))
+                           "; ")
+                          "</td></tr>")))
+      (setq out (concat out "</tbody></table></div>")))
+    (setq out (concat out
+                      "<p class=\"bench-snap__note\">The numbers are plain JSON under "
+                      "<code>data/</code>; a reader with JavaScript sees the charts.</p></div>"))
+    out))
+
+(defun yeah-bench-export--moment (instant)
+  "Return the INSTANT as a reader reads it: 2026-12-25 15:11.
+An instant that is not one is returned as it is."
+  (if (and (stringp instant)
+           (string-match-p "\\`[0-9]\\{4\\}-[0-9]\\{2\\}-[0-9]\\{2\\}T[0-9]\\{2\\}:[0-9]\\{2\\}" instant))
+      (concat (substring instant 0 10) " " (substring instant 11 16))
+    (format "%s" (or instant ""))))
+
+(defun yeah-bench-export--write-snapshot (page html)
+  "Write HTML into PAGE between the marks of the snapshot; return non-nil.
+A page without the two marks, or with them in the wrong order, is left
+as it is: the picture belongs to the page that asks for it."
+  (let* ((text (yeah-bench-export--file-string page))
+         (begin (and text (string-match (regexp-quote yeah-bench-export--snapshot-begin) text)))
+         (a (and begin (match-end 0)))
+         (end (and a (string-match (regexp-quote yeah-bench-export--snapshot-end) text a)))
+         (b (and end (match-beginning 0))))
+    (when b
+      (yeah-bench-export--write page (concat (substring text 0 a) "\n" html "\n          " (substring text b)))
+      t)))
+
 (defun yeah-bench-export (args)
   "Publish one run under site/benchmark/data/ and return the directory."
   (let* ((request (yeah-bench-export--parse-args args))
@@ -539,6 +764,11 @@ prune what it just wrote, even when it is an older run exported again."
                                   (cdr (assq 'tasks side))))
                         (cdr (assq 'sides entry))
                         "; "))
+    ;; The static picture of the runs follows the data, so that a reader
+    ;; without a script sees the same latest run the script draws first.
+    (yeah-bench-export--write-snapshot
+     (expand-file-name "site/benchmark/index.html" root)
+     (yeah-bench-export--snapshot-html data-dir))
     data-dir))
 
 (provide 'yeah-bench-export)
