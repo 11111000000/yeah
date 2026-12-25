@@ -58,6 +58,15 @@
 The command lives in `yeah-approval-ui' and is named by symbol: this
 module holds the shape of the pulse, not the view it raises.")
 
+(defun yeah-mode-line--compose (left right width)
+  "Return LEFT and RIGHT on one line that fills WIDTH columns.
+The filler between them pushes the metrics to the right edge, the way
+NANO's modeline composes a line; a WIDTH below the two lengths keeps
+one space -- a narrow window reads the pulse first, and the metrics
+yield."
+  (let ((pad (max 1 (- width (string-width left) (string-width right)))))
+    (concat left (make-string pad ?\s) right)))
+
 (defun yeah-mode-line--state (state &optional pending-approvals)
   "Return STATE as a propertized word for the mode line.
 PENDING-APPROVALS, when STATE is awaiting-approval, names how many
@@ -71,13 +80,16 @@ the argument: the formatter still reads no buffer and holds no state."
                   (format "%s·%d" state pending-approvals)
                 (format "%s" (or state "idle"))))
         (face (yeah-mode-line--state-face state)))
+    ;; The state is the name of the pulse, and NANO reads its name
+    ;; strong: the semantic face keeps the color, `bold' keeps the
+    ;; weight, and the two merge in the face list.
     (if (eq state 'awaiting-approval)
         (propertize text
-                    'face face
+                    'face (list face 'bold)
                     'keymap yeah-mode-line--approval-map
                     'mouse-face 'highlight
                     'help-echo "Raise the view of the waiting approval")
-      (propertize text 'face face))))
+      (propertize text 'face (list face 'bold)))))
 
 (defun yeah-mode-line--model (model)
   "Return MODEL as a short mode-line segment."
@@ -88,17 +100,22 @@ the argument: the formatter still reads no buffer and holds no state."
     (propertize (truncate-string-to-width short 24 nil nil "…")
                 'face 'yeah-faces-metadata)))
 
-(defun yeah-mode-line-journal (view &optional glyph elapsed)
+(defun yeah-mode-line-journal (view &optional glyph elapsed width)
   "Return the mode-line format of a journal VIEW.
 GLYPH and ELAPSED are the live indicator and the elapsed time of a
-live run, or nil when the run is not live."
+live run, or nil when the run is not live.  WIDTH, when a number,
+composes the line the way NANO composes one: the state of the run
+reads first, in the color of its criticality and strong, the model
+follows dimmed, and the metrics stand at the right edge of WIDTH
+columns.  Without WIDTH the parts follow one another from the left,
+which is what a check reads."
   (let* ((status (or (plist-get view :status) '()))
          (state (plist-get status :state))
          (session (or (plist-get view :session) '()))
          (model (plist-get session :model))
          (usage (yeah-mode-line--usage (plist-get view :usage)))
         (live (and glyph elapsed))
-        (parts
+        (left
          (append
            (when live
              (list (propertize glyph 'face 'yeah-faces-running)
@@ -110,9 +127,13 @@ live run, or nil when the run is not live."
                  (plist-get status :pending-approval-count))
                 "  ")
           (when (not (string-empty-p (format "%s" (or model ""))))
-            (list (yeah-mode-line--model model) "  "))
-          (list (propertize usage 'face 'yeah-faces-pending)))))
-    (append '("") parts)))
+            (list (yeah-mode-line--model model) "  "))))
+        (right (propertize usage 'face 'yeah-faces-pending)))
+    ;; A WIDTH is the runner's word: the journal hands one only while
+    ;; the person keeps the NANO composition on.
+    (if (numberp width)
+        (list "" (yeah-mode-line--compose (apply #'concat left) right width))
+      (append '("") left (list right)))))
 
 (defun yeah-mode-line-plain (label)
   "Return a plain mode-line format naming LABEL."

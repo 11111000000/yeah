@@ -101,6 +101,15 @@ breathing edge of four columns on each side."
   :type 'integer
   :group 'yeah-presentation)
 
+(defcustom yeah-presentation-mode-line t
+  "When the mode line of a journal is composed like a NANO line.
+The state of the run reads first, in the color of its criticality and
+strong, the model follows dimmed, and the metrics stand at the right
+edge of the window.  Set this to nil to keep the parts following one
+another from the left."
+  :type 'boolean
+  :group 'yeah-presentation)
+
 (defcustom yeah-presentation-machine-marker "▸"
   "Marker drawn for the machinery of a run: tools, approvals, events.
 Deeper outline levels indent the marker one column per level, so the

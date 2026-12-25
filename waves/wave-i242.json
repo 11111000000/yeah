@@ -1,1 +1,30 @@
-{}
+{
+  "id": "wave-i242",
+  "title": "the mode line is composed like a NANO line: the pulse first, the metrics at the edge",
+  "intent": "Wave E of the presentation plan composes the mode line the way NANO composes a line: the state of the run reads first, in the color of its criticality and strong, the model follows dimmed, and the token usage in human units stands at the right edge of the window; the live indicator and its elapsed time open the line while the run is alive.  The journal hands the composition its width -- the same honest width the header uses -- only while `yeah-presentation-mode-line' holds, so every other caller and every check keeps the flat shape they read.  A width below the two lengths keeps one space: a narrow window reads the pulse first and the metrics yield past the edge, which the window truncates.  The composition is display-only: the parts, their faces and the road that raises a waiting approval are exactly what they were, and the switch yields the parts back to the left, byte for byte.",
+  "touches": [
+    "lib/yeah-mode-line.el",
+    "lib/yeah-journal.el",
+    "lib/yeah-presentation.el",
+    "tests/unit/test-yeah-mode-line.el",
+    "docs/UI-VIEWS.md",
+    "waves/wave-i242.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-mode-line.el",
+    "./scripts/dev ert tests/unit/test-yeah-journal.el tests/unit/test-yeah-presentation.el tests/unit/test-yeah-presentation-typography.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev parens",
+    "tests/pixel/check-interface-is-seen.sh",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/pr-contract main HEAD",
+    "./scripts/dev gate-fast --limit 900",
+    "./scripts/dev map"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: a composition that measures the window is a lie in batch, where no window exists. The answer: the journal already carries `yeah-journal--header-width', the honest 80 of a batch render, and hands it to the composition the way it hands it to the header; the checks that read the parts call the formatter without a width and keep the flat shape they always read.  The second objection: making the state strong could break the road that raises a waiting approval. The answer: the road rides the text properties of the same span, the unit suite opens the keymap on a composed line, and the mouse face and the help echo stay.  The third objection: a width below the two lengths would hide the pulse. The answer: the filler keeps one space, so the pulse reads first and only the metrics yield past the edge, and the case is tested at width 20.  The fourth objection: a check that cannot fail is a comment. The answer: the unit suite breaks the switch, the width, the strong weight and the right edge -- each broken version fails a real assertion -- and the pixel check photographs the composed line on the screen.",
+  "refuted_by": "a flat call changes its shape when the switch is on, or a composed line drops the road of the waiting questions, or the state loses its color to the strong weight, or the metrics stand at the left edge of a composed line",
+  "note": "Measurements (2026-12-25).  The mode-line unit suite: 9 of 9 green (new file; the module had no suite of its own).  The journal suite: 24 of 24.  The presentation suites: 10 and 16 of their counts (the new switch covered by both files).  `scripts/dev byte-compile-all': exit 0, clean.  `scripts/dev parens': 97 files, 0 unbalanced.  The pixel check: 732 colours, 20233 pixels between the journal and the approval view, 1431 pixels between the typed and the plain answer -- the composed mode line rides in the same pictures.  The full unit suite, the gate and the map are recorded in the merge note of this wave.  The composition follows the NANO modeline (status colored by criticality, name strong, secondary right-aligned, faded) read in the reference clone /home/az/Code/nano-emacs.",
+  "made_by": "codex"
+}

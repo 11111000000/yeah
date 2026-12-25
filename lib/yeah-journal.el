@@ -836,7 +836,11 @@ the run is alive, then the state, the model and the human usage."
            (yeah-journal--spinner-glyph))
          (when (and yeah-journal--spinner-timer
                     yeah-journal--spinner-start)
-           (yeah-journal--spinner-elapsed)))
+           (yeah-journal--spinner-elapsed))
+         ;; The width composes the line: the metrics stand at the right
+         ;; edge while the person keeps the NANO composition on.
+         (when yeah-presentation-mode-line
+           (yeah-journal--header-width)))
       (yeah-mode-line-plain "journal"))))
 
 (defun yeah-journal--spinner-stop (journal)
