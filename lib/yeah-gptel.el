@@ -288,7 +288,7 @@ instead of crashing a process filter."
         (ignore-errors (gptel--fsm-transition fsm 'ABRT))))))
 
 (defun yeah-gptel--guard-dead-buffer (orig process &rest args)
-  "Run ORIG for PROCESS only when its output buffer is alive.
+  "Run ORIG for PROCESS with ARGS only when its output buffer is alive.
 A dead buffer never reaches the filter or the sentinel of gptel; the
 request is settled by `yeah-gptel--settle-dead-buffer' instead."
   (if (and (processp process)
@@ -297,7 +297,7 @@ request is settled by `yeah-gptel--settle-dead-buffer' instead."
     (yeah-gptel--settle-dead-buffer process)))
 
 (defun yeah-gptel--guard-dead-request-buffer (orig fsm &rest args)
-  "Run ORIG for FSM only when the buffer the request was issued from lives.
+  "Run ORIG for FSM with ARGS when the buffer of the request lives.
 `gptel--handle-tool-use' runs its tool calls inside the `:buffer' that
 gptel recorded when the request was made, and that buffer can die while
 the response is in flight (a cancel, a temporary buffer): the sentinel
@@ -846,7 +846,7 @@ under a request is the defect this exists to stop.  The price is that
 concurrent requests share it -- the last caller rewrites
 `default-directory', and `gptel-abort' matches by buffer -- the
 abort of the kernel is scoped to the state machine
-(`yeah-gptel--abort-request'), so the price is a directory set by the
+\(`yeah-gptel--abort-request'), so the price is a directory set by the
 most recent request, not a lost request."
   (let ((directory default-directory)
         (buffer (get-buffer-create " *yeah-gptel*")))

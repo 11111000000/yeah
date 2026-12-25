@@ -1853,7 +1853,7 @@ should count it as a session that lives."
         lines)))
 
 (defun yeah-acp--sweep-orphaned-turns (&optional root)
-  "Mark the open turns and the unused sessions of the journals of ROOT.
+  "Mark each open turn and each unused session of the journals of ROOT.
 ROOT defaults to the sessions of `default-directory'.  For every
 journal whose file has been quiet for more than
 `yeah-acp-orphan-sweep-min-idle-seconds' and whose last turn carries

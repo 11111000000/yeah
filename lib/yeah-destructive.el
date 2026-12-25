@@ -110,8 +110,8 @@ working directory of this Emacs."
              t))))))
 
 (defun yeah-destructive-batch-p (calls &optional root)
-  "Return non-nil when CALLS carry a command that may destroy the tree.
-ROOT is the directory the run works in, as
+  "Return non-nil when a batch carries a possibly destructive command.
+CALLS is the batch.  ROOT is the directory the run works in, as
 `yeah-destructive-command-p' reads it."
   (cl-some
    (lambda (call)

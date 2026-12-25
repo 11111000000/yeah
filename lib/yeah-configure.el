@@ -74,7 +74,7 @@ types, and the presets are the road most walks.")
     id))
 
 (defun yeah-configure--read-specs (file)
-  "Read the account specs the generated accounts FILE holds, or nil.
+  "Read the account specs of the generated accounts FILE, or nil.
 The file is the wizard's own output (format 1): the specs sit in one
 `(setq yeah-accounts-specs ...)' form, and reading them back needs no
 evaluation and no side effect."
@@ -93,8 +93,9 @@ evaluation and no side effect."
 (defun yeah-configure--init-text (keys-file accounts-file default-name)
   "Return the service init text: the provider, the accounts, the default.
 The keys live in KEYS-FILE and the environment of the process wins
-there; the init names no key.  DEFAULT-NAME is the account-prefixed
-model a session runs when nobody chose another."
+there; the accounts live in ACCOUNTS-FILE; the init names no key.
+DEFAULT-NAME is the account-prefixed model a session runs when nobody
+chose another."
   (concat
    ";;; Service init for Yeah: `yeah-service-init-file' loads this in the\n"
    ";; clean service Emacs.  The keys live in " keys-file " (mode 0600)\n"
@@ -205,7 +206,7 @@ is -- never as a success."
          (route (and name (not (string-empty-p name)) (yeah-model-route name))))
     (unless route
       (user-error
-       "yeah-configure: the probe asks an account route; %S runs on the service backend or names nothing"
+       "yeah-configure: The probe asks an account route; %S runs on the service backend or names nothing"
        name))
     (require 'yeah-gptel-providers)
     (unless yeah-accounts--provider

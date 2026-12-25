@@ -66,11 +66,11 @@ missing constructor or an unknown kind refuses."
     (cond
      ((not entry)
       (user-error
-       "yeah-gptel-providers: account %S names kind %S, which this provider does not build"
+       "yeah-gptel-providers: Account %S names kind %S, which this provider does not build"
        (plist-get spec :id) kind))
      ((not (require feature nil t))
       (user-error
-       "yeah-gptel-providers: the constructor of kind %S lives in %S, which this gptel installation does not carry"
+       "yeah-gptel-providers: The constructor of kind %S lives in %S, which this gptel installation does not carry"
        kind feature))
      (t (funcall constructor
                  (concat "yeah-" (plist-get spec :id))
@@ -119,16 +119,16 @@ waits, so it belongs to batch callers; interactive roads ride
         (accept-process-output nil 0.2)))
     (cond (limited
            (user-error
-            "yeah-gptel-providers: the probe of %s/%s met its limit of %s s -- unknown, never a pass"
+            "yeah-gptel-providers: The probe of %s/%s met its limit of %s s -- unknown, never a pass"
             (plist-get spec :id)
             model
             (format "%s" yeah-gptel-providers-probe-timeout)))
           (failure
-           (user-error "yeah-gptel-providers: the probe of %s/%s failed: %s"
+           (user-error "yeah-gptel-providers: The probe of %s/%s failed: %s"
                        (plist-get spec :id) model failure))
           ((stringp answer) answer)
           (t (user-error
-              "yeah-gptel-providers: the probe of %s/%s answered nothing -- unknown, never a pass"
+              "yeah-gptel-providers: The probe of %s/%s answered nothing -- unknown, never a pass"
               (plist-get spec :id) model)))))
 
 (cl-defun yeah-gptel-providers-probe-async (backend _spec model callback)

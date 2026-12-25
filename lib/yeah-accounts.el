@@ -125,7 +125,7 @@ MODEL-SYMBOL); the backend comes from the registered provider's build.
 An account without a key is skipped: the client is never offered what
 the transport cannot run."
   (unless yeah-accounts--provider
-    (user-error "yeah-accounts: no provider registered; the transport layer registers one before accounts build"))
+    (user-error "yeah-accounts: No provider registered; the transport layer registers one before accounts build"))
   (let ((build (plist-get yeah-accounts--provider :build))
         (routes nil))
     (dolist (spec specs)
@@ -203,7 +203,7 @@ probe failure surfaces as the error it is, never as success."
   (let ((probe (and yeah-accounts--provider
                     (plist-get yeah-accounts--provider :probe))))
     (unless probe
-      (user-error "yeah-accounts: no provider registered; nothing can probe a backend"))
+      (user-error "yeah-accounts: No provider registered; nothing can probe a backend"))
     (funcall probe backend spec model)))
 
 (provide 'yeah-accounts)

@@ -55,7 +55,7 @@ it holds at least `yeah-turn-delivery-thinking-min-chars' characters."
           block)))))
 
 (defun yeah-exit-writer-close-runs (session)
-  "Close the runs of SESSION that a service death left unterminated.
+  "Close every open run a service death left in SESSION.
 For every run that holds records but no turn-end this writes a usage
 summary of the run and an `unfinished' that names the last event; a run
 whose last event was a permission answer it never used is marked

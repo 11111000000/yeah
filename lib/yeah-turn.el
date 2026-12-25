@@ -564,7 +564,7 @@ The owner decided on 2026-12-17 (docs/PLAN.md §18.5) that the answer of
 the run must fit the budget its work left behind: the work of the run --
 every tool batch that is not `finish' or `handoff' -- is refused once
 the spend crosses the work line, which is the budget minus this share
-(but never less than `yeah-turn-output-delivery-reserve-floor'), and
+\(but never less than `yeah-turn-output-delivery-reserve-floor'), and
 the tokens behind the line belong to the delivery of the answer.  A
 fraction of zero restores the road the kernel owned before, where the
 work runs to the full budget."
@@ -594,8 +594,8 @@ that keeps calling ends the run as a failed run that names the ceiling."
   :group 'yeah)
 
 (defcustom yeah-turn-deadline-handoff-grace 120
-  "Seconds before the deadline of a run when the kernel demands the
-handoff.  The owner decided on 2026-12-17 that the deadline of a run
+  "Seconds before the deadline when the kernel demands the handoff.
+The owner decided on 2026-12-17 that the deadline of a run
 must not silently eat the work of its last turn: the kernel demands
 the handoff while there is still time to write one, and the interrupt
 at the deadline is the last resort, not the plan.  A grace of zero
@@ -604,12 +604,13 @@ restores the interrupt-only road the kernel owned before."
   :group 'yeah)
 
 (defcustom yeah-turn-write-drought-requests 20
-  "Reading calls a run may make without a write before the
-write-drought demand rides with the next result.  The class «death on
-reads» is measured, not guessed: the live run of 2026-12-15 made 98
-reading calls, wrote nothing, and the whole run was lost.  The demand
-is one line -- make a minimal write or hand off -- and it rides once
-per drought; a write resets the count and opens the next drought."
+  "Number of reading calls a run may make without a write.
+Past this number the write-drought demand rides with the next
+result.  The class «death on reads» is measured, not guessed: the
+live run of 2026-12-15 made 98 reading calls, wrote nothing, and the
+whole run was lost.  The demand is one line -- make a minimal write
+or hand off -- and it rides once per drought; a write resets the
+count and opens the next drought."
   :type 'natnum
   :group 'yeah)
 
@@ -671,7 +672,7 @@ that only knows the integer would never see the busy provider of the wire."
           (t nil))))
 
 (defun yeah-turn--quota-error-p (reason)
-  "Return non-nil when REASON says the quota of the account is spent.
+  "Return non-nil when REASON reports a spent quota of the account.
 A provider that answers `rate_limit_exceeded' with a limit-exhausted or
 quota text has spent the account, not the road: no ask returns the quota,
 and the reset the answer names is hours away.  The live run of 2026-12-15
@@ -1412,8 +1413,8 @@ The live run of 2026-12-16 (session-6-f3babf) read and re-parsed org
 files through `cd /tmp/aici && python3 - <<'EOF'' twenty-three times in
 a row: the python stood behind the `cd', the guard of the streak read
 only the first word of the command, and the streak refused none of the
-twenty-three. A python that runs a script file is work, not reading: the
-regexp asks for the `-' or the heredoc after the interpreter, so
+twenty-three.  A python that runs a script file is work, not reading:
+the regexp asks for the `-' or the heredoc after the interpreter, so
 `python3 scripts/fixed-point-share' stays a command that does work.")
 
 (defun yeah-turn--bash-command (call)
@@ -1654,7 +1655,7 @@ the budget of the calls does not stand in the way of the end."
        (not (yeah-turn--batch-carries-exit-p calls))))
 
 (defun yeah-turn--calls-delivery-needed-p (turn calls)
-  "Return non-nil when TURN reached the delivery line of its calls.
+  "Return non-nil when TURN reached the delivery line of its budget.
 The budget of the calls keeps its last reserve for the delivery of the
 answer (wave i155): work that runs behind the line never leaves the
 person an answer, because the budget dies right behind it.  The
@@ -1667,7 +1668,10 @@ delivery is exactly what those calls are."
          (not (yeah-turn--batch-carries-exit-p calls)))))
 
 (defun yeah-turn--calls-delivery-text (turn)
-  "Return the demand the model reads at the delivery line of the calls."
+  "Return the demand the model sees at the delivery line of TURN.
+The demand names the budget of the calls: how many the run has made,
+how many it had, and how many of the last ones belong to the
+delivery."
   (format "The budget of the calls is nearly spent: the run has made %d calls of %d, and the last %d belong to the delivery.  Work tools are refused; write the answer as your message text and call `finish' now with what you have established, or call `handoff' with the exact next step."
           (yeah-turn-calls turn)
           (yeah-turn-max-calls turn)
@@ -2036,7 +2040,10 @@ stand in the way of the end."
          (not (yeah-turn--batch-carries-exit-p calls)))))
 
 (defun yeah-turn--session-ceiling-text (turn)
-  "Return the demand the model reads when the session ceiling is spent."
+  "Return the demand the model sees when TURN meets the session ceiling.
+The demand names the tokens the session paid -- the input and the
+output of every settled request of every run together -- and the
+ceiling itself."
   (format "The ceiling of the session tokens is spent: this session has paid %d tokens (input and output of every settled request of every run together) of its ceiling %d.  Work tools are refused; write the answer as your message text and call `finish' now with what you have established."
           (yeah-turn--session-reported-tokens turn)
           (yeah-turn--session-ceiling turn)))
@@ -2118,8 +2125,8 @@ nonempty string, and to fit the state, restructure it (dump the bulk
 to a file and pass the path), do not trim word by word.  The handoff
 is a transition, not a failure.  If the task is done instead, call
 `finish' with a short report."
-  "The demand a run makes after it warned of its output budget and the
-model asked for a tool that does not end the run (wave i119).
+  "The demand after a run warned of its output budget and was ignored.
+The model asked for a tool that does not end the run (wave i119).
 After the warning the only acceptable calls are the ones that end the
 run: `handoff' passes the task to the next micro-run, `finish' ends it.
 Control: zero `yeah-turn-output-warning-fraction' (no warning is ever
@@ -2614,7 +2621,7 @@ The proof is a delivery from thinking this run made."
        (list entry)))))
 
 (defun yeah-turn--user-reports-thinking-leak-p (prompt)
-  "Return non-nil when PROMPT says that thinking leaked into the answer.
+  "Return non-nil when PROMPT reports thinking leaked into the answer.
 Such a report is stronger than the shape memory: the model may have
 changed its channel after a correction, and the next run must earn the
 shortcut again instead of repeating the defect."
@@ -2632,9 +2639,9 @@ instead of trusting a model-keyed shortcut."
   (plist-put (yeah-turn-session turn) :delivery-shape-thinking nil))
 
 (defun yeah-turn--summary-of-batch (calls)
-  "Return the summary string the batch CALLS hands to `finish', or nil.
-A call of `finish' carries its summary as the first element of its
-arguments; a batch without `finish' answers nil."
+  "Return the summary string the batch hands to `finish', or nil.
+CALLS is the batch: a call of `finish' carries its summary as the
+first element of its arguments; a batch without `finish' answers nil."
   (let ((summary nil))
     (dolist (call calls)
       (when (equal "finish" (yeah-turn--tool-name (nth 0 call)))
@@ -2644,8 +2651,8 @@ arguments; a batch without `finish' answers nil."
     summary))
 
 (defun yeah-turn--maybe-promote-summary (turn calls)
-  "Deliver the substantial summary of the batch CALLS as the message.
-A finish whose summary holds at least
+  "Deliver the substantial summary of a batch as the message of TURN.
+CALLS is the batch.  A finish whose summary holds at least
 `yeah-turn-delivery-summary-min-chars' characters is the answer the
 model wrote where it stood: the kernel journals it as the message of
 the run and lets the finish end the run on it.  The live session of
@@ -3265,8 +3272,9 @@ The first run of a chain carries no depth: it is depth zero."
 
 (defun yeah-turn--settle-handoff (turn transport calls prepared results)
   "End TURN with the handoff its batch carried.
-CALLS is the batch, PREPARED its slots, RESULTS their settled results.
-The handoff is a transition, not a failure: the run writes the handoff
+CALLS is the batch, PREPARED its slots, RESULTS their settled results;
+TRANSPORT is the road the compaction of the context asks.  The handoff
+is a transition, not a failure: the run writes the handoff
 event, ends in the terminal state `handed-off', and the controller of
 the session queues the next micro-run from what the event carries.  A
 second successful handoff of one run cannot happen -- the first ends
@@ -4291,6 +4299,8 @@ model continues instead of starting the task over."
 
 (defun yeah-turn--nudge-text (turn &optional answer context)
   "Return the nudge text for TURN after the model answered ANSWER.
+CONTEXT is the road the nudge rides on: the symbol `refusal' when the
+answer was empty after a refusal of the output budget, nil otherwise.
 The nudge asks for the call and, when a tool of the run takes a path,
 the exact call to make: a model that describes its next step is answered
 with the step itself, and a second nudge says that the next answer must

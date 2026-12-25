@@ -55,9 +55,9 @@ and the refusal names the road instead of the same error again.")
 The dump is the kernel's own action: the model passes the path with a
 two-line summary instead of the content, and the next micro-run reads
 the file the kernel is known to have written.  The directory is
-`temporary-file-directory', not a hard /tmp: the phone has no /tmp
-of its own (the live report of 2026-12-22 04:41), and a dump that
-cannot be written is a handoff that loses its field.")
+the variable `temporary-file-directory', not a hard /tmp: the phone
+has no /tmp of its own (the live report of 2026-12-22 04:41), and a
+dump that cannot be written is a handoff that loses its field.")
 
 (defconst yeah-handoff--pointer-limit 300
   "The characters the kernel's state pointer may carry.
@@ -78,7 +78,7 @@ it; the next micro-run reads the file with the tools it has.")
 
 (defun yeah-handoff--check (name value limit violations)
   "Add every break of the handoff contract of NAME to VIOLATIONS.
-The value must be a nonempty string no longer than LIMIT: a handoff
+VALUE must be a nonempty string no longer than LIMIT: a handoff
 that truncates itself silently hands the next run a lie.  Nothing is
 signaled here: `yeah-handoff-tool' collects every field first and
 signals one error that names them all, so a run does not open the
@@ -214,7 +214,7 @@ that lets a run learn the cuts before it spends its exit."
       "The run handed its task to the next micro-run.")))
 
 (defun yeah-handoff--compact-next_step (next_step)
-  "Compact an oversized handoff NEXT-STEP and return (POINTER . PATH).
+  "Compact an oversized handoff NEXT_STEP and return (POINTER . PATH).
 The settlement of wave i179: at the spent budget the full next step
 is written to the file the kernel owns, and the field carries the
 pointer to it -- the same road the owner chose for an oversized

@@ -231,8 +231,8 @@ walk of 2026-12-25)."
 
 (defun yeah-approval--button (label command)
   "Return LABEL as one answer button running COMMAND.
-The button answers RET, mouse-1 and mouse-3: the finger of a phone
-arrives as mouse-1, the stylus as mouse-3 (the walk of 2026-12-24),
+The button answers RET, `mouse-1' and `mouse-3': the finger of a phone
+arrives as `mouse-1', the stylus as `mouse-3' (the walk of 2026-12-24),
 and the keyboard keeps its road.  The press stays unbound: a swipe
 that begins on a button must not answer the question -- the phone
 scrolls the view to read the diff, and a swipe that fired on the press
@@ -272,7 +272,7 @@ The question is one line -- the action, the resource, the risk -- and
 the answers take one line of stage each, with a line of air between
 neighbours.  The verbose block -- the action, the resource, the
 arguments, the preview -- unfolds behind `d'
-(`yeah-approval-toggle-details'): the person answers the question,
+\(`yeah-approval-toggle-details'): the person answers the question,
 not the paperwork, and the paperwork is never lost."
   (let* ((action (or (plist-get request :action) "tool"))
          (resource (or (plist-get request :resource) ""))
