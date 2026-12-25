@@ -65,7 +65,7 @@ wins over this default."
 The first run of a chain is depth zero, and a continuation the limit
 refuses is never enqueued: the person decides what happens next.  The
 default of four is the default the plan of wave i119 proposed
-(`docs/AGENT-MICRO-RUNS-PLAN.md', section 9); it is an owner decision
+\(`docs/AGENT-MICRO-RUNS-PLAN.md', section 9); it is an owner decision
 and this variable is where the owner changes it."
   :type 'natnum
   :group 'yeah-control)
@@ -133,7 +133,7 @@ INPUT is the input the handing-off run started from, and TURN is that
 run.  The continuation is an ordinary ask in the persistent FIFO, and
 it is enqueued BEFORE the next ask is started: the start finds it in
 the queue, and a run the person never waited for does not sit idle
-(wave i119).  At the chain limit nothing is enqueued.  A withdrawn
+\(wave i119).  At the chain limit nothing is enqueued.  A withdrawn
 continuation never runs, so the chain stops -- the withdraw path of
 the queue is the cancel of the chain.  Control: skipping the enqueue
 when the depth is past zero reds the controller test of the unit

@@ -352,7 +352,7 @@ Emacs still leaves the report on the disk."
   yeah-debrief-file)
 
 (defun yeah-debrief--write-tool-file (text)
-  "Write the tool report to `yeah-debrief-file' and return the path.
+  "Write the tool report TEXT to `yeah-debrief-file' and return the path.
 The tool road of the debrief keeps the promise the report text
 makes: the writer is one, and it runs before the answer travels."
   (yeah-debrief--write-file text))

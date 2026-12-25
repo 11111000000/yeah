@@ -1,0 +1,29 @@
+{
+  "id": "i244",
+  "title": "the hygiene the release audit found: lib passes checkdoc again, and a control is a command",
+  "intent": "The release audit of 2026-12-25 read three defects outside its list of eleven, and the owner asked for their repair. The first: the dormant claim lib-passes-checkdoc is refuted on main -- the checkdoc canary answered 59 diagnostics over 20 files of lib/ -- and no run had ever bound it, because a dormant claim is not in the ordinary run. The docstrings are repaired by hand, each first line rewritten whole (ELISP section 11.20): a first line that is a complete sentence, an argument named where the signature has one, a parenthesis that opens a line escaped, the names of the pointer buttons quoted, the variable named before temporary-file-directory, two spaces after a period. Eight user-error messages of the providers, the wizard and the accounts start with a capital after their prefix, as the convention of Emacs asks; no test, check, control or claim reads those messages. The second: a control was a command with a prose tail (`sed ... lib/yeah-turn.el makes the check of the same file answer red'). The command part is what runs; the tail only made sed stumble over words it took for files. Ten controls are trimmed to the command -- one active and nine dormant; the command part of each is unchanged, and the falsifier of each claim already says what refutes it. A parsing of every control by shell words found twelve, not the eight the audit counted; the two archived ones keep their text, because an archived claim never runs again and its record is history. The third, the composer repair made twice, lives on the unmerged fix/grant-key and is repaired there by its own commit.",
+  "touches": [
+    "lib/",
+    "spec.json",
+    "waves/wave-i244.json"
+  ],
+  "checks": [
+    "./scripts/dev parens",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev check tests/checks/check-lib-passes-checkdoc.el",
+    "./scripts/dev check tests/checks/check-every-control-reaches-its-subject.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev gate-fast --limit 1800",
+    "./scripts/dev map"
+  ],
+  "claims": [
+    "lib-passes-checkdoc",
+    "every-control-reaches-its-subject"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the wave changes spec.json, a protected path, and the claim lib-passes-checkdoc stays dormant, so the gate-fast does not execute it. The answer: the owner asked for the repair of this finding by name and saw the diff before the merge; the control of the dormant claim is proven to bite by hand -- applied to a copy of the tree, the canary answers exit 1 with one diagnostic (yeah-turn.el:936, Probably \"Returns\" should be imperative \"Return\"). Activating the claim would take a slot of the budget of the claims (84 active of 80), which is the owner's decision, and this wave takes none. The second objection: a docstring is read by the model through the introspection tool, so a rewritten line is a changed answer. The answer: no description of a tool of the registry is among the repaired lines -- they belong to internal helpers, four defcustoms and five defconsts whose values the prompts carry untouched -- and the three checks that read a documentation at run time read those of yeah-bench--validate-model, measure-report--outcome and yeah-tools-register, none of them edited. The third objection: the gate of the branch is red. The answer: it is red on main before this wave -- the unit suite carries one stale test since i230 (tests/unit/test-yeah-interaction.el:78; the corrected test rides the unmerged fix/grant-key) -- and the run of this branch executed all 84 active claims and found that one refutation and no other. The fourth objection: the dormant claims whose controls are trimmed are not re-run, so their controls are not proven on the trimmed text. The answer: the command part is byte for byte the same, and the reach check applies every one of the 193 controls to a copy of the tree and finds that each changes its subject.",
+  "refuted_by": "a diagnostic of checkdoc over lib/, or a control whose command is followed by words that are not files",
+  "note": "Measurements (2026-12-25, worktree ~/.paseo/worktrees/0q5paa66/checkdoc-and-controls, branch fix/checkdoc-and-controls on f8a22f3). Before: ./scripts/dev check tests/checks/check-lib-passes-checkdoc.el -- exit 1, 59 diagnostics in 20 files (yeah-turn.el 17, yeah-gptel-providers.el 5, yeah-presentation-typography.el 4). After: exit 0, 0 diagnostics. Every edited file was read by Emacs before anything else ran (ELISP section 11.32). parens: 100 files, 0 unbalanced. byte-compile-all: exit 0, no warnings. Every control reaches its subject: ./scripts/dev check tests/checks/check-every-control-reaches-its-subject.el -- exit 0, 193 controls, 77 files in the copy; a parsing by shell words finds no prose tail among the active and the dormant claims. The control of lib-passes-checkdoc, applied by hand to a copy of the tree: exit 1 with one diagnostic. The gate: MATHC_WORKERS=1 ./scripts/dev gate-fast --limit 1800 -- 84 of 84 active claims executed in 495.3 s of machine time, 88 controls proven, 87 pass rows and 1 fail; verdict red; the map names one refuted claim, unit-tests-pass, by ./scripts/dev ert tests/unit/*.el: 1016 tests, 1015 as expected, 1 unexpected -- yeah-approval-view-names-the-action-the-target-and-the-arguments at tests/unit/test-yeah-interaction.el:78, the stale test of i230 that is red on main. The tree is exactly as red as main and no more. The owner chose on 2026-12-25 to lift the block inside this wave: the corrected test of i230 rides here as a cherry-pick of 23a5398 from fix/grant-key, and the gate runs again on the branch before the merge.",
+  "made_by": "codex",
+  "allocated_by": "wave-next"
+}

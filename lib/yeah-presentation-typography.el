@@ -106,8 +106,8 @@ nil keeps the spacing of the frame."
 
 (defconst yeah-presentation-typography--quote
   "\\`[ \t]*\\(>+[ \t>]*\\)\\(.*\\)"
-  "Regexp of a line of a quotation: group 1 is its markers, group 2
-the words.")
+  "Regexp of a line of a quotation.
+Group 1 is its markers and group 2 the words.")
 
 (defconst yeah-presentation-typography--indented
   "\\`\\(?:    \\|\t\\)"
@@ -119,8 +119,9 @@ the words.")
 
 (defconst yeah-presentation-typography--inline-code
   "\\(`+\\)[^`\n]+\\1"
-  "Regexp of a span of inline code: a backtick string, the code, and
-the same backtick string again.")
+  "Regexp of a span of inline code.
+The span is a backtick string, the code, and the same backtick string
+again.")
 
 (defun yeah-presentation-typography--add (string from to face)
   "Add FACE to the `face' property of STRING between FROM and TO."
@@ -155,7 +156,7 @@ shout."
         (t 'yeah-faces-prose-heading-3)))
 
 (defun yeah-presentation-typography--inline-code (string from line pitch)
-  "Keep the inline code of LINE, which starts in STRING at FROM, fixed.
+  "Keep the inline code of LINE fixed in STRING, which begins at FROM.
 PITCH is non-nil when the line took the face of the prose: each span
 of code loses it.  With `yeah-presentation-code' the span takes
 `yeah-faces-code' instead."
@@ -172,7 +173,7 @@ of code loses it.  With `yeah-presentation-code' the span takes
         (setq start (match-end 0))))))
 
 (defun yeah-presentation-typography--line (string from to line pitch)
-  "Type LINE, a line of prose: it starts in STRING at FROM, ends at TO.
+  "Type LINE, a line of prose, in STRING from FROM to TO.
 PITCH is non-nil when the prose reads in the second font."
   (cond
    ((and yeah-presentation-headings

@@ -233,7 +233,7 @@ a person copies keeps its own shape."
 The heading carries the icon, the name, the state, the measured
 duration and the count of the lines the result holds; the arguments
 and the result are the body, folded by default in the chat view
-(`TAB' shows them).  The state draws as a chip while
+\(`TAB' shows them).  The state draws as a chip while
 `yeah-presentation-chips' holds, the counter rides on
 `yeah-presentation-counters', the body draws as a block while
 `yeah-presentation-blocks' holds, and a result that is a diff paints
@@ -316,7 +316,7 @@ belongs to the display, not to the record."
       copy)))
 
 (defun yeah-journal--result-count (result)
-  "Return the dim count of the lines RESULT holds, or nil.
+  "Return the dim count of the lines of RESULT, or nil.
 The count is the record's own count: the display truncates a long
 result, the record keeps it whole, and the folded summary says how
 much is behind the fold.  Off with `yeah-presentation-counters'."

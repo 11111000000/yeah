@@ -85,7 +85,7 @@ is never raised."
   :group 'yeah-type-scale)
 
 (defun yeah-type-scale--phone-p ()
-  "Return non-nil when this Emacs shows frames on the phone.
+  "Return non-nil when this Emacs draws its frames on the phone.
 The Android build on a graphic display is the phone.  Neither the
 desktop nor the batch run of a check moves the type of the person."
   (and (display-graphic-p)
@@ -133,7 +133,7 @@ a guess is refused."
     (and height (cons restore height))))
 
 (defun yeah-type-scale--grid (frame base)
-  "Return the text grid FRAME shows at BASE, as (LINES . COLUMNS).
+  "Return the text grid FRAME carries at BASE, as (LINES . COLUMNS).
 The pixels of the frame are read against the base metrics: when
 the current type is already stepped down, the measured metrics
 are scaled back by BASE over the current height, so a step the

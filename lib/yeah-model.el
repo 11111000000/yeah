@@ -137,7 +137,7 @@ ends the run with its reason."
      (yeah-model-names))))
 
 (defun yeah-model-backend-key (name)
-  "Return the key of the backend NAME runs on.
+  "Return the key of the backend that carries NAME.
 A name a route holds runs on the backend of its account; a name no
 route holds runs on the one backend of the service.  Two names run on
 one backend only when both are routed to the same account."
@@ -146,7 +146,7 @@ one backend only when both are routed to the same account."
     (list 'service)))
 
 (defun yeah-model-other-backend-p (candidate name)
-  "Return non-nil when CANDIDATE runs on another backend than NAME."
+  "Return non-nil when CANDIDATE lives on another backend than NAME."
   (not (equal (yeah-model-backend-key candidate)
               (yeah-model-backend-key name))))
 

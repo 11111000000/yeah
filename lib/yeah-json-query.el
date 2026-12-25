@@ -78,7 +78,7 @@ a file that is not JSON are the caller's honest errors."
                                  path (error-message-string err)))))))))))
 
 (defun yeah-json-query--parse-query (query)
-  "Return the steps of the dot-path QUERY.
+  "Return the parse of the dot-path QUERY, as a list.
 A step is (ref KEY) for a field, (all) for every element of an array,
 or (index N) for one element.  `claims[].id' is (ref \"claims\")
 \(all) (ref \"id\"); `claims[2].text' is (ref \"claims\") (index 2)
@@ -116,12 +116,12 @@ element of a walk does not end the walk over the other elements."
     (plist-get value (intern (concat ":" key)))))
 
 (defun yeah-json-query--walk (value steps)
-  "Walk VALUE through STEPS and return the list of what it reaches.
-One (all) step fans the walk out over an array; (ref) and (index)
-narrow it.  A field absent from one element of a fan is skipped, not
-an error: a query over `claims[].requirements[0].spec' answers for
-every claim that has the field, and the claims that lack it say
-nothing by their absence."
+  "Walk VALUE through its path and return the list of what it reaches.
+STEPS is the path.  One (all) step fans the walk out over an array,
+while (ref) and (index) narrow it.  A field absent from one element
+of a fan is skipped, not an error: a query over
+`claims[].requirements[0].spec' answers for every claim that has the
+field, and the claims that lack it say nothing by their absence."
   (let ((values (list value)))
     (dolist (step steps)
       (pcase step

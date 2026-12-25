@@ -99,8 +99,9 @@ called again (wave i104)."
 
 (defun yeah-compose--send-button ()
   "Return the Send button of the composer's header line.
-The button does what C-c C-c does; its label stays readable text
-when the icon package is absent, and the key hint stays beside it."
+The button does what \\<yeah-compose-mode-map>\\[yeah-compose-send] does;
+its label stays readable text when the icon package is absent, and
+the key hint stays beside it."
   (propertize (yeah-faces-label 'success "Send")
               'keymap yeah-compose--send-keymap
               'mouse-face 'highlight

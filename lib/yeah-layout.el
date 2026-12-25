@@ -59,7 +59,7 @@ is an error instead of a guess."
                 (list "yeah-layout: the frame has no main window")))))
 
 (defun yeah-layout-composer-window ()
-  "Return the live bottom window that shows a composer, or nil."
+  "Return the live bottom window with a composer in it, or nil."
   (cl-find-if
    (lambda (window)
      (and (eq (window-parameter window 'window-side) 'bottom)
@@ -141,7 +141,7 @@ spare the body and the margins were cleared instead."
     nil))
 
 (defun yeah-layout-question-window ()
-  "Return the live window that shows an approval question, or nil.
+  "Return the live window with an approval question in it, or nil.
 The window carries the `yeah-question' parameter the show road set,
 so this module names no buffer of another module: the parameter is
 the whole contract between the layout and the view."
@@ -187,7 +187,7 @@ the question."
     buffer))
 
 (defun yeah-layout-hide-question ()
-  "Delete the window that shows the approval question.
+  "Delete the window with the approval question in it.
 Return non-nil when a window was deleted, nil when no question
 window was live.  The space returns to the layout the person had --
 the question never replaced it, so there is nothing to restore."

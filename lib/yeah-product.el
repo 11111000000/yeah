@@ -323,7 +323,7 @@ count changed moved; a session that holds its records stands still."
               (eql count (cdr yeah-product--projection))))))
 
 (defun yeah-product--live-session-buffer (session-id)
-  "Return the live journal buffer that reads SESSION-ID, or nil.
+  "Return the live journal buffer of SESSION-ID, or nil.
 A session is a durable thing with one window: a second open of the
 same session must focus the journal that already reads it, not grow a
 pile of twin buffers whose heartbeats each outlive the tap (the phone
@@ -618,7 +618,8 @@ input, and the input is what opens."
                 :test #'equal)))
 
 (defun yeah-product--compose-on-open-p (session &optional force)
-  "Return non-nil when opening SESSION should start in the composer."
+  "Return non-nil when opening SESSION should start in the composer.
+FORCE non-nil answers yes whatever the switches of the placement say."
   (or force
       ;; The always switch is an explicit decision of the placement:
       ;; it is honored wherever the open runs, batch included.
