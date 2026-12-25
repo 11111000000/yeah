@@ -1,0 +1,25 @@
+{
+  "id": "i234",
+  "title": "the evaluation in a child Emacs is the standing road",
+  "intent": "The owner asked for the two roads together: the living evaluation behind its explicit grant (i233), and the evaluation in a child process always possible (the walk of 2026-12-24, the plan's item 18). This wave adds `eval-child' (lib/yeah-eval-child.el): the code runs in a child Emacs -- the same binary, batch mode, no init -- the answer carries the output of the child (stdout and stderr, bounded) and its exit status, a crash of the code is a crash of the child and the agent keeps living, and a hang is bounded by the timeout with the refusal that names it: unknown is never pass. The permission road is the ordinary road of the kernel, with its own resource (`elisp-child'), so a grant of the living evaluation and a grant of the child stay separate. The boundary is honest and named in the module and in the description of the tool: the child is isolation from the crash and from the hang, and it runs with the account of the person -- it is not a security sandbox, and the design of a real process boundary is the wave that waits for the review of the owner (docs/PLAN.md #13).",
+  "touches": [
+    "lib/yeah-eval-child.el",
+    "lib/yeah-builtins.el",
+    "tests/unit/test-yeah-eval-child.el",
+    "spec.json",
+    "waves/wave-i234.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-eval-child.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev parens"
+  ],
+  "claims": [
+    "the-child-evaluation-is-the-standing-road"
+  ],
+  "objection": "The first objection: a child process with the account of the person is not a sandbox, and shipping it `always possible' without a process boundary is shipping the danger. The answer: the wave names the boundary exactly -- the child isolates the parent from the crash and bounds the hang, the account boundary is unchanged, the tool is never called a sandbox, and the design of a real process boundary stays the owner-reviewed wave the plan reserves (`lib/yeah-sandbox.el' remains absent until its analysis is reviewed). The second objection: the batch child without the init may miss the environment the code expects. The answer: that is the point of the road -- a bare Emacs for experiments that must not touch the session -- and the code that needs the session has the living road behind its explicit grant.",
+  "refuted_by": "a hang of the child is not bounded by the timeout, the timeout is not refused by name, the output or the exit status of the child is lost, a crash of the code kills the agent, or a grant of the living evaluation opens the child (or the other way around)",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "Measurements (2026-12-24, worktree /tmp/yeah-grants, branch feat/grants-ledger, after i232 and i233). The tests of the child answer 3 of 3 in 1.3 s (two real child spawns); byte-compile-all clean; parens 98 of 98. Minimal protocol of the owner of 2026-12-24: the long checks ride with the joint verification."
+}

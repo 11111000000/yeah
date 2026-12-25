@@ -1,0 +1,25 @@
+{
+  "id": "i232",
+  "title": "the approval view asks one line",
+  "intent": "The owner read the approval view as paperwork where a question should be: the view printed the action, the resource, the arguments and the preview before it asked, and the answers stood one under another on one background, reading as one block (the walk of 2026-12-24/25, with the screenshot). This wave makes the question one line -- the action, the resource and the risk -- and moves the paperwork behind the key `d', which unfolds it for the person who wants it. The answers keep a line of air between neighbours and carry the hotkey of the answer in the label, so the buttons read as buttons and the distance is the border the eye can follow (the port draws `:box' displaced, so the border must not rest on it). The waiting word of the mode line blinks while a question waits -- a timer of one second flips the phase, lives only while the queue is not empty, and asks the journal buffers to redraw. The queue opens as a list (`l' in the view, `yeah-approval-ui-pick'): the person sees every question that waits and raising one moves it to the head of the queue.",
+  "touches": [
+    "lib/yeah-approval-ui.el",
+    "lib/yeah-mode-line.el",
+    "lib/yeah-journal.el",
+    "tests/unit/test-yeah-approval-ui.el",
+    "spec.json",
+    "waves/wave-i232.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-approval-ui.el",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [
+    "the-approval-view-asks-one-line-and-blinks"
+  ],
+  "objection": "The first objection: the minimal view hides the arguments, and a person who cannot see what is asked cannot answer safely. The answer: the paperwork never disappears -- the key `d' unfolds the arguments, the resource and the read-only preview in the same view, the labels of the answers name the scope every answer grants, and the minimal view asks the question instead of burying it. The second objection: the blink timer redrawing the mode line every second is a spin. The answer: the timer flips a phase and asks the journal buffers to redraw once a second, it lives only while the queue is not empty, and the stop road clears it the moment the last answer leaves -- no wait, no spin, no loop of the event loop.",
+  "refuted_by": "the question prints its arguments unasked, the answer buttons share one background without a line of air between neighbours, the waiting word does not blink while a question waits, or the queue cannot be opened as a list",
+  "made_by": "codex",
+  "allocated_by": "wave-next",
+  "note": "Measurements (2026-12-24, worktree /tmp/yeah-grants, branch feat/grants-ledger, after i231). The tests of the approval view answer 11 of 11; byte-compile-all is clean. Minimal protocol of the owner of 2026-12-24: the long checks ride with the joint verification after the road is implemented."
+}

@@ -13518,6 +13518,111 @@
       "catches": null,
       "control_twin": null,
       "waiver": null
+    },
+    {
+      "id": "a-grant-that-was-given-can-be-taken-back",
+      "text": "The allow rules a person gave can be taken back: the retract removes them from every carrier — the process, the file of the project and the file of the user — leaves the deny rules of the same action alone, the count the mode line reads follows, the record of the revoke carries the action and the count, and the ledger renders what stands.",
+      "scope": [
+        "lib/yeah-perm.el", "lib/yeah-grants-ui.el", "lib/yeah-events.el",
+        "lib/yeah-mode-line.el", "lib/yeah-journal.el", "lib/yeah-ui.el",
+        "tests/unit/test-yeah-perm.el", "tests/checks/check-grants-ledger.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-grants-ledger.el"
+        }
+      ],
+      "falsifier": "an allow rule survives the retract in any carrier, a deny rule of the same action is taken, the count after the retract still names a rule, the revoke record loses the action or the count, or a wrong action is not refused by name",
+      "register": "fact",
+      "control": "sed -i 's/yeah-perm-rules-retract: ACTION must be a string/yeah-perm-rules-retract-X: ACTION must be a string/' lib/yeah-perm.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
+    },
+    {
+      "id": "the-approval-view-asks-one-line-and-blinks",
+      "text": "The question the person answers is one line -- the action, the resource and the risk -- the paperwork (the arguments, the resource, the preview) unfolds behind the key d, the answer buttons keep a line of air between neighbours and carry the hotkey of the answer, the waiting word of the mode line blinks while a question waits, and the queue opens as a list the person picks from.",
+      "scope": [
+        "lib/yeah-approval-ui.el", "lib/yeah-mode-line.el",
+        "lib/yeah-journal.el", "tests/unit/test-yeah-approval-ui.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-approval-ui.el"
+        }
+      ],
+      "falsifier": "the question prints its arguments unasked, the answer buttons share one background without a line of air between neighbours, the waiting word does not blink while a question waits, or the queue cannot be opened as a list",
+      "register": "fact",
+      "control": "sed -i 's/(setq yeah-approval-ui--blink (not yeah-approval-ui--blink))/(setq yeah-approval-ui--blink nil)/' lib/yeah-approval-ui.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
+    },
+    {
+      "id": "the-living-evaluation-asks-for-its-own-grant",
+      "text": "The evaluation of the living Emacs is the meta-capability: no wildcard opens it — the allow-everything of the auto profile or of a generous person does not match the action, only a rule that names eval exactly does (the filter lives in yeah-perm-effect, so every road of the decision asks the same question); the plan profile denies it; the handler evaluates the forms in order and answers with the printed value of the last one, bounded, and an unreadable or failing code is refused by name.",
+      "scope": [
+        "lib/yeah-eval.el", "lib/yeah-perm.el", "lib/yeah-builtins.el",
+        "tests/unit/test-yeah-eval.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-eval.el"
+        }
+      ],
+      "falsifier": "a wildcard rule opens the living evaluation, the auto profile allows it without a question, the plan profile does not deny it, the handler loses the value of the last form, or an unreadable code answers instead of being refused",
+      "register": "fact",
+      "control": "sed -i 's/(equal \"eval\" (plist-get rule :action))/(equal \"eval-X\" (plist-get rule :action))/' lib/yeah-perm.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
+    },
+    {
+      "id": "the-child-evaluation-is-the-standing-road",
+      "text": "The evaluation in a child Emacs is the standing road: the child (the same binary, batch, no init) takes the code, answers with its output and exit status, a crash of the code is a crash of the child, a hang is bounded by the timeout and refused by name, and the agent keeps living. The child runs with the account of the person, so it is isolation from the crash and from the hang, not from the account -- the tool is never called a sandbox. The permission road is the ordinary road: the resource elisp-child is its own grant, separate from the living evaluation.",
+      "scope": [
+        "lib/yeah-eval-child.el", "lib/yeah-builtins.el",
+        "tests/unit/test-yeah-eval-child.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-eval-child.el"
+        }
+      ],
+      "falsifier": "a hang of the child is not bounded by the timeout, the timeout is not refused by name, the output or the exit status of the child is lost, or a grant of the living evaluation opens the child (or the other way around)",
+      "register": "fact",
+      "control": "sed -i 's/did not answer within %d seconds/did not answer/' lib/yeah-eval-child.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
     }
   ],
   "claim_budget": 80

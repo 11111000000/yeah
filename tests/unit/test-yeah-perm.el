@@ -228,5 +228,116 @@ risk is named too, because a risk that is not known changes the world."
     (should (string-prefix-p "ask: " (error-message-string err)))
     (should (eq 'ask (yeah-perm-effect "tmp-no-such-tool" "*" '())))))
 
+(defun yeah-perm-test--temp-directory (prefix)
+  "Return a fresh temporary directory whose name starts with PREFIX."
+  (let* ((file (make-temp-file prefix))
+         (directory (expand-file-name
+                     (file-name-nondirectory file)
+                     (file-name-directory file))))
+    (delete-file file)
+    (make-directory directory t)
+    directory))
+
+(ert-deftest yeah-perm-rules-retract-takes-back-allow-rules ()
+  "The retract removes the allow rules of the action and keeps the rest."
+  (let ((home (yeah-perm-test--temp-directory "yeah-perm-home"))
+        (project (yeah-perm-test--temp-directory "yeah-perm-project"))
+        (yeah-perm-config-home nil))
+    (unwind-protect
+        (cl-letf (((symbol-function 'yeah-perm--project-rules-file)
+                   (lambda () (expand-file-name ".yeah/rules.json" project))))
+          (let ((yeah-perm-config-home home))
+            (yeah-perm-rules-reset-for-test)
+            (let ((kept (yeah-perm-rules-add
+                         (yeah-perm-rule-make "edit" "/tmp/a" 'allow)))
+                  (gone (yeah-perm-rules-add
+                         (yeah-perm-rule-make "bash" "shell" 'allow)))
+                  (refused (yeah-perm-rules-add
+                            (yeah-perm-rule-make "bash" "shell" 'deny))))
+              (let ((retracted (yeah-perm-rules-retract "bash")))
+                (should (= 1 (length retracted)))
+                (should (equal gone (plist-get (car retracted) :rule)))
+                (should (equal "process" (plist-get (car retracted) :origin)))
+                (should (equal (list kept refused) (yeah-perm-rules-list)))))))
+      (yeah-perm-rules-reset-for-test))))
+
+(ert-deftest yeah-perm-rules-retract-narrows-by-resource ()
+  "A resource narrows the retract to the rules of that one resource."
+  (let ((home (yeah-perm-test--temp-directory "yeah-perm-home"))
+        (project (yeah-perm-test--temp-directory "yeah-perm-project"))
+        (yeah-perm-config-home nil))
+    (unwind-protect
+        (cl-letf (((symbol-function 'yeah-perm--project-rules-file)
+                   (lambda () (expand-file-name ".yeah/rules.json" project))))
+          (let ((yeah-perm-config-home home))
+            (yeah-perm-rules-reset-for-test)
+            (let ((one (yeah-perm-rules-add
+                        (yeah-perm-rule-make "edit" "/tmp/one" 'allow)))
+                  (two (yeah-perm-rules-add
+                        (yeah-perm-rule-make "edit" "/tmp/two" 'allow))))
+              (let ((retracted (yeah-perm-rules-retract "edit" "/tmp/one")))
+                (should (= 1 (length retracted)))
+                (should (equal one (plist-get (car retracted) :rule)))
+                (should (equal (list two) (yeah-perm-rules-list)))))))
+      (yeah-perm-rules-reset-for-test))))
+
+(ert-deftest yeah-perm-rules-retract-rewrites-every-carrier ()
+  "The retract takes the rules out of the files of every carrier."
+  (let ((home (yeah-perm-test--temp-directory "yeah-perm-home"))
+        (project (yeah-perm-test--temp-directory "yeah-perm-project"))
+        (yeah-perm-config-home nil))
+    (unwind-protect
+        (cl-letf (((symbol-function 'yeah-perm--project-rules-file)
+                   (lambda () (expand-file-name ".yeah/rules.json" project))))
+          (let ((yeah-perm-config-home home))
+            (yeah-perm-rules-reset-for-test)
+            (yeah-perm-rule-store
+             (yeah-perm-rule-make "bash" "shell" 'allow :global))
+            (yeah-perm-rule-store
+             (yeah-perm-rule-make "bash" "shell" 'allow :project))
+            (yeah-perm-rule-store
+             (yeah-perm-rule-make "bash" "workspace:/tmp" 'allow :global))
+            (yeah-perm-rules-add
+             (yeah-perm-rule-make "bash" "shell" 'allow))
+            (should (= 4 (length (yeah-perm-grants))))
+            (let ((retracted (yeah-perm-rules-retract "bash")))
+              (should (= 4 (length retracted)))
+              (should (null (yeah-perm-grants)))
+              (dolist (file (list (expand-file-name "yeah/rules.json" home)
+                                  (expand-file-name ".yeah/rules.json" project)))
+                (should (file-exists-p file))
+                (should (null (seq-filter
+                               (lambda (rule)
+                                 (and (eq (plist-get rule :effect) 'allow)
+                                      (equal "bash" (plist-get rule :action))))
+                               (yeah-perm--read-rules-file file))))))))
+      (yeah-perm-rules-reset-for-test))))
+
+(ert-deftest yeah-perm-grants-count-follows-the-rules ()
+  "The count of the grants follows the rules and the retract drops it."
+  (let ((home (yeah-perm-test--temp-directory "yeah-perm-home"))
+        (project (yeah-perm-test--temp-directory "yeah-perm-project"))
+        (yeah-perm-config-home nil))
+    (unwind-protect
+        (cl-letf (((symbol-function 'yeah-perm--project-rules-file)
+                   (lambda () (expand-file-name ".yeah/rules.json" project))))
+          (let ((yeah-perm-config-home home))
+            (yeah-perm-rules-reset-for-test)
+            (yeah-perm-rules-add (yeah-perm-rule-make "bash" "shell" 'allow))
+            (should (= 1 (yeah-perm-grants-count)))
+            (yeah-perm-rules-retract "bash")
+            (should (= 0 (yeah-perm-grants-count)))))
+      (yeah-perm-rules-reset-for-test))))
+
+(ert-deftest yeah-perm-rules-retract-refuses-a-wrong-action ()
+  "The retract refuses an action that is not a string, by name."
+  (let ((err nil))
+    (condition-case e
+        (yeah-perm-rules-retract 42)
+      (user-error (setq err e)))
+    (should err)
+    (should (string-match-p "yeah-perm-rules-retract: ACTION"
+                            (error-message-string err)))))
+
 (provide 'test-yeah-perm)
 ;;; test-yeah-perm.el ends here

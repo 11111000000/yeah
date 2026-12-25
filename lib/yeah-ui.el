@@ -746,6 +746,12 @@ It also sets STATE."
       ("child-end" (yeah-ui--child-end projection record index))
       ("permission-auto"
        (yeah-ui--bookkeeping projection record index))
+      ("permission-revoke"
+       ;; A revoke is a decision of the person about the standing
+       ;; policy, not conversation: the journal keeps the record, the
+       ;; ledger is the surface that shows it, and the mode line
+       ;; counts what still stands.
+       (yeah-ui--bookkeeping projection record index))
       ("input-queued"
        (yeah-ui--queue-input projection record)
        (yeah-ui--bookkeeping projection record index)

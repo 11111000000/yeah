@@ -58,19 +58,33 @@
 The command lives in `yeah-approval-ui' and is named by symbol: this
 module holds the shape of the pulse, not the view it raises.")
 
-(defun yeah-mode-line--state (state &optional pending-approvals)
+(defconst yeah-mode-line--grants-map
+  (let ((map (make-sparse-keymap)))
+    (define-key map [mode-line mouse-1] 'yeah-grants-ui-open)
+    map)
+  "Keymap that opens the ledger of the grants from the mode line.
+The command lives in `yeah-grants-ui' and is named by symbol: this
+module holds the shape of the pulse, not the ledger it opens.")
+
+(defun yeah-mode-line--state (state &optional pending-approvals blink)
   "Return STATE as a propertized word for the mode line.
 PENDING-APPROVALS, when STATE is awaiting-approval, names how many
 questions wait; the word carries the road that raises the view, so a
 person who reads the state can act on it without hunting the buffer
-the question lives in.  The map is a constant and the count comes from
-the argument: the formatter still reads no buffer and holds no state."
-  (let ((text (if (and (eq state 'awaiting-approval)
+the question lives in.  BLINK, when non-nil in the awaiting state,
+names the bright phase of the blink: the word alternates between
+bright and quiet while a question waits, and the phase comes from the
+argument -- the formatter still reads no buffer and holds no state."
+  (let* ((waiting (and (eq state 'awaiting-approval)
                        (numberp pending-approvals)
-                       (> pending-approvals 0))
-                  (format "%s·%d" state pending-approvals)
-                (format "%s" (or state "idle"))))
-        (face (yeah-mode-line--state-face state)))
+                       (> pending-approvals 0)))
+         (text (if waiting
+                   (format "%s·%d" state pending-approvals)
+                 (format "%s" (or state "idle"))))
+         (face (cond
+                ((and waiting blink) 'yeah-faces-pending)
+                (waiting 'yeah-faces-dimmed)
+                (t (yeah-mode-line--state-face state)))))
     (if (eq state 'awaiting-approval)
         (propertize text
                     'face face
@@ -78,6 +92,19 @@ the argument: the formatter still reads no buffer and holds no state."
                     'mouse-face 'highlight
                     'help-echo "Raise the view of the waiting approval")
       (propertize text 'face face))))
+
+(defun yeah-mode-line--grants (count)
+  "Return COUNT of standing grants as a propertized word, or nil.
+The word carries the road that opens the ledger, so a person who
+reads the count can act on it without hunting the rules.  A count of
+zero or an unknown count names nothing: the mode line stays quiet
+when the person gave nothing."
+  (when (and (numberp count) (> count 0))
+    (propertize (format "grant·%d" count)
+                'face 'yeah-faces-pending
+                'keymap yeah-mode-line--grants-map
+                'mouse-face 'highlight
+                'help-echo "Open the ledger of the standing grants")))
 
 (defun yeah-mode-line--model (model)
   "Return MODEL as a short mode-line segment."
@@ -88,16 +115,20 @@ the argument: the formatter still reads no buffer and holds no state."
     (propertize (truncate-string-to-width short 24 nil nil "…")
                 'face 'yeah-faces-metadata)))
 
-(defun yeah-mode-line-journal (view &optional glyph elapsed)
+(defun yeah-mode-line-journal (view &optional glyph elapsed grants blink)
   "Return the mode-line format of a journal VIEW.
 GLYPH and ELAPSED are the live indicator and the elapsed time of a
-live run, or nil when the run is not live."
+live run, or nil when the run is not live.  GRANTS, when a positive
+number, names the allow rules that stand now; the word it draws opens
+the ledger that takes them back.  BLINK is the phase of the blink of
+the waiting word."
   (let* ((status (or (plist-get view :status) '()))
          (state (plist-get status :state))
          (session (or (plist-get view :session) '()))
          (model (plist-get session :model))
          (usage (yeah-mode-line--usage (plist-get view :usage)))
         (live (and glyph elapsed))
+        (grant-word (yeah-mode-line--grants grants))
         (parts
          (append
            (when live
@@ -107,8 +138,11 @@ live run, or nil when the run is not live."
                    "  "))
           (list (yeah-mode-line--state
                  state
-                 (plist-get status :pending-approval-count))
+                 (plist-get status :pending-approval-count)
+                 blink)
                 "  ")
+          (when grant-word
+            (list grant-word "  "))
           (when (not (string-empty-p (format "%s" (or model ""))))
             (list (yeah-mode-line--model model) "  "))
           (list (propertize usage 'face 'yeah-faces-pending)))))
