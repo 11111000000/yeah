@@ -1,1 +1,27 @@
-{}
+{
+  "id": "i268",
+  "allocated_by": "wave-next",
+  "title": "the walk of the screens walks its service again: ten cases that never ran, and a cancel nobody confirmed",
+  "intent": "The claim `every-screen-opens' carries ten service cases, and since the claim was written none of them ran: `yeah-walk--sockets-p' probes its socket inside the runtime directory of the walk before the walk makes that directory, the probe answers file-missing, the walk reads an Emacs that may not open a socket, and every service case answers blocked (exit 3) on every fresh run -- on main the claim stood outdated.  Measured: the probe before the directory answers `file-missing', after it `(listen connect stop)'.  Three more defects hid behind the block, each found by the run the repair before it made possible.  (1) With the directory first, nine cases fail: the wizard (`yeah-configure-model') sets `yeah-service-init-file' for the session, the service of the walk loads that init, the init installs the accounts provider, the provider needs gptel, and the walk does not carry it -- the service Emacs died with `yeah-gptel: the accounts provider needs gptel, which is not loaded' (exit 255) before it listened.  The case of the wizard now closes by taking its init out of the session, and the service of the walk starts clean, the way a person's starts before any wizard ran.  (2) Seven cases follow under the context `service', which expected a screen that the reset after every case had just closed; the context now opens the screen the way `yeah-service' does -- start or connect -- before the timers and the processes of the case are counted.  (3) `yeah-service-ui--cancel' with nothing in flight set the status to `cancelling' and waited for a confirmation that only the answer to a prompt can give: the status line of a service screen stayed on `cancelling' for good, for the person who presses `c' while nothing runs as for the walk.  The cancel now sends its notification always -- a turn may run from another screen --, enters `cancelling' only while a prompt of this buffer is in flight, and the journal names each of the three states.  This is a repair of the kernel found by the walk, not a repair of the walk alone.",
+  "touches": [
+    "lib/yeah-service-ui.el",
+    "tests/checks/check-every-screen-opens.el",
+    "tests/unit/test-yeah-service-ui-cancel.el",
+    "docs/PLAN.md",
+    "waves/wave-i268.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-every-screen-opens.el",
+    "./scripts/dev ert tests/unit/test-yeah-service-ui-cancel.el tests/unit/test-yeah-service-ui.el tests/unit/test-yeah-service-ui-journal.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev parens",
+    "./scripts/dev gate-fast --limit 900",
+    "./scripts/dev map"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: the walk now starts its service without the model of the wizard, so the road a person really takes -- the wizard, then yeah -- is not walked.  The answer: it never was: with the wizard's init in force the service of the walk dies on a station without gptel, and the walk would stay where it stood; the init is the subject of the claims of the wizard, and a walk of the road with a model wants a station that carries gptel.  The second objection: a cancel that is sent and not shown is a cancel the person cannot see.  The answer: the journal says it was sent and the status line says the truth -- nothing of this screen waits; `cancelling' that never ends was the lie.  The third objection: a check that cannot fail is a comment.  The answer: every repair was measured against the state before it -- the order of main answers 10 blocked, the wizard's init in force 9 failed, the context that opens nothing 7 failed, the old cancel 1 failed -- and the unit tests of the cancel fail two of three with the defect restored at the source.",
+  "refuted_by": "a service case of the walk answers blocked or fails, or the service of the walk loads the init of the wizard, or the status line of a service screen reads cancelling with no prompt in flight, or the journal of a cancel names a state that is not the state of the screen",
+  "note": "Measurements (2026-12-26, the tree of this wave, each against the state before its repair).  ./scripts/dev check tests/checks/check-every-screen-opens.el: the order of main 77 passed, 0 failed, 10 blocked (exit 3); the directory first 78 passed, 9 failed; the wizard's init out 78 passed, 7 failed; the context opening the screen 86 passed, 1 failed; the cancel repaired 87 passed, 0 failed, 0 blocked (exit 0).  The service cases that pass: yeah, yeah-ask, yeah-service, yeah-service-ui--cancel, -export, -recover, -withdraw, -steer, -stop, yeah-service-stop.  ./scripts/dev ert over the three files of the service view: 10 of 10 green (3 new).  The control of the cancel, at the source -- the status enters cancelling whatever is in flight -- fails tests/unit/test-yeah-service-ui-cancel.el:50 and :62; the file was restored and its hash compared (d7100ba99c355902, equal).  byte-compile-all: exit 0.  checkdoc-file on lib/yeah-service-ui.el: clean.  The gate and the map are recorded with the merge of the branch.",
+  "made_by": "codex"
+}

@@ -499,18 +499,35 @@ The status stays `cancelling' until the service confirms: the prompt
 completion names the stop reason, and only then does the run leave the
 status line.  A cancel the service never confirms is a cancel that did
 not happen -- showing idle here would lie about a run that keeps
-working (the walk of 2026-12-18)."
+working (the walk of 2026-12-18).
+
+The confirmation is the answer to the prompt of this buffer.  With no
+prompt of this buffer in flight the notification still goes out -- a
+turn may be running from another screen -- and the status stays what
+it was: `cancelling' would wait for an answer that never comes (the
+walk of the screens, 2026-12-26, found the status line stuck on it
+with nothing to cancel)."
   (interactive)
   (unless (and yeah-service-ui--client yeah-service-ui--session-id)
     (user-error "No service session in this buffer"))
   (yeah-client-notify yeah-service-ui--client "session/cancel"
                       (list :sessionId yeah-service-ui--session-id))
-  (setq yeah-service-ui--busy :cancelling)
-  (yeah-service-ui--append-record
-   (list :type "cancel-requested"
-         :id (yeah-service-ui--next-id "cancel")
-         :payload "cancel requested; waiting for the service to confirm"))
-  (yeah-service-ui--update-journal))
+  (let ((payload
+         (pcase yeah-service-ui--busy
+           ;; the answer to the prompt of this buffer confirms it
+           ('t
+            (setq yeah-service-ui--busy :cancelling)
+            "cancel requested; waiting for the service to confirm")
+           ;; a second cancel changes nothing: the first is on its way
+           (':cancelling
+            "cancel sent again; still waiting for the service to confirm")
+           ;; nothing of this buffer waits for the service
+           (_ "cancel sent; no prompt of this buffer was in flight"))))
+    (yeah-service-ui--append-record
+     (list :type "cancel-requested"
+           :id (yeah-service-ui--next-id "cancel")
+           :payload payload))
+    (yeah-service-ui--update-journal)))
 
 (defun yeah-service-ui--request-control (method params &optional callback)
   "Send the control request METHOD with PARAMS for this service session.
