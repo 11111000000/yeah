@@ -168,6 +168,9 @@ the text keeps the stars the outline needs.  MACHINE marks the
 heading as part of the machinery of the run."
   (let ((stars (make-string level ?*)))
     (put-text-property 0 (length stars) 'face face stars)
+    ;; The tag says this line opens a heading the journal drew: a
+    ;; bullet the person typed opens nothing, whatever its shape.
+    (put-text-property 0 (length stars) 'yeah-journal-heading level stars)
     (when machine
       (put-text-property 0 (length stars) 'yeah-journal-machine t stars))
     (let ((marker (yeah-presentation-marker kind level)))
@@ -1153,6 +1156,107 @@ children toggle."
   (interactive)
   (yeah-journal--call-driver (yeah-journal--current) :open nil))
 
+(defun yeah-journal--block-entry-at-point ()
+  "Return the entry of the rendered block around point, or nil.
+An entry is (TEXT START END): the text the projection rendered and
+the markers of its span.  The spans do not overlap, and where two
+meet -- the end of one block on the first character of the next --
+the block that begins there wins: the cursor stands on its line.
+Nil when point is outside every block, on the title line of the
+session for example."
+  (let ((found nil)
+        (latest nil))
+    (when yeah-journal--current
+      (maphash (lambda (_id entry)
+                 (let ((start (marker-position (nth 1 entry)))
+                       (end (marker-position (nth 2 entry))))
+                   (when (and start end
+                              (<= start (point)) (<= (point) end)
+                              (or (null latest) (< latest start)))
+                     (setq latest start
+                           found entry))))
+               (yeah-journal-blocks yeah-journal--current)))
+    found))
+
+(defun yeah-journal--row-starts (text)
+  "Return the offsets of the first characters of the rows of TEXT."
+  (let ((starts (list 0))
+        (pos 0))
+    (while (setq pos (string-search "\n" text pos))
+      (push (1+ pos) starts)
+      (setq pos (1+ pos)))
+    (vconcat (nreverse starts))))
+
+(defun yeah-journal--row-at (starts offset)
+  "Return the index of the row at OFFSET.
+STARTS are the offsets of the rows of one text; OFFSET counts the
+characters before it, the newline that ends a row belonging to that
+row.  An OFFSET past the text reads as its last row."
+  (let ((index 0))
+    (while (and (< (1+ index) (length starts))
+                (>= offset (aref starts (1+ index))))
+      (setq index (1+ index)))
+    index))
+
+(defun yeah-journal--block-body (text offset)
+  "Return the body, without properties, of the section of TEXT at OFFSET.
+The section is the innermost heading at or above the row of OFFSET;
+a heading is a line whose stars carry `yeah-journal-heading', the tag
+the renderer puts on the headings it draws, so a bullet the person
+typed opens nothing.  The body is the text under that heading up to
+the next heading that is not deeper.  The rule that separates one
+turn from the next and every heading line are chrome and stay out.
+A block that opens no heading -- a quiet one-line event -- is its own
+body, and the dot that marks the line stays behind."
+  (let* ((plain (yeah-journal--plain text))
+         (starts (yeah-journal--row-starts plain))
+         (index (yeah-journal--row-at starts offset))
+         (level (get-text-property (aref starts index)
+                                   'yeah-journal-heading text)))
+    (while (and (not level) (> index 0))
+      (setq index (1- index)
+            level (get-text-property (aref starts index)
+                                     'yeah-journal-heading text)))
+    (if (not level)
+        (string-remove-prefix "· " plain)
+      (let ((end (1+ index)))
+        (while (and (< end (length starts))
+                    (let ((other (get-text-property (aref starts end)
+                                                    'yeah-journal-heading
+                                                    text)))
+                      (or (not other) (> other level))))
+          (setq end (1+ end)))
+        (substring plain
+                   (aref starts (1+ index))
+                   (if (< end (length starts))
+                       (1- (aref starts end))
+                     (length plain)))))))
+
+(defun yeah-journal-copy-at-point ()
+  "Copy the body of the journal section at point.
+The section is the innermost heading at or above point: a message, a
+call, the whole of an activity, a quiet line.  The body is the text
+under that heading up to the next heading that is not deeper -- the
+words the person said, the words the run answered, the arguments and
+the result of a call.  The heading line, the markers and every text
+property stay behind: the words reach the kill ring as they were
+recorded, ready to paste.  Outside every block, or on a section
+without a body, the command says so and copies nothing."
+  (interactive)
+  (let* ((entry (yeah-journal--block-entry-at-point))
+         (body (and entry
+                    (string-trim
+                     (yeah-journal--block-body
+                      (car entry)
+                      (- (point) (marker-position (nth 1 entry))))
+                     "\n"))))
+    (cond
+     ((not entry) (user-error "No Yeah block at point"))
+     ((string-blank-p body) (user-error "The block at point carries no body"))
+     (t (kill-new body)
+        (message "Yeah: copied the body of the block (%d characters)"
+                 (length body))))))
+
 (transient-define-prefix yeah-journal-menu ()
   "Transient menu for a Yeah journal."
   [["Session"]
@@ -1181,6 +1285,7 @@ children toggle."
     (define-key map (kbd "g") #'yeah-journal-refresh)
     (define-key map (kbd "q") #'yeah-journal-bury)
     (define-key map (kbd "v") #'yeah-journal-toggle-view)
+    (define-key map (kbd "w") #'yeah-journal-copy-at-point)
     (define-key map (kbd "n") #'yeah-journal-goto-next)
     (define-key map (kbd "p") #'yeah-journal-goto-previous)
     (define-key map (kbd "TAB") #'yeah-journal-toggle-fold)

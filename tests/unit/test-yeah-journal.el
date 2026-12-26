@@ -289,6 +289,120 @@ runs on a dead session."
           (should-not yeah-journal--spinner-timer))
       (yeah-journal-close journal))))
 
+;;;; Copying the body of a section (wave i260)
+
+(defmacro yeah-journal-test--with-copy (view &rest body)
+  "Run BODY in a journal of VIEW that starts with an empty kill ring."
+  (declare (indent 1))
+  `(let* ((journal (yeah-journal-open (yeah-journal-test--driver)
+                                      ,view "*Yeah copy*"))
+          (kill-ring nil)
+          (kill-ring-yank-pointer nil)
+          (inhibit-message t))
+     (unwind-protect
+         (with-current-buffer (yeah-journal-buffer journal)
+           ,@body)
+       (yeah-journal-close journal))))
+
+(defun yeah-journal-test--copy-at (spot)
+  "Put point after SPOT in the current journal and copy its section.
+Return what reached the kill ring."
+  (goto-char (point-min))
+  (search-forward spot)
+  (yeah-journal-copy-at-point)
+  (car kill-ring))
+
+(ert-deftest yeah-journal-copy-at-point-copies-the-words-of-a-later-message ()
+  "A message of the person that follows an earlier turn begins with
+the rule that separates the turns and then with its heading: both
+are chrome.  The words alone reach the kill ring."
+  (yeah-journal-test--with-copy
+      (yeah-ui-view (list (list :type "user-message" :id 1 :payload "first")
+                          (list :type "assistant-message" :id 2
+                                :payload "an answer")
+                          (list :type "user-message" :id 3
+                                :payload "second message")))
+    (should (equal "second message"
+                   (yeah-journal-test--copy-at "second message")))))
+
+(ert-deftest yeah-journal-copy-at-point-keeps-a-bullet-shaped-like-a-heading ()
+  "The person writes Markdown, and a message may begin with a bullet
+whose shape is the shape of a heading.  A heading is a line the
+renderer tagged; the bullet is body and stays in the copy."
+  (yeah-journal-test--with-copy
+      (yeah-ui-view (list (list :type "user-message" :id 1
+                                :payload "* buy milk\n* walk the dog")))
+    (should (equal "* buy milk\n* walk the dog"
+                   (yeah-journal-test--copy-at "walk the dog")))))
+
+(ert-deftest yeah-journal-copy-at-point-copies-prose-as-it-was-recorded ()
+  "The chat view types the prose of an answer.  The copy keeps the
+words as they were recorded and none of the type."
+  (let ((answer "- one\n- two\n\nsee **this**."))
+    (yeah-journal-test--with-copy
+        (yeah-ui-view (list (list :type "user-message" :id 1 :payload "a list?")
+                            (list :type "assistant-message" :id 2
+                                  :payload answer)))
+      (should (equal answer (yeah-journal-test--copy-at "see"))))))
+
+(ert-deftest yeah-journal-copy-at-point-copies-the-call-under-point ()
+  "Point on a call of an activity copies the arguments and the result
+of that call alone; point on the activity copies everything under
+it, and the approval that follows is a block of its own."
+  (yeah-journal-test--with-copy (yeah-journal-test--view)
+    (let ((call (yeah-journal-test--copy-at "Arguments")))
+      (should (string-prefix-p "   Arguments: (\"/tmp/example\")" call))
+      (should (equal "   ok" (car (last (split-string call "\n"))))))
+    (let ((whole (yeah-journal-test--copy-at "Activity")))
+      (should (string-match-p "Arguments:" whole))
+      (should (string-match-p "read" whole))
+      (should-not (string-match-p "Approval" whole)))
+    (should (equal "read  Approved\n   Resource: /tmp/example"
+                   (yeah-journal-test--copy-at "Resource")))))
+
+(ert-deftest yeah-journal-copy-at-point-copies-a-quiet-line-without-its-dot ()
+  "A quiet one-line event opens no heading: the line is its own body,
+and the dot that marks it stays behind."
+  (yeah-journal-test--with-copy
+      (yeah-ui-view (list (list :type "turn-start" :id 1)))
+    (should (equal "turn started"
+                   (yeah-journal-test--copy-at "turn started")))))
+
+(ert-deftest yeah-journal-copy-at-point-refuses-what-has-no-body ()
+  "Outside every block, and on a section without a body, the command
+says so and copies nothing."
+  (yeah-journal-test--with-copy
+      (yeah-ui-view (list (list :type "user-message" :id 1 :payload "")
+                          (list :type "assistant-message" :id 2
+                                :payload "the answer")))
+    (goto-char (point-min))
+    (should-error (yeah-journal-copy-at-point) :type 'user-error)
+    (should-not kill-ring)
+    ;; an empty message is a heading without a body
+    (should-error (yeah-journal-test--copy-at "User") :type 'user-error)
+    (should-not kill-ring)
+    (should (equal "the answer"
+                   (yeah-journal-test--copy-at "the answer")))))
+
+(ert-deftest yeah-journal-copy-at-point-rides-on-w ()
+  "The key is the key of Magit: `w' copies the value of the section at
+point.  The composer spends the same letter on withdrawing a prompt;
+the two surfaces never share a keymap."
+  (should (commandp #'yeah-journal-copy-at-point))
+  (should (eq (lookup-key yeah-journal-mode-map (kbd "w"))
+              #'yeah-journal-copy-at-point)))
+
+(ert-deftest yeah-journal-tags-the-headings-it-draws ()
+  "The stars the renderer draws carry the level of their heading; a
+star the person typed carries no tag."
+  (let ((heading (yeah-journal--heading-line 1 'default 'user "User"))
+        (call (yeah-journal--render-tool
+               (list :tool "read" :state "done" :result "ok")))
+        (bullet (yeah-journal--prose "* not a heading")))
+    (should (equal 1 (get-text-property 0 'yeah-journal-heading heading)))
+    (should (equal 2 (get-text-property 0 'yeah-journal-heading call)))
+    (should-not (get-text-property 0 'yeah-journal-heading bullet))))
+
 (provide 'test-yeah-journal)
 
 (ert-deftest yeah-journal-display-result-elides-past-its-bound ()
