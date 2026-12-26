@@ -1,0 +1,22 @@
+{
+  "id": "wave-i254",
+  "title": "the stylus slide answers the pressed thing, and the composer's Send answers the pen",
+  "intent": "A tap reaches this port on more than one road: the finger arrives as a synthesized mouse-1 on the release, the stylus as real mouse-3 events (the walk of 2026-12-21), and a press that slides between press and release arrives as a drag-mouse-* that neither the clean bindings nor the kernel ever bound. The phone walk of 2026-12-26 tapped Send and Close in the header line and nothing happened; the same walk shape explains the finger that answers only sometimes (a release that drifts off the stage misses the keymap lookup at its own position). The mobile payload carries the fix since 791b9326 (guarded drag road in yeah-touch--close-keymap); this wave carries the same road into the kernel: yeah-faces-pressable binds [drag-mouse-1] and [drag-mouse-3] whose release fires only when it stayed on the stage (the keymap property still there), and the composer's Send keymap binds mouse-3 and the header-line drags whose release fires only when it stayed in the header line. The press and the double stay unbound: a swipe that begins on a button must not grant what the person only meant to scroll past (the walk of 2026-12-23), and a second tap must not answer the next question of the queue by accident.",
+  "touches": [
+    "lib/yeah-faces.el",
+    "lib/yeah-compose.el",
+    "tests/unit/test-yeah-faces.el",
+    "tests/unit/test-yeah-compose.el"
+  ],
+  "checks": [
+    "./scripts/dev parens",
+    "./scripts/dev ert tests/unit/test-yeah-faces.el tests/unit/test-yeah-compose.el",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: the drag road may fire a swipe that began on a button and scroll-granted a question. The press stays unbound and the drag answers only a release that stayed -- on the stage itself (the keymap property at the release position) for pressable, in the header line for the composer -- so a scroll that left runs nothing; the control proves the guard declines a drag whose release left. The second objection: a fast double tap fires the button twice. The double events stay unbound -- an accidental second answer on a queue of waiting questions must not happen; a deliberate second tap is a deliberate second answer. The third objection: this duplicates the mobile guard. It is the same road in its own surface: the kernel carries no yeah-touch.el, and pressable's guard reads the stage by its keymap property where the mobile guard reads the header-line area -- one idea, two honest predicates, each falsifiable in its own file.",
+  "allocated_by": "wave-next",
+  "made_by": "codex agent (Paseo, /root) in worktree fix/stylus-press-drag, 2026-12-26",
+  "note": "The negative control bites: the new tests fail on the pre-wave module (the pressable keymap answers no drag, and the composer keymap answers no mouse-3 or drag). The mobile side of the same walk landed as yeah-mobile 005e30d1 / 791b9326; the payload picks this kernel wave up through the next sync-kernel run."
+}
