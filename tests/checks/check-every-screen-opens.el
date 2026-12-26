@@ -66,7 +66,13 @@
 (defvar yeah-walk--blocked 0)
 (defvar yeah-walk--twin-exempt
   '((yeah-journal-menu-bar . "the menu pops by event; its items are walked")
-    (yeah-journal-menu . "the menu pops by event; its items are walked"))
+    (yeah-journal-menu . "the menu pops by event; its items are walked")
+    ;; The drag of the Send button answers by event, and only when the
+    ;; drag stayed in the header line; the press it answers is walked
+    ;; as `yeah-compose-send'.  Wave i254 named the command; the walk
+    ;; of 2026-12-26 names it here.
+    (yeah-compose--send-drag
+     . "the drag sends by event; the press it answers is walked as yeah-compose-send"))
   "The interactive names that are not screens, with the reason each.")
 
 (defvar yeah-walk--journal-buffer nil)
