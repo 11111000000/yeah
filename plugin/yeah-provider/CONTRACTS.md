@@ -55,3 +55,14 @@ agent reads instead.
   `npx tsc --noEmit`.
 - The kernel side of the contracts is pinned by the elisp suite
   (`tests/unit/test-yeah-acp-client-id.el` and friends).
+
+## The model of a session (wave i265)
+
+- The plugin never intercepts a model change: the request goes to the
+  kernel, and the kernel decides (`server/catalog.ts`).  Since wave
+  i265 a refused change — a model no session may run on, an unknown
+  option id, a value of the wrong kind — arrives with a
+  `config_option_update` that names the model the session really runs
+  on, before the error.  A client that shows the person's word renders
+  that update instead of keeping the refused name; the selector of the
+  person converges to the truth even when the error is swallowed.

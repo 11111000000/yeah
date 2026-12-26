@@ -1,0 +1,30 @@
+{
+  "id": "i265",
+  "allocated_by": "wave-next",
+  "title": "a refused model names the truth: the refusal of session/set_config_option rides the update that names the model the session really runs on",
+  "intent": "The report of 2026-12-26: a client that asked for a model that no session may run on kept the wrong name on its screen -- gptel showed the model that actually runs, and yeah did not.  The kernel refused the model honestly (the contract of the plugin says so and the archived wire check proved the refusal), but the refusal alone tells the client only that its word was not taken; nothing on the wire named the model the session really runs on, so an optimistic client kept the lie on the screen.  The wave teaches the refusal to publish the factual options before it signals: session/set_config_option now sends config_option_update with the model the session really runs on, for the unknown model, the unknown option and the value of the wrong kind alike, and then refuses as before.  The session of cfc613de investigated the report on 2026-12-26 and stopped mid-reading; this wave is its answer.",
+  "touches": [
+    "lib/yeah-acp.el",
+    "tests/checks/check-a-refused-model-names-the-truth.el",
+    "tests/checks/MANIFEST",
+    "spec.json",
+    "plugin/yeah-provider/CONTRACTS.md",
+    "waves/wave-i265.json"
+  ],
+  "checks": [
+    "./scripts/dev parens",
+    "./scripts/dev check tests/checks/check-a-refused-model-names-the-truth.el",
+    "./scripts/dev ert tests/unit/test-yeah-acp.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast --limit 900",
+    "./scripts/dev map"
+  ],
+  "claims": [
+    "a-refused-model-names-the-truth"
+  ],
+  "commitment": [],
+  "objection": "The first objection: the fix belongs to the client, not to the kernel -- a compliant client shows what config_option_update names.  The answer: the report is against the behaviour a person sees, and the person sees the optimistic client; the kernel holds the truth and the wire is the kernel's to publish it on, so the honest refusal carries its own correction.  The second objection: a new claim grows the active count while the budget stands at 80 and the tree carries 82 -- the freeze choice is the owner's and is named in the wave and in the report of the release; the alternative (extending the archived wire claim) keeps the truth unproven by the gate, and an unproven fix is the false success the house refuses.",
+  "refuted_by": "a refused session/set_config_option that arrives without config_option_update naming the factual model, or an update that names a model the session does not run on, or a refusal that reads as success",
+  "note": "Measurements (2026-12-26, the tree of this wave).  Recorded with the merge of this wave.",
+  "made_by": "codex"
+}

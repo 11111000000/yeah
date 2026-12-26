@@ -3320,6 +3320,32 @@
       "waiver": null
     },
     {
+      "id": "a-refused-model-names-the-truth",
+      "text": "A configuration option that the kernel refuses is refused with the truth on the same wire: after `session/set_config_option' refuses an unknown model, an unknown option or a value of the wrong kind, the kernel sends `config_option_update' that names the model the session really runs on, and the refusal stays a refusal -- no silent success, no stale name left in the client.",
+      "scope": [
+        "lib/yeah-acp.el",
+        "tests/checks/check-a-refused-model-names-the-truth.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-refused-model-names-the-truth.el"
+        }
+      ],
+      "falsifier": "a refused session/set_config_option that arrives without a config_option_update naming the factual model of the session, or an update that names a model other than the one the session runs on, or a refusal that the wire answers as if the change had been taken",
+      "register": "fact",
+      "control": "sed -i '/defun yeah-acp--refuse-config-option/,/defun yeah-acp-session-set-config-option/s/(yeah-acp--send-update/(ignore/' lib/yeah-acp.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
+    },
+    {
       "id": "the-mcp-servers-of-a-session-reach-the-model",
       "text": "The MCP servers of a session reach the model: the servers a client names in `session/new' are connected, their tools become the tools of the runs of that session, the model finds one of them and calls it, and the call of the model reaches the server with the environment the client named.",
       "scope": [

@@ -354,6 +354,23 @@ of objects does not serialize and the wire of ACP carries an array."
                         (mapcar (lambda (name) (list :value name :name name))
                                 (yeah-model-names)))))
 
+(defun yeah-acp--refuse-config-option (state reason)
+  "Publish the factual options of STATE, then refuse with REASON.
+The refusal alone tells the client that its word was not taken; the
+update tells it what stands instead.  The report of 2026-12-26: a
+client that asked for a model that no session may run on kept the
+wrong name on its screen, because nothing on the wire named the model
+the session really runs on -- gptel showed the actual model, and yeah
+did not.  The update is the road of the truth, and the refusal stays
+a refusal: no silent success, no stale name left in the client."
+  (yeah-acp--send-update
+   (plist-get state :id)
+   (list :sessionUpdate "config_option_update"
+         :configOptions (yeah-acp--config-options
+                         (yeah-acp--session-model state) state))
+   (yeah-acp--output-for state))
+  (signal 'user-error (list reason)))
+
 (defun yeah-acp--workspace-trust-option (state)
   "Return the workspace-trust option of session STATE."
   (list :id yeah-acp--workspace-option-id
@@ -2212,7 +2229,10 @@ session is bound around the call of the transport, so the next run of the
 session goes to that model.  The workspace-trust option is the separate
 Build toggle: on means one answer covers later work in this directory;
 off means Build asks per call.  A model that no session may run on is
-refused: the catalog of the kernel names the models that can really run.
+refused: the catalog of the kernel names the models that can really run,
+and the refusal rides the update that names the model the session really
+runs on -- a client that showed the word of the person would keep the
+wrong name on the screen otherwise.
 
 The answer carries every option of the session with its new value, as ACP
 says, and the journal of the session names the model it was left in."
@@ -2221,26 +2241,28 @@ says, and the journal of the session names the model it was left in."
          (value (plist-get request :value)))
     (unless (stringp session-id)
       (signal 'user-error (list "session/set_config_option needs sessionId")))
-    (unless (member config-id
-                    (list yeah-acp--model-option-id
-                          yeah-acp--workspace-option-id))
-      (signal 'user-error
-              (list (format "session/set_config_option: unknown option %S"
-                            config-id))))
     (let* ((state (yeah-acp--session-state session-id t))
            (session (plist-get state :session)))
+      (unless (member config-id
+                      (list yeah-acp--model-option-id
+                            yeah-acp--workspace-option-id))
+        (yeah-acp--refuse-config-option
+         state
+         (format "session/set_config_option: unknown option %S" config-id)))
       (if (equal config-id yeah-acp--workspace-option-id)
           (progn
             (unless (memq value '(:true :false))
-              (signal 'user-error
-                      (list (format "session/set_config_option: %S is not a boolean"
-                                    value))))
+              (yeah-acp--refuse-config-option
+               state
+               (format "session/set_config_option: %S is not a boolean"
+                       value)))
             (plist-put state :workspace-trust (eq value :true))
             (yeah-events-write session "session-workspace-trust"
                                :enabled (eq value :true)))
         (unless (yeah-model-known-p value)
-          (signal 'user-error
-                  (list (format "session/set_config_option: unknown model %S" value))))
+          (yeah-acp--refuse-config-option
+           state
+           (format "session/set_config_option: unknown model %S" value)))
         (plist-put state :model value)
         (yeah-events-write session "session-model" :model value))
       (list :configOptions (yeah-acp--config-options
