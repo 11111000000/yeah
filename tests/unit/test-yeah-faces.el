@@ -402,6 +402,38 @@ session list and the sidebar."
                              (cdr (assq 'variable-pitch face-remapping-alist)))))
           (and (buffer-live-p buffer) (kill-buffer buffer)))))))
 
+(ert-deftest yeah-faces-press-keymap-is-the-one-road ()
+  "The road of a pressed thing answers the keyboard, the finger, the
+stylus and the guarded drag, and nothing else: a double or a press
+that only began on the thing must not run what a scroll passed."
+  (let* ((ran nil)
+         (map (yeah-faces-press-keymap (lambda () (push 'ran ran)))))
+    (dolist (key (list "\r" [mouse-1] [mouse-3]))
+      (should (lookup-key map key))
+      (funcall (lookup-key map key))
+      (should (equal '(ran) ran))
+      (setq ran nil))
+    ;; the drag stays: it runs
+    (cl-letf (((symbol-function 'yeah-faces--drag-stayed)
+               (lambda (_event _map) t)))
+      (funcall (lookup-key map [drag-mouse-1])
+               (list 'drag-mouse-1 (list (selected-window) (point-min))))
+      (should (equal '(ran) ran)))
+    ;; the drag leaves: nothing runs
+    (setq ran nil)
+    (cl-letf (((symbol-function 'yeah-faces--drag-stayed)
+               (lambda (_event _map) nil)))
+      (funcall (lookup-key map [drag-mouse-3])
+               (list 'drag-mouse-3 (list (selected-window) (point-min))))
+      (should-not ran))
+    (should-not (lookup-key map [double-mouse-1]))
+    (should-not (lookup-key map [down-mouse-1]))
+    ;; the stage of a pressed thing is built on the same road
+    (let ((stage (yeah-faces-pressable "Go" (lambda () (push 'go ran)))))
+      (dolist (key (list "\r" [mouse-1] [mouse-3] [drag-mouse-1]
+                         [drag-mouse-3]))
+        (should (lookup-key (get-text-property 4 'keymap stage) key))))))
+
 (provide 'test-yeah-faces)
 ;;; test-yeah-faces.el ends here
 

@@ -1,0 +1,26 @@
+{
+  "id": "i261",
+  "allocated_by": "wave-next",
+  "title": "an address of the conversation opens: the words carry their roads, and the audit carries none",
+  "intent": "A conversation about work is full of addresses -- the page that documents the error, the repository, the log of a run -- and until now an address in the journal was a word to retype.  In the chat view an address in the words of the person or of Yeah is a button: RET on it, or a click on one, opens it with `browse-url'; the address wears the face of a Yeah button, so a thing that opens looks like it opens.  The attempt this wave finishes (the ux polish another agent left in the worktree on 2026-12-26) took everything after the scheme up to the next space: `https://example.org/x).' would open with the bracket and the dot.  `yeah-journal--address' cuts what closes a sentence, and a closing parenthesis the address did not open; a parenthesis the address opened -- a wiki title -- stays.  The journal view is the audit of what was recorded and draws no button; `yeah-journal-links' nil draws none anywhere; an answer that changes is drawn again, and the address it dropped leaves with its button.  An address is a thing a person presses, and the kernel has one road for a pressed thing (`yeah-faces-pressable': RET, the finger as `mouse-1', the stylus as `mouse-3', the drag guarded): the road is lifted into `yeah-faces-press-keymap', the stage of `yeah-faces-pressable' is built on it, and the address of the conversation wears it -- the stylus of a phone can press a link, a swipe that only began on it opens nothing, and there is no second keymap of the same press.",
+  "touches": [
+    "lib/yeah-journal.el",
+    "lib/yeah-faces.el",
+    "tests/unit/test-yeah-journal.el",
+    "tests/unit/test-yeah-faces.el",
+    "waves/wave-i261.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-journal.el tests/unit/test-yeah-faces.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev parens",
+    "./scripts/dev gate-fast --limit 900",
+    "./scripts/dev map"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: a button in a buffer that shows the words of the model is a road the person did not open.  The answer: the road opens only by the person's own RET or click, the way a link in *Help* does; nothing is fetched and nothing runs on its own, and the journal view carries no button at all.  The second objection: RET was the key that opens the block through its driver, and a button steals it.  The answer: on an address RET opens the address -- that is what a button means in Emacs -- and everywhere else in the block RET keeps opening the block; the tests pin the button to the address and plain text to the bracket after it.  The third objection: a check that cannot fail is a comment.  The answer: two mutants were run -- an address that is never cut fails 5 of the 6 tests of the wave, and a journal that buttonizes every block whatever the view and the switch say fails exactly the two that stand for the switch and the audit.  The fourth objection: a text button already answers RET and the click; a keymap of its own is a second road.  The answer: exactly -- which is why the road is one: `yeah-faces-press-keymap' is what the pressed thing of the kernel always answered, and the link takes it instead of the map of a text button, which never knew the stylus.",
+  "refuted_by": "RET on `https://example.org/x).' opens an address that ends in a bracket or a dot, or the journal view draws a button, or `yeah-journal-links' nil still draws one, or an updated answer keeps the button of the address it dropped, or the stylus cannot press an address, or a swipe that began on an address opens it",
+  "note": "Measurements (2026-12-26, the tree of this wave).  ./scripts/dev ert tests/unit/test-yeah-journal.el: 40 of 40 green (34 before the wave, 6 new).  The controls: the uncut address fails 5 of 6 (tests/unit/test-yeah-journal.el:461 and :429 among them); buttonizing every block fails exactly the switch (:519) and the audit view (:502).  ./scripts/dev byte-compile-all: exit 0.  checkdoc-file on lib/yeah-journal.el: clean.  The pixel check, the gate and the map are recorded with the merge of the branch.  The one road (added before the merge): ./scripts/dev ert tests/unit/test-yeah-faces.el answers 28 of 28 and tests/unit/test-yeah-journal.el 45 of 45.  The control, at the source: the guard of the drag taken out of `yeah-faces-press-keymap' fails exactly three tests -- the road itself (tests/unit/test-yeah-faces.el:405), the guarded drag of a pressed thing (:122) and the stylus of an address (tests/unit/test-yeah-journal.el:476); the file was restored and its hash compared (7c3dee61667fd9a3, equal).",
+  "made_by": "codex"
+}

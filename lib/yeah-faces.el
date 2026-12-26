@@ -224,6 +224,38 @@ click)."
          (posn-point end)
          (eq (get-char-property (posn-point end) 'keymap) map))))
 
+(defun yeah-faces-press-keymap (command)
+  "Return the keymap of a thing a person presses to run COMMAND.
+The thing answers RET, `mouse-1' and `mouse-3': the finger of a phone
+arrives as `mouse-1' and the stylus as `mouse-3' (the walk of
+2026-12-24), and the keyboard keeps its road.  The drag answers too,
+guarded: a stylus tap slides between press and release, and the port
+delivers the slide as a drag the clean bindings never saw (the walk
+of 2026-12-26) -- a drag fires only when its release stayed on the
+thing, so a swipe that began on it and left it runs nothing.  The
+press and the double stay unbound: a swipe must not run what the
+person only meant to scroll past (the walk of 2026-12-23), and a
+second tap must not answer the next question of the queue by
+accident.
+
+This is the one road of a pressed thing in a buffer: a word that is
+made pressable takes this keymap -- `yeah-faces-pressable' pads a
+label into a stage with it, and the journal puts it on an address of
+the conversation -- and the keymap is what the guarded drag reads
+back on the release.  A second keymap of the same events would be a
+second behaviour of the same press."
+  (let* ((map (make-sparse-keymap))
+         (drag (lambda (event)
+                 (interactive "e")
+                 (when (yeah-faces--drag-stayed event map)
+                   (funcall command)))))
+    (define-key map "\r" command)
+    (define-key map [mouse-1] command)
+    (define-key map [mouse-3] command)
+    (define-key map [drag-mouse-1] drag)
+    (define-key map [drag-mouse-3] drag)
+    map))
+
 (defun yeah-faces-pressable (label command &optional face &rest properties)
   "Return LABEL as one thing a person presses, running COMMAND.
 The thing answers RET, `mouse-1' and `mouse-3': the finger of a phone
@@ -247,20 +279,13 @@ PROPERTIES are more text properties of the thing, and they are placed
 on the whole row, so a command may find its own subject where the
 press landed.
 
-This is the one road of a pressed thing in a buffer: the answers of a
-question, the rows of the ledger of the grants and the rows of the
-queue of the questions all go through it.  A second keymap of the
-same events would be a second behaviour of the same press."
-  (let* ((map (make-sparse-keymap))
-         (drag (lambda (event)
-                 (interactive "e")
-                 (when (yeah-faces--drag-stayed event map)
-                   (funcall command)))))
-    (define-key map "\r" command)
-    (define-key map [mouse-1] command)
-    (define-key map [mouse-3] command)
-    (define-key map [drag-mouse-1] drag)
-    (define-key map [drag-mouse-3] drag)
+This is one face of the one road of a pressed thing in a buffer --
+`yeah-faces-press-keymap', which an address of a conversation wears
+too: the answers of a question, the rows of the ledger of the grants,
+the rows of the queue of the questions and the links of the words all
+go through it.  A second keymap of the same events would be a second
+behaviour of the same press."
+  (let* ((map (yeah-faces-press-keymap command)))
     (apply #'propertize
            (concat "    " label "    ")
            'face (or face 'yeah-faces-press)

@@ -290,5 +290,45 @@ text alone -- and the suite proves it by not mocking the provider."
                                        (yeah-mode-line-journal
                                         yeah-mode-line-test--view))))))
 
+;;;; How far below the reading place the transcript goes (wave i262)
+
+(ert-deftest yeah-mode-line-journal-takes-its-arguments-by-place ()
+  "The arguments are positional and a new one rides last.  The arity
+is the contract, pinned: an argument inserted in the middle -- the
+defect the first attempt at this wave carried -- cannot pass unseen."
+  (should (equal '(1 . 7) (func-arity 'yeah-mode-line-journal))))
+
+(ert-deftest yeah-mode-line-below-names-the-lines-under-the-reading-place ()
+  "A positive count is a word: an arrow where the display can be
+trusted to draw one, the count in words elsewhere, and never an
+arrow on the Android build.  Zero and nil name nothing, and the line
+is the line of before."
+  (cl-letf (((symbol-function 'char-displayable-p) (lambda (_glyph) t))
+            ((symbol-function 'yeah-faces--android-build-p) (lambda () nil)))
+    (let ((plain '("running" "model-with-a-long-name" "1.7M in / 527K out")))
+      (should (equal (append '("running" "↓ 12") (cdr plain))
+                     (yeah-mode-line-test--words
+                      (yeah-mode-line-journal yeah-mode-line-test--view
+                                              nil nil nil nil nil 12))))
+      (cl-letf (((symbol-function 'yeah-faces--android-build-p)
+                 (lambda () t)))
+        (should (equal (append '("running" "12 below") (cdr plain))
+                       (yeah-mode-line-test--words
+                        (yeah-mode-line-journal yeah-mode-line-test--view
+                                                nil nil nil nil nil 12)))))
+      (dolist (none (list nil 0 -3))
+        (should (equal plain
+                       (yeah-mode-line-test--words
+                        (yeah-mode-line-journal yeah-mode-line-test--view
+                                                nil nil nil nil nil none))))))
+    ;; With a width the word composes into the NANO line: the pulse
+    ;; first, the count beside the state, the metrics at the edge.
+    (let ((line (yeah-mode-line-test--line
+                 (yeah-mode-line-journal yeah-mode-line-test--view
+                                         nil nil nil nil 80 12))))
+      (should (= 80 (string-width line)))
+      (should (string-match-p "↓ 12" line))
+      (should (string-suffix-p "1.7M in / 527K out" line)))))
+
 (provide 'test-yeah-mode-line)
 ;;; test-yeah-mode-line.el ends here

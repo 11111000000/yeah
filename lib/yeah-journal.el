@@ -63,6 +63,16 @@ The journal view stays raw: it is the audit of what was recorded."
   :type 'boolean
   :group 'yeah-journal)
 
+(defcustom yeah-journal-links t
+  "Make the web addresses of a conversation open in a browser.
+In the chat view an address in the words of the person or of Yeah is
+a button: RET on it, or a click on one, opens it with `browse-url'.
+The journal view keeps the audit as it was recorded and draws no
+button.  The address wears the face of a Yeah button, so a thing that
+opens looks like it opens."
+  :type 'boolean
+  :group 'yeah-journal)
+
 (defcustom yeah-journal-tool-result-max-chars 65536
   "Maximum characters of one tool result the journal block displays.
 A result past the bound is shown as its head and its tail with a note
@@ -96,6 +106,9 @@ word of the state blinks until the question is answered.")
 
 (defvar-local yeah-journal--spinner-timer nil
   "The timer that moves the live indicator, or nil.")
+
+(defvar-local yeah-journal--below-cached nil
+  "The last answer of `yeah-journal--below-count', as ((TICK . PLACE) . LINES).")
 
 (defvar-local yeah-journal--spinner-frame 0
   "The index of the current live-indicator frame.")
@@ -168,6 +181,9 @@ the text keeps the stars the outline needs.  MACHINE marks the
 heading as part of the machinery of the run."
   (let ((stars (make-string level ?*)))
     (put-text-property 0 (length stars) 'face face stars)
+    ;; The tag says this line opens a heading the journal drew: a
+    ;; bullet the person typed opens nothing, whatever its shape.
+    (put-text-property 0 (length stars) 'yeah-journal-heading level stars)
     (when machine
       (put-text-property 0 (length stars) 'yeah-journal-machine t stars))
     (let ((marker (yeah-presentation-marker kind level)))
@@ -582,7 +598,7 @@ old header printed as columns rides in the tooltip of the title."
          (model (or (plist-get session :model) ""))
          (width (or width yeah-journal--default-header-width))
          (view-name (symbol-name (yeah-journal--view-level)))
-         (full-hints "a ask · s steer · c stop · v view · ? menu")
+         (full-hints "a ask · s steer · c stop · v view · w copy · ? menu")
          (short-hints "? menu")
          (brand (propertize "Yeah" 'face 'mode-line-emphasis))
          (view-part (propertize view-name 'face 'mode-line-emphasis))
@@ -650,10 +666,58 @@ heading itself stays visible, and a message body is never touched."
         ;; step past the heading so the search cannot rematch it
         (goto-char (line-end-position))))))
 
-(defun yeah-journal--replace-block (journal id text &optional fontify fold)
+(defconst yeah-journal--url-regexp
+  "\\(https?://[^[:space:]<>\"[:cntrl:]]+\\)"
+  "The shape of a web address in the words of a conversation.
+The address runs to the next space, angle bracket, quote or control
+character; the punctuation that closes a sentence is cut from it by
+`yeah-journal--address'.")
+
+(defun yeah-journal--address (candidate)
+  "Return the address inside CANDIDATE, or nil when none is left.
+CANDIDATE is what the shape of an address matched.  The punctuation
+that closes a sentence ends the address instead of joining it: a
+dot, a comma, a quote.  A closing parenthesis leaves too when the
+address opened none.  Nil when nothing but the scheme is left: a
+scheme without a host opens nothing."
+  (let ((address (replace-regexp-in-string
+                  "[.,;:!?\"'’”]+\\'" "" candidate)))
+    (while (and (string-suffix-p ")" address)
+                (> (cl-count ?\) address) (cl-count ?\( address)))
+      (setq address (substring address 0 (1- (length address)))))
+    (when (string-match-p "\\`https?://[[:alnum:]\[]" address) address)))
+
+(defun yeah-journal--buttonize-links (start end)
+  "Make the web addresses between START and END things a person presses.
+RET on an address, a click on one, the finger and the stylus of a
+phone all open it with `browse-url', through the one road of a
+pressed thing (`yeah-faces-press-keymap'); a swipe that only began on
+the address opens nothing.  The address wears the face of a Yeah
+button and the words stay what they were; the punctuation that
+closes a sentence is not part of the address and stays plain."
+  (save-excursion
+    (goto-char start)
+    (while (re-search-forward yeah-journal--url-regexp end t)
+      (let* ((begin (match-beginning 1))
+             (address (yeah-journal--address
+                       (match-string-no-properties 1))))
+        (when address
+          (let ((finish (+ begin (length address)))
+                (map (yeah-faces-press-keymap
+                      (lambda () (browse-url address)))))
+            (add-face-text-property begin finish 'yeah-faces-button 'append)
+            (make-text-button
+             begin finish
+             'mouse-face 'highlight
+             'help-echo address
+             'keymap map)))
+        (goto-char (match-end 0))))))
+
+(defun yeah-journal--replace-block (journal id text &optional fontify fold buttonize)
   "Replace the block ID in JOURNAL with TEXT.
 FONTIFY runs the optional Markdown fontification over the new text;
-FOLD hides the body of the machinery heading that begins it."
+FOLD hides the body of the machinery heading that begins it;
+BUTTONIZE makes the web addresses of the new text buttons."
   (let ((buffer (yeah-journal-buffer journal)))
     ;; The journal of record is the file on the disk; a display buffer
     ;; the person closed takes no paint and answers no signal (the
@@ -677,6 +741,8 @@ FOLD hides the body of the machinery heading that begins it."
                 ;; The adapter painted last; a heading this journal
                 ;; typed keeps its own height.
                 (yeah-presentation-typography-settle-region start (point)))
+              (when buttonize
+                (yeah-journal--buttonize-links start (point)))
               (when fold
                 (yeah-journal--fold-machinery start (point)))
               (set-marker start-marker start)
@@ -692,10 +758,11 @@ FOLD hides the body of the machinery heading that begins it."
     (yeah-journal--restore-window-state buffer state nil)
     journal))))
 
-(defun yeah-journal--append-block (journal id text &optional fontify fold)
+(defun yeah-journal--append-block (journal id text &optional fontify fold buttonize)
   "Append TEXT as block ID in JOURNAL.
 FONTIFY runs the optional Markdown fontification over the new text;
-FOLD hides the body of the machinery heading that begins it."
+FOLD hides the body of the machinery heading that begins it;
+BUTTONIZE makes the web addresses of the new text buttons."
   (let ((buffer (yeah-journal-buffer journal)))
     (if (not (buffer-live-p buffer))
         journal
@@ -714,6 +781,8 @@ FOLD hides the body of the machinery heading that begins it."
             ;; The adapter painted last; a heading this journal
             ;; typed keeps its own height.
             (yeah-presentation-typography-settle-region start (point)))
+          (when buttonize
+            (yeah-journal--buttonize-links start (point)))
           (when fold
             (yeah-journal--fold-machinery start (point)))
           (let ((start-marker (copy-marker start))
@@ -753,11 +822,18 @@ report of 2026-12-22 04:41)."
                                                  :reasoning :nudge
                                                  :compaction :pruning
                                                  :spawn :child-end
-                                                 :input-withdrawn)))))
+                                                 :input-withdrawn))))
+                         ;; The words of a conversation carry its
+                         ;; addresses; the audit keeps them as text.
+                         (buttonize (and yeah-journal-links
+                                         view-chat
+                                         (memq kind '(:user :assistant)))))
                     (if (and entry (not (equal (car entry) text)))
-                        (yeah-journal--replace-block journal id text fontify fold)
+                        (yeah-journal--replace-block
+                         journal id text fontify fold buttonize)
                       (unless entry
-                        (yeah-journal--append-block journal id text fontify fold))))))
+                        (yeah-journal--append-block
+                         journal id text fontify fold buttonize))))))
       (cl-loop for block in blocks
                for index from 0
                do (apply-block block index)))
@@ -829,14 +905,41 @@ report of 2026-12-22 04:41)."
                 (1+ yeah-journal--spinner-frame))
          (force-mode-line-update))))))
 
+(defun yeah-journal--below-count ()
+  "Return the lines of the transcript below the reading place.
+The reading place is the point of the journal, the place the follow
+of a new output reads.  Nil when it stands at the end of the
+transcript, where the journal follows the output on its own.  The
+count is taken once per change of the buffer and of the place: the
+mode line asks on every redisplay and on every tick of the live
+indicator, and a long journal must not be walked that often.  The
+count is the lines that begin after the line of the reading place;
+the empty line a trailing newline opens is no line to read and is
+not counted."
+  (let ((place (cons (buffer-chars-modified-tick) (point)))
+        (end (point-max)))
+    (when (and (> end (point-min))
+               (eq ?\n (char-before end)))
+      (setq end (1- end)))
+    (unless (and yeah-journal--below-cached
+                 (equal (car yeah-journal--below-cached) place))
+      (setq yeah-journal--below-cached
+            (cons place (when (> end (point))
+                          (- (line-number-at-pos end)
+                             (line-number-at-pos (point)))))))
+    (let ((lines (cdr yeah-journal--below-cached)))
+      (and lines (> lines 0) lines))))
+
 (defun yeah-journal--mode-line ()
   "Return the mode-line format of this journal buffer.
 The pulse of the run: the live indicator and its elapsed time while
-the run is alive, then the state, the model and the human usage."
+the run is alive, then the state, the model and the human usage; and
+how far below the reading place the transcript goes on."
   (let ((journal yeah-journal--current))
     (if journal
         (yeah-mode-line-journal
          (yeah-journal-view journal)
+         ;; the live indicator, while the run is alive
          (when yeah-journal--spinner-timer
            (yeah-journal--spinner-glyph))
          (when (and yeah-journal--spinner-timer
@@ -847,7 +950,11 @@ the run is alive, then the state, the model and the human usage."
          ;; The width composes the line: the metrics stand at the right
          ;; edge while the person keeps the NANO composition on.
          (when yeah-presentation-mode-line
-           (yeah-journal--header-width)))
+           (yeah-journal--header-width))
+         ;; The arguments are positional: a new one rides last, and
+         ;; `yeah-mode-line-journal' says what each place means.
+         (when yeah-presentation-below
+           (yeah-journal--below-count)))
       (yeah-mode-line-plain "journal"))))
 
 (defun yeah-journal--spinner-stop (journal)
@@ -1153,6 +1260,107 @@ children toggle."
   (interactive)
   (yeah-journal--call-driver (yeah-journal--current) :open nil))
 
+(defun yeah-journal--block-entry-at-point ()
+  "Return the entry of the rendered block around point, or nil.
+An entry is (TEXT START END): the text the projection rendered and
+the markers of its span.  The spans do not overlap, and where two
+meet -- the end of one block on the first character of the next --
+the block that begins there wins: the cursor stands on its line.
+Nil when point is outside every block, on the title line of the
+session for example."
+  (let ((found nil)
+        (latest nil))
+    (when yeah-journal--current
+      (maphash (lambda (_id entry)
+                 (let ((start (marker-position (nth 1 entry)))
+                       (end (marker-position (nth 2 entry))))
+                   (when (and start end
+                              (<= start (point)) (<= (point) end)
+                              (or (null latest) (< latest start)))
+                     (setq latest start
+                           found entry))))
+               (yeah-journal-blocks yeah-journal--current)))
+    found))
+
+(defun yeah-journal--row-starts (text)
+  "Return the offsets of the first characters of the rows of TEXT."
+  (let ((starts (list 0))
+        (pos 0))
+    (while (setq pos (string-search "\n" text pos))
+      (push (1+ pos) starts)
+      (setq pos (1+ pos)))
+    (vconcat (nreverse starts))))
+
+(defun yeah-journal--row-at (starts offset)
+  "Return the index of the row at OFFSET.
+STARTS are the offsets of the first characters of the rows of one
+text; OFFSET counts the characters before it.  An OFFSET past the
+text reads as its last row."
+  (let ((index 0))
+    (while (and (< (1+ index) (length starts))
+                (>= offset (aref starts (1+ index))))
+      (setq index (1+ index)))
+    index))
+
+(defun yeah-journal--block-body (text offset)
+  "Return the body, without properties, of the section of TEXT at OFFSET.
+The section is the innermost heading at or above the row of OFFSET;
+a heading is a line whose stars carry `yeah-journal-heading', the tag
+the renderer puts on the headings it draws, so a bullet the person
+typed opens nothing.  The body is the text under that heading up to
+the next heading that is not deeper.  The rule that separates one
+turn from the next and every heading line are chrome and stay out.
+A block that opens no heading -- a quiet one-line event -- is its own
+body, and the dot that marks the line stays behind."
+  (let* ((plain (yeah-journal--plain text))
+         (starts (yeah-journal--row-starts plain))
+         (index (yeah-journal--row-at starts offset))
+         (level (get-text-property (aref starts index)
+                                   'yeah-journal-heading text)))
+    (while (and (not level) (> index 0))
+      (setq index (1- index)
+            level (get-text-property (aref starts index)
+                                     'yeah-journal-heading text)))
+    (if (not level)
+        (string-remove-prefix "· " plain)
+      (let ((end (1+ index)))
+        (while (and (< end (length starts))
+                    (let ((other (get-text-property (aref starts end)
+                                                    'yeah-journal-heading
+                                                    text)))
+                      (or (not other) (> other level))))
+          (setq end (1+ end)))
+        (substring plain
+                   (aref starts (1+ index))
+                   (if (< end (length starts))
+                       (1- (aref starts end))
+                     (length plain)))))))
+
+(defun yeah-journal-copy-at-point ()
+  "Copy the body of the journal section at point.
+The section is the innermost heading at or above point: a message, a
+call, the whole of an activity, a quiet line.  The body is the text
+under that heading up to the next heading that is not deeper -- the
+words the person said, the words the run answered, the arguments and
+the result of a call.  The heading line, the markers and every text
+property stay behind: the words reach the kill ring as they were
+recorded, ready to paste.  Outside every block, or on a section
+without a body, the command says so and copies nothing."
+  (interactive)
+  (let* ((entry (yeah-journal--block-entry-at-point))
+         (body (and entry
+                    (string-trim
+                     (yeah-journal--block-body
+                      (car entry)
+                      (- (point) (marker-position (nth 1 entry))))
+                     "\n"))))
+    (cond
+     ((not entry) (user-error "No Yeah block at point"))
+     ((string-blank-p body) (user-error "The block at point carries no body"))
+     (t (kill-new body)
+        (message "Yeah: copied the body of the block (%d characters)"
+                 (length body))))))
+
 (transient-define-prefix yeah-journal-menu ()
   "Transient menu for a Yeah journal."
   [["Session"]
@@ -1163,6 +1371,7 @@ children toggle."
   [["View"]
    ("Next" yeah-journal-goto-next :transient t)
    ("Previous" yeah-journal-goto-previous :transient t)
+   ("w" "Copy body" yeah-journal-copy-at-point :transient t)
    ("Refresh" yeah-journal-refresh :transient t)
    ("Toggle view" yeah-journal-toggle-view :transient t)
    ("Export" yeah-journal-export :transient t)]
@@ -1181,6 +1390,7 @@ children toggle."
     (define-key map (kbd "g") #'yeah-journal-refresh)
     (define-key map (kbd "q") #'yeah-journal-bury)
     (define-key map (kbd "v") #'yeah-journal-toggle-view)
+    (define-key map (kbd "w") #'yeah-journal-copy-at-point)
     (define-key map (kbd "n") #'yeah-journal-goto-next)
     (define-key map (kbd "p") #'yeah-journal-goto-previous)
     (define-key map (kbd "TAB") #'yeah-journal-toggle-fold)
@@ -1200,6 +1410,7 @@ children toggle."
     "-"
     ["Next block" yeah-journal-goto-next]
     ["Previous block" yeah-journal-goto-previous]
+    ["Copy body of block" yeah-journal-copy-at-point]
     ["Refresh" yeah-journal-refresh]
     ["Toggle chat/journal view" yeah-journal-toggle-view]
     ["Export" yeah-journal-export]

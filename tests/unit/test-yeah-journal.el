@@ -289,6 +289,443 @@ runs on a dead session."
           (should-not yeah-journal--spinner-timer))
       (yeah-journal-close journal))))
 
+;;;; Copying the body of a section (wave i260)
+
+(defmacro yeah-journal-test--with-copy (view &rest body)
+  "Run BODY in a journal of VIEW that starts with an empty kill ring."
+  (declare (indent 1))
+  `(let* ((journal (yeah-journal-open (yeah-journal-test--driver)
+                                      ,view "*Yeah copy*"))
+          (kill-ring nil)
+          (kill-ring-yank-pointer nil)
+          (inhibit-message t))
+     (unwind-protect
+         (with-current-buffer (yeah-journal-buffer journal)
+           ,@body)
+       (yeah-journal-close journal))))
+
+(defun yeah-journal-test--copy-at (spot)
+  "Put point after SPOT in the current journal and copy its section.
+Return what reached the kill ring."
+  (goto-char (point-min))
+  (search-forward spot)
+  (yeah-journal-copy-at-point)
+  (car kill-ring))
+
+(ert-deftest yeah-journal-copy-at-point-copies-the-words-of-a-later-message ()
+  "A message of the person that follows an earlier turn begins with
+the rule that separates the turns and then with its heading: both
+are chrome.  The words alone reach the kill ring."
+  (yeah-journal-test--with-copy
+      (yeah-ui-view (list (list :type "user-message" :id 1 :payload "first")
+                          (list :type "assistant-message" :id 2
+                                :payload "an answer")
+                          (list :type "user-message" :id 3
+                                :payload "second message")))
+    (should (equal "second message"
+                   (yeah-journal-test--copy-at "second message")))))
+
+(ert-deftest yeah-journal-copy-at-point-keeps-a-bullet-shaped-like-a-heading ()
+  "The person writes Markdown, and a message may begin with a bullet
+whose shape is the shape of a heading.  A heading is a line the
+renderer tagged; the bullet is body and stays in the copy."
+  (yeah-journal-test--with-copy
+      (yeah-ui-view (list (list :type "user-message" :id 1
+                                :payload "* buy milk\n* walk the dog")))
+    (should (equal "* buy milk\n* walk the dog"
+                   (yeah-journal-test--copy-at "walk the dog")))))
+
+(ert-deftest yeah-journal-copy-at-point-copies-prose-as-it-was-recorded ()
+  "The chat view types the prose of an answer.  The copy keeps the
+words as they were recorded and none of the type."
+  (let ((answer "- one\n- two\n\nsee **this**."))
+    (yeah-journal-test--with-copy
+        (yeah-ui-view (list (list :type "user-message" :id 1 :payload "a list?")
+                            (list :type "assistant-message" :id 2
+                                  :payload answer)))
+      (should (equal answer (yeah-journal-test--copy-at "see"))))))
+
+(ert-deftest yeah-journal-copy-at-point-copies-the-call-under-point ()
+  "Point on a call of an activity copies the arguments and the result
+of that call alone; point on the activity copies everything under
+it, and the approval that follows is a block of its own."
+  (yeah-journal-test--with-copy (yeah-journal-test--view)
+    (let ((call (yeah-journal-test--copy-at "Arguments")))
+      (should (string-prefix-p "   Arguments: (\"/tmp/example\")" call))
+      (should (equal "   ok" (car (last (split-string call "\n"))))))
+    (let ((whole (yeah-journal-test--copy-at "Activity")))
+      (should (string-match-p "Arguments:" whole))
+      (should (string-match-p "read" whole))
+      (should-not (string-match-p "Approval" whole)))
+    (should (equal "read  Approved\n   Resource: /tmp/example"
+                   (yeah-journal-test--copy-at "Resource")))))
+
+(ert-deftest yeah-journal-copy-at-point-copies-a-quiet-line-without-its-dot ()
+  "A quiet one-line event opens no heading: the line is its own body,
+and the dot that marks it stays behind."
+  (yeah-journal-test--with-copy
+      (yeah-ui-view (list (list :type "turn-start" :id 1)))
+    (should (equal "turn started"
+                   (yeah-journal-test--copy-at "turn started")))))
+
+(ert-deftest yeah-journal-copy-at-point-refuses-what-has-no-body ()
+  "Outside every block, and on a section without a body, the command
+says so and copies nothing."
+  (yeah-journal-test--with-copy
+      (yeah-ui-view (list (list :type "user-message" :id 1 :payload "")
+                          (list :type "assistant-message" :id 2
+                                :payload "the answer")))
+    (goto-char (point-min))
+    (should-error (yeah-journal-copy-at-point) :type 'user-error)
+    (should-not kill-ring)
+    ;; an empty message is a heading without a body
+    (should-error (yeah-journal-test--copy-at "User") :type 'user-error)
+    (should-not kill-ring)
+    (should (equal "the answer"
+                   (yeah-journal-test--copy-at "the answer")))))
+
+(ert-deftest yeah-journal-copy-at-point-rides-on-w ()
+  "The key is the key of Magit: `w' copies the value of the section at
+point.  The composer spends the same letter on withdrawing a prompt;
+the two surfaces never share a keymap."
+  (should (commandp #'yeah-journal-copy-at-point))
+  (should (eq (lookup-key yeah-journal-mode-map (kbd "w"))
+              #'yeah-journal-copy-at-point)))
+
+(ert-deftest yeah-journal-tags-the-headings-it-draws ()
+  "The stars the renderer draws carry the level of their heading; a
+star the person typed carries no tag."
+  (let ((heading (yeah-journal--heading-line 1 'default 'user "User"))
+        (call (yeah-journal--render-tool
+               (list :tool "read" :state "done" :result "ok")))
+        (bullet (yeah-journal--prose "* not a heading")))
+    (should (equal 1 (get-text-property 0 'yeah-journal-heading heading)))
+    (should (equal 2 (get-text-property 0 'yeah-journal-heading call)))
+    (should-not (get-text-property 0 'yeah-journal-heading bullet))))
+
+;;;; The addresses of a conversation (wave i261)
+
+(defmacro yeah-journal-test--with-links (opened view &rest body)
+  "Run BODY in a journal of VIEW; `browse-url' records into OPENED."
+  (declare (indent 2))
+  `(let* ((,opened nil)
+          (journal (yeah-journal-open (yeah-journal-test--driver)
+                                      ,view "*Yeah links*"))
+          (inhibit-message t))
+     (cl-letf (((symbol-function 'browse-url)
+                (lambda (url &rest _)
+                  (push url ,opened))))
+       (unwind-protect
+           (with-current-buffer (yeah-journal-buffer journal)
+             ,@body)
+         (yeah-journal-close journal)))))
+
+(defun yeah-journal-test--press-at (address key &optional leaves)
+  "Press KEY on ADDRESS in the current journal, the way a person does.
+The press goes through the keymap the address wears; a drag that
+LEAVES the address is pressed when LEAVES is non-nil."
+  (goto-char (point-min))
+  (search-forward address)
+  (let* ((position (if leaves (point-min) (1- (point))))
+         (map (get-text-property (1- (point)) 'keymap))
+         (binding (lookup-key map key))
+         (drag (and (vectorp key)
+                    (string-prefix-p "drag-"
+                                     (symbol-name (aref key 0))))))
+    (should binding)
+    (if drag
+        ;; a drag arrives with the event of its release; the position is
+        ;; built by hand, because a buffer no window shows has no
+        ;; position on the screen
+        (funcall binding (list (aref key 0) (list (selected-window) position)))
+      (funcall binding))))
+
+(ert-deftest yeah-journal-address-drops-what-closes-the-sentence ()
+  "The punctuation that closes a sentence ends an address; a closing
+parenthesis stays while the address opened one; a scheme without a
+host is no address."
+  (dolist (case '(("https://example.org/x)." . "https://example.org/x")
+                 ("https://example.org/a," . "https://example.org/a")
+                 ("https://example.org/p\'." . "https://example.org/p")
+                 ("https://example.org/d?q=1&e=2." . "https://example.org/d?q=1&e=2")
+                 ("https://en.wikipedia.org/wiki/Foo_(bar)" . "https://en.wikipedia.org/wiki/Foo_(bar)")
+                 ("https://en.wikipedia.org/wiki/Foo_(bar)." . "https://en.wikipedia.org/wiki/Foo_(bar)")
+                 ("https://example.org" . "https://example.org")))
+    (should (equal (cdr case) (yeah-journal--address (car case)))))
+  (dolist (none '("https://." "https://" "https://,)"))
+    (should-not (yeah-journal--address none))))
+
+(ert-deftest yeah-journal-an-address-of-the-conversation-opens ()
+  "RET on an address of a message opens it with `browse-url'.  The
+address wears the face of a button, so a thing that opens looks like
+it opens."
+  (let (opened)
+    (yeah-journal-test--with-links opened
+        (yeah-ui-view (list (list :type "user-message" :id 1
+                                  :payload "read https://example.org/doc")))
+      (should (equal (list "https://example.org/doc")
+                     (progn (yeah-journal-test--press-at
+                             "https://example.org/doc" "\r")
+                            opened)))
+      (goto-char (point-min))
+      (search-forward "https://example.org/doc")
+      (should (button-at (1- (point))))
+      (should (memq 'yeah-faces-button
+                    (ensure-list (get-text-property (1- (point)) 'face)))))))
+
+(ert-deftest yeah-journal-an-address-answers-the-finger-and-the-stylus ()
+  "The address wears the one road of a pressed thing: the finger of a
+phone arrives as `mouse-1', the stylus as `mouse-3', and a drag
+answers only when its release stayed on the address -- a swipe that
+began on it and left it opens nothing."
+  (let (opened)
+    (yeah-journal-test--with-links opened
+        (yeah-ui-view (list (list :type "assistant-message" :id 1
+                                  :payload "see https://example.org/doc")))
+      (yeah-journal-test--press-at "https://example.org/doc" [mouse-1])
+      (yeah-journal-test--press-at "https://example.org/doc" [mouse-3])
+      (yeah-journal-test--press-at "https://example.org/doc" [drag-mouse-1])
+      (yeah-journal-test--press-at "https://example.org/doc" [drag-mouse-3] t)
+      (should (equal (make-list 3 "https://example.org/doc") opened)))))
+
+(ert-deftest yeah-journal-the-punctuation-after-an-address-stays-plain ()
+  "An address ends where the sentence closes: the bracket and the
+dot that follow it are words, not roads.  A parenthesis the address
+opened is part of it."
+  (let (opened)
+    (yeah-journal-test--with-links opened
+        (yeah-ui-view (list (list :type "user-message" :id 1 :payload "links?")
+                            (list :type "assistant-message" :id 2
+                                  :payload "see https://example.org/x). and https://en.wikipedia.org/wiki/Foo_(bar) now.")))
+      (goto-char (point-min))
+      (search-forward "https://example.org/x")
+      (should-not (button-at (point)))
+      (should (equal "https://example.org/x"
+                     (progn (yeah-journal-test--press-at
+                             "https://example.org/x" "\r")
+                            (car opened))))
+      (goto-char (point-min))
+      (search-forward "wiki/Foo_(bar)")
+      (let ((button (button-at (1- (point)))))
+        (should button)
+        (should (equal "https://en.wikipedia.org/wiki/Foo_(bar)"
+                       (buffer-substring-no-properties
+                        (button-start button) (button-end button))))))))
+
+(ert-deftest yeah-journal-the-addresses-follow-the-answer ()
+  "An answer that changes is drawn again: the address it dropped is
+gone with its button, and the address it gained opens."
+  (let (opened)
+    (yeah-journal-test--with-links opened
+        (yeah-ui-view (list (list :type "user-message" :id 1 :payload "links?")
+                            (list :type "assistant-message" :id 2
+                                  :payload "old https://example.org/first")))
+      (yeah-journal-update
+       journal
+       (yeah-ui-view (list (list :type "user-message" :id 1 :payload "links?")
+                           (list :type "assistant-message" :id 2
+                                 :payload "new https://example.org/second"))))
+      (yeah-journal--flush-pending journal)
+      (should-not (string-match-p "example.org/first" (buffer-string)))
+      (should (equal (list "https://example.org/second")
+                     (progn (yeah-journal-test--press-at
+                             "https://example.org/second" "\r")
+                            opened))))))
+
+(ert-deftest yeah-journal-the-journal-view-keeps-addresses-as-text ()
+  "The journal view is the audit of what was recorded: an address
+there is a word and opens nothing.  The chat view draws the button
+again when the person returns to it."
+  (let (opened)
+    (yeah-journal-test--with-links opened
+        (yeah-ui-view (list (list :type "assistant-message" :id 1
+                                  :payload "see https://example.org/doc")))
+      (yeah-journal-toggle-view)
+      (goto-char (point-min))
+      (search-forward "https://example.org/doc")
+      (should-not (button-at (1- (point))))
+      (should-not (button-at (point)))
+      (yeah-journal-toggle-view)
+      (yeah-journal-test--press-at "https://example.org/doc" "\r")
+      (should (equal (list "https://example.org/doc") opened)))))
+
+(ert-deftest yeah-journal-links-off-draws-no-button ()
+  "A person who wants no road in the conversation sets
+`yeah-journal-links' to nil: the words stay and nothing opens."
+  (let ((yeah-journal-links nil)
+        opened)
+    (yeah-journal-test--with-links opened
+        (yeah-ui-view (list (list :type "assistant-message" :id 1
+                                  :payload "see https://example.org/doc")))
+      (goto-char (point-min))
+      (search-forward "https://example.org/doc")
+      (should (string-match-p "https://example.org/doc" (buffer-string)))
+      (should-not (button-at (1- (point))))
+      (should-not opened))))
+
+;;;; How far the reading place is from the end (wave i262)
+
+(defun yeah-journal-test--mode-line-text ()
+  "Return the text of the mode line of the current journal, one line.
+The NANO composition answers one string and the plain line answers a
+tree of parts; a check reads the words of either."
+  (let ((parts (yeah-journal--mode-line))
+        (words nil))
+    (while parts
+      (let ((part (pop parts)))
+        (cond
+         ((stringp part)
+          (push (substring-no-properties part) words))
+         ((consp part)
+          (setq parts (append part parts))))))
+    (string-join (nreverse words) "")))
+
+(ert-deftest yeah-journal-mode-line-says-how-far-below-the-reading-place-is ()
+  "Away from the end the mode line counts the lines below the reading
+place; at the end it counts nothing, where the journal follows a new
+output on its own.  A display that cannot be trusted with the arrow
+reads the count in words."
+  (let ((journal (yeah-journal-open
+                  (yeah-journal-test--driver)
+                  (yeah-ui-view (list (list :type "user-message" :id 1 :payload "one")
+                                      (list :type "assistant-message" :id 2
+                                            :payload "two\nthree")
+                                      (list :type "user-message" :id 3 :payload "four")))
+                  "*Yeah below*")))
+    (unwind-protect
+        (cl-letf (((symbol-function 'char-displayable-p)
+                   (lambda (_glyph) nil)))
+          (with-current-buffer (yeah-journal-buffer journal)
+            (goto-char (point-min))
+            (search-forward "one")
+            ;; six lines begin below the line of the reading place: the
+            ;; heading of the answer, its two lines, the rule, the
+            ;; heading of the message and the message
+            (should (equal 6 (yeah-journal--below-count)))
+            (should (string-match-p "6 below"
+                                    (yeah-journal-test--mode-line-text)))
+            (goto-char (point-max))
+            (should-not (yeah-journal--below-count))
+            (should-not (string-match-p "below"
+                                        (yeah-journal-test--mode-line-text)))
+            ;; on the last line, short of its end, nothing stands below
+            (goto-char (1- (point-max)))
+            (should-not (yeah-journal--below-count))))
+      (yeah-journal-close journal))))
+
+(ert-deftest yeah-journal-below-count-is-taken-once-per-change ()
+  "The mode line asks on every redisplay and on every tick of the
+live indicator: the count is taken once per change of the buffer and
+of the place, not once per question."
+  (let* ((walks 0)
+         (journal (yeah-journal-open
+                   (yeah-journal-test--driver)
+                   (yeah-ui-view (list (list :type "user-message" :id 1 :payload "one")
+                                       (list :type "assistant-message" :id 2
+                                             :payload "two")))
+                   "*Yeah below cache*")))
+    (unwind-protect
+        (cl-letf (((symbol-function 'line-number-at-pos)
+                   (lambda (&rest _)
+                     (setq walks (1+ walks))
+                     3)))
+          (with-current-buffer (yeah-journal-buffer journal)
+            (goto-char (point-min))
+            (search-forward "one")
+            (dotimes (_ 5) (yeah-journal--below-count))
+            ;; one walk numbers the place and the end of the transcript
+            (should (= 2 walks))
+            ;; the place moves
+            (goto-char (point-min))
+            (yeah-journal--below-count)
+            (should (= 4 walks))
+            ;; the buffer changes under the same place
+            (let ((inhibit-read-only t))
+              (insert-and-inherit " ")
+              (delete-char -1))
+            (yeah-journal--below-count)
+            (should (= 6 walks))))
+      (yeah-journal-close journal))))
+
+;;;; The surfaces name their keys (wave i263)
+
+(defun yeah-journal-test--menu-commands ()
+  "Return the (KEY . COMMAND) pairs of the menu of the journal."
+  (let (found)
+    (cl-labels ((walk (object)
+                  (cond
+                   ((and (consp object) (consp (cdr object))
+                         (eq (cadr object) 'transient-suffix))
+                    (let ((plist (nth 2 object)))
+                      (push (cons (plist-get plist :key)
+                                  (plist-get plist :command))
+                            found)))
+                   ((listp object) (mapc #'walk object))
+                   ((vectorp object) (mapc #'walk object)))))
+      (walk (get 'yeah-journal-menu 'transient--layout)))
+    (nreverse found)))
+
+(defun yeah-journal-test--header-text (view width)
+  "Return the text of the header of VIEW composed for WIDTH columns."
+  (mapconcat (lambda (part)
+               (if (stringp part) (substring-no-properties part) ""))
+             (yeah-journal--header view width) ""))
+
+(ert-deftest yeah-journal-the-header-and-the-menu-name-the-copy-key ()
+  "A key nobody names is a key nobody presses.  A window wide enough
+for the full hints names `w copy'; a narrow window still folds the
+hints to the menu alone and keeps the menu key.  The menu carries the
+copy under the key of the journal."
+  (let* ((view (yeah-ui-view (list (list :type "user-message" :id 1
+                                             :payload "hi"))))
+         (wide (yeah-journal-test--header-text
+               view 120))
+         (narrow (yeah-journal-test--header-text view 40))
+         (menu (yeah-journal-test--menu-commands)))
+    (should (string-match-p "w copy" wide))
+    (should (string-match-p "a ask" wide))
+    (should (string-match-p "? menu" narrow))
+    (should-not (string-match-p "w copy" narrow))
+    (should (<= (string-width narrow) 40))
+    (should (equal 'yeah-journal-copy-at-point (cdr (assoc "w" menu))))
+    (should (equal (lookup-key yeah-journal-mode-map (kbd "w"))
+                   (cdr (assoc "w" menu))))))
+
+(ert-deftest yeah-presentation-below-switches-the-word-off ()
+  "The word of the lines below answers a presentation toggle, on by
+default.  Off, the mode line is the pulse of before and the count is
+not even taken."
+  (let ((journal (yeah-journal-open
+                  (yeah-journal-test--driver)
+                  (yeah-ui-view (list (list :type "user-message" :id 1 :payload "one")
+                                      (list :type "assistant-message" :id 2
+                                            :payload "two")))
+                  "*Yeah below off*")))
+    (unwind-protect
+        (with-current-buffer (yeah-journal-buffer journal)
+          (should (eq (default-value 'yeah-presentation-below) t))
+          (should (get 'yeah-presentation-below 'custom-type))
+          (goto-char (point-min))
+          (search-forward "one")
+          (cl-letf (((symbol-function 'char-displayable-p)
+                     (lambda (_glyph) nil))
+                    ;; the end of the transcript is asked first, the
+                    ;; reading place second: five lines stand between
+                    ((symbol-function 'line-number-at-pos)
+                     (let ((asked 0))
+                       (lambda (&rest _)
+                         (setq asked (1+ asked))
+                         (if (zerop (% asked 2)) 4 9)))))
+            (let ((yeah-presentation-below nil))
+              (should-not (string-match-p "below"
+                                          (yeah-journal-test--mode-line-text)))
+              (should-not (string-match-p "↓"
+                                          (yeah-journal-test--mode-line-text))))
+            (let ((yeah-presentation-below t))
+              (should (string-match-p "below"
+                                      (yeah-journal-test--mode-line-text))))))
+      (yeah-journal-close journal))))
+
 (provide 'test-yeah-journal)
 
 (ert-deftest yeah-journal-display-result-elides-past-its-bound ()
