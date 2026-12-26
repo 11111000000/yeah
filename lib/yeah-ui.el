@@ -140,6 +140,15 @@ PROJECTION is the projection the block joins."
        (if (equal "handed-off" (plist-get record :state))
            "turn handed off to the next micro-run"
          (format "turn %s" (or (plist-get record :state) "ended"))))
+      ("service-exit"
+       (format "the service stopped (%s)"
+               (or (plist-get record :reason) "no reason given")))
+      ("session-orphaned"
+       (format "the run died mid-run (%s); the sweep marked the journal orphaned"
+               (or (plist-get record :last-type) "unknown")))
+      ("turn-orphaned"
+       (format "turn %s was open when its run died"
+               (or (plist-get record :turn_id) "unknown")))
       ("main-thread-stall"
        (let ((ms (plist-get record :duration_ms)))
          (if (numberp ms)
@@ -379,6 +388,51 @@ PROJECTION and NAME select the ambiguous candidates; INDEX locates RECORD."
                    (gethash key (yeah-ui--projection-legacy-approvals projection)))
              (yeah-ui--projection-legacy-approvals projection))))
 
+(defconst yeah-ui--owed-states '(pending deferred)
+  "The approval states of a question the person still owes.
+A word that ends the run turns every such question into an abandoned
+one: the run that would have carried the answer is gone.")
+
+(defun yeah-ui--abandon-approvals (projection record reason)
+  "Turn every question still owed in PROJECTION into an abandoned one.
+RECORD is the word that ended the run; REASON names why the question
+left the queue.  The block stays in the journal as the record of a
+question nobody answered; the queue forgets it, so the mode line does
+not read a waiting run that is over."
+  (dolist (approval (yeah-ui--projection-approvals projection))
+    (when (memq (plist-get approval :state) yeah-ui--owed-states)
+      (yeah-ui--forget-approval projection approval)
+      ;; plist-put writes in place, a key the block holds or a new one:
+      ;; a setf of an absent key writes the expanded rebinding into the
+      ;; loop variable, and the journal never sees it.
+      (plist-put approval :state 'abandoned)
+      (plist-put approval :reason reason)
+      (plist-put approval :event-id (plist-get record :id))
+      ;; The call the question was about never ran: its answer went
+      ;; with the run that died, and the journal must not show it as
+      ;; still waiting.
+      (when-let* ((tool-id (plist-get approval :tool-call-id))
+                  (call (gethash tool-id
+                                 (yeah-ui--projection-calls-by-id projection)))
+                  ((eq (plist-get call :state) 'awaiting-approval)))
+        (setf (plist-get call :state) 'refused
+              (plist-get call :ok) nil)))))
+
+(defun yeah-ui--settle-run (projection record reason state)
+  "Settle the run of PROJECTION at the end-of-run RECORD.
+A run that still reads as working (running or awaiting-approval) and
+never named its own verdict takes STATE -- the honest word for a run
+that ended without one -- and the questions it still owed become
+abandoned with REASON, and the tools it started but never heard back
+from become unknown -- no result is assigned by guessing.  A verdict
+the run already named is kept."
+  (when (memq (yeah-ui--projection-state projection) '(running awaiting-approval))
+    (setf (yeah-ui--projection-state projection) state))
+  (yeah-ui--abandon-approvals projection record reason)
+  (dolist (call (yeah-ui--projection-calls projection))
+    (when (eq (plist-get call :state) 'running)
+      (setf (plist-get call :state) 'unknown))))
+
 (defun yeah-ui--request-approval (projection record index)
   "Project one permission-request RECORD at INDEX into PROJECTION."
   (let* ((tool-id (yeah-ui--value record :tool_call_id :tool-call-id))
@@ -396,6 +450,7 @@ PROJECTION and NAME select the ambiguous candidates; INDEX locates RECORD."
            :decision-id nil
            :defer-event-id nil
            :deferred-request-id nil
+           :reason nil
            :tool-call-id tool-id
            :legacy-key key
            :correlation (if tool-id 'by-id 'legacy))))
@@ -730,23 +785,31 @@ It also sets STATE."
                               (list :text (plist-get record :payload)
                                     :payload (plist-get record :payload)
                                     :reason (plist-get record :reason))
-                              'unfinished))
+                              'unfinished)
+       (yeah-ui--abandon-approvals projection record
+                                   "the run ended unfinished before the question was answered"))
       ("cancel"
        (yeah-ui--simple-event projection record index :cancel
                               (list :text (plist-get record :payload)
                                     :payload (plist-get record :payload))
-                              'cancelled))
+                              'cancelled)
+       (yeah-ui--abandon-approvals projection record
+                                   "the run was cancelled before the question was answered"))
       ("finish"
        (yeah-ui--simple-event projection record index :finish
                               (list :summary (plist-get record :summary)
                                     :text (plist-get record :summary))
-                              'completed))
+                              'completed)
+       (yeah-ui--abandon-approvals projection record
+                                   "the run finished without answering the question"))
       ("error"
        (let ((reason (plist-get record :payload)))
          (yeah-ui--simple-event projection record index :error
                                 (list :error reason :text reason)
                                 'failed)
-         (setf (yeah-ui--projection-error projection) reason)))
+         (setf (yeah-ui--projection-error projection) reason))
+       (yeah-ui--abandon-approvals projection record
+                                   "the run failed before the question was answered"))
       ("spawn" (yeah-ui--spawn projection record index))
       ("child-end" (yeah-ui--child-end projection record index))
       ("permission-auto"
@@ -776,7 +839,33 @@ It also sets STATE."
        (yeah-ui--close-activity projection))
       ("turn-end"
        (yeah-ui--bookkeeping projection record index)
-       (yeah-ui--close-activity projection))
+       (yeah-ui--close-activity projection)
+       (if (equal "handed-off" (plist-get record :state))
+           ;; The run continues in the next micro-run: nothing is over,
+           ;; and a question the run carries stays owed.
+           (setf (yeah-ui--projection-state projection) 'running)
+         ;; A turn that ends settles the run: a journal that stops here
+         ;; was a run that ended without a closing word, and the next
+         ;; reader must not meet it as a run still working.
+         (yeah-ui--settle-run projection record
+                              "the turn ended without answering the question"
+                              'completed)))
+      ("service-exit"
+       ;; The service named its exit: a run the exit interrupts is
+       ;; dead, and the reader must not meet it as alive.
+       (yeah-ui--bookkeeping projection record index)
+       (yeah-ui--close-activity projection)
+       (yeah-ui--settle-run projection record
+                            "the service ended while the run was working"
+                            'unfinished))
+      ((or "session-orphaned" "turn-orphaned")
+       ;; The sweep of the orphans says a run of this journal died: the
+       ;; word the sweep wrote settles the run it names.
+       (yeah-ui--bookkeeping projection record index)
+       (yeah-ui--close-activity projection)
+       (yeah-ui--settle-run projection record
+                            "the run died and the sweep named it orphaned"
+                            'unfinished))
       ("usage-summary"
        (yeah-ui--bookkeeping projection record index)
        (yeah-ui--close-activity projection))
@@ -828,9 +917,12 @@ are children of :activity blocks and have :id (the tool_call_id when present),
 :metadata, :request-id and :tool-call-id.  Their states are running,
 awaiting-approval, done, failed, refused or unknown.  Approval blocks carry
 :action, :resource, :arguments, :request-id, :decision-id, :effect and :state;
-their states are pending, deferred, approved, refused or unknown.  A deferred
-approval also has :defer-event-id and the wire's :deferred-request-id, and stays
-in :pending-approvals until a final decision.  Compaction,
+their states are pending, deferred, approved, refused, abandoned or unknown.
+A deferred approval also has :defer-event-id and the wire's
+:deferred-request-id, and stays in :pending-approvals until a final decision.
+An abandoned approval also has :reason naming the word that ended its run: a
+run that was cancelled, failed or died without answering leaves its question
+in the journal, out of the queue.  Compaction,
 pruning, steering, nudge, retry, cancel, finish, error, spawn, child-end and
 input-withdrawn have their own kinds.  Unknown or uncorrelatable records become
 explicit :event blocks carrying the original :record and, when applicable,

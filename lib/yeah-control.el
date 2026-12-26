@@ -29,6 +29,7 @@
 (require 'yeah-turn)
 (require 'yeah-events)
 (require 'yeah-input)
+(require 'yeah-session)
 (require 'yeah-tools)
 
 (cl-defstruct (yeah-control (:constructor yeah-control--make))
@@ -153,6 +154,40 @@ which asserts the continuation runs."
           (plist-get frozen :micro-run-depth))
          frozen nil 'no-auto-start)))))
 
+(defconst yeah-control--terminal-words
+  '("turn-end" "cancel" "finish" "error" "unfinished"
+    "service-exit" "session-orphaned" "turn-orphaned")
+  "The record words after which a journal needs no orphan word.
+A journal whose last record names none of these ended in the middle
+of work.")
+
+(defun yeah-control--settle-dead-run (session)
+  "Name the dead run SESSION's journal may be carrying.
+A control is a new owner of the journal.  A journal whose last record
+is not terminal and that went quiet for `yeah-session-orphan-age'
+belongs to a run that died: the same word the service's sweep writes
+lands here, so the projection settles the run and the questions it
+left behind, and the mode line never reads a waiting run nobody is
+running.  A session without a file, a fresh session and a journal
+that carries its verdict are left alone.  Return SESSION."
+  (when-let* ((path (plist-get session :path))
+              ((file-exists-p path))
+              (records (plist-get session :records))
+              ((consp records))
+              (last (car (last records)))
+              (type (plist-get last :type))
+              ((not (member type yeah-control--terminal-words)))
+              (quiet-for (- (float-time)
+                            (float-time
+                             (file-attribute-modification-time
+                              (file-attributes path)))))
+              ((> quiet-for yeah-session-orphan-age)))
+    (yeah-events-write session "session-orphaned"
+                       :last-type type
+                       :last-ts (plist-get last :timestamp)
+                       :reason "the run that wrote this journal died without a terminal record; the control that opened it marks it dead"))
+  session)
+
 (defun yeah-control-new (session &optional transport answerer budget max-nudges frozen tools guidance-fn)
   "Return a controller for SESSION without starting any work.
 TRANSPORT, ANSWERER, BUDGET and MAX-NUDGES are frozen for subsequent inputs.
@@ -163,6 +198,7 @@ the runs of this session and to no other run.  GUIDANCE-FN answers the
 text the runs of the session give the model with their first prompt;
 the control calls it at every start, so the text names the mode that
 holds now."
+  (yeah-control--settle-dead-run session)
   (yeah-control--make
    :session session
    :transport (or transport

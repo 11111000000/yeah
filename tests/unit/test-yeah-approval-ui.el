@@ -433,5 +433,32 @@ on the air of the row answered «No question at point»."
         (when (get-buffer name)
           (kill-buffer (get-buffer name)))))))
 
+(ert-deftest yeah-approval-ui-an-expired-last-question-closes-its-view ()
+  "The last question that expires by its deadline closes the view and
+stops the blink: no window keeps a question nobody can answer, and
+the note of the expiry goes to the echo area."
+  (let ((answers nil))
+    (unwind-protect
+        (progn
+          (yeah-approval-answer-async
+           (list :action "write" :resource "/tmp/last" :arguments nil)
+           (lambda (decision)
+             (push (plist-get decision :effect) answers))
+           0.1)
+          (let ((deadline (+ (float-time) 1.0)))
+            (while (and (> (yeah-approval-ui-count) 0)
+                        (< (float-time) deadline))
+              (accept-process-output nil 0.05)))
+          (should (= 0 (yeah-approval-ui-count)))
+          (should (eq :deny (car answers)))
+          ;; the window of the question is gone and the blink is quiet
+          (should-not (get-buffer "*Yeah Approval*"))
+          (should-not yeah-approval-ui--blink-timer))
+      (setq yeah-approval-ui--current nil)
+      (yeah-approval-ui--blink-stop)
+      (dolist (name '("*Yeah Approvals*" "*Yeah Approval*"))
+        (when (get-buffer name)
+          (kill-buffer (get-buffer name)))))))
+
 (provide 'test-yeah-approval-ui)
 ;;; test-yeah-approval-ui.el ends here
