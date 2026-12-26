@@ -22,7 +22,7 @@
 # strings -- and tests/support/yeah-benchmark-page.mjs holds those
 # functions to what they say, under Node:
 #
-#   1. the page is the frame: six windows, a tab and a Buffers entry
+#   1. the page is the frame: seven windows, a tab and a Buffers entry
 #      for each, the script loaded once;
 #   2. no number of a run is typed into the page by hand: outside the
 #      static picture the page carries no run id, no count of passed
