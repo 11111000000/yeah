@@ -1,12 +1,12 @@
 # ONBOARDING-RELEASE-PLAN-DRAFT — проработка двух продуктовых дыр
 
 > **Статус: черновик для владельца, 2026-12-21.** Это сессия проработки
-> Archived on 2026-12-26 from the branch feat/onboarding-release-cadence: a reading of the tree of 2026-12-21, not of the current kernel.
 > постановки, не волна: номера волн не выделены (`./scripts/dev wave-next`
 > вызывается только при реальной постановке волны), код не написан, gate
 > не запускался. Источник постановки — анализ слепых зон от 2026-12-21.
 > Правило дома действует и здесь: каждое число несёт команду и дату;
 > число без них — память, а память — не свидетельство.
+> Archived on 2026-12-26 from the branch feat/onboarding-release-cadence: a reading of the tree of 2026-12-21, not of the current kernel.
 
 ## 1. Фактура на сегодня
 
