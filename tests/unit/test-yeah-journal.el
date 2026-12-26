@@ -420,11 +420,25 @@ star the person typed carries no tag."
              ,@body)
          (yeah-journal-close journal)))))
 
-(defun yeah-journal-test--open-at (address)
-  "Put point on ADDRESS in the current journal and push its button."
+(defun yeah-journal-test--press-at (address key &optional leaves)
+  "Press KEY on ADDRESS in the current journal, the way a person does.
+The press goes through the keymap the address wears; a drag that
+LEAVES the address is pressed when LEAVES is non-nil."
   (goto-char (point-min))
   (search-forward address)
-  (push-button (1- (point))))
+  (let* ((position (if leaves (point-min) (1- (point))))
+         (map (get-text-property (1- (point)) 'keymap))
+         (binding (lookup-key map key))
+         (drag (and (vectorp key)
+                    (string-prefix-p "drag-"
+                                     (symbol-name (aref key 0))))))
+    (should binding)
+    (if drag
+        ;; a drag arrives with the event of its release; the position is
+        ;; built by hand, because a buffer no window shows has no
+        ;; position on the screen
+        (funcall binding (list (aref key 0) (list (selected-window) position)))
+      (funcall binding))))
 
 (ert-deftest yeah-journal-address-drops-what-closes-the-sentence ()
   "The punctuation that closes a sentence ends an address; a closing
@@ -443,20 +457,36 @@ host is no address."
 
 (ert-deftest yeah-journal-an-address-of-the-conversation-opens ()
   "RET on an address of a message opens it with `browse-url'.  The
-address wears the face of a button and lays the road of the click."
+address wears the face of a button, so a thing that opens looks like
+it opens."
   (let (opened)
     (yeah-journal-test--with-links opened
         (yeah-ui-view (list (list :type "user-message" :id 1
                                   :payload "read https://example.org/doc")))
       (should (equal (list "https://example.org/doc")
-                     (progn (yeah-journal-test--open-at "https://example.org/doc")
+                     (progn (yeah-journal-test--press-at
+                             "https://example.org/doc" "\r")
                             opened)))
       (goto-char (point-min))
       (search-forward "https://example.org/doc")
       (should (button-at (1- (point))))
       (should (memq 'yeah-faces-button
-                    (ensure-list (get-text-property (1- (point)) 'face))))
-      (should (get-text-property (1- (point)) 'follow-link)))))
+                    (ensure-list (get-text-property (1- (point)) 'face)))))))
+
+(ert-deftest yeah-journal-an-address-answers-the-finger-and-the-stylus ()
+  "The address wears the one road of a pressed thing: the finger of a
+phone arrives as `mouse-1', the stylus as `mouse-3', and a drag
+answers only when its release stayed on the address -- a swipe that
+began on it and left it opens nothing."
+  (let (opened)
+    (yeah-journal-test--with-links opened
+        (yeah-ui-view (list (list :type "assistant-message" :id 1
+                                  :payload "see https://example.org/doc")))
+      (yeah-journal-test--press-at "https://example.org/doc" [mouse-1])
+      (yeah-journal-test--press-at "https://example.org/doc" [mouse-3])
+      (yeah-journal-test--press-at "https://example.org/doc" [drag-mouse-1])
+      (yeah-journal-test--press-at "https://example.org/doc" [drag-mouse-3] t)
+      (should (equal (make-list 3 "https://example.org/doc") opened)))))
 
 (ert-deftest yeah-journal-the-punctuation-after-an-address-stays-plain ()
   "An address ends where the sentence closes: the bracket and the
@@ -471,7 +501,9 @@ opened is part of it."
       (search-forward "https://example.org/x")
       (should-not (button-at (point)))
       (should (equal "https://example.org/x"
-                     (progn (push-button (1- (point))) (car opened))))
+                     (progn (yeah-journal-test--press-at
+                             "https://example.org/x" "\r")
+                            (car opened))))
       (goto-char (point-min))
       (search-forward "wiki/Foo_(bar)")
       (let ((button (button-at (1- (point)))))
@@ -496,7 +528,8 @@ gone with its button, and the address it gained opens."
       (yeah-journal--flush-pending journal)
       (should-not (string-match-p "example.org/first" (buffer-string)))
       (should (equal (list "https://example.org/second")
-                     (progn (yeah-journal-test--open-at "https://example.org/second")
+                     (progn (yeah-journal-test--press-at
+                             "https://example.org/second" "\r")
                             opened))))))
 
 (ert-deftest yeah-journal-the-journal-view-keeps-addresses-as-text ()
@@ -513,7 +546,7 @@ again when the person returns to it."
       (should-not (button-at (1- (point))))
       (should-not (button-at (point)))
       (yeah-journal-toggle-view)
-      (yeah-journal-test--open-at "https://example.org/doc")
+      (yeah-journal-test--press-at "https://example.org/doc" "\r")
       (should (equal (list "https://example.org/doc") opened)))))
 
 (ert-deftest yeah-journal-links-off-draws-no-button ()

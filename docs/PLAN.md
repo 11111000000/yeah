@@ -443,6 +443,16 @@ What is genuinely open today, each with its evidence:
     `./scripts/dev check tests/checks/check-every-screen-opens.el` on
     the tree of waves i260–i263 (77 passed, 0 failed, 10 blocked, exit
     3) and with the directory made first (78 passed, 9 failed, exit 1).
+    The chain of the nine, read from the message of the fallback
+    (`Yeah: the service did not start (yeah-client-connect: no service
+    on …/yeah-service-default.sock)`): a case that walks before the
+    service writes the init of the service into the private
+    configuration of the walk (`accounts.el`, `keys.env`,
+    `service-init.el` -- the walk's own log says so), and the service
+    the walk then starts never listens in time; the same `M-x yeah`,
+    run by hand in the conditions of the walk -- the adopted life
+    socket, the empty configuration, the private home -- opens the
+    service screen in 1.2 s.  The repair starts there.
 
 ### 17.2 The decisions of the owner
 

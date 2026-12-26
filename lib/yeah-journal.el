@@ -688,11 +688,13 @@ scheme without a host opens nothing."
     (when (string-match-p "\\`https?://[[:alnum:]\[]" address) address)))
 
 (defun yeah-journal--buttonize-links (start end)
-  "Make the web addresses between START and END buttons.
-RET on an address, or a click on one, opens it with `browse-url'.
-The address wears the face of a Yeah button and the words stay what
-they were; the punctuation that closes a sentence is not part of the
-address and stays plain."
+  "Make the web addresses between START and END things a person presses.
+RET on an address, a click on one, the finger and the stylus of a
+phone all open it with `browse-url', through the one road of a
+pressed thing (`yeah-faces-press-keymap'); a swipe that only began on
+the address opens nothing.  The address wears the face of a Yeah
+button and the words stay what they were; the punctuation that
+closes a sentence is not part of the address and stays plain."
   (save-excursion
     (goto-char start)
     (while (re-search-forward yeah-journal--url-regexp end t)
@@ -700,14 +702,15 @@ address and stays plain."
              (address (yeah-journal--address
                        (match-string-no-properties 1))))
         (when address
-          (let ((finish (+ begin (length address))))
+          (let ((finish (+ begin (length address)))
+                (map (yeah-faces-press-keymap
+                      (lambda () (browse-url address)))))
             (add-face-text-property begin finish 'yeah-faces-button 'append)
             (make-text-button
              begin finish
              'mouse-face 'highlight
              'help-echo address
-             'follow-link t
-             'action (lambda (_button) (browse-url address)))))
+             'keymap map)))
         (goto-char (match-end 0))))))
 
 (defun yeah-journal--replace-block (journal id text &optional fontify fold buttonize)

@@ -230,9 +230,13 @@ enough and in the menu (`?`) always.
 - A heading is a line the renderer tagged, never a line that looks
   like one: a message that begins with a Markdown bullet keeps its
   first line in the copy.
-- In the chat view a web address of a message is a button
-  (`yeah-journal-links`): RET or a click opens it in the browser the
-  person chose.  The journal view draws no button.
+- In the chat view a web address of a message is a thing a person
+  presses (`yeah-journal-links`): RET, a click, the finger and the
+  stylus of a phone open it in the browser the person chose, and a
+  swipe that only began on it opens nothing -- the one road of a
+  pressed thing (`yeah-faces-press-keymap`), which the answers of the
+  approval view and the rows of the ledgers take too.  The journal
+  view presses nothing.
 
 ## Input
 
