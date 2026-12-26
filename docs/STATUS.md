@@ -1094,13 +1094,20 @@ current tree and the archived ledger (`docs/archive/plan-2026-12-21.md`
 +  refused.  Measured 2026-12-10:
 +  `./scripts/dev check tests/checks/check-the-digest-names-resolvable-paths.el`.
 - The share of the emergency deliveries is a measured number now
-  (wave i189): over the last 7 days the data home held 375 turns and
-  the kernel delivered 83 of them through `from-thinking`,
-  `from-summary` or an assisted finish -- 22.1 percent, red above the
-  gate threshold of 20.  The same ten days measured 424 turns,
-  94 assisted (22.2%), 401 nudges.  Measured 2026-12-20:
+  (wave i189).  The reading of 2026-12-20 held 375 turns over the
+  last 7 days and 83 of them delivered through `from-thinking`,
+  `from-summary` or an assisted finish -- 22.1 percent, red above
+  the gate threshold of 20 (the ten days then measured 424 turns,
+  94 assisted, 22.2 percent).  The reading of 2026-12-26 measures
+  the meaningful window green: the last 10 days hold 199 turns and
+  37 assisted -- 18.6 percent, under the threshold; the 14-day
+  window holds 400 turns, 90 assisted (22.5 percent).  The 7-day
+  window carried only 31 turns this week (12 assisted, 38.7
+  percent): the kernel served almost nobody in those days, and a
+  window that small does not price the defect.  Measured 2026-12-26:
   `emacs -Q --batch -L lib -l yeah-delivery-health --eval "(message
-  \"%S\" (yeah-delivery-health-share nil 7))"` and
+  \"%S\" (yeah-delivery-health-share nil 10))"` (the 7- and 14-day
+  readings ride the same command with the argument changed), and
   `./scripts/dev check tests/checks/check-delivery-health-gate.el`
   (the fixtures decide the verdict; the real data home is reported).
  

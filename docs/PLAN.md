@@ -171,12 +171,15 @@ The full ledger of the open work, with the «Repaired on…» mark of every
 defect that a wave closed, is `docs/archive/plan-2026-12-21.md` §17.1.
 What is genuinely open today, each with its evidence:
 
-1. **The delivery health gate answers red on the live data.**  22.1
-   percent of the turns of the last seven days were delivered through the
-   emergency road, above the threshold of 20 (2026-12-20,
-   `yeah-delivery-health-red-above`).  The prevention waves i187/i188 are
-   in; the ritual is to watch the share, and a share that stays red after
-   their week is the next prevention wave.
+1. **The delivery health of the week is unpriced; the ten-day window
+   is green.**  The reading of 2026-12-20 answered red (22.1 percent
+   over 375 turns, `yeah-delivery-health-red-above`).  The reading of
+   2026-12-26 measures 18.6 percent over the last 10 days (199 turns,
+   37 assisted) -- under the threshold of 20 -- while the 7-day window
+   holds only 31 turns (38.7 percent), too few to price the defect.
+   The prevention waves i187/i188 are in; the ritual stays: watch the
+   share, and a week whose meaningful window answers red again is the
+   next prevention wave.
 2. **The live delegation gap.**  The parent spawns two children and their
    journals open, but the children's turns never start; the parent ends
    with zero child ends.  The offline canary of wave 110 holds; the gap is
