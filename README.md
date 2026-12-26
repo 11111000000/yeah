@@ -6,7 +6,7 @@ Emacs instead of beside it: the model is reached through
 Elisp function, and the history of a session is an append-only JSONL journal.
 `buffers > files` · `two emacses, one door` · `asks first` · `append-only` · `100% elisp` · `9.0% self-made`
 
-> **Status: v0.17.0 — a kernel, not a finished product.** The tools work, the
+> **Status: v0.18.0 — a kernel, not a finished product.** The tools work, the
 > wire speaks ACP and MCP, and a live model completes a coding task through
 > the harness. What works and what is still open is written down in
 > [`docs/STATUS.md`](docs/STATUS.md). The machine-checked truth is
