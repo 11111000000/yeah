@@ -933,6 +933,309 @@
   });
 
   /* ---------------------------------------------------------------- *
+   * 9b. The gallery — every picture of the page opens into one
+   * lightbox: full size, zoom, pan, and a flip through every picture
+   * the page holds, on a desktop and on a phone.  A click on a
+   * screenshot or a diagram used to navigate away; now it opens the
+   * lightbox, and the plain links stay for a reader without
+   * JavaScript.
+   * ---------------------------------------------------------------- */
+
+  var LINK_SELECTOR = "a.shot__open, a.diagram__open";
+  var lightbox = null;
+  var lbState = null;
+
+  function lbBuild() {
+    var el = doc.createElement("div");
+    el.className = "lightbox";
+    el.setAttribute("role", "dialog");
+    el.setAttribute("aria-modal", "true");
+    el.setAttribute("aria-label", "The pictures of the page");
+    el.hidden = true;
+    el.innerHTML =
+      '<div class="lightbox__stage"><img class="lightbox__img" alt="" draggable="false"></div>' +
+      '<button type="button" class="lightbox__nav lightbox__nav--prev" data-lb="prev" aria-label="Previous picture">&#x2039;</button>' +
+      '<button type="button" class="lightbox__nav lightbox__nav--next" data-lb="next" aria-label="Next picture">&#x203a;</button>' +
+      '<button type="button" class="lightbox__close" data-lb="close" aria-label="Close the gallery">&#xd7;</button>' +
+      '<div class="lightbox__bar">' +
+      '<span class="lightbox__name">*Pictures*</span>' +
+      '<span class="lightbox__count"></span>' +
+      '<span class="lightbox__caption"></span>' +
+      '<span class="lightbox__zoom"></span>' +
+      '<span class="lightbox__tools">' +
+      '<button type="button" class="lightbox__btn" data-lb="zoom-out" aria-label="Zoom out">&#x2212;</button>' +
+      '<button type="button" class="lightbox__btn" data-lb="zoom-reset" aria-label="Fit the picture">fit</button>' +
+      '<button type="button" class="lightbox__btn" data-lb="zoom-in" aria-label="Zoom in">+</button>' +
+      "</span></div>";
+    body.appendChild(el);
+    return el;
+  }
+
+  function lbEntries() {
+    /* the pictures the page is showing right now: the theme hides one
+     * variant of every diagram, and a hidden picture is not in the
+     * gallery the reader sees */
+    return $$(LINK_SELECTOR).filter(function (link) {
+      var img = link.querySelector("img");
+      return img && img.clientWidth > 0 && img.clientHeight > 0;
+    }).map(function (link) {
+      var img = link.querySelector("img");
+      var figure = link.closest("figure");
+      var caption = figure && figure.querySelector("figcaption");
+      return {
+        link: link,
+        src: link.getAttribute("href"),
+        alt: img ? img.alt : "",
+        caption: caption ? caption.textContent.trim() : (img ? img.alt : "")
+      };
+    });
+  }
+
+  function lbZoomLabel() {
+    return lbState.scale === 1 ? "fit" : "\u00d7" + (Math.round(lbState.scale * 100) / 100);
+  }
+
+  function lbApply() {
+    var img = $(".lightbox__img", lightbox);
+    img.style.transform = "translate(" + lbState.x + "px, " + lbState.y + "px) scale(" + lbState.scale + ")";
+    $(".lightbox__zoom", lightbox).textContent = lbZoomLabel();
+    $(".lightbox__count", lightbox).textContent = (lbState.index + 1) + " of " + lbState.entries.length;
+    $(".lightbox__caption", lightbox).textContent = lbState.entries[lbState.index].caption || "";
+    $(".lightbox__nav--prev", lightbox).disabled = lbState.index === 0;
+    $(".lightbox__nav--next", lightbox).disabled = lbState.index === lbState.entries.length - 1;
+  }
+
+  function lbClampPan() {
+    /* the picture may drift while the window turns; pull it back so a
+     * zoomed picture never leaves the stage empty on one side */
+    var img = $(".lightbox__img", lightbox);
+    var limitX = Math.max(0, (img.clientWidth * (lbState.scale - 1)) / 2 + 40);
+    var limitY = Math.max(0, (img.clientHeight * (lbState.scale - 1)) / 2 + 40);
+    lbState.x = clamp(lbState.x, -limitX, limitX);
+    lbState.y = clamp(lbState.y, -limitY, limitY);
+  }
+
+  function lbZoomAt(px, py, factor) {
+    var next = clamp(lbState.scale * factor, 1, 8);
+    if (next === lbState.scale) { return; }
+    var k = next / lbState.scale;
+    lbState.x = (lbState.x - px) * k + px;
+    lbState.y = (lbState.y - py) * k + py;
+    lbState.scale = next;
+    if (lbState.scale === 1) { lbState.x = 0; lbState.y = 0; }
+    else { lbClampPan(); }
+    lbApply();
+  }
+
+  function lbShow(index) {
+    var entry = lbState.entries[index];
+    var img = $(".lightbox__img", lightbox);
+    lbState.index = index;
+    lbState.scale = 1;
+    lbState.x = 0;
+    lbState.y = 0;
+    img.removeAttribute("src");
+    img.src = entry.src;
+    img.alt = entry.alt || "";
+    lbApply();
+    say("Picture " + (index + 1) + " of " + lbState.entries.length);
+  }
+
+  function lbMove(step) {
+    var next = lbState.index + step;
+    if (next < 0 || next >= lbState.entries.length) { return; }
+    lbShow(next);
+  }
+
+  function lbOpen(entries, index) {
+    if (!lightbox) { lightbox = lbBuild(); }
+    lbState = { entries: entries, index: index, scale: 1, x: 0, y: 0, focus: doc.activeElement };
+    lightbox.hidden = false;
+    body.style.overflow = "hidden";
+    lbShow(index);
+    var close = $("[data-lb='close']", lightbox);
+    if (close) { close.focus(); }
+    say("The gallery opens; Esc closes, arrows flip, the wheel zooms");
+  }
+
+  function lbClose() {
+    if (!lightbox) { return; }
+    lightbox.hidden = true;
+    body.style.overflow = "";
+    var back = lbState && lbState.focus;
+    lbState = null;
+    if (back && typeof back.focus === "function") { back.focus(); }
+    var img = $(".lightbox__img", lightbox);
+    if (img) { img.removeAttribute("src"); }
+  }
+
+  /* the click on a picture of the page: the lightbox opens instead of
+   * the browser navigating to the file */
+  doc.addEventListener("click", function (event) {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) { return; }
+    var link = event.target.closest ? event.target.closest(LINK_SELECTOR) : null;
+    if (!link) { return; }
+    var entries = lbEntries();
+    if (!entries.length) { return; }
+    var index = entries.findIndex(function (entry) { return entry.link === link; });
+    if (index < 0) { return; }
+    event.preventDefault();
+    lbOpen(entries, index);
+  });
+
+  /* buttons and keys of the lightbox itself; capture, so the keys of
+   * the frame (C-s, M-x) wait while a picture is open */
+  doc.addEventListener("keydown", function (event) {
+    if (!lbState) { return; }
+    var handled = true;
+    switch (event.key) {
+      case "Escape": lbClose(); break;
+      case "ArrowLeft": case "p": lbMove(-1); break;
+      case "ArrowRight": case "n": lbMove(1); break;
+      case "Home": lbShow(0); break;
+      case "End": lbShow(lbState.entries.length - 1); break;
+      case "+": case "=": lbZoomAt(0, 0, 1.3); break;
+      case "-": lbZoomAt(0, 0, 1 / 1.3); break;
+      case "0": case "f": lbState.scale = 1; lbState.x = 0; lbState.y = 0; lbApply(); break;
+      case "Tab": {
+        var focusables = $$("button:not([disabled])", lightbox);
+        if (focusables.length) {
+          var at = focusables.indexOf(doc.activeElement);
+          var nextTab = event.shiftKey ? (at <= 0 ? focusables.length - 1 : at - 1) : (at === focusables.length - 1 || at < 0 ? 0 : at + 1);
+          focusables[nextTab].focus();
+        }
+        break;
+      }
+      default: handled = false;
+    }
+    if (handled) { event.preventDefault(); event.stopPropagation(); }
+  }, true);
+
+  doc.addEventListener("click", function (event) {
+    if (!lbState) { return; }
+    var action = event.target.getAttribute ? event.target.getAttribute("data-lb") : null;
+    if (!action) { return; }
+    if (action === "close") { lbClose(); }
+    else if (action === "prev") { lbMove(-1); }
+    else if (action === "next") { lbMove(1); }
+    else if (action === "zoom-in") { lbZoomAt(0, 0, 1.3); }
+    else if (action === "zoom-out") { lbZoomAt(0, 0, 1 / 1.3); }
+    else if (action === "zoom-reset") { lbState.scale = 1; lbState.x = 0; lbState.y = 0; lbApply(); }
+  });
+
+  /* the stage: the wheel zooms at the cursor, a drag pans a zoomed
+   * picture or flips a fitted one, two fingers pinch */
+  (function () {
+    var stage = null;
+    var pointers = {};
+    var pinch = null;
+    var drag = null;
+    var lastTap = 0;
+
+    function stageOf() { return $(".lightbox__stage", lightbox); }
+
+    doc.addEventListener("click", function (event) {
+      if (!lbState) { return; }
+      /* a click on the dark around the picture closes; a click that
+       * finished a flip-drag does not */
+      if (event.target === stageOf() && !(drag && drag.flipped)) { lbClose(); }
+    });
+
+    doc.addEventListener("wheel", function (event) {
+      if (!lbState) { return; }
+      var rect = stageOf().getBoundingClientRect();
+      var px = event.clientX - rect.left - rect.width / 2;
+      var py = event.clientY - rect.top - rect.height / 2;
+      lbZoomAt(px, py, Math.exp(-event.deltaY * 0.0015));
+      event.preventDefault();
+    }, { passive: false });
+
+    doc.addEventListener("pointerdown", function (event) {
+      if (!lbState) { return; }
+      var rect = stageOf().getBoundingClientRect();
+      var inside = event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom;
+      if (!inside) { return; }
+      pointers[event.pointerId] = { x: event.clientX, y: event.clientY };
+      var ids = Object.keys(pointers);
+      if (ids.length === 2) {
+        drag = null;
+        var a = pointers[ids[0]];
+        var b = pointers[ids[1]];
+        pinch = { dist: Math.hypot(a.x - b.x, a.y - b.y), midX: (a.x + b.x) / 2, midY: (a.y + b.y) / 2 };
+      } else if (ids.length === 1) {
+        drag = { x0: event.clientX, y0: event.clientY, x: event.clientX, y: event.clientY, moved: false, flipped: false };
+      }
+    });
+
+    doc.addEventListener("pointermove", function (event) {
+      if (!lbState || !pointers[event.pointerId]) { return; }
+      pointers[event.pointerId].x = event.clientX;
+      pointers[event.pointerId].y = event.clientY;
+      var ids = Object.keys(pointers);
+      if (ids.length === 2 && pinch) {
+        var a = pointers[ids[0]];
+        var b = pointers[ids[1]];
+        var dist = Math.hypot(a.x - b.x, a.y - b.y);
+        var midX = (a.x + b.x) / 2;
+        var midY = (a.y + b.y) / 2;
+        var rect = stageOf().getBoundingClientRect();
+        lbZoomAt(midX - rect.left - rect.width / 2, midY - rect.top - rect.height / 2, dist / (pinch.dist || 1));
+        lbState.x += midX - pinch.midX;
+        lbState.y += midY - pinch.midY;
+        lbClampPan();
+        lbApply();
+        pinch = { dist: dist, midX: midX, midY: midY };
+        return;
+      }
+      if (ids.length === 1 && drag) {
+        var dx = event.clientX - drag.x;
+        var dy = event.clientY - drag.y;
+        drag.x = event.clientX;
+        drag.y = event.clientY;
+        if (Math.abs(event.clientX - drag.x0) > 6 || Math.abs(event.clientY - drag.y0) > 6) { drag.moved = true; }
+        if (lbState.scale > 1) {
+          lbState.x += dx;
+          lbState.y += dy;
+          lbClampPan();
+          lbApply();
+        }
+      }
+    });
+
+    function releasePointer(event) {
+      var wasPinch = Object.keys(pointers).length === 2;
+      delete pointers[event.pointerId];
+      if (Object.keys(pointers).length < 2) { pinch = null; }
+      if (!lbState || !drag) { return; }
+      var dx = event.clientX - drag.x0;
+      var dy = event.clientY - drag.y0;
+      var horizontal = Math.abs(dx) > Math.abs(dy) * 1.4;
+      if (lbState.scale === 1 && drag.moved && horizontal && Math.abs(dx) > 40) {
+        lbMove(dx < 0 ? 1 : -1);
+        drag.flipped = true;
+      } else if (!wasPinch && lbState.scale === 1 && !drag.moved && event.pointerType !== "mouse") {
+        var now = Date.now();
+        if (now - lastTap < 320) {
+          var rect = stageOf().getBoundingClientRect();
+          lbZoomAt(event.clientX - rect.left - rect.width / 2, event.clientY - rect.top - rect.height / 2, 2.4);
+          lastTap = 0;
+        } else { lastTap = now; }
+      }
+      if (Object.keys(pointers).length === 0) { drag = null; }
+    }
+
+    doc.addEventListener("pointerup", releasePointer);
+    doc.addEventListener("pointercancel", releasePointer);
+
+    doc.addEventListener("dblclick", function (event) {
+      if (!lbState) { return; }
+      if (event.target !== stageOf() && event.target !== $(".lightbox__img", lightbox)) { return; }
+      if (lbState.scale === 1) { lbZoomAt(0, 0, 2.4); }
+      else { lbState.scale = 1; lbState.x = 0; lbState.y = 0; lbApply(); }
+    });
+  })();
+
+  /* ---------------------------------------------------------------- *
    * 10. The frame keeps up with the reader
    * ---------------------------------------------------------------- */
 

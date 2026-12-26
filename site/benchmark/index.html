@@ -97,6 +97,7 @@
             <li role="none"><a role="menuitem" href="#tasks">*tasks*</a></li>
             <li role="none"><a role="menuitem" href="#cost">*cost*</a></li>
             <li role="none"><a role="menuitem" href="#journal">*journal*</a></li>
+            <li role="none"><a role="menuitem" href="#sessions">*sessions*</a></li>
             <li role="none"><a role="menuitem" href="#method">*method*</a></li>
             <li role="separator" class="menu__sep"></li>
             <li role="none"><button type="button" role="menuitem" data-action="next-buffer">Next Buffer</button></li>
@@ -142,6 +143,7 @@
       <a class="tab" role="tab" href="#tasks" data-target="#tasks" data-buffer="*tasks*" aria-selected="false"><span class="tab__name">*tasks*</span></a>
       <a class="tab" role="tab" href="#cost" data-target="#cost" data-buffer="*cost*" aria-selected="false"><span class="tab__name">*cost*</span></a>
       <a class="tab" role="tab" href="#journal" data-target="#journal" data-buffer="*journal*" aria-selected="false"><span class="tab__name">*journal*</span></a>
+      <a class="tab" role="tab" href="#sessions" data-target="#sessions" data-buffer="*sessions*" aria-selected="false"><span class="tab__name">*sessions*</span></a>
       <a class="tab" role="tab" href="#method" data-target="#method" data-buffer="*method*" aria-selected="false"><span class="tab__name">*method*</span></a>
     </div>
   </div>
@@ -270,6 +272,26 @@
 
         <div class="mode-line mode-line--inactive">
           <span class="mode-line__name">*journal*</span>
+          <span>Results</span>
+          <span>JSON</span>
+        </div>
+      </section>
+
+      <!-- ---------- *sessions*: the same task, both harnesses, side by side ---------- -->
+      <section class="window window--org" id="sessions" data-mode="Results" data-buffer="*sessions*" aria-labelledby="sessions-title">
+        <div class="window__body">
+          <p class="comment">;; Two panes, one task; the panes scroll together.</p>
+          <h2 id="sessions-title" class="headline">The whole session, side by side.</h2>
+          <p class="prose">
+            Every reasoning line and every tool call of a task, both harnesses in two panes.
+            Pick a task; the panes scroll together, so the same stretch of the run stands at the
+            same height on both sides. A task opened anywhere on the page opens here too.
+          </p>
+          <div id="bench-sessions"><noscript><p class="prose bench-dim">This window is drawn by a script. The journals are plain JSON lines under <code>data/</code>: every run keeps its own <code>sessions/</code> directory, one file per task per harness.</p></noscript></div>
+        </div>
+
+        <div class="mode-line mode-line--inactive">
+          <span class="mode-line__name">*sessions*</span>
           <span>Results</span>
           <span>JSON</span>
         </div>
