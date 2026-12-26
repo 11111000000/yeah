@@ -1,0 +1,30 @@
+{
+  "id": "wave-i256",
+  "title": "the decoration font installs itself into the person's fonts",
+  "intent": "The icons of the mode line and the journal (wave i246) were invisible on the owner's station for an honest reason: the station had neither the nerd-icons package nor a Nerd font, and `char-displayable-p' answered no.  The package is now installed; the font is the last missing piece, and the owner asked for an installer rather than a system change.  `M-x yeah-faces-install-icons' copies the bundled Symbols Nerd Font Mono (the family `nerd-icons' faces ask for) into the person's own fonts directory -- no root, no system configuration -- and refreshes the font cache of that directory.  A station without fontconfig gets the file anyway: a display that cannot use it never draws the glyphs, which is the policy working, not failing.  The NANO composition and the icons of the mode line then render where the person actually reads Yeah.",
+  "touches": [
+    "lib/yeah-faces.el",
+    "fonts/SymbolsNerdFontMono-Regular.ttf",
+    "fonts/LICENSE-SymbolsNerdFontMono.txt",
+    "tests/unit/test-yeah-faces.el",
+    "docs/UI-VIEWS.md",
+    "waves/wave-i256.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-faces.el",
+    "./scripts/dev ert tests/unit/test-yeah-mode-line.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev parens",
+    "tests/pixel/check-interface-is-seen.sh",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/pr-contract main HEAD",
+    "./scripts/dev gate-fast --limit 900",
+    "./scripts/dev map"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: downloading a font at install time would be the classic road.  The answer: the font is bundled in the repository with its license text -- no network, no GitHub availability at the moment the person asks, and the bytes the person gets are the bytes this tree carries.  The second objection: a font in a git repository bloats it.  The answer: one TTF of 2.4 megabytes, the mono family only -- the proportional and the other weights stay where they belong, and the tree already carries larger artifacts.  The third objection: the installer could fail silently when fc-cache is missing.  The answer: the cache refresh is skipped and said so; the file is still copied, and a display that cannot use it never draws the glyphs anyway -- the policy works there, not failing.",
+  "refuted_by": "the installed font is not the family nerd-icons faces ask for, or fc-cache runs with root, or the copy lands in a directory fontconfig does not read",
+  "note": "Measurements (2026-12-26).  The faces unit suite: 27 of 27 (2 installer tests added).  The installer, run on the owner's station by hand: the copy landed in ~/.local/share/fonts/yeah/ and `fc-scan' names the family Symbols Nerd Font Mono; `fc-list :charset=E0B0-E0B3' lists it among the covering fonts.  The full unit suite, the gate and the map are recorded in the merge note of this wave.  The font is Symbols Nerd Font Mono 3.4.0 from the nerd-fonts release, licensed SIL OFL 1.1; the license text rides beside the font in fonts/LICENSE-SymbolsNerdFontMono.txt.",
+  "made_by": "codex"
+}

@@ -75,6 +75,19 @@ display carries the family."
   :type '(choice (const :tag "The font of the frame" nil) string)
   :group 'yeah-faces)
 
+(defcustom yeah-faces-icon-font "SymbolsNerdFontMono-Regular.ttf"
+  "File name of the decoration font `yeah-faces-install-icons' puts
+in place."
+  :type 'string
+  :group 'yeah-faces)
+
+(defcustom yeah-faces-icon-font-dir "~/.local/share/fonts/yeah"
+  "Directory `yeah-faces-install-icons' puts the decoration font
+into.  The XDG user fonts directory of the station picks it up
+without root and without touching the system configuration."
+  :type 'directory
+  :group 'yeah-faces)
+
 (defface yeah-faces-user-heading
   '((t :inherit font-lock-keyword-face :weight bold))
   "Face for the heading of a person's message."
@@ -430,6 +443,35 @@ decoration applies: `yeah-icons', the display, the fonts and the
 Android build all have to agree before a glyph rides the text; nil
 means the text alone."
   (yeah-faces--icon kind nil face))
+
+(defun yeah-faces-install-icons ()
+  "Install the decoration font of Yeah into the person's fonts.
+Copies the bundled Symbols Nerd Font Mono into
+`yeah-faces-icon-font-dir' and refreshes the font cache of that
+directory, so the private-use glyphs of the mode line and the journal
+render on this station.  No root and no system configuration: the
+font lives in the person's own fonts directory, and a second call
+just refreshes the copy.  On a station without fontconfig the file is
+still copied -- a display that cannot use it never draws the glyphs
+anyway.  Interactively this is the road to the icons of the mode line
+and the journal; the policy of `yeah-icons' stays what it was."
+  (interactive)
+  (let* ((lib (file-name-directory
+               (or (locate-library "yeah-faces") "")))
+         (root (expand-file-name ".." lib))
+         (source (expand-file-name
+                  yeah-faces-icon-font
+                  (expand-file-name "fonts" root)))
+         (dir (expand-file-name yeah-faces-icon-font-dir))
+         (target (expand-file-name yeah-faces-icon-font dir)))
+    (unless (and (file-exists-p source) (file-regular-p source))
+      (user-error "The decoration font is missing: %s" source))
+    (make-directory dir 'parents)
+    (copy-file source target 'ok-if-exists)
+    (when (executable-find "fc-cache")
+      (call-process "fc-cache" nil nil nil "-f" dir))
+    (message "Yeah: the decoration font is in %s; a new frame draws the icons"
+             dir)))
 
 (defun yeah-faces-second-font-p ()
   "Return non-nil when the display has a second font the prose can trust.

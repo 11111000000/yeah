@@ -112,6 +112,11 @@ its type — so an unknown event is visible, not invisible.
   animated indicator and its elapsed time in the mode line; the
   indicator stops when the run stops.  It is a display, not a poll: no
   process is watched and no log is read.
+- `yeah-faces-install-icons` (interactive) — puts the decoration font
+  of Yeah (Symbols Nerd Font Mono) into the person's own fonts
+  directory and refreshes the font cache; the icons of the mode line
+  and the journal render where the font is.  No root, no system
+  configuration, and `yeah-icons' stays what it was.
 - `yeah-presentation-dividers` — when non-nil (default), the frames that
   show a journal draw one-pixel window dividers, right and bottom, in the
   color of the person's `window-divider' face; off restores what the
