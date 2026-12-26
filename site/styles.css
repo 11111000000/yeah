@@ -1259,6 +1259,109 @@ code {
 .shot__caption .face-comment { color: var(--fl-comment); font-family: var(--font-mono); font-variant-ligatures: none; }
 .shot--wide { grid-column: 1 / -1; }
 
+/* ------------------------------------------------------------------ *
+ * The gallery — a lightbox over the frame.  Every picture of the
+ * page opens full size: the wheel or a pinch zooms, a drag pans, the
+ * arrows or a swipe flip to the next picture, and the bar below the
+ * picture reads like the mode line.  On a phone turned sideways the
+ * bar folds to one thin strip, so the picture holds the screen.
+ * ------------------------------------------------------------------ */
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  background: rgba(0, 0, 0, 0.93);
+}
+.lightbox[hidden] { display: none; }
+
+.lightbox__stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+}
+.lightbox__img {
+  max-width: calc(100% - 2.5rem);
+  max-height: calc(100% - 2.5rem);
+  transform-origin: center center;
+  user-select: none;
+  -webkit-user-drag: none;
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.6);
+}
+
+.lightbox__nav,
+.lightbox__close {
+  position: absolute;
+  z-index: 2;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(0, 0, 0, 0.55);
+  color: #ffffff;
+  cursor: pointer;
+}
+.lightbox__nav { top: 50%; transform: translateY(-50%); width: 2.6rem; height: 2.6rem; font-size: 1.6rem; line-height: 1; }
+.lightbox__nav--prev { left: 0.7rem; }
+.lightbox__nav--next { right: 0.7rem; }
+.lightbox__close { top: 0.6rem; right: 0.7rem; width: 2.2rem; height: 2.2rem; font-size: 1.3rem; line-height: 1; }
+.lightbox__nav:disabled { opacity: 0.25; cursor: default; }
+.lightbox__nav:hover:not(:disabled),
+.lightbox__close:hover,
+.lightbox__btn:hover { background: rgba(0, 0, 0, 0.85); }
+.lightbox__nav:focus-visible,
+.lightbox__close:focus-visible,
+.lightbox__btn:focus-visible { outline: 2px solid #ffffff; outline-offset: 1px; }
+
+.lightbox__bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.35rem 0.9rem;
+  background: var(--face-mode-line-bg);
+  color: var(--face-mode-line-fg);
+  border-top: 1px solid var(--tab-raise-light);
+  box-shadow: inset 0 1px 0 var(--tab-raise-dark);
+  font-family: var(--font-mono); font-variant-ligatures: none;
+  font-size: 0.75rem;
+}
+.lightbox__name { font-weight: 700; }
+.lightbox__count { font-variant-numeric: tabular-nums; }
+.lightbox__caption {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.85;
+}
+.lightbox__zoom { font-variant-numeric: tabular-nums; opacity: 0.85; }
+.lightbox__tools { display: flex; gap: 0.25rem; }
+.lightbox__btn {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--face-mode-line-fg);
+  border-radius: 3px;
+  padding: 0.05rem 0.5rem;
+  cursor: pointer;
+}
+
+/* A phone on its side: the picture is the screen, the bar is a strip. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .lightbox__name,
+  .lightbox__caption { display: none; }
+  .lightbox__bar { padding: 0.2rem 0.7rem; }
+  .lightbox__img { max-width: calc(100% - 1.2rem); max-height: calc(100% - 1.2rem); }
+}
+
 .doc-links {
   display: flex;
   flex-wrap: wrap;
