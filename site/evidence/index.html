@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yeah — the evidence, with its limits attached</title>
+    <meta name="description" content="What is verified in this checkout and how, the levels of a check, the fixed point measured and not claimed, the order of the work, and the things deliberately not built.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#d9d9d9">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://11111000000.github.io/yeah/evidence/">
+<meta property="og:title" content="Yeah, Emacs Agent Harness">
+<meta property="og:description" content="The evidence, with its limits attached: what is verified and how, the checks that can fail, the fixed point measured, the non-goals.">
+<meta property="og:image" content="https://11111000000.github.io/yeah/assets/og.png?v=3">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A GNU Emacs 30.2 frame in its default light theme: the menu bar of 30.2, a tab bar of window configurations, a buffer with the words The agent is Emacs and the name Yeah, Emacs Agent Harness, and the mode line with the echo area.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Yeah, Emacs Agent Harness">
+<meta name="twitter:description" content="The evidence, with its limits attached: what is verified and how, the checks that can fail, the fixed point measured, the non-goals.">
+<meta name="twitter:image" content="https://11111000000.github.io/yeah/assets/og.png?v=3">
+
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../styles.css">
+
+<!-- The theme is restored before the first paint, so a frame that was
+     left in modus-vivendi does not flash white on the way there. -->
+<script>
+  (function () {
+    try {
+      if (window.localStorage.getItem("yeah-theme") === "dark") {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    } catch (error) { /* private mode: the default theme stands */ }
+  })();
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<div class="frame" id="frame">
+  <!-- ============================ 1. MENU BAR ============================ -->
+  <header class="menu-bar">
+    <div class="menu-bar__inner">
+      <a class="wordmark" href="#top" aria-label="Yeah — beginning of buffer">
+        <span class="wordmark__paren" aria-hidden="true">(</span>
+        <span class="wordmark__mark" aria-hidden="true"></span>
+        <span class="wordmark__name">Yeah</span>
+        <span class="wordmark__paren" aria-hidden="true">)</span>
+      </a>
+
+      <nav class="menus" aria-label="Main menu">
+        <details class="menu" data-menu="file">
+          <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">F</span>ile</summary>
+          <ul class="menu__list" role="menu" aria-label="File">
+            <li role="none"><a role="menuitem" href="../">Open Site…</a></li>
+            <li role="none"><a role="menuitem" href="../how-it-works/">Open How it Works…</a></li>
+            <li role="none"><a role="menuitem" href="../why-emacs/">Open Why Emacs…</a></li>
+            <li role="none"><a role="menuitem" href="../install/">Open Install…</a></li>
+            <li role="none"><a role="menuitem" href="../reference/">Open Reference…</a></li>
+            <li role="none"><a role="menuitem" href="../mobile/">Open Yeah Mobile…</a></li>
+            <li role="none"><a role="menuitem" href="../comparisons/">Open Comparison…</a></li>
+            <li role="none"><a role="menuitem" href="../benchmark/">Open Benchmark…</a></li>
+            <li role="none"><a role="menuitem" href="../journal/">Open Journal…</a></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><a role="menuitem" href="../install/#install">Install package…</a></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/README.md" rel="noopener">Open File (README)</a></li>
+            <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/LICENSE" rel="noopener">Open File (LICENSE)</a></li>
+            <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/spec.json" rel="noopener">Open File (spec.json)</a></li>
+            <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah" rel="noopener">Open Directory (repository)</a></li>
+          </ul>
+        </details>
+
+        <details class="menu" data-menu="edit">
+          <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">E</span>dit</summary>
+          <ul class="menu__list" role="menu" aria-label="Edit">
+            <li role="none"><button type="button" role="menuitem" data-action="copy-install">Copy install command</button></li>
+            <li role="none"><button type="button" role="menuitem" data-action="copy-url">Copy page address</button></li>
+            <li role="none"><button type="button" role="menuitem" data-action="select-all">Select all text</button></li>
+          </ul>
+        </details>
+        <details class="menu" data-menu="options">
+          <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">O</span>ptions</summary>
+          <ul class="menu__list" role="menu" aria-label="Options">
+            <li role="none"><button type="button" role="menuitem" data-action="theme-light">Theme: Emacs Default</button></li>
+            <li role="none"><button type="button" role="menuitem" data-action="theme-dark">Theme: Modus Vivendi</button></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><button type="button" role="menuitem" data-action="isearch">Incremental Search…</button></li>
+            <li role="none"><button type="button" role="menuitem" data-action="zoom-in">Zoom In</button></li>
+            <li role="none"><button type="button" role="menuitem" data-action="zoom-out">Zoom Out</button></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><button type="button" role="menuitem" data-action="toggle-chrome">Toggle Frame Chrome</button></li>
+          </ul>
+        </details>
+        <!-- The Buffers menu lists the buffers of the frame -- the pages of
+             the site -- and then the windows of this page. -->
+        <details class="menu" data-menu="buffers">
+          <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">B</span>uffers</summary>
+          <ul class="menu__list" role="menu" aria-label="Buffers">
+            <li role="none"><a role="menuitem" href="../">*scratch*</a></li>
+            <li role="none"><a role="menuitem" href="../how-it-works/">*how*</a></li>
+            <li role="none"><a role="menuitem" href="../why-emacs/">*emacs*</a></li>
+            <li role="none"><a role="menuitem" href="../install/">*install*</a></li>
+            <li role="none"><a role="menuitem" href="../reference/">*reference*</a></li>
+            <li role="none"><a role="menuitem" href="../mobile/">*mobile*</a></li>
+            <li role="none"><a role="menuitem" href="#top">*evidence*</a></li>
+            <li role="none"><a role="menuitem" href="../comparisons/">*compare*</a></li>
+            <li role="none"><a role="menuitem" href="../benchmark/">*benchmark*</a></li>
+            <li role="none"><a role="menuitem" href="../journal/">*journal*</a></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><a role="menuitem" href="#status">*Messages*</a></li>
+            <li role="none"><a role="menuitem" href="#development">*development*</a></li>
+            <li role="none"><a role="menuitem" href="#frames">*frames*</a></li>
+            <li role="none"><a role="menuitem" href="#roadmap">*roadmap*</a></li>
+            <li role="none"><a role="menuitem" href="#non-goals">*non-goals*</a></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><button type="button" role="menuitem" data-action="next-buffer">Next Buffer</button></li>
+            <li role="none"><button type="button" role="menuitem" data-action="previous-buffer">Previous Buffer</button></li>
+            <li role="none"><button type="button" role="menuitem" data-action="switch-to-buffer">Select Named Buffer…</button></li>
+          </ul>
+        </details>
+
+        <details class="menu" data-menu="tools">
+          <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">T</span>ools</summary>
+          <ul class="menu__list" role="menu" aria-label="Tools">
+            <li role="none"><a role="menuitem" href="#status">Run the doctor</a></li>
+            <li role="none"><a role="menuitem" href="../install/#connect">Connect an agent</a></li>
+            <li role="none"><a role="menuitem" href="../benchmark/">Open the benchmark</a></li>
+            <li role="none"><a role="menuitem" href="#development">Byte-compile the kernel</a></li>
+            <li role="none"><a role="menuitem" href="../how-it-works/#architecture">Inspect the run controller</a></li>
+            <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/docs/PLAN.md" rel="noopener">Read the plan</a></li>
+          </ul>
+        </details>
+
+        <details class="menu" data-menu="help">
+          <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">H</span>elp</summary>
+          <ul class="menu__list" role="menu" aria-label="Help">
+            <li role="none"><a role="menuitem" href="../reference/#keys">Yeah Tutorial</a></li>
+            <li role="none"><a role="menuitem" href="https://www.gnu.org/software/emacs/manual/" rel="noopener">Read the Emacs Manual</a></li>
+            <li role="none"><a role="menuitem" href="https://elpa.gnu.org/" rel="noopener">Find Emacs Packages</a></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/docs/VISION.md" rel="noopener">C-h vision</a></li>
+            <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/docs/ARCHITECTURE.md" rel="noopener">C-h architecture</a></li>
+            <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/docs/ENGINEERING.md" rel="noopener">C-h engineering</a></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><a role="menuitem" href="../#about">About Yeah</a></li>
+          </ul>
+        </details>
+      </nav>
+
+      <div class="menu-bar__right">
+        <button type="button" class="theme-button" data-action="toggle-theme" aria-label="Change theme">
+          <span class="theme-button__swatch" aria-hidden="true"></span>
+          <span class="theme-button__label" data-theme-label>Emacs default</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="tab-bar" role="tablist" aria-label="Pages of the site">
+    <div class="tab-bar__tabs">
+      <a class="tab tab--site" role="tab" href="../" data-buffer="*scratch*" aria-selected="false"><span class="tab__name">*scratch*</span></a>
+      <a class="tab tab--site" role="tab" href="../how-it-works/" data-buffer="*how*" aria-selected="false"><span class="tab__name">*how*</span></a>
+      <a class="tab tab--site" role="tab" href="../why-emacs/" data-buffer="*emacs*" aria-selected="false"><span class="tab__name">*emacs*</span></a>
+      <a class="tab tab--site" role="tab" href="../install/" data-buffer="*install*" aria-selected="false"><span class="tab__name">*install*</span></a>
+      <a class="tab tab--site" role="tab" href="../reference/" data-buffer="*reference*" aria-selected="false"><span class="tab__name">*reference*</span></a>
+      <a class="tab tab--site" role="tab" href="../mobile/" data-buffer="*mobile*" aria-selected="false"><span class="tab__name">*mobile*</span></a>
+      <a class="tab tab--site" role="tab" href="#top" data-buffer="*evidence*" aria-selected="true"><span class="tab__name">*evidence*</span></a>
+      <a class="tab tab--site" role="tab" href="../comparisons/" data-buffer="*compare*" aria-selected="false"><span class="tab__name">*compare*</span></a>
+      <a class="tab tab--site" role="tab" href="../benchmark/" data-buffer="*benchmark*" aria-selected="false"><span class="tab__name">*benchmark*</span></a>
+      <a class="tab tab--site" role="tab" href="../journal/" data-buffer="*journal*" aria-selected="false"><span class="tab__name">*journal*</span></a>
+      <button type="button" class="tab tab--new" data-action="new-buffer" title="Switch to buffer" aria-label="Switch to buffer">+</button>
+    </div>
+  </div>  <div class="tab-line" role="tablist" aria-label="Windows of this page">
+    <div class="tab-line__tabs">
+      <a class="tab" role="tab" href="#status" data-target="#status" data-buffer="*Messages*" aria-selected="true"><span class="tab__name">*Messages*</span></a>
+      <a class="tab" role="tab" href="#development" data-target="#development" data-buffer="*development*" aria-selected="false"><span class="tab__name">*development*</span></a>
+      <a class="tab" role="tab" href="#frames" data-target="#frames" data-buffer="*frames*" aria-selected="false"><span class="tab__name">*frames*</span></a>
+      <a class="tab" role="tab" href="#roadmap" data-target="#roadmap" data-buffer="*roadmap*" aria-selected="false"><span class="tab__name">*roadmap*</span></a>
+      <a class="tab" role="tab" href="#non-goals" data-target="#non-goals" data-buffer="*non-goals*" aria-selected="false"><span class="tab__name">*non-goals*</span></a>
+    </div>
+  </div>  <!-- ============================ 3. HEADER LINE ============================ -->
+  <div class="header-line">
+    <div class="frame-width header-line__inner">
+      <span class="header-line__left">
+        <span class="header-line__item">GNU Emacs 30.2</span>
+        <span class="header-line__sep" aria-hidden="true">·</span>
+        <span class="header-line__item">Yeah 0.18.0</span>
+      </span>
+      <span class="header-line__right">
+        <span class="header-line__item">Elisp</span>
+        <span class="header-line__sep" aria-hidden="true">·</span>
+        <span class="header-line__item">service-first</span>
+        <span class="header-line__sep" aria-hidden="true">·</span>
+        <span class="header-line__item">append-only</span>
+      </span>
+    </div>
+  </div>
+
+  <!-- ============================ 4. THE BUFFER ============================ -->
+  <main id="main" class="buffer">
+    <div class="fringe" aria-hidden="true"></div>
+
+    <div class="buffer__content">
+      <span id="top" class="anchor"></span>
+
+
+      <!-- ---------- *evidence* ---------- -->
+      <section class="window window--org" id="evidence" data-mode="Org" data-buffer="*evidence*" aria-labelledby="evidence-title">
+        <div class="window__body">
+          <p class="comment">;; A number without a date and a command is a memory.</p>
+          <h2 id="evidence-title" class="headline">The evidence, with its limits attached.</h2
+          <p class="lead lead--wide">
+            Every claim about Yeah is falsifiable, every claim carries a control that must
+            be able to drop its check, and unknown is not pass. This page holds what is
+            verified in this checkout and how, the levels of a check, the fixed point
+            measured and not claimed, the order of the work and the things deliberately
+            not built. The measurements of the benchmark are their own pages:
+            <a href="../comparisons/">the comparison</a> and <a href="../benchmark/">the benchmark</a>.
+          </p>
+
+          <nav class="doc-links" aria-label="Windows of this page">
+            <a href="#status">*Messages* · what is verified</a>
+            <a href="#development">*development* · the checks that can fail</a>
+            <a href="#frames">*frames* · the notes of the pictures</a>
+            <a href="#roadmap">*roadmap* · the order of the work</a>
+            <a href="#non-goals">*non-goals* · what is not built</a>
+          </nav>
+        </div>
+
+        <div class="mode-line mode-line--inactive">
+          <span class="mode-line__name">*evidence*</span>
+          <span>All</span>
+          <span>Org</span>
+        </div>
+      </section>
+
+<section class="window window--messages" id="status" data-mode="Messages" data-buffer="*Messages*" aria-labelledby="status-title">
+        <div class="window__body">
+          <p class="comment">;; A green module is not a working product.</p>
+          <h2 id="status-title" class="headline">Evidence, with its limits attached.</h2>
+
+          <div class="status-grid">
+            <section class="status-block" aria-labelledby="verified-title">
+              <h3 id="verified-title"><span class="label label--success">PASS</span> Verified in this checkout</h3>
+              <ul>
+                <li>All <code>lib/</code> modules byte-compile without warnings; <strong>561 / 561</strong> ERT unit tests pass, and the map is green for all <strong>284</strong> claims of the specification, each with a control that bites.</li>
+                <li>A real model completes the coding task and drives the interactive path, including cancel, restart, resume and pending-input recovery.</li>
+                <li>The clean-Emacs bootstrap installs the published repository in a throwaway HOME; gptel is pinned to a revision that compiles cleanly.</li>
+                <li>ACP and MCP speak over stdio and a local socket; a third-party ACP client drives the wire with a fake model.</li>
+                <li>Three placements write the same events. Two concurrent sessions in one Emacs are isolated; a 10 MiB context estimate stays responsive.</li>
+                <li>The bridge reads and edits buffers in a real Emacs server. It remains an explicit, separately approved capability.</li>
+                <li>Typed tools, structured failures, append-only events, projections, compaction and queued human control have executable checks.</li>
+                <li>A read that changes nothing is never asked about: it answers itself and says why. An answer of <code>always</code> becomes a rule, so the same question is not asked twice.</li>
+                <li>The workspace is a boundary of the kernel: a run with nobody at the keyboard refuses a call that names a path outside its workspace. The result of a tool is folded, not cut: the transcript carries the beginning and the end of a long result, and it says how many characters the model does not see.</li>
+                <li>A run that keeps calling a refused tool ends as failed, and the record names the tool and the reason of the refusal. An edit says what it verified and what it did not, and what landed on the disk.</li>
+              </ul>
+            </section>
+
+            <section class="status-block status-block--limits" aria-labelledby="limits-title">
+              <h3 id="limits-title"><span class="label label--warning">OPEN</span> Do not assume yet</h3>
+              <ul>
+                <li>The service path is verified with a live provider (tests/live/live-service-path.el, one intermittent provider failure observed). No real ACP editor (agent-shell) has completed a task yet, and no live provider has driven the MCP server.</li>
+                <li>The bootstrap is verified against the published repository in a clean Emacs HOME; it does not run in CI, so a platform-specific failure can still hide there.</li>
+                <li>On stdio, cancellation cannot preempt a running prompt. Use the socket transport for that behaviour.</li>
+                <li>The bridge is off until the operator enables it and has not been validated in day-to-day personal use.</li>
+                <li>Experimental PTC evaluation is off by default and is <strong>not</strong> a security boundary.</li>
+                <li>Frozen math-coding v4 evidence is historical, not current proof.</li>
+              </ul>
+            </section>
+          </div>
+
+          <!-- The four levels of the verification, and the boundary of what
+               each of them proves. -->
+          <figure class="diagram" data-diagram="d7">
+            <a class="diagram__open" href="../assets/diagrams/check-levels-light.svg" title="Open the picture in full size"><img class="diagram__img diagram__img--light" src="../assets/diagrams/check-levels-light.svg"
+                 alt="The four levels of the verification of Yeah: unit tests of pure transitions, contract and canary checks with a control that can make them fail, integration tests of real round trips and restarts, and live tests against real providers — each level proves its own subject, and a green module is not a working product."></a>
+            <a class="diagram__open" href="../assets/diagrams/check-levels-dark.svg" title="Open the picture in full size"><img class="diagram__img diagram__img--dark" src="../assets/diagrams/check-levels-dark.svg"
+                 alt="The four levels of the verification of Yeah: unit tests of pure transitions, contract and canary checks with a control that can make them fail, integration tests of real round trips and restarts, and live tests against real providers — each level proves its own subject, and a green module is not a working product."></a>
+            <figcaption>Four levels of verification, and what each of them proves and cannot prove: the proof of a level ends where the next one begins. The gate binds the evidence to the claims; per wave, gate-fast runs the claims the wave touched. A green module is not a working product, and the live level needs a key, so its green is not on the map.</figcaption>
+          </figure>
+
+          <p class="note"><span class="face-comment">;;</span> Machine-checked claims live in <code>spec.json</code> and <code>./scripts/dev map</code>. This page is documentation, not a substitute for evidence.</p>
+        </div>
+
+        <div class="mode-line mode-line--inactive">
+          <span class="mode-line__name">*Messages*</span>
+          <span>All</span>
+          <span>Messages</span>
+        </div>
+      </section>
+<section class="window window--split" id="development" data-mode="Shell" data-buffer="*development*" aria-labelledby="development-title">
+          <div class="window__body">
+            <p class="comment">;; Checks that can fail.</p>
+            <h2 id="development-title" class="headline headline--small">Checks that can fail.</h2>
+            <p class="prose">Every claim needs a control that breaks its subject. A check that cannot fail is a comment; unknown is never pass.</p>
+            <pre class="code code--flush"><code>./scripts/dev byte-compile-all
+./scripts/dev ert tests/unit/*.el
+./scripts/dev check tests/checks/*
+./scripts/dev map
+./scripts/dev run
+./scripts/dev gate</code></pre>
+
+            <!-- The nine packages of the kernel: one knot, not nine layers. -->
+            <figure class="diagram" data-diagram="d8">
+              <a class="diagram__open" href="../assets/diagrams/code-packages-light.svg" title="Open the picture in full size"><img class="diagram__img diagram__img--light" src="../assets/diagrams/code-packages-light.svg"
+                   alt="The nine packages of the kernel of Yeah as a graph of the requires the code holds: the journal and its projections, the control of a run, the model adapter, the tools and the registry, the rights and the approvals, the protocols and the wire, the interface and the product, the delegation and the subagents, and the placements and the plumbing -- thirty-six edges between them, thirty-one of the thirty-six pairs joined and five of them in both directions, and every package reaches every other one: there is no layer to speak of. Every card says how many modules the package holds, how many packages it needs and how many packages need it."></a>
+              <a class="diagram__open" href="../assets/diagrams/code-packages-dark.svg" title="Open the picture in full size"><img class="diagram__img diagram__img--dark" src="../assets/diagrams/code-packages-dark.svg"
+                   alt="The nine packages of the kernel of Yeah as a graph of the requires the code holds: the journal and its projections, the control of a run, the model adapter, the tools and the registry, the rights and the approvals, the protocols and the wire, the interface and the product, the delegation and the subagents, and the placements and the plumbing -- thirty-six edges between them, thirty-one of the thirty-six pairs joined and five of them in both directions, and every package reaches every other one: there is no layer to speak of. Every card says how many modules the package holds, how many packages it needs and how many packages need it."></a>
+              <figcaption>The kernel in nine packages — one knot, not nine layers, drawn as the code holds it: the thirty-six edges of require the packages really carry. Thirty-one of the thirty-six pairs are joined, five of them in both directions. Every package has its own checks. The requires inside a package are not on the picture; the modules of every package are named in the declaration of the source.</figcaption>
+            </figure>
+
+            <p class="doc-links"><a href="https://github.com/11111000000/yeah/blob/main/docs/ENGINEERING.md" rel="noopener">C-h engineering</a></p>
+          </div>
+          <div class="mode-line mode-line--inactive">
+            <span class="mode-line__name">*development*</span>
+            <span>All</span>
+            <span>Shell</span>
+          </div>
+        </section>
+
+      <!-- ---------- *frames* ---------- -->
+      <section class="window window--org" id="frames" data-mode="Pictures" data-buffer="*frames*" aria-labelledby="frames-title">
+        <div class="window__body">
+          <p class="comment">;; What each frame of the front page shows, claim by claim.</p>
+          <h2 id="frames-title" class="headline">The notes of the eight frames.</h2
+          <p class="prose">The frames on the front page carry a caption of one line each. These are the notes of the capture of 2026-12-13: what every frame shows, and the check that holds it.</p>
+          <details class="bench-raw" open><summary>the eight notes</summary>
+            <ol class="frames-notes">
+            <li><span class="face-comment">;; 1</span> A clean Emacs with the project open. Nothing is configured yet beyond the site instructions.</li>
+            <li><span class="face-comment">;; 2</span> <code>M-x yeah</code> opens the session — and a fresh one starts in the composer: the narrow bottom window of the layout, the input the first thing under the thumb, the task typed in. The composer of a session keeps its draft across reopenings, and its header carries the Send button (<code>the-composer-header-carries-a-send-button</code>, <code>the-layout-owns-the-windows</code>, wave i192). The composer draws a display-only frame around the prompt (<code>the-composer-shows-its-own-frame</code>, wave i104), so what the person copies keeps its own shape.</li>
+            <li><span class="face-comment">;; 3</span> Sent with the Send button of the composer — the same road <code>C-c C-c</code> walks: the prompt lands in the journal of the main window, and the machinery of the run reads as dim one-liners, not Lisp. The header line is the identity — brand, title, view, the one hint that opens the menu — and it fits the width it is asked to fit: a header that measured 202 columns in the worst case now fits 80 (<code>check-the-header-fits-the-window-and-keeps-the-hints.el</code>, green 2026-12-13).</li>
+            <li><span class="face-comment">;; 4</span> A tool that changes the world needs a person: the approval takes the main window the journal reads — answer it, and the session is one tap away, names the risk the tool declares (<code>risk: read</code> — an undeclared risk reads <code>unknown</code>, never safe), prints its arguments as <code>key: value</code> lines and offers every kernel answer as a button beside its key.</li>
+            <li><span class="face-comment">;; 5</span> The journal view, <code>v</code>: every request, every tool result of the run, append-only — the verification reads as data, not prose. The header names the view it is showing, so a person always knows which projection of the journal is on the screen.</li>
+            <li><span class="face-comment">;; 6</span> The turn ends <em>completed</em>: the pulse reads <code>completed · glm-5.3-flash · 16K in / 3.9K out</code>, and the produced <code>index.html</code> sits in the other window.</li>
+            <li><span class="face-comment">;; 7</span> The whole layout on one screen (<code>the-layout-owns-the-windows</code>, wave i192): the sidebar, <code>l</code>, lists the sessions of the project and marks the one this journal reads with <code>»</code> — <code>RET</code> opens, <code>g</code> refreshes — and under the journal the composer of the current session waits with its Send button. No timer polls anything. The journals of the product live in the data home of Yeah, not in the project tree; the sidebar looks there (<code>the-sidebar-lists-the-sessions-of-the-project</code>, amended in wave i106 — the live run caught the sidebar reading <code>sessions 0</code> beside a finished session).</li>
+            <li><span class="face-comment">;; 8</span> The page the session wrote, rendered: a canvas Game of Life, a glider alive on load, the controls and the generation counter.</li>
+            </ol>
+          </details>
+
+        </div>
+
+        <div class="mode-line mode-line--inactive">
+          <span class="mode-line__name">*frames*</span>
+          <span>All</span>
+          <span>Pictures</span>
+        </div>
+      </section>
+
+<section class="window window--org" id="roadmap" data-mode="Org" data-buffer="*roadmap*" aria-labelledby="roadmap-title">
+        <div class="window__body">
+          <p class="comment">#+STARTUP: content</p>
+          <h2 id="roadmap-title" class="headline">Dependency order, not feature theatre.</h2>
+          <p class="lead lead--wide">
+            Protocols and delegation transport the kernel; they do not conceal missing execution. A
+            completed stage still proves only its stated checks.
+          </p>
+
+          <ol class="org-list">
+            <li><span class="org-star" aria-hidden="true">*</span><span class="todo todo--done">DONE</span><div><h3>0. Honesty and safety</h3><p>Contracts pinned, experimental evaluation quarantined, failures bounded.</p></div></li>
+            <li><span class="org-star" aria-hidden="true">*</span><span class="todo todo--done">DONE</span><div><h3>1. Coding tools</h3><p>Read, guarded edit/write, asynchronous jobs, diagnostics and artifacts.</p></div></li>
+            <li><span class="org-star" aria-hidden="true">*</span><span class="todo todo--done">DONE</span><div><h3>2. Context and compaction</h3><p>Usage calibration, asynchronous compaction, pruning and corrupt-tail recovery.</p></div></li>
+            <li><span class="org-star" aria-hidden="true">*</span><span class="todo todo--done">DONE</span><div><h3>3. Human control</h3><p>Persistent pending input, steering, cancellation, nudges and deadlines.</p></div></li>
+            <li><span class="org-star" aria-hidden="true">*</span><span class="todo todo--done">DONE</span><div><h3>4. Public alpha gate</h3><p>The interactive path works against a live provider; clean installation from the published repository is verified. no version string survives this paragraph: the release carries the workspace as a boundary, the fold of a result, the window that survives a long run, and the end of a run with nobody at the keyboard refuses a path outside its workspace, the model sees the end of a long result and not only its beginning, a run that keeps calling a refused tool ends instead of asking the model for ever, and the compaction of the context asks about the fold instead of printing the whole journal.</p></div></li>
+            <li><span class="org-star" aria-hidden="true">*</span><span class="todo todo--done">DONE</span><div><h3>5. ACP and MCP wire</h3><p>Stdio and local socket servers; socket cancellation preempts a prompt; a third-party client is verified with a fake model.</p></div></li>
+            <li><span class="org-star" aria-hidden="true">*</span><span class="todo todo--done">DONE</span><div><h3>6. Placements</h3><p>Attached, service and batch share one event stream; the bridge is checked against a live Emacs server.</p></div></li>
+            <li><span class="org-star" aria-hidden="true">*</span><span class="todo todo--done">DONE</span><div><h3>7. Delegation</h3><p>File-based agent presets and the fixed-point demonstration (one child repairing a Yeah canary) are verified with a live model. Parallel children, the cheaper child model and the Org projection remain open.</p></div></li>
+          </ol>
+
+          <p class="note"><span class="face-comment">;;</span> The road to 1.0 includes live wire providers, daily-use validation and measured task success. <a href="https://github.com/11111000000/yeah/blob/main/docs/PLAN.md" rel="noopener">Read the full plan.</a></p>
+        </div>
+
+        <div class="mode-line mode-line--inactive">
+          <span class="mode-line__name">*roadmap*</span>
+          <span>All</span>
+          <span>Org</span>
+        </div>
+      </section>
+<section class="window window--split" id="non-goals" data-mode="Info" data-buffer="*non-goals*" aria-labelledby="non-goals-title">
+          <div class="window__body">
+            <p class="comment">;; Read-only.</p>
+            <h2 id="non-goals-title" class="headline headline--small">Deliberately not built in.</h2>
+            <ul class="non-goals">
+              <li>A second kernel in another language</li>
+              <li>Destructive compaction or snapshot history</li>
+              <li>Unrestricted evaluation presented as safe</li>
+              <li>Advice to gptel internals as architecture</li>
+              <li>Telemetry, provider lock-in or cloud-only operation</li>
+              <li>A parallel plugin ecosystem duplicating the registries</li>
+            </ul>
+          </div>
+          <div class="mode-line mode-line--inactive">
+            <span class="mode-line__name">*non-goals*</span>
+            <span>All</span>
+            <span>Info</span>
+          </div>
+        </section>
+    </div>
+  </main>
+</div>
+
+<!-- ===================== 5. MODE LINE AND ECHO AREA ===================== -->
+<!-- The frame keeps them: a mode line that scrolls away is not a mode line. -->
+<div class="frame-bottom">
+  <div class="frame-width frame-bottom__inner">
+    <div class="mode-line mode-line--frame">
+      <span class="mode-line__position" data-position>U:0%-</span>
+      <span class="mode-line__name" data-buffer-name>*scratch*</span>
+      <span>All</span>
+      <span class="mode-line__line" data-line>L1</span>
+      <span data-mode>(Fundamental)</span>
+      <span class="mode-line__right"><time data-clock>--:--</time></span>
+    </div>
+
+    <div class="echo-area">
+      <label class="visually-hidden" for="minibuffer">Minibuffer</label>
+      <!-- The prompt, the command line and the cursor that waits are one
+           group: the cursor stands where a caret stands — right after the
+           text — and not at the end of the row. -->
+      <span class="echo-area__left">
+        <span class="echo-area__prompt" data-minibuffer-prompt aria-hidden="true">M-x </span>
+        <span class="echo-area__idle" aria-hidden="true">M-x yeah</span>
+        <span class="echo-area__cursor" aria-hidden="true"></span>
+      </span>
+      <input class="echo-area__input" id="minibuffer" type="text" autocomplete="off"
+             autocapitalize="off" autocorrect="off" spellcheck="false"
+             aria-label="Minibuffer command">
+      <span class="echo-area__message" data-message role="status" aria-live="polite"></span>
+    </div>
+  </div>
+</div>
+
+<script src="../script.js" defer></script>
+</body>
+</html>

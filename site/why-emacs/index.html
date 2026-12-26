@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yeah — why Emacs: your editor is already the interface</title>
+    <meta name="description" content="The agent as a participant in the environment people built for decades: live buffers, a runtime that explains itself, edits that respect the buffer, your own tools where they are.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#d9d9d9">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://11111000000.github.io/yeah/why-emacs/">
+<meta property="og:title" content="Yeah, Emacs Agent Harness">
+<meta property="og:description" content="Your editor is already the interface: the agent starts from what people built in Emacs. The six scopes, the bridge, and the two epochs of AI that meet in it.">
+<meta property="og:image" content="https://11111000000.github.io/yeah/assets/og.png?v=3">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A GNU Emacs 30.2 frame in its default light theme: the menu bar of 30.2, a tab bar of window configurations, a buffer with the words The agent is Emacs and the name Yeah, Emacs Agent Harness, and the mode line with the echo area.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Yeah, Emacs Agent Harness">
+<meta name="twitter:description" content="Your editor is already the interface: the agent starts from what people built in Emacs. The six scopes, the bridge, and the two epochs of AI that meet in it.">
+<meta name="twitter:image" content="https://11111000000.github.io/yeah/assets/og.png?v=3">
+
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../styles.css">
+
+<!-- The theme is restored before the first paint, so a frame that was
+     left in modus-vivendi does not flash white on the way there. -->
+<script>
+  (function () {
+    try {
+      if (window.localStorage.getItem("yeah-theme") === "dark") {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    } catch (error) { /* private mode: the default theme stands */ }
+  })();
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<div class="frame" id="frame">
+  <!-- ============================ 1. MENU BAR ============================ -->
+  <header class="menu-bar">
+    <div class="menu-bar__inner">
+      <a class="wordmark" href="#top" aria-label="Yeah — beginning of buffer">
+        <span class="wordmark__paren" aria-hidden="true">(</span>
+        <span class="wordmark__mark" aria-hidden="true"></span>
+        <span class="wordmark__name">Yeah</span>
+        <span class="wordmark__paren" aria-hidden="true">)</span>
+      </a>
+
+      <nav class="menus" aria-label="Main menu">
+        <details class="menu" data-menu="file">
+          <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">F</span>ile</summary>
+          <ul class="menu__list" role="menu" aria-label="File">
+            <li role="none"><a role="menuitem" href="../">Open Site…</a></li>
+            <li role="none"><a role="menuitem" href="../how-it-works/">Open How it Works…</a></li>
+            <li role="none"><a role="menuitem" href="../install/">Open Install…</a></li>
+            <li role="none"><a role="menuitem" href="../reference/">Open Reference…</a></li>
+            <li role="none"><a role="menuitem" href="../mobile/">Open Yeah Mobile…</a></li>
+            <li role="none"><a role="menuitem" href="../evidence/">Open Evidence…</a></li>
+            <li role="none"><a role="menuitem" href="../comparisons/">Open Comparison…</a></li>
+            <li role="none"><a role="menuitem" href="../benchmark/">Open Benchmark…</a></li>
+            <li role="none"><a role="menuitem" href="../journal/">Open Journal…</a></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><a role="menuitem" href="../install/#install">Install package…</a></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/README.md" rel="noopener">Open File (README)</a></li>
+            <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/LICENSE" rel="noopener">Open File (LICENSE)</a></li>
+            <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/spec.json" rel="noopener">Open File (spec.json)</a></li>
+            <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah" rel="noopener">Open Directory (repository)</a></li>
+          </ul>
+        </details>
+
+        <details class="menu" data-menu="edit">
+          <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">E</span>dit</summary>
+          <ul class="menu__list" role="menu" aria-label="Edit">
+            <li role="none"><button type="button" role="menuitem" data-action="copy-install">Copy install command</button></li>
+            <li role="none"><button type="button" role="menuitem" data-action="copy-url">Copy page address</button></li>
+            <li role="none"><button type="button" role="menuitem" data-action="select-all">Select all text</button></li>
+          </ul>
+        </details>
+        <details class="menu" data-menu="options">
+          <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">O</span>ptions</summary>
+          <ul class="menu__list" role="menu" aria-label="Options">
+            <li role="none"><button type="button" role="menuitem" data-action="theme-light">Theme: Emacs Default</button></li>
+            <li role="none"><button type="button" role="menuitem" data-action="theme-dark">Theme: Modus Vivendi</button></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><button type="button" role="menuitem" data-action="isearch">Incremental Search…</button></li>
+            <li role="none"><button type="button" role="menuitem" data-action="zoom-in">Zoom In</button></li>
+            <li role="none"><button type="button" role="menuitem" data-action="zoom-out">Zoom Out</button></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><button type="button" role="menuitem" data-action="toggle-chrome">Toggle Frame Chrome</button></li>
+          </ul>
+        </details>
+        <!-- The Buffers menu lists the buffers of the frame -- the pages of
+             the site -- and then the windows of this page. -->
+        <details class="menu" data-menu="buffers">
+          <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">B</span>uffers</summary>
+          <ul class="menu__list" role="menu" aria-label="Buffers">
+            <li role="none"><a role="menuitem" href="../">*scratch*</a></li>
+            <li role="none"><a role="menuitem" href="../how-it-works/">*how*</a></li>
+            <li role="none"><a role="menuitem" href="#top">*emacs*</a></li>
+            <li role="none"><a role="menuitem" href="../install/">*install*</a></li>
+            <li role="none"><a role="menuitem" href="../reference/">*reference*</a></li>
+            <li role="none"><a role="menuitem" href="../mobile/">*mobile*</a></li>
+            <li role="none"><a role="menuitem" href="../evidence/">*evidence*</a></li>
+            <li role="none"><a role="menuitem" href="../comparisons/">*compare*</a></li>
+            <li role="none"><a role="menuitem" href="../benchmark/">*benchmark*</a></li>
+            <li role="none"><a role="menuitem" href="../journal/">*journal*</a></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><a role="menuitem" href="#vision">*vision*</a></li>
+            <li role="none"><a role="menuitem" href="#why">*why-emacs*</a></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><button type="button" role="menuitem" data-action="next-buffer">Next Buffer</button></li>
+            <li role="none"><button type="button" role="menuitem" data-action="previous-buffer">Previous Buffer</button></li>
+            <li role="none"><button type="button" role="menuitem" data-action="switch-to-buffer">Select Named Buffer…</button></li>
+          </ul>
+        </details>
+
+        <details class="menu" data-menu="tools">
+          <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">T</span>ools</summary>
+          <ul class="menu__list" role="menu" aria-label="Tools">
+            <li role="none"><a role="menuitem" href="../evidence/#status">Run the doctor</a></li>
+            <li role="none"><a role="menuitem" href="../install/#connect">Connect an agent</a></li>
+            <li role="none"><a role="menuitem" href="../benchmark/">Open the benchmark</a></li>
+            <li role="none"><a role="menuitem" href="../evidence/#development">Byte-compile the kernel</a></li>
+            <li role="none"><a role="menuitem" href="../how-it-works/#architecture">Inspect the run controller</a></li>
+            <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/docs/PLAN.md" rel="noopener">Read the plan</a></li>
+          </ul>
+        </details>
+
+        <details class="menu" data-menu="help">
+          <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">H</span>elp</summary>
+          <ul class="menu__list" role="menu" aria-label="Help">
+            <li role="none"><a role="menuitem" href="../reference/#keys">Yeah Tutorial</a></li>
+            <li role="none"><a role="menuitem" href="https://www.gnu.org/software/emacs/manual/" rel="noopener">Read the Emacs Manual</a></li>
+            <li role="none"><a role="menuitem" href="https://elpa.gnu.org/" rel="noopener">Find Emacs Packages</a></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/docs/VISION.md" rel="noopener">C-h vision</a></li>
+            <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/docs/ARCHITECTURE.md" rel="noopener">C-h architecture</a></li>
+            <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/docs/ENGINEERING.md" rel="noopener">C-h engineering</a></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><a role="menuitem" href="../#about">About Yeah</a></li>
+          </ul>
+        </details>
+      </nav>
+
+      <div class="menu-bar__right">
+        <button type="button" class="theme-button" data-action="toggle-theme" aria-label="Change theme">
+          <span class="theme-button__swatch" aria-hidden="true"></span>
+          <span class="theme-button__label" data-theme-label>Emacs default</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="tab-bar" role="tablist" aria-label="Pages of the site">
+    <div class="tab-bar__tabs">
+      <a class="tab tab--site" role="tab" href="../" data-buffer="*scratch*" aria-selected="false"><span class="tab__name">*scratch*</span></a>
+      <a class="tab tab--site" role="tab" href="../how-it-works/" data-buffer="*how*" aria-selected="false"><span class="tab__name">*how*</span></a>
+      <a class="tab tab--site" role="tab" href="#top" data-buffer="*emacs*" aria-selected="true"><span class="tab__name">*emacs*</span></a>
+      <a class="tab tab--site" role="tab" href="../install/" data-buffer="*install*" aria-selected="false"><span class="tab__name">*install*</span></a>
+      <a class="tab tab--site" role="tab" href="../reference/" data-buffer="*reference*" aria-selected="false"><span class="tab__name">*reference*</span></a>
+      <a class="tab tab--site" role="tab" href="../mobile/" data-buffer="*mobile*" aria-selected="false"><span class="tab__name">*mobile*</span></a>
+      <a class="tab tab--site" role="tab" href="../evidence/" data-buffer="*evidence*" aria-selected="false"><span class="tab__name">*evidence*</span></a>
+      <a class="tab tab--site" role="tab" href="../comparisons/" data-buffer="*compare*" aria-selected="false"><span class="tab__name">*compare*</span></a>
+      <a class="tab tab--site" role="tab" href="../benchmark/" data-buffer="*benchmark*" aria-selected="false"><span class="tab__name">*benchmark*</span></a>
+      <a class="tab tab--site" role="tab" href="../journal/" data-buffer="*journal*" aria-selected="false"><span class="tab__name">*journal*</span></a>
+      <button type="button" class="tab tab--new" data-action="new-buffer" title="Switch to buffer" aria-label="Switch to buffer">+</button>
+    </div>
+  </div>  <div class="tab-line" role="tablist" aria-label="Windows of this page">
+    <div class="tab-line__tabs">
+      <a class="tab" role="tab" href="#vision" data-target="#vision" data-buffer="*vision*" aria-selected="true"><span class="tab__name">*vision*</span></a>
+      <a class="tab" role="tab" href="#why" data-target="#why" data-buffer="*why-emacs*" aria-selected="false"><span class="tab__name">*why-emacs*</span></a>
+    </div>
+  </div>  <!-- ============================ 3. HEADER LINE ============================ -->
+  <div class="header-line">
+    <div class="frame-width header-line__inner">
+      <span class="header-line__left">
+        <span class="header-line__item">GNU Emacs 30.2</span>
+        <span class="header-line__sep" aria-hidden="true">·</span>
+        <span class="header-line__item">Yeah 0.18.0</span>
+      </span>
+      <span class="header-line__right">
+        <span class="header-line__item">Elisp</span>
+        <span class="header-line__sep" aria-hidden="true">·</span>
+        <span class="header-line__item">service-first</span>
+        <span class="header-line__sep" aria-hidden="true">·</span>
+        <span class="header-line__item">append-only</span>
+      </span>
+    </div>
+  </div>
+
+  <!-- ============================ 4. THE BUFFER ============================ -->
+  <main id="main" class="buffer">
+    <div class="fringe" aria-hidden="true"></div>
+
+    <div class="buffer__content">
+      <span id="top" class="anchor"></span>
+
+
+      <!-- ---------- *emacs* ---------- -->
+      <section class="window window--org" id="why-emacs" data-mode="Org" data-buffer="*emacs*" aria-labelledby="why-emacs-title">
+        <div class="window__body">
+          <p class="comment">;; The environment is people.</p>
+          <h2 id="why-emacs-title" class="headline">Your editor is already the interface.</h2
+          <p class="lead lead--wide">
+            Emacs is a place people invested themselves in for decades -- packages,
+            configurations, habits that became muscle memory. Yeah starts from that
+            inheritance instead of asking the person to leave it: the agent reads live
+            buffers, explains the runtime out of its own documentation, edits with the
+            tick of the buffer under the check, and finds your tools where they already
+            were. Two epochs of artificial intelligence meet in this environment, and
+            both work for the person.
+          </p>
+
+          <nav class="doc-links" aria-label="Windows of this page">
+            <a href="#vision">*vision* · a participant, not a replacement</a>
+            <a href="#why">*why-emacs* · the six scopes and the bridge</a>
+          </nav>
+        </div>
+
+        <div class="mode-line mode-line--inactive">
+          <span class="mode-line__name">*emacs*</span>
+          <span>All</span>
+          <span>Org</span>
+        </div>
+      </section>
+
+<section class="window window--org" id="vision" data-mode="Org" data-buffer="*vision*" aria-labelledby="vision-title">
+        <div class="window__body">
+          <p class="comment">;; The environment is people.</p>
+          <h2 id="vision-title" class="headline">A participant, not a replacement.</h2>
+          <p class="lead lead--wide">
+            Emacs is a place people invested themselves in for decades: packages the community
+            wrote, configurations sharpened for years, habits that became muscle memory. The new
+            era should not demand leaving that world behind.
+          </p>
+
+          <ul class="capability-list">
+            <li>
+              <span class="capability__face face-keyword">INHERIT</span>
+              <div>
+                <h3>The agent starts from what people built.</h3>
+                <p>Live buffers, your own functions and documentation, your LSP's diagnostics, your permissions. The environment's inheritance is the agent's starting capital, not its background.</p>
+              </div>
+            </li>
+            <li>
+              <span class="capability__face face-keyword">CARRY</span>
+              <div>
+                <h3>A minimal culture travels anywhere.</h3>
+                <p>The same kernel installs on a bare CI Emacs and on an Emacs inhabited for twenty years. Inheritance is a multiplier, not a prerequisite — what travels is the environment's capacity to be used.</p>
+              </div>
+            </li>
+            <li>
+              <span class="capability__face face-keyword">ISOLATE</span>
+              <div>
+                <h3>The thread, not the culture.</h3>
+                <p>A service Emacs runs the long turn so your editor never waits; the model, the permissions and the live buffers stay yours.</p>
+              </div>
+            </li>
+            <li>
+              <span class="capability__face face-keyword">FIXPOINT</span>
+              <div>
+                <h3>The environment develops itself.</h3>
+                <p>The Y is the Y-combinator: person → environment → agent → environment. Yeah repairing its own canary is the modest, measurable form of that cycle.</p>
+                <p>The measurement: 10 of 111 marked waves — 9.0% — were made through Yeah itself (2026-12-16, <code>sh scripts/fixed-point-share</code>).</p>
+                <p>The loop is the shape of the delegation: a child run with its own journal, its own tools and its own depth.</p>
+              </div>
+            </li>
+          </ul>
+
+          <!-- The fixed point of the Y, in the notation of the site: the
+               person, the environment, the agent and the child that the
+               agent delegates to.  Two pictures, one for each theme; the
+               light one stands when the page does not say that it is
+               dark, so the page reads without JavaScript. -->
+          <figure class="diagram" data-diagram="d6">
+            <a class="diagram__open" href="../assets/diagrams/fixed-point-light.svg" title="Open the picture in full size"><img class="diagram__img diagram__img--light" src="../assets/diagrams/fixed-point-light.svg"
+                 alt="The Y-combinator as a loop: the person gives the task to the environment, the environment holds the files, the buffers and the checks, the agent reads the environment and calls the tools of the kernel, a delegated child runs with its own journal, its own tools and its own depth, and the check of the environment decides whether the agent changes it again."></a>
+            <a class="diagram__open" href="../assets/diagrams/fixed-point-dark.svg" title="Open the picture in full size"><img class="diagram__img diagram__img--dark" src="../assets/diagrams/fixed-point-dark.svg"
+                 alt="The Y-combinator as a loop: the person gives the task to the environment, the environment holds the files, the buffers and the checks, the agent reads the environment and calls the tools of the kernel, a delegated child runs with its own journal, its own tools and its own depth, and the check of the environment decides whether the agent changes it again."></a>
+            <figcaption>The Y is a fixed point: the agent starts from what the environment already holds, and the environment is what the agent changes. The picture shows the bounded loop; it does not show a child that was running when Emacs died — the journal says what was delegated, and its work is lost.</figcaption>
+          </figure>
+
+
+          <figure class="diagram" data-diagram="d10">
+            <a class="diagram__open" href="../assets/diagrams/epochs-light.svg" title="Open the picture in full size"><img class="diagram__img diagram__img--light" src="../assets/diagrams/epochs-light.svg"
+                 alt="Two epochs meet in one machine: the symbolic epoch gives discipline, memory and the platform; the neural epoch gives fluency; both give to one machine with an oracle, where the model proposes, the kernel disposes and the human owns; the machine works for the person."></a>
+            <a class="diagram__open" href="../assets/diagrams/epochs-dark.svg" title="Open the picture in full size"><img class="diagram__img diagram__img--dark" src="../assets/diagrams/epochs-dark.svg"
+                 alt="Two epochs meet in one machine: the symbolic epoch gives discipline, memory and the platform; the neural epoch gives fluency; both give to one machine with an oracle, where the model proposes, the kernel disposes and the human owns; the machine works for the person."></a>
+            <figcaption>Two epochs of artificial intelligence meet here, and there are no losers in the meeting: the symbolic epoch gave the discipline, the memory and the platform; the neural epoch gave the fluency; both work for the person. The picture does not show how the work is shared inside one turn -- that is <a href="../#machine">the picture of the machine with an oracle</a>, on the front page.</figcaption>
+          </figure>
+          <p class="note"><span class="face-comment">;;</span> A check that cannot fail is a comment; unknown is not pass. <a href="https://github.com/11111000000/yeah/blob/main/docs/VISION.md" rel="noopener">Read the whole vision.</a></p>
+        </div>
+
+        <div class="mode-line mode-line--inactive">
+          <span class="mode-line__name">*vision*</span>
+          <span>All</span>
+          <span>Org</span>
+        </div>
+      </section>
+<section class="window window--org" id="why" data-mode="Org" data-buffer="*why-emacs*" aria-labelledby="why-title">
+        <div class="window__body">
+          <p class="comment">;; An environment people already invested in.</p>
+          <h2 id="why-title" class="headline">Your editor is already the interface.</h2>
+          <p class="lead lead--wide">
+            Emacs holds decades of community packages and years of your own configuration. Yeah is
+            designed to start from that inheritance: the agent becomes a participant in the
+            environment you built, rather than a shell scraping files and process output.
+          </p>
+          <p class="lead lead--wide">
+            The bridge is the only path to the live state of your Emacs, and it is a capability you
+            approve on purpose — not a scraping of files and process output.
+          </p>
+
+          <ul class="capability-list">
+            <li>
+              <span class="capability__face face-keyword">BUFFERS</span>
+              <div>
+                <h3>Unsaved edits are still context.</h3>
+                <p>Read live buffers through the explicitly approved emacsclient bridge, including work that exists only in the editor.</p>
+              </div>
+            </li>
+            <li>
+              <span class="capability__face face-keyword">INTROSPECT</span>
+              <div>
+                <h3>The runtime can explain itself.</h3>
+                <p>Functions, documentation, source and Info become agent context. The tool does not have to guess how Emacs works.</p>
+              </div>
+            </li>
+            <li>
+              <span class="capability__face face-keyword">EDIT</span>
+              <div>
+                <h3>Changes respect the buffer.</h3>
+                <p>Exact old text and modification-tick checks reject stale edits. A logical change becomes one native undo step.</p>
+              </div>
+            </li>
+            <li>
+              <span class="capability__face face-keyword">DIAGNOSE</span>
+              <div>
+                <h3>No second build system.</h3>
+                <p>Use Eglot and Flymake diagnostics, then verify Elisp with check-parens, byte compilation and ERT.</p>
+              </div>
+            </li>
+            <li>
+              <span class="capability__face face-keyword">COMPOSE</span>
+              <div>
+                <h3>Your tools remain your tools.</h3>
+                <p>Magit, Org, project.el, Dired and TRAMP belong in the same environment, not in a parallel plugin universe.</p>
+              </div>
+            </li>
+            <li>
+              <span class="capability__face face-keyword">RECOVER</span>
+              <div>
+                <h3>History outlives the interface.</h3>
+                <p>Durable, versioned events support projections and recovery without turning the session into opaque process state.</p>
+              </div>
+            </li>
+          </ul>
+
+          <!-- The Emacs layer: the person, the editor's Emacs, the agent's
+               Emacs and the bridge between them. -->
+          <figure class="diagram" data-diagram="d3">
+            <a class="diagram__open" href="../assets/diagrams/emacs-layer-light.svg" title="Open the picture in full size"><img class="diagram__img diagram__img--light" src="../assets/diagrams/emacs-layer-light.svg"
+                 alt="The Emacs layer of Yeah: the person writes the prompt in the editing Emacs and answers the requests of approval there, the kernel runs in the agent's Emacs, and the bridge is the only path from the kernel to the live buffers, the introspection and the edits of the editor."></a>
+            <a class="diagram__open" href="../assets/diagrams/emacs-layer-dark.svg" title="Open the picture in full size"><img class="diagram__img diagram__img--dark" src="../assets/diagrams/emacs-layer-dark.svg"
+                 alt="The Emacs layer of Yeah: the person writes the prompt in the editing Emacs and answers the requests of approval there, the kernel runs in the agent's Emacs, and the bridge is the only path from the kernel to the live buffers, the introspection and the edits of the editor."></a>
+            <figcaption>Your Emacs, the agent's Emacs, and the bridge between them. The bridge is a capability, not a default. The picture shows the two Emacses; where each of them runs is the picture of the install section, and the bridge asks the person for its approval.</figcaption>
+          </figure>
+
+          <p class="note"><span class="face-comment">;;</span> Parity with mature harnesses is a goal to measure by completed tasks, not a feature to claim by checklist.</p>
+        </div>
+
+        <div class="mode-line mode-line--inactive">
+          <span class="mode-line__name">*why-emacs*</span>
+          <span>All</span>
+          <span>Org</span>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- ===================== 5. MODE LINE AND ECHO AREA ===================== -->
+<!-- The frame keeps them: a mode line that scrolls away is not a mode line. -->
+<div class="frame-bottom">
+  <div class="frame-width frame-bottom__inner">
+    <div class="mode-line mode-line--frame">
+      <span class="mode-line__position" data-position>U:0%-</span>
+      <span class="mode-line__name" data-buffer-name>*scratch*</span>
+      <span>All</span>
+      <span class="mode-line__line" data-line>L1</span>
+      <span data-mode>(Fundamental)</span>
+      <span class="mode-line__right"><time data-clock>--:--</time></span>
+    </div>
+
+    <div class="echo-area">
+      <label class="visually-hidden" for="minibuffer">Minibuffer</label>
+      <!-- The prompt, the command line and the cursor that waits are one
+           group: the cursor stands where a caret stands — right after the
+           text — and not at the end of the row. -->
+      <span class="echo-area__left">
+        <span class="echo-area__prompt" data-minibuffer-prompt aria-hidden="true">M-x </span>
+        <span class="echo-area__idle" aria-hidden="true">M-x yeah</span>
+        <span class="echo-area__cursor" aria-hidden="true"></span>
+      </span>
+      <input class="echo-area__input" id="minibuffer" type="text" autocomplete="off"
+             autocapitalize="off" autocorrect="off" spellcheck="false"
+             aria-label="Minibuffer command">
+      <span class="echo-area__message" data-message role="status" aria-live="polite"></span>
+    </div>
+  </div>
+</div>
+
+<script src="../script.js" defer></script>
+</body>
+</html>

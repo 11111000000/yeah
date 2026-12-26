@@ -1,0 +1,42 @@
+# A Lisp machine with an oracle: one machine from the desktop to the phone.
+#
+# The oracle is the model.  It generates descriptions of actions, and every
+# description stays data: the output of the model never becomes code.  The
+# kernel is the interpreter.  It binds a description to the semantics a
+# registered tool declared beforehand -- typed arguments, a declared risk, a
+# permission rule per effect -- or refuses it.  The person owns the machine:
+# every effect passes the policy, and everything that happened lands in an
+# append-only journal; the state, the interface and the cost fold out of it.
+#
+# This picture does not show the retries of a dropped request, the
+# supervision of a model that only plans, or a child run with a journal of
+# its own: those live in the picture of the states of the run.
+
+direction: right
+
+person: "The person\nM-x yeah\nlib/yeah.el:yeah"
+
+oracle: "The oracle -- the model\nproposes a description\nof a call; a proposal\nis data, never code"
+
+kernel: "The kernel -- the Lisp\nmachine disposes:\nthe registry binds the\ndescription to a tool\ndeclared before; the\npolicy asks by the\ndeclared risk; the\nscheduler runs the\neffect in the world" {
+  class: subject
+}
+
+journal: "The journal\nappend-only; state,\ninterface and cost\nfold out of it"
+
+person -> oracle: {
+  class: request
+  label: "the task"
+}
+oracle -> kernel: {
+  class: answer
+  label: "a description"
+}
+kernel -> journal: {
+  class: write
+  label: "the effect,\nkept as an event"
+}
+journal -> person: {
+  class: capability
+  label: "what happened"
+}
