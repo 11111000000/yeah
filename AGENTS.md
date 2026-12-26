@@ -29,41 +29,45 @@ content lives in `docs/STATUS.md`, `docs/PLAN.md` and
 
 1. `README.md` — the introduction and the explicit limitations of the
    product, for a reader who arrives for the first time.
-2. `docs/STATUS.md` — the state of the project: what works today, what is
+2. `AGENTS-MOBILE.md` — the mobile road.  Yeah has a second
+   repository (yeah-mobile, the Android build), and every change that
+   can touch the phone lands there or rides the sync into it.  Read
+   it before any change that could touch the phone.
+3. `docs/STATUS.md` — the state of the project: what works today, what is
    open, and the numbers with the command that measured them.  Every number
    of that file carries a date and a command; a number without them is a
    memory, and a memory is not evidence.
-3. `docs/ARCHITECTURE.md` — the normative target: purpose, ten decisions,
+4. `docs/ARCHITECTURE.md` — the normative target: purpose, ten decisions,
    contracts, security, placements and non-goals.
-4. `docs/PLAN.md` — the live plan: the baseline, the stage map, the release
+5. `docs/PLAN.md` — the live plan: the baseline, the stage map, the release
    gates, the owner decisions (§13), the open work (§17) and the open waves
    (§18). The closed stage details and the wave history live in
    `docs/archive/plan-history.md` (the split of 2026-12-03, wave 182).
-5. `docs/ENGINEERING.md` — binding dependency, infrastructure, library,
+6. `docs/ENGINEERING.md` — binding dependency, infrastructure, library,
    process, security, testing and packaging practices.
-6. `spec.json` — the standing machine-checked specification.
-7. `waves/*.json` — existing math-coding units, with intent, check, promise
+7. `spec.json` — the standing machine-checked specification.
+8. `waves/*.json` — existing math-coding units, with intent, check, promise
    and objection.
-8. `ELISP_BEST_PRACTICES.md` — kernel Elisp conventions; §11 is the trap log.
-9. `lib/yeah-*.el` — the implementation, one feature per file.
-10. `docs/SITE-STYLE.md` — the voice of the site and of the journal
+9. `ELISP_BEST_PRACTICES.md` — kernel Elisp conventions; §11 is the trap log.
+10. `lib/yeah-*.el` — the implementation, one feature per file.
+11. `docs/SITE-STYLE.md` — the voice of the site and of the journal
     (`site/journal/`): the style of a humorous article in a scientific
     journal — ironic, deadpan, binding for every page and every paper.
     `docs/SITE-DESIGN.md` owns the frame; `docs/SITE-STYLE.md` owns
     the prose.
-11. `docs/archive/PASEO-INTEGRATION-PLAN.md` — archived on 2026-12-21: the
+12. `docs/archive/PASEO-INTEGRATION-PLAN.md` — archived on 2026-12-21: the
    order of the work lives in `docs/archive/plan-history.md` §19, and the
    open gaps of the ACP surface are distilled in `docs/PLAN.md` §17.1; the
    plugin of Paseo lives in `plugin/yeah-provider/` (TypeScript, outside
    `lib/`, which stays Elisp only).
-12. `docs/archive/plan-history.md` §19 — the order of the work on the
+13. `docs/archive/plan-history.md` §19 — the order of the work on the
     integration: the waves, the four points outside the plan of the owner,
     and the decisions that only the owner may make (moved out of
     `docs/PLAN.md` by the split of 2026-12-03).
-13. `docs/archive/ARCHITECTURE-CATCHUP-PLAN.md` — archived on 2026-12-21:
+14. `docs/archive/ARCHITECTURE-CATCHUP-PLAN.md` — archived on 2026-12-21:
     the tracks A–E are landed, and the verdict of the tree is
     `./scripts/dev map`.
-14. `docs/CONTRIBUTING.md` — the contract of a contribution: the wave as
+15. `docs/CONTRIBUTING.md` — the contract of a contribution: the wave as
     the unit, the attestation as a claim the station re-executes, the
     protected paths and the negative procedures.
 
