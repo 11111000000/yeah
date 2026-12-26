@@ -598,7 +598,7 @@ old header printed as columns rides in the tooltip of the title."
          (model (or (plist-get session :model) ""))
          (width (or width yeah-journal--default-header-width))
          (view-name (symbol-name (yeah-journal--view-level)))
-         (full-hints "a ask · s steer · c stop · v view · ? menu")
+         (full-hints "a ask · s steer · c stop · v view · w copy · ? menu")
          (short-hints "? menu")
          (brand (propertize "Yeah" 'face 'mode-line-emphasis))
          (view-part (propertize view-name 'face 'mode-line-emphasis))
@@ -950,7 +950,8 @@ how far below the reading place the transcript goes on."
            (yeah-journal--header-width))
          ;; The arguments are positional: a new one rides last, and
          ;; `yeah-mode-line-journal' says what each place means.
-         (yeah-journal--below-count))
+         (when yeah-presentation-below
+           (yeah-journal--below-count)))
       (yeah-mode-line-plain "journal"))))
 
 (defun yeah-journal--spinner-stop (journal)
@@ -1289,9 +1290,9 @@ session for example."
 
 (defun yeah-journal--row-at (starts offset)
   "Return the index of the row at OFFSET.
-STARTS are the offsets of the rows of one text; OFFSET counts the
-characters before it, the newline that ends a row belonging to that
-row.  An OFFSET past the text reads as its last row."
+STARTS are the offsets of the first characters of the rows of one
+text; OFFSET counts the characters before it.  An OFFSET past the
+text reads as its last row."
   (let ((index 0))
     (while (and (< (1+ index) (length starts))
                 (>= offset (aref starts (1+ index))))
@@ -1367,6 +1368,7 @@ without a body, the command says so and copies nothing."
   [["View"]
    ("Next" yeah-journal-goto-next :transient t)
    ("Previous" yeah-journal-goto-previous :transient t)
+   ("w" "Copy body" yeah-journal-copy-at-point :transient t)
    ("Refresh" yeah-journal-refresh :transient t)
    ("Toggle view" yeah-journal-toggle-view :transient t)
    ("Export" yeah-journal-export :transient t)]
@@ -1405,6 +1407,7 @@ without a body, the command says so and copies nothing."
     "-"
     ["Next block" yeah-journal-goto-next]
     ["Previous block" yeah-journal-goto-previous]
+    ["Copy body of block" yeah-journal-copy-at-point]
     ["Refresh" yeah-journal-refresh]
     ["Toggle chat/journal view" yeah-journal-toggle-view]
     ["Export" yeah-journal-export]

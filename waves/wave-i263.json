@@ -1,1 +1,27 @@
-{}
+{
+  "id": "i263",
+  "allocated_by": "wave-next",
+  "title": "the surfaces name their keys: the header, the menu, and the toggle of the word below",
+  "intent": "A key nobody names is a key nobody presses, and a word the kernel adds to the mode line answers a toggle -- the owner's decision of 2026-12-24 asks as much of everything visual the kernel adds there (docs/UI-VIEWS.md, the surfaces of a session).  The header line of a journal names `w copy' in the full hints, which ride when the window is wide enough to hold them.  The menu (`?') carries the copy under the key of the journal -- the key is given, because transient would have derived the first letter of the label and collided with Cancel -- and the menu bar carries it too.  `yeah-presentation-below' (on by default, in the presentation group) switches the word of the lines below off; off, the count is not even taken.  docs/UI-VIEWS.md gains the section on reading the transcript: the keys of reading, what `w' copies, that a heading is a line the renderer tagged, the addresses of the conversation and their toggle, and the word of the lines below.",
+  "touches": [
+    "lib/yeah-journal.el",
+    "lib/yeah-presentation.el",
+    "tests/unit/test-yeah-journal.el",
+    "docs/UI-VIEWS.md",
+    "waves/wave-i263.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-journal.el tests/unit/test-yeah-mode-line.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev parens",
+    "tests/pixel/check-interface-is-seen.sh",
+    "./scripts/dev gate-fast --limit 900",
+    "./scripts/dev map"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: the document of the views says that a toggle for what the kernel adds must be off by default, and this one is on.  The answer: the sentence was written on 2026-12-24, and in the session that planned the presentation layer the owner set the opposite -- on by default, off in one setting -- which every presentation toggle since i225 follows; the contradiction between the two words is named here and left for the owner to settle, not resolved by a quiet edit of the document.  The second objection: the menu needs no key of its own, the letter of the label suffices.  The answer: Copy would have taken the key of Cancel; the menu names the key the journal itself uses.  The third objection: a check that cannot fail is a comment.  The answer: the tests break the hint and the toggle at the source -- a hint without `w copy' fails the test of the header and the menu (tests/unit/test-yeah-journal.el:641), a toggle that is ignored fails the test of the switch (:661).",
+  "refuted_by": "a window wide enough for the full hints does not name `w copy', or the menu binds the copy to another key than the journal does, or `yeah-presentation-below' nil still draws the word or still walks the buffer",
+  "note": "Measurements (2026-12-26, the tree of this wave).  The seventeen unit files that load the journal, the mode line, the presentation or the faces: 228 of 228 green.  The controls: the hint without `w copy' fails tests/unit/test-yeah-journal.el:641; the toggle ignored fails :661; the file was restored after each mutant and its hash compared with the hash before (98461cd93f33d679, equal).  ./scripts/dev byte-compile-all: exit 0.  ./scripts/dev parens: 101 files, 0 unbalanced.  checkdoc-file: lib/yeah-journal.el and lib/yeah-mode-line.el clean; lib/yeah-presentation.el carries one warning that main carries too (yeah-presentation-dividers, :124, not of this branch).  The pixel check, the gate and the map are recorded with the merge of the branch.",
+  "made_by": "codex"
+}

@@ -33,7 +33,7 @@ readable.
 | Surface | Its job | What it carries |
 |---|---|---|
 | Header line | identity | the brand, the short title, the current view, the hint that opens the menu |
-| Mode line | pulse | composed like a NANO line: the state reads first, in the color of its criticality and strong, the model follows dimmed, and the token usage in human units stands at the right edge (`yeah-presentation-mode-line`); without it the parts follow one another from the left.  The state and the standing-grants word carry their decoration icon when `yeah-icons` and the display can be trusted with one |
+| Mode line | pulse | composed like a NANO line: the state reads first, in the color of its criticality and strong, the model follows dimmed, and the token usage in human units stands at the right edge (`yeah-presentation-mode-line`); without it the parts follow one another from the left; and, while the reading place is above the end, how many lines of the transcript stand below it (`yeah-presentation-below`).  The state and the standing-grants word carry their decoration icon when `yeah-icons` and the display can be trusted with one |
 
 The mode line of the journal stays this plain pulse by design (the
 owner's decision of 2026-12-24): a person's Emacs may carry its own
@@ -108,6 +108,12 @@ its type — so an unknown event is visible, not invisible.
 - `yeah-journal-fontify` — when non-nil (default), the Markdown of an
   assistant answer is fontified in the chat view; the journal view stays
   raw, because it is the audit of what was recorded.
+- `yeah-journal-links` — when non-nil (default), a web address in the
+  words of the person or of Yeah is a button in the chat view: RET on
+  it, or a click on one, opens it with `browse-url`.  The punctuation
+  that closes the sentence — a bracket, a dot — is not part of the
+  address.  The journal view keeps the address as text: it is the
+  audit.
 - `yeah-journal-spinner` — when non-nil (default), a live run shows an
   animated indicator and its elapsed time in the mode line; the
   indicator stops when the run stops.  It is a display, not a poll: no
@@ -128,6 +134,13 @@ its type — so an unknown event is visible, not invisible.
   the two lengths keeps one space: a narrow window reads the pulse first
   and the metrics yield.  Set this to nil to keep the parts following one
   another from the left.
+- `yeah-presentation-below` — when non-nil (default), the mode line of
+  a journal says how far below the reading place the transcript goes
+  on: an arrow and the count of lines where the display can be trusted
+  with the arrow, the count in words elsewhere, and nothing at the end
+  of the transcript, where the journal follows a new output on its
+  own.  The count is taken once per change of the buffer and of the
+  place; the mode line may ask as often as it redraws.
 - `yeah-presentation-markers` — when non-nil (default), the journal
   draws semantic markers (`»`, `●`, `▸`) in place of the outline stars;
   the stars stay in the buffer text, and an undrawable glyph (or the
@@ -195,6 +208,32 @@ its type — so an unknown event is visible, not invisible.
   first thing on the screen, not something to guess at.  A resumed
   session opens the transcript instead.
 
+## Reading the transcript
+
+The transcript is for reading before it is for anything else, and the
+keys of reading are named in the header line when the window is wide
+enough and in the menu (`?`) always.
+
+- `n` and `p` walk from block to block; `TAB` folds and unfolds the
+  machinery under point; `RET` opens the block at point through the
+  driver of the session.
+- `w` (`yeah-journal-copy-at-point`) copies the body of the section at
+  point — the innermost heading at or above point: the words the
+  person said, the words the run answered, the arguments and the
+  result of one call, the whole of an activity when point is on its
+  heading.  The heading line, the rule that separates the turns, the
+  markers and every text property stay behind; the words reach the
+  kill ring as they were recorded.  The key is the key of Magit for
+  the value of a section.  A quiet one-line event is its own body,
+  without its dot; outside every block, or on a section without a
+  body, the command says so and copies nothing.
+- A heading is a line the renderer tagged, never a line that looks
+  like one: a message that begins with a Markdown bullet keeps its
+  first line in the copy.
+- In the chat view a web address of a message is a button
+  (`yeah-journal-links`): RET or a click opens it in the browser the
+  person chose.  The journal view draws no button.
+
 ## Input
 
 The transcript buffer is read-only by design.  The composer
@@ -243,6 +282,13 @@ is unavailable.
   and hides them.  The journal view stays unfolded: it is the audit.
 - A live run is announced in the header line with the elapsed time, and
   the announcement stops with the run.
+- A web address in the words of a conversation is a button in the chat
+  view: RET or a click opens it, and the bracket or the dot that
+  closes the sentence is not part of it.
+- While the reading place is above the end of the transcript, the mode
+  line says how many lines stand below it (`↓ 42`, or `42 below` where
+  the display cannot be trusted with the arrow); at the end it says
+  nothing.
 - The approval view names the risk the tool declares
   (`risk: write`), prints its arguments as `key: value` lines with the
   full value in the tooltip, and offers every kernel answer as a button

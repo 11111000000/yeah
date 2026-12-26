@@ -614,6 +614,85 @@ of the place, not once per question."
             (should (= 6 walks))))
       (yeah-journal-close journal))))
 
+;;;; The surfaces name their keys (wave i263)
+
+(defun yeah-journal-test--menu-commands ()
+  "Return the (KEY . COMMAND) pairs of the menu of the journal."
+  (let (found)
+    (cl-labels ((walk (object)
+                  (cond
+                   ((and (consp object) (consp (cdr object))
+                         (eq (cadr object) 'transient-suffix))
+                    (let ((plist (nth 2 object)))
+                      (push (cons (plist-get plist :key)
+                                  (plist-get plist :command))
+                            found)))
+                   ((listp object) (mapc #'walk object))
+                   ((vectorp object) (mapc #'walk object)))))
+      (walk (get 'yeah-journal-menu 'transient--layout)))
+    (nreverse found)))
+
+(defun yeah-journal-test--header-text (view width)
+  "Return the text of the header of VIEW composed for WIDTH columns."
+  (mapconcat (lambda (part)
+               (if (stringp part) (substring-no-properties part) ""))
+             (yeah-journal--header view width) ""))
+
+(ert-deftest yeah-journal-the-header-and-the-menu-name-the-copy-key ()
+  "A key nobody names is a key nobody presses.  A window wide enough
+for the full hints names `w copy'; a narrow window still folds the
+hints to the menu alone and keeps the menu key.  The menu carries the
+copy under the key of the journal."
+  (let* ((view (yeah-ui-view (list (list :type "user-message" :id 1
+                                             :payload "hi"))))
+         (wide (yeah-journal-test--header-text
+               view 120))
+         (narrow (yeah-journal-test--header-text view 40))
+         (menu (yeah-journal-test--menu-commands)))
+    (should (string-match-p "w copy" wide))
+    (should (string-match-p "a ask" wide))
+    (should (string-match-p "? menu" narrow))
+    (should-not (string-match-p "w copy" narrow))
+    (should (<= (string-width narrow) 40))
+    (should (equal 'yeah-journal-copy-at-point (cdr (assoc "w" menu))))
+    (should (equal (lookup-key yeah-journal-mode-map (kbd "w"))
+                   (cdr (assoc "w" menu))))))
+
+(ert-deftest yeah-presentation-below-switches-the-word-off ()
+  "The word of the lines below answers a presentation toggle, on by
+default.  Off, the mode line is the pulse of before and the count is
+not even taken."
+  (let ((journal (yeah-journal-open
+                  (yeah-journal-test--driver)
+                  (yeah-ui-view (list (list :type "user-message" :id 1 :payload "one")
+                                      (list :type "assistant-message" :id 2
+                                            :payload "two")))
+                  "*Yeah below off*")))
+    (unwind-protect
+        (with-current-buffer (yeah-journal-buffer journal)
+          (should (eq (default-value 'yeah-presentation-below) t))
+          (should (get 'yeah-presentation-below 'custom-type))
+          (goto-char (point-min))
+          (search-forward "one")
+          (cl-letf (((symbol-function 'char-displayable-p)
+                     (lambda (_glyph) nil))
+                    ;; the end of the transcript is asked first, the
+                    ;; reading place second: five lines stand between
+                    ((symbol-function 'line-number-at-pos)
+                     (let ((asked 0))
+                       (lambda (&rest _)
+                         (setq asked (1+ asked))
+                         (if (zerop (% asked 2)) 4 9)))))
+            (let ((yeah-presentation-below nil))
+              (should-not (string-match-p "below"
+                                          (yeah-journal-test--mode-line-text)))
+              (should-not (string-match-p "↓"
+                                          (yeah-journal-test--mode-line-text))))
+            (let ((yeah-presentation-below t))
+              (should (string-match-p "below"
+                                      (yeah-journal-test--mode-line-text))))))
+      (yeah-journal-close journal))))
+
 (provide 'test-yeah-journal)
 
 (ert-deftest yeah-journal-display-result-elides-past-its-bound ()
