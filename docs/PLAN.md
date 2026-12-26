@@ -468,6 +468,13 @@ Open today:
 The decisions already taken, in one paragraph each, so that nobody has to
 excavate them from the archive to know they exist:
 
+- 2026-12-26: the claim budget rises from 80 to 100 (the owner's
+  decision, spec.json `claim_budget`).  The waves i251-i266 outgrew the
+  old budget and the map answered unknown on the count; the freeze
+  question of the release preparation is closed by the raise, and the
+  budget line stays the ritual that prices the growth of the
+  specification.
+
 - 2026-11-16: the order of the waves 41–44 (the deterministic verifier of
   the bridge, the process of the server, the surface of ACP for an
   orchestrator, the parallel children of a live turn) — all four closed.
