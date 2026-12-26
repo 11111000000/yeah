@@ -2,8 +2,9 @@
  *
  * The page draws what the runner wrote and nothing else.  The exporter
  * (bench/export-site.el) fills site/benchmark/data/ from the records of
- * a run; this file reads those files back and draws them: the runs,
- * the criteria, the race of one run, the journals.  No chart library and
+ * a run; this file reads those files back and draws them: the match-up of
+ * the latest full run of each harness, every task, the race of each
+ * harness from its own start, the cost of a task, the journals.  No chart library and
  * no network: every picture is an SVG string built here, in the tokens
  * of the frame, and every picture carries its own numbers as a table.
  *
@@ -49,11 +50,19 @@
     return known(value) ? thin(Math.round(value)) : "—";
   }
 
-  function fmtK(value) {
+  /* Thousands grouped like the site writes them; past ten thousand, in
+   * kilos.  With digits, a number below ten thousand keeps that many
+   * decimals, so that two means of tokens are not rounded into one. */
+  function fmtK(value, digits) {
     if (!known(value)) { return "—"; }
     if (Math.abs(value) >= 1000000) { return num(value / 1000000, 2) + "M"; }
     if (Math.abs(value) >= 10000) { return num(value / 1000, 1) + "k"; }
-    return fmtInt(value);
+    if (!digits) { return fmtInt(value); }
+    var factor = Math.pow(10, digits);
+    var scaled = Math.round(Math.abs(value) * factor);
+    var whole = Math.floor(scaled / factor);
+    var rest = scaled - whole * factor;
+    return (value < 0 ? "-" : "") + thin(whole) + (rest ? "." + String(rest).padStart(digits, "0") : "");
   }
 
   function fmtSec(value) {
@@ -253,6 +262,8 @@
       header: false,
       note: entry.note || null,
       compare: !!entry.compare,
+      /* the day the owner removed the provider of this model from Yeah */
+      left: entry.left || null,
       losses: entry.losses || [],
       sourceText: entry.source || null,
       sides: (entry.sides || []).map(function (side) {
@@ -295,23 +306,6 @@
 
   function competitorsOf(run) {
     return (run.sides || []).filter(function (side) { return !isYeah(side.harness); });
-  }
-
-  /* A block is what a history may compare: the runs of one set on one
-   * model.  No comparison ever mixes versions of the set. */
-  function blockOf(run) {
-    return String(run.set || "no-set") + " on " + String(run.model || "no-model");
-  }
-
-  function blocks(runs) {
-    var order = [];
-    var byKey = {};
-    (runs || []).forEach(function (run) {
-      var key = blockOf(run);
-      if (!byKey[key]) { byKey[key] = { key: key, set: run.set, model: run.model, runs: [] }; order.push(byKey[key]); }
-      byKey[key].runs.push(run);
-    });
-    return order;
   }
 
   function labelOfRun(run) {
@@ -369,71 +363,132 @@
   }
 
   /* ------------------------------------------------------------ *
-   * The criteria of a comparison.
-   *
-   * A criterion is a number a record carries.  For the radar every
-   * criterion is put on the scale from 0 to 1 against the sides of the
-   * run: the side that did better on a criterion stands at 1, and the
-   * other stands where its number is.  A side without a journal has no
-   * number for some criteria, and its line says so instead of a value.
+   * The measures of a side.  One table drives two pictures: the bars
+   * of the head to head, which show the numbers themselves, and the
+   * dial, which puts each measure on the scale from 0 to 1 against the
+   * better side.  A measure is "higher" when more is better and
+   * "lower" when less is.  The wall clock is the runner's own, with or
+   * without a journal; the tools, the requests and the tokens are read
+   * from the journal of the side, and a side without one says so.
    * ------------------------------------------------------------ */
 
-  var CRITERIA = [
-    { id: "solved", label: "solved", better: "higher", unit: "share of the tasks passed",
-      value: function (side) { return side.tasks ? side.passed / side.tasks : null; },
-      show: function (value) { return fmtPct(value, 0); } },
-    { id: "speed", label: "speed", better: "higher", unit: "inverse of the median wall clock per passed task",
-      value: function (side) { return known(side.wallMedianPassed) && side.wallMedianPassed > 0 ? 1 / side.wallMedianPassed : null; },
-      show: function (value) { return known(value) ? fmtSec(1 / value) + " median" : "—"; } },
-    { id: "tools", label: "few tools", better: "higher", unit: "inverse of the calls of tools per passed task",
-      value: function (side) { return perPassed(side, side.toolCalls); } ,
-      show: function (value) { return known(value) ? num(1 / value, 1) + " per task" : "—"; } },
-    { id: "requests", label: "few requests", better: "higher", unit: "inverse of the requests to the model per passed task",
-      value: function (side) { return perPassed(side, side.modelRequests); },
-      show: function (value) { return known(value) ? num(1 / value, 1) + " per task" : "—"; } },
-    { id: "tokens", label: "few tokens", better: "higher", unit: "inverse of the tokens per passed task",
-      value: function (side) { return perPassed(side, known(side.inputTokens) ? (side.inputTokens || 0) + (side.outputTokens || 0) : null); },
-      show: function (value) { return known(value) ? fmtK(1 / value) + " per task" : "—"; } },
-    { id: "reach", label: "short runs", better: "higher", unit: "share of the tasks that ended blocked or unfinished",
-      value: function (side) { return side.tasks ? 1 - (side.blocked || 0) / side.tasks : null; },
-      show: function (value) { return fmtPct(value, 0) + " measured"; } }
+  var MEASURES = [
+    { id: "solved", short: "solved", label: "tasks passed", unit: "of the set", better: "higher", needs: "nothing",
+      value: function (side) { return side.tasks ? side.passed : null; },
+      fmt: function (value) { return String(value); },
+      show: function (side) { return side.passed + " of " + side.tasks; },
+      brief: function (side) { return String(side.passed); } },
+    { id: "seconds", short: "speed", label: "seconds per passed task", unit: "median", better: "lower", needs: "nothing",
+      value: function (side) { return side.wallMedianPassed; },
+      fmt: function (value, extra) { return extra ? num(value, extra) + " s" : fmtSec(value); },
+      show: function (side, extra) { return this.fmt(side.wallMedianPassed, extra) + " median"; },
+      brief: function (side, extra) { return this.fmt(side.wallMedianPassed, extra); } },
+    { id: "tools", short: "few tools", label: "tool calls per passed task", unit: "mean", better: "lower", needs: "journal",
+      value: function (side) { return side.passed && known(side.toolCalls) ? side.toolCalls / side.passed : null; },
+      fmt: function (value, extra) { return num(value, 1 + (extra || 0)); },
+      show: function (side, extra) { return this.fmt(side.toolCalls / side.passed, extra) + " calls"; },
+      brief: function (side, extra) { return this.fmt(side.toolCalls / side.passed, extra); } },
+    { id: "requests", short: "few requests", label: "model requests per passed task", unit: "mean", better: "lower", needs: "journal",
+      value: function (side) { return side.passed && known(side.modelRequests) ? side.modelRequests / side.passed : null; },
+      fmt: function (value, extra) { return num(value, 1 + (extra || 0)); },
+      show: function (side, extra) { return this.fmt(side.modelRequests / side.passed, extra) + " requests"; },
+      brief: function (side, extra) { return this.fmt(side.modelRequests / side.passed, extra); } },
+    { id: "tokensIn", short: "few tokens in", label: "input tokens per passed task", unit: "mean", better: "lower", needs: "journal",
+      value: function (side) { return side.passed && known(side.inputTokens) ? side.inputTokens / side.passed : null; },
+      fmt: function (value, extra) { return fmtK(value, extra); },
+      show: function (side, extra) { return this.fmt(side.inputTokens / side.passed, extra) + " tokens"; },
+      brief: function (side, extra) { return this.fmt(side.inputTokens / side.passed, extra); } },
+    { id: "tokensOut", short: "few tokens out", label: "output tokens per passed task", unit: "mean", better: "lower", needs: "journal",
+      value: function (side) { return side.passed && known(side.outputTokens) ? side.outputTokens / side.passed : null; },
+      fmt: function (value, extra) { return fmtK(value, extra); },
+      show: function (side, extra) { return this.fmt(side.outputTokens / side.passed, extra) + " tokens"; },
+      brief: function (side, extra) { return this.fmt(side.outputTokens / side.passed, extra); } }
   ];
 
-  function perPassed(side, value) {
-    if (!known(value) || !side.passed) { return null; }
-    var each = value / side.passed;
-    return each > 0 ? 1 / each : null;
+  /* a side whose journal the runner read has numbers for the tokens;
+   * one without a journal is recorded with zeros, which say nothing */
+  function measured(side) {
+    return side.tokensKnown === true || (!side.tokensKnown && (side.modelRequests || 0) > 0);
   }
 
-  function criteriaOf(run) {
-    var sides = run && run.sides ? run.sides : [];
-    return CRITERIA.map(function (criterion) {
-      var values = sides.map(function (side) { return criterion.value(side); });
-      var present = values.filter(known);
-      var best = present.length ? Math.max.apply(null, present) : null;
-      return {
-        id: criterion.id,
-        label: criterion.label,
-        unit: criterion.unit,
+  /* The measures of the sides, one row per measure.  Each side carries
+   * its number, whether it is the better side of the latest runs, and
+   * -- when the pool of the full runs on the same set and model is
+   * given -- what the same harness wrote in every run of that pool,
+   * the latest first.  A number of one run says little beside a
+   * number of another run: the spread says how far each harness moved
+   * between its own runs, and a lead holds only when every run of the
+   * one beat every run of the other. */
+  function measureRows(sides, pool) {
+    sides = sides || [];
+    return MEASURES.map(function (measure) {
+      var read = function (side) {
+        if (!side || (measure.needs === "journal" && !measured(side))) { return null; }
+        return measure.value(side);
+      };
+      var values = sides.map(read);
+      var history = sides.map(function (side) {
+        if (!side || !pool || !pool.length) { return []; }
+        return pool.map(function (run) {
+          var other = sideOf(run, side.harness);
+          return other ? read(other) : null;
+        }).filter(function (value) { return known(value); });
+      });
+      var present = values.filter(function (value) { return known(value) && value > 0; });
+      var best = present.length ? (measure.better === "higher" ? Math.max.apply(null, present) : Math.min.apply(null, present)) : null;
+      /* a tick only where the sides differ: a tie is a tie */
+      var differs = present.some(function (value) { return value !== present[0]; });
+      /* the widest number of the row, the latest runs and their spreads together: it fixes the length of every bar */
+      var most = Math.max.apply(null, present.concat(history.map(function (list) {
+        return list.length ? Math.max.apply(null, list) : null;
+      }).filter(known)).concat([0]));
+      var beats = function (a, b) { return measure.better === "higher" ? a > b : a < b; };
+      /* two numbers of the row that round into one word are written with
+       * more decimals, up to two: a tick beside two equal words says
+       * nothing */
+      var numbers = Array.from(new Set(present.concat(history.map(function (list) {
+        return list.length ? [Math.min.apply(null, list), Math.max.apply(null, list)] : [];
+      }).reduce(function (flat, pair) { return flat.concat(pair); }, []))));
+      var extra = 0;
+      while (extra < 2 && new Set(numbers.map(function (value) { return measure.fmt(value, extra); })).size < numbers.length) { extra += 1; }
+      var row = {
+        id: measure.id,
+        short: measure.short,
+        label: measure.label,
+        unit: measure.unit,
+        better: measure.better,
+        fmt: function (value) { return measure.fmt(value, extra); },
+        extra: extra,
+        most: most,
         sides: sides.map(function (side, index) {
           var value = values[index];
+          var runs = history[index].length;
           return {
             harness: side.harness,
             value: value,
-            shown: known(value) ? criterion.show(value) : "no journal",
-            scale: known(value) && best ? Math.max(0, Math.min(1, value / best)) : null
+            shown: known(value) ? measure.show(side, extra) : (measure.needs === "journal" ? "no journal" : "nothing passed"),
+            brief: known(value) ? measure.brief(side, extra) : "—",
+            wins: known(value) && known(best) && differs && value === best,
+            holds: false,
+            runs: runs,
+            range: runs > 1 ? { min: Math.min.apply(null, history[index]), max: Math.max.apply(null, history[index]), runs: runs } : null,
+            scale: known(value) && known(best) && value > 0 ? Math.min(1, measure.better === "higher" ? value / best : best / value) : null
           };
         })
       };
+      row.sides.forEach(function (side, index) {
+        if (!side.wins) { return; }
+        var mine = history[index].length ? history[index] : [values[index]];
+        var rivals = [];
+        row.sides.forEach(function (other, at) { if (at !== index && known(values[at])) { rivals.push(at); } });
+        row.holds = rivals.length > 0 && rivals.every(function (at) {
+          var theirs = history[at].length ? history[at] : [values[at]];
+          return theirs.every(function (value) { return mine.every(function (own) { return beats(own, value); }); });
+        });
+        side.holds = row.holds;
+      });
+      return row;
     });
-  }
-
-  function criteriaSummary(criteria) {
-    return criteria.map(function (criterion) {
-      return criterion.label + ": " + criterion.sides.map(function (side) {
-        return side.harness + " " + side.shown;
-      }).join(", ");
-    }).join("; ");
   }
 
   /* ------------------------------------------------------------ *
@@ -485,49 +540,59 @@
   }
 
   /* ------------------------------------------------------------ *
-   * The race of one run: every task on a line of time.
+   * The race: every task of each harness on a line of time.
    *
    * The instants come from the records (started_at, wave i250).  A run
    * older than the instants is placed by the sum of its wall clocks in
    * the order the runner wrote the records -- an approximation, and the
-   * picture says so.
+   * picture says so.  A lane is one harness in one run, and every lane
+   * counts from the first task of its own run: when the two harnesses ran
+   * in different runs there is no common zero, and even in one run the
+   * runner starts the second harness after the first -- a shared zero
+   * would only shift the lane of the competitor by the length of the
+   * lane of Yeah.
    * ------------------------------------------------------------ */
 
   function raceOf(records) {
     var rows = (records || []).slice().sort(function (a, b) { return (a.seq || 0) - (b.seq || 0); });
-    var instants = rows.map(function (record) { return whenMs(record.started_at); }).filter(function (ms) { return ms !== null; });
-    var timed = instants.length === rows.length && rows.length > 0;
-    var start = timed ? Math.min.apply(null, instants) : null;
-    var offsets = {};
     var lanes = {};
     rows.forEach(function (record) {
       if (!lanes[record.harness]) {
-        lanes[record.harness] = { harness: record.harness, tasks: [], elapsed: 0, passed: 0 };
-        offsets[record.harness] = 0;
+        /* a lane is one harness in one run; when the newest run of Yeah
+         * ran alone, the competitor keeps the lane of its own latest run,
+         * and the lane says so */
+        lanes[record.harness] = { harness: record.harness, run: record.run || null, tasks: [], elapsed: 0, passed: 0,
+          instants: [], offsets: 0 };
       }
+      lanes[record.harness].instants.push(whenMs(record.started_at));
+    });
+    /* every task of a lane carries its instant, or the run kept none:
+     * then the bars are placed by the sum of the wall clocks */
+    var timed = rows.length > 0 && rows.every(function (record) { return whenMs(record.started_at) !== null; });
+    rows.forEach(function (record) {
       var lane = lanes[record.harness];
-      var t0 = timed ? (whenMs(record.started_at) - start) / 1000 : offsets[record.harness];
+      var start = timed ? Math.min.apply(null, lane.instants) : null;
+      var t0 = timed ? (whenMs(record.started_at) - start) / 1000 : lane.offsets;
       var wall = known(record.wall_clock_seconds) ? record.wall_clock_seconds : 0;
-      var task = {
-        task: record.task,
-        title: record.title || record.task,
-        status: record.status,
-        t0: t0,
-        t1: t0 + wall,
-        wall: wall
-      };
+      var task = { task: record.task, title: record.title || record.task, status: record.status, t0: t0, t1: t0 + wall, wall: wall };
       lane.tasks.push(task);
       lane.elapsed = Math.max(lane.elapsed, task.t1);
       if (record.status === "passed") { lane.passed += 1; }
-      if (!timed) { offsets[record.harness] = task.t1; }
+      if (!timed) { lane.offsets = task.t1; }
     });
     var order = Object.keys(lanes).filter(isYeah).concat(Object.keys(lanes).filter(function (name) { return !isYeah(name); }));
     return {
       timed: timed,
-      start: start,
       span: Math.max.apply(null, order.map(function (name) { return lanes[name].elapsed; }).concat([0])),
       lanes: order.map(function (name) { return lanes[name]; })
     };
+  }
+
+  /* A step chart earns its place when a line leaves the top: a failure
+   * or a side that passed fewer tasks.  Where every side passed
+   * everything, the lines would be one line on the border. */
+  function raceHasStory(race) {
+    return (race.lanes || []).some(function (lane) { return lane.passed < lane.tasks.length; });
   }
 
   /* The cumulative line of a lane: the tasks passed by the second t. */
@@ -583,109 +648,337 @@
       }).join("") + "</tbody></table></div>";
   }
 
-  /* ---- the history: the share of the tasks passed, run by run ---- */
+  /* ------------------------------------------------------------ *
+   * The match-up: the latest full run of each harness on one task
+   * set and one model.  When both ran in the same run, the pair is
+   * that run.  When the newest run of Yeah ran alone, the competitor
+   * keeps its own latest run on the same set and model, and the page
+   * says that the two were measured in different runs: a comparison is
+   * never invented, and a competitor that already ran is not hidden
+   * because Yeah ran once more without it.
+   * ------------------------------------------------------------ */
 
-  var HISTORY_Y_MIN = 0.5;
+  function taskCount(run) {
+    return Math.max.apply(null, (run.sides || []).map(function (side) { return side.tasks || 0; }).concat([0]));
+  }
 
-  function svgHistory(runs) {
-    var width = 1100, height = 400, left = 70, right = 24, top = 58, bottom = 116;
-    var plotWidth = width - left - right, plotHeight = height - top - bottom;
-    var groups = blocks(runs);
-    var gap = 28;
-    var slot = (plotWidth - gap * (groups.length - 1)) / Math.max(1, runs.length);
-    var harnesses = harnessOrder(runs);
-    var yOf = function (share) { return top + plotHeight * (1 - (share - HISTORY_Y_MIN) / (1 - HISTORY_Y_MIN)); };
-    var parts = [];
-    var rows = [];
-    var summary = runs.map(function (run) {
-      return labelOfRun(run) + ": " + run.sides.map(function (side) {
-        return side.harness + " " + side.passed + " of " + side.tasks;
-      }).join(", ");
-    }).join("; ");
-
-    parts.push(svgOpen(width, height, "The share of the tasks passed, run by run. " + summary));
-
-    /* the grid and the scale */
-    [0.5, 0.6, 0.7, 0.8, 0.9, 1].forEach(function (share) {
-      var y = yOf(share);
-      parts.push(svgLine(left, y, width - right, y, "bench-svg__grid"));
-      parts.push(svgText(left - 10, y + 4, fmtPct(share), "bench-svg__scale", "end"));
+  function matchUp(runs, set, model) {
+    var pool = (runs || []).filter(function (run) {
+      return run.source === "runner" && run.run && (!set || run.set === set) && (!model || run.model === model);
     });
-    parts.push(svgText(18, top + plotHeight / 2, "tasks passed", "bench-svg__axis", "middle", "rotate(-90 18 " + num(top + plotHeight / 2, 1) + ")"));
-
-    var slotIndex = 0;
-    var previousNarrow = false;
-    groups.forEach(function (group, groupIndex) {
-      var groupX = left + slotIndex * slot + groupIndex * gap;
-      var groupWidth = group.runs.length * slot;
-      if (groupIndex > 0) {
-        parts.push(svgLine(groupX - gap / 2, top - 6, groupX - gap / 2, top + plotHeight, "bench-svg__separator"));
+    var fullestOf = function (candidates) {
+      return Math.max.apply(null, candidates.map(taskCount).concat([0]));
+    };
+    var latestOf = function (candidates, harness, fullest) {
+      for (var index = candidates.length - 1; index >= 0; index -= 1) {
+        var side = sideOf(candidates[index], harness);
+        if (side && fullest > 0 && side.tasks >= fullest) { return { run: candidates[index], side: side }; }
       }
-      var versions = [];
-      group.runs.forEach(function (run) { if (run.yeahVersion && versions.indexOf(run.yeahVersion) < 0) { versions.push(run.yeahVersion); } });
-      var first = labelOfRun(group.runs[0]).slice(0, 10);
-      var last = labelOfRun(group.runs[group.runs.length - 1]).slice(0, 10);
-      /* a block of one or two runs is too narrow for its two lines: a
-       * narrow block takes the line above when its neighbour is narrow too */
-      var narrow = groupWidth < 130;
-      var lift = (narrow && previousNarrow) ? 16 : 0;
-      parts.push(svgText(groupX + groupWidth / 2, top - 40 - lift, String(group.set || "set not named"), "bench-svg__head", "middle"));
-      parts.push(svgText(groupX + groupWidth / 2, top - 24 - lift, String(group.model || "model not named"), "bench-svg__head bench-svg__head--dim", "middle"));
-      previousNarrow = narrow;
-      parts.push(svgText(groupX + groupWidth / 2, top + plotHeight + 60, first === last ? first : first + " – " + last, "bench-svg__text", "middle"));
-      parts.push(svgText(groupX + groupWidth / 2, top + plotHeight + 76, versions.length ? "Yeah " + versions.map(fmtVersion).join(", ") : "Yeah, version not kept", "bench-svg__text bench-svg__head--dim", "middle"));
+      return null;
+    };
+    var yeah = latestOf(pool, "yeah", fullestOf(pool));
+    /* the competitor is read on the model Yeah ran on: no comparison
+     * mixes models */
+    var same = yeah ? pool.filter(function (run) { return run.model === yeah.run.model; }) : pool;
+    var fullest = fullestOf(same);
+    var names = harnessOrder(same).filter(function (name) { return !isYeah(name); });
+    var other = names.length ? latestOf(same, names[0], fullest) : null;
+    return {
+      set: set || (yeah ? yeah.run.set : null),
+      model: model || (yeah ? yeah.run.model : null),
+      yeah: yeah,
+      other: other,
+      sameRun: !!(yeah && other && yeah.run.run === other.run.run),
+      /* every full run on this set and this model, the latest first:
+       * the runs a number of the page is read against */
+      pool: same.filter(function (run) { return fullest > 0 && taskCount(run) >= fullest; }).reverse()
+    };
+  }
 
-      /* the lines: one per harness, inside the block only */
-      harnesses.forEach(function (harness) {
-        var points = [];
-        group.runs.forEach(function (run, indexInGroup) {
-          var side = sideOf(run, harness);
-          if (!side || !side.tasks) { return; }
-          var share = side.passed / side.tasks;
-          var cx = groupX + (indexInGroup + 0.5) * slot;
-          var cy = yOf(share);
-          points.push(num(cx, 1) + "," + num(cy, 1));
-          var hollow = run.source === "history";
-          parts.push('<circle class="bench-svg__mark ' + harnessClass(harness) + (hollow ? " is-history" : "") +
-            '" cx="' + num(cx, 1) + '" cy="' + num(cy, 1) + '" r="5"><title>' + attr(harness) + " on " +
-            labelOfRun(run) + ": " + side.passed + " of " + side.tasks + " passed (" + fmtPct(share) + ")" +
-            (hollow ? " — an aggregate of the live evidence; the records of this run were not kept" : "") +
-            "</title></circle>");
-          rows.push([labelOfRun(run), String(run.set || "—"), String(run.model || "—"), harness,
-            side.passed + " of " + side.tasks, fmtPct(share), run.source === "history" ? "aggregate, records not kept" : "records of the runner",
-            run.yeahVersion ? fmtVersion(run.yeahVersion) : "—"]);
-        });
-        if (points.length > 1) {
-          parts.push('<polyline class="bench-svg__line ' + harnessClass(harness) + '" points="' + points.join(" ") + '"/>');
+  /* The latest run that measured the whole of its set: the one the
+   * race and the journals open on.  A spot run of one task is a record
+   * too, and it is not what a reader opens on. */
+  function latestWithRecords(runs) {
+    var fullest = {};
+    runs.forEach(function (run) {
+      if (run.source !== "runner") { return; }
+      fullest[run.set || ""] = Math.max(fullest[run.set || ""] || 0, taskCount(run));
+    });
+    for (var index = runs.length - 1; index >= 0; index -= 1) {
+      var run = runs[index];
+      if (run.source === "runner" && run.run && run.sides.length && taskCount(run) >= fullest[run.set || ""]) {
+        return run;
+      }
+    }
+    return runs.filter(function (candidate) { return candidate.source === "runner"; }).pop() || runs[runs.length - 1] || null;
+  }
+
+  /* ---- the head to head: the numbers themselves, side by side ---- */
+
+  function svgHeadToHead(rows, match) {
+    var width = 1000, left = 250, top = 44;
+    var plot = 400;                   /* the bars */
+    var numberX = left + plot + 14;   /* the number of the latest run */
+    var rangeX = numberX + 136;       /* the tick, and the spread over the runs */
+    var sides = rows.length ? rows[0].sides : [];
+    var rowHeight = 44 + sides.length * 40;
+    var height = top + rows.length * rowHeight + 12;
+    var runsWord = function (count) { return count + (count === 1 ? " run" : " runs"); };
+    var summary = rows.map(function (row) {
+      return row.label + ": " + row.sides.map(function (side) { return side.harness + " " + side.shown; }).join(", ");
+    }).join("; ");
+    var counted = sides.filter(function (side) { return side.runs > 1; });
+    var ticks = rows.filter(function (row) { return row.sides.some(function (side) { return side.wins; }); });
+    var soft = rows.some(function (row) { return row.sides.some(function (side) { return side.wins && !side.holds; }); });
+    var parts = [];
+    parts.push(svgOpen(width, height, "Head to head on " + (match.set || "the standing set") + ". " + summary +
+      (counted.length ? ". Under each bar, the spread of the same harness over its full runs on this set (" +
+        sides.map(function (side) { return side.harness + ": " + runsWord(side.runs); }).join(", ") +
+        "); the numbers of every spread are in the table of the picture." : "")));
+    sides.forEach(function (side, at) {
+      parts.push(svgText(numberX, top - 26 + at * 20, side.harness, "bench-svg__head " + harnessClass(side.harness), "start"));
+      if (side.runs) {
+        parts.push(svgText(rangeX, top - 26 + at * 20, runsWord(side.runs) + " on this set", "bench-svg__head bench-svg__head--dim", "start"));
+      }
+    });
+    rows.forEach(function (row, index) {
+      var y = top + index * rowHeight;
+      var most = row.most > 0 ? row.most : 1;
+      parts.push(svgText(left - 16, y + 26, row.label, "bench-svg__label", "end"));
+      parts.push(svgText(left - 16, y + 43, row.unit, "bench-svg__scale", "end"));
+      /* a tie is drawn as one: both bars solid, no tick */
+      var tie = row.sides.length > 1 && row.sides.every(function (side) { return known(side.value); }) &&
+        !row.sides.some(function (side) { return side.wins; });
+      row.sides.forEach(function (side, at) {
+        var base = y + at * 40;
+        var barY = base + 6;
+        var length = known(side.value) ? side.value / most * plot : 0;
+        parts.push('<rect class="bench-svg__hbar ' + harnessClass(side.harness) + (side.wins ? " is-best" : "") + (tie ? " is-tie" : "") +
+          (known(side.value) ? "" : " is-missing") + '" x="' + left + '" y="' + barY + '" width="' +
+          num(known(side.value) ? Math.max(length, 2) : 0, 1) + '" height="15" rx="2"><title>' +
+          attr(side.harness + " — " + row.label + ": " + side.shown + " (the latest full run)") + "</title></rect>");
+        parts.push(svgText(numberX, barY + 12, side.shown, "bench-svg__text" + (side.wins ? " " + harnessClass(side.harness) + " is-best" : ""), "start"));
+        if (side.range) {
+          var x1 = left + side.range.min / most * plot, x2 = left + side.range.max / most * plot;
+          var ry = base + 30;
+          parts.push('<g class="bench-svg__range ' + harnessClass(side.harness) + '"><line x1="' + num(x1, 1) + '" y1="' + ry + '" x2="' +
+            num(x2, 1) + '" y2="' + ry + '"/><line x1="' + num(x1, 1) + '" y1="' + (ry - 4) + '" x2="' + num(x1, 1) + '" y2="' + (ry + 4) +
+            '"/><line x1="' + num(x2, 1) + '" y1="' + (ry - 4) + '" x2="' + num(x2, 1) + '" y2="' + (ry + 4) + '"/><title>' +
+            attr(side.harness + " — " + row.label + ": from " + row.fmt(side.range.min) + " to " + row.fmt(side.range.max) + " over " +
+              side.range.runs + " full runs on this set") + "</title></g>");
+          parts.push(svgText(rangeX, ry + 4, runsWord(side.range.runs) + " · " + row.fmt(side.range.min) + "–" + row.fmt(side.range.max),
+            "bench-svg__scale", "start"));
+        } else if (side.runs === 1 && known(side.value)) {
+          parts.push(svgText(rangeX, base + 34, "1 run", "bench-svg__scale", "start"));
+        }
+        if (side.wins) {
+          parts.push('<text class="bench-svg__best' + (side.holds ? "" : " is-soft") + '" x="' + (rangeX - 12) + '" y="' + (barY + 13) +
+            '" text-anchor="end"><title>' + attr(side.holds ? "the better side, on every pair of the runs" :
+              "the better side of the latest runs; the runs of the two overlap") + "</title>✓</text>");
         }
       });
-      slotIndex += group.runs.length;
-    });
-
-    /* the dates, one per run, under the axis */
-    slotIndex = 0;
-    groups.forEach(function (group, groupIndex) {
-      var groupX = left + slotIndex * slot + groupIndex * gap;
-      group.runs.forEach(function (run, indexInGroup) {
-        var cx = groupX + (indexInGroup + 0.5) * slot;
-        parts.push(svgText(cx, top + plotHeight + 20, fmtDate(run.when).slice(5), "bench-svg__text", "end",
-          "rotate(-50 " + num(cx, 1) + " " + num(top + plotHeight + 20, 1) + ")"));
-      });
-      slotIndex += group.runs.length;
+      if (index < rows.length - 1) { parts.push(svgLine(0, y + rowHeight - 6, width - 20, y + rowHeight - 6, "bench-svg__grid")); }
     });
     parts.push("</svg>");
+    return figure("head", '<div class="bench-svg-wrap">' + parts.join("") + "</div>",
+      "The latest full run of each harness on " + (match.set || "the standing set") + ", " + (match.model || "model not named") + ". " +
+      (match.sameRun ? "Both ran in the same run." : "Measured in different runs: " + match.yeah.side.harness + " on " + labelOfRun(match.yeah.run) +
+        ", " + match.other.side.harness + " on " + labelOfRun(match.other.run) + ".") +
+      " A tick marks the better side of a measure; a measure with a number on both sides and no tick is a tie." +
+      (counted.length ? " The line under a bar is where the same harness landed across its runs on this set; the count of runs stands beside it" + (soft ? "; a pale tick is a lead that the runs of the two do not keep apart." :
+          (ticks.length ? "; every tick holds on every pair of the runs." : ".")) : ""),
+      tableOf(["Measure"].concat(sides.map(function (side) { return side.harness; })),
+        rows.map(function (row) {
+          return [row.label + " (" + row.unit + ")"].concat(row.sides.map(function (side) {
+            if (!known(side.value)) { return side.shown; }
+            var text = side.shown;
+            if (side.range) { text += "; from " + row.fmt(side.range.min) + " to " + row.fmt(side.range.max) + " over " + runsWord(side.range.runs); }
+            if (side.wins) { text += "; " + (side.holds ? "the better side on every pair of the runs" : "the better side of the latest runs, inside the spread of the runs"); }
+            return text;
+          }));
+        })));
+  }
 
-    var body = parts.join("");
-    return figure("history", '<div class="bench-svg-wrap">' + body + "</div>",
-      "The share of the tasks passed, run by run. A block is one task set on one model — no comparison crosses a block — and the blocks are not to the scale of time.",
-      tableOf(["Run", "Set", "Model", "Harness", "Passed", "Share", "The numbers come from", "Yeah"], rows),
-      "The axis of the share starts at " + fmtPct(HISTORY_Y_MIN) + ". A hollow mark is an aggregate of the live evidence, whose records were not kept; a filled mark is a record of the runner.");
+  /* ---- task by task: who was faster ---- */
+
+  /* Pair every task as the two harnesses met it: Yeah in its run, the
+   * competitor in its own latest run when it did not run in the same
+   * one.  The gap is positive when Yeah was the faster side. */
+  function taskDiff(records, order) {
+    var byTask = {};
+    (records || []).forEach(function (record) {
+      if (!byTask[record.task]) { byTask[record.task] = { task: record.task, title: record.title || record.task, category: record.category }; }
+      var entry = byTask[record.task];
+      var key = isYeah(record.harness) ? "yeah" : "other";
+      if (!entry[key]) { entry[key] = record; }
+    });
+    var rows = Object.keys(byTask).map(function (task) { return byTask[task]; });
+    if (order && order.length) {
+      rows.sort(function (a, b) { return order.indexOf(a.task) - order.indexOf(b.task); });
+    }
+    rows.forEach(function (row) {
+      row.gap = row.yeah && row.other && known(row.yeah.wall_clock_seconds) && known(row.other.wall_clock_seconds)
+        ? row.other.wall_clock_seconds - row.yeah.wall_clock_seconds : null;
+    });
+    return rows;
+  }
+
+  function svgTaskDiff(rows, match) {
+    var ordered = rows.slice().sort(function (a, b) { return (b.gap || 0) - (a.gap || 0); });
+    var width = 1000, left = 310, right = 230, top = 66, rowHeight = 23;
+    var half = (width - left - right) / 2;
+    var middle = left + half;
+    var most = Math.max.apply(null, rows.map(function (row) { return known(row.gap) ? Math.abs(row.gap) : 0; }).concat([1]));
+    var height = top + rows.length * rowHeight + 12;
+    var yeah = match.yeah ? match.yeah.side.harness : "yeah";
+    var other = match.other ? match.other.side.harness : "the other";
+    var faster = rows.filter(function (row) { return known(row.gap) && row.gap > 0.5; }).length;
+    var slower = rows.filter(function (row) { return known(row.gap) && row.gap < -0.5; }).length;
+    var ends = ordered.filter(function (row) { return known(row.gap); });
+    var widest = ends.length ? ends.reduce(function (a, b) { return Math.abs(a.gap) >= Math.abs(b.gap) ? a : b; }) : null;
+    var summary = yeah + " is the faster side on " + faster + " of " + rows.length + " tasks and " + other + " on " + slower +
+      (widest ? "; the widest gap is " + fmtSec(Math.abs(widest.gap)) + " on " + widest.title + ", in favour of " + (widest.gap > 0 ? yeah : other) : "") + ".";
+    var parts = [];
+    parts.push(svgOpen(width, height, "Who was faster, task by task. " + summary));
+    parts.push(svgText(middle - 10, top - 46, "← " + yeah + " faster", "bench-svg__head " + harnessClass(yeah), "end"));
+    parts.push(svgText(middle + 10, top - 46, other + " faster →", "bench-svg__head " + harnessClass(other), "start"));
+    parts.push(svgText(width / 2, top - 26, summary, "bench-svg__text", "middle"));
+    parts.push(svgLine(middle, top - 12, middle, height - 10, "bench-svg__spoke"));
+    ordered.forEach(function (row, index) {
+      var y = top + index * rowHeight;
+      var gap = known(row.gap) ? row.gap : 0;
+      var length = Math.min(half, Math.abs(gap) / most * half);
+      var glyphs = (row.yeah ? statusOf(row.yeah.status).glyph + " " : "") + (row.other ? statusOf(row.other.status).glyph + " " : "");
+      parts.push(svgText(left - 16, y + 15, glyphs + row.title, "bench-svg__text bench-svg__row", "end"));
+      if (known(row.gap) && Math.abs(gap) >= 0.5) {
+        var x = gap > 0 ? middle - Math.max(length, 1.5) : middle;
+        parts.push('<rect class="bench-svg__diff ' + (gap > 0 ? "is-yeah" : "is-other") + '" x="' + num(x, 1) + '" y="' + (y + 3) +
+          '" width="' + num(Math.max(length, 1.5), 1) + '" height="12" rx="2"><title>' +
+          attr(row.title + ": Yeah " + fmtSec(row.yeah.wall_clock_seconds) + ", " + other + " " + fmtSec(row.other.wall_clock_seconds) +
+            "; " + (gap > 0 ? yeah : other) + " faster by " + fmtSec(Math.abs(gap))) + "</title></rect>");
+      }
+      parts.push(svgText(width - 16, y + 15,
+        (row.yeah ? fmtSec(row.yeah.wall_clock_seconds) : "—") + " · " + (row.other ? fmtSec(row.other.wall_clock_seconds) : "—"),
+        "bench-svg__scale", "end"));
+    });
+    parts.push("</svg>");
+    return figure("diff", '<div class="bench-svg-wrap">' + parts.join("") + "</div>",
+      "Who was faster on each task: the seconds of the wall clock of each harness, " + yeah + " on the left of the line and " + other +
+      " on the right" + (match.sameRun ? ", in the same run." : ", each in its own latest run.") +
+      " A bar is the difference; the seconds of both sides stand at the end of the row.",
+      tableOf(["Task", yeah + ": status, seconds", other + ": status, seconds", "The faster side, by"],
+        ordered.map(function (row) {
+          return [row.title,
+            row.yeah ? statusOf(row.yeah.status).name + ", " + fmtSec(row.yeah.wall_clock_seconds) : "—",
+            row.other ? statusOf(row.other.status).name + ", " + fmtSec(row.other.wall_clock_seconds) : "—",
+            known(row.gap) ? (Math.abs(row.gap) < 0.5 ? "a tie" : (row.gap > 0 ? yeah : other) + ", by " + fmtSec(Math.abs(row.gap))) : "—"];
+        })));
+  }
+
+  /* ---- the categories: a chart only where there is something to see ---- */
+
+  function htmlCategories(shares) {
+    if (!shares.length) { return ""; }
+    var who = shares[0].sides.map(function (side) { return side.harness; });
+    var allPassed = shares.every(function (line) {
+      return line.sides.length && line.sides.every(function (side) { return side.ran > 0 && side.passed === side.ran; });
+    });
+    if (allPassed && who.length >= 2) {
+      return '<p class="prose bench-dim">By category: ' + who.join(" and ") + " passed every task of every category of " +
+        shares.map(function (line) { return line.label; }).join(", ") + ". A chart of it would be a full circle.</p>";
+    }
+    return '<p class="prose">By category:</p>' + tableOf(["Category"].concat(who).concat(["Tasks"]),
+      shares.map(function (line) {
+        return [line.label].concat(line.sides.map(function (side) {
+          return side.passed + " passed of " + side.ran + " run";
+        })).concat([String(line.sides.length ? line.sides[0].tasks : 0)]);
+      }));
+  }
+
+  /* ---- every run on the standing set, and the rest of the history ---- */
+
+  function onStandingSet(runs, match) {
+    return (runs || []).filter(function (run) {
+      return run.source === "runner" && run.run && run.set === match.set && run.model === match.model;
+    });
+  }
+
+  /* the runs of the standing set and its model, one row per full run:
+   * what each harness did, and which run the page reads */
+  function htmlRunTable(runs, match) {
+    var onSet = onStandingSet(runs, match);
+    if (!onSet.length) { return ""; }
+    var otherName = match.other ? match.other.side.harness : null;
+    var fullest = match.yeah ? match.yeah.side.tasks : 0;
+    var full = onSet.filter(function (run) { return taskCount(run) >= fullest; }).reverse();
+    var short = onSet.filter(function (run) { return taskCount(run) < fullest; }).reverse();
+    var seconds = function (side) { return side && known(side.wallMedianPassed) ? fmtSec(side.wallMedianPassed) : "—"; };
+    var tokens = function (side) {
+      return side && side.passed && measured(side) ? fmtK(((side.inputTokens || 0) + (side.outputTokens || 0)) / side.passed) : "—";
+    };
+    var columns = [
+      { head: "Run", cell: function (run) { return labelOfRun(run); } },
+      { head: "Yeah passed", cell: function (run) { var side = yeahOf(run); return side ? side.passed + " of " + side.tasks : "—"; } },
+      { head: "Yeah: s / task", cell: function (run) { return seconds(yeahOf(run)); } },
+      { head: "Yeah: tokens / task", cell: function (run) { return tokens(yeahOf(run)); } }
+    ];
+    if (otherName) {
+      columns.push(
+        { head: otherName + " passed",
+          cell: function (run) { var side = sideOf(run, otherName); return side ? side.passed + " of " + side.tasks : "ran alone"; } },
+        { head: otherName + ": s / task", cell: function (run) { return seconds(sideOf(run, otherName)); } },
+        { head: otherName + ": tokens / task", cell: function (run) { return tokens(sideOf(run, otherName)); } });
+    }
+    columns.push({ head: "Read on this page", cell: function (run) {
+      var roles = [];
+      if (match.yeah && run.run === match.yeah.run.run) { roles.push("the latest run of Yeah"); }
+      if (match.other && otherName && run.run === match.other.run.run) { roles.push("the latest run of " + otherName); }
+      return roles.length ? roles.join("; ") : "—";
+    } });
+    var rows = full.map(function (run) { return columns.map(function (column) { return column.cell(run); }); });
+    var together = full.filter(function (run) { return otherName && sideOf(run, otherName); });
+    var lead = "";
+    if (together.length >= 2) {
+      var totals = ["yeah", otherName].map(function (name) {
+        var sides = together.map(function (run) { return sideOf(run, name); });
+        return harnessTag(name) + " " + sum(sides.map(function (side) { return side.passed; })) + " of " +
+          sum(sides.map(function (side) { return side.tasks; })) + ", median " + fmtSec(median(sides.map(function (side) { return side.wallMedianPassed; }))) +
+          " per passed task";
+      });
+      lead = '<p class="prose">The ' + together.length + " runs in which both ran, taken together: " + totals.join(" against ") + ".</p>";
+    }
+    return '<div class="bench-runtable">' + lead +
+      '<p class="bench-dim">s / task: the median seconds of a passed task; tokens / task: the mean of the tokens a passed task spent.</p>' +
+      tableOf(columns.map(function (column) { return column.head; }), rows) +
+      (short.length ? '<p class="bench-dim">Short runs on this set, not in the table: ' +
+        short.map(function (run) { return labelOfRun(run) + " (" + taskCount(run) + (taskCount(run) === 1 ? " task)" : " tasks)"); }).join(", ") + ".</p>" : "") +
+      "</div>";
+  }
+
+  function htmlEarlier(runs, match) {
+    var standing = onStandingSet(runs, match);
+    var rest = runs.filter(function (run) { return standing.indexOf(run) < 0; }).reverse();
+    if (!rest.length) { return ""; }
+    var left = rest.some(function (run) { return run.left; });
+    return '<details class="bench-more bench-earlier"><summary>Earlier task sets and other models: ' + rest.length +
+      " runs before the standing set</summary>" +
+      '<p class="prose bench-dim">What was measured before ' + esc(match.set || "this set") + ", on the models of their day. The page compares " +
+      esc(match.set || "this set") + " on " + esc(match.model || "one model") + " only" +
+      (left ? "; a model marked as left is not a provider of Yeah any more" : "") + ".</p>" +
+      tableOf(["Run", "Set", "Model", "Each harness", "The numbers come from"],
+        rest.map(function (run) {
+          return [labelOfRun(run), run.set || "not named",
+            (run.model || "not named") + (run.left ? " — left " + run.left : ""),
+            run.sides.map(function (side) { return side.harness + " " + side.passed + " of " + side.tasks; }).join(", ") || "—",
+            run.source === "history" ? "the live evidence; the records were not kept" : "the records of the runner"];
+        })) + "</details>";
   }
 
   /* ---- the radar: many criteria on one dial ---- */
 
-  function svgRadar(axes, title, captionUnit) {
-    var size = 440, cx = size / 2, cy = size / 2, radius = 146;
+  function svgRadar(axes, title, note) {
+    /* the dial is wide: its names and numbers stand outside the rim, on both sides */
+    var size = 560, cx = size / 2, cy = size / 2 + 4, radius = 140;
     var n = axes.length;
     var harnesses = [];
     axes.forEach(function (axis) { axis.sides.forEach(function (side) { if (harnesses.indexOf(side.harness) < 0) { harnesses.push(side.harness); } }); });
@@ -696,7 +989,7 @@
     };
     var parts = [];
     var rows = axes.map(function (axis) {
-      return [axis.label + " (" + axis.unit + ")"].concat(axis.sides.map(function (side) { return side.harness + ": " + side.shown; }));
+      return [axis.short + " (" + axis.label + ")"].concat(axis.sides.map(function (side) { return side.harness + ": " + side.shown; }));
     });
 
     parts.push(svgOpen(size, size, title + ". " + axes.map(function (axis) {
@@ -711,49 +1004,40 @@
       var end = point(index, 1);
       parts.push(svgLine(cx, cy, end[0], end[1], "bench-svg__spoke"));
       var label = point(index, 1.16);
-      var anchor = Math.abs(label[0] - cx) < 12 ? "middle" : (label[0] > cx ? "start" : "end");
-      parts.push(svgText(label[0], label[1] + 4, axis.label, "bench-svg__label", anchor));
+      var anchor = Math.abs(label[0] - cx) < 16 ? "middle" : (label[0] > cx ? "start" : "end");
+      parts.push(svgText(label[0], label[1], axis.short, "bench-svg__label", anchor));
+      /* the numbers of both sides stand under the name of the measure */
+      parts.push(svgText(label[0], label[1] + 15, axis.sides.map(function (side) { return side.brief; }).join(" · "), "bench-svg__scale", anchor));
     });
 
     harnesses.forEach(function (harness) {
-      var known = axes.map(function (axis) { return axis.sides.filter(function (side) { return side.harness === harness; })[0]; })
-        .filter(function (side) { return side && side.scale !== null; });
-      if (known.length < 3) {
-        /* a side with fewer than three criteria is not a polygon; its
-         * points are drawn alone, and the legend says why */
-        known.forEach(function (side) {
-          var index = axes.indexOf(axes.filter(function (axis) { return axis.sides.indexOf(side) >= 0; })[0]);
-          var p = point(index, side.scale);
-          parts.push('<circle class="bench-svg__mark ' + harnessClass(harness) + '" cx="' + num(p[0], 1) + '" cy="' + num(p[1], 1) + '" r="5"><title>' +
-            attr(harness) + ": " + attr(axes[index].label) + " " + attr(side.shown) + "</title></circle>");
-        });
-        return;
-      }
       var vertices = axes.map(function (axis, index) {
         var side = axis.sides.filter(function (candidate) { return candidate.harness === harness; })[0];
-        if (!side || side.scale === null) { return null; }
-        return { index: index, side: side, point: point(index, side.scale) };
+        return side && side.scale !== null ? { index: index, side: side, point: point(index, side.scale) } : null;
       }).filter(function (vertex) { return vertex !== null; });
+      if (!vertices.length) { return; }
       var polygon = vertices.map(function (vertex) { return vertex.point.map(function (v) { return num(v, 1); }).join(","); }).join(" ");
       var partial = vertices.length < n;
-      parts.push('<polygon class="bench-svg__area ' + harnessClass(harness) + (partial ? " is-partial" : "") + '" points="' + polygon + '"/>');
+      if (vertices.length >= 2) {
+        parts.push('<polygon class="bench-svg__area ' + harnessClass(harness) + (partial ? " is-partial" : "") + '" points="' + polygon + '"/>');
+      }
       vertices.forEach(function (vertex) {
-        parts.push('<circle class="bench-svg__mark ' + harnessClass(harness) + '" cx="' + num(vertex.point[0], 1) + '" cy="' + num(vertex.point[1], 1) + '" r="4.5"><title>' +
-          attr(harness) + " — " + esc(axes[vertex.index].label) + ": " + esc(vertex.side.shown) + "</title></circle>");
+        parts.push('<circle class="bench-svg__mark ' + harnessClass(harness) + '" cx="' + num(vertex.point[0], 1) + '" cy="' + num(vertex.point[1], 1) +
+          '" r="5"><title>' + attr(harness + " — " + axes[vertex.index].label + ": " + vertex.side.shown) + "</title></circle>");
       });
     });
     parts.push("</svg>");
 
     var missing = [];
     axes.forEach(function (axis) {
-      axis.sides.forEach(function (side) { if (side.scale === null) { missing.push(side.harness + " has no journal for " + axis.label); } });
+      axis.sides.forEach(function (side) { if (side.scale === null) { missing.push(side.harness + " has no journal for " + axis.short); } });
     });
     return figure("radar", '<div class="bench-svg-wrap">' + parts.join("") + "</div>", title,
-      tableOf(["Criterion"].concat(harnesses), rows),
+      tableOf(["Measure"].concat(harnesses), rows),
       (harnesses.length < 2
-        ? "Only one harness ran in this run: the dial puts it at the rim of every criterion and compares nothing."
-        : "The dial puts the better side of each criterion at the rim (1) and the other where its number is. ") +
-      (harnesses.length < 2 ? "" : (missing.length ? esc(missing.join("; ")) + "." : "Both sides keep a journal: every criterion is measured for both.")));
+        ? "Only one harness has run on this set: the dial puts it at the rim of every measure and compares nothing."
+        : "The rim is the better side of each measure; the other side stands where its number is, and the numbers of both stand under each name. ") +
+      (note || "") + (missing.length ? " " + esc(missing.join("; ")) + "." : ""));
   }
 
   /* ---- the race: the tasks passed against the seconds ---- */
@@ -781,8 +1065,9 @@
       return lane.harness + " passed " + lane.passed + " of " + lane.tasks.length + " in " + fmtSec(lane.elapsed);
     }).join("; ");
 
-    parts.push(svgOpen(width, height, "The tasks passed against the seconds of the run" +
-      (when ? " of " + when : "") + ". " + summary));
+    parts.push(svgOpen(width, height, "The tasks passed against the seconds since each harness started. " +
+      (when ? "The run of " + when + " is the one open on the page. " : "") + summary +
+      ". Every lane counts from its own start."));
 
     niceTicks(span, 8).forEach(function (seconds) {
       var x = xOf(seconds);
@@ -794,7 +1079,7 @@
       parts.push(svgLine(left, y, width - right, y, "bench-svg__grid"));
       parts.push(svgText(left - 10, y + 4, String(passed), "bench-svg__scale", "end"));
     }
-    parts.push(svgText(width - right, top + plotHeight + 40, "seconds since the first task started", "bench-svg__axis", "end"));
+    parts.push(svgText(width - right, top + plotHeight + 40, "seconds since each harness started", "bench-svg__axis", "end"));
     parts.push(svgText(18, top + plotHeight / 2, "tasks passed", "bench-svg__axis", "middle", "rotate(-90 18 " + num(top + plotHeight / 2, 1) + ")"));
 
     race.lanes.forEach(function (lane) {
@@ -828,12 +1113,18 @@
     parts.push("</svg>");
 
     return figure("race", '<div class="bench-svg-wrap">' + parts.join("") + "</div>",
-      "The tasks passed against the seconds since the first task started. A step is a task whose check passed; a task that failed leaves the line where it is.",
+      "The tasks passed against the seconds since each harness started: every lane counts from its own zero, so the two are read side by side whether they ran in one run or in two. A step is a task whose check passed; a task that failed leaves the line where it is.",
       tableOf(["Task", "Harness", "Status", "Started at", "Wall clock", "Ended at"], rows),
       race.timed ? "Every task carries the instant it started." : "This run kept no instant per task: the placement is an approximation.");
   }
 
   /* The same run, task by task: a bar per harness on the line of time. */
+  /* the instant a run id names, as a reader reads it: 2026-12-25 15:11 */
+  function labelOfRunId(id) {
+    var match = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/.exec(String(id || ""));
+    return match ? match[1] + "-" + match[2] + "-" + match[3] + " " + match[4] + ":" + match[5] : String(id || "");
+  }
+
   function htmlRace(race, run) {
     var rows = [];
     var seen = {};
@@ -841,8 +1132,11 @@
       lane.tasks.forEach(function (task) { if (!seen[task.task]) { seen[task.task] = true; rows.push(task); } });
     });
     var span = Math.max(race.span, 1);
-    var scale = niceTicks(span * 1.03, 10).map(function (seconds) {
-      return '<span class="bench-race__tick" style="left:' + num(seconds / span * 100, 2) + '%">' + esc(fmtSec(seconds)) + "</span>";
+    var room = span * 1.04;
+    var ticks = niceTicks(room, 10).filter(function (seconds) { return seconds <= room; });
+    var scale = ticks.map(function (seconds, at) {
+      return '<span class="bench-race__tick' + (at === ticks.length - 1 ? " bench-race__tick--last" : "") + '" style="left:' +
+        num(seconds / room * 100, 2) + '%"><span>' + esc(fmtSec(seconds)) + "</span></span>";
     }).join("");
     var body = rows.map(function (task) {
       var bars = race.lanes.map(function (lane, index) {
@@ -851,11 +1145,12 @@
         var key = String(mine.status).replace(/[^a-z-]/g, "");
         var lost = mine.status === "failed" || mine.status === "blocked";
         var classes = "bench-race__bar " + harnessClass(lane.harness) + (lost ? " bench-status-bg--" + attr(key) : "");
-        var style = "top:" + (index * 14) + "px;left:" + num(mine.t0 / span * 100, 2) +
-          "%;width:" + num(Math.max(0.6, mine.wall / span * 100), 2) + "%";
+        var style = "top:" + (index * 14) + "px;left:" + num(mine.t0 / room * 100, 2) +
+          "%;width:" + num(Math.max(0.6, mine.wall / room * 100), 2) + "%";
         return '<button type="button" class="' + classes + '" style="' + style + '" ' +
-          'data-journal="' + attr([run.run, mine.task, lane.harness].join("|")) + '" title="' +
-          attr(lane.harness + " — " + statusOf(mine.status).name + " in " + fmtSec(mine.wall) + ", started at " + fmtSec(mine.t0)) + '">' +
+          'data-journal="' + attr([lane.run || run.run, mine.task, lane.harness].join("|")) + '" title="' +
+          attr(lane.harness + " — " + statusOf(mine.status).name + " in " + fmtSec(mine.wall) + ", started at " + fmtSec(mine.t0) +
+            (lane.run && run.run && lane.run !== run.run ? ", from its run of " + labelOfRunId(lane.run) : "")) + '">' +
           '<span class="bench-race__seconds">' + esc(fmtSec(mine.wall)) + "</span></button>";
       }).join("");
       /* the glyphs of the row: one per harness, in the order of the lanes */
@@ -868,7 +1163,8 @@
     }).join("");
     var lanes = race.lanes.map(function (lane, index) {
       return '<span class="bench-race__lane" style="top:' + (index * 14) + 'px">' + harnessTag(lane.harness) + " " +
-        lane.passed + " of " + lane.tasks.length + " · " + esc(fmtSec(lane.elapsed)) + "</span>";
+        lane.passed + " of " + lane.tasks.length + " · " + esc(fmtSec(lane.elapsed)) +
+        (lane.run && run.run && lane.run !== run.run ? ' <span class="bench-dim">from its run of ' + esc(labelOfRunId(lane.run)) + "</span>" : "") + "</span>";
     }).join("");
     return '<div class="bench-race"><div class="bench-race__head"><span class="bench-race__lanes">' + lanes + "</span>" +
       '<span class="bench-race__scale">' + scale + "</span></div>" + body +
@@ -878,57 +1174,103 @@
 
   /* ---- the cost: the wall clock against the calls of tools ---- */
 
-  function svgScatter(records, run) {
-    var width = 1100, height = 440, left = 64, right = 24, top = 28, bottom = 58;
-    var plotWidth = width - left - right, plotHeight = height - top - bottom;
-    var rows = records.filter(function (record) { return ran(record.status) && known(record.wall_clock_seconds) && known(record.tool_calls); });
-    var maxWall = Math.max.apply(null, rows.map(function (record) { return record.wall_clock_seconds; }).concat([1])) * 1.08;
-    var maxTools = Math.max.apply(null, rows.map(function (record) { return record.tool_calls; }).concat([1])) + 1;
-    var maxTokens = Math.max.apply(null, rows.map(function (record) {
-      return (known(record.input_tokens) ? record.input_tokens : 0) + (known(record.output_tokens) ? record.output_tokens : 0);
-    }).concat([1]));
-    var xOf = function (wall) { return left + plotWidth * wall / maxWall; };
-    var yOf = function (tools) { return top + plotHeight * (1 - tools / maxTools); };
-    var parts = [];
-    var table = [];
+  /* ---- the cost: every task a dot, one lane for each harness ---- */
 
-    parts.push(svgOpen(width, height, "Every task of the run" + (run && run.run ? " " + labelOfRun(run) : "") +
-      ": the wall clock of the harness against the calls of tools, the size of a mark the tokens. " +
-      rows.length + " tasks; " + fmtSec(Math.min.apply(null, rows.map(function (record) { return record.wall_clock_seconds; }))) + " to " +
-      fmtSec(Math.max.apply(null, rows.map(function (record) { return record.wall_clock_seconds; }))) + "."));
+  var COST_PANELS = [
+    { id: "tokens", label: "tokens a task spent", unit: "tokens", log: false, fmt: fmtK,
+      value: function (record) { return (known(record.input_tokens) ? record.input_tokens : 0) + (known(record.output_tokens) ? record.output_tokens : 0); } },
+    { id: "tools", label: "calls of tools a task made", unit: "calls", log: false, fmt: fmtInt,
+      value: function (record) { return record.tool_calls; } },
+    { id: "requests", label: "requests to the model a task made", unit: "requests", log: false, fmt: fmtInt,
+      value: function (record) { return record.model_requests; } },
+    { id: "seconds", label: "seconds a task took, on a log scale", unit: "s", log: true, fmt: fmtSec,
+      value: function (record) { return record.wall_clock_seconds; } }
+  ];
 
-    niceTicks(maxWall, 8).forEach(function (wall) {
-      parts.push(svgLine(xOf(wall), top, xOf(wall), top + plotHeight, "bench-svg__grid"));
-      parts.push(svgText(xOf(wall), top + plotHeight + 20, fmtSec(wall), "bench-svg__scale", "middle"));
-    });
-    for (var tools = 0; tools <= maxTools; tools += Math.max(1, Math.ceil(maxTools / 8))) {
-      parts.push(svgLine(left, yOf(tools), width - right, yOf(tools), "bench-svg__grid"));
-      parts.push(svgText(left - 10, yOf(tools) + 4, String(tools), "bench-svg__scale", "end"));
-    }
-    parts.push(svgText(width - right, top + plotHeight + 40, "wall clock of the harness", "bench-svg__axis", "end"));
-    parts.push(svgText(18, top + plotHeight / 2, "calls of tools", "bench-svg__axis", "middle", "rotate(-90 18 " + num(top + plotHeight / 2, 1) + ")"));
-
-    rows.slice().sort(function (a, b) { return b.wall_clock_seconds - a.wall_clock_seconds; }).forEach(function (record) {
-      var tokens = (known(record.input_tokens) ? record.input_tokens : 0) + (known(record.output_tokens) ? record.output_tokens : 0);
-      var radius = 4 + 12 * Math.sqrt(tokens / maxTokens);
-      var key = String(record.status).replace(/[^a-z-]/g, "");
-      var cx = xOf(record.wall_clock_seconds), cy = yOf(record.tool_calls);
-      var label = record.harness + " — " + record.title + ": " + fmtSec(record.wall_clock_seconds) + ", " + record.tool_calls +
-        " calls of tools, " + fmtK(tokens) + " tokens, " + statusOf(record.status).name;
-      if (isYeah(record.harness)) {
-        parts.push('<circle class="bench-svg__dot is-yeah bench-status-bg--' + attr(key) + '" cx="' + num(cx, 1) + '" cy="' + num(cy, 1) + '" r="' + num(radius, 1) + '"><title>' + attr(label) + "</title></circle>");
-      } else {
-        var half = num(radius * 0.9, 1);
-        parts.push('<rect class="bench-svg__dot is-other bench-status-bg--' + attr(key) + '" x="' + num(cx - half, 1) + '" y="' + num(cy - half, 1) +
-          '" width="' + num(half * 2, 1) + '" height="' + num(half * 2, 1) + '"><title>' + attr(label) + "</title></rect>");
+  /* the ticks of a log scale inside the span: the densest of four
+   * ladders of a decade that leaves at most four marks, so that the
+   * labels of a narrow panel do not run into one another */
+  function logTicks(min, max) {
+    var ladders = [[1, 1.5, 2, 3, 5, 7], [1, 2, 5], [1, 3], [1]];
+    for (var at = 0; at < ladders.length; at += 1) {
+      var ticks = [];
+      for (var decade = Math.pow(10, Math.floor(Math.log(min) / Math.LN10)); decade <= max * 10; decade *= 10) {
+        ladders[at].forEach(function (factor) {
+          var value = factor * decade;
+          if (value >= min * 0.999 && value <= max * 1.001 && ticks.indexOf(value) < 0) { ticks.push(value); }
+        });
       }
-      table.push([record.title, record.harness, statusOf(record.status).name, fmtSec(record.wall_clock_seconds),
-        fmtInt(record.tool_calls), fmtInt(record.model_requests), fmtK(record.input_tokens), fmtK(record.output_tokens)]);
+      ticks.sort(function (a, b) { return a - b; });
+      if (ticks.length <= 4) { return ticks; }
+    }
+    return [min, max];
+  }
+
+  /* The cost of a task, harness under harness: a panel per measure, a
+   * lane per harness, a dot per task that ran, and the median of the
+   * lane drawn through its dots.  Both lanes of a panel share one
+   * scale, so that a dot is read against the lane below it. */
+  function svgCostStrips(records, match, note) {
+    var width = 1000, panelWidth = 250, height = 312, inset = 16, top = 54, laneHeight = 98, gap = 12;
+    var harnesses = [match.yeah ? match.yeah.side.harness : "yeah"].concat(match.other ? [match.other.side.harness] : []);
+    var parts = [];
+    var summary = [];
+    COST_PANELS.forEach(function (panel, at) {
+      var x0 = at * panelWidth;
+      var plot = panelWidth - 2 * inset;
+      var rows = records.filter(function (record) { return ran(record.status) && known(panel.value(record)) && panel.value(record) > 0; });
+      var values = rows.map(function (record) { return panel.value(record); });
+      var min = Math.min.apply(null, values.concat([1])), max = Math.max.apply(null, values.concat([1]));
+      /* a linear scale starts at zero; a log scale starts a little under the smallest task */
+      var lo = panel.log ? Math.log(min / 1.15) : 0;
+      var hi = panel.log ? Math.log(max * 1.12) : max * 1.1;
+      var place = function (value) { return panel.log ? Math.log(value) : value; };
+      var xOf = function (value) { return x0 + inset + plot * (place(value) - lo) / (hi - lo); };
+      parts.push(svgText(x0 + inset, 22, panel.label, "bench-svg__label", "start"));
+      var line = [];
+      harnesses.forEach(function (harness, lane) {
+        var mine = rows.filter(function (record) { return record.harness === harness; })
+          .sort(function (a, b) { return panel.value(a) - panel.value(b); });
+        var y = top + lane * (laneHeight + gap);
+        var middle = y + laneHeight / 2 + 8;
+        var med = mine.length ? median(mine.map(function (record) { return panel.value(record); })) : null;
+        parts.push(svgText(x0 + inset, y - 4, harness, "bench-svg__head " + harnessClass(harness), "start"));
+        parts.push(svgText(x0 + panelWidth - inset, y - 4, med !== null ? "median " + panel.fmt(med) : "no task ran", "bench-svg__scale", "end"));
+        parts.push(svgLine(x0 + inset, middle, x0 + panelWidth - inset, middle, "bench-svg__lane-rule"));
+        if (med !== null) { parts.push(svgLine(xOf(med), y + 8, xOf(med), y + laneHeight, "bench-svg__median " + harnessClass(harness))); }
+        /* dots that fall on one place climb and descend from the rule */
+        var buckets = {};
+        mine.forEach(function (record) {
+          var value = panel.value(record);
+          var x = xOf(value);
+          var bucket = Math.round(x / 10);
+          buckets[bucket] = (buckets[bucket] || 0) + 1;
+          var dy = [0, -12, 12, -24, 24, -36, 36][(buckets[bucket] - 1) % 7];
+          /* a dot wears the colour of its harness; a task that was lost wears its colour over it */
+          var lost = record.status === "failed" || record.status === "blocked";
+          var key = String(record.status).replace(/[^a-z-]/g, "");
+          parts.push('<circle class="bench-svg__dot ' + harnessClass(harness) + (lost ? " bench-status-bg--" + attr(key) : "") + '" cx="' + num(x, 1) +
+            '" cy="' + num(middle + dy, 1) + '" r="5"><title>' + attr(record.title + " — " + harness + ": " + panel.fmt(value) + " " + panel.unit +
+            ", " + statusOf(record.status).name) + "</title></circle>");
+        });
+        line.push(harness + " median " + panel.fmt(med) + " " + panel.unit + " over " + mine.length + " tasks");
+      });
+      summary.push(panel.label + ": " + line.join(", "));
+      var ticks = panel.log ? logTicks(min, max) : niceTicks(max * 1.1, 4);
+      var bottom = top + harnesses.length * (laneHeight + gap) + 6;
+      ticks.forEach(function (value) { parts.push(svgText(xOf(value), bottom, panel.fmt(value), "bench-svg__scale", "middle")); });
     });
+    parts.unshift(svgOpen(width, height, "The cost of a task, harness under harness: a dot per task, the median of each lane. " + summary.join("; ") + "."));
     parts.push("</svg>");
+    var table = records.filter(function (record) { return ran(record.status); }).map(function (record) {
+      return [record.title, record.harness, COST_PANELS[0].fmt(COST_PANELS[0].value(record)), fmtInt(record.tool_calls), fmtInt(record.model_requests),
+        fmtSec(record.wall_clock_seconds), statusOf(record.status).name];
+    });
     return figure("cost", '<div class="bench-svg-wrap">' + parts.join("") + "</div>",
-      "Every task of the run: the wall clock of the harness against the calls of tools; the size of a mark is the tokens, a circle is Yeah, a square is the other harness, and a failed task wears the colour of a failure.",
-      tableOf(["Task", "Harness", "Status", "Wall clock", "Calls of tools", "Requests", "Tokens in", "Tokens out"], table));
+      "Every task that ran is a dot in the lane of its harness, in the colour of the harness; a task that was lost wears its colour over it. " +
+      "The line is the median of its lane, and both lanes of a panel share one scale. " +
+      "The seconds are on a log scale, so that one slow task does not fold the rest into a corner." + (note ? " " + esc(note) : ""),
+      tableOf(["Task", "Harness", "Tokens", "Calls of tools", "Requests", "Wall clock", "Status"], table));
   }
 
   /* The price of a passed task, per harness: bars of HTML, not of SVG. */
@@ -936,12 +1278,12 @@
     var sides = run.sides.filter(function (side) { return side.passed > 0; });
     var metrics = [
       { label: "tokens per passed task", unit: "tokens",
-        value: function (side) { return known(side.inputTokens) || known(side.outputTokens) ? ((side.inputTokens || 0) + (side.outputTokens || 0)) / side.passed : null; },
+        value: function (side) { return measured(side) && (known(side.inputTokens) || known(side.outputTokens)) ? ((side.inputTokens || 0) + (side.outputTokens || 0)) / side.passed : null; },
         show: fmtK },
       { label: "calls of tools per passed task", unit: "calls",
-        value: function (side) { return known(side.toolCalls) ? side.toolCalls / side.passed : null; }, show: function (value) { return num(value, 1); } },
+        value: function (side) { return measured(side) && known(side.toolCalls) ? side.toolCalls / side.passed : null; }, show: function (value) { return num(value, 1); } },
       { label: "requests to the model per passed task", unit: "requests",
-        value: function (side) { return known(side.modelRequests) ? side.modelRequests / side.passed : null; }, show: function (value) { return num(value, 1); } },
+        value: function (side) { return measured(side) && known(side.modelRequests) ? side.modelRequests / side.passed : null; }, show: function (value) { return num(value, 1); } },
       { label: "median wall clock per passed task", unit: "seconds",
         value: function (side) { return side.wallMedianPassed; }, show: fmtSec }
     ];
@@ -1010,16 +1352,22 @@
    * (docs/PLAN.md §17.2), and the strip says so instead of inventing one. */
   var RENEWED = { "parity-set-v3": { floor: "at least 20 of 24 tasks, and at most one task behind the comparator" } };
 
-  function verdictOf(run) {
-    var yeah = yeahOf(run);
-    var other = competitorsOf(run)[0];
-    var verdict = { run: run, yeah: yeah, other: other, validity: null, parity: null, cost: null };
+  function verdictOf(subject) {
+    /* the subject is a match-up (the latest run of each harness) or a
+     * single run, as the tests and the older callers pass one */
+    var match = subject && subject.yeah && subject.yeah.side ? subject : null;
+    var run = match ? match.yeah.run : subject;
+    var yeah = match ? match.yeah.side : yeahOf(run);
+    var other = match && match.other ? match.other.side : (match ? null : competitorsOf(run)[0]);
+    var otherRun = match && match.other ? match.other.run : (other ? run : null);
+    var verdict = { run: run, yeah: yeah, other: other, otherRun: otherRun, sameRun: !!(other && otherRun && otherRun === run),
+      validity: null, parity: null, cost: null };
     if (!run || !yeah || !other) { return verdict; }
     var ranYeah = yeah.passed + yeah.failed, ranOther = other.passed + other.failed;
     var standing = Math.max(yeah.tasks, other.tasks);
     verdict.validity = (ranYeah >= Math.ceil(standing * 16 / 27) && ranOther >= Math.ceil(standing * 16 / 27))
-      ? "valid for parity: " + ranYeah + " tasks ran on the side of Yeah and " + ranOther + " on the other"
-      : "invalid for parity: only " + ranYeah + " tasks ran on the side of Yeah and " + ranOther + " on the other";
+      ? "Valid for parity: " + ranYeah + " tasks ran on the side of Yeah and " + ranOther + " on the other"
+      : "Invalid for parity: only " + ranYeah + " tasks ran on the side of Yeah and " + ranOther + " on the other";
     var renewed = RENEWED[run.set];
     verdict.parity = renewed
       ? "the floor of " + run.set + " — " + renewed.floor
@@ -1038,48 +1386,42 @@
     if (!run) { return '<p class="prose">No run is published yet.</p>'; }
     var yeah = verdict.yeah, other = verdict.other;
     var metrics = '<div class="bench-metrics">' +
-      '<div class="bench-metric"><span class="bench-metric__label">' + harnessTag("yeah") + " passed</span>" +
-        '<span class="bench-metric__value">' + (yeah ? yeah.passed + '<small> of ' + yeah.tasks + "</small>" : "—") + "</span></div>" +
+      '<div class="bench-metric"><span class="bench-metric__label">' + harnessTag(yeah ? yeah.harness : "yeah") + " passed</span>" +
+        '<span class="bench-metric__value">' + (yeah ? yeah.passed + '<small> of ' + yeah.tasks + "</small>" : "—") +
+        (yeah ? '<span class="bench-metric__note">' + esc(labelOfRun(run)) + "</span>" : "") + "</span></div>" +
       (other ? '<div class="bench-metric"><span class="bench-metric__label">' + harnessTag(other.harness) + " passed</span>" +
-        '<span class="bench-metric__value">' + other.passed + '<small> of ' + other.tasks + "</small></span></div>" : "") +
+        '<span class="bench-metric__value">' + other.passed + '<small> of ' + other.tasks + "</small>" +
+        '<span class="bench-metric__note">' + esc(verdict.sameRun ? "the same run" : labelOfRun(verdict.otherRun)) + "</span></span></div>" : "") +
       '<div class="bench-metric"><span class="bench-metric__label">model</span><span class="bench-metric__value bench-metric__value--text">' + esc(run.model || "not named") + "</span></div>" +
       '<div class="bench-metric"><span class="bench-metric__label">Yeah</span><span class="bench-metric__value bench-metric__value--text">' +
         esc(run.yeahVersion ? fmtVersion(run.yeahVersion) : "version not kept") + "</span></div></div>";
     var lines = [];
-    if (verdict.validity) { lines.push(verdict.validity.charAt(0).toUpperCase() + verdict.validity.slice(1) + "."); }
-    if (verdict.parity) { lines.push(verdict.parity + "."); }
+    if (verdict.validity) { lines.push(verdict.validity + "."); }
+    if (verdict.sameRun) {
+      lines.push("Both harnesses ran in the same run, " + labelOfRun(run) + ".");
+    } else if (other) {
+      lines.push("Measured in different runs: Yeah on " + labelOfRun(run) + " on " + fmtVersion(run.yeahVersion) +
+        ", " + other.harness + " on " + labelOfRun(verdict.otherRun) + " — its latest run on this set.");
+    }
+    if (verdict.parity) { lines.push(verdict.parity.charAt(0).toUpperCase() + verdict.parity.slice(1) + "."); }
     if (verdict.cost) { lines.push("The cost: " + verdict.cost + "."); }
-    if (!other) { lines.push("No competitor ran in this run: the page compares nothing here."); }
-    lines.push("The run of " + esc(labelOfRun(run)) + " on " + esc(run.set || "a set not named") + ".");
+    if (!other) { lines.push("No competitor has run on " + (run.set || "this set") + " yet: the page compares nothing here."); }
+    lines.push("The set is " + (run.set || "not named") + ".");
     return '<div class="bench-strip">' + metrics +
       '<p class="bench-strip__verdict">' + lines.map(function (line) { return esc(line); }).join(" ") + "</p></div>";
-  }
-
-  /* The latest run that has its records: the one the race and the
-   * journals open on. */
-  function latestWithRecords(runs) {
-    /* the newest run that measured the whole of its set: a spot run of
-     * one task is a record too, and it is not what a reader opens on */
-    var fullest = {};
-    runs.forEach(function (run) {
-      if (run.source !== "runner") { return; }
-      var count = Math.max.apply(null, run.sides.map(function (side) { return side.tasks; }).concat([0]));
-      fullest[run.set || ""] = Math.max(fullest[run.set || ""] || 0, count);
-    });
-    for (var index = runs.length - 1; index >= 0; index -= 1) {
-      var run = runs[index];
-      if (run.source === "runner" && run.run && run.sides.length &&
-          Math.max.apply(null, run.sides.map(function (side) { return side.tasks; })) >= fullest[run.set || ""]) {
-        return run;
-      }
-    }
-    return runs.filter(function (candidate) { return candidate.source === "runner"; }).pop() || runs[runs.length - 1] || null;
   }
 
   /* ---- the matrix: every task against the runs that keep records ---- */
 
   function htmlMatrix(runs, tasks, recordsOf) {
-    var columns = runs.filter(function (run) { return run.source === "runner" && run.run; }).slice(-6);
+    /* a column is a full run of its set: a spot run of one task would be a column of empty cells */
+    var fullest = {};
+    runs.forEach(function (run) {
+      if (run.source === "runner" && run.run) { fullest[run.set || ""] = Math.max(fullest[run.set || ""] || 0, taskCount(run)); }
+    });
+    var columns = runs.filter(function (run) {
+      return run.source === "runner" && run.run && taskCount(run) >= fullest[run.set || ""];
+    }).slice(-6);
     var harnesses = harnessOrder(columns);
     var head = '<tr><th scope="col">The task</th>' + columns.map(function (run) {
       return '<th scope="col"><span class="bench-mx__date">' + esc(fmtDate(run.when)) + "</span>" +
@@ -1432,8 +1774,6 @@
     });
   }
 
-
-
   /* ------------------------------------------------------------ *
    * The journal of one task, as a reader reads it: a strip of time, a
    * rail of steps, and a card per step.  The machinery of the kernel
@@ -1666,21 +2006,6 @@
     return '<div class="bench-journal" data-filter="' + attr(filter) + '">' + body + raw + "</div>";
   }
 
-  /* A dial out of rows of values: the better side of each row at the rim. */
-  function dialOf(rows) {
-    return rows.map(function (row) {
-      var present = row.sides.map(function (side) { return side.value; }).filter(known);
-      var best = present.length ? Math.max.apply(null, present) : null;
-      return {
-        id: row.id, label: row.label, unit: row.unit,
-        sides: row.sides.map(function (side) {
-          return { harness: side.harness, value: side.value, shown: side.shown,
-            scale: known(side.value) && known(best) && best > 0 ? Math.max(0, Math.min(1, side.value / best)) : null };
-        })
-      };
-    });
-  }
-
   /* ------------------------------------------------------------ *
    * The boot: the only part that touches the page.  It reads three
    * files first -- the index, the history, the task set -- and draws
@@ -1693,7 +2018,7 @@
     var document = window.document;
     var $ = function (id) { return document.getElementById(id); };
     var $all = function (selector, scope) { return Array.prototype.slice.call((scope || document).querySelectorAll(selector)); };
-    var state = { runs: [], tasks: null, run: null, task: null, harness: null, records: {}, journals: {}, journal: null,
+    var state = { runs: [], tasks: null, run: null, match: null, task: null, harness: null, records: {}, journals: {}, journal: null,
       sessionTask: null, sessionFilter: "all", sessionSeq: 0 };
 
     function load(url) {
@@ -1720,7 +2045,7 @@
     function journalText(record) {
       var file = record.journal || record.transcript;
       if (!file) { return Promise.resolve(""); }
-      var url = "data/" + state.run.run + "/" + file;
+      var url = "data/" + (record.run || state.run.run) + "/" + file;
       if (state.journals[url] !== undefined) { return Promise.resolve(state.journals[url]); }
       return load(url).then(function (text) {
         state.journals[url] = text;
@@ -1750,7 +2075,34 @@
       confess("bench-strip", event.reason);
     });
 
-    function recordsOf(run) { return state.records[run.run] || []; }
+    function recordsOf(run) { return (run && state.records[run.run]) || []; }
+
+    function runOf(id) {
+      return state.runs.filter(function (candidate) { return candidate.run === id; })[0] || state.run;
+    }
+
+    /* The records a window shows: those of the selected run, and the
+     * competitor's from its own latest run on the same set and model
+     * when the selected run has no competitor.  A reader who opens the
+     * newest run of Yeah still sees the side of pi that already ran. */
+    function viewOf(run) {
+      var mine = recordsOf(run);
+      var match = state.match;
+      var otherRun = null, otherName = null;
+      if (run && !competitorsOf(run).length && match && match.other && match.yeah &&
+          match.other.run.set === run.set && match.other.run.model === run.model && match.other.run.run !== run.run) {
+        otherRun = match.other.run;
+        otherName = match.other.side.harness;
+      }
+      var borrowed = otherRun ? recordsOf(otherRun).filter(function (record) { return record.harness === otherName; }) : [];
+      var records = mine.concat(borrowed);
+      return { records: records, otherRun: otherRun, otherName: otherName,
+        sides: run ? run.sides.concat(otherRun ? [sideOf(otherRun, otherName)] : []) : [] };
+    }
+
+    function taskOrder() {
+      return ((state.tasks && state.tasks.tasks) || []).map(function (task) { return task.id; });
+    }
 
     function readState() {
       var query = {};
@@ -1760,6 +2112,7 @@
       });
       var run = state.runs.filter(function (candidate) { return candidate.run === query.run && candidate.source === "runner"; })[0];
       state.run = run || latestWithRecords(state.runs);
+      state.match = matchUp(state.runs, state.tasks ? state.tasks.set : null);
       state.harness = query.harness || "yeah";
       state.task = query.task || null;
     }
@@ -1774,7 +2127,7 @@
 
     /* the default task of a run: the first one Yeah failed, else the first */
     function defaultTask() {
-      var records = recordsOf(state.run).filter(function (record) { return isYeah(record.harness); });
+      var records = viewOf(state.run).records.filter(function (record) { return isYeah(record.harness); });
       var lost = records.filter(function (record) { return record.status === "failed"; })[0];
       return (lost || records[0] || {}).task || null;
     }
@@ -1782,11 +2135,8 @@
     function renderGlobal() {
       var runs = state.runs;
       if (!runs.length) { say("bench-strip", "No run is published yet."); return; }
-      var latestComparison = null;
-      for (var index = runs.length - 1; index >= 0; index -= 1) {
-        if (runs[index].source === "runner" && runs[index].compare) { latestComparison = runs[index]; break; }
-      }
-      $("bench-strip").innerHTML = htmlStrip(verdictOf(latestComparison || latestWithRecords(runs)));
+      var match = state.match;
+      $("bench-strip").innerHTML = htmlStrip(verdictOf(match));
       /* the header line says what the task set is; the page typed no count */
       var setSpan = document.querySelector("[data-bench-set]");
       var thresholds = document.querySelector("[data-bench-thresholds]");
@@ -1798,80 +2148,104 @@
           ? "thresholds: declared for " + state.tasks.set
           : "thresholds: declared for parity-set-v3, not renewed for " + String(state.tasks.set);
       }
-      $("bench-history").innerHTML = svgHistory(runs);
+      if (match.yeah && match.other) {
+        var rows = measureRows([match.yeah.side, match.other.side], match.pool);
+        $("bench-head").innerHTML = svgHeadToHead(rows, match);
+        $("bench-radar-criteria").innerHTML = svgRadar(rows, "The shape of the same six measures", "The bars beside the dial carry the numbers.");
+      } else {
+        $("bench-head").innerHTML = '<p class="prose">No competitor has run on ' + esc(match.set || "this set") +
+          ' yet, so there is nothing to put beside Yeah.</p>';
+        $("bench-radar-criteria").innerHTML = match.yeah
+          ? svgRadar(measureRows([match.yeah.side], match.pool), "The measures of the latest run of Yeah", "") : "";
+      }
+      $("bench-runs-table").innerHTML = htmlRunTable(runs, match);
+      $("bench-earlier").innerHTML = htmlEarlier(runs, match);
       $("bench-runs").innerHTML = htmlRunCards(runs, state.run && state.run.run);
     }
 
     function renderRun() {
       var run = state.run;
-      var records = recordsOf(run);
-      var verdict = verdictOf(run);
-      $("bench-race-title").textContent = "The run of " + labelOfRun(run) + " on " + (run.set || "a set not named") + ", task by task";
+      var view = viewOf(run);
+      var records = view.records;
+      $("bench-race-title").textContent = "The run of " + labelOfRun(run) + " on " + (run.set || "a set not named") + ", task by task" +
+        (view.otherRun ? "; the lane of " + view.otherName + " is its own latest run on this set, " + labelOfRun(view.otherRun) : "");
       if (!records.length) {
-        $("bench-race").innerHTML = '<p class="prose">' + (run.source === "history"
-          ? "The records of this run were not kept: there is nothing to race."
-          : "The records of this run are not on the page.") + "</p>";
+        $("bench-race").innerHTML = '<p class="prose">The records of this run are not on the page.</p>';
       } else {
         var race = raceOf(records);
-        $("bench-race").innerHTML = htmlRace(race, run) + svgRace(race, labelOfRun(run));
+        /* the step chart earns its place only when a line leaves the top */
+        $("bench-race").innerHTML = (raceHasStory(race) ? svgRace(race, labelOfRun(run)) : "") + htmlRace(race, run);
       }
       if (records.length) {
-        $("bench-cost").innerHTML = svgScatter(records, run) + htmlCost(run);
-        $("bench-radar-criteria").innerHTML = svgRadar(criteriaOf(run), "The criteria of the run of " + labelOfRun(run), "0 to 1 against the better side");
-        $("bench-radar-categories").innerHTML = svgRadar(dialOf(categoryShares(records, state.tasks ? state.tasks.categories : []).map(function (row) {
-          return { id: row.category, label: row.label, unit: "share of the tasks passed",
-            sides: row.sides.map(function (side) { return { harness: side.harness, value: side.share, shown: side.passed + " of " + side.ran }; }) };
-        })), "The task set by category", "share of the tasks passed");
+        $("bench-cost").innerHTML = svgCostStrips(records, {
+          yeah: { side: yeahOf(run) },
+          other: view.otherRun ? { side: sideOf(view.otherRun, view.otherName) } : null,
+          sameRun: !view.otherRun
+        }, view.otherRun ? "The dots of " + view.otherName + " are from its own latest run on this set, " + labelOfRun(view.otherRun) + "." : "") +
+          htmlCost({ sides: view.sides });
+        $("bench-taskdiff").innerHTML = svgTaskDiff(taskDiff(records, taskOrder()), {
+          yeah: { run: run, side: yeahOf(run) },
+          other: view.otherRun ? { run: view.otherRun, side: sideOf(view.otherRun, view.otherName) } : null,
+          /* without a borrowed run the competitor's records are this run's own */
+          sameRun: !view.otherRun
+        });
+        $("bench-categories").innerHTML = htmlCategories(categoryShares(records, state.tasks ? state.tasks.categories : []));
       } else {
         $("bench-cost").innerHTML = '<p class="prose">The records of this run are not on the page.</p>';
-        $("bench-radar-criteria").innerHTML = "";
-        $("bench-radar-categories").innerHTML = "";
+        $("bench-taskdiff").innerHTML = "";
+        $("bench-categories").innerHTML = "";
       }
       $("bench-matrix").innerHTML = htmlMatrix(state.runs, state.tasks || { categories: [], tasks: [] }, state.records);
       $("bench-runs").innerHTML = htmlRunCards(state.runs, run.run);
     }
 
-    function renderJournal(record, text) {
+    function renderJournal(record, text, run) {
       var journal = journalOf(text);
       state.journal = journal;
-      $("bench-journal").innerHTML = htmlJournal(journal, record, state.run);
+      $("bench-journal").innerHTML = htmlJournal(journal, record, run || runOf(record.run));
+    }
+
+    function showJournal(record) {
+      var run = runOf(record.run);
+      writeState();
+      var holder = $("bench-journal");
+      var file = record.journal || record.transcript;
+      holder.innerHTML = '<p class="prose bench-dim">Reading the journal of ' + esc(record.title || record.task) + "…</p>";
+      if (!file) {
+        renderJournal(record, "", run);
+        return;
+      }
+      var url = "data/" + (record.run || run.run) + "/" + file;
+      if (state.journals[url] !== undefined) {
+        var cached = state.journals[url];
+        if (cached === null) { holder.innerHTML = '<p class="prose">The journal of this task is no longer on the site: the journals of the older runs are pruned, and a summary lives forever.</p>'; return; }
+        renderJournal(record, cached, run);
+        return;
+      }
+      load(url).then(function (text) {
+        state.journals[url] = text;
+        if (state.task === record.task && state.harness === record.harness) { renderJournal(record, text, run); }
+      }, function () {
+        state.journals[url] = null;
+        if (state.task === record.task && state.harness === record.harness) {
+          holder.innerHTML = '<p class="prose">The journal of this task is no longer on the site: the journals of the older runs are pruned, and a summary lives forever.</p>';
+        }
+      });
     }
 
     function loadJournal() {
       var run = state.run;
       if (!state.task) { state.task = defaultTask(); }
-      var records = recordsOf(run);
+      var records = viewOf(run).records;
       var record = records.filter(function (candidate) { return candidate.task === state.task && candidate.harness === state.harness; })[0];
       if (!record) {
         record = records.filter(function (candidate) { return candidate.task === state.task; })[0] ||
           records.filter(function (candidate) { return isYeah(candidate.harness); })[0];
         if (record) { state.harness = record.harness; state.task = record.task; }
       }
-      writeState();
       var holder = $("bench-journal");
       if (!record) { holder.innerHTML = '<p class="prose">This run keeps no record of a task on the page.</p>'; return; }
-      var file = record.journal || record.transcript;
-      holder.innerHTML = '<p class="prose bench-dim">Reading the journal of ' + esc(record.title || record.task) + "…</p>";
-      if (!file) {
-        renderJournal(record, "");
-        return;
-      }
-      var url = "data/" + run.run + "/" + file;
-      if (state.journals[url] !== undefined) {
-        var cached = state.journals[url];
-        if (cached === null) { holder.innerHTML = '<p class="prose">The journal of this task is no longer on the site: the journals of the older runs are pruned, and a summary lives forever.</p>'; return; }
-        renderJournal(record, cached);
-        return;
-      }
-      load(url).then(function (text) {
-        state.journals[url] = text;
-        if (state.run === run && state.task === record.task && state.harness === record.harness) { renderJournal(record, text); }
-      }, function () {
-        state.journals[url] = null;
-        if (state.run === run && state.task === record.task && state.harness === record.harness) {
-          holder.innerHTML = '<p class="prose">The journal of this task is no longer on the site: the journals of the older runs are pruned, and a summary lives forever.</p>';
-        }
-      });
+      showJournal(record);
     }
 
     /* ---- the sessions window: two harnesses, one task, side by side ---- */
@@ -1906,7 +2280,7 @@
       var holder = $("bench-sessions");
       if (!holder) { return; }
       var run = state.run;
-      var records = recordsOf(run);
+      var records = viewOf(run).records;
       if (!records.length) {
         holder.innerHTML = '<p class="prose">This run keeps no record of a task on the page.</p>';
         return;
@@ -1951,9 +2325,9 @@
           else if (text === null) {
             inner = '<p class="prose">The journal of this task is no longer on the site: the journals of the older runs are pruned, and a summary lives forever.</p>';
           } else {
-            inner = '<div class="bench-session__scroll">' + htmlSessionJournal(journalOf(text || ""), side.record, run, state.sessionFilter) + "</div>";
+            inner = '<div class="bench-session__scroll">' + htmlSessionJournal(journalOf(text || ""), side.record, runOf(side.record.run), state.sessionFilter) + "</div>";
           }
-          var head = side.record ? htmlSessionHead(side.record, run) : '<div class="bench-session__head">' + harnessTag(side.harness) + "</div>";
+          var head = side.record ? htmlSessionHead(side.record, runOf(side.record.run)) : '<div class="bench-session__head">' + harnessTag(side.harness) + "</div>";
           return '<div class="bench-session" data-pane="' + attr(side.harness) + '">' + head + inner + "</div>";
         }).join("");
         sessionSyncPanes(panesHolder);
@@ -1976,6 +2350,7 @@
       return Promise.all(runs.filter(function (run) { return run.source === "runner" && run.run && state.records[run.run] === undefined; }).map(function (run) {
         return loadJSON("data/" + run.run + ".json").then(function (records) {
           state.records[run.run] = records.map(function (record) {
+            record.run = run.run;
             record.title = record.title || ((state.tasks && state.tasks.tasks || []).filter(function (task) { return task.id === record.task; })[0] || {}).title || record.task;
             record.category = record.category || ((state.tasks && state.tasks.tasks || []).filter(function (task) { return task.id === record.task; })[0] || {}).category;
             return record;
@@ -2025,6 +2400,22 @@
           var parts = String(open.getAttribute("data-journal")).split("|");
           var target = state.runs.filter(function (candidate) { return candidate.run === parts[0]; })[0];
           if (!target) { return; }
+          /* a record the window already shows opens where it is: the
+           * competitor's record of another run does not pull the page
+           * into that run */
+          var shown = state.run ? viewOf(state.run).records.filter(function (candidate) {
+            return (candidate.run || state.run.run) === parts[0] && candidate.task === parts[1] && candidate.harness === (parts[2] || "yeah");
+          })[0] : null;
+          if (shown) {
+            state.task = shown.task;
+            state.harness = shown.harness;
+            state.sessionTask = shown.task;
+            showJournal(shown);
+            renderSessions();
+            var pane = $("journal");
+            if (pane) { pane.scrollIntoView({ behavior: "smooth", block: "start" }); }
+            return;
+          }
           state.task = parts[1];
           state.harness = parts[2] || "yeah";
           var go = function () {
@@ -2070,9 +2461,8 @@
       readState();
       renderGlobal();
       wire();
-      var forMatrix = state.runs.filter(function (run) { return run.source === "runner" && run.run; }).slice(-6);
-      var wanted = forMatrix.slice();
-      if (state.run && state.run.source === "runner" && wanted.indexOf(state.run) < 0) { wanted.push(state.run); }
+      var wanted = state.runs.filter(function (run) { return run.source === "runner" && run.run; });
+      if (state.match && state.match.other && wanted.indexOf(state.match.other.run) < 0) { wanted.push(state.match.other.run); }
       return loadRecords(wanted).then(guarded("bench-race", function () {
         renderRun();
         loadJournal();
@@ -2088,15 +2478,18 @@
     esc: esc, attr: attr, num: num, known: known, fmtInt: fmtInt, fmtK: fmtK, fmtSec: fmtSec, fmtMs: fmtMs,
     fmtPct: fmtPct, fmtDate: fmtDate, fmtVersion: fmtVersion, fmtBytes: fmtBytes, median: median, sum: sum,
     statusOf: statusOf, ran: ran, isYeah: isYeah, harnessOrder: harnessOrder, kindOfTool: kindOfTool,
-    allRuns: allRuns, blocks: blocks, blockOf: blockOf, sideOf: sideOf, yeahOf: yeahOf, competitorsOf: competitorsOf,
-    labelOfRun: labelOfRun, criteriaOf: criteriaOf, categoryShares: categoryShares, categorySummary: categorySummary,
-    dialOf: dialOf, raceOf: raceOf, cumulative: cumulative, verdictOf: verdictOf, latestWithRecords: latestWithRecords,
-    svgHistory: svgHistory, svgRadar: svgRadar, svgRace: svgRace, svgScatter: svgScatter, niceTicks: niceTicks,
+    allRuns: allRuns, fromIndex: fromIndex, fromHistory: fromHistory, sideFromFields: sideFromFields, sideOf: sideOf, yeahOf: yeahOf, competitorsOf: competitorsOf,
+    labelOfRun: labelOfRun, categoryShares: categoryShares, categorySummary: categorySummary,
+    raceOf: raceOf, cumulative: cumulative, verdictOf: verdictOf, latestWithRecords: latestWithRecords,
+    svgRadar: svgRadar, svgRace: svgRace, svgCostStrips: svgCostStrips, logTicks: logTicks, niceTicks: niceTicks,
+    svgHeadToHead: svgHeadToHead, svgTaskDiff: svgTaskDiff, taskDiff: taskDiff, taskCount: taskCount,
+    matchUp: matchUp, measureRows: measureRows, MEASURES: MEASURES, raceHasStory: raceHasStory, labelOfRunId: labelOfRunId,
+    htmlRunTable: htmlRunTable, htmlEarlier: htmlEarlier, htmlCategories: htmlCategories, onStandingSet: onStandingSet,
     htmlRace: htmlRace, htmlCost: htmlCost, htmlRunCard: htmlRunCard, htmlRunCards: htmlRunCards,
     htmlStrip: htmlStrip, htmlMatrix: htmlMatrix, htmlSwim: htmlSwim, htmlJournal: htmlJournal,
     parseJournal: parseJournal, journalOf: journalOf, stepList: stepList, resultText: resultText,
     toolHeadline: toolHeadline, languageOf: languageOf, highlight: highlight, icon: icon, statusGlyph: statusGlyph,
-    segmentsOf: segmentsOf, CRITERIA: CRITERIA, boot: boot
+    segmentsOf: segmentsOf, boot: boot
   };
 
   root.YeahBench = api;

@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "note": "The runs the runner no longer holds. bench/results/ is not in git, and the records of these runs are gone from the disk too: each entry here is transcribed from the document its source names and carries only what that document states -- no task, no journal, no instant of a task. The entries of index.json are written by the exporter from the records of the runner; the entries of this file were written by a hand from the live evidence, and a chart marks them as such. Transcribed on 2026-12-25 (wave i248).",
+ "note": "The runs the runner no longer holds. bench/results/ is not in git, and the records of these runs are gone from the disk too: each entry here is transcribed from the document its source names and carries only what that document states -- no task, no journal, no instant of a task. The entries of index.json are written by the exporter from the records of the runner; the entries of this file were written by a hand from the live evidence, and a chart marks them as such. Transcribed on 2026-12-25 (wave i248). A `left` field names the day the owner removed the provider of that model from Yeah, so that a reader does not take the model of a past run for the model of today: MiniMax, decided on 2026-12-08 (docs/archive/plan-2026-12-21.md, section 13: the provider account is GLM only).",
  "runs": [
   {
    "run": "20261124T021700Z",
@@ -10,6 +10,7 @@
    "records_kept": false,
    "set": "pilot-10",
    "model": "MiniMax-M3.1-Flash",
+   "left": "2026-12-08",
    "yeah_version": "0.3.0",
    "compare": true,
    "harnesses": [
@@ -61,6 +62,7 @@
    "records_kept": false,
    "set": "pilot-10",
    "model": "MiniMax-M3.1-Flash",
+   "left": "2026-12-08",
    "yeah_version": "0.3.0",
    "compare": true,
    "harnesses": [

@@ -77,8 +77,12 @@ that repeat others) and `data/tasks.json` (the task set, read from the
 manifest).  It also rewrites the static picture of the page — the region
 of `site/benchmark/index.html` between the marks
 `<!-- bench-snapshot:begin -->` and `<!-- bench-snapshot:end -->`: the
-latest full run in numbers, a glyph per task and harness, the table of
-the runs — which is what a reader without JavaScript sees.  The model and the set come from
+latest full run of Yeah beside the latest full run of each competitor on
+the same set and model, in numbers, with a glyph per task and harness and
+the table of the runs — which is what a reader without JavaScript sees.
+When Yeah ran alone in its newest run, the picture keeps the latest run
+of the competitor and says that the two were measured in different runs;
+a spot run of one task is not what the picture opens on.  The model and the set come from
 the header of the run; a run older than the header takes them from
 `--model` and `--set`, and the version of Yeah is read back out of git at
 the instant of the run — the entry of the index says so with
@@ -87,7 +91,10 @@ the instant of the run — the entry of the index says so with
 `data/history.json` is not written by the exporter.  It holds the runs
 whose records are gone — the pilots and the six comparisons of
 2026-12-07 — transcribed from `docs/LIVE-EVIDENCE.md`, each with its
-source, and nothing beyond what the source states.
+source, and nothing beyond what the source states.  An entry may carry
+`left`, the day the owner removed the provider of its model from Yeah:
+the page marks the model as left where its name stands, so that a reader
+does not take the model of a past run for the model of today.
 
 The export is idempotent — the same run writes the same bytes — and the
 journals of the older runs are pruned beyond the newest `--cap` (three
@@ -266,8 +273,8 @@ The runner itself still reports measurements and computes no verdict: the
 procedure above is applied to a published comparison, and the exit code of a
 run says that the apparatus did its work, not that parity holds.  The floors
 above were declared for `parity-set-v3` and are the owner's to renew when a
-set changes; until a comparative run is published on the standing set,
-parity is not claimed anywhere.
+set changes; until they are renewed for the standing set, parity is not
+claimed anywhere.
 
 The green verdict of the math-coding map says nothing about these
 measurements.  The benchmark is outside the claim map, like the live tests:

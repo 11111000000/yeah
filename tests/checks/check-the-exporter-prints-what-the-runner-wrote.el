@@ -20,7 +20,7 @@
 ;; This check builds a small checkout in a temporary directory -- a
 ;; manifest of two tasks, three runs with their records, one with the
 ;; header the runner writes, one a transcript -- exports the runs into
-;; it, and holds the exporter to seven things:
+;; it, and holds the exporter to eleven things:
 ;;
 ;;   1. a record of the site is the record of the runner: the same
 ;;      fields, a number a number, and a null a null; the journal an
@@ -44,13 +44,25 @@
 ;;   8. beyond the cap the journals of the older runs are pruned and the
 ;;      index says so;
 ;;   9. the static picture of the runs is written into the page between
-;;      its two marks: the latest full run in numbers, a glyph per task
-;;      and harness, the table of the runs -- and a page without the marks
-;;      is left alone.
+;;      its two marks: the latest full run of each harness in numbers, a
+;;      glyph per task and harness, the table of the runs -- and a page
+;;      without the marks is left alone;
+;;  10. a newer run of Yeah alone does not hide the competitor: the
+;;      picture pairs Yeah's newest run with the latest run of pi on the
+;;      same set and says the two were measured in different runs;
+;;  11. a run of Yeah alone on a set where no competitor ever ran is
+;;      paired with nothing: the picture says so, and never with a run of
+;;      another task set.
 ;;
-;; The control of the claim reads the null back as a keyword again
-;; (`:null-object :null'): every null becomes the string "null", and the
-;; first two promises fail by their own assertion.
+;; The control of the claim has two halves.  The first reads the null
+;; back as a keyword again (`:null-object :null'): every null becomes the
+;; string "null", and the first two promises fail by their own
+;; assertion.  The second drops the competitors from the match of the
+;; static picture (`(remove "yeah" names)' becomes `(list)'): the tenth
+;; promise fails -- a newer run of Yeah alone hides the competitor.  A
+;; reader may also drop the set from the match of the picture (the
+;; `string-equal' on the set becomes `t'): the eleventh promise fails --
+;; Yeah is paired with a run of another task set.
 ;;
 ;; No network is touched and no model is called.
 ;;
@@ -306,10 +318,10 @@
         (let ((text (yeah-check--read page)))
           (unless (and (= (length (split-string text "<!-- bench-snapshot:begin -->")) 2)
                        (= (length (split-string text "<!-- bench-snapshot:end -->")) 2)
-                       (string-match-p "The run of 2099-12-31 23:59 on parity-set-v7" text)
+                       (string-match-p "Both harnesses ran in the same run, 2099-12-31 23:59, on parity-set-v7" text)
                        (= (length (split-string text "class=\"bench-snap-task ")) 5)
-                       (string-match-p "yeah passed</dt><dd>1<small> of 2" text)
-                       (string-match-p "pi passed</dt><dd>1<small> of 2" text)
+                       (string-match-p "yeah passed</dt><dd>1<small> of 2</small><span class=\"bench-snap__when\">2099-12-31 23:59" text)
+                       (string-match-p "pi passed</dt><dd>1<small> of 2</small><span class=\"bench-snap__when\">2099-12-31 23:59" text)
                        (string-match-p "No verdict is drawn" text)
                        (string-match-p ">2099-12-30 23:59</th><td>parity-set-v9</td><td>old-model</td><td>—</td><td>yeah 1 of 1</td>" text))
             (push (format "the static picture between the marks of the page is not what the runs say: %s"
@@ -349,6 +361,44 @@
           (yeah-check--export "--export" new "--root" root "--cap" "1")
           (unless (equal before (yeah-check--digest data page))
             (push "a second export of the same runs wrote other bytes" failures))))
+        ;; 10. a newer run of Yeah alone does not hide the competitor: the
+        ;;     picture pairs Yeah's newest run with the latest run of pi
+        ;;     on the same set, and says the two were measured apart.
+        (yeah-check--write
+         (expand-file-name "bench/results/21000101T000000Z.jsonl" root)
+         (concat
+          "{\"task\":\"a\",\"harness\":\"yeah\",\"status\":\"passed\",\"check_exit\":0,\"reason\":\"the check exited 0\",\"input_tokens\":5,\"output_tokens\":1,\"tool_calls\":1,\"model_requests\":1,\"result_share\":1,\"wall_clock_seconds\":2.0}\n"
+          "{\"task\":\"b\",\"harness\":\"yeah\",\"status\":\"passed\",\"check_exit\":0,\"reason\":\"the check exited 0\",\"input_tokens\":5,\"output_tokens\":1,\"tool_calls\":1,\"model_requests\":1,\"result_share\":1,\"wall_clock_seconds\":2.0}\n"))
+        (yeah-check--export "--export" "21000101T000000Z" "--root" root "--model" "m-yeah" "--set" "parity-set-v7")
+        (let ((text (yeah-check--read page)))
+          (unless (and (string-match-p "Measured in different runs on parity-set-v7: Yeah on 2100-01-01 00:00, pi on 2099-12-31 23:59 -- its latest run on this set" text)
+                       (string-match-p "yeah passed</dt><dd>2<small> of 2</small><span class=\"bench-snap__when\">2100-01-01 00:00" text)
+                       (string-match-p "pi passed</dt><dd>1<small> of 2</small><span class=\"bench-snap__when\">2099-12-31 23:59" text)
+                       ;; the strips: Yeah's two tasks of its own run, pi's two of its
+                       (= (length (split-string text "class=\"bench-snap-task ")) 5)
+                       (string-match-p "class=\"bench-snap-task bench-status--failed\" title=\"Task b: failed\">✗" text))
+            (push (format "a newer run of Yeah alone hid the competitor in the static picture: %s"
+                          (truncate-string-to-width (string-trim text) 400))
+                  failures)))
+        ;; 11. a run of Yeah alone on a set where no competitor ever ran:
+        ;;     the picture says so; it neither pairs Yeah with a run of
+        ;;     another set nor says that both harnesses ran together.
+        (yeah-check--write
+         (expand-file-name "bench/results/21000102T000000Z.jsonl" root)
+         (concat
+          "{\"task\":\"a\",\"harness\":\"yeah\",\"status\":\"passed\",\"check_exit\":0,\"reason\":\"the check exited 0\",\"input_tokens\":5,\"output_tokens\":1,\"tool_calls\":1,\"model_requests\":1,\"result_share\":1,\"wall_clock_seconds\":2.0}\n"
+          "{\"task\":\"b\",\"harness\":\"yeah\",\"status\":\"passed\",\"check_exit\":0,\"reason\":\"the check exited 0\",\"input_tokens\":5,\"output_tokens\":1,\"tool_calls\":1,\"model_requests\":1,\"result_share\":1,\"wall_clock_seconds\":2.0}\n"))
+        (yeah-check--export "--export" "21000102T000000Z" "--root" root "--model" "m-yeah"
+                            "--set" "parity-set-v8")
+        (let ((text (yeah-check--read page)))
+          (unless (string-match-p "No competitor has run on parity-set-v8 yet: the picture compares nothing here" text)
+            (push (format "a run of Yeah alone on a set no competitor ran on does not say so in the static picture: %s"
+                          (truncate-string-to-width (string-trim text) 400))
+                  failures))
+          (when (string-match-p "Both harnesses ran in the same run, 2100-01-02 00:00" text)
+            (push "the picture says that both harnesses ran together where no competitor ever ran" failures))
+          (when (string-match-p "Measured in different runs on parity-set-v8" text)
+            (push "the picture paired Yeah with a run of another task set" failures)))
     (unwind-protect
         (progn (setenv "YEAH_FIXTURE_API_KEY" nil)
                (ignore-errors (delete-directory root t)))))

@@ -57,7 +57,7 @@ const index = [
 ];
 const history = { runs: [
   { run: "20991101T000000Z", when: "2099-11-01T00:00:00Z", granularity: "aggregate", records_kept: false, set: "pilot-10",
-    model: "old", yeah_version: "1.0.0", compare: true, harnesses: ["yeah", "pi"],
+    model: "old", left: "2099-11-30", yeah_version: "1.0.0", compare: true, harnesses: ["yeah", "pi"],
     sides: [{ harness: "yeah", tasks: 10, passed: 9 }, { harness: "pi", tasks: 10, passed: 10 }], source: "docs/x" },
   { run: null, when: "2099-11-02", when_precision: "day", granularity: "aggregate", records_kept: false, set: null,
     model: null, yeah_version: "1.0.0", compare: false, harnesses: ["yeah"],
@@ -67,6 +67,13 @@ const tasks = { set: "parity-set-v4", categories: ["read", "edit"], tasks: [
   { id: "a", title: "Read a file", category: "read" },
   { id: "b", title: "Edit a file", category: "edit" }
 ] };
+
+/* a full run of the standing set that Yeah made alone, newer than every other */
+const soloRun = () => ({ run: "21000101T000000Z", started_at: "2100-01-01T00:00:00Z", set: "parity-set-v4", model: "m",
+    yeah_version: "10.0.0", yeah_commit: "d", yeah_dirty: false, emacs_version: "30.2", header: true, note: null,
+    compare: false, harnesses: ["yeah"], journals: "present", tasks: 4, passed: 4, failed: 0, blocked: 0, skipped: 0,
+    other: 0, input_tokens: 120, output_tokens: 12, tool_calls: 8, model_requests: 8, wall_clock_median: 8,
+    sides: [Object.assign({}, sides[0], { model: "m", wall_clock_median_passed: 8, wall_total: 32 })] });
 
 test("the page is the frame: seven windows, a tab and a Buffers entry for each", () => {
   const windows = ["*scoreboard*", "*race*", "*tasks*", "*cost*", "*journal*", "*sessions*", "*method*"];
@@ -101,57 +108,151 @@ test("no number of a run is typed into the page by hand", () => {
   assert.equal(outside.search(/\d{4}-\d{2}-\d{2}/), -1, "a date of a run is typed into the page");
   assert.equal(outside.search(/<circle|<polyline|<path class="bench-svg/), -1, "a chart is typed into the page");
   assert.equal(outside.search(/\d+(\.\d+)?&nbsp;s\b/), -1, "a wall clock is typed into the page");
+  assert.equal(page.search(/MiniMax|minimax\.io/i), -1, "the page names no provider the project left (2026-12-08)");
 });
 
 test("the script parses without the page and exports its functions", () => {
-  for (const name of ["allRuns", "svgHistory", "svgRadar", "svgRace", "svgScatter", "htmlRace", "htmlCost",
-    "htmlRunCards", "htmlStrip", "htmlMatrix", "journalOf", "htmlJournal", "highlight", "verdictOf"]) {
+  for (const name of ["allRuns", "matchUp", "measureRows", "svgHeadToHead", "svgRadar", "svgRace", "svgCostStrips", "logTicks",
+    "svgTaskDiff", "taskDiff", "svgCostStrips", "logTicks", "htmlRace", "htmlCost", "htmlRunCards", "htmlStrip", "htmlMatrix",
+    "htmlRunTable", "htmlEarlier", "htmlCategories", "journalOf", "htmlJournal", "highlight", "verdictOf", "raceHasStory"]) {
     assert.equal(typeof B[name], "function", name + " is not exported");
   }
 });
 
-test("the history draws one mark per run and harness, and hollow what was not kept", () => {
+test("the match-up pairs the latest full run of each harness, and says when they ran apart", () => {
   const runs = B.allRuns(index, history);
-  assert.deepEqual(runs.map((run) => run.source), ["history", "history", "runner", "runner"]);
-  const svg = B.svgHistory(runs);
-  /* the comparison (two sides), the run of Yeah alone, the two aggregates (2 + 1) */
-  assert.equal(count(svg, '<circle class="bench-svg__mark'), 2 + 1 + 2 + 1);
-  assert.equal(count(svg, " is-history"), 3, "an aggregate wears the hollow mark");
-  assert.ok(svg.includes('role="img" aria-label="The share of the tasks passed'), "the picture says what it is");
-  assert.ok(svg.includes("yeah 4 of 4"), "the label carries the numbers");
-  assert.ok(svg.includes("Yeah v9.9.9") || svg.includes("Yeah v" + "9.9.9"), "the block names the version of Yeah");
-  assert.ok(svg.includes("records not kept"), "the caption says what a hollow mark is");
-  assert.equal(count(svg, '<table class="ref-table bench-table">'), 1, "the picture carries its numbers");
-  assert.equal(count(svg, "bench-svg__separator"), 2, "a line stands between the three blocks");
+  const same = B.matchUp(runs, "parity-set-v4");
+  assert.equal(same.yeah.run.run, "20991231T235959Z", "the newest full run of Yeah");
+  assert.equal(same.other.side.harness, "pi");
+  assert.equal(same.other.run.run, "20991231T235959Z");
+  assert.equal(same.sameRun, true, "both ran in the same run");
+  const solo = soloRun();
+  const apart = B.matchUp(B.allRuns(index.concat([solo]), history), "parity-set-v4");
+  assert.equal(apart.yeah.run.run, solo.run, "Yeah is read from its newest run");
+  assert.equal(apart.other.run.run, "20991231T235959Z", "the competitor keeps the run it already ran");
+  assert.equal(apart.sameRun, false);
+  assert.deepEqual(apart.pool.map((run) => run.run), [solo.run, "20991231T235959Z"], "the pool is every full run of the set and model, the latest first");
+  /* no comparison mixes models: on another model the competitor is not a match */
+  const elsewhere = B.matchUp(B.allRuns(index.concat([Object.assign({}, solo, { model: "another" })]), history), "parity-set-v4");
+  assert.equal(elsewhere.yeah.run.run, solo.run);
+  assert.equal(elsewhere.other, null);
+  /* a spot run of one task is not what a reader opens on */
+  const spot = Object.assign({}, solo, { run: "21000102T000000Z", started_at: "2100-01-02T00:00:00Z", tasks: 1, passed: 1,
+    sides: [Object.assign({}, solo.sides[0], { tasks: 1, passed: 1 })] });
+  assert.equal(B.matchUp(B.allRuns(index.concat([solo, spot]), history), "parity-set-v4").yeah.run.run, solo.run);
 });
 
-test("the criteria of a comparison are scaled against the better side, and a missing journal is said", () => {
-  const run = B.allRuns(index, history)[3];
-  const criteria = B.criteriaOf(run);
-  const byId = Object.fromEntries(criteria.map((criterion) => [criterion.id, criterion]));
-  assert.deepEqual(byId.solved.sides.map((side) => side.scale), [1, 0.75]);
-  assert.deepEqual(byId.speed.sides.map((side) => [side.harness, B.num(side.scale, 2)]), [["yeah", 0.4], ["pi", 1]]);
-  /* tools per passed task: yeah 2, pi without a journal */
-  assert.equal(byId.tools.sides[0].scale, 1);
-  assert.equal(byId.tools.sides[1].scale, null);
-  assert.equal(byId.tools.sides[1].shown, "no journal");
-  assert.equal(byId.tokens.sides[1].scale, null);
-  assert.equal(byId.reach.sides[0].scale, 1);
-  const svg = B.svgRadar(criteria, "The criteria", "0 to 1");
-  assert.ok(svg.includes("is-partial"), "a side without a journal is drawn as a partial polygon");
-  assert.ok(svg.includes("pi has no journal for few tools"), "the note names the criteria without a number");
-  assert.ok(svg.includes('role="img"'), "the dial says what it is");
+/* the sides of the fixture, in the shape the script reads after the index */
+const readSides = (list) => list.map((side) => B.sideFromFields(side.harness, side));
+
+test("the measures stand side by side with their numbers: the better side ticked, a tie unticked", () => {
+  const rows = B.measureRows(readSides(sides));
+  const byId = Object.fromEntries(rows.map((row) => [row.id, row]));
+  assert.deepEqual(rows.map((row) => row.id), ["solved", "seconds", "tools", "requests", "tokensIn", "tokensOut"]);
+  assert.deepEqual(byId.solved.sides.map((side) => [side.shown, side.wins]), [["4 of 4", true], ["3 of 4", false]]);
+  assert.deepEqual(byId.seconds.sides.map((side) => [side.harness, side.shown, side.wins, B.num(side.scale, 2)]),
+    [["yeah", "10 s median", false, 0.4], ["pi", "4 s median", true, 1]]);
+  assert.deepEqual(byId.tools.sides.map((side) => [side.shown, side.scale]), [["2 calls", 1], ["no journal", null]]);
+  assert.deepEqual(byId.requests.sides.map((side) => side.shown), ["2 requests", "no journal"]);
+  assert.deepEqual(byId.tokensIn.sides.map((side) => side.shown), ["25 tokens", "no journal"]);
+  assert.deepEqual(byId.tokensOut.sides.map((side) => side.shown), ["5 tokens", "no journal"]);
+  /* a tie puts both at the rim and ticks neither */
+  const tied = B.measureRows([readSides(sides)[0], Object.assign({}, readSides(sides)[0], { harness: "pi" })]);
+  assert.ok(tied.every((row) => row.sides.every((side) => side.scale === 1 && side.wins === false)));
+  const match = { set: "parity-set-v4", model: "m", sameRun: false,
+    yeah: { run: { run: "21000101T000000Z", when: "2100-01-01T00:00:00Z", yeahVersion: "10.0.0" }, side: readSides(sides)[0] },
+    other: { run: { run: "20991231T235959Z", when: "2099-12-31T23:59:59Z", yeahVersion: "9.9.9" }, side: readSides(sides)[1] } };
+  const bars = B.svgHeadToHead(rows, match);
+  assert.equal(count(bars, '<rect class="bench-svg__hbar'), 12, "two bars per measure");
+  assert.equal(count(bars, 'class="bench-svg__best'), 2, "a tick only where the sides differ: solved and seconds");
+  assert.equal(count(bars, 'class="bench-svg__range'), 0, "without the pool of the runs there is no spread to draw");
+  assert.ok(bars.includes("a measure with a number on both sides and no tick is a tie"), "the caption says what a missing tick means");
+  assert.ok(bars.includes("no journal"), "a side without a journal says so in its number");
+  assert.ok(bars.includes("Measured in different runs"), "the caption says the runs are not one");
+  assert.ok(bars.includes("Head to head on parity-set-v4. tasks passed: yeah 4 of 4, pi 3 of 4;"), "the label carries the numbers");
+  assert.equal(count(bars, '<table class="ref-table bench-table">'), 1, "the picture carries its numbers");
+  const dial = B.svgRadar(rows, "The shape of the same six measures", "The bars carry the numbers.");
+  assert.ok(dial.includes("is-partial"), "a side without a journal is drawn as a partial polygon");
+  assert.ok(dial.includes("pi has no journal for few tools"), "the note names the measures without a number");
+  assert.ok(dial.includes("10 s · 4 s"), "the numbers of both sides stand under the name of the measure");
+  assert.ok(dial.includes('role="img"'), "the dial says what it is");
 });
 
-test("the categories of the set are counted per harness", () => {
+test("the spread over the runs stands under each bar, and a lead holds only when every pair of runs keeps it", () => {
+  /* pi with a journal, steady in both runs; and a second full run, twelve
+   * hours earlier, in which Yeah was slower and thirstier */
+  const piRead = Object.assign({}, sides[1], { tokens_known: true, journal: "read", wall_clock_median_passed: 4, model_requests: 6,
+    tool_calls: 20, input_tokens: 120, output_tokens: 16 });
+  const latest = Object.assign({}, index[0], { sides: [sides[0], piRead] });
+  const earlier = { run: "20991231T120000Z", started_at: "2099-12-31T12:00:00Z", finished_at: "2099-12-31T12:10:00Z", set: "parity-set-v4",
+    model: "m", yeah_version: "9.9.8", yeah_commit: "c", yeah_dirty: false, emacs_version: "30.2", header: true, note: null, compare: true,
+    harnesses: ["yeah", "pi"], journals: "present", tasks: 4, passed: 4, failed: 0, blocked: 0, skipped: 0, other: 0, input_tokens: 400,
+    output_tokens: 20, tool_calls: 8, model_requests: 8, wall_clock_median: 20,
+    sides: [Object.assign({}, sides[0], { wall_clock_median_passed: 20, input_tokens: 400 }), piRead] };
+  const match = B.matchUp(B.allRuns([index[1], latest, earlier], history), "parity-set-v4");
+  assert.deepEqual(match.pool.map((run) => run.run), ["20991231T235959Z", "20991231T120000Z"]);
+  const rows = B.measureRows([match.yeah.side, match.other.side], match.pool);
+  const byId = Object.fromEntries(rows.map((row) => [row.id, row]));
+  const shape = (side) => [side.runs, side.range && [side.range.min, side.range.max, side.range.runs], side.wins, side.holds];
+  assert.deepEqual(byId.seconds.sides.map(shape), [[2, [10, 20, 2], false, false], [2, [4, 4, 2], true, true]],
+    "pi beat Yeah in every pair of the runs: the lead holds");
+  assert.deepEqual(byId.tokensIn.sides.map((side) => [side.wins, side.holds, side.range && [side.range.min, side.range.max]]),
+    [[true, false, [25, 100]], [false, false, [40, 40]]],
+    "Yeah won the latest run on the tokens in, and an earlier run of Yeah sat above every run of pi: the lead is pale");
+  assert.deepEqual(byId.solved.sides.map((side) => [side.wins, side.holds]), [[true, true], [false, false]]);
+  assert.deepEqual(byId.requests.sides.map((side) => side.wins), [false, false], "two against two is a tie, whatever the runs");
+  const svg = B.svgHeadToHead(rows, match);
+  assert.equal(count(svg, 'class="bench-svg__range is-yeah'), 6, "a spread for every measure Yeah wrote in both runs");
+  assert.equal(count(svg, 'class="bench-svg__range is-other'), 6, "and for every measure pi wrote in both runs");
+  assert.equal(count(svg, 'class="bench-svg__best"'), 4, "a solid tick where every pair of the runs keeps the lead");
+  assert.equal(count(svg, 'class="bench-svg__best is-soft"'), 1, "a pale tick where the runs of the two overlap");
+  assert.ok(svg.includes("a pale tick is a lead that the runs of the two do not keep apart"), "the caption says what a pale tick is");
+  assert.ok(svg.includes("2 runs · 10 s–20 s") && svg.includes("2 runs · 4 s–4 s"), "the spread is written beside the bar");
+  assert.ok(svg.includes("2 calls; from 2 to 2 over 2 runs; the better side on every pair of the runs"), "the table carries the spread");
+  assert.ok(svg.includes("5.3 tokens; from 5.3 to 5.3 over 2 runs"), "two numbers that would round into one word keep a decimal");
+  assert.equal(byId.tokensOut.extra, 1, "and only the row that needs it");
+  assert.ok(svg.includes("25 tokens; from 25 to 100 over 2 runs; the better side of the latest runs, inside the spread of the runs"),
+    "and the pale lead is named as one");
+  const alone = B.measureRows([match.yeah.side, match.other.side]);
+  assert.ok(alone.every((row) => row.sides.every((side) => side.range === null && side.runs === 0)), "without the pool no spread is invented");
+});
+
+test("the categories are counted per harness, and a full circle is not drawn", () => {
   const records = [record("a", "yeah", "passed"), record("b", "yeah", "failed", { category: "edit", seq: 2 }),
     record("a", "pi", "passed", { seq: 3 }), record("b", "pi", "passed", { category: "edit", seq: 4 })];
   const shares = B.categoryShares(records, tasks.categories);
   assert.deepEqual(shares.map((line) => line.sides.map((side) => side.passed + " of " + side.ran)), [["1 of 1", "1 of 1"], ["0 of 1", "1 of 1"]]);
   assert.equal(B.categorySummary(shares), "reading (yeah 1 of 1, pi 1 of 1); code (yeah 0 of 1, pi 1 of 1)");
+  const table = B.htmlCategories(shares);
+  assert.ok(table.includes("<table"), "a category somebody lost is a table");
+  assert.ok(table.includes("0 passed of 1 run"));
+  const whole = B.htmlCategories(B.categoryShares([record("a", "yeah", "passed"), record("b", "yeah", "passed", { category: "edit", seq: 2 }),
+    record("a", "pi", "passed", { seq: 3 }), record("b", "pi", "passed", { category: "edit", seq: 4 })], tasks.categories));
+  assert.ok(whole.includes("passed every task of every category") && !whole.includes("<table"), "where nothing differs, a sentence stands in for the chart");
 });
 
-test("the race places every task on the line of time, and says when it cannot", () => {
+test("task by task: the gap says who was faster, and the chart says how many", () => {
+  const records = [record("a", "yeah", "passed", { wall_clock_seconds: 10 }), record("b", "yeah", "passed", { wall_clock_seconds: 30, seq: 2 }),
+    record("a", "pi", "passed", { wall_clock_seconds: 25, seq: 1, run: "20991231T235959Z" }),
+    record("b", "pi", "passed", { wall_clock_seconds: 12, seq: 2, run: "20991231T235959Z" })];
+  const diff = B.taskDiff(records, ["b", "a"]);
+  assert.deepEqual(diff.map((row) => row.task), ["b", "a"], "the tasks keep the order of the set");
+  assert.deepEqual(diff.map((row) => row.gap), [-18, 15], "the gap is positive where Yeah was faster");
+  const match = { yeah: { side: { harness: "yeah" } }, other: { side: { harness: "pi" } }, sameRun: false };
+  const svg = B.svgTaskDiff(diff, match);
+  assert.ok(svg.includes("yeah is the faster side on 1 of 2 tasks and pi on 1; the widest gap is 18 s on The b, in favour of pi."),
+    "the header sums the picture");
+  assert.equal(count(svg, 'class="bench-svg__diff is-yeah'), 1);
+  assert.equal(count(svg, 'class="bench-svg__diff is-other'), 1);
+  assert.ok(svg.includes("each in its own latest run"), "the caption says the tasks were met in different runs");
+  assert.equal(count(svg, '<table class="ref-table bench-table">'), 1);
+  assert.ok(svg.includes("10 s · 25 s"), "the seconds of both sides end the row");
+  const lost = B.taskDiff([record("a", "yeah", "passed", { wall_clock_seconds: 10 }), record("a", "pi", "failed", { wall_clock_seconds: 4 })]);
+  assert.equal(lost[0].gap, -6);
+  assert.ok(B.svgTaskDiff(lost, match).includes("✗"), "a lost task wears its glyph");
+});
+
+test("the race places every task on the line of time, lane by run, and says when it cannot", () => {
   const timed = B.raceOf([
     record("a", "yeah", "passed", { started_at: "2099-12-31T00:00:00Z", wall_clock_seconds: 10 }),
     record("a", "pi", "failed", { started_at: "2099-12-31T00:00:10Z", wall_clock_seconds: 5, journal: null, transcript: "sessions/pi--a.log" }),
@@ -164,11 +265,26 @@ test("the race places every task on the line of time, and says when it cannot", 
   assert.deepEqual(B.cumulative(timed.lanes[1]).map((point) => point.passed), [0, 0], "a failure leaves the line where it is");
   assert.equal(B.num(timed.span, 1), 35);
   const svg = B.svgRace(timed, "a run");
-  assert.ok(svg.includes("yeah passed 2 of 2 in 35 s; pi passed 0 of 1 in 15 s"), "the picture carries the outcome");
+  assert.ok(svg.includes("yeah passed 2 of 2 in 35 s; pi passed 0 of 1 in 5 s"), "the picture carries the outcome of each lane from its own start");
+  assert.ok(svg.includes("Every lane counts from its own start"), "and says so");
+  assert.equal(B.raceHasStory(timed), true, "a failure is a story");
   const bars = B.htmlRace(timed, { run: "20991231T235959Z" });
   assert.equal(count(bars, 'class="bench-race__bar is-yeah'), 2);
   assert.equal(count(bars, 'class="bench-race__bar is-other bench-status-bg--failed'), 1, "a failure wears its colour over its harness");
   assert.ok(bars.includes('data-journal="20991231T235959Z|a|pi"'), "a bar opens the journal of its task");
+
+  /* two runs on one chart: the competitor's lane is its own run, and says so */
+  const apart = B.raceOf([
+    record("a", "yeah", "passed", { started_at: "2099-12-31T00:00:00Z", wall_clock_seconds: 10, run: "20991231T235959Z" }),
+    record("a", "pi", "passed", { started_at: "2099-12-25T00:00:00Z", wall_clock_seconds: 50, run: "20991225T151155Z" })
+  ]);
+  assert.equal(apart.timed, true);
+  assert.deepEqual(apart.lanes.map((lane) => [lane.harness, lane.run, B.num(lane.tasks[0].t0, 1), B.num(lane.elapsed, 1)]),
+    [["yeah", "20991231T235959Z", 0, 10], ["pi", "20991225T151155Z", 0, 50]], "each lane starts at the first task of its own run");
+  assert.equal(B.raceHasStory(apart), false, "where every side passed everything the step chart has no story");
+  const html = B.htmlRace(apart, { run: "20991231T235959Z" });
+  assert.ok(html.includes("from its run of 2099-12-25 15:11"), "the lane names the run it was measured in");
+  assert.ok(html.includes('data-journal="20991225T151155Z|a|pi"'), "a bar opens the journal under the run of its record");
 
   const untimed = B.raceOf([record("a", "yeah", "passed", { started_at: null }), record("b", "yeah", "passed", { started_at: null, seq: 2, wall_clock_seconds: 30 })]);
   assert.equal(untimed.timed, false);
@@ -176,19 +292,71 @@ test("the race places every task on the line of time, and says when it cannot", 
   assert.ok(B.htmlRace(untimed, { run: "r" }).includes("kept no instant per task"), "the page says that the placement is an approximation");
 });
 
-test("the verdict is drawn only where a floor was declared", () => {
+test("a verdict is drawn only where a floor was declared, and a match-up says when it was measured", () => {
   const run = B.allRuns(index, history)[3];
   const verdict = B.verdictOf(run);
-  assert.ok(verdict.validity.startsWith("valid for parity: 4 tasks ran"), verdict.validity);
+  assert.ok(verdict.validity.startsWith("Valid for parity: 4 tasks ran"), verdict.validity);
   assert.ok(verdict.parity.includes("were not renewed for parity-set-v4"), "no verdict on a set whose floors were not renewed");
   assert.equal(B.num(verdict.costRatio, 2), 2.5, "the wall clock of Yeah is two and a half times the other per passed task");
   assert.ok(verdict.cost.startsWith("cost-flag"), "a ratio above 2 is a cost-flag: " + verdict.cost);
+  assert.equal(verdict.sameRun, true);
   const strip = B.htmlStrip(verdict);
-  assert.ok(strip.includes('>' + verdict.yeah.passed + '<small> of ' + verdict.yeah.tasks + "</small>"), "the strip is drawn");
+  assert.ok(strip.includes(">" + verdict.yeah.passed + '<small> of ' + verdict.yeah.tasks + "</small>"), "the strip is drawn");
   assert.ok(strip.includes("parity is not claimed"));
+  assert.ok(strip.includes("Both harnesses ran in the same run"));
   const solo = B.verdictOf(B.allRuns(index, history)[2]);
   assert.equal(solo.parity, null, "a run without a competitor has no verdict at all");
-  assert.ok(B.htmlStrip(solo).includes("No competitor ran in this run"));
+  assert.ok(B.htmlStrip(solo).includes("No competitor has run on parity-set-v4 yet"), "and the strip says why");
+  const apart = B.verdictOf(B.matchUp(B.allRuns(index.concat([soloRun()]), history), "parity-set-v4"));
+  assert.equal(apart.sameRun, false);
+  const apartStrip = B.htmlStrip(apart);
+  assert.ok(apartStrip.includes("Measured in different runs: Yeah on 2100-01-01 00:00 on v10.0.0, pi on 2099-12-31 23:59"), "the strip says the runs are not one");
+  assert.ok(apartStrip.includes("2026-12-26") === false);
+});
+
+test("the standing set has its table, and the rest of the history is folded", () => {
+  const runs = B.allRuns(index, history);
+  const match = B.matchUp(runs, "parity-set-v4");
+  const table = B.htmlRunTable(runs, match);
+  assert.ok(table.includes("The 2 runs in which both ran, taken together") === false, "one comparison run is not a repetition");
+  assert.equal(count(table, "<tr>") - 1, 1, "the one full run of the set, without the header");
+  assert.ok(table.includes("the latest run of Yeah; the latest run of pi"), "the row says that the page reads it");
+  assert.ok(table.includes("Short runs on this set, not in the table: 2099-12-30 23:59 (1 task)"), "a short run is named, not hidden and not compared");
+  const earlier = B.htmlEarlier(runs, match);
+  assert.ok(earlier.startsWith('<details class="bench-more bench-earlier"><summary>Earlier task sets and other models: 2 runs before the standing set</summary>'));
+  assert.ok(earlier.includes("yeah 9 of 10, pi 10 of 10") && earlier.includes("the records were not kept"), "the pilot stays what it was: a measurement of its day");
+  assert.ok(earlier.includes("old — left 2099-11-30") && earlier.includes("a model marked as left is not a provider of Yeah any more"),
+    "a provider the owner removed is marked as left where its name stands");
+    /* a newer run Yeah made alone: a row of its own that says so, and the run of pi stays the one the page reads */
+  const aloneRuns = B.allRuns(index.concat([soloRun()]), history);
+  const aloneTable = B.htmlRunTable(aloneRuns, B.matchUp(aloneRuns, "parity-set-v4"));
+  assert.ok(count(aloneTable, "<tr>") - 1 === 2 && aloneTable.includes("ran alone"), "the run Yeah made alone is a row of its own and says so");
+  assert.ok(aloneTable.includes("the latest run of Yeah") && aloneTable.includes("the latest run of pi"), "each latest run is named in its row");
+});
+
+test("the cost: a dot per task in the lane of its harness, the median through them, one scale for both lanes", () => {
+  const records = [
+    record("a", "yeah", "passed", { tool_calls: 2, model_requests: 3, input_tokens: 900, output_tokens: 100, wall_clock_seconds: 10 }),
+    record("b", "yeah", "passed", { seq: 2, tool_calls: 4, model_requests: 5, input_tokens: 1900, output_tokens: 100, wall_clock_seconds: 20 }),
+    record("c", "yeah", "failed", { seq: 3, tool_calls: 4, model_requests: 5, input_tokens: 1900, output_tokens: 100, wall_clock_seconds: 300 }),
+    record("a", "pi", "passed", { seq: 1, tool_calls: 1, model_requests: 1, input_tokens: 500, output_tokens: 50, wall_clock_seconds: 5 }),
+    record("b", "pi", "passed", { seq: 2, tool_calls: 3, model_requests: 3, input_tokens: 1500, output_tokens: 50, wall_clock_seconds: 8 })
+  ];
+  const match = { yeah: { side: { harness: "yeah" } }, other: { side: { harness: "pi" } }, sameRun: false };
+  const svg = B.svgCostStrips(records, match, "A note.");
+  assert.equal(count(svg, '<circle class="bench-svg__dot'), 5 * 4, "a dot per task per panel");
+  assert.equal(count(svg, 'class="bench-svg__median is-yeah'), 4, "a median per lane of Yeah");
+  assert.equal(count(svg, 'class="bench-svg__median is-other'), 4, "and per lane of pi");
+  assert.equal(count(svg, 'bench-svg__dot is-yeah bench-status-bg--failed'), 4, "a failed task wears its colour in every panel");
+  assert.ok(svg.includes("median 20 s") && svg.includes("median 6.5 s"), "the medians of the seconds: the middle of 10, 20 and 300, and of 5 and 8");
+  assert.ok(svg.includes("on a log scale"), "the seconds say they are on a log scale");
+  assert.deepEqual(B.logTicks(5, 300), [10, 30, 100, 300], "the densest ladder of a decade that leaves at most four marks");
+  assert.deepEqual(B.logTicks(6, 12), [7, 10], "and a narrow span keeps its neighbours");
+  assert.equal(count(svg, 'class="bench-svg__dot is-yeah bench-svg__dot') + count(svg, 'class="bench-svg__dot is-yeah"'), 3 * 4 - 4, "a dot that passed wears only the colour of its harness");
+  assert.ok(svg.includes("A note."), "the note travels with the picture");
+  assert.equal(count(svg, "<tr>") - 1, 5, "a row per task in the table");
+  const alone = B.svgCostStrips(records.filter((entry) => entry.harness === "yeah"), { yeah: { side: { harness: "yeah" } }, other: null, sameRun: false });
+  assert.equal(count(alone, 'class="bench-svg__median'), 4, "a run Yeah made alone has its own lane and no other");
 });
 
 test("the journal of Yeah folds into steps: the tools, the permissions, the usage", () => {
@@ -292,8 +460,9 @@ test("the colour of code is the font-lock, and the markup stays text", () => {
 test("the matrix opens a journal where there is one and only there", () => {
   const runs = B.allRuns(index, history).slice(2);
   const recordsOf = { "20991231T235959Z": [record("a", "yeah", "passed"), record("a", "pi", "failed", { seq: 2 })] };
-  assert.equal(count(B.htmlMatrix(runs, tasks, recordsOf), "is-empty"), 3, "a run without a record of a task shows an empty cell");
   const matrix = B.htmlMatrix(runs, tasks, recordsOf);
+  assert.equal(count(matrix, "is-empty"), 1, "a run without a record of a task shows an empty cell");
+  assert.equal(count(matrix, "bench-mx__date"), 1, "a spot run of one task is no column: it would be a column of empty cells");
   assert.equal(count(matrix, 'data-journal="20991231T235959Z|a|yeah"'), 1);
   assert.equal(count(matrix, 'data-journal="20991231T235959Z|a|pi"'), 1);
   assert.equal(count(matrix, "bench-mx__group"), 2, "the tasks stand under their categories");
@@ -304,9 +473,12 @@ test("the matrix opens a journal where there is one and only there", () => {
 test("every figure says what it is and carries its numbers", () => {
   const runs = B.allRuns(index, history);
   const records = [record("a", "yeah", "passed"), record("b", "pi", "passed", { seq: 2 })];
+  const match = B.matchUp(runs, "parity-set-v4");
   const figures = [
-    B.svgHistory(runs), B.svgRadar(B.criteriaOf(runs[3]), "c", "u"),
-    B.svgRace(B.raceOf(records), "r"), B.svgScatter(records, runs[3])
+    B.svgHeadToHead(B.measureRows([match.yeah.side, match.other.side]), match), B.svgRadar(B.measureRows(readSides(sides)), "c", "u"),
+    B.svgTaskDiff(B.taskDiff(records), { yeah: { side: { harness: "yeah" } }, other: { side: { harness: "pi" } }, sameRun: true }),
+    B.svgRace(B.raceOf(records), "r"),
+    B.svgCostStrips(records, { yeah: { side: { harness: "yeah" } }, other: { side: { harness: "pi" } }, sameRun: false })
   ];
   for (const figure of figures) {
     assert.ok(figure.startsWith('<figure class="bench-fig">'), "a figure");
@@ -321,23 +493,35 @@ test("the published data draws end to end, and the page types nothing it did not
   const published = read("index.json");
   const runs = B.allRuns(published, read("history.json"));
   assert.ok(runs.length >= 1, "a run is published");
-  const svg = B.svgHistory(runs);
-  const sides = runs.reduce((total, run) => total + run.sides.filter((side) => side.tasks > 0).length, 0);
-  assert.equal(count(svg, '<circle class="bench-svg__mark'), sides, "a mark per side of a run");
+  const match = B.matchUp(runs, "parity-set-v4");
+  assert.ok(match.yeah, "Yeah has run on the standing set");
+  assert.equal(match.yeah.run.source, "runner", "the page opens on a run of the runner");
+  assert.ok(match.other, "a competitor has run on the standing set, and the page pairs it with Yeah");
+  assert.equal(match.pool.length, runs.filter((run) => run.source === "runner" && run.set === match.set && run.model === match.model &&
+    Math.max(...run.sides.map((side) => side.tasks)) >= match.yeah.side.tasks).length, "the pool is every full run of the standing set and its model");
+  const rows = B.measureRows([match.yeah.side, match.other.side], match.pool);
+  const bars = B.svgHeadToHead(rows, match);
+  assert.equal(count(bars, '<rect class="bench-svg__hbar'), 12, "two bars per measure of the head to head");
+  assert.ok(rows.every((row) => row.sides.every((side) => !side.wins || side.holds === side.holds)), "every tick says whether it holds");
+  const left = read("history.json").runs.filter((run) => /MiniMax/i.test(run.model || ""));
+  assert.ok(left.length >= 1 && left.every((run) => run.left), "the model of the pilot is marked as left in the data");
+  const strip = B.htmlStrip(B.verdictOf(match));
+  assert.ok(strip.includes(">" + match.yeah.side.passed + '<small> of ' + match.yeah.side.tasks + "</small>"), "the strip says what the index says");
+  assert.ok(strip.includes(match.sameRun ? "Both harnesses ran in the same run" : "Measured in different runs"), "and whether the runs are one");
   const latest = B.latestWithRecords(runs);
-  assert.ok(latest && latest.source === "runner", "the page opens on a run of the runner");
-  const records = read(latest.run + ".json");
+  const records = read(latest.run + ".json").map((entry) => Object.assign({ run: latest.run }, entry));
   assert.doesNotThrow(() => {
     B.htmlRace(B.raceOf(records), latest);
     B.svgRace(B.raceOf(records), B.labelOfRun(latest));
-    B.svgScatter(records, latest);
-    B.htmlCost(latest);
-    B.svgRadar(B.criteriaOf(latest), "c", "u");
+    B.svgCostStrips(records, match);
+    B.htmlCost({ sides: latest.sides });
+    B.svgRadar(B.measureRows(latest.sides), "c", "u");
     B.htmlStrip(B.verdictOf(latest));
+    B.svgTaskDiff(B.taskDiff(records, taskSetOrder()), { yeah: { side: { harness: "yeah" } }, other: match.other, sameRun: false });
+    B.htmlCategories(B.categoryShares(records, read("tasks.json").categories));
+    B.htmlRunTable(runs, match);
+    B.htmlEarlier(runs, match);
   });
-  const strip = B.htmlStrip(B.verdictOf(latest));
-  const yeah = B.yeahOf(latest);
-  assert.ok(strip.includes(">" + yeah.passed + '<small> of ' + yeah.tasks + "</small>"), "the strip says what the index says");
   /* every journal the newest run keeps, read and folded */
   const taskSet = read("tasks.json");
   let folded = 0;
@@ -356,3 +540,89 @@ test("the published data draws end to end, and the page types nothing it did not
   assert.equal(taskSet.tasks.length, 27, "the task set is the manifest's");
   assert.equal(records.length, latest.sides.reduce((total, side) => total + side.tasks, 0), "the records are the sides");
 });
+
+/* the page under a roof of its own: enough of a window for the boot to
+ * run under Node, the files of the site standing where the page looks
+ * for them.  The pure functions are held to what they say above; this
+ * holds the wiring -- which function reads which -- to the same.  An
+ * element asked for a descendant makes one, and what is drawn into the
+ * descendant reads as drawn into the element, as in a document. */
+function fakeWindow() {
+  const nodes = {};
+  const element = (key) => {
+    const kids = {};
+    const node = {
+      key: key, textContent: "", open: false,
+      setAttribute() {}, getAttribute() { return null; },
+      appendChild() {}, addEventListener() {}, scrollIntoView() {},
+      querySelector(selector) { return nodes[key + " " + selector] || (nodes[key + " " + selector] = kids[selector] = element(key + " " + selector)); },
+      querySelectorAll() { return []; },
+      classList: { toggle() {}, add() {}, remove() {} }
+    };
+    let own = "";
+    Object.defineProperty(node, "innerHTML", {
+      get() { return own + Object.keys(kids).map((selector) => kids[selector].innerHTML).join(""); },
+      set(value) { own = String(value); }
+    });
+    return node;
+  };
+  const document = {
+    getElementById(id) { return nodes[id] || (nodes[id] = element(id)); },
+    querySelector(selector) { return nodes["? " + selector] || (nodes["? " + selector] = element(selector)); },
+    querySelectorAll() { return []; },
+    createElement(tag) { return element("new " + tag); },
+    addEventListener() {}
+  };
+  return { document: document, nodes: nodes, location: { search: "", hash: "" }, history: { replaceState() {} }, addEventListener() {} };
+}
+
+/* a request that answers at once, from the directory of the page */
+function fakeRequest() {
+  this.open = function (method, url) { this.url = url; };
+  this.send = () => {
+    const file = path.join(root, "site/benchmark", this.url);
+    const there = fs.existsSync(file) && fs.statSync(file).isFile();
+    this.status = there ? 200 : 404;
+    this.responseText = there ? fs.readFileSync(file, "utf8") : "";
+    this.onload();
+  };
+}
+
+const settle = () => new Promise((resolve) => setImmediate(resolve));
+
+test("the page boots on the published data and draws the comparison in every window", async () => {
+  const window = fakeWindow();
+  const before = globalThis.XMLHttpRequest;
+  globalThis.XMLHttpRequest = fakeRequest;
+  try {
+    B.boot(window);
+    for (let round = 0; round < 40; round += 1) { await settle(); }
+  } finally { globalThis.XMLHttpRequest = before; }
+  const drawn = (id) => window.nodes[id].innerHTML;
+  const everywhere = Object.values(window.nodes).map((node) => node.innerHTML).join("\n");
+  assert.equal(everywhere.includes("The page could not draw"), false,
+    "no window confesses a failure: " + ((everywhere.match(/The page could not draw[^<]*/) || [""])[0]));
+  assert.equal(everywhere.includes("could not be read"), false, "the files were read");
+  const runs = B.allRuns(read("index.json"), read("history.json"));
+  const match = B.matchUp(runs, read("tasks.json").set);
+  assert.ok(match.yeah && match.other && match.pool.length >= 1, "the published data holds a comparison");
+  assert.equal(count(drawn("bench-head"), '<rect class="bench-svg__hbar'), 12, "the head to head has both sides");
+  assert.ok(drawn("bench-head").includes(match.sameRun ? "Both ran in the same run" : "Measured in different runs"), "and says whether the runs are one");
+  assert.equal(count(drawn("bench-runs-table"), "<tr>") - 1, match.pool.length, "the table of the standing set has a row per full run");
+  assert.equal(count(drawn("bench-earlier"), "<tr>") - 1, runs.length - B.onStandingSet(runs, match).length,
+    "the folded history is the rest of the runs, not all of them");
+  assert.ok(drawn("bench-earlier").startsWith('<details class="bench-more bench-earlier"><summary>Earlier task sets and other models: '), "and it is folded");
+  assert.equal(count(drawn("bench-race"), 'class="bench-race__lane"'), 2, "the race has the lane of Yeah and the lane of the competitor");
+  assert.ok(count(drawn("bench-taskdiff"), 'class="bench-svg__diff') >= 1, "task by task has its bars");
+  assert.ok(drawn("bench-cost").includes("<svg"), "the cost window has its picture");
+  assert.ok(drawn("bench-matrix").includes('class="bench-mx__mark'), "the matrix has its marks");
+  assert.ok(drawn("bench-journal").includes("bench-step"), "a journal is folded into steps");
+  const panes = drawn("bench-sessions");
+  assert.ok(panes.includes('data-pane="yeah"') && panes.includes('data-pane="' + match.other.side.harness + '"'),
+    "the two harnesses sit side by side in the window of the sessions");
+  assert.ok(drawn("bench-strip").includes("bench-metric__note"), "the strip names the run behind each number");
+});
+
+function taskSetOrder() {
+  return read("tasks.json").tasks.map((task) => task.id);
+}

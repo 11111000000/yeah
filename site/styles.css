@@ -2212,7 +2212,11 @@ details.fold-group[open] > summary { margin-bottom: 1.1rem; }
  * window of the page can wear them */
 .buffer {
   --bench-yeah: var(--fl-keyword);
-  --bench-other: var(--fl-builtin);
+  /* the competitor wears the variable face: sienna on white, cyan on
+   * black -- far from the purple of Yeah in both themes, where the
+   * builtin face (dark slate blue) sat beside it and the two outlines
+   * of a dial read as one */
+  --bench-other: var(--fl-variable);
   --bench-dim: var(--face-prose);
 }
 
@@ -2322,7 +2326,6 @@ details.fold-group[open] > summary { margin-bottom: 1.1rem; }
 
 /* the strokes of the pictures */
 .bench-svg__grid { stroke: var(--face-divider); stroke-width: 1; }
-.bench-svg__separator { stroke: var(--face-prose); stroke-width: 1; stroke-dasharray: 2 5; opacity: 0.6; }
 .bench-svg__spoke { stroke: var(--face-divider); stroke-width: 1; }
 .bench-svg__ring { fill: none; stroke: var(--face-divider); stroke-width: 1; }
 .bench-svg__text { font-size: 12px; fill: var(--face-prose); font-family: var(--font-proportional); }
@@ -2338,25 +2341,71 @@ details.fold-group[open] > summary { margin-bottom: 1.1rem; }
 .bench-svg__mark { stroke: var(--face-default-bg); stroke-width: 1.5; }
 .bench-svg__mark.is-yeah { fill: var(--bench-yeah); }
 .bench-svg__mark.is-other { fill: var(--bench-other); }
-.bench-svg__mark.is-history { fill: var(--face-default-bg); stroke-width: 2; }
-.bench-svg__mark.is-history.is-yeah { stroke: var(--bench-yeah); }
-.bench-svg__mark.is-history.is-other { stroke: var(--bench-other); }
 .bench-svg__dot { opacity: 0.78; }
+/* the lane of a harness in the cost: a dotted rule, and the median through its dots */
+.bench-svg__lane-rule { stroke: var(--face-divider); stroke-width: 1; stroke-dasharray: 2 4; }
+.bench-svg__median { stroke-width: 2.5; }
+.bench-svg__median.is-yeah { stroke: var(--bench-yeah); }
+.bench-svg__median.is-other { stroke: var(--bench-other); }
 .bench-svg__dot.is-yeah { fill: var(--bench-status, var(--bench-yeah)); }
 .bench-svg__dot.is-other { fill: var(--bench-status, var(--bench-other)); }
-.bench-svg__area { stroke-width: 1.5; opacity: 0.16; }
-.bench-svg__area.is-partial { opacity: 0.07; stroke-dasharray: 4 3; }
-.bench-svg__area.is-yeah { fill: var(--bench-yeah); stroke: var(--bench-yeah); }
-.bench-svg__area.is-other { fill: var(--bench-other); stroke: var(--bench-other); }
+.bench-svg__area { stroke-width: 2.5; stroke-linejoin: round; opacity: 1; }
+.bench-svg__area.is-partial { stroke-dasharray: 5 4; }
+.bench-svg__area.is-yeah { fill: var(--bench-yeah); fill-opacity: 0.07; stroke: var(--bench-yeah); }
+.bench-svg__area.is-other { fill: var(--bench-other); fill-opacity: 0.07; stroke: var(--bench-other); }
+.bench-svg__mark { stroke-width: 2; }
+.bench-svg__mark.is-yeah { stroke: var(--face-default-bg); }
+.bench-svg__mark.is-other { stroke: var(--face-default-bg); }
+.bench-svg__head.is-yeah { fill: var(--bench-yeah); }
+.bench-svg__head.is-other { fill: var(--bench-other); }
 
-/* two dials side by side */
-.bench-dials {
+/* the head to head: two bars per measure, the numbers at their ends */
+.bench-match {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr));
+  grid-template-columns: minmax(0, 1.75fr) minmax(15rem, 1fr);
   gap: 1.5rem;
+  align-items: start;
+  margin: 0.8rem 0;
 }
-.bench-dial { min-width: 0; }
-.bench-dial .bench-svg { max-width: 30rem; margin: 0 auto; }
+.bench-match .bench-fig { margin: 0; min-width: 0; max-width: 100%; }
+.bench-match__dial { min-width: 0; }
+.bench-match__dial .bench-svg { max-width: 32rem; margin: 0 auto; }
+/* the words of the dial: a size of their own, since the dial scales with its column */
+.bench-match__dial .bench-svg__label { font-size: 15px; }
+.bench-match__dial .bench-svg__scale { font-size: 12px; }
+.bench-svg__hbar { opacity: 0.45; }
+.bench-svg__hbar.is-yeah { fill: var(--bench-yeah); }
+.bench-svg__hbar.is-other { fill: var(--bench-other); }
+.bench-svg__hbar.is-best { opacity: 1; }
+.bench-svg__hbar.is-tie { opacity: 0.9; }
+.bench-svg__hbar.is-missing { opacity: 0.15; }
+.bench-svg__best { fill: var(--face-success); font-size: 14px; font-weight: 700; font-family: var(--font-proportional); }
+/* a pale tick: the better side of the latest runs, where the runs of the two overlap */
+.bench-svg__best.is-soft { fill: var(--face-prose); opacity: 0.75; }
+/* the number of the better side is bold, in the colour of its harness */
+.bench-svg__text.is-best { font-weight: 700; }
+.bench-svg__text.is-best.is-yeah { fill: var(--bench-yeah); }
+.bench-svg__text.is-best.is-other { fill: var(--bench-other); }
+/* the last tick of the race keeps its label inside the track */
+.bench-race__tick--last > span { display: block; transform: translateX(calc(-100% + 0.25rem)); }
+/* the spread of a harness over its runs on the set: a line with two ends, under its bar */
+.bench-svg__range line { stroke-width: 2; opacity: 0.62; }
+.bench-svg__range.is-yeah line { stroke: var(--bench-yeah); }
+.bench-svg__range.is-other line { stroke: var(--bench-other); }
+.bench-svg__row { font-size: 12px; fill: var(--face-default-fg); }
+
+/* task by task: a bar to the left when Yeah was faster, to the right when the other was */
+.bench-svg__diff.is-yeah { fill: var(--bench-yeah); opacity: 0.9; }
+.bench-svg__diff.is-other { fill: var(--bench-other); opacity: 0.9; }
+.bench-earlier { margin: 0.8rem 0 0; }
+.bench-earlier .ref-table-wrap { margin-top: 0.6rem; }
+.bench-runtable .ref-table-wrap { margin-top: 0.4rem; }
+.bench-metric__note { display: block; font-size: 0.72rem; font-weight: 400; color: var(--face-prose); margin-top: 0.15rem; }
+
+@media (max-width: 1000px) {
+  /* the column may be narrower than the chart: the chart scrolls in its wrap, the column stays the width of the page */
+  .bench-match { grid-template-columns: minmax(0, 1fr); }
+}
 
 /* ---- the cards of the runs ---- */
 .bench-cards {
@@ -2745,7 +2794,13 @@ span.bench-mx__mark { cursor: default; }
   .bench-rail { position: static; flex-direction: row; flex-wrap: wrap; border-left: 0; border-top: 2px solid var(--face-divider); }
   .bench-bar { grid-template-columns: 5.5rem 1fr; }
   .bench-bar__value { grid-column: 1 / -1; }
-  .bench-svg__text, .bench-svg__scale { font-size: 20px; }
+  /* a wide chart keeps the width it can be read at and scrolls inside its wrap;
+   * the dial fits the column, and its words grow to stay readable */
+  .bench-svg-wrap { overflow-x: auto; }
+  .bench-match__bars .bench-svg, #bench-taskdiff .bench-svg, #bench-cost .bench-svg, #bench-race .bench-svg { min-width: 58rem; max-width: none; }
+  .bench-match__dial .bench-svg__label { font-size: 16px; }
+  .bench-match__dial .bench-svg__head { font-size: 15px; }
+  .bench-match__dial .bench-svg__scale { font-size: 13px; }
 }
 
 @media print {
