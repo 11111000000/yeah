@@ -16,6 +16,7 @@
 
 (require 'ert)
 (require 'yeah-builtins)
+(require 'yeah-turn)
 
 (ert-deftest yeah-handoff-scan-flags-a-missing-tmp-path ()
   "A /tmp path that does not exist is named by the refusal."
