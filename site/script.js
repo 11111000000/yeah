@@ -1049,7 +1049,7 @@
 
   function lbOpen(entries, index) {
     if (!lightbox) { lightbox = lbBuild(); }
-    lbState = { entries: entries, index: index, scale: 1, x: 0, y: 0 };
+    lbState = { entries: entries, index: index, scale: 1, x: 0, y: 0, focus: doc.activeElement };
     lightbox.hidden = false;
     body.style.overflow = "hidden";
     lbShow(index);
@@ -1062,7 +1062,9 @@
     if (!lightbox) { return; }
     lightbox.hidden = true;
     body.style.overflow = "";
+    var back = lbState && lbState.focus;
     lbState = null;
+    if (back && typeof back.focus === "function") { back.focus(); }
     var img = $(".lightbox__img", lightbox);
     if (img) { img.removeAttribute("src"); }
   }
