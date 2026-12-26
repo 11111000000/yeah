@@ -76,15 +76,14 @@ display carries the family."
   :group 'yeah-faces)
 
 (defcustom yeah-faces-icon-font "SymbolsNerdFontMono-Regular.ttf"
-  "File name of the decoration font `yeah-faces-install-icons' puts
-in place."
+  "File name of the decoration font `yeah-faces-install-icons' puts in place."
   :type 'string
   :group 'yeah-faces)
 
 (defcustom yeah-faces-icon-font-dir "~/.local/share/fonts/yeah"
-  "Directory `yeah-faces-install-icons' puts the decoration font
-into.  The XDG user fonts directory of the station picks it up
-without root and without touching the system configuration."
+  "Directory `yeah-faces-install-icons' puts the decoration font into.
+The XDG user fonts directory of the station picks it up without root
+and without touching the system configuration."
   :type 'directory
   :group 'yeah-faces)
 

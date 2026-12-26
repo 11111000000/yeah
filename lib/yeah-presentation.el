@@ -121,11 +121,11 @@ this to nil and the mode line keeps the pulse of before."
   :group 'yeah-presentation)
 
 (defcustom yeah-presentation-dividers t
-  "When Yeah draws thin window dividers on the frames that show a
-journal: one pixel, right and bottom, in the color of the person's
-`window-divider' face.  Set this to nil and Yeah stops touching the
-dividers of the frame -- what Yeah drew stays drawn until the frame
-is restored."
+  "When Yeah draws thin window dividers on the frames that show a journal.
+The dividers are one pixel, right and bottom, in the color of the
+person's `window-divider' face.  Set this to nil and Yeah stops
+touching the dividers of the frame -- what Yeah drew stays drawn
+until the frame is restored."
   :type 'boolean
   :group 'yeah-presentation)
 

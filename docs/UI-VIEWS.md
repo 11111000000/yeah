@@ -41,7 +41,10 @@ mode line, and the kernel owes no fancy paint here.  Richer visual
 compositions -- zones, curved connectors -- are the mobile build's
 own layer (`yeah-look` in the yeah-mobile repository), not a kernel
 feature; anything visual the kernel adds later must answer a
-presentation toggle that is off by default.
+presentation toggle of the `yeah-presentation` group -- on by
+default, as the owner set the presentation layer on 2026-12-24 (the
+toggles of waves i225 onward), and off in one setting for the person
+whose own mode or theme already paints the surface.
 | Sidebar | navigation | the sessions of the project with their state and recency, the marker of the session the journal reads |
 
 The header fits the width it is asked to fit: the identity and the
