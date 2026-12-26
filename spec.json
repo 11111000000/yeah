@@ -10870,7 +10870,7 @@
     },
     {
       "id": "the-four-page-site-is-one-frame",
-      "text": "Every page of the site carries the same frame: the five site tabs (*scratch*, *journal*, *compare*, *benchmark*, *mobile*) with the tab of the current page selected, every window of the page carrying a tab of its own, the tabs on two lines -- the tab bar holds the pages and the tab line holds the windows of the page --, a Buffers menu that lists the site buffers and every window of the page, a File menu that opens the sibling pages of the site beside the files of the repository, and one public address for each named thing -- the benchmark leads to benchmark/ and only to benchmark/.",
+      "text": "Every page of the site carries the same frame: the ten site tabs (*scratch*, *how*, *emacs*, *install*, *reference*, *mobile*, *evidence*, *compare*, *benchmark*, *journal*) with the tab of the current page selected, every window of the page carrying a tab of its own, the tabs on two lines -- the tab bar holds the pages and the tab line holds the windows of the page --, a Buffers menu that lists the site buffers and every window of the page, a File menu that opens the sibling pages of the site beside the files of the repository, and one public address for each named thing -- the benchmark leads to benchmark/ and only to benchmark/.",
       "scope": [ "site" ],
       "source": {
         "kind": "madr",
@@ -10890,7 +10890,7 @@
           "spec": "./scripts/dev check tests/checks/check-site-frame.el tests/checks/check-site-one-address.el tests/checks/check-site-windows.el"
         }
       ],
-      "falsifier": "a page whose tab bar lacks one of the five site tabs, or whose tab line is missing or carries a site tab, or a site tab that carries a window target, or whose Buffers menu omits a site buffer or one of its windows, or a window of a page that no tab of the tab line names, or whose File menu does not open the sibling pages, or a benchmark label that leads anywhere but benchmark/",
+      "falsifier": "a page whose tab bar lacks one of the ten site tabs, or whose tab line is missing or carries a site tab, or a site tab that carries a window target, or whose Buffers menu omits a site buffer or one of its windows, or a window of a page that no tab of the tab line names, or whose File menu does not open the sibling pages, or a benchmark label that leads anywhere but benchmark/",
       "register": "fact",
       "control": "sed -i '/tab--site/d' site/journal/index.html",
       "catches": null,

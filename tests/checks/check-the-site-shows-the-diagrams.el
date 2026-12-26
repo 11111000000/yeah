@@ -17,7 +17,7 @@
 ;;
 ;; This check reads the page and the stylesheet of the site and proves:
 ;;
-;;   1. the page shows the eight diagrams -- one figure for each of them,
+;;   1. the site shows the ten diagrams -- one figure for each of them,
 ;;      named by `data-diagram', and not a ninth one;
 ;;   2. every picture of a figure points at a file that is on disk;
 ;;   3. every picture of a figure carries a text that says what the picture
@@ -38,7 +38,7 @@
 ;; rules of the stylesheet live in this check.  The check names what it found
 ;; and not only that it failed.
 ;;
-;; Exit codes: 0 -- the page shows the eight diagrams and the stylesheet
+;; Exit codes: 0 -- the site shows the ten diagrams and the stylesheet
 ;; carries them; 1 -- it does not.
 
 ;;; Code:
@@ -57,9 +57,18 @@
         (buffer-string))
     ""))
 
-(defun yeah-check--page ()
-  "Return the text of the page of the site."
-  (yeah-check--read (expand-file-name "site/index.html" (yeah-check--root))))
+(defvar yeah-check--numbers nil
+  "The numbers of the diagrams the pages of the site show, in the order they come.")
+
+(defvar yeah-check--pages
+  '("index.html" "how-it-works/index.html" "why-emacs/index.html" "install/index.html"
+    "reference/index.html" "evidence/index.html" "mobile/index.html" "comparisons/index.html"
+    "benchmark/index.html" "journal/index.html" "journal/paper-1/index.html" "journal/paper-2/index.html")
+  "The pages of the site, relative to the root of the site.")
+
+(defun yeah-check--site-file (file)
+  "Return the absolute path of FILE, a page of the site."
+  (expand-file-name file (expand-file-name "site" (yeah-check--root))))
 
 (defun yeah-check--stylesheet ()
   "Return the text of the stylesheet of the site."
@@ -139,8 +148,8 @@ A figure of a diagram carries the class `diagram'."
   "Return the opening tags of the images of the figure BLOCK."
   (yeah-check--all-matches "<img\\b[^>]*>" block))
 
-(defun yeah-check--local-file (target)
-  "Return the file of the site that TARGET names, or nil when it is not local."
+(defun yeah-check--local-file (target base)
+  "Return the file that TARGET names from the directory BASE, or nil when it is not local."
   (when (and target
              (not (or (string-prefix-p "http" target)
                       (string-prefix-p "//" target)
@@ -150,7 +159,7 @@ A figure of a diagram carries the class `diagram'."
      (if (string-match-p "[?#]" target)
          (substring target 0 (string-match "[?#]" target))
        target)
-     (expand-file-name "site" (yeah-check--root)))))
+     base)))
 
 (defun yeah-check--css-close (text open)
   "Return the position of the brace that closes the brace at OPEN in TEXT."
@@ -202,57 +211,53 @@ their own, and their selector carries the block they live in."
   "Return non-nil when one of the BODIES mentions the NEEDLE."
   (and (cl-some (lambda (body) (and (string-match-p (regexp-quote needle) body) t)) bodies) t))
 
-(defun yeah-check--check-page (page)
-  "Return the failures of the page PAGE."
-  (let ((failures nil))
+(defun yeah-check--check-page (file)
+  "Return the failures of the page FILE of the site, and note the diagrams it shows.
+Since the split of 2026-12-26 the pictures stand on the page that speaks
+about them: the machine with an oracle on the front page, the kernel on
+the page of how it works, the states and the checks on the page of the
+evidence.  A picture is read from the directory of its own page."
+  (let ((failures nil)
+        (path (yeah-check--site-file file))
+        (page (yeah-check--read (yeah-check--site-file file))))
     (when (string-empty-p page)
-      (push "the page of the site is not to be read" failures))
+      (push (format "the page %s of the site is not to be read" file) failures))
     (unless (string-empty-p page)
-      (let* ((blocks (yeah-check--figure-blocks page))
+      (let* ((base (file-name-directory path))
+             (blocks (yeah-check--figure-blocks page))
              (diagrams (yeah-check--diagrams page))
              (numbers (mapcar #'yeah-check--diagram-number diagrams)))
-        ;; The eight of them, and no ninth.
-        (unless (= (length diagrams) 8)
-          (push (format "the page shows %d figures of diagrams, not eight" (length diagrams))
-                failures))
-        (dolist (number '(1 2 3 4 5 6 7 8))
-          (let ((times (cl-count number numbers)))
-            (cond ((zerop times)
-                   (push (format "the page shows no figure of the diagram d%d" number)
-                         failures))
-                  ((> times 1)
-                   (push (format "the page shows %d figures of the diagram d%d" times number)
-                         failures)))))
+        (setq yeah-check--numbers (append yeah-check--numbers (delq nil numbers)))
         ;; Every figure of a diagram: a caption, and pictures that are there.
         (dolist (block diagrams)
           (let ((number (or (yeah-check--diagram-number block) 0)))
             (unless (yeah-check--figcaption block)
-              (push (format "the figure of the diagram d%d has no caption" number) failures))
+              (push (format "%s: the figure of the diagram d%d has no caption" file number) failures))
             (let ((images (yeah-check--images block)))
               (when (null images)
-                (push (format "the figure of the diagram d%d has no picture" number) failures))
+                (push (format "%s: the figure of the diagram d%d has no picture" file number) failures))
               (dolist (image images)
                 (let ((alt (yeah-check--attribute image "alt"))
                       (src (yeah-check--attribute image "src")))
                   (when (or (null alt) (string-empty-p (string-trim alt)))
-                    (push (format "the picture of the diagram d%d has no text that says what it is"
-                                  number)
+                    (push (format "%s: the picture of the diagram d%d has no text that says what it is"
+                                  file number)
                           failures))
-                  (let ((file (yeah-check--local-file src)))
-                    (unless file
-                      (push (format "the picture of the diagram d%d points at %s, which is not a file of the site"
-                                    number (or src "nothing"))
+                  (let ((target (yeah-check--local-file src base)))
+                    (unless target
+                      (push (format "%s: the picture of the diagram d%d points at %s, which is not a file of the site"
+                                    file number (or src "nothing"))
                             failures))
-                    (unless (or (null file) (file-exists-p file))
-                      (push (format "the picture of the diagram d%d points at %s and there is no such file"
-                                    number (or src "nothing"))
+                    (unless (or (null target) (file-exists-p target))
+                      (push (format "%s: the picture of the diagram d%d points at %s and there is no such file"
+                                    file number (or src "nothing"))
                             failures))))))))
         ;; The ASCII figure is gone from the page.
         (dolist (block blocks)
           (when (yeah-check--has-class-p (yeah-check--figure-tag block) "ascii-figure")
-            (push "the page still has the figure of ASCII" failures)))
+            (push (format "%s: the page still has the figure of ASCII" file) failures)))
         (when (string-match-p "ascii-figure" page)
-          (push "the page still names the figure of ASCII" failures))))
+          (push (format "%s: the page still names the figure of ASCII" file) failures))))
     failures))
 
 (defun yeah-check--check-css (css)
@@ -295,8 +300,16 @@ their own, and their selector carries the block they live in."
           (push "the stylesheet does not print the pictures of the diagrams" failures))))
     failures))
 
-(let ((failures (append (yeah-check--check-page (yeah-check--page))
-                         (yeah-check--check-css (yeah-check--stylesheet)))))
+(let* ((failures (apply #'append (mapcar #'yeah-check--check-page yeah-check--pages)))
+       ;; The ten of them across the site, and each of them once: no
+       ;; picture is lost in the split and no picture stands twice.
+       (numbers (sort (copy-sequence yeah-check--numbers) #'<)))
+  (unless (equal numbers '(1 2 3 4 5 6 7 8 9 10))
+    (push (format "the site shows the diagrams %s, not each of the ten once"
+                  (if numbers (mapconcat #'number-to-string numbers " ") "none"))
+          failures))
+  (setq failures (append failures
+                         (yeah-check--check-css (yeah-check--stylesheet))))
   (dolist (failure failures)
     (message "site-diagrams: %s" failure))
   (if failures

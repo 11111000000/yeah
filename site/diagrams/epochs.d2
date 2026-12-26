@@ -1,0 +1,35 @@
+# Two epochs of artificial intelligence meet in one machine.
+#
+# The symbolic epoch -- Lisp, the interpreter, the journal, the checks --
+# gave the discipline, the memory and the platform.  The neural epoch -- the
+# model -- gave the fluency.  The meeting is one machine with an oracle: the
+# model proposes, the kernel disposes, the human owns.  There are no losers
+# in the meeting; both work for the person.
+#
+# This picture does not show how the work is shared inside one turn: that is
+# the picture of the machine with an oracle, on the front page of the site.
+
+direction: down
+
+symbolic: "The symbolic epoch\ndiscipline, memory, the platform\nElisp, the journal, the checks\nlib/yeah-session.el:yeah-session-open"
+
+neural: "The neural epoch\nfluency\nthe model that proposes"
+
+machine: "One machine with an oracle\nthe model proposes,\nthe kernel disposes,\nthe human owns" {
+  class: subject
+}
+
+person: "The person\nthe one both work for"
+
+symbolic -> machine: {
+  class: capability
+  label: "gave"
+}
+neural -> machine: {
+  class: capability
+  label: "gave"
+}
+machine -> person: {
+  class: answer
+  label: "works for"
+}

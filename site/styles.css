@@ -2845,3 +2845,63 @@ span.bench-mx__mark { cursor: default; }
 .bench-snap-task.bench-status--blocked { color: var(--face-warning); }
 .bench-snap-task.bench-status--skipped, .bench-snap-task.bench-status--not-available { color: var(--face-prose); }
 .bench-snap__note { margin: 0.6rem 0 0; font-size: 0.85rem; color: var(--face-prose); }
+
+/* ------------------------------------------------------------------ *
+ * The front page after the split of 2026-12-26: the map of the site
+ * (one card per buffer), the call of the mobile build with the three
+ * layers of the APK under it, and the notes of the frames.
+ * ------------------------------------------------------------------ */
+
+.map {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1rem;
+  margin-top: 1.6rem;
+}
+.map__card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.85rem 1rem 0.95rem;
+  border: 1px solid var(--face-divider);
+  background: var(--face-default-bg);
+  color: inherit;
+  text-decoration: none;
+}
+.map__card:hover,
+.map__card:focus-visible { border-color: var(--face-default-fg); }
+.map__buffer {
+  font-family: var(--font-mono); font-variant-ligatures: none;
+  font-size: 0.78rem;
+  color: var(--face-prose);
+}
+.map__title { font-weight: 700; font-size: 1rem; }
+.map__text { font-size: 0.85rem; line-height: 1.5; color: var(--face-prose); }
+
+.mobile-cta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 17rem);
+  gap: 1.8rem;
+  align-items: center;
+  margin-top: 0.6rem;
+}
+.mobile-cta__about { font-size: 0.85rem; margin-top: 0.2rem; }
+.mobile-stack { border: 1px solid var(--face-divider); }
+.mobile-stack__layer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--face-divider);
+  font-family: var(--font-mono); font-variant-ligatures: none;
+  font-size: 0.82rem;
+}
+.mobile-stack__layer:last-child { border-bottom: 0; }
+.mobile-stack__layer small { font-family: var(--font-proportional); font-size: 0.78rem; color: var(--face-prose); }
+@media (max-width: 720px) {
+  .mobile-cta { grid-template-columns: 1fr; }
+}
+
+.frames-notes { padding-left: 1.4rem; }
+.frames-notes li { margin: 0.6rem 0; font-size: 0.88rem; line-height: 1.6; }
+.frames-notes code { font-size: 0.8em; }

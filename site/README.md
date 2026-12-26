@@ -1,9 +1,11 @@
 # Yeah — the site
 
 The static site for Yeah, published by GitHub Pages from this directory.
-There is no build step, framework or runtime dependency: five pages
-(`index.html`, `journal/index.html`, `comparisons/index.html`,
-`benchmark/index.html` and `mobile/index.html`), one `styles.css`, one
+There is no build step, framework or runtime dependency: ten pages -- the
+front page `index.html`; the five pages the split of 2026-12-26 made,
+`how-it-works/`, `why-emacs/`, `install/`, `reference/` and `evidence/`;
+and `journal/`, `comparisons/`, `benchmark/` and `mobile/` -- one
+`styles.css`, one
 `script.js`, the script of one page (`benchmark/bench.js`), a `sitemap.xml`
 and the checked-in assets are the whole site.
 

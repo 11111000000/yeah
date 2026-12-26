@@ -39,23 +39,6 @@
   })();
 </script>
 </head>
-<body>
-<a class="skip-link" href="#main">Skip to content</a>
-
-<!--
-  The page is a GNU Emacs frame, not a page styled to look like one.
-  Every colour below is a face of Emacs 30.2: the buffer is `default',
-  the mode line is `mode-line' (black on grey75), the tab bar is
-  `tab-bar' (grey85), the header line is `header-line' (grey90 on
-  grey20), the fringe is `fringe' (grey95), and the text colours are
-  the `font-lock' faces (Firebrick comments, Purple keywords,
-  VioletRed4 strings, Blue1 function names, ForestGreen types).
-  The anatomy is checked against Emacs 30.2 and against photographs of
-  the real frame; see docs/SITE-DESIGN.md.
--->
-
-<div class="frame" id="frame">
-
   <!-- ============================ 1. MENU BAR ============================ -->
   <header class="menu-bar">
     <div class="menu-bar__inner">
@@ -66,22 +49,21 @@
         <span class="wordmark__paren" aria-hidden="true">)</span>
       </a>
 
-      <!-- The menu bar of Emacs 30.2: File, Edit, Options, Buffers, Tools,
-           Help.  The names, the order and the commands are the ones of the
-           real frame — `lisp/menu-bar.el' of emacs-30.2 and a photograph of
-           a running Emacs.  The View and Go menus of Emacs 28 are gone: in
-           30 their commands live under Options, and the buffers live under
-           Buffers. -->
       <nav class="menus" aria-label="Main menu">
         <details class="menu" data-menu="file">
           <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">F</span>ile</summary>
           <ul class="menu__list" role="menu" aria-label="File">
-            <li role="none"><a role="menuitem" href="journal/">Open Journal…</a></li>
+            <li role="none"><a role="menuitem" href="how-it-works/">Open How it Works…</a></li>
+            <li role="none"><a role="menuitem" href="why-emacs/">Open Why Emacs…</a></li>
+            <li role="none"><a role="menuitem" href="install/">Open Install…</a></li>
+            <li role="none"><a role="menuitem" href="reference/">Open Reference…</a></li>
+            <li role="none"><a role="menuitem" href="mobile/">Open Yeah Mobile…</a></li>
+            <li role="none"><a role="menuitem" href="evidence/">Open Evidence…</a></li>
             <li role="none"><a role="menuitem" href="comparisons/">Open Comparison…</a></li>
             <li role="none"><a role="menuitem" href="benchmark/">Open Benchmark…</a></li>
-            <li role="none"><a role="menuitem" href="mobile/">Open Yeah Mobile…</a></li>
+            <li role="none"><a role="menuitem" href="journal/">Open Journal…</a></li>
             <li role="separator" class="menu__sep"></li>
-            <li role="none"><a role="menuitem" href="#install">Install package…</a></li>
+            <li role="none"><a role="menuitem" href="install/#install">Install package…</a></li>
             <li role="separator" class="menu__sep"></li>
             <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/README.md" rel="noopener">Open File (README)</a></li>
             <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/LICENSE" rel="noopener">Open File (LICENSE)</a></li>
@@ -98,7 +80,6 @@
             <li role="none"><button type="button" role="menuitem" data-action="select-all">Select all text</button></li>
           </ul>
         </details>
-
         <details class="menu" data-menu="options">
           <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">O</span>ptions</summary>
           <ul class="menu__list" role="menu" aria-label="Options">
@@ -112,36 +93,27 @@
             <li role="none"><button type="button" role="menuitem" data-action="toggle-chrome">Toggle Frame Chrome</button></li>
           </ul>
         </details>
-
-        <!-- The Buffers menu of Emacs lists the buffers of the frame, and
-             then the commands that work on them.  The buffers of this
-             frame are the pages of the site; the windows of the page are
-             the second group of the list. -->
+        <!-- The Buffers menu lists the buffers of the frame -- the pages of
+             the site -- and then the windows of this page. -->
         <details class="menu" data-menu="buffers">
           <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">B</span>uffers</summary>
           <ul class="menu__list" role="menu" aria-label="Buffers">
             <li role="none"><a role="menuitem" href="#top">*scratch*</a></li>
-            <li role="none"><a role="menuitem" href="journal/">*journal*</a></li>
+            <li role="none"><a role="menuitem" href="how-it-works/">*how*</a></li>
+            <li role="none"><a role="menuitem" href="why-emacs/">*emacs*</a></li>
+            <li role="none"><a role="menuitem" href="install/">*install*</a></li>
+            <li role="none"><a role="menuitem" href="reference/">*reference*</a></li>
+            <li role="none"><a role="menuitem" href="mobile/">*mobile*</a></li>
+            <li role="none"><a role="menuitem" href="evidence/">*evidence*</a></li>
             <li role="none"><a role="menuitem" href="comparisons/">*compare*</a></li>
             <li role="none"><a role="menuitem" href="benchmark/">*benchmark*</a></li>
-            <li role="none"><a role="menuitem" href="mobile/">*mobile*</a></li>
+            <li role="none"><a role="menuitem" href="journal/">*journal*</a></li>
             <li role="separator" class="menu__sep"></li>
+            <li role="none"><a role="menuitem" href="#machine">*machine*</a></li>
+            <li role="none"><a role="menuitem" href="#android">*android*</a></li>
             <li role="none"><a role="menuitem" href="#diff">*diff*</a></li>
-            <li role="none"><a role="menuitem" href="#vision">*vision*</a></li>
-            <li role="none"><a role="menuitem" href="#what">*readme*</a></li>
-            <li role="none"><a role="menuitem" href="#why">*why-emacs*</a></li>
-            <li role="none"><a role="menuitem" href="#extend">*extend*</a></li>
-            <li role="none"><a role="menuitem" href="#security">*security*</a></li>
-            <li role="none"><a role="menuitem" href="#architecture">*architecture*</a></li>
-            <li role="none"><a role="menuitem" href="#roadmap">*roadmap*</a></li>
-            <li role="none"><a role="menuitem" href="#status">*Messages*</a></li>
             <li role="none"><a role="menuitem" href="#screenshots">*screenshots*</a></li>
-            <li role="none"><a role="menuitem" href="#install">*install*</a></li>
-            <li role="none"><a role="menuitem" href="#connect">*connect*</a></li>
-            <li role="none"><a role="menuitem" href="#settings">*settings*</a></li>
-            <li role="none"><a role="menuitem" href="#development">*development*</a></li>
-            <li role="none"><a role="menuitem" href="#non-goals">*non-goals*</a></li>
-            <li role="none"><a role="menuitem" href="#keys">*keybindings*</a></li>
+            <li role="none"><a role="menuitem" href="#map">*map*</a></li>
             <li role="none"><a role="menuitem" href="#about">*about*</a></li>
             <li role="separator" class="menu__sep"></li>
             <li role="none"><button type="button" role="menuitem" data-action="next-buffer">Next Buffer</button></li>
@@ -153,11 +125,11 @@
         <details class="menu" data-menu="tools">
           <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">T</span>ools</summary>
           <ul class="menu__list" role="menu" aria-label="Tools">
-            <li role="none"><a role="menuitem" href="#status">Run the doctor</a></li>
-            <li role="none"><a role="menuitem" href="#connect">Connect an agent</a></li>
+            <li role="none"><a role="menuitem" href="evidence/#status">Run the doctor</a></li>
+            <li role="none"><a role="menuitem" href="install/#connect">Connect an agent</a></li>
             <li role="none"><a role="menuitem" href="benchmark/">Open the benchmark</a></li>
-            <li role="none"><a role="menuitem" href="#development">Byte-compile the kernel</a></li>
-            <li role="none"><a role="menuitem" href="#architecture">Inspect the run controller</a></li>
+            <li role="none"><a role="menuitem" href="evidence/#development">Byte-compile the kernel</a></li>
+            <li role="none"><a role="menuitem" href="how-it-works/#architecture">Inspect the run controller</a></li>
             <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/docs/PLAN.md" rel="noopener">Read the plan</a></li>
           </ul>
         </details>
@@ -165,7 +137,7 @@
         <details class="menu" data-menu="help">
           <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">H</span>elp</summary>
           <ul class="menu__list" role="menu" aria-label="Help">
-            <li role="none"><a role="menuitem" href="#keys">Yeah Tutorial</a></li>
+            <li role="none"><a role="menuitem" href="reference/#keys">Yeah Tutorial</a></li>
             <li role="none"><a role="menuitem" href="https://www.gnu.org/software/emacs/manual/" rel="noopener">Read the Emacs Manual</a></li>
             <li role="none"><a role="menuitem" href="https://elpa.gnu.org/" rel="noopener">Find Emacs Packages</a></li>
             <li role="separator" class="menu__sep"></li>
@@ -187,49 +159,30 @@
     </div>
   </header>
 
-  <!-- ============================ 2. TAB BAR ============================ -->
-  <!-- Emacs keeps two lines of tabs, and they are two different
-       things.  The tab bar holds the window configurations -- here the
-       pages of the site -- and the tab line holds the buffers the
-       window of this page displays: a tab of the bar turns the page, a
-       tab of the line moves the reader inside it. -->
   <div class="tab-bar" role="tablist" aria-label="Pages of the site">
     <div class="tab-bar__tabs">
       <a class="tab tab--site" role="tab" href="#top" data-buffer="*scratch*" aria-selected="true"><span class="tab__name">*scratch*</span></a>
-      <a class="tab tab--site" role="tab" href="journal/" data-buffer="*journal*" aria-selected="false"><span class="tab__name">*journal*</span></a>
+      <a class="tab tab--site" role="tab" href="how-it-works/" data-buffer="*how*" aria-selected="false"><span class="tab__name">*how*</span></a>
+      <a class="tab tab--site" role="tab" href="why-emacs/" data-buffer="*emacs*" aria-selected="false"><span class="tab__name">*emacs*</span></a>
+      <a class="tab tab--site" role="tab" href="install/" data-buffer="*install*" aria-selected="false"><span class="tab__name">*install*</span></a>
+      <a class="tab tab--site" role="tab" href="reference/" data-buffer="*reference*" aria-selected="false"><span class="tab__name">*reference*</span></a>
+      <a class="tab tab--site" role="tab" href="mobile/" data-buffer="*mobile*" aria-selected="false"><span class="tab__name">*mobile*</span></a>
+      <a class="tab tab--site" role="tab" href="evidence/" data-buffer="*evidence*" aria-selected="false"><span class="tab__name">*evidence*</span></a>
       <a class="tab tab--site" role="tab" href="comparisons/" data-buffer="*compare*" aria-selected="false"><span class="tab__name">*compare*</span></a>
       <a class="tab tab--site" role="tab" href="benchmark/" data-buffer="*benchmark*" aria-selected="false"><span class="tab__name">*benchmark*</span></a>
-      <a class="tab tab--site" role="tab" href="mobile/" data-buffer="*mobile*" aria-selected="false"><span class="tab__name">*mobile*</span></a>
+      <a class="tab tab--site" role="tab" href="journal/" data-buffer="*journal*" aria-selected="false"><span class="tab__name">*journal*</span></a>
       <button type="button" class="tab tab--new" data-action="new-buffer" title="Switch to buffer" aria-label="Switch to buffer">+</button>
     </div>
-  </div>
-
-  <!-- The tab line: the windows of this page, in the order the page
-       shows them.  The mode line follows the reader from window to
-       window, and the tab of the window under the reader is selected. -->
-  <div class="tab-line" role="tablist" aria-label="Windows of this page">
+  </div>  <div class="tab-line" role="tablist" aria-label="Windows of this page">
     <div class="tab-line__tabs">
+      <a class="tab" role="tab" href="#machine" data-target="#machine" data-buffer="*machine*" aria-selected="false"><span class="tab__name">*machine*</span></a>
+      <a class="tab" role="tab" href="#android" data-target="#android" data-buffer="*android*" aria-selected="false"><span class="tab__name">*android*</span></a>
       <a class="tab" role="tab" href="#diff" data-target="#diff" data-buffer="*diff*" aria-selected="false"><span class="tab__name">*diff*</span></a>
-      <a class="tab" role="tab" href="#vision" data-target="#vision" data-buffer="*vision*" aria-selected="false"><span class="tab__name">*vision*</span></a>
-      <a class="tab" role="tab" href="#what" data-target="#what" data-buffer="*readme*" aria-selected="false"><span class="tab__name">*readme*</span></a>
-      <a class="tab" role="tab" href="#why" data-target="#why" data-buffer="*why-emacs*" aria-selected="false"><span class="tab__name">*why-emacs*</span></a>
-      <a class="tab" role="tab" href="#extend" data-target="#extend" data-buffer="*extend*" aria-selected="false"><span class="tab__name">*extend*</span></a>
-      <a class="tab" role="tab" href="#security" data-target="#security" data-buffer="*security*" aria-selected="false"><span class="tab__name">*security*</span></a>
-      <a class="tab" role="tab" href="#architecture" data-target="#architecture" data-buffer="*architecture*" aria-selected="false"><span class="tab__name">*architecture*</span></a>
-      <a class="tab" role="tab" href="#roadmap" data-target="#roadmap" data-buffer="*roadmap*" aria-selected="false"><span class="tab__name">*roadmap*</span></a>
-      <a class="tab" role="tab" href="#status" data-target="#status" data-buffer="*Messages*" aria-selected="false"><span class="tab__name">*Messages*</span></a>
       <a class="tab" role="tab" href="#screenshots" data-target="#screenshots" data-buffer="*screenshots*" aria-selected="false"><span class="tab__name">*screenshots*</span></a>
-      <a class="tab" role="tab" href="#install" data-target="#install" data-buffer="*install*" aria-selected="false"><span class="tab__name">*install*</span></a>
-      <a class="tab" role="tab" href="#connect" data-target="#connect" data-buffer="*connect*" aria-selected="false"><span class="tab__name">*connect*</span></a>
-      <a class="tab" role="tab" href="#settings" data-target="#settings" data-buffer="*settings*" aria-selected="false"><span class="tab__name">*settings*</span></a>
-      <a class="tab" role="tab" href="#development" data-target="#development" data-buffer="*development*" aria-selected="false"><span class="tab__name">*development*</span></a>
-      <a class="tab" role="tab" href="#non-goals" data-target="#non-goals" data-buffer="*non-goals*" aria-selected="false"><span class="tab__name">*non-goals*</span></a>
-      <a class="tab" role="tab" href="#keys" data-target="#keys" data-buffer="*keybindings*" aria-selected="false"><span class="tab__name">*keybindings*</span></a>
+      <a class="tab" role="tab" href="#map" data-target="#map" data-buffer="*map*" aria-selected="false"><span class="tab__name">*map*</span></a>
       <a class="tab" role="tab" href="#about" data-target="#about" data-buffer="*about*" aria-selected="false"><span class="tab__name">*about*</span></a>
     </div>
-  </div>
-
-  <!-- ============================ 3. HEADER LINE ============================ -->
+  </div>  <!-- ============================ 3. HEADER LINE ============================ -->
   <div class="header-line">
     <div class="frame-width header-line__inner">
       <span class="header-line__left">
@@ -254,8 +207,7 @@
     <div class="buffer__content">
       <span id="top" class="anchor"></span>
 
-      <!-- ---------- *scratch* ---------- -->
-      <section class="window window--scratch" id="scratch" data-mode="Fundamental" data-buffer="*scratch*" aria-labelledby="hero-title">
+<section class="window window--scratch" id="scratch" data-mode="Fundamental" data-buffer="*scratch*" aria-labelledby="hero-title">
         <div class="hero">
           <div class="hero__copy">
             <p class="comment">;; No sidecar. No opaque agent runtime.</p>
@@ -289,17 +241,18 @@
             </div>
 
             <div class="hero__actions">
-              <a class="button button--primary" href="#install">install alpha</a>
+              <a class="button button--primary" href="install/">get Yeah</a>
+              <a class="button" href="how-it-works/">how it works</a>
               <a class="button" href="#screenshots">see it work</a>
-              <a class="button" href="comparisons/">compare</a>
+              <a class="button" href="https://github.com/11111000000/yeah-mobile/releases/download/v0.62/yeah-mobile-v0.62-arm64.apk">Download for Android</a>
             </div>
             <p class="hero__links">
-              <a href="journal/">the journal</a>
+              <a href="why-emacs/">why Emacs</a>
+              <a href="evidence/">the evidence</a>
+              <a href="comparisons/">compare</a>
               <a href="benchmark/">benchmark</a>
-              <a href="#extend">extend it</a>
-              <a href="https://github.com/11111000000/yeah/blob/main/docs/VISION.md" rel="noopener">vision</a>
-              <a href="https://github.com/11111000000/yeah/blob/main/docs/ARCHITECTURE.md" rel="noopener">architecture</a>
-              <a href="https://github.com/11111000000/yeah/releases/tag/v0.18.0" rel="noopener">release v0.18.0</a>
+              <a href="journal/">the journal</a>
+              <a href="mobile/">Yeah Mobile</a>
             </p>
 
             <p class="hero__status">
@@ -320,8 +273,104 @@
         </div>
       </section>
 
-      <!-- ---------- *diff* (Fundamental) ---------- -->
-      <section class="window window--fundamental" id="diff" data-mode="Fundamental" data-buffer="*diff*" aria-labelledby="diff-title">
+      <!-- ---------- *machine* ---------- -->
+      <section class="window window--org" id="machine" data-mode="Org" data-buffer="*machine*" aria-labelledby="machine-title">
+        <div class="window__body">
+          <p class="comment">;; One machine, from the desktop to the phone.</p>
+          <h2 id="machine-title" class="headline">A Lisp machine with an oracle.</h2
+          <p class="lead lead--wide">
+            The oracle is the model. It generates descriptions of actions, and every
+            description stays data: the output of the model never becomes code. The
+            kernel is the interpreter. It binds a description to the semantics a
+            registered tool declared beforehand -- typed arguments, a declared risk, a
+            permission rule per effect -- or refuses it. The person owns the machine:
+            every effect passes the policy, and everything that happened lands in an
+            append-only journal. The roles are distinct; the machine is one.
+          </p>
+
+          <figure class="diagram" data-diagram="d9">
+            <a class="diagram__open" href="assets/diagrams/oracle-light.svg" title="Open the picture in full size"><img class="diagram__img diagram__img--light" src="assets/diagrams/oracle-light.svg"
+                 alt="One machine with an oracle: the person gives the task to the model, the model proposes a description of a call, the kernel holds the registry, the policy and the scheduler, the scheduler runs the effect on the world and writes the event into the append-only journal, and the journal folds the state, the interface and the cost back to the person."></a>
+            <a class="diagram__open" href="assets/diagrams/oracle-dark.svg" title="Open the picture in full size"><img class="diagram__img diagram__img--dark" src="assets/diagrams/oracle-dark.svg"
+                 alt="One machine with an oracle: the person gives the task to the model, the model proposes a description of a call, the kernel holds the registry, the policy and the scheduler, the scheduler runs the effect on the world and writes the event into the append-only journal, and the journal folds the state, the interface and the cost back to the person."></a>
+            <figcaption>The model proposes; the kernel disposes; the human owns. A proposal of the model is data and never code: the kernel binds it to the semantics a registered tool declared beforehand, or refuses it. The picture does not show the retries of a dropped request, the supervision of a model that only plans, or a child run with a journal of its own -- those live in the picture of the states of the run, on the page of <a href="how-it-works/#architecture">how it works</a>.</figcaption>
+          </figure>
+
+          <div class="invariants">
+            <article class="invariant">
+              <span class="invariant__index face-comment">01</span>
+              <div>
+                <h3>The model proposes.</h3>
+                <p>Fluency: a description of the next call, in the words of a tool the kernel registered. The model cannot invent a meaning on the spot.</p>
+              </div>
+            </article>
+            <article class="invariant">
+              <span class="invariant__index face-comment">02</span>
+              <div>
+                <h3>The kernel disposes.</h3>
+                <p>Discipline: the registry, the policy and the scheduler decide what may run, and the journal keeps what did.</p>
+              </div>
+            </article>
+            <article class="invariant">
+              <span class="invariant__index face-comment">03</span>
+              <div>
+                <h3>The human owns.</h3>
+                <p>The boundary is the account, not a sandbox: every effect is asked by its declared risk, and an answer of <code>always</code> becomes a rule.</p>
+              </div>
+            </article>
+          </div>
+
+          <p><a class="button" href="how-it-works/">read how a turn runs</a></p>
+
+        </div>
+
+        <div class="mode-line mode-line--inactive">
+          <span class="mode-line__name">*machine*</span>
+          <span>All</span>
+          <span>Org</span>
+        </div>
+      </section>
+
+
+      <!-- ---------- *android* ---------- -->
+      <section class="window window--org" id="android" data-mode="Org" data-buffer="*android*" aria-labelledby="android-title">
+        <div class="window__body">
+          <p class="comment">;; The same kernel, in your pocket.</p>
+          <h2 id="android-title" class="headline">Yeah Mobile for Android.</h2
+          <div class="mobile-cta">
+            <div class="mobile-cta__copy">
+              <p class="lead">
+                A Unix machine at the bottom, a Lisp machine on top of it, and the agent
+                inside -- one signed APK. The kernel is the kernel of the desktop; what
+                the phone adds is the machine under it.
+              </p>
+              <a class="dl-button" href="https://github.com/11111000000/yeah-mobile/releases/download/v0.62/yeah-mobile-v0.62-arm64.apk">
+                <img class="dl-button__icon" src="mobile/icon.png?v=2" alt="">
+                <span class="dl-button__text">
+                  <span class="dl-button__title">Download for Android</span>
+                  <span class="dl-button__meta">signed APK · arm64 · private distribution</span>
+                </span>
+                <span class="dl-button__mx" aria-hidden="true">M-x yeah-download</span>
+              </a>
+              <p class="mobile-cta__about"><a href="mobile/">About Yeah Mobile</a> -- the version, the checksum and the changelog, on the page of the mobile build.</p>
+            </div>
+            <div class="mobile-stack" role="img" aria-label="Three layers in one APK: the agent on top, the Lisp machine under it, the Unix machine at the bottom.">
+              <div class="mobile-stack__layer"><strong>the agent</strong><small>Yeah, the same kernel as the desktop</small></div>
+              <div class="mobile-stack__layer"><strong>the Lisp machine</strong><small>Emacs with GnuTLS and HarfBuzz</small></div>
+              <div class="mobile-stack__layer"><strong>the Unix machine</strong><small>busybox, git, ssh, scp, ssh-keygen, curl with TLS</small></div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="mode-line mode-line--inactive">
+          <span class="mode-line__name">*android*</span>
+          <span>All</span>
+          <span>Org</span>
+        </div>
+      </section>
+
+<section class="window window--fundamental" id="diff" data-mode="Fundamental" data-buffer="*diff*" aria-labelledby="diff-title">
         <div class="window__body">
           <p class="comment">;; The question every thread asks first.</p>
           <h2 id="diff-title" class="headline">Why not just another harness?</h2>
@@ -374,542 +423,70 @@
         </div>
       </section>
 
-      <!-- ---------- *vision* (Org) ---------- -->
-      <section class="window window--org" id="vision" data-mode="Org" data-buffer="*vision*" aria-labelledby="vision-title">
-        <div class="window__body">
-          <p class="comment">;; The environment is people.</p>
-          <h2 id="vision-title" class="headline">A participant, not a replacement.</h2>
-          <p class="lead lead--wide">
-            Emacs is a place people invested themselves in for decades: packages the community
-            wrote, configurations sharpened for years, habits that became muscle memory. The new
-            era should not demand leaving that world behind.
-          </p>
-
-          <ul class="capability-list">
-            <li>
-              <span class="capability__face face-keyword">INHERIT</span>
-              <div>
-                <h3>The agent starts from what people built.</h3>
-                <p>Live buffers, your own functions and documentation, your LSP's diagnostics, your permissions. The environment's inheritance is the agent's starting capital, not its background.</p>
-              </div>
-            </li>
-            <li>
-              <span class="capability__face face-keyword">CARRY</span>
-              <div>
-                <h3>A minimal culture travels anywhere.</h3>
-                <p>The same kernel installs on a bare CI Emacs and on an Emacs inhabited for twenty years. Inheritance is a multiplier, not a prerequisite — what travels is the environment's capacity to be used.</p>
-              </div>
-            </li>
-            <li>
-              <span class="capability__face face-keyword">ISOLATE</span>
-              <div>
-                <h3>The thread, not the culture.</h3>
-                <p>A service Emacs runs the long turn so your editor never waits; the model, the permissions and the live buffers stay yours.</p>
-              </div>
-            </li>
-            <li>
-              <span class="capability__face face-keyword">FIXPOINT</span>
-              <div>
-                <h3>The environment develops itself.</h3>
-                <p>The Y is the Y-combinator: person → environment → agent → environment. Yeah repairing its own canary is the modest, measurable form of that cycle.</p>
-                <p>The measurement: 10 of 111 marked waves — 9.0% — were made through Yeah itself (2026-12-16, <code>sh scripts/fixed-point-share</code>).</p>
-                <p>The loop is the shape of the delegation: a child run with its own journal, its own tools and its own depth.</p>
-              </div>
-            </li>
-          </ul>
-
-          <!-- The fixed point of the Y, in the notation of the site: the
-               person, the environment, the agent and the child that the
-               agent delegates to.  Two pictures, one for each theme; the
-               light one stands when the page does not say that it is
-               dark, so the page reads without JavaScript. -->
-          <figure class="diagram" data-diagram="d6">
-            <a class="diagram__open" href="assets/diagrams/fixed-point-light.svg" title="Open the picture in full size"><img class="diagram__img diagram__img--light" src="assets/diagrams/fixed-point-light.svg"
-                 alt="The Y-combinator as a loop: the person gives the task to the environment, the environment holds the files, the buffers and the checks, the agent reads the environment and calls the tools of the kernel, a delegated child runs with its own journal, its own tools and its own depth, and the check of the environment decides whether the agent changes it again."></a>
-            <a class="diagram__open" href="assets/diagrams/fixed-point-dark.svg" title="Open the picture in full size"><img class="diagram__img diagram__img--dark" src="assets/diagrams/fixed-point-dark.svg"
-                 alt="The Y-combinator as a loop: the person gives the task to the environment, the environment holds the files, the buffers and the checks, the agent reads the environment and calls the tools of the kernel, a delegated child runs with its own journal, its own tools and its own depth, and the check of the environment decides whether the agent changes it again."></a>
-            <figcaption>The Y is a fixed point: the agent starts from what the environment already holds, and the environment is what the agent changes. The picture shows the bounded loop; it does not show a child that was running when Emacs died — the journal says what was delegated, and its work is lost.</figcaption>
-          </figure>
-
-          <p class="note"><span class="face-comment">;;</span> A check that cannot fail is a comment; unknown is not pass. <a href="https://github.com/11111000000/yeah/blob/main/docs/VISION.md" rel="noopener">Read the whole vision.</a></p>
-        </div>
-
-        <div class="mode-line mode-line--inactive">
-          <span class="mode-line__name">*vision*</span>
-          <span>All</span>
-          <span>Org</span>
-        </div>
-      </section>
-
-      <!-- ---------- *readme* (Emacs-Lisp) ---------- -->
-      <section class="window window--elisp" id="what" data-mode="Emacs-Lisp" data-buffer="*readme*" aria-labelledby="what-title">
-        <div class="window__body">
-          <p class="comment">;; Three commitments, enforced by the kernel.</p>
-          <h2 id="what-title" class="headline">Inspect the whole loop.</h2>
-          <p class="lead lead--wide">
-            The point is not another chat window. It is an agent whose execution, effects and
-            history remain visible to the person running it. One turn of the loop, end to end: the
-            model proposes a call, the registry checks it, the policy decides whether it may run,
-            and the journal keeps what happened.
-          </p>
-
-          <div class="invariants">
-            <article class="invariant">
-              <span class="invariant__index face-comment">01</span>
-              <div>
-                <h3>Elisp is the kernel.</h3>
-                <p>The run controller, typed tool registry, permission policy and journal live in <code>lib/</code>. There is no second agent implementation in another language.</p>
-              </div>
-            </article>
-            <article class="invariant">
-              <span class="invariant__index face-comment">02</span>
-              <div>
-                <h3>Every effect has a policy.</h3>
-                <p>Model-originated tools pass through argument validation and last-matching permission rules. Plan and Build are profiles, not different execution engines.</p>
-              </div>
-            </article>
-            <article class="invariant">
-              <span class="invariant__index face-comment">03</span>
-              <div>
-                <h3>The journal is the truth.</h3>
-                <p>Context, interface state, approvals, cost and recovery are projections of append-only JSONL events. Compaction adds events; it does not erase history.</p>
-              </div>
-            </article>
-          </div>
-
-          <!-- The loop of the run, end to end: the model proposes, the
-               registry and the policy decide, the scheduler runs what may
-               run, the journal remembers, and the run asks again. -->
-          <figure class="diagram" data-diagram="d1">
-            <a class="diagram__open" href="assets/diagrams/one-turn-light.svg" title="Open the picture in full size"><img class="diagram__img diagram__img--light" src="assets/diagrams/one-turn-light.svg"
-                 alt="The loop of the run of the agent: the run asks the model, the model proposes a tool call, the registry checks the type, the name and the arguments, the policy decides whether the call may run, the person answers when the rules ask, the scheduler runs what may run -- shared calls overlap and an exclusive call runs alone -- the journal keeps what happened, and the result goes back to the model; a refused call is never scheduled, its refusal rides back as the result of the call; an answer with no tool call ends the run completed."></a>
-            <a class="diagram__open" href="assets/diagrams/one-turn-dark.svg" title="Open the picture in full size"><img class="diagram__img diagram__img--dark" src="assets/diagrams/one-turn-dark.svg"
-                 alt="The loop of the run of the agent: the run asks the model, the model proposes a tool call, the registry checks the type, the name and the arguments, the policy decides whether the call may run, the person answers when the rules ask, the scheduler runs what may run -- shared calls overlap and an exclusive call runs alone -- the journal keeps what happened, and the result goes back to the model; a refused call is never scheduled, its refusal rides back as the result of the call; an answer with no tool call ends the run completed."></a>
-            <figcaption>The loop of the run; one pass of it is the turn. The model proposes; the registry and the policy decide; the scheduler runs what may run — shared calls overlap, an exclusive call runs alone; the journal remembers; the results go back and the run asks again. A refused call is never scheduled: its refusal rides back as the result of the call. The supervision that nudges a model that only plans, the retries of a dropped request and the exits of a run live in the machine of states beside this picture.</figcaption>
-          </figure>
-
-          <aside class="y-note" aria-labelledby="y-title">
-            <div class="y-note__form" aria-hidden="true">(yeah<br>&nbsp;&nbsp;emacs<br>&nbsp;&nbsp;agent<br>&nbsp;&nbsp;harness)</div>
-            <div>
-              <p class="comment">;; The Y is the Y-combinator.</p>
-              <h3 id="y-title">Recursion with a reason.</h3>
-              <p><strong>Yeah</strong> means <strong>Yeah, Emacs Agent Harness</strong>. Its long-term shape is bounded delegation, runtime self-inspection and a fixed point at which Yeah can develop and verify Yeah itself.</p>
-            </div>
-          </aside>
-        </div>
-
-        <div class="mode-line mode-line--inactive">
-          <span class="mode-line__name">*readme*</span>
-          <span>All</span>
-          <span>Elisp</span>
-        </div>
-      </section>
-
-      <!-- ---------- *why-emacs* (Org) ---------- -->
-      <section class="window window--org" id="why" data-mode="Org" data-buffer="*why-emacs*" aria-labelledby="why-title">
-        <div class="window__body">
-          <p class="comment">;; An environment people already invested in.</p>
-          <h2 id="why-title" class="headline">Your editor is already the interface.</h2>
-          <p class="lead lead--wide">
-            Emacs holds decades of community packages and years of your own configuration. Yeah is
-            designed to start from that inheritance: the agent becomes a participant in the
-            environment you built, rather than a shell scraping files and process output.
-          </p>
-          <p class="lead lead--wide">
-            The bridge is the only path to the live state of your Emacs, and it is a capability you
-            approve on purpose — not a scraping of files and process output.
-          </p>
-
-          <ul class="capability-list">
-            <li>
-              <span class="capability__face face-keyword">BUFFERS</span>
-              <div>
-                <h3>Unsaved edits are still context.</h3>
-                <p>Read live buffers through the explicitly approved emacsclient bridge, including work that exists only in the editor.</p>
-              </div>
-            </li>
-            <li>
-              <span class="capability__face face-keyword">INTROSPECT</span>
-              <div>
-                <h3>The runtime can explain itself.</h3>
-                <p>Functions, documentation, source and Info become agent context. The tool does not have to guess how Emacs works.</p>
-              </div>
-            </li>
-            <li>
-              <span class="capability__face face-keyword">EDIT</span>
-              <div>
-                <h3>Changes respect the buffer.</h3>
-                <p>Exact old text and modification-tick checks reject stale edits. A logical change becomes one native undo step.</p>
-              </div>
-            </li>
-            <li>
-              <span class="capability__face face-keyword">DIAGNOSE</span>
-              <div>
-                <h3>No second build system.</h3>
-                <p>Use Eglot and Flymake diagnostics, then verify Elisp with check-parens, byte compilation and ERT.</p>
-              </div>
-            </li>
-            <li>
-              <span class="capability__face face-keyword">COMPOSE</span>
-              <div>
-                <h3>Your tools remain your tools.</h3>
-                <p>Magit, Org, project.el, Dired and TRAMP belong in the same environment, not in a parallel plugin universe.</p>
-              </div>
-            </li>
-            <li>
-              <span class="capability__face face-keyword">RECOVER</span>
-              <div>
-                <h3>History outlives the interface.</h3>
-                <p>Durable, versioned events support projections and recovery without turning the session into opaque process state.</p>
-              </div>
-            </li>
-          </ul>
-
-          <!-- The Emacs layer: the person, the editor's Emacs, the agent's
-               Emacs and the bridge between them. -->
-          <figure class="diagram" data-diagram="d3">
-            <a class="diagram__open" href="assets/diagrams/emacs-layer-light.svg" title="Open the picture in full size"><img class="diagram__img diagram__img--light" src="assets/diagrams/emacs-layer-light.svg"
-                 alt="The Emacs layer of Yeah: the person writes the prompt in the editing Emacs and answers the requests of approval there, the kernel runs in the agent's Emacs, and the bridge is the only path from the kernel to the live buffers, the introspection and the edits of the editor."></a>
-            <a class="diagram__open" href="assets/diagrams/emacs-layer-dark.svg" title="Open the picture in full size"><img class="diagram__img diagram__img--dark" src="assets/diagrams/emacs-layer-dark.svg"
-                 alt="The Emacs layer of Yeah: the person writes the prompt in the editing Emacs and answers the requests of approval there, the kernel runs in the agent's Emacs, and the bridge is the only path from the kernel to the live buffers, the introspection and the edits of the editor."></a>
-            <figcaption>Your Emacs, the agent's Emacs, and the bridge between them. The bridge is a capability, not a default. The picture shows the two Emacses; where each of them runs is the picture of the install section, and the bridge asks the person for its approval.</figcaption>
-          </figure>
-
-          <p class="note"><span class="face-comment">;;</span> Parity with mature harnesses is a goal to measure by completed tasks, not a feature to claim by checklist.</p>
-        </div>
-
-        <div class="mode-line mode-line--inactive">
-          <span class="mode-line__name">*why-emacs*</span>
-          <span>All</span>
-          <span>Org</span>
-        </div>
-      </section>
-
-      <!-- ---------- *extend* (Emacs-Lisp) ---------- -->
-      <section class="window window--elisp" id="extend" data-mode="Emacs-Lisp" data-buffer="*extend*" aria-labelledby="extend-title">
-        <div class="window__body">
-          <p class="comment">;; One function. Not a plugin ecosystem.</p>
-          <h2 id="extend-title" class="headline">Extend it the Emacs way.</h2>
-          <p class="lead lead--wide">
-            A tool is a plain Elisp function registered under a name and a declared risk.
-            The model calls it by name, the permission question follows the declared risk —
-            not a hardcoded list of built-in names — and the journal records the call
-            with its result.
-          </p>
-
-          <pre class="code"><code>;; ~/.config/yeah/service-init.el
-(yeah-tools-register
- (list :name "note_read"
-       :description "Read the note of the day. Say what the note says."
-       :input (list (list :name "topic" :type 'string))
-       :kind "read"
-       :risk "read"
-       :handler (lambda (topic)
-                  (format "the note says: %s" topic))))</code></pre>
-
-          <p class="note"><span class="face-comment">;;</span> A tool that declares <code>read</code> changes nothing and is never asked about; a tool that declares <code>write</code>, <code>execute</code>, <code>destroy</code> — or nothing — is asked, and one remembered answer can allow it for the session. The full contract is the docstring: <code>C-h f yeah-tools-register</code>. The road from the init file to a recorded call is checked end to end (wave 194, 2026-12-04).</p>
-        </div>
-
-        <div class="mode-line mode-line--inactive">
-          <span class="mode-line__name">*extend*</span>
-          <span>All</span>
-          <span>Emacs-Lisp</span>
-        </div>
-      </section>
-
-      <!-- ---------- *security* (Info) ---------- -->
-      <section class="window window--fundamental" id="security" data-mode="Info" data-buffer="*security*" aria-labelledby="security-title">
-        <div class="window__body">
-          <p class="comment">;; The boundary, said out loud.</p>
-          <h2 id="security-title" class="headline">Security, honestly.</h2>
-          <p class="lead lead--wide">
-            The model, the repository instructions, the fetched text and the tool output
-            are untrusted inputs. Every effect passes a policy that asks by the declared
-            risk. Skills are declarative and read-only: bundled scripts are listed,
-            never executed, and <code>allowed-tools</code> is advisory only.
-          </p>
-
-          <div class="status-grid">
-            <section class="status-block" aria-labelledby="security-is-title">
-              <h3 id="security-is-title"><span class="label label--success">IS</span> Protected by design</h3>
-              <ul>
-                <li>Named tools with validated arguments — the model cannot call what the registry does not hold.</li>
-                <li><code>read</code>, <code>write</code>, <code>execute</code> and <code>destroy</code> are separate risks; a tool that declares no risk is treated as world-changing.</li>
-                <li>A run that keeps calling a refused tool ends as failed; the journal names the tool and the reason of the refusal.</li>
-                <li>An edit never lands on a file with unsaved changes of the person, and never runs the local variables of the project.</li>
-                <li>The bridge to the live buffers of your Emacs is off by default and approved on purpose.</li>
-                <li>The service Emacs is a separate clean process (<code>-Q --batch</code>, wave 192); your configuration is not its inheritance.</li>
-              </ul>
-            </section>
-
-            <section class="status-block status-block--limits" aria-labelledby="security-is-not-title">
-              <h3 id="security-is-not-title"><span class="label label--warning">IS NOT</span> Said out loud</h3>
-              <ul>
-                <li>Not a sandbox: the shell guard is a list of forms, not a sandbox; the honest boundary of the agent is the account it runs as.</li>
-                <li>Not an evaluator: there is no general Elisp evaluation in the harness context; the experimental PTC path is off by default and is not a security boundary.</li>
-                <li>Not a promise of portability through shell: where Emacs runs, the kernel runs; a Bash grant trades portability — the trade is said, not hidden.</li>
-                <li>Not a claim of absolute safety: the map of what is and is not protected is <a href="https://github.com/11111000000/yeah/blob/main/docs/AGENT-SAFETY.md" rel="noopener">docs/AGENT-SAFETY.md</a>.</li>
-              </ul>
-            </section>
-          </div>
-
-          <div class="faq">
-            <h3>Frequently unanswered</h3>
-            <details>
-              <summary>Is this just a shell wrapper?</summary>
-              <p>No. The model calls named tools with validated arguments through a permission policy; Bash is a separate workspace-shell grant (architecture D9), not the path every effect takes.</p>
-            </details>
-            <details>
-              <summary>Can the model evaluate Elisp in the harness context?</summary>
-              <p>No. Evaluation is an explicit, separately permissioned option; the experimental PTC path is off by default and not a security boundary (architecture D4).</p>
-            </details>
-            <details>
-              <summary>Does the agent live in my Emacs?</summary>
-              <p>No. The service Emacs is a separate clean process (<code>-Q --batch</code>, wave 192); your editor reaches live buffers only through the bridge — off by default, approved on purpose.</p>
-            </details>
-            <details>
-              <summary>How do I add a tool?</summary>
-              <p><code>yeah-tools-register</code> in the service init file: the model calls it by name, the permission question follows the declared risk, the journal records the call (wave 194). <code>C-h f yeah-tools-register</code> is the contract.</p>
-            </details>
-            <details>
-              <summary>Is it a sandbox?</summary>
-              <p>No. The shell guard is a list of forms, not a sandbox; the honest boundary of the agent is the account it runs as. The full map is <a href="https://github.com/11111000000/yeah/blob/main/docs/AGENT-SAFETY.md" rel="noopener">docs/AGENT-SAFETY.md</a>.</p>
-            </details>
-            <details>
-              <summary>Where does it run?</summary>
-              <p>Where Emacs runs — the kernel is Elisp, with no C, Rust or shell inside. A Bash grant is an honest trade of portability, said out loud.</p>
-            </details>
-          </div>
-
-          <p class="note"><span class="face-comment">;;</span> The honest limit is the answer, not marketing. <a href="https://github.com/11111000000/yeah/blob/main/docs/AGENT-SAFETY.md" rel="noopener">Read the full map of the boundary.</a></p>
-        </div>
-
-        <div class="mode-line mode-line--inactive">
-          <span class="mode-line__name">*security*</span>
-          <span>All</span>
-          <span>Info</span>
-        </div>
-      </section>
-
-      <!-- ---------- *architecture* (fundamental-mode) ---------- -->
-      <section class="window window--fundamental" id="architecture" data-mode="Fundamental" data-buffer="*architecture*" aria-labelledby="architecture-title">
-        <div class="window__body">
-          <p class="comment">;; Different drivers. The same semantic events.</p>
-          <h2 id="architecture-title" class="headline">One controller. One journal.</h2>
-          <p class="lead lead--wide">
-            Human, ACP, MCP and batch drivers submit to the same run controller. Placement can
-            change process ownership and who answers approvals; it cannot change the event sequence.
-            The controller is the only component that advances a run; the interfaces and the tests
-            submit commands to it.
-          </p>
-
-          <!-- The layers of the core, in the notation of the bands: what
-               asks, what decides, what is remembered and what is seen.  Every
-               leaf names one file that implements it. -->
-          <figure class="diagram" data-diagram="d2">
-            <a class="diagram__open" href="assets/diagrams/core-layers-light.svg" title="Open the picture in full size"><img class="diagram__img diagram__img--light" src="assets/diagrams/core-layers-light.svg"
-                 alt="The core of Yeah in four bands: what asks (the person, the ACP and MCP clients, a batch run) hands the request to what decides (the run, the model, the registry of the tools, the policy and the approvals, the scheduler); every event is written into what is remembered (the append-only journal), and every view of it is what is seen (the context of the model, the views of the person, the sessions and the cost)."></a>
-            <a class="diagram__open" href="assets/diagrams/core-layers-dark.svg" title="Open the picture in full size"><img class="diagram__img diagram__img--dark" src="assets/diagrams/core-layers-dark.svg"
-                 alt="The core of Yeah in four bands: what asks (the person, the ACP and MCP clients, a batch run) hands the request to what decides (the run, the model, the registry of the tools, the policy and the approvals, the scheduler); every event is written into what is remembered (the append-only journal), and every view of it is what is seen (the context of the model, the views of the person, the sessions and the cost)."></a>
-            <figcaption>Commands flow inward; inside the deciding band the run drives the model, the registry, the policy and the scheduler; events flow into one durable journal. Everything else is a projection of the journal. The bands name one file per block; the picture does not show the nine packages of the kernel — that is the picture of the development section.</figcaption>
-          </figure>
-
-          <!-- The machine of the states of a run, written out of the tables of
-               the kernel. -->
-          <figure class="diagram" data-diagram="d5">
-            <a class="diagram__open" href="assets/diagrams/state-machine-light.svg" title="Open the picture in full size"><img class="diagram__img diagram__img--light" src="assets/diagrams/state-machine-light.svg"
-                 alt="The machine of the states of a run: idle, deciding, post-decide, awaiting-tool, awaiting-user-permission, accumulating, compacting and blocked-on-rate, and the three ends of a run — completed, failed and interrupted — with the event that moves a run from one state to another."></a>
-            <a class="diagram__open" href="assets/diagrams/state-machine-dark.svg" title="Open the picture in full size"><img class="diagram__img diagram__img--dark" src="assets/diagrams/state-machine-dark.svg"
-                 alt="The machine of the states of a run: idle, deciding, post-decide, awaiting-tool, awaiting-user-permission, accumulating, compacting and blocked-on-rate, and the three ends of a run — completed, failed and interrupted — with the event that moves a run from one state to another."></a>
-            <figcaption>The states of a run. A run ends in one of three: completed, failed, interrupted. The machine is the table of the code, not a trace of a run: a run that never meets a busy provider never takes <code>blocked-on-rate</code>.</figcaption>
-          </figure>
-
-          <div class="doc-links">
-            <a href="https://github.com/11111000000/yeah/blob/main/docs/ARCHITECTURE.md" rel="noopener">C-h architecture</a>
-            <a href="https://github.com/11111000000/yeah/blob/main/spec.json" rel="noopener">inspect spec.json</a>
-          </div>
-        </div>
-
-        <div class="mode-line mode-line--inactive">
-          <span class="mode-line__name">*architecture*</span>
-          <span>All</span>
-          <span>Fundamental</span>
-        </div>
-      </section>
-
-      <!-- ---------- *roadmap* (Org) ---------- -->
-      <section class="window window--org" id="roadmap" data-mode="Org" data-buffer="*roadmap*" aria-labelledby="roadmap-title">
-        <div class="window__body">
-          <p class="comment">#+STARTUP: content</p>
-          <h2 id="roadmap-title" class="headline">Dependency order, not feature theatre.</h2>
-          <p class="lead lead--wide">
-            Protocols and delegation transport the kernel; they do not conceal missing execution. A
-            completed stage still proves only its stated checks.
-          </p>
-
-          <ol class="org-list">
-            <li><span class="org-star" aria-hidden="true">*</span><span class="todo todo--done">DONE</span><div><h3>0. Honesty and safety</h3><p>Contracts pinned, experimental evaluation quarantined, failures bounded.</p></div></li>
-            <li><span class="org-star" aria-hidden="true">*</span><span class="todo todo--done">DONE</span><div><h3>1. Coding tools</h3><p>Read, guarded edit/write, asynchronous jobs, diagnostics and artifacts.</p></div></li>
-            <li><span class="org-star" aria-hidden="true">*</span><span class="todo todo--done">DONE</span><div><h3>2. Context and compaction</h3><p>Usage calibration, asynchronous compaction, pruning and corrupt-tail recovery.</p></div></li>
-            <li><span class="org-star" aria-hidden="true">*</span><span class="todo todo--done">DONE</span><div><h3>3. Human control</h3><p>Persistent pending input, steering, cancellation, nudges and deadlines.</p></div></li>
-            <li><span class="org-star" aria-hidden="true">*</span><span class="todo todo--done">DONE</span><div><h3>4. Public alpha gate</h3><p>The interactive path works against a live provider; clean installation from the published repository is verified. no version string survives this paragraph: the release carries the workspace as a boundary, the fold of a result, the window that survives a long run, and the end of a run with nobody at the keyboard refuses a path outside its workspace, the model sees the end of a long result and not only its beginning, a run that keeps calling a refused tool ends instead of asking the model for ever, and the compaction of the context asks about the fold instead of printing the whole journal.</p></div></li>
-            <li><span class="org-star" aria-hidden="true">*</span><span class="todo todo--done">DONE</span><div><h3>5. ACP and MCP wire</h3><p>Stdio and local socket servers; socket cancellation preempts a prompt; a third-party client is verified with a fake model.</p></div></li>
-            <li><span class="org-star" aria-hidden="true">*</span><span class="todo todo--done">DONE</span><div><h3>6. Placements</h3><p>Attached, service and batch share one event stream; the bridge is checked against a live Emacs server.</p></div></li>
-            <li><span class="org-star" aria-hidden="true">*</span><span class="todo todo--done">DONE</span><div><h3>7. Delegation</h3><p>File-based agent presets and the fixed-point demonstration (one child repairing a Yeah canary) are verified with a live model. Parallel children, the cheaper child model and the Org projection remain open.</p></div></li>
-          </ol>
-
-          <p class="note"><span class="face-comment">;;</span> The road to 1.0 includes live wire providers, daily-use validation and measured task success. <a href="https://github.com/11111000000/yeah/blob/main/docs/PLAN.md" rel="noopener">Read the full plan.</a></p>
-        </div>
-
-        <div class="mode-line mode-line--inactive">
-          <span class="mode-line__name">*roadmap*</span>
-          <span>All</span>
-          <span>Org</span>
-        </div>
-      </section>
-
-      <!-- ---------- *Messages* ---------- -->
-      <section class="window window--messages" id="status" data-mode="Messages" data-buffer="*Messages*" aria-labelledby="status-title">
-        <div class="window__body">
-          <p class="comment">;; A green module is not a working product.</p>
-          <h2 id="status-title" class="headline">Evidence, with its limits attached.</h2>
-
-          <div class="status-grid">
-            <section class="status-block" aria-labelledby="verified-title">
-              <h3 id="verified-title"><span class="label label--success">PASS</span> Verified in this checkout</h3>
-              <ul>
-                <li>All <code>lib/</code> modules byte-compile without warnings; <strong>561 / 561</strong> ERT unit tests pass, and the map is green for all <strong>284</strong> claims of the specification, each with a control that bites.</li>
-                <li>A real model completes the coding task and drives the interactive path, including cancel, restart, resume and pending-input recovery.</li>
-                <li>The clean-Emacs bootstrap installs the published repository in a throwaway HOME; gptel is pinned to a revision that compiles cleanly.</li>
-                <li>ACP and MCP speak over stdio and a local socket; a third-party ACP client drives the wire with a fake model.</li>
-                <li>Three placements write the same events. Two concurrent sessions in one Emacs are isolated; a 10 MiB context estimate stays responsive.</li>
-                <li>The bridge reads and edits buffers in a real Emacs server. It remains an explicit, separately approved capability.</li>
-                <li>Typed tools, structured failures, append-only events, projections, compaction and queued human control have executable checks.</li>
-                <li>A read that changes nothing is never asked about: it answers itself and says why. An answer of <code>always</code> becomes a rule, so the same question is not asked twice.</li>
-                <li>The workspace is a boundary of the kernel: a run with nobody at the keyboard refuses a call that names a path outside its workspace. The result of a tool is folded, not cut: the transcript carries the beginning and the end of a long result, and it says how many characters the model does not see.</li>
-                <li>A run that keeps calling a refused tool ends as failed, and the record names the tool and the reason of the refusal. An edit says what it verified and what it did not, and what landed on the disk.</li>
-              </ul>
-            </section>
-
-            <section class="status-block status-block--limits" aria-labelledby="limits-title">
-              <h3 id="limits-title"><span class="label label--warning">OPEN</span> Do not assume yet</h3>
-              <ul>
-                <li>The service path is verified with a live provider (tests/live/live-service-path.el, one intermittent provider failure observed). No real ACP editor (agent-shell) has completed a task yet, and no live provider has driven the MCP server.</li>
-                <li>The bootstrap is verified against the published repository in a clean Emacs HOME; it does not run in CI, so a platform-specific failure can still hide there.</li>
-                <li>On stdio, cancellation cannot preempt a running prompt. Use the socket transport for that behaviour.</li>
-                <li>The bridge is off until the operator enables it and has not been validated in day-to-day personal use.</li>
-                <li>Experimental PTC evaluation is off by default and is <strong>not</strong> a security boundary.</li>
-                <li>Frozen math-coding v4 evidence is historical, not current proof.</li>
-              </ul>
-            </section>
-          </div>
-
-          <!-- The four levels of the verification, and the boundary of what
-               each of them proves. -->
-          <figure class="diagram" data-diagram="d7">
-            <a class="diagram__open" href="assets/diagrams/check-levels-light.svg" title="Open the picture in full size"><img class="diagram__img diagram__img--light" src="assets/diagrams/check-levels-light.svg"
-                 alt="The four levels of the verification of Yeah: unit tests of pure transitions, contract and canary checks with a control that can make them fail, integration tests of real round trips and restarts, and live tests against real providers — each level proves its own subject, and a green module is not a working product."></a>
-            <a class="diagram__open" href="assets/diagrams/check-levels-dark.svg" title="Open the picture in full size"><img class="diagram__img diagram__img--dark" src="assets/diagrams/check-levels-dark.svg"
-                 alt="The four levels of the verification of Yeah: unit tests of pure transitions, contract and canary checks with a control that can make them fail, integration tests of real round trips and restarts, and live tests against real providers — each level proves its own subject, and a green module is not a working product."></a>
-            <figcaption>Four levels of verification, and what each of them proves and cannot prove: the proof of a level ends where the next one begins. The gate binds the evidence to the claims; per wave, gate-fast runs the claims the wave touched. A green module is not a working product, and the live level needs a key, so its green is not on the map.</figcaption>
-          </figure>
-
-          <p class="note"><span class="face-comment">;;</span> Machine-checked claims live in <code>spec.json</code> and <code>./scripts/dev map</code>. This page is documentation, not a substitute for evidence.</p>
-        </div>
-
-        <div class="mode-line mode-line--inactive">
-          <span class="mode-line__name">*Messages*</span>
-          <span>All</span>
-          <span>Messages</span>
-        </div>
-      </section>
-
       <!-- ---------- *screenshots* (a real session on a virtual display) ---------- -->
       <section class="window" id="screenshots" data-mode="Pictures" data-buffer="*screenshots*" aria-labelledby="screenshots-title">
         <div class="window__body">
           <p class="comment">;; One real session, captured on a virtual display.</p>
           <h2 id="screenshots-title" class="headline">A session, from install to a working page.</h2>
           <p class="lead lead--wide">
-            The pictures below are frames of a real Yeah session, driven by
-            <code>glm-5.3-flash</code> through the harness on 2026-12-13.  A
-            person follows the site instructions, installs Yeah into a clean
-            Emacs, opens a project, and asks the agent for an interactive
-            Conway's Game of Life -- a single file, no libraries, no build
-            step.  Emacs runs on a virtual display, so the pictures are the
-            editor as the person sees it.  Every tool that changes the world
-            goes through a permission prompt; the person answers it, and the
-            harness keeps the answer as a rule.  The first attempt of this
-            run died of the first GLM account's weekly budget mid-sentence;
-            the third account finished it.
+            Eight frames of a real Yeah session, driven by <code>glm-5.3-flash</code> through the
+            harness on 2026-12-13: a person installs Yeah into a clean Emacs, opens a project and
+            asks the agent for an interactive Conway's Game of Life. Every tool that changes the
+            world asks the person first. A frame opens full size; the arrows walk the rest.
           </p>
 
           <div class="shots">
             <figure class="shot">
               <a class="shot__open" href="assets/screenshots/01-clean-emacs.png" title="Open at full size">
-                <img class="shot__img" src="assets/screenshots/01-clean-emacs.png"
-                     alt="A clean Emacs 30.2 frame with the project README open, before the agent is started.">
+                <img class="shot__img" src="assets/screenshots/01-clean-emacs.png" alt="A clean Emacs 30.2 frame with the project README open, before the agent is started.">
               </a>
-              <figcaption class="shot__caption"><span class="face-comment">;; 1</span> A clean Emacs with the project open. Nothing is configured yet beyond the site instructions.</figcaption>
+              <figcaption class="shot__caption"><span class="face-comment">;; 1</span> A clean Emacs 30.2 frame with the project README open, before the agent is started.</figcaption>
             </figure>
-
             <figure class="shot">
               <a class="shot__open" href="assets/screenshots/02-yeah-open.png" title="Open at full size">
-                <img class="shot__img" src="assets/screenshots/02-yeah-open.png"
-                     alt="A fresh Yeah session opens the composer first: the narrow bottom window of the layout, the task typed in, the session reading above.">
+                <img class="shot__img" src="assets/screenshots/02-yeah-open.png" alt="A fresh Yeah session opens the composer first: the narrow bottom window of the layout, the task typed in, the session reading above.">
               </a>
-              <figcaption class="shot__caption"><span class="face-comment">;; 2</span> <code>M-x yeah</code> opens the session — and a fresh one starts in the composer: the narrow bottom window of the layout, the input the first thing under the thumb, the task typed in. The composer of a session keeps its draft across reopenings, and its header carries the Send button (<code>the-composer-header-carries-a-send-button</code>, <code>the-layout-owns-the-windows</code>, wave i192). The composer draws a display-only frame around the prompt (<code>the-composer-shows-its-own-frame</code>, wave i104), so what the person copies keeps its own shape.</figcaption>
+              <figcaption class="shot__caption"><span class="face-comment">;; 2</span> A fresh Yeah session opens the composer first: the narrow bottom window of the layout, the task typed in, the session reading above.</figcaption>
             </figure>
-
             <figure class="shot">
               <a class="shot__open" href="assets/screenshots/03-yeah-prompt.png" title="Open at full size">
-                <img class="shot__img" src="assets/screenshots/03-yeah-prompt.png"
-                     alt="The journal of the running turn in the main window: the prompt landed, the machinery of the run folds into quiet one-liners.">
+                <img class="shot__img" src="assets/screenshots/03-yeah-prompt.png" alt="The journal of the running turn in the main window: the prompt landed, the machinery of the run folds into quiet one-liners.">
               </a>
-              <figcaption class="shot__caption"><span class="face-comment">;; 3</span> Sent with the Send button of the composer — the same road <code>C-c C-c</code> walks: the prompt lands in the journal of the main window, and the machinery of the run reads as dim one-liners, not Lisp. The header line is the identity — brand, title, view, the one hint that opens the menu — and it fits the width it is asked to fit: a header that measured 202 columns in the worst case now fits 80 (<code>check-the-header-fits-the-window-and-keeps-the-hints.el</code>, green 2026-12-13).</figcaption>
+              <figcaption class="shot__caption"><span class="face-comment">;; 3</span> The journal of the running turn in the main window: the prompt landed, the machinery of the run folds into quiet one-liners.</figcaption>
             </figure>
-
             <figure class="shot">
               <a class="shot__open" href="assets/screenshots/04-yeah-approval.png" title="Open at full size">
-                <img class="shot__img" src="assets/screenshots/04-yeah-approval.png"
-                     alt="The approval takes the main window and asks the person to allow a write.">
+                <img class="shot__img" src="assets/screenshots/04-yeah-approval.png" alt="The approval takes the main window and asks the person to allow a write.">
               </a>
-              <figcaption class="shot__caption"><span class="face-comment">;; 4</span> A tool that changes the world needs a person: the approval takes the main window the journal reads — answer it, and the session is one tap away, names the risk the tool declares (<code>risk: read</code> — an undeclared risk reads <code>unknown</code>, never safe), prints its arguments as <code>key: value</code> lines and offers every kernel answer as a button beside its key.</figcaption>
+              <figcaption class="shot__caption"><span class="face-comment">;; 4</span> The approval takes the main window and asks the person to allow a write.</figcaption>
             </figure>
-
             <figure class="shot">
               <a class="shot__open" href="assets/screenshots/06-yeah-work.png" title="Open at full size">
-                <img class="shot__img" src="assets/screenshots/06-yeah-work.png"
-                     alt="The journal view of the same session: every request, every tool result, append-only.">
+                <img class="shot__img" src="assets/screenshots/06-yeah-work.png" alt="The journal view of the same session: every request, every tool result, append-only.">
               </a>
-              <figcaption class="shot__caption"><span class="face-comment">;; 5</span> The journal view, <code>v</code>: every request, every tool result of the run, append-only — the verification reads as data, not prose. The header names the view it is showing, so a person always knows which projection of the journal is on the screen.</figcaption>
+              <figcaption class="shot__caption"><span class="face-comment">;; 5</span> The journal view of the same session: every request, every tool result, append-only.</figcaption>
             </figure>
-
             <figure class="shot">
               <a class="shot__open" href="assets/screenshots/07-yeah-final.png" title="Open at full size">
-                <img class="shot__img" src="assets/screenshots/07-yeah-final.png"
-                     alt="The Yeah session completed next to the produced index.html.">
+                <img class="shot__img" src="assets/screenshots/07-yeah-final.png" alt="The Yeah session completed next to the produced index.html.">
               </a>
-              <figcaption class="shot__caption"><span class="face-comment">;; 6</span> The turn ends <em>completed</em>: the pulse reads <code>completed · glm-5.3-flash · 16K in / 3.9K out</code>, and the produced <code>index.html</code> sits in the other window.</figcaption>
+              <figcaption class="shot__caption"><span class="face-comment">;; 6</span> The Yeah session completed next to the produced index.html.</figcaption>
             </figure>
-
             <figure class="shot">
               <a class="shot__open" href="assets/screenshots/08-yeah-sidebar.png" title="Open at full size">
-                <img class="shot__img" src="assets/screenshots/08-yeah-sidebar.png"
-                     alt="The whole layout of one screen: the sidebar on the left, the journal in the main window, the composer of the current session in the narrow bottom window.">
+                <img class="shot__img" src="assets/screenshots/08-yeah-sidebar.png" alt="The whole layout of one screen: the sidebar on the left, the journal in the main window, the composer of the current session in the narrow bottom window.">
               </a>
-              <figcaption class="shot__caption"><span class="face-comment">;; 7</span> The whole layout on one screen (<code>the-layout-owns-the-windows</code>, wave i192): the sidebar, <code>l</code>, lists the sessions of the project and marks the one this journal reads with <code>»</code> — <code>RET</code> opens, <code>g</code> refreshes — and under the journal the composer of the current session waits with its Send button. No timer polls anything. The journals of the product live in the data home of Yeah, not in the project tree; the sidebar looks there (<code>the-sidebar-lists-the-sessions-of-the-project</code>, amended in wave i106 — the live run caught the sidebar reading <code>sessions 0</code> beside a finished session).</figcaption>
+              <figcaption class="shot__caption"><span class="face-comment">;; 7</span> The whole layout of one screen: the sidebar on the left, the journal in the main window, the composer of the current session in the narrow bottom window.</figcaption>
             </figure>
-
             <figure class="shot shot--wide">
               <a class="shot__open" href="assets/screenshots/09-site-preview.png" title="Open at full size">
-                <img class="shot__img" src="assets/screenshots/09-site-preview.png"
-                     alt="The produced page rendered in a browser: a dark canvas Game of Life with a glider alive on load.">
+                <img class="shot__img" src="assets/screenshots/09-site-preview.png" alt="The produced page rendered in a browser: a dark canvas Game of Life with a glider alive on load.">
               </a>
-              <figcaption class="shot__caption"><span class="face-comment">;; 8</span> The page the session wrote, rendered: a canvas Game of Life, a glider alive on load, the controls and the generation counter.</figcaption>
+              <figcaption class="shot__caption"><span class="face-comment">;; 8</span> The produced page rendered in a browser: a dark canvas Game of Life with a glider alive on load.</figcaption>
             </figure>
           </div>
 
-          <p class="note"><span class="face-comment">;;</span> The harness records every step as an append-only event. The pictures above are frames of that journal as the editor shows it; the frames are re-shot whenever the rendering moves — a commit that touches it makes every older frame a picture of a visual the code no longer carries (<code>the-site-frames-show-the-current-visual</code>).</p>
+          <p class="note"><span class="face-comment">;;</span> The harness records every step as an append-only event. The notes of every frame -- what it shows, claim by claim -- are on the page of <a href="evidence/#frames">the evidence</a>.</p>
         </div>
 
         <div class="mode-line mode-line--inactive">
@@ -919,533 +496,34 @@
         </div>
       </section>
 
-      <!-- ---------- *install* (Shell) ---------- -->
-      <section class="window window--shell" id="install" data-mode="Shell" data-buffer="*install*" aria-labelledby="install-title">
+
+      <!-- ---------- *map* ---------- -->
+      <section class="window window--org" id="map" data-mode="Org" data-buffer="*map*" aria-labelledby="map-title">
         <div class="window__body">
-          <p class="comment">;; Alpha software. Read the open gate above first.</p>
-          <h2 id="install-title" class="headline">Evaluate in your own Emacs.</h2>
-          <p class="lead lead--wide">
-            Target: Emacs 29.1 or newer with <code>gptel</code> and a configured model backend. Keep
-            credentials in your normal Emacs configuration, never in the repository or session log.
-            The harness runs in its own Emacs process; your editor reaches it through the bridge.
-          </p>
-
-          <div class="install-grid">
-            <div class="snippet">
-              <div class="snippet__head">
-                <span class="snippet__prompt" aria-hidden="true">$</span>
-                <span>;; package-vc</span>
-                <button class="copy" type="button" data-copy-target="install-vc" hidden>copy</button>
-              </div>
-              <pre class="code"><code id="install-vc">(require 'package-vc)
-(package-vc-install
- '(yeah :url "https://github.com/11111000000/yeah.git"
-        :lisp-dir "lib"))</code></pre>
-            </div>
-
-            <div class="snippet">
-              <div class="snippet__head">
-                <span class="snippet__prompt" aria-hidden="true">$</span>
-                <span>;; clean Emacs HOME</span>
-                <button class="copy" type="button" data-copy-target="install-sh" hidden>copy</button>
-              </div>
-              <pre class="code"><code id="install-sh">emacs -Q --batch -l install/yeah-bootstrap.el</code></pre>
-            </div>
-
+          <p class="comment">;; The site is one frame; these are its other buffers.</p>
+          <h2 id="map-title" class="headline">Where to read next.</h2
+          <div class="map">
+            <a class="map__card" href="how-it-works//"><span class="map__buffer">*how*</span><span class="map__title">How it works</span><span class="map__text">One turn, end to end: the loop, the kernel in pictures, a tool of your own, the boundary.</span></a>
+            <a class="map__card" href="why-emacs//"><span class="map__buffer">*emacs*</span><span class="map__title">Why Emacs</span><span class="map__text">Your editor is already the interface: the six scopes, the bridge, the vision.</span></a>
+            <a class="map__card" href="install//"><span class="map__buffer">*install*</span><span class="map__title">Get Yeah</span><span class="map__text">Evaluate it in your own Emacs; attach, serve, stand alone or batch; ACP and MCP clients.</span></a>
+            <a class="map__card" href="reference//"><span class="map__buffer">*reference*</span><span class="map__title">Reference</span><span class="map__text">Every setting, named; the keys of the frame; the contract of a tool.</span></a>
+            <a class="map__card" href="mobile//"><span class="map__buffer">*mobile*</span><span class="map__title">Yeah Mobile</span><span class="map__text">The whole machine as one Android APK: the build, the checksum, the changelog.</span></a>
+            <a class="map__card" href="evidence//"><span class="map__buffer">*evidence*</span><span class="map__title">Evidence</span><span class="map__text">What is verified and how, the checks that can fail, the fixed point, the non-goals.</span></a>
+            <a class="map__card" href="comparisons//"><span class="map__buffer">*compare*</span><span class="map__title">Comparison</span><span class="map__text">Yeah against the other Emacs agents, argument by argument.</span></a>
+            <a class="map__card" href="benchmark//"><span class="map__buffer">*benchmark*</span><span class="map__title">Benchmark</span><span class="map__text">The runs as the runner measured them: the scoreboard, the race, the journals.</span></a>
+            <a class="map__card" href="journal//"><span class="map__buffer">*journal*</span><span class="map__title">The Journal</span><span class="map__text">Papers of the Unread Documentation: the field study, the one definition.</span></a>
           </div>
 
-          <ol class="quick-start">
-            <li><span>1</span><p>Configure the gptel backend, model and key through your normal Emacs mechanism.</p></li>
-            <li><span>2</span><p>Run <code>M-x yeah-doctor</code> and inspect local diagnostics.</p></li>
-            <li><span>3</span><p>Start with <code>M-x yeah</code>; choose Plan for read-oriented work or Build for approved effects.</p></li>
-            <li><span>4</span><p>Choose where the agent runs — in your own Emacs, in a service behind the bridge, from agent-shell over ACP, or on a socket for orchestrators: the <a href="#connect">*connect*</a> buffer, the next one, walks through each way with its limits.</p></li>
-          </ol>
-
-          <!-- Where the harness runs and who speaks to it. -->
-          <figure class="diagram" data-diagram="d4">
-            <a class="diagram__open" href="assets/diagrams/placements-light.svg" title="Open the picture in full size"><img class="diagram__img diagram__img--light" src="assets/diagrams/placements-light.svg"
-                 alt="Where Yeah runs: the attached placement shares the process of the person, the service Emacs is the primary placement and speaks ACP and MCP over stdio and over a local socket, the batch placement is one process and one task, and the bridge connects the service Emacs to the editing one."></a>
-            <a class="diagram__open" href="assets/diagrams/placements-dark.svg" title="Open the picture in full size"><img class="diagram__img diagram__img--dark" src="assets/diagrams/placements-dark.svg"
-                 alt="Where Yeah runs: the attached placement shares the process of the person, the service Emacs is the primary placement and speaks ACP and MCP over stdio and over a local socket, the batch placement is one process and one task, and the bridge connects the service Emacs to the editing one."></a>
-            <figcaption>Where it runs and who talks to it: the editing Emacs reaches the service Emacs through the bridge, and the orchestrators speak ACP or MCP to the same one. The honest limit of the wire is on the picture: on stdio a cancel cannot interrupt a running prompt — the local socket can.</figcaption>
-          </figure>
-
-          <p class="note"><span class="face-comment">;;</span> The bootstrap installs the supported gptel revision and Yeah through package-vc. Report failures before treating the published-repository installation as supported. On Android there is <a href="mobile/">Yeah Mobile</a> — a Unix machine, a Lisp machine on top of it, the agent inside: busybox, git, ssh and curl in one APK, on the <em>*mobile*</em> tab.</p>
         </div>
 
         <div class="mode-line mode-line--inactive">
-          <span class="mode-line__name">*install*</span>
-          <span>All</span>
-          <span>Shell</span>
-        </div>
-      </section>
-
-      <!-- ---------- *connect* (Shell) ---------- -->
-      <section class="window window--shell" id="connect" data-mode="Shell" data-buffer="*connect*" aria-labelledby="connect-title">
-        <div class="window__body">
-          <p class="comment">;; One harness, one journal. The placement decides where the model runs and who asks it.</p>
-          <h2 id="connect-title" class="headline">Turn the agent on where it suits you.</h2>
-          <p class="lead lead--wide">
-            Every way below runs the same kernel and writes the same events to the same
-            append-only journal. What differs is the process that holds the model and the
-            client that speaks to it. Pick by the work, not by the fashion; the honest
-            limits travel with each way.
-          </p>
-
-          <div class="ref-table-wrap">
-            <table class="ref-table">
-              <caption class="visually-hidden">The ways to turn the Yeah agent on, and who talks to it</caption>
-              <thead>
-                <tr><th scope="col">Way</th><th scope="col">The model runs</th><th scope="col">You reach it with</th><th scope="col">Good for</th></tr>
-              </thead>
-              <tbody>
-                <tr><th scope="row"><code>M-x yeah-attached</code></th><td>in your own Emacs</td><td>your session itself</td><td>demos, development, light tasks</td></tr>
-                <tr><th scope="row"><code>M-x yeah</code></th><td>in a dedicated service Emacs</td><td>your session, over the bridge</td><td>everyday work: long turns must not block your editing</td></tr>
-                <tr><th scope="row">ACP on stdio</th><td>in an external Emacs, one per connection</td><td>agent-shell or any ACP client</td><td>driving Yeah from another editor or a script</td></tr>
-                <tr><th scope="row"><code>M-x yeah-service</code></th><td>in one service Emacs</td><td>orchestrators (Paseo) over a local socket</td><td>long-lived sessions; a cancel preempts a running prompt</td></tr>
-                <tr><th scope="row">Batch</th><td>in one headless Emacs</td><td><code>emacs --batch</code>, one task</td><td>scripted checks and measurements</td></tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="way">
-            <h3>In your own Emacs: attached.</h3>
-            <p>
-              The model runs in the Emacs you are editing in: no second process, no bridge.
-              The trade is Emacs itself — your editor is single-threaded, so a long turn
-              blocks editing until it ends. The attached path is the development path, the
-              demo path, and the fallback when a service cannot start. The model backend is
-              the gptel configuration of your init.
-            </p>
-            <div class="snippet">
-              <div class="snippet__head">
-                <span class="snippet__prompt" aria-hidden="true">$</span>
-                <span>;; attached — the agent lives in this Emacs</span>
-                <button class="copy" type="button" data-copy-target="connect-attached" hidden>copy</button>
-              </div>
-              <pre class="code"><code id="connect-attached">M-x yeah-attached</code></pre>
-            </div>
-          </div>
-
-          <div class="way">
-            <h3>A service and your Emacs: the default.</h3>
-            <p>
-              <code>M-x yeah</code> starts a dedicated service Emacs and turns your buffer
-              into the window that answers it. The service starts clean — a batch Emacs
-              never reads your init — so you name the one file it loads, and that file
-              configures gptel. The harness reaches your buffers only through the
-              emacsclient bridge, the bridge asks before it touches, and
-              <code>yeah-bridge-server</code> names the one Emacs it may reach. When the
-              service cannot start, <code>M-x yeah</code> opens the attached placement and
-              says so.
-            </p>
-            <div class="snippet">
-              <div class="snippet__head">
-                <span class="snippet__prompt" aria-hidden="true">$</span>
-                <span>;; your init — the service reads exactly one file</span>
-                <button class="copy" type="button" data-copy-target="connect-service-init" hidden>copy</button>
-              </div>
-              <pre class="code"><code id="connect-service-init">(setq yeah-service-init-file "~/.config/yeah/service-init.el")</code></pre>
-            </div>
-            <div class="snippet">
-              <div class="snippet__head">
-                <span class="snippet__prompt" aria-hidden="true">$</span>
-                <span>;; ~/.config/yeah/service-init.el — the file the service Emacs loads</span>
-                <button class="copy" type="button" data-copy-target="connect-service-file" hidden>copy</button>
-              </div>
-              <pre class="code"><code id="connect-service-file">(require 'gptel-openai)
-(setq gptel-backend
-      (gptel-make-openai "my-provider"
-        :host "api.z.ai"
-        :endpoint "/api/v1/responses"
-        :key (lambda () (auth-source-pick-first-password :host "api.z.ai"))
-        :models '(glm-5.3-flash))
-      gptel-model 'glm-5.3-flash)</code></pre>
-            </div>
-            <div class="snippet">
-              <div class="snippet__head">
-                <span class="snippet__prompt" aria-hidden="true">$</span>
-                <span>;; then, in your editing Emacs</span>
-                <button class="copy" type="button" data-copy-target="connect-service-run" hidden>copy</button>
-              </div>
-              <pre class="code"><code id="connect-service-run">M-x yeah-doctor    ;; local diagnostics, no credentials printed
-M-x yeah           ;; service placement; attached opens if the service cannot</code></pre>
-            </div>
-          </div>
-
-          <div class="way">
-            <h3>agent-shell or any ACP client: an external process on stdio.</h3>
-            <p>
-              Yeah speaks ACP over stdio, so a client that launches an agent command can
-              drive it: agent-shell points at the command below and talks to one Emacs
-              process per connection. The backend comes from the files the process loads.
-              The limit of the wire is honest: on stdio a cancel cannot interrupt a
-              running prompt — the next request is read after the current one reaches a
-              terminal state. The socket transport does not have this limit.
-            </p>
-            <div class="snippet">
-              <div class="snippet__head">
-                <span class="snippet__prompt" aria-hidden="true">$</span>
-                <span>;; the agent command an ACP client launches</span>
-                <button class="copy" type="button" data-copy-target="connect-acp" hidden>copy</button>
-              </div>
-              <pre class="code"><code id="connect-acp">emacs -Q --batch \
-  -L ~/.emacs.d/elpa/yeah/lib \
-  --eval "(progn (require 'package) (package-initialize))" \
-  -l yeah-acp \
-  -l ~/.config/yeah/service-init.el \
-  --eval "(yeah-acp-serve)"</code></pre>
-            </div>
-          </div>
-
-          <div class="way">
-            <h3>A service on a socket: orchestrators.</h3>
-            <p>
-              <code>M-x yeah-service</code> starts — or connects to — the dedicated
-              service Emacs and gives you a buffer that drives it. The service listens
-              on a local socket, and an orchestrator — the Paseo plugin, or any ACP
-              client that speaks sockets — connects to the same one.
-              The life of the service is a socket of your session: when your Emacs ends,
-              the service ends with it. Over the socket a cancel preempts a running
-              prompt, and the same service can publish its tools to external agents over
-              MCP — read-only by default, more only by name.
-            </p>
-            <div class="snippet">
-              <div class="snippet__head">
-                <span class="snippet__prompt" aria-hidden="true">$</span>
-                <span>;; the service Emacs, listening on a socket</span>
-                <button class="copy" type="button" data-copy-target="connect-socket" hidden>copy</button>
-              </div>
-              <pre class="code"><code id="connect-socket">M-x yeah-service</code></pre>
-            </div>
-          </div>
-
-          <p class="note"><span class="face-comment">;;</span> What is verified today: the service path runs against a live provider, and the ACP surface answers a third-party client driven with a fake model. A real agent-shell against a live provider is still open work, and the bridge has not met day-to-day use yet. The ledger, with the commands that measured it, lives in <code>docs/STATUS.md</code>.</p>
-        </div>
-
-        <div class="mode-line mode-line--inactive">
-          <span class="mode-line__name">*connect*</span>
-          <span>All</span>
-          <span>Shell</span>
-        </div>
-      </section>
-
-      <!-- ---------- *settings* (Org) ---------- -->
-      <section class="window window--org" id="settings" data-mode="Org" data-buffer="*settings*" aria-labelledby="settings-title">
-        <div class="window__body">
-          <p class="comment">;; Every knob is a standard Emacs user option: C-h v names it, M-x customize-option sets it.</p>
-          <h2 id="settings-title" class="headline">Every setting, named.</h2>
-          <p class="lead lead--wide">
-            Yeah keeps its configuration in the Emacs way: user options with defaults and
-            docstrings, no hidden files and no second format. The defaults below are the
-            ones of the checkout this page is published from; <code>C-h v</code> is the
-            authority. What you set where follows the placement: the attached path reads
-            your init, the service reads <code>yeah-service-init-file</code>.
-          </p>
-
-          <div class="snippet">
-            <div class="snippet__head">
-              <span class="snippet__prompt" aria-hidden="true">$</span>
-              <span>;; two ways to set one option</span>
-              <button class="copy" type="button" data-copy-target="settings-setq" hidden>copy</button>
-            </div>
-            <pre class="code"><code id="settings-setq">;; in the init file the placement reads:
-(setq yeah-context-default-budget 80000)
-
-;; or the Emacs way, with the docstring beside the value:
-;; M-x customize-option RET yeah-context-default-budget</code></pre>
-          </div>
-
-          <div class="fold-group">
-            <h3>;; The one setting you choose per session: the permission profile</h3>
-            <p class="prose">
-              <code>M-x yeah</code> asks once, and the answer defaults to Build. Over the
-              wire, the profile is named with <code>YEAH_ACP_PROFILE</code>. The
-              interactive chooser offers <code>plan</code>, <code>build</code> and
-              <code>auto</code>; <code>workspace</code> is the wire's own name.
-            </p>
-            <div class="ref-table-wrap">
-              <table class="ref-table">
-                <thead>
-                  <tr><th scope="col">Profile</th><th scope="col">What it decides</th></tr>
-                </thead>
-                <tbody>
-                  <tr><th scope="row"><code>plan</code></th><td>Read only: the tools that change the world are denied. The agent may look, not touch.</td></tr>
-                  <tr><th scope="row"><code>workspace</code></th><td>Asks for them, but the route that carries the profile may turn one affirmative answer into a workspace-wide grant.</td></tr>
-                  <tr><th scope="row"><code>build</code></th><td>Asks for every one of them: the person decides each effect. The default.</td></tr>
-                  <tr><th scope="row"><code>auto</code></th><td>Allows everything: for a session that runs with nobody at the keyboard, nothing is asked because nobody would answer.</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <details class="fold-group">
-            <summary>;; Model and prompt <span class="fold-group__count">3 options</span></summary>
-            <div class="ref-table-wrap">
-              <table class="ref-table">
-                <thead>
-                  <tr><th scope="col">Option</th><th scope="col">Default</th><th scope="col">What it does</th></tr>
-                </thead>
-                <tbody>
-                  <tr><th scope="row"><code>yeah-gptel-prelude</code></th><td>the Yeah system prompt</td><td>The text above every conversation: the tools, the discipline, the workspace boundary. Override to change what the model believes it is.</td></tr>
-                  <tr><th scope="row"><code>yeah-gptel-include-reasoning</code></th><td><code>t</code></td><td>Keep the model's reasoning in the conversation. Dropping it makes a model start the task over on every turn.</td></tr>
-                  <tr><th scope="row"><code>yeah-gptel-request-timeout</code></th><td><code>240</code> s</td><td>The bound of one model request; <code>0</code> gives none. A provider that never answers no longer holds the run for ever.</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </details>
-
-          <details class="fold-group">
-            <summary>;; Where files live <span class="fold-group__count">7 options</span></summary>
-            <div class="ref-table-wrap">
-              <table class="ref-table">
-                <thead>
-                  <tr><th scope="col">Option</th><th scope="col">Default</th><th scope="col">What it does</th></tr>
-                </thead>
-                <tbody>
-                  <tr><th scope="row"><code>yeah-data-home</code></th><td><code>~/.local/share/yeah/</code></td><td>The durable data directory; it follows <code>XDG_DATA_HOME</code>.</td></tr>
-                  <tr><th scope="row"><code>yeah-session--root</code></th><td><code>nil</code></td><td>Where <code>sessions/&lt;id&gt;.jsonl</code> is stored; <code>nil</code> means below the project's <code>default-directory</code>.</td></tr>
-                  <tr><th scope="row"><code>yeah-input-directory</code></th><td><code>~/.emacs.d/yeah/pending/</code></td><td>Per-session pending input queues.</td></tr>
-                  <tr><th scope="row"><code>yeah-result-artifact-directory</code></th><td><code>~/.emacs.d/yeah/tool-output/</code></td><td>Full tool output that did not fit inline.</td></tr>
-                  <tr><th scope="row"><code>yeah-service-ui-export-directory</code></th><td><code>~/.local/share/yeah/exports/</code></td><td>Where service journal exports are written.</td></tr>
-                  <tr><th scope="row"><code>yeah-agent-directories</code></th><td><code>~/.config/yeah/agents</code>, <code>.yeah/agents</code></td><td>Where agent presets are looked up; a relative directory is against the project root.</td></tr>
-                  <tr><th scope="row"><code>yeah-skill-directories</code></th><td><code>.agents/skills</code>, <code>~/.config/yeah/skills</code>, <code>~/.agents/skills</code></td><td>Where skills are looked up; the first directory that holds a skill wins, so a project skill shadows a user skill.</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </details>
-
-          <details class="fold-group">
-            <summary>;; Service and bridge <span class="fold-group__count">7 options</span></summary>
-            <div class="ref-table-wrap">
-              <table class="ref-table">
-                <thead>
-                  <tr><th scope="col">Option</th><th scope="col">Default</th><th scope="col">What it does</th></tr>
-                </thead>
-                <tbody>
-                  <tr><th scope="row"><code>yeah-service-emacs</code></th><td><code>emacs</code> on <code>exec-path</code></td><td>The Emacs program that runs the service; falls back to <code>~/.nix-profile/bin/emacs</code>, then the running binary.</td></tr>
-                  <tr><th scope="row"><code>yeah-service-init-file</code></th><td><code>nil</code></td><td>The one file the clean service Emacs loads — typically the gptel configuration. Without it the service has no model and says so.</td></tr>
-                  <tr><th scope="row"><code>yeah-service-stop-timeout</code></th><td><code>2.0</code> s</td><td>How long a stop waits for the service to end by itself before it is signalled.</td></tr>
-                  <tr><th scope="row"><code>yeah-bridge-program</code></th><td><code>"emacsclient"</code></td><td>The program that reaches the attached Emacs; run directly, without a shell.</td></tr>
-                  <tr><th scope="row"><code>yeah-bridge-server</code></th><td><code>nil</code></td><td>The name of the Emacs server the bridge may connect to — a capability: you name the one Emacs it can touch.</td></tr>
-                  <tr><th scope="row"><code>yeah-client-network-family</code></th><td><code>nil</code> (auto)</td><td><code>local</code> is a Unix-domain socket, <code>ipv4</code> a loopback TCP port; <code>nil</code> picks by system.</td></tr>
-                  <tr><th scope="row"><code>yeah-placement-timeout</code></th><td><code>120</code> s</td><td>How long a placement waits for a run to reach a terminal state.</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </details>
-
-          <details class="fold-group">
-            <summary>;; Budgets of a run <span class="fold-group__count">11 options</span></summary>
-            <div class="ref-table-wrap">
-              <table class="ref-table">
-                <thead>
-                  <tr><th scope="col">Option</th><th scope="col">Default</th><th scope="col">What it does</th></tr>
-                </thead>
-                <tbody>
-                  <tr><th scope="row"><code>yeah-turn-default-max-calls</code></th><td><code>200</code></td><td>The budget of tool calls of a run; <code>0</code> bounds nothing.</td></tr>
-                  <tr><th scope="row"><code>yeah-turn-default-max-nudges</code></th><td><code>3</code></td><td>How often a run is nudged when it narrates a step instead of taking it.</td></tr>
-                  <tr><th scope="row"><code>yeah-turn-nudge-message</code></th><td>the nudge prompt</td><td>The visible text of the nudge: continue, do not start over, say what you did.</td></tr>
-                  <tr><th scope="row"><code>yeah-turn-default-max-refusals</code></th><td><code>5</code></td><td>How many refused calls a run may burn before it ends instead of asking for ever.</td></tr>
-                  <tr><th scope="row"><code>yeah-turn-default-max-wrap-ups</code></th><td><code>2</code></td><td>How many times a run is asked for its report before it ends.</td></tr>
-                  <tr><th scope="row"><code>yeah-turn-default-max-retries</code></th><td><code>2</code></td><td>How many times a request the provider dropped is asked again. A refusal of the provider is not retried.</td></tr>
-                  <tr><th scope="row"><code>yeah-turn-retry-delays</code></th><td><code>'(5 30)</code></td><td>Seconds before the first, then every later retry of a dropped request.</td></tr>
-                  <tr><th scope="row"><code>yeah-turn-finish-assisted</code></th><td><code>t</code></td><td>Let the harness finish a run that did the work and said so but never called <code>finish</code>; the journal records the assist.</td></tr>
-                  <tr><th scope="row"><code>yeah-subagent-max-nudges</code></th><td><code>0</code></td><td>Completion nudges a delegation child gets by default: a child that narrates stops after one answer.</td></tr>
-                  <tr><th scope="row"><code>yeah-delegate-child-timeout</code></th><td><code>900</code> s</td><td>The time a delegation child may take; a preset's <code>timeout</code> header names its own.</td></tr>
-                  <tr><th scope="row"><code>yeah-acp-default-deadline-seconds</code></th><td><code>1800</code> s</td><td>The whole-run timeout of a prompt over ACP; <code>0</code> gives none. The journal says when the deadline ended a run.</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </details>
-
-          <details class="fold-group">
-            <summary>;; What the model reads <span class="fold-group__count">13 options</span></summary>
-            <div class="ref-table-wrap">
-              <table class="ref-table">
-                <thead>
-                  <tr><th scope="col">Option</th><th scope="col">Default</th><th scope="col">What it does</th></tr>
-                </thead>
-                <tbody>
-                  <tr><th scope="row"><code>yeah-context-default-budget</code></th><td><code>60000</code> tok</td><td>The estimated token budget before a run compacts its context.</td></tr>
-                  <tr><th scope="row"><code>yeah-context-window-budget</code></th><td><code>48000</code> ch</td><td>The characters of the run's work the window of the model carries — the number the context measure reads.</td></tr>
-                  <tr><th scope="row"><code>yeah-context-result-limit</code></th><td><code>600</code> ch</td><td>How much of one tool result a fold keeps; every fold folds it the same way.</td></tr>
-                  <tr><th scope="row"><code>yeah-context-read-result-limit</code></th><td><code>4000</code> ch</td><td>The width of a reading's fold; it keeps the beginning and the end and says what it does not show.</td></tr>
-                  <tr><th scope="row"><code>yeah-context-search-result-limit</code></th><td><code>1500</code> ch</td><td>How much of a search's result the model reads — wider than a command's, narrower than a reading's.</td></tr>
-                  <tr><th scope="row"><code>yeah-result-output-limit</code></th><td><code>32768</code> ch</td><td>The largest tool result returned inline; the rest goes to the artifact directory.</td></tr>
-                  <tr><th scope="row"><code>yeah-acp-conventions-limit</code></th><td><code>8192</code> ch</td><td>How much of the workspace's <code>AGENTS.md</code> the model reads at the start of a session.</td></tr>
-                  <tr><th scope="row"><code>yeah-skill-catalog-limit</code></th><td><code>4096</code> ch</td><td>The size of the skill catalog the model sees; a cut catalog still answers a skill by name.</td></tr>
-                  <tr><th scope="row"><code>yeah-skill-catalog-max-skills</code></th><td><code>32</code></td><td>How many skills the catalog of a session names.</td></tr>
-                  <tr><th scope="row"><code>yeah-skill-resource-limit</code></th><td><code>64</code></td><td>How many files of one skill the activation lists; the model reads only what the skill names.</td></tr>
-                  <tr><th scope="row"><code>yeah-refactor-max-files</code></th><td><code>2000</code></td><td>The largest scope a rename scans whole; beyond it the result says what was scanned.</td></tr>
-                  <tr><th scope="row"><code>yeah-refactor-max-file-size</code></th><td><code>1048576</code> B</td><td>The largest file a rename reads.</td></tr>
-                  <tr><th scope="row"><code>yeah-verify-max-bytes</code></th><td><code>1048576</code> B</td><td>The largest text that is verified at all; a bigger file is reported, not checked.</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </details>
-
-          <details class="fold-group">
-            <summary>;; Wires: ACP, MCP and the experimental evaluator <span class="fold-group__count">5 options</span></summary>
-            <div class="ref-table-wrap">
-              <table class="ref-table">
-                <thead>
-                  <tr><th scope="col">Option</th><th scope="col">Default</th><th scope="col">What it does</th></tr>
-                </thead>
-                <tbody>
-                  <tr><th scope="row"><code>yeah-acp-stream-answers</code></th><td><code>t</code></td><td>Stream the model's answer to the client as it is written; <code>nil</code> delivers it whole.</td></tr>
-                  <tr><th scope="row"><code>yeah-emcp-publish-extra-tools</code></th><td><code>nil</code></td><td>Tool ids published to external agents beyond the read-only set; each id must exist in the registry.</td></tr>
-                  <tr><th scope="row"><code>yeah-session-mcp-timeout</code></th><td><code>10</code> s</td><td>How long a session waits for its MCP servers; a late server is refused, not skipped.</td></tr>
-                  <tr><th scope="row"><code>yeah-mcp-http-timeout</code></th><td><code>30</code> s</td><td>The same bound for an MCP server over HTTP.</td></tr>
-                  <tr><th scope="row"><code>yeah-codes-enable-ptc</code></th><td><code>nil</code></td><td>The experimental evaluator of model code. Not a security boundary; <code>nil</code> refuses every request before reading a form.</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </details>
-
-          <details class="fold-group">
-            <summary>;; Interface <span class="fold-group__count">7 options</span></summary>
-            <div class="ref-table-wrap">
-              <table class="ref-table">
-                <thead>
-                  <tr><th scope="col">Option</th><th scope="col">Default</th><th scope="col">What it does</th></tr>
-                </thead>
-                <tbody>
-                  <tr><th scope="row"><code>yeah-icons</code></th><td><code>auto</code></td><td><code>nerd-icons</code> when available and displayable; <code>never</code> keeps text alone.</td></tr>
-                  <tr><th scope="row"><code>yeah-journal-default-view</code></th><td><code>chat</code></td><td>What a journal buffer opens as: the conversation with the machinery folded, or every block. <code>v</code> flips a buffer.</td></tr>
-                  <tr><th scope="row"><code>yeah-journal-bookkeeping</code></th><td><code>dim</code></td><td>Run bookkeeping in the chat view: quiet grey lines, or hidden until the journal view.</td></tr>
-                  <tr><th scope="row"><code>yeah-product-refresh-interval</code></th><td><code>0.5</code> s</td><td>How often a session buffer refreshes from the journal.</td></tr>
-                  <tr><th scope="row"><code>yeah-product-compose-on-open</code></th><td><code>t</code></td><td>A fresh session opens the prompt composer; a resumed one opens the transcript.</td></tr>
-                  <tr><th scope="row"><code>yeah-edit-save-after-edit</code></th><td><code>t</code></td><td><code>edit</code> saves after a guarded edit; <code>nil</code> leaves the buffer for you to save. The undo boundary is recorded either way.</td></tr>
-                  <tr><th scope="row"><code>yeah-session-journal-from-the-start</code></th><td><code>nil</code></td><td>Write the session file when the session opens, not when it first writes; <code>t</code> shows untouched sessions in the list.</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </details>
-
-          <details class="fold-group">
-            <summary>;; Environment of the wire: the Paseo plugin and the service <span class="fold-group__count">12 variables</span></summary>
-            <p class="prose">
-              The plugin builds the same commands from the environment. A key lives in the
-              environment of the process, never in the command line.
-            </p>
-            <div class="ref-table-wrap">
-              <table class="ref-table">
-                <thead>
-                  <tr><th scope="col">Variable</th><th scope="col">What it names</th></tr>
-                </thead>
-                <tbody>
-                  <tr><th scope="row"><code>YEAH_ACP_LIB</code></th><td>The <code>lib/</code> of Yeah the process adds to its <code>load-path</code> — the route runs the checkout, not an installed copy.</td></tr>
-                  <tr><th scope="row"><code>YEAH_ACP_GPTEL</code></th><td>The gptel build directory, when gptel is not on the default <code>load-path</code>.</td></tr>
-                  <tr><th scope="row"><code>YEAH_ACP_MODEL</code></th><td>The model a session starts on.</td></tr>
-                  <tr><th scope="row"><code>YEAH_ACP_MODELS</code></th><td>Every model the server may lead a session on, comma-separated; the client can change it mid-session.</td></tr>
-                  <tr><th scope="row"><code>YEAH_ACP_HOST</code>, <code>YEAH_ACP_ENDPOINT</code></th><td>The host and the path of the provider.</td></tr>
-                  <tr><th scope="row"><code>YEAH_ACP_KEY</code></th><td>The provider key: read from the environment, never printed into a command.</td></tr>
-                  <tr><th scope="row"><code>YEAH_ACP_GLM_*</code></th><td>The second account: <code>YEAH_ACP_GLM_HOST</code>, <code>YEAH_ACP_GLM_ENDPOINT</code>, <code>YEAH_ACP_GLM_MODELS</code>, <code>YEAH_ACP_GLM_KEY</code> — its own backend, and the models routed to it as <code>glm/&lt;model&gt;</code>.</td></tr>
-                  <tr><th scope="row"><code>YEAH_ACP_PROFILE</code></th><td>The permission profile of the wire: <code>plan</code>, <code>workspace</code>, <code>build</code> or <code>auto</code>.</td></tr>
-                  <tr><th scope="row"><code>YEAH_ACP_DATA_HOME</code></th><td>The durable data directory of that process.</td></tr>
-                  <tr><th scope="row"><code>YEAH_ACP_SOCKET</code></th><td>The socket the service listens on; the plugin knows the name before the service rises.</td></tr>
-                  <tr><th scope="row"><code>YEAH_LIFE_SOCKET</code></th><td>The life socket of the owner: a server that watches it ends when the owner ends.</td></tr>
-                  <tr><th scope="row"><code>EMACS</code></th><td>The Emacs program the service starts, when it is executable.</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </details>
-
-          <p class="note"><span class="face-comment">;;</span> Options that name directories accept <code>~</code>; a relative directory resolves against the project root. A setting is read where the placement reads its init: attached reads yours, the service reads <code>yeah-service-init-file</code>.</p>
-        </div>
-
-        <div class="mode-line mode-line--inactive">
-          <span class="mode-line__name">*settings*</span>
+          <span class="mode-line__name">*map*</span>
           <span>All</span>
           <span>Org</span>
         </div>
       </section>
 
-      <!-- ---------- two side-by-side windows ---------- -->
-      <div class="split" id="split">
-        <section class="window window--split" id="development" data-mode="Shell" data-buffer="*development*" aria-labelledby="development-title">
-          <div class="window__body">
-            <p class="comment">;; Checks that can fail.</p>
-            <h2 id="development-title" class="headline headline--small">Checks that can fail.</h2>
-            <p class="prose">Every claim needs a control that breaks its subject. A check that cannot fail is a comment; unknown is never pass.</p>
-            <pre class="code code--flush"><code>./scripts/dev byte-compile-all
-./scripts/dev ert tests/unit/*.el
-./scripts/dev check tests/checks/*
-./scripts/dev map
-./scripts/dev run
-./scripts/dev gate</code></pre>
-
-            <!-- The nine packages of the kernel: one knot, not nine layers. -->
-            <figure class="diagram" data-diagram="d8">
-              <a class="diagram__open" href="assets/diagrams/code-packages-light.svg" title="Open the picture in full size"><img class="diagram__img diagram__img--light" src="assets/diagrams/code-packages-light.svg"
-                   alt="The nine packages of the kernel of Yeah as a graph of the requires the code holds: the journal and its projections, the control of a run, the model adapter, the tools and the registry, the rights and the approvals, the protocols and the wire, the interface and the product, the delegation and the subagents, and the placements and the plumbing -- thirty-six edges between them, thirty-one of the thirty-six pairs joined and five of them in both directions, and every package reaches every other one: there is no layer to speak of. Every card says how many modules the package holds, how many packages it needs and how many packages need it."></a>
-              <a class="diagram__open" href="assets/diagrams/code-packages-dark.svg" title="Open the picture in full size"><img class="diagram__img diagram__img--dark" src="assets/diagrams/code-packages-dark.svg"
-                   alt="The nine packages of the kernel of Yeah as a graph of the requires the code holds: the journal and its projections, the control of a run, the model adapter, the tools and the registry, the rights and the approvals, the protocols and the wire, the interface and the product, the delegation and the subagents, and the placements and the plumbing -- thirty-six edges between them, thirty-one of the thirty-six pairs joined and five of them in both directions, and every package reaches every other one: there is no layer to speak of. Every card says how many modules the package holds, how many packages it needs and how many packages need it."></a>
-              <figcaption>The kernel in nine packages — one knot, not nine layers, drawn as the code holds it: the thirty-six edges of require the packages really carry. Thirty-one of the thirty-six pairs are joined, five of them in both directions. Every package has its own checks. The requires inside a package are not on the picture; the modules of every package are named in the declaration of the source.</figcaption>
-            </figure>
-
-            <p class="doc-links"><a href="https://github.com/11111000000/yeah/blob/main/docs/ENGINEERING.md" rel="noopener">C-h engineering</a></p>
-          </div>
-          <div class="mode-line mode-line--inactive">
-            <span class="mode-line__name">*development*</span>
-            <span>All</span>
-            <span>Shell</span>
-          </div>
-        </section>
-
-        <section class="window window--split" id="non-goals" data-mode="Info" data-buffer="*non-goals*" aria-labelledby="non-goals-title">
-          <div class="window__body">
-            <p class="comment">;; Read-only.</p>
-            <h2 id="non-goals-title" class="headline headline--small">Deliberately not built in.</h2>
-            <ul class="non-goals">
-              <li>A second kernel in another language</li>
-              <li>Destructive compaction or snapshot history</li>
-              <li>Unrestricted evaluation presented as safe</li>
-              <li>Advice to gptel internals as architecture</li>
-              <li>Telemetry, provider lock-in or cloud-only operation</li>
-              <li>A parallel plugin ecosystem duplicating the registries</li>
-            </ul>
-          </div>
-          <div class="mode-line mode-line--inactive">
-            <span class="mode-line__name">*non-goals*</span>
-            <span>All</span>
-            <span>Info</span>
-          </div>
-        </section>
-      </div>
-
-      <!-- ---------- *keybindings* ---------- -->
-      <section class="window window--org" id="keys" data-mode="Org" data-buffer="*keybindings*" aria-labelledby="keys-title">
-        <div class="window__body">
-          <p class="comment">;; The frame answers the same keys Emacs does.</p>
-          <h2 id="keys-title" class="headline">Keyboard shortcuts.</h2>
-          <p class="lead lead--wide">
-            The page is a frame, so it takes the keys a frame takes. Press <kbd>M-x</kbd> to reach
-            the minibuffer, <kbd>C-s</kbd> to search, <kbd>C-x b</kbd> to switch buffers.
-          </p>
-
-          <dl class="keys">
-            <dt><kbd>M-x</kbd></dt><dd>Open the minibuffer. Type a command and press <kbd>Enter</kbd>.</dd>
-            <dt><kbd>C-s</kbd></dt><dd>Incremental search in the buffer. <kbd>Enter</kbd> keeps the match, <kbd>C-g</kbd> gives it up.</dd>
-            <dt><kbd>C-x b</kbd></dt><dd>Switch to buffer: the minibuffer asks for a name, <kbd>Tab</kbd> completes it.</dd>
-            <dt><kbd>C-x 2</kbd></dt><dd>Split the frame: two windows side by side.</dd>
-            <dt><kbd>C-g</kbd></dt><dd>Quit the minibuffer without acting.</dd>
-            <dt><kbd>C-x C-f</kbd></dt><dd>Find file: the File menu of the frame — the files of the repository.</dd>
-          </dl>
-
-          <p class="note"><span class="face-comment">;;</span> The minibuffer knows a handful of commands: <code>yeah</code>, <code>yeah-doctor</code>, <code>open-file</code>, <code>find-file</code>, <code>switch-to-buffer</code>, <code>toggle-theme</code>, <code>split-window-below</code>. A name it does not know is refused the way Emacs refuses it: <code>‘nope’ is not a valid command name</code>.</p>
-        </div>
-
-        <div class="mode-line mode-line--inactive">
-          <span class="mode-line__name">*keybindings*</span>
-          <span>All</span>
-          <span>Org</span>
-        </div>
-      </section>
-
-      <!-- ---------- the footer, as the last window ---------- -->
-      <section class="window window--footer" id="about" data-mode="Info" data-buffer="*about*" aria-labelledby="about-title">
+<section class="window window--footer" id="about" data-mode="Info" data-buffer="*about*" aria-labelledby="about-title">
         <div class="window__body window__body--footer">
           <h2 id="about-title" class="visually-hidden">About Yeah</h2>
 
@@ -1465,6 +543,12 @@ M-x yeah           ;; service placement; attached opens if the service cannot</c
               <a href="https://github.com/11111000000/yeah/blob/main/docs/VISION.md" rel="noopener">Vision</a>
               <a href="https://github.com/11111000000/yeah/blob/main/docs/ARCHITECTURE.md" rel="noopener">Architecture</a>
               <a href="https://github.com/11111000000/yeah/blob/main/docs/PLAN.md" rel="noopener">Plan</a>
+              <a href="how-it-works/">How it works</a>
+              <a href="why-emacs/">Why Emacs</a>
+              <a href="install/">Install</a>
+              <a href="reference/">Reference</a>
+              <a href="evidence/">Evidence</a>
+              <a href="mobile/">Yeah Mobile</a>
               <a href="journal/">Journal</a>
               <a href="comparisons/">Comparison</a>
               <a href="benchmark/">Benchmark</a>

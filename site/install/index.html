@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yeah — get it: install, connect, run</title>
+    <meta name="description" content="Evaluate Yeah in your own Emacs, choose a placement -- attached, service, standalone or batch -- and connect an ACP or MCP client. On Android the whole machine ships as one APK.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#d9d9d9">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://11111000000.github.io/yeah/install/">
+<meta property="og:title" content="Yeah, Emacs Agent Harness">
+<meta property="og:description" content="Get Yeah: evaluate it in your own Emacs, choose a placement, connect an ACP or MCP client; on Android the whole machine is one APK.">
+<meta property="og:image" content="https://11111000000.github.io/yeah/assets/og.png?v=3">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A GNU Emacs 30.2 frame in its default light theme: the menu bar of 30.2, a tab bar of window configurations, a buffer with the words The agent is Emacs and the name Yeah, Emacs Agent Harness, and the mode line with the echo area.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Yeah, Emacs Agent Harness">
+<meta name="twitter:description" content="Get Yeah: evaluate it in your own Emacs, choose a placement, connect an ACP or MCP client; on Android the whole machine is one APK.">
+<meta name="twitter:image" content="https://11111000000.github.io/yeah/assets/og.png?v=3">
+
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../styles.css">
+
+<!-- The theme is restored before the first paint, so a frame that was
+     left in modus-vivendi does not flash white on the way there. -->
+<script>
+  (function () {
+    try {
+      if (window.localStorage.getItem("yeah-theme") === "dark") {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    } catch (error) { /* private mode: the default theme stands */ }
+  })();
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<div class="frame" id="frame">
+  <!-- ============================ 1. MENU BAR ============================ -->
+  <header class="menu-bar">
+    <div class="menu-bar__inner">
+      <a class="wordmark" href="#top" aria-label="Yeah — beginning of buffer">
+        <span class="wordmark__paren" aria-hidden="true">(</span>
+        <span class="wordmark__mark" aria-hidden="true"></span>
+        <span class="wordmark__name">Yeah</span>
+        <span class="wordmark__paren" aria-hidden="true">)</span>
+      </a>
+
+      <nav class="menus" aria-label="Main menu">
+        <details class="menu" data-menu="file">
+          <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">F</span>ile</summary>
+          <ul class="menu__list" role="menu" aria-label="File">
+            <li role="none"><a role="menuitem" href="../">Open Site…</a></li>
+            <li role="none"><a role="menuitem" href="../how-it-works/">Open How it Works…</a></li>
+            <li role="none"><a role="menuitem" href="../why-emacs/">Open Why Emacs…</a></li>
+            <li role="none"><a role="menuitem" href="../reference/">Open Reference…</a></li>
+            <li role="none"><a role="menuitem" href="../mobile/">Open Yeah Mobile…</a></li>
+            <li role="none"><a role="menuitem" href="../evidence/">Open Evidence…</a></li>
+            <li role="none"><a role="menuitem" href="../comparisons/">Open Comparison…</a></li>
+            <li role="none"><a role="menuitem" href="../benchmark/">Open Benchmark…</a></li>
+            <li role="none"><a role="menuitem" href="../journal/">Open Journal…</a></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><a role="menuitem" href="#install">Install package…</a></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/README.md" rel="noopener">Open File (README)</a></li>
+            <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/LICENSE" rel="noopener">Open File (LICENSE)</a></li>
+            <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/spec.json" rel="noopener">Open File (spec.json)</a></li>
+            <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah" rel="noopener">Open Directory (repository)</a></li>
+          </ul>
+        </details>
+
+        <details class="menu" data-menu="edit">
+          <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">E</span>dit</summary>
+          <ul class="menu__list" role="menu" aria-label="Edit">
+            <li role="none"><button type="button" role="menuitem" data-action="copy-install">Copy install command</button></li>
+            <li role="none"><button type="button" role="menuitem" data-action="copy-url">Copy page address</button></li>
+            <li role="none"><button type="button" role="menuitem" data-action="select-all">Select all text</button></li>
+          </ul>
+        </details>
+        <details class="menu" data-menu="options">
+          <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">O</span>ptions</summary>
+          <ul class="menu__list" role="menu" aria-label="Options">
+            <li role="none"><button type="button" role="menuitem" data-action="theme-light">Theme: Emacs Default</button></li>
+            <li role="none"><button type="button" role="menuitem" data-action="theme-dark">Theme: Modus Vivendi</button></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><button type="button" role="menuitem" data-action="isearch">Incremental Search…</button></li>
+            <li role="none"><button type="button" role="menuitem" data-action="zoom-in">Zoom In</button></li>
+            <li role="none"><button type="button" role="menuitem" data-action="zoom-out">Zoom Out</button></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><button type="button" role="menuitem" data-action="toggle-chrome">Toggle Frame Chrome</button></li>
+          </ul>
+        </details>
+        <!-- The Buffers menu lists the buffers of the frame -- the pages of
+             the site -- and then the windows of this page. -->
+        <details class="menu" data-menu="buffers">
+          <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">B</span>uffers</summary>
+          <ul class="menu__list" role="menu" aria-label="Buffers">
+            <li role="none"><a role="menuitem" href="../">*scratch*</a></li>
+            <li role="none"><a role="menuitem" href="../how-it-works/">*how*</a></li>
+            <li role="none"><a role="menuitem" href="../why-emacs/">*emacs*</a></li>
+            <li role="none"><a role="menuitem" href="#top">*install*</a></li>
+            <li role="none"><a role="menuitem" href="../reference/">*reference*</a></li>
+            <li role="none"><a role="menuitem" href="../mobile/">*mobile*</a></li>
+            <li role="none"><a role="menuitem" href="../evidence/">*evidence*</a></li>
+            <li role="none"><a role="menuitem" href="../comparisons/">*compare*</a></li>
+            <li role="none"><a role="menuitem" href="../benchmark/">*benchmark*</a></li>
+            <li role="none"><a role="menuitem" href="../journal/">*journal*</a></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><a role="menuitem" href="#bootstrap">*bootstrap*</a></li>
+            <li role="none"><a role="menuitem" href="#connect">*connect*</a></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><button type="button" role="menuitem" data-action="next-buffer">Next Buffer</button></li>
+            <li role="none"><button type="button" role="menuitem" data-action="previous-buffer">Previous Buffer</button></li>
+            <li role="none"><button type="button" role="menuitem" data-action="switch-to-buffer">Select Named Buffer…</button></li>
+          </ul>
+        </details>
+
+        <details class="menu" data-menu="tools">
+          <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">T</span>ools</summary>
+          <ul class="menu__list" role="menu" aria-label="Tools">
+            <li role="none"><a role="menuitem" href="../evidence/#status">Run the doctor</a></li>
+            <li role="none"><a role="menuitem" href="#connect">Connect an agent</a></li>
+            <li role="none"><a role="menuitem" href="../benchmark/">Open the benchmark</a></li>
+            <li role="none"><a role="menuitem" href="../evidence/#development">Byte-compile the kernel</a></li>
+            <li role="none"><a role="menuitem" href="../how-it-works/#architecture">Inspect the run controller</a></li>
+            <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/docs/PLAN.md" rel="noopener">Read the plan</a></li>
+          </ul>
+        </details>
+
+        <details class="menu" data-menu="help">
+          <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">H</span>elp</summary>
+          <ul class="menu__list" role="menu" aria-label="Help">
+            <li role="none"><a role="menuitem" href="../reference/#keys">Yeah Tutorial</a></li>
+            <li role="none"><a role="menuitem" href="https://www.gnu.org/software/emacs/manual/" rel="noopener">Read the Emacs Manual</a></li>
+            <li role="none"><a role="menuitem" href="https://elpa.gnu.org/" rel="noopener">Find Emacs Packages</a></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/docs/VISION.md" rel="noopener">C-h vision</a></li>
+            <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/docs/ARCHITECTURE.md" rel="noopener">C-h architecture</a></li>
+            <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/docs/ENGINEERING.md" rel="noopener">C-h engineering</a></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><a role="menuitem" href="../#about">About Yeah</a></li>
+          </ul>
+        </details>
+      </nav>
+
+      <div class="menu-bar__right">
+        <button type="button" class="theme-button" data-action="toggle-theme" aria-label="Change theme">
+          <span class="theme-button__swatch" aria-hidden="true"></span>
+          <span class="theme-button__label" data-theme-label>Emacs default</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="tab-bar" role="tablist" aria-label="Pages of the site">
+    <div class="tab-bar__tabs">
+      <a class="tab tab--site" role="tab" href="../" data-buffer="*scratch*" aria-selected="false"><span class="tab__name">*scratch*</span></a>
+      <a class="tab tab--site" role="tab" href="../how-it-works/" data-buffer="*how*" aria-selected="false"><span class="tab__name">*how*</span></a>
+      <a class="tab tab--site" role="tab" href="../why-emacs/" data-buffer="*emacs*" aria-selected="false"><span class="tab__name">*emacs*</span></a>
+      <a class="tab tab--site" role="tab" href="#top" data-buffer="*install*" aria-selected="true"><span class="tab__name">*install*</span></a>
+      <a class="tab tab--site" role="tab" href="../reference/" data-buffer="*reference*" aria-selected="false"><span class="tab__name">*reference*</span></a>
+      <a class="tab tab--site" role="tab" href="../mobile/" data-buffer="*mobile*" aria-selected="false"><span class="tab__name">*mobile*</span></a>
+      <a class="tab tab--site" role="tab" href="../evidence/" data-buffer="*evidence*" aria-selected="false"><span class="tab__name">*evidence*</span></a>
+      <a class="tab tab--site" role="tab" href="../comparisons/" data-buffer="*compare*" aria-selected="false"><span class="tab__name">*compare*</span></a>
+      <a class="tab tab--site" role="tab" href="../benchmark/" data-buffer="*benchmark*" aria-selected="false"><span class="tab__name">*benchmark*</span></a>
+      <a class="tab tab--site" role="tab" href="../journal/" data-buffer="*journal*" aria-selected="false"><span class="tab__name">*journal*</span></a>
+      <button type="button" class="tab tab--new" data-action="new-buffer" title="Switch to buffer" aria-label="Switch to buffer">+</button>
+    </div>
+  </div>  <div class="tab-line" role="tablist" aria-label="Windows of this page">
+    <div class="tab-line__tabs">
+      <a class="tab" role="tab" href="#bootstrap" data-target="#bootstrap" data-buffer="*bootstrap*" aria-selected="true"><span class="tab__name">*bootstrap*</span></a>
+      <a class="tab" role="tab" href="#connect" data-target="#connect" data-buffer="*connect*" aria-selected="false"><span class="tab__name">*connect*</span></a>
+    </div>
+  </div>  <!-- ============================ 3. HEADER LINE ============================ -->
+  <div class="header-line">
+    <div class="frame-width header-line__inner">
+      <span class="header-line__left">
+        <span class="header-line__item">GNU Emacs 30.2</span>
+        <span class="header-line__sep" aria-hidden="true">·</span>
+        <span class="header-line__item">Yeah 0.18.0</span>
+      </span>
+      <span class="header-line__right">
+        <span class="header-line__item">Elisp</span>
+        <span class="header-line__sep" aria-hidden="true">·</span>
+        <span class="header-line__item">service-first</span>
+        <span class="header-line__sep" aria-hidden="true">·</span>
+        <span class="header-line__item">append-only</span>
+      </span>
+    </div>
+  </div>
+
+  <!-- ============================ 4. THE BUFFER ============================ -->
+  <main id="main" class="buffer">
+    <div class="fringe" aria-hidden="true"></div>
+
+    <div class="buffer__content">
+      <span id="top" class="anchor"></span>
+
+
+      <!-- ---------- *install* ---------- -->
+      <section class="window window--org" id="install" data-mode="Shell" data-buffer="*install*" aria-labelledby="install-title">
+        <div class="window__body">
+          <p class="comment">;; Alpha software. Read the open gate first.</p>
+          <h2 id="install-title" class="headline">Get Yeah.</h2
+          <p class="lead lead--wide">
+            Target: Emacs 29.1 or newer with <code>gptel</code> and a configured model
+            backend. The kernel is the same in every placement; what changes is where it
+            runs and who reaches it. The bootstrap below installs the published repository
+            into an Emacs of your own; the window of placements that follows names the
+            ways to run it and the clients that speak to it. On Android the whole machine
+            ships as <a href="../mobile/">one APK</a>; every setting is named
+            <a href="../reference/#settings">on the page of the reference</a>.
+          </p>
+
+          <nav class="doc-links" aria-label="Windows of this page">
+            <a href="#bootstrap">*bootstrap* · evaluate in your own Emacs</a>
+            <a href="#connect">*connect* · the placements and the clients</a>
+            <a href="../reference/#keys">*keybindings* · the keys of the frame</a>
+          </nav>
+        </div>
+
+        <div class="mode-line mode-line--inactive">
+          <span class="mode-line__name">*install*</span>
+          <span>All</span>
+          <span>Shell</span>
+        </div>
+      </section>
+
+<section class="window window--shell" id="bootstrap" data-mode="Shell" data-buffer="*bootstrap*" aria-labelledby="bootstrap-title">
+        <div class="window__body">
+          <p class="comment">;; Alpha software. Read the open gate above first.</p>
+          <h2 id="bootstrap-title" class="headline">Evaluate in your own Emacs.</h2>
+          <p class="lead lead--wide">
+            Target: Emacs 29.1 or newer with <code>gptel</code> and a configured model backend. Keep
+            credentials in your normal Emacs configuration, never in the repository or session log.
+            The harness runs in its own Emacs process; your editor reaches it through the bridge.
+          </p>
+
+          <div class="install-grid">
+            <div class="snippet">
+              <div class="snippet__head">
+                <span class="snippet__prompt" aria-hidden="true">$</span>
+                <span>;; package-vc</span>
+                <button class="copy" type="button" data-copy-target="install-vc" hidden>copy</button>
+              </div>
+              <pre class="code"><code id="install-vc">(require 'package-vc)
+(package-vc-install
+ '(yeah :url "https://github.com/11111000000/yeah.git"
+        :lisp-dir "lib"))</code></pre>
+            </div>
+
+            <div class="snippet">
+              <div class="snippet__head">
+                <span class="snippet__prompt" aria-hidden="true">$</span>
+                <span>;; clean Emacs HOME</span>
+                <button class="copy" type="button" data-copy-target="install-sh" hidden>copy</button>
+              </div>
+              <pre class="code"><code id="install-sh">emacs -Q --batch -l install/yeah-bootstrap.el</code></pre>
+            </div>
+
+          </div>
+
+          <ol class="quick-start">
+            <li><span>1</span><p>Configure the gptel backend, model and key through your normal Emacs mechanism.</p></li>
+            <li><span>2</span><p>Run <code>M-x yeah-doctor</code> and inspect local diagnostics.</p></li>
+            <li><span>3</span><p>Start with <code>M-x yeah</code>; choose Plan for read-oriented work or Build for approved effects.</p></li>
+            <li><span>4</span><p>Choose where the agent runs — in your own Emacs, in a service behind the bridge, from agent-shell over ACP, or on a socket for orchestrators: the <a href="#connect">*connect*</a> buffer, the next one, walks through each way with its limits.</p></li>
+          </ol>
+
+          <!-- Where the harness runs and who speaks to it. -->
+          <figure class="diagram" data-diagram="d4">
+            <a class="diagram__open" href="../assets/diagrams/placements-light.svg" title="Open the picture in full size"><img class="diagram__img diagram__img--light" src="../assets/diagrams/placements-light.svg"
+                 alt="Where Yeah runs: the attached placement shares the process of the person, the service Emacs is the primary placement and speaks ACP and MCP over stdio and over a local socket, the batch placement is one process and one task, and the bridge connects the service Emacs to the editing one."></a>
+            <a class="diagram__open" href="../assets/diagrams/placements-dark.svg" title="Open the picture in full size"><img class="diagram__img diagram__img--dark" src="../assets/diagrams/placements-dark.svg"
+                 alt="Where Yeah runs: the attached placement shares the process of the person, the service Emacs is the primary placement and speaks ACP and MCP over stdio and over a local socket, the batch placement is one process and one task, and the bridge connects the service Emacs to the editing one."></a>
+            <figcaption>Where it runs and who talks to it: the editing Emacs reaches the service Emacs through the bridge, and the orchestrators speak ACP or MCP to the same one. The honest limit of the wire is on the picture: on stdio a cancel cannot interrupt a running prompt — the local socket can.</figcaption>
+          </figure>
+
+          <p class="note"><span class="face-comment">;;</span> The bootstrap installs the supported gptel revision and Yeah through package-vc. Report failures before treating the published-repository installation as supported. On Android there is <a href="../mobile/">Yeah Mobile</a> — a Unix machine, a Lisp machine on top of it, the agent inside: busybox, git, ssh and curl in one APK, on the <em>*mobile*</em> tab.</p>
+        </div>
+
+        <div class="mode-line mode-line--inactive">
+          <span class="mode-line__name">*bootstrap*</span>
+          <span>All</span>
+          <span>Shell</span>
+        </div>
+      </section>
+<section class="window window--shell" id="connect" data-mode="Shell" data-buffer="*connect*" aria-labelledby="connect-title">
+        <div class="window__body">
+          <p class="comment">;; One harness, one journal. The placement decides where the model runs and who asks it.</p>
+          <h2 id="connect-title" class="headline">Turn the agent on where it suits you.</h2>
+          <p class="lead lead--wide">
+            Every way below runs the same kernel and writes the same events to the same
+            append-only journal. What differs is the process that holds the model and the
+            client that speaks to it. Pick by the work, not by the fashion; the honest
+            limits travel with each way.
+          </p>
+
+          <div class="ref-table-wrap">
+            <table class="ref-table">
+              <caption class="visually-hidden">The ways to turn the Yeah agent on, and who talks to it</caption>
+              <thead>
+                <tr><th scope="col">Way</th><th scope="col">The model runs</th><th scope="col">You reach it with</th><th scope="col">Good for</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row"><code>M-x yeah-attached</code></th><td>in your own Emacs</td><td>your session itself</td><td>demos, development, light tasks</td></tr>
+                <tr><th scope="row"><code>M-x yeah</code></th><td>in a dedicated service Emacs</td><td>your session, over the bridge</td><td>everyday work: long turns must not block your editing</td></tr>
+                <tr><th scope="row">ACP on stdio</th><td>in an external Emacs, one per connection</td><td>agent-shell or any ACP client</td><td>driving Yeah from another editor or a script</td></tr>
+                <tr><th scope="row"><code>M-x yeah-service</code></th><td>in one service Emacs</td><td>orchestrators (Paseo) over a local socket</td><td>long-lived sessions; a cancel preempts a running prompt</td></tr>
+                <tr><th scope="row">Batch</th><td>in one headless Emacs</td><td><code>emacs --batch</code>, one task</td><td>scripted checks and measurements</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="way">
+            <h3>In your own Emacs: attached.</h3>
+            <p>
+              The model runs in the Emacs you are editing in: no second process, no bridge.
+              The trade is Emacs itself — your editor is single-threaded, so a long turn
+              blocks editing until it ends. The attached path is the development path, the
+              demo path, and the fallback when a service cannot start. The model backend is
+              the gptel configuration of your init.
+            </p>
+            <div class="snippet">
+              <div class="snippet__head">
+                <span class="snippet__prompt" aria-hidden="true">$</span>
+                <span>;; attached — the agent lives in this Emacs</span>
+                <button class="copy" type="button" data-copy-target="connect-attached" hidden>copy</button>
+              </div>
+              <pre class="code"><code id="connect-attached">M-x yeah-attached</code></pre>
+            </div>
+          </div>
+
+          <div class="way">
+            <h3>A service and your Emacs: the default.</h3>
+            <p>
+              <code>M-x yeah</code> starts a dedicated service Emacs and turns your buffer
+              into the window that answers it. The service starts clean — a batch Emacs
+              never reads your init — so you name the one file it loads, and that file
+              configures gptel. The harness reaches your buffers only through the
+              emacsclient bridge, the bridge asks before it touches, and
+              <code>yeah-bridge-server</code> names the one Emacs it may reach. When the
+              service cannot start, <code>M-x yeah</code> opens the attached placement and
+              says so.
+            </p>
+            <div class="snippet">
+              <div class="snippet__head">
+                <span class="snippet__prompt" aria-hidden="true">$</span>
+                <span>;; your init — the service reads exactly one file</span>
+                <button class="copy" type="button" data-copy-target="connect-service-init" hidden>copy</button>
+              </div>
+              <pre class="code"><code id="connect-service-init">(setq yeah-service-init-file "~/.config/yeah/service-init.el")</code></pre>
+            </div>
+            <div class="snippet">
+              <div class="snippet__head">
+                <span class="snippet__prompt" aria-hidden="true">$</span>
+                <span>;; ~/.config/yeah/service-init.el — the file the service Emacs loads</span>
+                <button class="copy" type="button" data-copy-target="connect-service-file" hidden>copy</button>
+              </div>
+              <pre class="code"><code id="connect-service-file">(require 'gptel-openai)
+(setq gptel-backend
+      (gptel-make-openai "my-provider"
+        :host "api.z.ai"
+        :endpoint "/api/v1/responses"
+        :key (lambda () (auth-source-pick-first-password :host "api.z.ai"))
+        :models '(glm-5.3-flash))
+      gptel-model 'glm-5.3-flash)</code></pre>
+            </div>
+            <div class="snippet">
+              <div class="snippet__head">
+                <span class="snippet__prompt" aria-hidden="true">$</span>
+                <span>;; then, in your editing Emacs</span>
+                <button class="copy" type="button" data-copy-target="connect-service-run" hidden>copy</button>
+              </div>
+              <pre class="code"><code id="connect-service-run">M-x yeah-doctor    ;; local diagnostics, no credentials printed
+M-x yeah           ;; service placement; attached opens if the service cannot</code></pre>
+            </div>
+          </div>
+
+          <div class="way">
+            <h3>agent-shell or any ACP client: an external process on stdio.</h3>
+            <p>
+              Yeah speaks ACP over stdio, so a client that launches an agent command can
+              drive it: agent-shell points at the command below and talks to one Emacs
+              process per connection. The backend comes from the files the process loads.
+              The limit of the wire is honest: on stdio a cancel cannot interrupt a
+              running prompt — the next request is read after the current one reaches a
+              terminal state. The socket transport does not have this limit.
+            </p>
+            <div class="snippet">
+              <div class="snippet__head">
+                <span class="snippet__prompt" aria-hidden="true">$</span>
+                <span>;; the agent command an ACP client launches</span>
+                <button class="copy" type="button" data-copy-target="connect-acp" hidden>copy</button>
+              </div>
+              <pre class="code"><code id="connect-acp">emacs -Q --batch \
+  -L ~/.emacs.d/elpa/yeah/lib \
+  --eval "(progn (require 'package) (package-initialize))" \
+  -l yeah-acp \
+  -l ~/.config/yeah/service-init.el \
+  --eval "(yeah-acp-serve)"</code></pre>
+            </div>
+          </div>
+
+          <div class="way">
+            <h3>A service on a socket: orchestrators.</h3>
+            <p>
+              <code>M-x yeah-service</code> starts — or connects to — the dedicated
+              service Emacs and gives you a buffer that drives it. The service listens
+              on a local socket, and an orchestrator — the Paseo plugin, or any ACP
+              client that speaks sockets — connects to the same one.
+              The life of the service is a socket of your session: when your Emacs ends,
+              the service ends with it. Over the socket a cancel preempts a running
+              prompt, and the same service can publish its tools to external agents over
+              MCP — read-only by default, more only by name.
+            </p>
+            <div class="snippet">
+              <div class="snippet__head">
+                <span class="snippet__prompt" aria-hidden="true">$</span>
+                <span>;; the service Emacs, listening on a socket</span>
+                <button class="copy" type="button" data-copy-target="connect-socket" hidden>copy</button>
+              </div>
+              <pre class="code"><code id="connect-socket">M-x yeah-service</code></pre>
+            </div>
+          </div>
+
+          <p class="note"><span class="face-comment">;;</span> What is verified today: the service path runs against a live provider, and the ACP surface answers a third-party client driven with a fake model. A real agent-shell against a live provider is still open work, and the bridge has not met day-to-day use yet. The ledger, with the commands that measured it, lives in <code>docs/STATUS.md</code>.</p>
+        </div>
+
+        <div class="mode-line mode-line--inactive">
+          <span class="mode-line__name">*connect*</span>
+          <span>All</span>
+          <span>Shell</span>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- ===================== 5. MODE LINE AND ECHO AREA ===================== -->
+<!-- The frame keeps them: a mode line that scrolls away is not a mode line. -->
+<div class="frame-bottom">
+  <div class="frame-width frame-bottom__inner">
+    <div class="mode-line mode-line--frame">
+      <span class="mode-line__position" data-position>U:0%-</span>
+      <span class="mode-line__name" data-buffer-name>*scratch*</span>
+      <span>All</span>
+      <span class="mode-line__line" data-line>L1</span>
+      <span data-mode>(Fundamental)</span>
+      <span class="mode-line__right"><time data-clock>--:--</time></span>
+    </div>
+
+    <div class="echo-area">
+      <label class="visually-hidden" for="minibuffer">Minibuffer</label>
+      <!-- The prompt, the command line and the cursor that waits are one
+           group: the cursor stands where a caret stands — right after the
+           text — and not at the end of the row. -->
+      <span class="echo-area__left">
+        <span class="echo-area__prompt" data-minibuffer-prompt aria-hidden="true">M-x </span>
+        <span class="echo-area__idle" aria-hidden="true">M-x yeah</span>
+        <span class="echo-area__cursor" aria-hidden="true"></span>
+      </span>
+      <input class="echo-area__input" id="minibuffer" type="text" autocomplete="off"
+             autocapitalize="off" autocorrect="off" spellcheck="false"
+             aria-label="Minibuffer command">
+      <span class="echo-area__message" data-message role="status" aria-live="polite"></span>
+    </div>
+  </div>
+</div>
+
+<script src="../script.js" defer></script>
+</body>
+</html>
