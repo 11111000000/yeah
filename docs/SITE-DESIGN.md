@@ -675,18 +675,39 @@ of the Emacs mirror (`lisp`, `etc/themes`, `src`):
 `GNU Emacs 25.png` from Wikimedia Commons.
 
 **The page of the benchmark draws what the runner wrote.** (Wave i249,
-2026-12-25; it replaces the reading of 2026-12-20, which was a table of
-the runs with the journal of a task as raw JSON.) The page is six
+2026-12-25; redrawn by wave i253, 2026-12-26, so that the comparison
+stands in the first window and a run Yeah made alone no longer hides the
+competitor. It replaces the reading of 2026-12-20, which was a table of
+the runs with the journal of a task as raw JSON.) The page is seven
 windows of the frame — `*scoreboard*`, `*race*`, `*tasks*`, `*cost*`,
-`*journal*`, `*method*` — and the apparatus, which was the body of the
-page, is the last of them, folded. The first window opens on the
-numbers: the latest comparison in four figures and one sentence, the
-history of the runs as a chart, two dials, and a card per run with its
-version and its losses.
+`*journal*`, `*sessions*`, `*method*` — and the apparatus, which was the
+body of the page, is the last of them, folded. The first window opens on
+the comparison: the latest full run of each harness side by side in six
+measures, the same measures on a dial, every task with the side that was
+faster, the full runs of the standing set in a table, and the rest of
+the history folded behind them.
+
+The comparison is a **match-up**: the latest full run of Yeah and the
+latest full run of the competitor on one task set and one model. When
+both ran in one run the pair is that run; when the newest run of Yeah ran
+alone, the competitor keeps its own latest run and every window says that
+the two were measured in different runs. No comparison mixes task sets or
+models, and a spot run of one task is not what a reader opens on. Under
+every bar of the head to head stands the spread of the same harness over
+its other full runs on the set — a number of one run says little beside a
+number of another run; a tick marks the better side, solid where every
+run of the one beat every run of the other and pale where the runs of the
+two overlap. The race gives each harness its own lane from its own zero.
+The cost is a dot per task in the lane of its harness, with the median of
+the lane through its dots; the seconds are on a log scale, so that one
+slow task does not fold the rest into a corner. In the folded history a
+provider the owner left is marked as left where its name stands: the
+model of a past run is not the model of today.
 
 Three rules hold the page, and a check holds the rules
 (`tests/checks/check-the-benchmark-page-draws-what-the-runner-wrote.sh`,
-fourteen tests under Node):
+nineteen tests under Node, the last of which boots the page itself on the
+published data and reads every window):
 
 1. **No number of a run is typed into the page.** The page reads
    `site/benchmark/data/` — the index, the history, the task set, the
@@ -700,10 +721,9 @@ fourteen tests under Node):
    a caption, and under it the table of the numbers it stands on. A
    status is a glyph before it is a colour. Where the data is missing the
    page says so: a run that kept no instant is placed by the sum of its
-   wall clocks and says so, a side without a journal is drawn as a
-   partial polygon and named, an aggregate of the live evidence wears a
-   hollow mark, and no verdict is drawn on a set whose floors the owner
-   did not renew.
+   wall clocks and says so, a side without a journal says so where its
+   number would stand, and no verdict is drawn on a set whose floors the
+   owner did not renew.
 3. **A journal is read, not dumped.** The journal of Yeah and the journal
    a harness prints (`pi --mode json`) fold into the same steps — a
    request to the model with the tools it led to, the time and the tokens
@@ -715,14 +735,18 @@ fourteen tests under Node):
 
 Without JavaScript the page keeps its frame and the reader sees the
 **static picture**: the exporter writes it into the page between two
-marks — the latest full run in four numbers, a glyph per task and
-harness, the table of the runs — and the script replaces it when it
-runs. The picture is the exporter's, so it holds the first rule too.
+marks — the latest full run of Yeah beside the latest full run of the
+competitor on the same set and model, in four numbers, with a glyph per
+task and harness and the table of the runs, and a sentence that says when
+the two were measured apart — and the script replaces it when it runs.
+The picture is the exporter's, so it holds the first rule too.
 
 The harnesses have two colours and no others: Yeah wears the keyword
-(the colour of the mark of Yeah), the other harness wears the builtin.
-The tokens of font-lock colour the code; the faces of the frame colour
-everything else; the stylesheet of the page names no colour of its own
+(the colour of the mark of Yeah), the other harness wears the variable
+face — sienna on white, cyan on black — where the builtin face sat beside
+the purple of Yeah and the two outlines of a dial read as one. The tokens
+of font-lock colour the code; the faces of the frame colour everything
+else; the stylesheet of the page names no colour of its own
 (`check-site-faces`). The journals of the older runs are pruned beyond
 the newest three: a summary lives forever, a journal is a recent
 artifact, and the journal a harness prints is published without the

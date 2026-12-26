@@ -215,13 +215,27 @@ reduced-motion users get a static cursor.
 
 `benchmark/index.html` is seven windows of the frame, and every number in
 them is read from `benchmark/data/` by `benchmark/bench.js`: the
-scoreboard (the latest comparison, the history of the runs, two dials, a
-card per run), the race of one run against the clock, every task against
-the runs, the cost of a passed task, and the journal of one task as a
-list of steps. The charts are SVG the script builds itself — no chart
-library, no network — in the tokens of the frame, and each carries its
-numbers as a table. The page types no number of a run by hand, and a
-check holds it to that
+scoreboard (the head to head of the latest full run of each harness, the
+same measures on a dial, every task with the side that was faster, a
+table of the full runs of the standing set, the rest of the history
+folded, a card per run), the race of the harnesses against each other,
+every task against the runs, what a task costs in the lane of its
+harness, the journal of one task as a list of steps, and the whole
+session of both harnesses side by side.
+
+The comparison is a match-up: the latest full run of Yeah and the latest
+full run of the competitor on one task set and one model. When Yeah ran
+alone in its newest run, the competitor keeps its own latest run and every
+window says that the two were measured in different runs. Under each bar
+of the head to head stands the spread of the same harness over its other
+full runs on the set; a tick marks the better side, and the tick is pale
+when the runs of the two overlap.
+
+The charts are SVG the script builds itself — no chart library, no
+network — in the tokens of the frame, and each carries its numbers as a
+table. The page types no number of a run by hand, and a check holds the
+page to that and to the rest, nineteen tests under Node, the last of
+which boots the page itself on the published data
 (`tests/checks/check-the-benchmark-page-draws-what-the-runner-wrote.sh`).
 
 The data is written by `bench/export-site.el` (`./scripts/dev bench --export
@@ -230,9 +244,9 @@ RUN-ID`, see `bench/README.md`): `data/index.json`, `data/history.json`,
 journals. The same command rewrites the static picture of the page — the
 region between `<!-- bench-snapshot:begin -->` and
 `<!-- bench-snapshot:end -->` — which is what a reader without JavaScript
-sees: the latest full run in numbers, a glyph per task, the table of the
-runs. Edit the page outside that region only; the exporter owns the
-region.
+sees: the latest full run of Yeah beside the latest full run of the
+competitor, a glyph per task, the table of the runs. Edit the page
+outside that region only; the exporter owns the region.
 
 ## Content discipline
 

@@ -25,28 +25,52 @@
 #   1. the page is the frame: seven windows, a tab and a Buffers entry
 #      for each, the script loaded once;
 #   2. no number of a run is typed into the page by hand: outside the
-#      static picture the page carries no run id, no count of passed
-#      tasks and no mark of a chart;
-#   3. the history draws one mark per run and harness, hollow for an
-#      aggregate whose records were not kept, and carries its numbers;
-#   4. the criteria are scaled against the better side, and a side
-#      without a journal is said, not drawn;
-#   5. the race places every task on the line of time, says when a run
-#      kept no instant, and a failure wears its colour over its harness;
-#   6. a verdict is drawn only where the owner declared a floor;
-#   7. the journal of Yeah and the journal a harness prints fold into
-#      the same steps: the tools, the permissions, the usage of each
-#      request, the notices between them; the reasoning folds shut, a
-#      long result folds, and a script inside a tool result stays text;
-#   8. the colour of code is the font-lock of the frame, and the markup
+#      static picture and the window of the method the page carries no
+#      run id, no count of passed tasks, no date and no mark of a chart,
+#      and it names no provider the project left;
+#   3. the script parses without the page and exports its functions;
+#   4. the comparison is a match-up: the latest full run of each harness
+#      on one task set and one model, and a run Yeah made alone keeps
+#      the competitor of its own latest run and says that the two ran
+#      apart;
+#   5. the measures stand side by side with their numbers: the better
+#      side ticked, a tie unticked, a side without a journal named;
+#   6. under every bar stands the spread of the same harness over its
+#      full runs on the set, and a lead holds only where every run of
+#      the one beat every run of the other;
+#   7. the categories are counted per harness, and a full circle is not
+#      drawn;
+#   8. task by task: the gap says who was faster, and the chart says how
+#      many;
+#   9. the race places every task on the line of time, lane by run, every
+#      lane from its own start; it says when a run kept no instant, and a
+#      failure wears its colour over its harness;
+#  10. a verdict is drawn only where the owner declared a floor, and a
+#      match-up says when it was measured;
+#  11. the standing set has its table, one row per full run, and the rest
+#      of the history is folded, a provider the owner left marked as left;
+#  12. the cost is a dot per task in the lane of its harness, with the
+#      median of the lane through its dots;
+#  13. the journal of Yeah folds into steps: the tools, the permissions,
+#      the usage of each request, the notices between them;
+#  14. the journal a harness prints folds into the same steps; in both the
+#      reasoning folds shut, a long result folds, and a script inside a
+#      tool result stays text;
+#  15. the colour of code is the font-lock of the frame, and the markup
 #      stays text;
-#   9. the matrix opens a journal where there is one and only there;
-#  10. every figure says what it is and carries its numbers as a table;
-#  11. the published data draws end to end, and what the page says is
-#      what the index says.
+#  16. the matrix opens a journal where there is one and only there, and
+#      a spot run is no column;
+#  17. every figure says what it is and carries its numbers as a table;
+#  18. the published data draws end to end, and the page types nothing it
+#      did not read;
+#  19. the page boots on the published data, under a window of its own,
+#      and draws the comparison in every window.
 #
-# The control of the claim turns every step of a journal into a notice:
-# the journals fold into nothing, and the promises 7 and 11 fail.
+# The control of the claim has two halves.  The first turns every step of
+# a journal into a notice: the journals fold into nothing, and the
+# promises 13, 14 and 19 fail.  The second looks for the competitor in
+# the run of Yeah alone: the comparison loses the side that ran on
+# another day, and the promises 4, 6, 10, 11, 18 and 19 fail.
 #
 # No network is touched and no model is called.
 #

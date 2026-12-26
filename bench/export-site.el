@@ -566,129 +566,186 @@ prune what it just wrote, even when it is an older run exported again."
 (defconst yeah-bench-export--snapshot-end "<!-- bench-snapshot:end -->"
   "The mark that closes it.")
 
-(defun yeah-bench-export--snapshot-run (index)
-  "Return the entry of INDEX the static picture shows: the newest run that
-measured the whole of its set.  A spot run of one task is a record too,
-and it is not what a reader without a script opens on."
-  (let ((fullest (make-hash-table :test 'equal)))
-    (dolist (entry index)
-      (let* ((sides (cdr (assq 'sides entry)))
-             (count (apply #'max 0 (mapcar (lambda (side)
-                                             (or (cdr (assq 'tasks side)) 0))
-                                           sides))))
-        (puthash (or (cdr (assq 'set entry)) "")
-                 (max count (gethash (or (cdr (assq 'set entry)) "") fullest 0))
-                 fullest)))
-    (seq-find (lambda (entry)
-                (let ((sides (cdr (assq 'sides entry))))
-                  (and sides
-                       (apply #'max 0 (mapcar (lambda (side)
-                                                (or (cdr (assq 'tasks side)) 0))
-                                              sides))
-                       (>= (apply #'max 0 (mapcar (lambda (side)
-                                                    (or (cdr (assq 'tasks side)) 0))
-                                                  sides))
-                           (gethash (or (cdr (assq 'set entry)) "") fullest 0)))))
-              index)))
+(defun yeah-bench-export--side-of (entry harness)
+  "Return the side of HARNESS in the index ENTRY, or nil."
+  (cl-find-if (lambda (side)
+                (string-equal (or (cdr (assq 'harness side)) "") harness))
+              (cdr (assq 'sides entry))))
+
+(defun yeah-bench-export--widest (entry)
+  "Return the number of tasks of the widest side of the index ENTRY."
+  (apply #'max 0 (mapcar (lambda (side) (or (cdr (assq 'tasks side)) 0))
+                         (cdr (assq 'sides entry)))))
+
+(defun yeah-bench-export--snapshot-match (index)
+  "Return the match-up of INDEX for the static picture.
+The first element is the newest full run of Yeah, as (\"yeah\" . ENTRY);
+the rest pair each other harness that ran the whole of the same set on
+the same model with its own newest full run.  When Yeah ran alone in its
+newest run, the competitor keeps the run it already ran on that set: a
+reader without a script sees the side of pi that was measured, and the
+picture says that the two were measured in different runs; where no
+competitor has run on the set, the picture says that too.  A spot run of
+one task is a record too, and it is not what a reader opens on."
+  (let* ((fullest (apply #'max 0 (mapcar #'yeah-bench-export--widest index)))
+         (full (cl-remove-if-not
+                (lambda (entry) (>= (yeah-bench-export--widest entry) fullest))
+                index))
+         (yeah (seq-find (lambda (entry) (yeah-bench-export--side-of entry "yeah"))
+                         full))
+         (model (and yeah (or (cdr (assq 'model yeah)) "")))
+         (set (and yeah (or (cdr (assq 'set yeah)) "")))
+         ;; the competitor is read on the set and the model of the run of
+         ;; Yeah: a comparison never mixes task sets or models
+         (on-model (cl-remove-if-not
+                    (lambda (entry)
+                      (and (string-equal (or (cdr (assq 'model entry)) "") model)
+                           (string-equal (or (cdr (assq 'set entry)) "") set)))
+                    full))
+         (names (delete-dups
+                 (apply #'append
+                        (mapcar (lambda (entry)
+                                  (mapcar (lambda (side) (cdr (assq 'harness side)))
+                                          (cdr (assq 'sides entry))))
+                                on-model))))
+         (pair (lambda (harness)
+                 (cons harness
+                       (seq-find (lambda (entry)
+                                   (yeah-bench-export--side-of entry harness))
+                                 on-model)))))
+    (cons (funcall pair "yeah")
+          (mapcar (lambda (name) (funcall pair name))
+                  (remove "yeah" names)))))
 
 (defun yeah-bench-export--snapshot-html (data-dir)
   "Return the static picture of the published runs, as HTML.
 A reader without JavaScript, and a crawler, sees what the script would
-draw first: the latest full run in four numbers, every task of it as a
-glyph, and the table of the runs.  The script replaces it when it runs."
+draw first: the match-up of the latest full run of each harness in four
+numbers, every task of each side as a glyph, and the table of the runs.
+The script replaces it when it runs."
   (let* ((index (yeah-bench-export--index data-dir))
-         (entry (and index (yeah-bench-export--snapshot-run index)))
-         (sides (and entry (cdr (assq 'sides entry))))
-         (records (and entry
-                       (yeah-bench-export--file-string
-                        (expand-file-name (concat (cdr (assq 'run entry)) ".json")
-                                          data-dir))))
-         (records (and records (yeah-bench-export--parse records 'alist)))
+         (match (and index (yeah-bench-export--snapshot-match index)))
+         (entry (and match (cdr (car match))))
+         (others (cdr match))
+         (out "<div class=\"bench-snapshot\">")
+         (records-of
+          (lambda (an-entry)
+            (let ((file (and an-entry
+                             (yeah-bench-export--file-string
+                              (expand-file-name
+                               (concat (cdr (assq 'run an-entry)) ".json")
+                               data-dir)))))
+              (and file (yeah-bench-export--parse file 'alist)))))
          (version (lambda (an-entry)
                     (if (cdr (assq 'yeah_version an-entry))
                         (concat "v" (cdr (assq 'yeah_version an-entry)))
                       nil)))
-         (out "<div class=\"bench-snapshot\">"))
+         (moment (lambda (an-entry)
+                   (yeah-bench-export--moment
+                    (yeah-bench-export--when (cdr (assq 'run an-entry)))))))
     (when entry
       (setq out (concat out "<dl class=\"bench-snap\">"))
-      (dolist (side sides)
-        (setq out (concat out
-                          "<div><dt>"
-                          (yeah-bench-export--escape (cdr (assq 'harness side)))
-                          " passed</dt><dd>"
-                          (number-to-string (cdr (assq 'passed side)))
-                          "<small> of " (number-to-string (cdr (assq 'tasks side)))
-                          "</small></dd></div>")))
+      (dolist (pair match)
+        (let ((side (yeah-bench-export--side-of (cdr pair) (car pair))))
+          (setq out (concat out
+                            "<div><dt>"
+                            (yeah-bench-export--escape (car pair))
+                            " passed</dt><dd>"
+                            (number-to-string (cdr (assq 'passed side)))
+                            "<small> of " (number-to-string (cdr (assq 'tasks side)))
+                            "</small><span class=\"bench-snap__when\">"
+                            (yeah-bench-export--escape (funcall moment (cdr pair)))
+                            "</span></dd></div>"))))
       (setq out (concat out
                         "<div><dt>model</dt><dd class=\"bench-snap--text\">"
                         (yeah-bench-export--escape (or (cdr (assq 'model entry)) "not named"))
                         "</dd></div><div><dt>Yeah</dt><dd class=\"bench-snap--text\">"
                         (yeah-bench-export--escape (or (funcall version entry) "version not kept"))
                         "</dd></div></dl>"
-                        "<p class=\"bench-snap__verdict\">The run of "
-                        (yeah-bench-export--escape
-                         (yeah-bench-export--moment
-                          (yeah-bench-export--when (cdr (assq 'run entry)))))
-                        " on "
-                        (yeah-bench-export--escape (or (cdr (assq 'set entry)) "a set not named"))
-                        ". "
-                        (if (= (length sides) 1)
-                            "No competitor ran in this run."
-                          "Both sides ran the same tasks.")
+                        "<p class=\"bench-snap__verdict\">"
+                        (cond
+                         ((not others)
+                          (concat "No competitor has run on "
+                                  (yeah-bench-export--escape (or (cdr (assq 'set entry)) "this set"))
+                                  " yet: the picture compares nothing here."))
+                         ((cl-every (lambda (pair)
+                                      (string-equal (cdr (assq 'run (cdr pair)))
+                                                    (cdr (assq 'run entry))))
+                                    others)
+                          (concat "Both harnesses ran in the same run, "
+                                  (yeah-bench-export--escape (funcall moment entry))
+                                  ", on "
+                                  (yeah-bench-export--escape (or (cdr (assq 'set entry)) "a set not named"))
+                                  "."))
+                         (t
+                          (concat "Measured in different runs on "
+                                  (yeah-bench-export--escape (or (cdr (assq 'set entry)) "a set not named"))
+                                  ": Yeah on "
+                                  (yeah-bench-export--escape (funcall moment entry))
+                                  (when (cdr (assq 'yeah_version entry))
+                                    (concat " on v"
+                                            (yeah-bench-export--escape (cdr (assq 'yeah_version entry)))))
+                                  ", "
+                                  (string-join
+                                   (mapcar (lambda (pair)
+                                             (concat (car pair) " on "
+                                                     (yeah-bench-export--escape (funcall moment (cdr pair)))))
+                                           others)
+                                   ", ")
+                                  " -- its latest run on this set.")))
                         " No verdict is drawn: the floors of parity were declared for parity-set-v3 and were not renewed for this set.</p>"))
-      (when records
-        (setq out (concat out "<div class=\"bench-snap__tasks\">"))
-        (dolist (side sides)
-          (let ((name (cdr (assq 'harness side))))
-            (setq out (concat out "<span class=\"bench-snap__lane"
-                              (if (string-equal name "yeah") " is-yeah" " is-other")
-                              "\">" (yeah-bench-export--escape name)
-                              "</span><ol class=\"bench-snap-strip\" aria-label=\""
-                              (yeah-bench-export--escape name)
-                              " on every task of the run, in the order of the records\">"))
-            (dolist (record (seq-filter (lambda (record)
-                                          (equal (cdr (assq 'harness record)) name))
-                                        records))
-              (let ((status (or (cdr (assq 'status record)) "")))
-                (setq out (concat out
-                                  "<li class=\"bench-snap-task bench-status--"
-                                  (replace-regexp-in-string "[^a-z-]" "" status)
-                                  "\" title=\""
-                                  (yeah-bench-export--escape
-                                   (concat (or (cdr (assq 'title record)) (cdr (assq 'task record)))
-                                           ": " status))
-                                  "\">" (yeah-bench-export--glyph status) "</li>"))))
-            (setq out (concat out "</ol>"))))
-        (setq out (concat out "</div>")))
-      (setq out (concat out
-                        "<div class=\"ref-table-wrap\"><table class=\"ref-table bench-table\">"
-                        "<caption class=\"visually-hidden\">The published runs</caption>"
-                        "<thead><tr><th scope=\"col\">Run</th><th scope=\"col\">Set</th>"
-                        "<th scope=\"col\">Model</th><th scope=\"col\">Yeah</th>"
-                        "<th scope=\"col\">Passed, by harness</th></tr></thead><tbody>"))
-      (dolist (other index)
-        (setq out (concat out "<tr><th scope=\"row\">"
-                          (yeah-bench-export--escape
-                           (yeah-bench-export--moment
-                            (yeah-bench-export--when (cdr (assq 'run other)))))
-                          "</th><td>"
-                          (yeah-bench-export--escape (or (cdr (assq 'set other)) "—"))
-                          "</td><td>"
-                          (yeah-bench-export--escape (or (cdr (assq 'model other)) "—"))
-                          "</td><td>"
-                          (yeah-bench-export--escape (or (funcall version other) "—"))
-                          "</td><td>"
-                          (string-join
-                           (mapcar (lambda (side)
-                                     (yeah-bench-export--escape
-                                      (format "%s %d of %d"
-                                              (cdr (assq 'harness side))
-                                              (cdr (assq 'passed side))
-                                              (cdr (assq 'tasks side)))))
-                                   (cdr (assq 'sides other)))
-                           "; ")
-                          "</td></tr>")))
-      (setq out (concat out "</tbody></table></div>")))
+      (setq out (concat out "<div class=\"bench-snap__tasks\">"))
+      (dolist (pair match)
+        (let* ((name (car pair))
+               (records (funcall records-of (cdr pair))))
+          (setq out (concat out "<span class=\"bench-snap__lane"
+                            (if (string-equal name "yeah") " is-yeah" " is-other")
+                            "\">" (yeah-bench-export--escape name)
+                            "</span><ol class=\"bench-snap-strip\" aria-label=\""
+                            (yeah-bench-export--escape name)
+                            " on every task of the run, in the order of the records\">"))
+          (dolist (record (and records
+                               (seq-filter (lambda (record)
+                                             (equal (cdr (assq 'harness record)) name))
+                                           records)))
+            (let ((status (or (cdr (assq 'status record)) "")))
+              (setq out (concat out
+                                "<li class=\"bench-snap-task bench-status--"
+                                (replace-regexp-in-string "[^a-z-]" "" status)
+                                "\" title=\""
+                                (yeah-bench-export--escape
+                                 (concat (or (cdr (assq 'title record)) (cdr (assq 'task record)))
+                                         ": " status))
+                                "\">" (yeah-bench-export--glyph status) "</li>"))))
+          (setq out (concat out "</ol>"))))
+      (setq out (concat out "</div>")))
+    (setq out (concat out
+                      "<div class=\"ref-table-wrap\"><table class=\"ref-table bench-table\">"
+                      "<caption class=\"visually-hidden\">The published runs</caption>"
+                      "<thead><tr><th scope=\"col\">Run</th><th scope=\"col\">Set</th>"
+                      "<th scope=\"col\">Model</th><th scope=\"col\">Yeah</th>"
+                      "<th scope=\"col\">Passed, by harness</th></tr></thead><tbody>"))
+    (dolist (other index)
+      (setq out (concat out "<tr><th scope=\"row\">"
+                        (yeah-bench-export--escape (funcall moment other))
+                        "</th><td>"
+                        (yeah-bench-export--escape (or (cdr (assq 'set other)) "—"))
+                        "</td><td>"
+                        (yeah-bench-export--escape (or (cdr (assq 'model other)) "—"))
+                        "</td><td>"
+                        (yeah-bench-export--escape (or (funcall version other) "—"))
+                        "</td><td>"
+                        (string-join
+                         (mapcar (lambda (side)
+                                   (yeah-bench-export--escape
+                                    (format "%s %d of %d"
+                                            (cdr (assq 'harness side))
+                                            (cdr (assq 'passed side))
+                                            (cdr (assq 'tasks side)))))
+                                 (cdr (assq 'sides other)))
+                         "; ")
+                        "</td></tr>")))
+    (setq out (concat out "</tbody></table></div>"))
     (setq out (concat out
                       "<p class=\"bench-snap__note\">The numbers are plain JSON under "
                       "<code>data/</code>; a reader with JavaScript sees the charts.</p></div>"))
