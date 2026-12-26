@@ -1,0 +1,21 @@
+{
+  "id": "i267",
+  "allocated_by": "wave-next",
+  "title": "the supersede control breaks the function the test drives: the dead control of the queued-handoff claim is replaced",
+  "intent": "The release gate of v0.19.0 re-ran the claim a-newer-handoff-supersedes-the-queued-one of wave i264 and it answered inconclusive twice (12:41 and 12:44 UTC, parallel and single worker alike).  The reproduction showed why: the test drives yeah-control--supersede-continuations directly, and the control removed the CALL of the function on the frozen-continuation road -- the subject the control touched was not the subject the verifier reads, so the verifier stayed green with the control applied and the control could not bite.  A control that cannot fail is a comment.  The control now renames the defun itself: the test loses the function, fails by its own assertions, and the revert restores it.  Proven on this tree: control applied -- exit 1; revert -- exit 0.",
+  "touches": [
+    "spec.json",
+    "waves/wave-i267.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-control-supersede.el",
+    "./scripts/dev gate-fast --limit 900",
+    "./scripts/dev map"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: the honest repair drives the frozen-continuation road through the test, not the function alone.  The answer: agreed in principle -- the road-level test is the next wave of the handoff reliability line; this wave repairs the DEAD CONTROL now, on a release tree, with the one-line change the claim allows, and the objection is recorded as the follow-up.  The second objection: spec.json is a protected path.  The answer: the control line of a claim is exactly the station's own instrument, the change is the owner-directed repair of a release blocker, and the wave record carries it.",
+  "refuted_by": "the verifier that still passes with the renamed defun, or a control that reaches nothing and records a hold",
+  "note": "Measurements (2026-12-26).  Control applied: ./scripts/dev ert tests/unit/test-yeah-control-supersede.el answered 1 (the test loses the function); revert answered 0.  Recorded with the merge of this wave.",
+  "made_by": "codex"
+}

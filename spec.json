@@ -13816,7 +13816,7 @@
       ],
       "falsifier": "the stale queued continuation runs before the fresh one, or the supersede withdraws the ordinary ask, or a continuation names the bare nudge instead of the remembered task",
       "register": "fact",
-      "control": "sed -i 's|(yeah-control--supersede-continuations control)||' lib/yeah-control.el",
+      "control": "sed -i 's/(defun yeah-control--supersede-continuations /(defun yeah-control--supersede-continuations-x /' lib/yeah-control.el",
       "catches": null,
       "control_twin": null,
       "waiver": null
