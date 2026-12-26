@@ -2031,10 +2031,14 @@ details.fold-group[open] > summary { margin-bottom: 1.1rem; }
 }
 
 .dl-button {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 1.2rem;
-  width: 100%;
+  /* A button, not a banner: the width is the width of its content,
+   * so the text sits in the button instead of stretching the button
+   * across the whole frame. */
+  width: fit-content;
+  max-width: 100%;
   box-sizing: border-box;
   margin: 1.5rem 0 0.6rem;
   padding: 1.05rem 1.5rem;
