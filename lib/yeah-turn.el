@@ -1760,6 +1760,20 @@ output does not stand in the way of the end."
                (yeah-turn-max-output turn)
              (yeah-turn--work-budget turn)))))
 
+(defun yeah-turn--settlement-spent-p (turn)
+  "Return non-nil when the settlement of the handoff applies to TURN.
+Two roads tell the model that the budget of the output is spent: the
+refusal of a batch on the line of the work, and the warning that rides
+the results at the same line.  Both set
+`yeah-turn-output-warning-given', and the handoff that follows
+settles -- the scan of the paths stands down, an oversized next step
+is compacted into a file -- instead of spending the nudges of a run
+that cannot fix anything (the live run of 2026-12-26 14:48 paid three
+path refusals at 26283 of 32768 tokens because the settlement counted
+only the full budget)."
+  (or (yeah-turn-output-warning-given turn)
+      (yeah-turn--output-budget-spent-p turn nil)))
+
 (defun yeah-turn--output-warning-p (turn)
   "Return non-nil when TURN should warn the model of its output budget.
 The share of the budget the warning names is
@@ -3589,7 +3603,7 @@ CALLS is that batch, and the turn continues when the tools have settled."
           (yeah-run-context--facts (yeah-turn--facts turn))
           (yeah-turn--handoff-fail-dyn (yeah-turn-handoff-fail-count turn))
           (yeah-turn--output-budget-spent-dyn
-           (yeah-turn--output-budget-spent-p turn calls))
+           (yeah-turn--settlement-spent-p turn))
           (yeah-turn--handoff-last-args-dyn
            (yeah-turn-handoff-last-args turn)))
        (yeah-todo-with-run (yeah-turn-session turn) (yeah-turn-id turn)
