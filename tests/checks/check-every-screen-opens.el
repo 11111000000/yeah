@@ -745,6 +745,17 @@ is an error, never a request."
                                     yeah-walk--journal-buffer t)))
                          (yeah-walk--fail "the buried journal is still shown"))))
     (:command yeah-journal-cancel-command :in journal :expect :returns)
+    (:command yeah-journal-copy-at-point :in journal
+              :pre (lambda ()
+                     (with-current-buffer yeah-walk--journal-buffer
+                       (goto-char (point-min))
+                       (search-forward "hello")))
+              :expect :returns
+              :check (lambda ()
+                       (unless (and kill-ring
+                                    (equal "hello" (car kill-ring)))
+                         (yeah-walk--fail
+                          "the words of the block did not reach the kill ring"))))
     (:command yeah-journal-diff :in journal :expect :refuses
               :regex "not available")
     (:command yeah-journal-export :in journal :expect :returns

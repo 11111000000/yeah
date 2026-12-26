@@ -423,6 +423,27 @@ What is genuinely open today, each with its evidence:
     its messages and not its tools: the page shows the tools of a step as
     the gap between two answers and says so.
 
+20. **The walk of the screens never walks its service.**  The claim
+    `every-screen-opens` carries ten service cases, and on every fresh
+    run each of them answers blocked: `yeah-walk--sockets-p` probes its
+    socket inside the runtime directory of the walk before the walk
+    makes that directory, so the probe answers `file-missing` and reads
+    it as an Emacs that may not open a socket (measured 2026-12-26: the
+    probe before the directory answers `file-missing`, after it
+    `(listen connect stop)`).  With the directory made first the ten
+    cases run for the first time and nine fail -- `yeah`, `yeah-ask`,
+    `yeah-service` and the six cases of the service view: the service
+    never listens on the socket of the walk (`yeah-client-connect: no
+    service on …/runtime/yeah/yeah-service-default.sock`), while the
+    same start in a plain Emacs connects in 0.4 s.  The order of the
+    probe was put back on the branch of waves i260–i263, so the claim
+    stays unknown there and that merge is not stopped by a red that is
+    not its own; the repair -- the directory first, and then whatever
+    the nine cases name -- is a wave of its own.  Commands:
+    `./scripts/dev check tests/checks/check-every-screen-opens.el` on
+    the tree of waves i260–i263 (77 passed, 0 failed, 10 blocked, exit
+    3) and with the directory made first (78 passed, 9 failed, exit 1).
+
 ### 17.2 The decisions of the owner
 
 None of these may be decided by an agent.  Each of them is recorded with
