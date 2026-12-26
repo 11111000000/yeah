@@ -403,6 +403,133 @@ star the person typed carries no tag."
     (should (equal 2 (get-text-property 0 'yeah-journal-heading call)))
     (should-not (get-text-property 0 'yeah-journal-heading bullet))))
 
+;;;; The addresses of a conversation (wave i261)
+
+(defmacro yeah-journal-test--with-links (opened view &rest body)
+  "Run BODY in a journal of VIEW; `browse-url' records into OPENED."
+  (declare (indent 2))
+  `(let* ((,opened nil)
+          (journal (yeah-journal-open (yeah-journal-test--driver)
+                                      ,view "*Yeah links*"))
+          (inhibit-message t))
+     (cl-letf (((symbol-function 'browse-url)
+                (lambda (url &rest _)
+                  (push url ,opened))))
+       (unwind-protect
+           (with-current-buffer (yeah-journal-buffer journal)
+             ,@body)
+         (yeah-journal-close journal)))))
+
+(defun yeah-journal-test--open-at (address)
+  "Put point on ADDRESS in the current journal and push its button."
+  (goto-char (point-min))
+  (search-forward address)
+  (push-button (1- (point))))
+
+(ert-deftest yeah-journal-address-drops-what-closes-the-sentence ()
+  "The punctuation that closes a sentence ends an address; a closing
+parenthesis stays while the address opened one; a scheme without a
+host is no address."
+  (dolist (case '(("https://example.org/x)." . "https://example.org/x")
+                 ("https://example.org/a," . "https://example.org/a")
+                 ("https://example.org/p\'." . "https://example.org/p")
+                 ("https://example.org/d?q=1&e=2." . "https://example.org/d?q=1&e=2")
+                 ("https://en.wikipedia.org/wiki/Foo_(bar)" . "https://en.wikipedia.org/wiki/Foo_(bar)")
+                 ("https://en.wikipedia.org/wiki/Foo_(bar)." . "https://en.wikipedia.org/wiki/Foo_(bar)")
+                 ("https://example.org" . "https://example.org")))
+    (should (equal (cdr case) (yeah-journal--address (car case)))))
+  (dolist (none '("https://." "https://" "https://,)"))
+    (should-not (yeah-journal--address none))))
+
+(ert-deftest yeah-journal-an-address-of-the-conversation-opens ()
+  "RET on an address of a message opens it with `browse-url'.  The
+address wears the face of a button and lays the road of the click."
+  (let (opened)
+    (yeah-journal-test--with-links opened
+        (yeah-ui-view (list (list :type "user-message" :id 1
+                                  :payload "read https://example.org/doc")))
+      (should (equal (list "https://example.org/doc")
+                     (progn (yeah-journal-test--open-at "https://example.org/doc")
+                            opened)))
+      (goto-char (point-min))
+      (search-forward "https://example.org/doc")
+      (should (button-at (1- (point))))
+      (should (memq 'yeah-faces-button
+                    (ensure-list (get-text-property (1- (point)) 'face))))
+      (should (get-text-property (1- (point)) 'follow-link)))))
+
+(ert-deftest yeah-journal-the-punctuation-after-an-address-stays-plain ()
+  "An address ends where the sentence closes: the bracket and the
+dot that follow it are words, not roads.  A parenthesis the address
+opened is part of it."
+  (let (opened)
+    (yeah-journal-test--with-links opened
+        (yeah-ui-view (list (list :type "user-message" :id 1 :payload "links?")
+                            (list :type "assistant-message" :id 2
+                                  :payload "see https://example.org/x). and https://en.wikipedia.org/wiki/Foo_(bar) now.")))
+      (goto-char (point-min))
+      (search-forward "https://example.org/x")
+      (should-not (button-at (point)))
+      (should (equal "https://example.org/x"
+                     (progn (push-button (1- (point))) (car opened))))
+      (goto-char (point-min))
+      (search-forward "wiki/Foo_(bar)")
+      (let ((button (button-at (1- (point)))))
+        (should button)
+        (should (equal "https://en.wikipedia.org/wiki/Foo_(bar)"
+                       (buffer-substring-no-properties
+                        (button-start button) (button-end button))))))))
+
+(ert-deftest yeah-journal-the-addresses-follow-the-answer ()
+  "An answer that changes is drawn again: the address it dropped is
+gone with its button, and the address it gained opens."
+  (let (opened)
+    (yeah-journal-test--with-links opened
+        (yeah-ui-view (list (list :type "user-message" :id 1 :payload "links?")
+                            (list :type "assistant-message" :id 2
+                                  :payload "old https://example.org/first")))
+      (yeah-journal-update
+       journal
+       (yeah-ui-view (list (list :type "user-message" :id 1 :payload "links?")
+                           (list :type "assistant-message" :id 2
+                                 :payload "new https://example.org/second"))))
+      (yeah-journal--flush-pending journal)
+      (should-not (string-match-p "example.org/first" (buffer-string)))
+      (should (equal (list "https://example.org/second")
+                     (progn (yeah-journal-test--open-at "https://example.org/second")
+                            opened))))))
+
+(ert-deftest yeah-journal-the-journal-view-keeps-addresses-as-text ()
+  "The journal view is the audit of what was recorded: an address
+there is a word and opens nothing.  The chat view draws the button
+again when the person returns to it."
+  (let (opened)
+    (yeah-journal-test--with-links opened
+        (yeah-ui-view (list (list :type "assistant-message" :id 1
+                                  :payload "see https://example.org/doc")))
+      (yeah-journal-toggle-view)
+      (goto-char (point-min))
+      (search-forward "https://example.org/doc")
+      (should-not (button-at (1- (point))))
+      (should-not (button-at (point)))
+      (yeah-journal-toggle-view)
+      (yeah-journal-test--open-at "https://example.org/doc")
+      (should (equal (list "https://example.org/doc") opened)))))
+
+(ert-deftest yeah-journal-links-off-draws-no-button ()
+  "A person who wants no road in the conversation sets
+`yeah-journal-links' to nil: the words stay and nothing opens."
+  (let ((yeah-journal-links nil)
+        opened)
+    (yeah-journal-test--with-links opened
+        (yeah-ui-view (list (list :type "assistant-message" :id 1
+                                  :payload "see https://example.org/doc")))
+      (goto-char (point-min))
+      (search-forward "https://example.org/doc")
+      (should (string-match-p "https://example.org/doc" (buffer-string)))
+      (should-not (button-at (1- (point))))
+      (should-not opened))))
+
 (provide 'test-yeah-journal)
 
 (ert-deftest yeah-journal-display-result-elides-past-its-bound ()

@@ -63,6 +63,16 @@ The journal view stays raw: it is the audit of what was recorded."
   :type 'boolean
   :group 'yeah-journal)
 
+(defcustom yeah-journal-links t
+  "Make the web addresses of a conversation open in a browser.
+In the chat view an address in the words of the person or of Yeah is
+a button: RET on it, or a click on one, opens it with `browse-url'.
+The journal view keeps the audit as it was recorded and draws no
+button.  The address wears the face of a Yeah button, so a thing that
+opens looks like it opens."
+  :type 'boolean
+  :group 'yeah-journal)
+
 (defcustom yeah-journal-tool-result-max-chars 65536
   "Maximum characters of one tool result the journal block displays.
 A result past the bound is shown as its head and its tail with a note
@@ -653,10 +663,55 @@ heading itself stays visible, and a message body is never touched."
         ;; step past the heading so the search cannot rematch it
         (goto-char (line-end-position))))))
 
-(defun yeah-journal--replace-block (journal id text &optional fontify fold)
+(defconst yeah-journal--url-regexp
+  "\\(https?://[^[:space:]<>\"[:cntrl:]]+\\)"
+  "The shape of a web address in the words of a conversation.
+The address runs to the next space, angle bracket, quote or control
+character; the punctuation that closes a sentence is cut from it by
+`yeah-journal--address'.")
+
+(defun yeah-journal--address (candidate)
+  "Return the address inside CANDIDATE, or nil when none is left.
+CANDIDATE is what the shape of an address matched.  The punctuation
+that closes a sentence ends the address instead of joining it: a
+dot, a comma, a quote.  A closing parenthesis leaves too when the
+address opened none.  Nil when nothing but the scheme is left: a
+scheme without a host opens nothing."
+  (let ((address (replace-regexp-in-string
+                  "[.,;:!?\"'’”]+\\'" "" candidate)))
+    (while (and (string-suffix-p ")" address)
+                (> (cl-count ?\) address) (cl-count ?\( address)))
+      (setq address (substring address 0 (1- (length address)))))
+    (when (string-match-p "\\`https?://[[:alnum:]\[]" address) address)))
+
+(defun yeah-journal--buttonize-links (start end)
+  "Make the web addresses between START and END buttons.
+RET on an address, or a click on one, opens it with `browse-url'.
+The address wears the face of a Yeah button and the words stay what
+they were; the punctuation that closes a sentence is not part of the
+address and stays plain."
+  (save-excursion
+    (goto-char start)
+    (while (re-search-forward yeah-journal--url-regexp end t)
+      (let* ((begin (match-beginning 1))
+             (address (yeah-journal--address
+                       (match-string-no-properties 1))))
+        (when address
+          (let ((finish (+ begin (length address))))
+            (add-face-text-property begin finish 'yeah-faces-button 'append)
+            (make-text-button
+             begin finish
+             'mouse-face 'highlight
+             'help-echo address
+             'follow-link t
+             'action (lambda (_button) (browse-url address)))))
+        (goto-char (match-end 0))))))
+
+(defun yeah-journal--replace-block (journal id text &optional fontify fold buttonize)
   "Replace the block ID in JOURNAL with TEXT.
 FONTIFY runs the optional Markdown fontification over the new text;
-FOLD hides the body of the machinery heading that begins it."
+FOLD hides the body of the machinery heading that begins it;
+BUTTONIZE makes the web addresses of the new text buttons."
   (let ((buffer (yeah-journal-buffer journal)))
     ;; The journal of record is the file on the disk; a display buffer
     ;; the person closed takes no paint and answers no signal (the
@@ -680,6 +735,8 @@ FOLD hides the body of the machinery heading that begins it."
                 ;; The adapter painted last; a heading this journal
                 ;; typed keeps its own height.
                 (yeah-presentation-typography-settle-region start (point)))
+              (when buttonize
+                (yeah-journal--buttonize-links start (point)))
               (when fold
                 (yeah-journal--fold-machinery start (point)))
               (set-marker start-marker start)
@@ -695,10 +752,11 @@ FOLD hides the body of the machinery heading that begins it."
     (yeah-journal--restore-window-state buffer state nil)
     journal))))
 
-(defun yeah-journal--append-block (journal id text &optional fontify fold)
+(defun yeah-journal--append-block (journal id text &optional fontify fold buttonize)
   "Append TEXT as block ID in JOURNAL.
 FONTIFY runs the optional Markdown fontification over the new text;
-FOLD hides the body of the machinery heading that begins it."
+FOLD hides the body of the machinery heading that begins it;
+BUTTONIZE makes the web addresses of the new text buttons."
   (let ((buffer (yeah-journal-buffer journal)))
     (if (not (buffer-live-p buffer))
         journal
@@ -717,6 +775,8 @@ FOLD hides the body of the machinery heading that begins it."
             ;; The adapter painted last; a heading this journal
             ;; typed keeps its own height.
             (yeah-presentation-typography-settle-region start (point)))
+          (when buttonize
+            (yeah-journal--buttonize-links start (point)))
           (when fold
             (yeah-journal--fold-machinery start (point)))
           (let ((start-marker (copy-marker start))
@@ -756,11 +816,18 @@ report of 2026-12-22 04:41)."
                                                  :reasoning :nudge
                                                  :compaction :pruning
                                                  :spawn :child-end
-                                                 :input-withdrawn)))))
+                                                 :input-withdrawn))))
+                         ;; The words of a conversation carry its
+                         ;; addresses; the audit keeps them as text.
+                         (buttonize (and yeah-journal-links
+                                         view-chat
+                                         (memq kind '(:user :assistant)))))
                     (if (and entry (not (equal (car entry) text)))
-                        (yeah-journal--replace-block journal id text fontify fold)
+                        (yeah-journal--replace-block
+                         journal id text fontify fold buttonize)
                       (unless entry
-                        (yeah-journal--append-block journal id text fontify fold))))))
+                        (yeah-journal--append-block
+                         journal id text fontify fold buttonize))))))
       (cl-loop for block in blocks
                for index from 0
                do (apply-block block index)))
