@@ -33,6 +33,7 @@
 ;;; Code:
 
 (require 'cl-lib)
+(require 'yeah-child)
 (require 'yeah-perm)
 (require 'yeah-product)
 (require 'yeah-run)
@@ -252,7 +253,8 @@ the environment of a person is not something a placement may change."
   (list (or (and (getenv "EMACS") (file-executable-p (getenv "EMACS"))
                   (getenv "EMACS"))
              (executable-find "emacs")
-             (expand-file-name "~/.nix-profile/bin/emacs"))
+             (expand-file-name "~/.nix-profile/bin/emacs")
+             (yeah-child-program))
         "-Q" "--batch"
         "-L" (file-name-directory (or (locate-library "yeah-placement")
                                        "yeah-placement.el"))
@@ -277,15 +279,17 @@ names an Elisp file the child loads before the run."
          (process nil))
     (with-current-buffer buffer
       (setq process
-            (make-process
-             :name (format "yeah-%s" name)
-             :buffer buffer
-             :command (yeah-placement-child-command
-                       placement prompt root allow scenario)
-             :connection-type 'pipe
-             :noquery t
-             :filter (lambda (_process chunk)
-                       (with-current-buffer buffer (insert chunk))))))
+            (yeah-child-with-environment
+             (lambda ()
+               (make-process
+                :name (format "yeah-%s" name)
+                :buffer buffer
+                :command (yeah-placement-child-command
+                          placement prompt root allow scenario)
+                :connection-type 'pipe
+                :noquery t
+                :filter (lambda (_process chunk)
+                          (with-current-buffer buffer (insert chunk))))))))
     process))
 
 (cl-defun yeah-placement-service-start (prompt &key root allow scenario)

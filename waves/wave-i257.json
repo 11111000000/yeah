@@ -1,0 +1,32 @@
+{
+ "id": "i257",
+ "title": "one launcher of the child Emacsen: every road that starts a child takes the program and the environment from one place, and a job answers its bare number",
+ "intent": "The road to the child Emacs on the phone was never built: the run of 2026-12-26 14:43 sent the child to the launcher of the package without the class path of the installed package and the launcher died on «getPackageInfo returned NULL» before Emacs started, and no road carried the class path because no road knew it -- the evaluation in a child resolved the program alone, the service and the child of a placement resolved theirs.  The wave adds lib/yeah-child.el: one launcher that answers the program of the child (the binary that carries this kernel; on the port of Android the launcher of the package) and the environment the child needs (EMACS_CLASS_PATH, derived from base.apk beside the launcher's lib, not configured), and a with-environment road that binds it for the start.  The three roads ride it: the evaluation in a child, the service, the child of a placement (whose program resolution gains the launcher as its last road -- on the desktop nothing changes, the desktop answers come first).  The same run of the phone called job-read with «15» four times and read «the job is gone» four times about a job that was there -- the tools of a job accept the bare number now, and the refusal for a missing id still refuses.",
+ "touches": [
+  "lib/yeah-child.el",
+  "lib/yeah-eval-child.el",
+  "lib/yeah-service.el",
+  "lib/yeah-placement.el",
+  "lib/yeah-process.el",
+  "tests/unit/test-yeah-child-launcher.el",
+  "tests/unit/test-yeah-job-bare-id.el",
+  "spec.json",
+  "waves/wave-i257.json"
+ ],
+ "checks": [
+  "./scripts/dev ert tests/unit/test-yeah-child-launcher.el",
+  "./scripts/dev ert tests/unit/test-yeah-job-bare-id.el",
+  "./scripts/dev gate-fast",
+  "./scripts/dev map"
+ ],
+ "claims": [
+  "every-child-rides-one-launcher",
+  "a-job-id-answers-its-bare-number"
+ ],
+ "commitment": [],
+ "objection": "The first objection: one launcher changes the road of the service on the desktop, where the service prefers the emacs of the PATH over the binary that runs this Emacs.  The answer: the defcustom of the service stays first, the launcher is the road the defcustom already falls to on Android, and the desktop answers nil from the environment -- the behaviour of the desktop is unchanged, and the unit test of the environment pins the nil.  The second objection: the bare number widens the surface of the job ids -- two ids for one job.  The answer: the bare number is what the answers of the tools print, the reader that calls it is not wrong about the job, the full id keeps working, and the refusal for a missing id still refuses by name.  The third objection: the class path is derived from base.apk beside the launcher's lib, and a packaging that moves the apk breaks it silently.  The answer: the derivation fails soft -- no base.apk, no environment string, and the child then fails at the launcher by its own name, which is the honest failure the platform gave before the wave.",
+ "refuted_by": "a road that starts a child Emacs without the launcher's environment on the packaged layout, an environment that names a class path where no base.apk sits beside the launcher, a job-read or job-status with the bare number of a live job that answers «the job is gone», or a refusal for a missing id that no longer names its cause",
+ "made_by": "codex",
+ "allocated_by": "wave-next",
+ "note": "Measurements (2026-12-26, worktree feat/child-launcher): the two unit files answer 5 tests, 5 passed (parens: 101 files, 0 unbalanced).  The negative controls were shown to bite before the positive runs: the class path removed from the launcher's answer fails the environment test, and the bare-number fallback removed from the lookup fails the bare-id test; both files were restored after the demonstration.  The live proof of the child road on the phone (CHILD-OK with the renamed package of yeah-mobile, merge 1abccc04 there) rides the A1 test of the phone."
+}

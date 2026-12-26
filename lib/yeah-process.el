@@ -524,6 +524,13 @@ optional IDLE seconds without output.  Return the job ID immediately."
     (signal 'user-error
             (list (format "yeah-process-%s: id must be a string" operation))))
   (or (gethash id yeah-process--jobs)
+      ;; The answers of the tools name ids like job-15, and a reader
+      ;; that calls with the bare number is not wrong about the job:
+      ;; accept it before the job is declared gone (the run of
+      ;; 2026-12-26 14:44 read «15» four times and four times read
+      ;; «the job is gone» about a job that was there).
+      (and (string-match-p "\\`[0-9]+\\'" id)
+           (gethash (concat "job-" id) yeah-process--jobs))
       (signal 'user-error
               (list (format "yeah-process-%s: the job %s is gone -- a job id is only good in the run that started it, and the oldest settled jobs are forgotten (%d stay); the output of a job is in the journal of its run, and the ids of the jobs of this run are in the answers of the tools that started them"
                           operation id yeah-process--kept-settled)))))

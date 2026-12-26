@@ -48,6 +48,7 @@
 
 (require 'cl-lib)
 (require 'yeah-process)
+(require 'yeah-child)
 
 (defconst yeah-eval-child--argument-limit 120000
   "The longest argument, in bytes, the child is started with.
@@ -114,9 +115,11 @@ locale is."
         ,yeah-eval-child--reader))))
 
 (defun yeah-eval-child--binary ()
-  "Return the Emacs binary to run as the child."
+  "Return the Emacs binary to run as the child.
+The program is the launcher's answer; an explicit
+`yeah-eval-child-emacs' still wins."
   (or yeah-eval-child-emacs
-      (expand-file-name invocation-name invocation-directory)))
+      (yeah-child-program)))
 
 (defun yeah-eval-child (args done)
   "Evaluate CODE in a child Emacs; DONE receives the result of its job.
@@ -140,13 +143,15 @@ handle, like a command of the shell.  Return the job ID at once."
                      "yeah-eval-child: the code is too long for the command line of the child (%d bytes, at most %d): write it to a file and load the file in the child"
                      (string-bytes argument)
                      yeah-eval-child--argument-limit))))
-    (yeah-process--run
-     done
-     (list (yeah-eval-child--binary) "-Q" "--batch" "--eval" argument)
-     :tool "eval-child"
-     :command code
-     :directory default-directory
-     :timeout yeah-eval-child-timeout)))
+    (yeah-child-with-environment
+     (lambda ()
+       (yeah-process--run
+        done
+        (list (yeah-eval-child--binary) "-Q" "--batch" "--eval" argument)
+        :tool "eval-child"
+        :command code
+        :directory default-directory
+        :timeout yeah-eval-child-timeout)))))
 
 (defun yeah-eval-child-tools ()
   "Return the specification of the evaluation in a child Emacs."
