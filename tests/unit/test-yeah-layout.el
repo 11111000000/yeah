@@ -7,8 +7,25 @@
 ;;; Code:
 
 (require 'ert)
+(require 'cl-lib)
 (require 'yeah-compose)
+(require 'yeah-journal)
 (require 'yeah-layout)
+(require 'yeah-presentation)
+(require 'yeah-ui)
+
+(defun yeah-layout-test--driver ()
+  "Return a journal DRIVER answering nothing."
+  (list :ask (lambda (&rest _) t)
+        :steer (lambda (&rest _) t)
+        :cancel (lambda (&rest _) t)
+        :capabilities '(:ask :steer :cancel)))
+
+(defun yeah-layout-test--view ()
+  "Return a small journal VIEW with one exchange."
+  (yeah-ui-view
+   (list (list :type "user-message" :id 1 :payload "hi")
+         (list :type "assistant-message" :id 2 :payload "done"))))
 
 (defun yeah-layout-test--reset-frame ()
   "Delete every side window and leave one plain window."
@@ -122,3 +139,117 @@ changes, so the centering cannot oscillate."
             (should (= (window-total-width (selected-window))
                        (window-body-width (selected-window)))))
         (set-frame-width (selected-frame) width)))))
+
+
+(defmacro yeah-layout-test--on-graphic (&rest body)
+  "Run BODY on a graphic display with a live fake frame."
+  (declare (indent 0))
+  `(let ((yeah-layout-test--params nil)
+         (yeah-layout-test--mode-calls nil)
+         (window-divider-mode nil))
+     (cl-letf (((symbol-function 'display-graphic-p)
+                (lambda (&optional _frame) t))
+               ((symbol-function 'frame-live-p)
+                (lambda (_frame) t))
+               ((symbol-function 'frame-parameter)
+                (lambda (_frame prop &optional _default)
+                  (cdr (assq prop yeah-layout-test--params))))
+               ((symbol-function 'set-frame-parameter)
+                (lambda (_frame prop value)
+                  (setq yeah-layout-test--params
+                        (cons (cons prop value)
+                              (assq-delete-all prop
+                                               yeah-layout-test--params)))))
+               ((symbol-function 'window-divider-mode)
+                (lambda (&optional arg)
+                  (push 'mode-called yeah-layout-test--mode-calls)
+                  (setq window-divider-mode (not (eq arg -1))))))
+       ,@body)))
+
+(ert-deftest yeah-layout-thin-dividers-set-one-pixel-and-remember ()
+  "The switch on draws one-pixel dividers, turns the mode on for the
+lines to draw, and remembers what the frame carried before the lines."
+  (yeah-layout-test--on-graphic
+    (yeah-layout-thin-dividers (selected-frame))
+    (should (equal (frame-parameter (selected-frame) 'right-divider-width) 1))
+    (should (equal (frame-parameter (selected-frame) 'bottom-divider-width) 1))
+    (should window-divider-mode)
+    (should (equal (frame-parameter (selected-frame) 'yeah-layout--thin)
+                   '(nil nil nil)))))
+
+(ert-deftest yeah-layout-thin-dividers-restore-what-carried ()
+  "The switch off puts the dividers of the frame back to what they
+carried before the lines, and the mode with them."
+  (yeah-layout-test--on-graphic
+    (set-frame-parameter (selected-frame) 'right-divider-width 3)
+    (set-frame-parameter (selected-frame) 'bottom-divider-width 5)
+    (setq window-divider-mode t)
+    (yeah-layout-thin-dividers (selected-frame))
+    (should (equal (frame-parameter (selected-frame) 'right-divider-width) 1))
+    (yeah-layout-thin-dividers-reset (selected-frame))
+    (should (equal (frame-parameter (selected-frame) 'right-divider-width) 3))
+    (should (equal (frame-parameter (selected-frame) 'bottom-divider-width) 5))
+    (should window-divider-mode)
+    (should-not (frame-parameter (selected-frame) 'yeah-layout--thin))))
+
+(ert-deftest yeah-layout-journal-with-the-switch-off-types-nothing ()
+  "With the switch off the journal asks for the restore, not for the
+lines: the frame gets back what it carried, and a frame Yeah never
+drew on is left alone."
+  (let ((yeah-presentation-dividers nil))
+    (yeah-layout-test--on-graphic
+      (let ((journal (yeah-journal-open
+                      (yeah-layout-test--driver)
+                      (yeah-layout-test--view)
+                      "*Yeah dividers off*")))
+        (unwind-protect
+            (with-current-buffer (yeah-journal-buffer journal)
+              (yeah-journal-refresh)
+              (should-not (frame-parameter (selected-frame)
+                                           'yeah-layout--thin))
+              (should-not (frame-parameter (selected-frame)
+                                           'right-divider-width)))
+          (yeah-journal-close journal))))))
+
+(ert-deftest yeah-layout-thin-dividers-skip-a-text-terminal ()
+  "A text terminal has no pixels to divide: nothing is set."
+  (let ((yeah-presentation-dividers t))
+    (cl-letf (((symbol-function 'display-graphic-p)
+               (lambda (&optional _frame) nil))
+              ((symbol-function 'frame-live-p)
+               (lambda (_frame) t)))
+      (yeah-layout-thin-dividers (selected-frame))
+      ;; the marker of the pass is the signal: the widths of the frame
+      ;; belong to the person and are never read as a verdict
+      (should-not (frame-parameter (selected-frame) 'yeah-layout--thin)))))
+
+(ert-deftest yeah-layout-journal-applies-dividers-while-the-switch-is-on ()
+  "The journal asks the layout for thin dividers on its frame while the
+switch is on, and asks for the restore while it is off."
+  (let* ((dividers nil)
+         (centers nil)
+         (journal (yeah-journal-open
+                   (yeah-layout-test--driver)
+                   (yeah-layout-test--view)
+                   "*Yeah dividers*")))
+    (unwind-protect
+        (with-current-buffer (yeah-journal-buffer journal)
+          (cl-letf (((symbol-function 'window-live-p)
+                     (lambda (_window) t))
+                    ((symbol-function 'yeah-layout-thin-dividers)
+                     (lambda (frame) (push frame dividers)))
+                    ((symbol-function 'yeah-layout-center)
+                     (lambda (_window _body) (push 'center centers)))
+                    ((symbol-function 'display-graphic-p)
+                     (lambda (&optional _frame) t)))
+            ;; a refresh runs the whole chrome of the journal
+            (yeah-journal-refresh)
+            (should dividers)
+            (let ((yeah-presentation-dividers nil))
+              (setq dividers nil)
+              (yeah-journal-refresh)
+              (should-not dividers)
+              (setq yeah-presentation-dividers t)
+              (yeah-journal-refresh)
+              (should dividers))))
+      (yeah-journal-close journal))))

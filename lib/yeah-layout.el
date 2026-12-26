@@ -198,3 +198,36 @@ the question never replaced it, so there is nothing to restore."
 
 (provide 'yeah-layout)
 ;;; yeah-layout.el ends here
+
+(defun yeah-layout-thin-dividers (frame)
+  "Draw one-pixel window dividers on FRAME and remember what carried.
+Yeah sets the right and the bottom divider of the frame to one pixel
+and turns `window-divider-mode' on for the lines to draw -- thin
+lines between the windows, not a wallpaper.  What the frame carried
+before is kept in the frame parameter `yeah-layout--thin' and put
+back by `yeah-layout-thin-dividers-reset'.  A text terminal has no
+pixels to divide and is left alone."
+  (when (and (display-graphic-p) (frame-live-p frame)
+             (not (frame-parameter frame 'yeah-layout--thin)))
+    (set-frame-parameter
+     frame 'yeah-layout--thin
+     (list (frame-parameter frame 'right-divider-width)
+           (frame-parameter frame 'bottom-divider-width)
+           window-divider-mode))
+    (set-frame-parameter frame 'right-divider-width 1)
+    (set-frame-parameter frame 'bottom-divider-width 1)
+    (unless window-divider-mode (window-divider-mode 1))))
+
+(defun yeah-layout-thin-dividers-reset (frame)
+  "Return FRAME's dividers to what they carried before the thin lines
+of `yeah-layout-thin-dividers'.  Without the marker of that function
+the frame is not ours to restore, and nothing happens."
+  (when (frame-parameter frame 'yeah-layout--thin)
+    (let ((prev (frame-parameter frame 'yeah-layout--thin)))
+      (set-frame-parameter frame 'right-divider-width (nth 0 prev))
+      (set-frame-parameter frame 'bottom-divider-width (nth 1 prev))
+      (when (nth 2 prev)
+        (unless window-divider-mode (window-divider-mode 1)))
+      (when (and (not (nth 2 prev)) window-divider-mode)
+        (window-divider-mode -1))
+      (set-frame-parameter frame 'yeah-layout--thin nil))))

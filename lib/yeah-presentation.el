@@ -110,6 +110,15 @@ another from the left."
   :type 'boolean
   :group 'yeah-presentation)
 
+(defcustom yeah-presentation-dividers t
+  "When Yeah draws thin window dividers on the frames that show a
+journal: one pixel, right and bottom, in the color of the person's
+`window-divider' face.  Set this to nil and Yeah stops touching the
+dividers of the frame -- what Yeah drew stays drawn until the frame
+is restored."
+  :type 'boolean
+  :group 'yeah-presentation)
+
 (defcustom yeah-presentation-machine-marker "▸"
   "Marker drawn for the machinery of a run: tools, approvals, events.
 Deeper outline levels indent the marker one column per level, so the

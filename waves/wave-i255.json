@@ -1,0 +1,30 @@
+{
+  "id": "wave-i255",
+  "title": "thin one-pixel window dividers on the frames that show a journal",
+  "intent": "The person asked for thin lines between the windows; by default Emacs draws nothing between side-by-side windows, and a mode line is the only edge a journal has.  The layout module draws one-pixel dividers, right and bottom, on the frames that show a journal while `yeah-presentation-dividers' holds -- thin lines in the color of the person's `window-divider' face, not a wallpaper.  What the frame carried before the lines is remembered in the frame parameter `yeah-layout--thin' and put back by `yeah-layout-thin-dividers-reset': the widths, and `window-divider-mode' with them.  A text terminal has no pixels to divide and is left alone; the switch off restores what the frame carried, and a frame Yeah never drew on is not ours to restore.  Frame chrome only: other frames and the person's own configuration are not read or written.",
+  "touches": [
+    "lib/yeah-layout.el",
+    "lib/yeah-presentation.el",
+    "lib/yeah-journal.el",
+    "tests/unit/test-yeah-layout.el",
+    "docs/UI-VIEWS.md",
+    "waves/wave-i255.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-layout.el",
+    "./scripts/dev ert tests/unit/test-yeah-journal.el tests/unit/test-yeah-presentation.el tests/unit/test-yeah-mode-line.el tests/unit/test-yeah-presentation-typography.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev parens",
+    "tests/pixel/check-interface-is-seen.sh",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/pr-contract main HEAD",
+    "./scripts/dev gate-fast --limit 900",
+    "./scripts/dev map"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: a global minor mode is a global hook in disguise.  The answer: the person asked for the lines; the switch yields the widths and the mode with them, and a frame Yeah never drew on is not ours to restore -- the unit suite walks both roads.  The second objection: one pixel is invisible.  The answer: one pixel is the line the person asked for -- тонкая линия, and the color is the person's `window-divider' face; if it reads as air on their theme, the face is theirs to tune, and the widths stay one pixel.  The third objection: the layout module keeps state.  The answer: the state is the frame's own parameter `yeah-layout--thin' -- the window configuration of the frame is the state, as this module's Commentary says.",
+  "refuted_by": "a frame keeps the one-pixel widths after the switch is off, or a text terminal gains divider parameters, or the margins and the dividers fight over the same hook, or the switch on changes nothing on a graphic frame",
+  "note": "Measurements (2026-12-26).  The layout unit suite: 12 of 12 (5 divider tests added to the existing suite).  `scripts/dev byte-compile-all': exit 0, clean.  `scripts/dev parens': 97 files, 0 unbalanced.  The pixel check: the TTY of the pixel run draws no dividers -- the pictures ride the same 732-colour and pixel-difference assertions, which is the TTY branch of the policy working.  The full unit suite, the gate and the map are recorded in the merge note of this wave.",
+  "made_by": "codex"
+}
