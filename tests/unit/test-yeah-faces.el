@@ -404,3 +404,54 @@ session list and the sidebar."
 
 (provide 'test-yeah-faces)
 ;;; test-yeah-faces.el ends here
+
+
+(ert-deftest yeah-faces-install-icons-copies-the-bundled-font ()
+  "The installer copies the bundled decoration font into the person's
+fonts directory and refreshes the cache of that directory; a second
+call just refreshes the copy."
+  (let* ((fixture (make-temp-file "yeah-faces-installer" t))
+         (calls nil)
+         (yeah-faces-icon-font "SymbolsNerdFontMono-Regular.ttf")
+         (yeah-faces-icon-font-dir (expand-file-name "target" fixture)))
+    (unwind-protect
+        (cl-letf* (((symbol-function 'locate-library)
+                    (lambda (_lib &optional _x _y _z)
+                      (expand-file-name "lib/yeah-faces.el" fixture)))
+                   ((symbol-function 'call-process)
+                    (lambda (&rest args) (push args calls) 0)))
+          (make-directory (expand-file-name "lib" fixture) t)
+          (make-directory (expand-file-name "fonts" fixture) t)
+          (with-temp-file (expand-file-name
+                           "fonts/SymbolsNerdFontMono-Regular.ttf" fixture)
+            (insert "font-bytes"))
+          (yeah-faces-install-icons)
+          (should (file-exists-p
+                   (expand-file-name "SymbolsNerdFontMono-Regular.ttf"
+                                     yeah-faces-icon-font-dir)))
+          (should calls))
+      (delete-directory fixture 'recursive))))
+
+(ert-deftest yeah-faces-install-icons-names-a-missing-font ()
+  "A missing bundled font is an honest user-error naming the path, not
+a silent nothing."
+  (let* ((fixture (make-temp-file "yeah-faces-installer" t))
+         (yeah-faces-icon-font "absent.ttf")
+         (yeah-faces-icon-font-dir (expand-file-name "target" fixture))
+         (errors nil))
+    (unwind-protect
+        (cl-letf* (((symbol-function 'locate-library)
+                    (lambda (_lib &optional _x _y _z)
+                      (expand-file-name "lib/yeah-faces.el" fixture)))
+                   ((symbol-function 'call-process)
+                    (lambda (&rest args) (push args calls) 0))
+                   ((symbol-function 'message)
+                    (lambda (_fmt &rest _a) (push 'messaged calls))))
+          (condition-case err
+              (yeah-faces-install-icons)
+              (user-error (setq errors (error-message-string err))))
+          (should errors)
+          (should (string-match-p "absent" errors))
+          (should-not (file-exists-p
+                       (expand-file-name "target" fixture))))
+      (delete-directory fixture 'recursive))))

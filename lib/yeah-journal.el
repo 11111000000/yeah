@@ -1217,7 +1217,12 @@ narrow window read the text edge to edge."
     (if (and yeah-presentation-margins (display-graphic-p))
         (yeah-layout-center (selected-window)
                             yeah-presentation-body-width)
-      (set-window-margins (selected-window) 0 0))))
+      (set-window-margins (selected-window) 0 0))
+    ;; Thin lines between the windows while the switch is on; off puts
+    ;; the dividers of the frame back to what they carried.
+    (if yeah-presentation-dividers
+        (yeah-layout-thin-dividers (window-frame (selected-window)))
+      (yeah-layout-thin-dividers-reset (window-frame (selected-window))))))
 
 (define-derived-mode yeah-journal-mode special-mode "Yeah"
   "A read-only journal of one Yeah session."
