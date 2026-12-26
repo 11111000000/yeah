@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Yeah Mobile — Emacs 31.1 for Android</title>
-    <meta name="description" content="Yeah Mobile: GNU Emacs 31.1 for Android with the Yeah agent, TLS and text shaping in one signed APK. Download v0.61, install steps and the build journal.">
+    <meta name="description" content="Yeah Mobile: GNU Emacs 31.1 for Android with the Yeah agent, TLS and text shaping in one signed APK. Download v0.62, install steps and the build journal.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#d9d9d9">
 <meta property="og:type" content="website">
@@ -140,7 +140,7 @@
       <span class="header-line__left">
         <span class="header-line__item">Yeah Mobile</span>
         <span class="header-line__sep" aria-hidden="true">·</span>
-        <span class="header-line__item">v0.61</span>
+        <span class="header-line__item">v0.62</span>
       </span>
       <span class="header-line__right">
         <span class="header-line__item">arm64 · org.yeah.mobile</span>
@@ -164,20 +164,20 @@
             <img class="mobile-hero__icon" src="icon.png?v=2" alt="The Yeah Mobile application icon: the white Y mark over the brand purple.">
             <div>
               <h1 id="mobile-title" class="headline">Yeah Mobile</h1>
-              <p class="mobile-hero__sub">GNU Emacs 31.1 for Android · v0.61 · arm64</p>
+              <p class="mobile-hero__sub">GNU Emacs 31.1 for Android · v0.62 · arm64</p>
             </div>
           </div>
 
-          <a class="dl-button" href="https://github.com/11111000000/yeah-mobile/releases/download/v0.61/yeah-mobile-v0.61-arm64.apk">
+          <a class="dl-button" href="https://github.com/11111000000/yeah-mobile/releases/download/v0.62/yeah-mobile-v0.62-arm64.apk">
             <img class="dl-button__icon" src="icon.png?v=2" alt="">
             <span class="dl-button__text">
               <span class="dl-button__title">Download for Android</span>
-              <span class="dl-button__meta">v0.61 · arm64 · 63.3 MB · signed APK</span>
+              <span class="dl-button__meta">v0.62 · arm64 · 83.1 MB · signed APK</span>
             </span>
             <span class="dl-button__mx" aria-hidden="true">M-x yeah-download</span>
           </a>
 
-          <p class="mobile-sha">sha256 <code>58c13a84599edc67b9246f53d2333f1189cbac1fc391ffd6b2eef1e5d7626227</code></p>
+          <p class="mobile-sha">sha256 <code>80f4b6369e362e3c8fd0c07fd62ce0e25394fd79e52975a689c9b163d719a728</code></p>
 
           <p class="lead lead--wide">
             A private distribution for Android, in three layers: a Unix
@@ -215,6 +215,15 @@
         <div class="window__body">
           <p class="comment">;; The journal of builds: what changed and why.</p>
           <h2 id="changelog-title" class="headline">The journal of builds</h2>
+
+          <p class="paper__meta"><strong>v0.62</strong> — 2026-12-26</p>
+          <ul>
+            <li>The tools of the phone speak the network: `ssh`, `scp` and `ssh-keygen` are built for the phone — until now they were x86-64 binaries the phone could not run — `curl` carries its libcurl inside with the CA bundle of the payload, and git ships its https remote, so `git clone` over https works on the phone. The release build had never rebuilt them: three of its guards skipped a tool that already existed, openssh needed seven answers about bionic before it compiled for the phone, and the static curl was neither read where the build puts it nor installed for git to read. SSHFP records are not verified on the phone: the lookup behind them rides the internals of a resolver bionic does not expose.</li>
+            <li>The release carries its sources as a clone: `files/src/yeah-mobile` on the phone is a shallow checkout with origin on the public repository, and `git pull` there plus a restart updates the agent.</li>
+            <li>The tool bar is one purple stage again: white glyphs on the brand stage, no pill under the icon — the verdict of the owner with the screenshot; the pills of v0.61 were a change nobody wanted.</li>
+            <li>The agent inside carries kernel v0.18.0. The permissions of the person are a thing they can see: the approval question asks one line and unfolds the paperwork behind `d', the ledger of the standing grants shows every allow rule and takes one back by a tap, and the answer `a' for a tool covers its next call — the key of a grant is the thing the action acts on, not the text of the command, which is why the phone kept asking again. Emacs Lisp runs in the living Emacs behind one explicit grant and in a child Emacs that is always there; the prose of a message reads as prose; three screens that did not open — the composer's add file, the shell, the trash restore — open now, the composer's two repairs carried into the phone's own composer.</li>
+            <li>Installs as a regular update over v0.61 — the key and the sessions stay.</li>
+          </ul>
 
           <p class="paper__meta"><strong>v0.61</strong> — 2026-12-24</p>
           <ul>
