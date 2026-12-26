@@ -213,7 +213,7 @@ reduced-motion users get a static cursor.
 
 ## The page of the benchmark
 
-`benchmark/index.html` is six windows of the frame, and every number in
+`benchmark/index.html` is seven windows of the frame, and every number in
 them is read from `benchmark/data/` by `benchmark/bench.js`: the
 scoreboard (the latest comparison, the history of the runs, two dials, a
 card per run), the race of one run against the clock, every task against

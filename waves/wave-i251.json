@@ -1,0 +1,36 @@
+{
+ "id": "i251",
+ "title": "every picture of the site reads at its size: the column keeps its floor, and the claim of the benchmark page names the window it carries",
+ "intent": "The check that measures every picture of the site against the column of the page answered red on the tree it lived in: placements and emacs-layer carried the words of their connections at the engine's default of 16 px against the 19 px of their blocks, and the whole pictures stood 2060 and 2094 px wide against a column of 1192 px -- the words read at 9.1-9.3 px, under the floor of 12, and core-layers stood at 11.3. The wave raises the type of the connections to the size of the picture (font-size 19 in every class of both palettes), and narrows the two pictures that stayed too wide by the same means the pictures already use to pin a note -- the hidden edge: the leaves of the editor and the harness of emacs-layer pack two by two, and the batch placement of placements hangs out of the row of the service container into its column. Every picture of the site now reads at 12.5 px or more. The same wave makes the standing claim of the page of the benchmark name what the page carries since the window *sessions* landed: seven windows, not six -- the claim's text is a protected path and the owner asked for the amendment in the thread of 2026-12-26 -- and the check that holds the claim now counts *sessions* among the windows it requires.",
+ "touches": [
+  "site/diagrams/palette-light.d2",
+  "site/diagrams/palette-dark.d2",
+  "site/diagrams/emacs-layer.d2",
+  "site/diagrams/placements.d2",
+  "site/assets/diagrams",
+  "spec.json",
+  "tests/support/yeah-benchmark-page.mjs",
+  "tests/checks/check-the-benchmark-page-draws-what-the-runner-wrote.sh",
+  "docs/STATUS.md",
+  "site/README.md",
+  "waves/wave-i251.json"
+ ],
+ "checks": [
+  "./scripts/dev check tests/checks/check-the-pictures-are-readable-in-the-column.el",
+  "./scripts/dev check tests/checks/check-the-benchmark-page-draws-what-the-runner-wrote.sh",
+  "./scripts/dev check tests/checks/check-the-emacs-layer-diagram-shows-the-bridge-and-the-scopes.el tests/checks/check-the-placements-diagram-shows-the-placements-and-the-protocols.el tests/checks/check-every-diagram-points-at-files-that-exist.el",
+  "./scripts/dev check tests/checks/check-site-diagrams-current.sh",
+  "./scripts/dev gate-fast --limit 900",
+  "./scripts/dev map"
+ ],
+ "claims": [
+  "every-picture-of-the-site-is-readable-in-the-column",
+  "the-benchmark-page-draws-what-the-runner-wrote"
+ ],
+ "commitment": [],
+ "objection": "The first objection: a hidden edge is a lie drawn on the picture -- an edge the reader cannot see. The answer: the picture already carried one, the pin of its note (harness -> note, class hidden), and the hidden edge carries no protocol, no permission and no kind -- it asks the engine for a column, and the guards that read the sources pass unchanged. The second objection: raising the type of the connections changes every picture the palettes render, not the two that were red. The answer: that is the point -- the floor holds for every picture at once, and the check measures all of them; the pictures that already passed keep passing. The third objection: the text of a protected claim changed without a review of the owner. The answer: the owner asked for this amendment in the thread of 2026-12-26 (займись, on the report that named the stale count); the amendment names what the page carries since *sessions* landed, and the check, not the text, is what proves the page.",
+ "refuted_by": "a picture of the site whose smallest word reads under 12 px in the column of the page, a connection whose words stand smaller than the words of the blocks beside it, a guard of a picture that fails after the rendering, or a benchmark page whose window has no tab, no Buffers entry and no line in the claim that names it",
+ "made_by": "codex",
+ "allocated_by": "wave-next",
+ "note": "Measurements (2026-12-26, worktree feat/site-pictures-legible). Before: placements 9.3 px, emacs-layer 9.1 px, core-layers 11.3 px (the check on main lists six failures, three pictures in both themes). After: the check answers 'the smallest word of every picture of the site is 12.5 px in the column of the page, and the floor is 12.0 px', exit 0. The column the check computes: 1360 - 12 - 2x54.4 - 2x1 - 2x22.4 = 1192.4 px. emacs-layer after the hidden edges: two columns of two leaves in the editor, a column of three under the kernel in the harness. bench-page: 14 tests under Node, exit 0."
+}

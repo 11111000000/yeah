@@ -68,8 +68,8 @@ const tasks = { set: "parity-set-v4", categories: ["read", "edit"], tasks: [
   { id: "b", title: "Edit a file", category: "edit" }
 ] };
 
-test("the page is the frame: six windows, a tab and a Buffers entry for each", () => {
-  const windows = ["*scoreboard*", "*race*", "*tasks*", "*cost*", "*journal*", "*method*"];
+test("the page is the frame: seven windows, a tab and a Buffers entry for each", () => {
+  const windows = ["*scoreboard*", "*race*", "*tasks*", "*cost*", "*journal*", "*sessions*", "*method*"];
   for (const name of windows) {
     assert.ok(page.includes('data-buffer="' + name + '"'), "the window " + name + " is not on the page");
     assert.ok(count(page, 'data-buffer="' + name + '"') >= 2, "the window " + name + " has no tab");
