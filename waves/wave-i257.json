@@ -1,0 +1,25 @@
+{
+  "id": "wave-i257",
+  "title": "the walk names the icons installer, and the tree carries the changelog",
+  "intent": "Two gaps the delivery of the presentation waves left on main.  First: the walk of the screens names every interactive command of lib/ once, and yeah-faces-install-icons (wave i256) is interactive -- the twin answered \"the walk does not name yeah-faces-install-icons\" and every gate on the station stayed red.  The walk turns the installer on in the walk home's fonts directory and asserts the decoration font landed: file-exists-p is display-independent, which is the honest assertion for a font whose glyphs a batch walk cannot draw.  Second: the tree carried no CHANGELOG.md, while AGENTS.md names it the one history of user-visible changes and the release convention quotes it in the tag -- a contradiction the owner's analysis flagged.  The file is born with the v0.18.0 section quoted verbatim from the release note; the next release commit extends it.",
+  "touches": [
+    "tests/checks/check-every-screen-opens.el",
+    "CHANGELOG.md",
+    "waves/wave-i257.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-every-screen-opens.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev parens",
+    "./scripts/pr-contract main HEAD",
+    "./scripts/dev gate-fast --limit 900",
+    "./scripts/dev map"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: the changelog is born outside a release commit, against the convention that it changes in the release commit.  The answer: the convention governs how the changelog CHANGES once it exists; the file's absence contradicted AGENTS.md itself, and a document that does not exist cannot wait for a release commit -- the v0.18.0 section quotes the release note verbatim, and the next release commit adds the next section.  The second objection: the walk case asserts a file that a batch walk cannot draw.  The answer: the case asserts the file Landed, which is display-independent -- the honest assertion for a font whose glyphs only a graphic frame draws; the glyph rendering itself stays the pixel check's subject.  The third objection: a check that cannot fail is a comment.  The answer: the case breaks when the installer misses the directory, when fc-cache is stubbed out, and when the font file is renamed -- each broken version fails a real assertion.",
+  "refuted_by": "the twin answers \"the walk does not name yeah-faces-install-icons\" again, or the walk case passes with the font file missing, or the changelog carries a section the release note does not quote",
+  "note": "Measurements (2026-12-26).  The walk: 76 passed, 0 failed, 10 blocked (the blocked are the socket cases of the batch station, the known shape).  The full unit suite: 1069 of 1069.  `scripts/dev byte-compile-all': exit 0, clean.  `scripts/dev parens': 100 files, 0 unbalanced.  `scripts/dev gate-fast --limit 900' and `./scripts/dev map' are recorded in the merge note of this wave.",
+  "made_by": "codex"
+}

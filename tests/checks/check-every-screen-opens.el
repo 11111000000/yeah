@@ -713,6 +713,19 @@ is an error, never a request."
                        (unless (file-exists-p yeah-debrief-file)
                          (yeah-walk--fail "the report is not on the disk"))))
     ;; the flight recorder
+    ;; the decoration font of the icons (the installer copies it to the
+    ;; person's own fonts directory of the walk home)
+    (:command yeah-faces-install-icons :in none :expect :returns
+              :pre (lambda ()
+                     (setq yeah-faces-icon-font-dir
+                           (expand-file-name "fonts/" yeah-walk--home)))
+              :check (lambda ()
+                       (unless (file-exists-p
+                                (expand-file-name
+                                 "SymbolsNerdFontMono-Regular.ttf"
+                                 yeah-faces-icon-font-dir))
+                         (yeah-walk--fail
+                          "the decoration font did not land"))))
     (:command yeah-debug-record-on :in none :expect :returns)
     (:command yeah-debug-record-off :in none :expect :returns)
     (:command yeah-debug-dump-traces :in none :expect :returns
