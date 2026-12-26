@@ -1603,7 +1603,9 @@
       '<dl class="bench-facts">' + facts + "</dl>" +
       '<div class="bench-journal__actions"><span class="bench-chips" role="group" aria-label="What to show">' +
       '<button type="button" class="bench-chip is-on" data-filter="all">all</button>' +
-      '<button type="button" class="bench-chip" data-filter="tools">tools</button>' + filters + "</span>" + download + "</div></div>";
+      '<button type="button" class="bench-chip" data-filter="tools">tools</button>' + filters +
+      '</span><span class="bench-chips"><button type="button" class="bench-chip" data-sessions-open title="The same task, both harnesses, side by side">' +
+      icon("read") + " side by side</button></span>" + download + "</div></div>";
     if (!list.length) {
       return bar + '<p class="prose">The journal of this task holds no step. ' +
         (journal.text.trim() ? "It holds " + journal.events.length + " records." : "It is empty.") + "</p>" +
@@ -1617,6 +1619,51 @@
       '<div class="bench-journal__steps">' + journal.steps.map(function (entry) { return htmlStep(entry, journal, record.harness); }).join("") + "</div></div>" +
       '<details class="bench-raw" data-raw><summary>' + icon("raw") + " the raw journal, " + fmtBytes(journal.text.length) + ", as the file holds it</summary>" +
       '<pre class="bench-code bench-code--raw"></pre></details></div>';
+  }
+
+  /* ------------------------------------------------------------ *
+   * The sessions, side by side.  The same task ran on both
+   * harnesses; the two journals stand in two panes that scroll
+   * together, so the reasoning and the tools of one harness sit
+   * beside the reasoning and the tools of the other, step against
+   * step.
+   * ------------------------------------------------------------ */
+
+  function htmlSessionHead(record, run) {
+    var file = record.journal || record.transcript;
+    var download = file
+      ? '<a class="bench-button bench-button--quiet" href="data/' + attr(run.run + "/" + file) + '" download="' + attr(file.split("/").pop()) + '">' +
+        icon("download") + " " + esc(file.split("/").pop()) + "</a>"
+      : "";
+    var facts = [
+      ["wall clock", fmtSec(record.wall_clock_seconds)],
+      ["tokens", known(record.input_tokens)
+        ? fmtK(record.input_tokens) + " in · " + (known(record.output_tokens) ? fmtK(record.output_tokens) : "—") + " out"
+        : "no journal"]
+    ].map(function (fact) {
+      return '<span class="bench-session__fact">' + esc(fact[0]) + " <strong>" + esc(fact[1]) + "</strong></span>";
+    }).join("");
+    return '<div class="bench-session__head">' + harnessTag(record.harness) + statusGlyph(record.status) +
+      '<strong class="bench-session__title">' + esc(record.title || record.task) + "</strong>" + facts + download + "</div>";
+  }
+
+  function htmlSessionJournal(journal, record, run, filter) {
+    var list = stepList(journal);
+    var times = list.map(function (step) { return step.t0; }).filter(function (value) { return value !== null; });
+    journal.t0 = times.length ? Math.min.apply(null, times) : null;
+    var file = record.journal || record.transcript;
+    var url = file ? "data/" + run.run + "/" + file : null;
+    var body = !list.length
+      ? '<p class="prose">The journal of this task holds no step. ' +
+        (journal.text.trim() ? "It holds " + journal.events.length + " records." : "It is empty.") + "</p>"
+      : '<div class="bench-journal__swim">' + htmlSwim(journal, record.harness) + "</div>" +
+        '<div class="bench-journal__body">' + htmlRail(journal) +
+        '<div class="bench-journal__steps">' + journal.steps.map(function (entry) { return htmlStep(entry, journal, record.harness); }).join("") + "</div></div>";
+    var raw = url && journal.text.trim()
+      ? '<details class="bench-raw" data-raw data-text-key="' + attr(url) + '"><summary>' + icon("raw") +
+        " the raw journal, " + fmtBytes(journal.text.length) + ', as the file holds it</summary><pre class="bench-code bench-code--raw"></pre></details>'
+      : "";
+    return '<div class="bench-journal" data-filter="' + attr(filter) + '">' + body + raw + "</div>";
   }
 
   /* A dial out of rows of values: the better side of each row at the rim. */
@@ -1645,7 +1692,9 @@
   function boot(window) {
     var document = window.document;
     var $ = function (id) { return document.getElementById(id); };
-    var state = { runs: [], tasks: null, run: null, task: null, harness: null, records: {}, journals: {}, journal: null };
+    var $all = function (selector, scope) { return Array.prototype.slice.call((scope || document).querySelectorAll(selector)); };
+    var state = { runs: [], tasks: null, run: null, task: null, harness: null, records: {}, journals: {}, journal: null,
+      sessionTask: null, sessionFilter: "all", sessionSeq: 0 };
 
     function load(url) {
       return new Promise(function (resolve, reject) {
@@ -1663,6 +1712,22 @@
     function loadJSON(url) {
       return load(url).then(function (text) {
         try { return JSON.parse(text); } catch (error) { throw new Error("bad JSON in " + url); }
+      });
+    }
+
+    /* one cached read of a journal file; the single view and the two
+     * panes of the side-by-side view share the cache */
+    function journalText(record) {
+      var file = record.journal || record.transcript;
+      if (!file) { return Promise.resolve(""); }
+      var url = "data/" + state.run.run + "/" + file;
+      if (state.journals[url] !== undefined) { return Promise.resolve(state.journals[url]); }
+      return load(url).then(function (text) {
+        state.journals[url] = text;
+        return text;
+      }, function () {
+        state.journals[url] = null;
+        return null;
       });
     }
 
@@ -1809,6 +1874,93 @@
       });
     }
 
+    /* ---- the sessions window: two harnesses, one task, side by side ---- */
+
+    function sessionApplyFilter(scope) {
+      $all(".bench-journal", scope).forEach(function (journal) {
+        journal.setAttribute("data-filter", state.sessionFilter);
+        $all(".bench-step__reasoning", journal).forEach(function (details) {
+          details.open = state.sessionFilter === "reasoning";
+        });
+      });
+    }
+
+    function sessionSyncPanes(scope) {
+      var lock = false;
+      var panes = $all(".bench-session__scroll", scope);
+      panes.forEach(function (pane) {
+        pane.addEventListener("scroll", function () {
+          if (lock) { return; }
+          lock = true;
+          var full = pane.scrollHeight - pane.clientHeight;
+          var ratio = full > 0 ? pane.scrollTop / full : 0;
+          panes.forEach(function (other) {
+            if (other !== pane) { other.scrollTop = ratio * (other.scrollHeight - other.clientHeight); }
+          });
+          lock = false;
+        }, { passive: true });
+      });
+    }
+
+    function renderSessions() {
+      var holder = $("bench-sessions");
+      if (!holder) { return; }
+      var run = state.run;
+      var records = recordsOf(run);
+      if (!records.length) {
+        holder.innerHTML = '<p class="prose">This run keeps no record of a task on the page.</p>';
+        return;
+      }
+      var harnesses = [];
+      records.forEach(function (record) {
+        if (harnesses.indexOf(record.harness) < 0) { harnesses.push(record.harness); }
+      });
+      var tasks = [];
+      records.forEach(function (record) {
+        if (tasks.some(function (task) { return task.id === record.task; })) { return; }
+        tasks.push({ id: record.task, title: record.title || record.task });
+      });
+      if (!state.sessionTask || !tasks.some(function (task) { return task.id === state.sessionTask; })) {
+        state.sessionTask = (state.task && tasks.some(function (task) { return task.id === state.task; })) ? state.task : tasks[0].id;
+      }
+      var select = '<label class="bench-session__pick">the task ' +
+        '<select data-session-task>' + tasks.map(function (task) {
+          return '<option value="' + attr(task.id) + '"' + (task.id === state.sessionTask ? " selected" : "") + ">" + esc(task.title) + "</option>";
+        }).join("") + "</select></label>";
+      var chips = '<span class="bench-chips" role="group" aria-label="What to show">' +
+        ["all", "tools", "reasoning"].map(function (filter) {
+          return '<button type="button" class="bench-chip' + (state.sessionFilter === filter ? " is-on" : "") +
+            '" data-sfilter="' + filter + '">' + filter + "</button>";
+        }).join("") + "</span>";
+      holder.innerHTML = '<div class="bench-session__controls">' + select + chips +
+        '<span class="bench-dim">the panes scroll together</span></div><div class="bench-session__panes"></div>';
+      var panesHolder = holder.querySelector(".bench-session__panes");
+      var sides = harnesses.slice(0, 2).map(function (harness) {
+        return {
+          harness: harness,
+          record: records.filter(function (record) { return record.task === state.sessionTask && record.harness === harness; })[0] || null
+        };
+      });
+      var seq = ++state.sessionSeq;
+      Promise.all(sides.map(function (side) { return side.record ? journalText(side.record) : Promise.resolve(undefined); })).then(function (texts) {
+        if (seq !== state.sessionSeq || state.run !== run) { return; }
+        panesHolder.innerHTML = sides.map(function (side, at) {
+          var text = texts[at];
+          var inner;
+          if (!side.record) { inner = '<p class="prose bench-dim">No journal for this task on this side.</p>'; }
+          else if (text === null) {
+            inner = '<p class="prose">The journal of this task is no longer on the site: the journals of the older runs are pruned, and a summary lives forever.</p>';
+          } else {
+            inner = '<div class="bench-session__scroll">' + htmlSessionJournal(journalOf(text || ""), side.record, run, state.sessionFilter) + "</div>";
+          }
+          var head = side.record ? htmlSessionHead(side.record, run) : '<div class="bench-session__head">' + harnessTag(side.harness) + "</div>";
+          return '<div class="bench-session" data-pane="' + attr(side.harness) + '">' + head + inner + "</div>";
+        }).join("");
+        sessionSyncPanes(panesHolder);
+        sessionApplyFilter(panesHolder);
+      });
+    }
+
     function selectRun(id) {
       var run = state.runs.filter(function (candidate) { return candidate.run === id && candidate.source === "runner"; })[0];
       if (!run) { return; }
@@ -1816,7 +1968,8 @@
       state.task = null;
       state.harness = "yeah";
       writeState();
-      loadRecords([run]).then(function () { renderRun(); loadJournal(); });
+      state.sessionTask = null;
+      loadRecords([run]).then(function () { renderRun(); loadJournal(); renderSessions(); });
     }
 
     function loadRecords(runs) {
@@ -1833,6 +1986,24 @@
 
     function wire() {
       $("main").addEventListener("click", function (event) {
+        var side = event.target.closest("[data-sfilter]");
+        if (side) {
+          state.sessionFilter = side.getAttribute("data-sfilter");
+          var holder = $("bench-sessions");
+          if (holder) {
+            $all(".bench-chip[data-sfilter]", holder).forEach(function (chip) { chip.classList.toggle("is-on", chip === side); });
+            sessionApplyFilter(holder);
+          }
+          return;
+        }
+        var together = event.target.closest("[data-sessions-open]");
+        if (together) {
+          state.sessionTask = state.task;
+          renderSessions();
+          var sessionsWindow = $("sessions");
+          if (sessionsWindow) { sessionsWindow.scrollIntoView({ behavior: "smooth", block: "start" }); }
+          return;
+        }
         var filter = event.target.closest("[data-filter]");
         if (filter) {
           var journal = filter.closest(".bench-journal");
@@ -1859,6 +2030,8 @@
           var go = function () {
             if (state.run !== target) { state.run = target; renderRun(); }
             loadJournal();
+            state.sessionTask = state.task;
+            renderSessions();
             var window_ = $("journal");
             if (window_) { window_.scrollIntoView({ behavior: "smooth", block: "start" }); }
           };
@@ -1866,12 +2039,18 @@
           return;
         }
       });
+      $("main").addEventListener("change", function (event) {
+        var pick = event.target.closest ? event.target.closest("[data-session-task]") : null;
+        if (pick) { state.sessionTask = pick.value; renderSessions(); }
+      });
       $("main").addEventListener("toggle", function (event) {
         var raw = event.target;
         if (!raw.matches || !raw.matches("details[data-raw]") || !raw.open || raw.getAttribute("data-filled")) { return; }
         raw.setAttribute("data-filled", "1");
         var pre = raw.querySelector("pre");
-        if (pre && state.journal) { pre.textContent = state.journal.text; }
+        var key = raw.getAttribute("data-text-key");
+        var text = key !== null && state.journals[key] !== undefined ? state.journals[key] : (state.journal ? state.journal.text : undefined);
+        if (pre && typeof text === "string") { pre.textContent = text; }
       }, true);
     }
 
@@ -1897,6 +2076,7 @@
       return loadRecords(wanted).then(guarded("bench-race", function () {
         renderRun();
         loadJournal();
+        renderSessions();
       }));
     })).catch(function (why) {
       say("bench-strip", "The runs could not be read: " + (why && why.message ? why.message : why) + ". The data itself is plain JSON under data/.");

@@ -2665,6 +2665,69 @@ span.bench-mx__mark { cursor: default; }
 .bench-journal[data-filter="reasoning"] .bench-tool,
 .bench-journal[data-filter="reasoning"] .bench-step__finish { display: none; }
 
+/* The sessions, side by side: two panes, one task, the scrolls tied
+ * together.  On a narrow frame the panes stand one under another. */
+.bench-session__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 1.2rem 0 0.9rem;
+}
+.bench-session__pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono); font-variant-ligatures: none;
+  font-size: 0.8rem;
+}
+.bench-session__pick select {
+  font: inherit;
+  max-width: min(100%, 26rem);
+  padding: 0.25rem 0.4rem;
+  background: var(--face-default-bg);
+  color: var(--face-default-fg);
+  border: 1px solid var(--face-divider);
+  border-radius: 4px;
+}
+.bench-session__panes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+.bench-session {
+  min-width: 0;
+  border: 1px solid var(--face-divider);
+  background: var(--face-default-bg);
+}
+.bench-session__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.8rem;
+  padding: 0.55rem 0.8rem;
+  border-bottom: 1px solid var(--face-divider);
+  font-size: 0.82rem;
+}
+.bench-session__title { font-size: 0.92rem; }
+.bench-session__fact { color: var(--face-prose); font-size: 0.76rem; }
+.bench-session__fact strong { color: var(--face-default-fg); font-weight: 600; }
+.bench-session__head .bench-button { margin-left: auto; }
+.bench-session__scroll {
+  max-height: 80vh;
+  overflow: auto;
+  padding: 0.8rem;
+}
+@media (max-width: 980px) {
+  .bench-session__panes { grid-template-columns: 1fr; }
+  .bench-session__scroll { max-height: none; overflow: visible; }
+}
+@media print {
+  .bench-session__scroll { max-height: none; overflow: visible; }
+  .bench-session__panes { grid-template-columns: 1fr; }
+}
+
 /* the folds of the method */
 .bench-fold { margin: 0.8rem 0; border-top: 1px solid var(--face-divider); }
 .bench-fold > summary { padding: 0.6rem 0; cursor: pointer; font-size: 1.05rem; font-weight: 600; }

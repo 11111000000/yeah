@@ -113,8 +113,9 @@ seventeen windows from `*diff*` to `*about*` (the `*scratch*` window is the
 page itself and lives in the first group), on the journal the `*paper*`
 window, on the comparison the six windows from `*taxonomy*` to
 `*conclusion*`, on the mobile page the two windows `*mobile*` and
-`*changelog*`, on the benchmark the six windows from `*scoreboard*` to
-`*method*`. A separator, and then `Next Buffer`, `Previous Buffer`
+`*changelog*`, on the benchmark the seven windows from `*scoreboard*` to
+`*method*` (`*sessions*`, the side-by-side journals, stands between
+`*journal*` and `*method*`). A separator, and then `Next Buffer`, `Previous Buffer`
 and `Select Named Buffer…`; the first two walk the five buffers of the
 site, and a turn of a buffer is a turn of the page — the honest reading
 of what `switch-to-buffer` does to a window. The voice of the prose that
