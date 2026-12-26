@@ -107,6 +107,9 @@ word of the state blinks until the question is answered.")
 (defvar-local yeah-journal--spinner-timer nil
   "The timer that moves the live indicator, or nil.")
 
+(defvar-local yeah-journal--below-cached nil
+  "The last answer of `yeah-journal--below-count', as ((TICK . PLACE) . LINES).")
+
 (defvar-local yeah-journal--spinner-frame 0
   "The index of the current live-indicator frame.")
 
@@ -899,14 +902,41 @@ report of 2026-12-22 04:41)."
                 (1+ yeah-journal--spinner-frame))
          (force-mode-line-update))))))
 
+(defun yeah-journal--below-count ()
+  "Return the lines of the transcript below the reading place.
+The reading place is the point of the journal, the place the follow
+of a new output reads.  Nil when it stands at the end of the
+transcript, where the journal follows the output on its own.  The
+count is taken once per change of the buffer and of the place: the
+mode line asks on every redisplay and on every tick of the live
+indicator, and a long journal must not be walked that often.  The
+count is the lines that begin after the line of the reading place;
+the empty line a trailing newline opens is no line to read and is
+not counted."
+  (let ((place (cons (buffer-chars-modified-tick) (point)))
+        (end (point-max)))
+    (when (and (> end (point-min))
+               (eq ?\n (char-before end)))
+      (setq end (1- end)))
+    (unless (and yeah-journal--below-cached
+                 (equal (car yeah-journal--below-cached) place))
+      (setq yeah-journal--below-cached
+            (cons place (when (> end (point))
+                          (- (line-number-at-pos end)
+                             (line-number-at-pos (point)))))))
+    (let ((lines (cdr yeah-journal--below-cached)))
+      (and lines (> lines 0) lines))))
+
 (defun yeah-journal--mode-line ()
   "Return the mode-line format of this journal buffer.
 The pulse of the run: the live indicator and its elapsed time while
-the run is alive, then the state, the model and the human usage."
+the run is alive, then the state, the model and the human usage; and
+how far below the reading place the transcript goes on."
   (let ((journal yeah-journal--current))
     (if journal
         (yeah-mode-line-journal
          (yeah-journal-view journal)
+         ;; the live indicator, while the run is alive
          (when yeah-journal--spinner-timer
            (yeah-journal--spinner-glyph))
          (when (and yeah-journal--spinner-timer
@@ -917,7 +947,10 @@ the run is alive, then the state, the model and the human usage."
          ;; The width composes the line: the metrics stand at the right
          ;; edge while the person keeps the NANO composition on.
          (when yeah-presentation-mode-line
-           (yeah-journal--header-width)))
+           (yeah-journal--header-width))
+         ;; The arguments are positional: a new one rides last, and
+         ;; `yeah-mode-line-journal' says what each place means.
+         (yeah-journal--below-count))
       (yeah-mode-line-plain "journal"))))
 
 (defun yeah-journal--spinner-stop (journal)

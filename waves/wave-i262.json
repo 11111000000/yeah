@@ -1,1 +1,26 @@
-{}
+{
+  "id": "i262",
+  "allocated_by": "wave-next",
+  "title": "the mode line says how far below the reading place the transcript goes on",
+  "intent": "A person who watches a live run from above the end -- rereading an answer while the run goes on -- has no word for how far behind the reading place the transcript has grown.  The mode line now carries the count of lines that begin below the line of the reading place: an arrow and the count where the display can be trusted to draw the arrow, the count in words elsewhere and on the Android build, and nothing at the end of the transcript, where the journal follows a new output on its own.  The first attempt at this wave (the ux polish another agent left in the worktree on 2026-12-26) passed the count in the sixth place of `yeah-mode-line-journal', the place of the width, and pushed the width to a seventh argument the function does not take: the mode line of every open journal would have answered wrong-number-of-arguments on each redisplay -- measured, the arity of the function was (1 . 6).  The count now rides last, a test pins the arity at (1 . 7), and `yeah-mode-line--below' is a pure formatter like its neighbors.  The journal counts once per change of the buffer and of the place: the mode line asks on every redisplay and on every tick of the live indicator, and a long journal is not walked that often.  The count is the difference of two line numbers: `count-lines' from the reading place counts the newline the cursor stands on and the empty line a trailing newline opens, and answered 7 for six lines (measured).",
+  "touches": [
+    "lib/yeah-mode-line.el",
+    "lib/yeah-journal.el",
+    "tests/unit/test-yeah-mode-line.el",
+    "tests/unit/test-yeah-journal.el",
+    "waves/wave-i262.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-journal.el tests/unit/test-yeah-mode-line.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev parens",
+    "./scripts/dev gate-fast --limit 900",
+    "./scripts/dev map"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: the reading place is the point, and a person who scrolls with the wheel does not move the point -- the line says nothing while they read far above the end.  The answer: true, and the journal already reads the follow of a new output from the same place (`yeah-journal--append-block'); the word says what the journal itself believes, and changing what the reading place means is a decision about the follow, not about this word.  The second objection: a buffer-local cache is state that can lie.  The answer: its key is the modification tick and the point of the buffer, so it stands only while neither changes, and a stale entry costs one walk, never a wrong count.  The third objection: a check that cannot fail is a comment.  The answer: four mutants were run -- the count in the place of the width fails the test of the journal's mode line; a count taken on every question fails the test of the cache; `count-lines' from the place fails with seven for six; a glyph trusted on every build fails the Android assertion.",
+  "refuted_by": "the mode line of a journal errors on redisplay, or names a count while the reading place is on the last line, or counts the newline under the cursor as a line, or shows the arrow on the Android build, or walks the buffer on every question",
+  "note": "Measurements (2026-12-26, the tree of this wave).  ./scripts/dev ert tests/unit/test-yeah-journal.el tests/unit/test-yeah-mode-line.el: 60 of 60 green (56 before the wave, 4 new).  The controls, each against the tests of the wave: the count in the place of the width fails tests/unit/test-yeah-journal.el:550; no cache fails :583; count-lines from the place fails :583 and :550; the arrow on every build fails tests/unit/test-yeah-mode-line.el:301.  ./scripts/dev byte-compile-all: exit 0.  checkdoc-file on lib/yeah-journal.el and lib/yeah-mode-line.el: clean.  The pixel check, the gate and the map are recorded with the merge of the branch.",
+  "made_by": "codex"
+}

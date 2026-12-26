@@ -530,6 +530,90 @@ again when the person returns to it."
       (should-not (button-at (1- (point))))
       (should-not opened))))
 
+;;;; How far the reading place is from the end (wave i262)
+
+(defun yeah-journal-test--mode-line-text ()
+  "Return the text of the mode line of the current journal, one line.
+The NANO composition answers one string and the plain line answers a
+tree of parts; a check reads the words of either."
+  (let ((parts (yeah-journal--mode-line))
+        (words nil))
+    (while parts
+      (let ((part (pop parts)))
+        (cond
+         ((stringp part)
+          (push (substring-no-properties part) words))
+         ((consp part)
+          (setq parts (append part parts))))))
+    (string-join (nreverse words) "")))
+
+(ert-deftest yeah-journal-mode-line-says-how-far-below-the-reading-place-is ()
+  "Away from the end the mode line counts the lines below the reading
+place; at the end it counts nothing, where the journal follows a new
+output on its own.  A display that cannot be trusted with the arrow
+reads the count in words."
+  (let ((journal (yeah-journal-open
+                  (yeah-journal-test--driver)
+                  (yeah-ui-view (list (list :type "user-message" :id 1 :payload "one")
+                                      (list :type "assistant-message" :id 2
+                                            :payload "two\nthree")
+                                      (list :type "user-message" :id 3 :payload "four")))
+                  "*Yeah below*")))
+    (unwind-protect
+        (cl-letf (((symbol-function 'char-displayable-p)
+                   (lambda (_glyph) nil)))
+          (with-current-buffer (yeah-journal-buffer journal)
+            (goto-char (point-min))
+            (search-forward "one")
+            ;; six lines begin below the line of the reading place: the
+            ;; heading of the answer, its two lines, the rule, the
+            ;; heading of the message and the message
+            (should (equal 6 (yeah-journal--below-count)))
+            (should (string-match-p "6 below"
+                                    (yeah-journal-test--mode-line-text)))
+            (goto-char (point-max))
+            (should-not (yeah-journal--below-count))
+            (should-not (string-match-p "below"
+                                        (yeah-journal-test--mode-line-text)))
+            ;; on the last line, short of its end, nothing stands below
+            (goto-char (1- (point-max)))
+            (should-not (yeah-journal--below-count))))
+      (yeah-journal-close journal))))
+
+(ert-deftest yeah-journal-below-count-is-taken-once-per-change ()
+  "The mode line asks on every redisplay and on every tick of the
+live indicator: the count is taken once per change of the buffer and
+of the place, not once per question."
+  (let* ((walks 0)
+         (journal (yeah-journal-open
+                   (yeah-journal-test--driver)
+                   (yeah-ui-view (list (list :type "user-message" :id 1 :payload "one")
+                                       (list :type "assistant-message" :id 2
+                                             :payload "two")))
+                   "*Yeah below cache*")))
+    (unwind-protect
+        (cl-letf (((symbol-function 'line-number-at-pos)
+                   (lambda (&rest _)
+                     (setq walks (1+ walks))
+                     3)))
+          (with-current-buffer (yeah-journal-buffer journal)
+            (goto-char (point-min))
+            (search-forward "one")
+            (dotimes (_ 5) (yeah-journal--below-count))
+            ;; one walk numbers the place and the end of the transcript
+            (should (= 2 walks))
+            ;; the place moves
+            (goto-char (point-min))
+            (yeah-journal--below-count)
+            (should (= 4 walks))
+            ;; the buffer changes under the same place
+            (let ((inhibit-read-only t))
+              (insert-and-inherit " ")
+              (delete-char -1))
+            (yeah-journal--below-count)
+            (should (= 6 walks))))
+      (yeah-journal-close journal))))
+
 (provide 'test-yeah-journal)
 
 (ert-deftest yeah-journal-display-result-elides-past-its-bound ()

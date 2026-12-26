@@ -147,6 +147,20 @@ when the person gave nothing."
           (concat icon " " word)
         word))))
 
+(defun yeah-mode-line--below (count)
+  "Return COUNT of lines below the reading place as a word, or nil.
+A COUNT that is not a positive number names nothing: at the end of
+the transcript the journal follows a new output on its own.  The word
+opens with an arrow where the display can be trusted to draw one and
+reads in words elsewhere; the Android build is never trusted with a
+glyph."
+  (when (and (numberp count) (> count 0))
+    (propertize (if (yeah-faces-glyph "↓")
+                    (format "↓ %d" count)
+                  (format "%d below" count))
+                'face 'yeah-faces-metadata
+                'help-echo "Lines of the transcript below the reading place")))
+
 (defun yeah-mode-line--model (model)
   "Return MODEL as a short mode-line segment."
   (let* ((text (format "%s" (or model "")))
@@ -156,7 +170,7 @@ when the person gave nothing."
     (propertize (truncate-string-to-width short 24 nil nil "…")
                 'face 'yeah-faces-metadata)))
 
-(defun yeah-mode-line-journal (view &optional glyph elapsed grants blink width)
+(defun yeah-mode-line-journal (view &optional glyph elapsed grants blink width below)
   "Return the mode-line format of a journal VIEW.
 GLYPH and ELAPSED are the live indicator and the elapsed time of a
 live run, or nil when the run is not live.  GRANTS, when a positive
@@ -166,7 +180,10 @@ the waiting word.  WIDTH, when a number, composes the line the way
 NANO composes one: the state reads first, the standing grants follow,
 and the metrics stand at the right edge of WIDTH columns.  Without
 WIDTH the parts follow one another from the left, which is what a
-check reads."
+check reads.  BELOW, when a positive number, is the count of lines of
+the transcript that stand below the reading place: the line says how
+far behind the person reads while the run goes on, and names nothing
+at the end of the transcript."
   (let* ((status (or (plist-get view :status) '()))
          (state (plist-get status :state))
          (session (or (plist-get view :session) '()))
@@ -174,6 +191,7 @@ check reads."
          (usage (yeah-mode-line--usage (plist-get view :usage)))
         (live (and glyph elapsed))
         (grant-word (yeah-mode-line--grants grants))
+        (below-word (yeah-mode-line--below below))
         (left
          (append
            (when live
@@ -188,6 +206,8 @@ check reads."
                 "  ")
           (when grant-word
             (list grant-word "  "))
+          (when below-word
+            (list below-word "  "))
           (when (not (string-empty-p (format "%s" (or model ""))))
             (list (yeah-mode-line--model model) "  "))))
         (right (propertize usage 'face 'yeah-faces-pending)))
