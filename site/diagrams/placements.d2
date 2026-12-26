@@ -74,3 +74,10 @@ note: "This picture does not show the kernel\nthat the service runs.\nThe honest
 machine.service -> note: {
   class: hidden
 }
+
+# The batch placement hangs out of the row of the service container: the
+# hidden edge asks the engine for the same column, so the picture keeps the
+# width its words can be read at in the column of the page.
+machine.service -> machine.batch: {
+  class: hidden
+}

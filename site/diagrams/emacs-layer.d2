@@ -90,6 +90,19 @@ harness.kernel -> harness.recover: {
   label: "writes what happened"
 }
 
+# The leaves of a container pack into the columns the engine chooses; the
+# hidden edges ask for two columns of two, so the picture keeps the width
+# its words can be read at in the column of the page.
+editor.buffers -> editor.compose: {
+  class: hidden
+}
+editor.diagnose -> editor.approval: {
+  class: hidden
+}
+harness.introspect -> harness.edit: {
+  class: hidden
+}
+
 note: "The human answers: :once, :session, :project, :global or :reject.\nDIAGNOSE has two halves: the doctor\nthe person runs in the editor, and the\ndiagnostics the agent calls in the\nharness.\nThe paths the bridge does not take are\nnot in this picture: the harness never\nreaches the buffers of the editor\nwithout the approval of the person."
 
 harness -> note: {

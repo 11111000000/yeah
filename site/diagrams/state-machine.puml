@@ -10,11 +10,13 @@ state compacting
 state "blocked-on-rate" as blocked_on_rate
 state interrupted
 state completed
+state "handed-off" as handed_off
 state failed
 [*] --> idle
 idle --> deciding : user-prompt
 deciding --> post_decide : stream-end
 post_decide --> completed : no-tool-calls
+post_decide --> handed_off : handoff
 post_decide --> awaiting_tool : tool-call
 post_decide --> deciding : continue
 post_decide --> deciding : nudge
