@@ -42,6 +42,7 @@
   frozen-defaults
   tools
   active-turn
+  task-prompt
   completion-listeners
   ;; GUIDANCE-FN answers the text the runs of this session give the
   ;; model with their first prompt: the rules of the mode as it is now.
@@ -128,6 +129,28 @@ complete while any part of it is not done."))
    depth
    yeah-control-default-max-micro-runs))
 
+(defun yeah-control--supersede-continuations (control &optional keep-id)
+  "Withdraw from CONTROL the queued continuations but KEEP-ID.
+A queued continuation is a pending input whose frozen data carries a
+micro-run depth.  A newer handoff supersedes the older one: the FIFO
+would start the stale state of the past first (the phone run of
+2026-12-26 14:49 started from the handoff of 14:41 and re-did the
+steps the 14:48 run had already done)."
+  (dolist (pending (yeah-control-pending control))
+    (when (and (plist-get (plist-get pending :frozen) :micro-run-depth)
+               (not (equal (plist-get pending :id) keep-id)))
+      (yeah-control-withdraw control (plist-get pending :id)))))
+
+(defun yeah-control--task-for-continuation (control asked)
+  "Return the task a continuation of CONTROL names for ASKED.
+A nudge of the person («?») is a real ask but a poor task name: the
+continuation names the last substantive ask of the session -- an ask
+of at least twelve characters that is not itself a continuation --
+and falls back to ASKED when nothing substantive was asked."
+  (if (and asked (>= (length asked) 12))
+      asked
+    (or (yeah-control-task-prompt control) asked)))
+
 (defun yeah-control--queue-continuation (control input turn)
   "Queue the continuation of the run of CONTROL that handed off.
 INPUT is the input the handing-off run started from, and TURN is that
@@ -146,13 +169,17 @@ which asserts the continuation runs."
     (let* ((handoff (yeah-turn-handoff-data turn))
            (frozen (yeah-control--continuation-frozen input handoff)))
       (when frozen
-        (yeah-control-submit
-         control
-         (yeah-control--continuation-prompt
-          (plist-get frozen :original-prompt)
-          handoff
-          (plist-get frozen :micro-run-depth))
-         frozen nil 'no-auto-start)))))
+        (yeah-control--supersede-continuations control)
+        (let ((task (yeah-control--task-for-continuation
+                     control (plist-get frozen :original-prompt))))
+          (setq frozen (plist-put frozen :original-prompt task))
+          (yeah-control-submit
+           control
+           (yeah-control--continuation-prompt
+            task
+            handoff
+            (plist-get frozen :micro-run-depth))
+           frozen nil 'no-auto-start))))))
 
 (defconst yeah-control--terminal-words
   '("turn-end" "cancel" "finish" "error" "unfinished"
@@ -208,6 +235,7 @@ holds now."
    :max-nudges (or max-nudges yeah-turn-default-max-nudges)
    :frozen-defaults frozen
    :tools tools
+   :task-prompt nil
    :completion-listeners (make-hash-table :test 'equal)
    :guidance-fn guidance-fn))
 
@@ -405,6 +433,13 @@ and the race test of the handoff suite reds with the phantom error."
   (let ((input (yeah-input-enqueue
                 (yeah-control-session control)
                 (yeah-control--frozen control 'ask prompt frozen))))
+    ;; A top-level ask of substance is the task a continuation names:
+    ;; a nudge of the person («?») is a real ask but a poor task name,
+    ;; so the memory keeps the last ask that carried twelve characters
+    ;; or more and was not itself a continuation.
+    (when (and (null (plist-get frozen :micro-run-depth))
+               (>= (length prompt) 12))
+      (setf (yeah-control-task-prompt control) prompt))
     (yeah-control--write-queued control input)
     (when on-complete
       (yeah-control-add-completion-listener control (plist-get input :id)

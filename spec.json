@@ -13748,6 +13748,52 @@
       "catches": null,
       "control_twin": null,
       "waiver": null
+    },
+    {
+      "id": "the-handoff-scan-anchors-its-path",
+      "text": "the scan of the paths in the fields of a handoff anchors its match at the start of the path -- files/tmp/plan.el is a file of the project and not /tmp -- flags a /tmp path that does not exist, passes one that does, and stands down when the kernel has already named the budget spent (the run of 2026-12-26 14:48 paid three refusals over files/tmp words at 26283 of 32768 tokens)",
+      "scope": [ "lib/", "tests/unit/" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-handoff-reliability.el"
+        }
+      ],
+      "falsifier": "the scan reads files/tmp as /tmp again, flags an existing /tmp file, or refuses a handoff whose budget the kernel already named spent",
+      "register": "fact",
+      "control": "sed -i 's|(unless (file-exists-p path)|(unless t|' lib/yeah-builtins.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
+    },
+    {
+      "id": "a-newer-handoff-supersedes-the-queued-one",
+      "text": "a newer handoff supersedes the queued continuation of an older handoff (the phone run of 2026-12-26 14:49 started from the handoff of 14:41 and re-did the work the 14:48 run had done), the continuation names the task of the session rather than the bare nudge, and an ordinary ask survives the supersede",
+      "scope": [ "lib/", "tests/unit/" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-control-supersede.el"
+        }
+      ],
+      "falsifier": "the stale queued continuation runs before the fresh one, or the supersede withdraws the ordinary ask, or a continuation names the bare nudge instead of the remembered task",
+      "register": "fact",
+      "control": "sed -i 's|(yeah-control--supersede-continuations control)||' lib/yeah-control.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
     }
   ],
   "claim_budget": 80

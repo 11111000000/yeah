@@ -1,0 +1,32 @@
+{
+ "id": "i264",
+ "title": "the handoff survives the spent budget: the path scan anchors its match, the settlement follows the line, and a newer handoff supersedes the queued continuation",
+ "intent": "The phone run of 2026-12-26 14:48 handed off at 26283 of 32768 output tokens and paid three refusals over the words files/tmp/plan.el and files/tmp/classes.dex -- the unanchored scan of the handoff fields read files/tmp as /tmp and the settlement of wave i179 counted only the full budget, so the settlement never applied on the road where the model was already told that the budget is spent.  The wave anchors the scan of both fields at the start of the path (a boundary, not a slash inside a longer word), lets the settlement follow the line where the kernel warned the model to wrap up (yeah-turn--settlement-spent-p: the warning and the refusal are roads of the same line), and teaches the controller to supersede: a newer handoff withdraws the queued continuation of an older handoff (the phone run of 14:49 started from the handoff of 14:41 and re-did the work the 14:48 run had done), and a continuation names the task of the session -- the last substantive ask -- rather than the bare nudge «?» it was nudged with.",
+ "touches": [
+  "lib/yeah-builtins.el",
+  "lib/yeah-turn.el",
+  "lib/yeah-control.el",
+  "tests/unit/test-yeah-handoff-reliability.el",
+  "tests/unit/test-yeah-turn-settlement.el",
+  "tests/unit/test-yeah-control-supersede.el",
+  "spec.json",
+  "waves/wave-i264.json"
+ ],
+ "checks": [
+  "./scripts/dev ert tests/unit/test-yeah-handoff-reliability.el",
+  "./scripts/dev ert tests/unit/test-yeah-turn-settlement.el",
+  "./scripts/dev ert tests/unit/test-yeah-control-supersede.el",
+  "./scripts/dev gate-fast",
+  "./scripts/dev map"
+ ],
+ "claims": [
+  "the-handoff-scan-anchors-its-path",
+  "a-newer-handoff-supersedes-the-queued-one"
+ ],
+ "commitment": [],
+ "objection": "The first objection: the anchored scan can miss a path the old scan caught -- a word like «/tmp/x» after a guillemet is caught (the boundary class carries the guillemets, quotes, brackets and punctuation), and a path inside files/tmp was never a /tmp path: the old catch was the defect.  The second objection: the settlement from the warning line makes the handoff lenient before any refusal.  The answer: the warning and the refusal of the work batches are roads of the same line of the budget -- from that line the model was told to wrap up, and the settlement is what the wave i179 promised for that road; the strict scan still holds below the line (the test pins both sides).  The third objection: superseding a queued continuation withdraws a person's queued input.  The answer: only continuations are withdrawn -- an input whose frozen data carries a micro-run depth is the machine's own continuation, never a person's ask -- and the ordinary asks ride through, which the test pins.",
+ "refuted_by": "a handoff whose fields name files/tmp and are refused as /tmp, a handoff refused over paths after the kernel named the budget spent at the line, a queued continuation of an older handoff running under a newer one, or a «?»-continuation that names the nudge instead of the remembered task",
+ "made_by": "codex",
+ "allocated_by": "wave-next",
+ "note": "Measurements (2026-12-26, worktree feat/run-reliability): the three unit files answer 8 tests, 8 passed (parens: 101 files, 0 unbalanced).  The controls were shown to bite: the file-exists flip reds the path-scan tests, the supersede call removed reds the supersede test; both subjects were restored after the demonstration."
+}
