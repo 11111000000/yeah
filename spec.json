@@ -690,7 +690,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -1161,7 +1161,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -5185,7 +5185,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -8696,7 +8696,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -9745,7 +9745,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -10993,7 +10993,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "low",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -11023,7 +11023,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "low",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -11419,7 +11419,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -12011,7 +12011,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -13447,7 +13447,8 @@
       "id": "the-answer-buttons-answer-every-pointer",
       "text": "each answer of the approval view renders as a button that answers RET, mouse-1 and mouse-3 with a face that reads as a button and not as a link",
       "scope": [
-        "lib/yeah-approval-ui.el", "lib/yeah-faces.el", "tests/unit/test-yeah-approval-ui.el"
+        "lib/yeah-approval-ui.el", "lib/yeah-faces.el",
+        "tests/unit/test-yeah-approval-ui.el"
       ],
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
@@ -13603,8 +13604,8 @@
       "id": "the-child-evaluation-is-the-standing-road",
       "text": "The evaluation in a child Emacs is the standing road: the child (the same binary, batch, no init) takes the code, answers with its output and exit status, a crash of the code is a crash of the child, a hang is bounded by the timeout and refused by name, and the agent keeps living. The child runs with the account of the person, so it is isolation from the crash and from the hang, not from the account -- the tool is never called a sandbox. The permission road is the ordinary road: the resource elisp-child is its own grant, separate from the living evaluation.",
       "scope": [
-        "lib/yeah-eval-child.el", "lib/yeah-process.el", "lib/yeah-builtins.el",
-        "tests/unit/test-yeah-eval-child.el"
+        "lib/yeah-eval-child.el", "lib/yeah-process.el",
+        "lib/yeah-builtins.el", "tests/unit/test-yeah-eval-child.el"
       ],
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
