@@ -10,8 +10,10 @@ previous design was a dark, "hacker" page: a plum-and-black palette,
 monospace everywhere, a fake terminal header. It was competent and it was not
 about Emacs.
 
-The site is five pages and a set of assets: `site/index.html`,
-`site/journal/index.html`, `site/comparisons/index.html`,
+The site is ten pages and a set of assets: `site/index.html`,
+`site/how-it-works/`, `site/why-emacs/`, `site/install/`,
+`site/reference/` and `site/evidence/` (the five pages of the split of
+2026-12-26), `site/journal/index.html`, `site/comparisons/index.html`,
 `site/benchmark/index.html`, `site/mobile/index.html`, one
 `site/styles.css`, one `site/script.js` they share, the script of one
 page (`site/benchmark/bench.js`), a `site/sitemap.xml` and
@@ -105,12 +107,17 @@ that work on them; `lisp/menu-bar.el` names them:
 ```
 
 The site has the same shape, read at the level of the whole site: the
-five buffers of the frame are the pages (`*scratch*` is `/`, `*journal*`
-is `site/journal/`, `*compare*` is `site/comparisons/`, `*benchmark*` is
-`site/benchmark/`, `*mobile*` is `site/mobile/`), and the second
-group of the menu holds the windows of the current page — on `/` the
-seventeen windows from `*diff*` to `*about*` (the `*scratch*` window is the
-page itself and lives in the first group), on the journal the `*paper*`
+ten buffers of the frame are the pages (`*scratch*` is `/`, `*how*` is
+`site/how-it-works/`, `*emacs*` is `site/why-emacs/`, `*install*` is
+`site/install/`, `*reference*` is `site/reference/`, `*mobile*` is
+`site/mobile/`, `*evidence*` is `site/evidence/`, `*compare*` is
+`site/comparisons/`, `*benchmark*` is `site/benchmark/`, `*journal*` is
+`site/journal/`), and the second
+group of the menu holds the windows of the current page — on `/` the six
+windows from `*machine*` to `*about*` (the `*scratch*` window is the
+page itself and lives in the first group; the seventeen windows the front
+page carried until 2026-12-26 stand on the five pages the split made,
+one subject per page), on the journal the `*paper*`
 window, on the comparison the six windows from `*taxonomy*` to
 `*conclusion*`, on the mobile page the two windows `*mobile*` and
 `*changelog*`, on the benchmark the seven windows from `*scoreboard*` to

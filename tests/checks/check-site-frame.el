@@ -12,16 +12,19 @@
 ;; The site is a GNU Emacs frame, and a frame is one thing: the reader who
 ;; turns from the main page to the journal must stay inside the same
 ;; frame, not land in a page that draws a smaller one.  This check reads
-;; the five HTML pages of the site and holds them to the contract of the
-;; frame:
+;; the pages of the site -- the front page and the five pages the split
+;; of 2026-12-26 made, beside the journal, the comparison, the benchmark
+;; and the mobile build -- and holds them to the contract of the frame:
 ;;
-;;   1. every page carries the same five site tabs -- *scratch*,
-;;      *journal*, *compare*, *benchmark* and *mobile* -- with the hrefs of
-;;      the pages they name, and exactly one of them is selected: the tab
-;;      of the page itself (the page of Yeah Mobile joined on 2026-12-19);
-;;   2. the Buffers menu of every page lists the four buffers of the
-;;      site and every window (`data-buffer') of that page, so the menu
-;;      is the map of the whole site and not of one page;
+;;   1. every page carries the same site tabs -- one per buffer of the
+;;      frame: *scratch*, *how*, *emacs*, *install*, *reference*,
+;;      *mobile*, *evidence*, *compare*, *benchmark* and *journal* --
+;;      with the hrefs of the pages they name, and exactly one of them is
+;;      selected: the tab of the page itself (the page of Yeah Mobile
+;;      joined on 2026-12-19; the five pages of the split, 2026-12-26);
+;;   2. the Buffers menu of every page lists every buffer of the site
+;;      and every window (`data-buffer') of that page, so the menu is the
+;;      map of the whole site and not of one page;
 ;;   3. the File menu of every page opens the pages of the site --
 ;;      Open Journal…, Open Comparison…, Open Site… -- beside the files
 ;;      it always held (the owner's decision of 2026-12-11);
@@ -41,7 +44,7 @@
 ;; check fails by its own assertion.  A frame check
 ;; that cannot see a broken frame is a comment.
 ;;
-;; Exit codes: 0 -- the five pages are one frame; 1 -- they are not.
+;; Exit codes: 0 -- the pages of the site are one frame; 1 -- they are not.
 
 ;;; Code:
 
@@ -157,11 +160,7 @@ inside `save-match-data', so a loop that walks a page with
           (yeah-check--fail "%s: the page has no File menu" label))
         ;; The pages of the site are opened like files: the owner put
         ;; them back behind Open … on 2026-12-11.
-        (dolist (page-href (cdr (assoc file
-                                       '(("index.html" "journal/" "comparisons/" "benchmark/")
-                                         ("journal/index.html" "../" "../comparisons/" "../benchmark/")
-                                         ("comparisons/index.html" "../" "../journal/" "../benchmark/")
-                                         ("benchmark/index.html" "../" "../journal/" "../comparisons/")))))
+        (dolist (page-href (yeah-check--other-pages file))
           (unless (string-match-p (concat "href=\"" (regexp-quote page-href) "\"") file-menu)
             (yeah-check--fail "%s: the File menu does not open the page %s" label page-href)))
         ;; The two lines of tabs: the tab bar holds the pages, the tab
@@ -173,42 +172,60 @@ inside `save-match-data', so a loop that walks a page with
         (when (string-match-p "class=\"tab tab--site\"[^>]*data-target" page)
           (yeah-check--fail "%s: a site tab carries a window target" label))))))
 
-;; The five pages, their site tabs and the tab of the page itself.
-(yeah-check--page-tabs "index.html"
-                       '(("*scratch*" . "#top")
-                         ("*journal*" . "journal/")
-                         ("*compare*" . "comparisons/")
-                         ("*benchmark*" . "benchmark/")
-                         ("*mobile*" . "mobile/"))
-                       "*scratch*")
-(yeah-check--page-tabs "journal/index.html"
-                       '(("*scratch*" . "../")
-                         ("*journal*" . "#top")
-                         ("*compare*" . "../comparisons/")
-                         ("*benchmark*" . "../benchmark/")
-                         ("*mobile*" . "../mobile/"))
-                       "*journal*")
-(yeah-check--page-tabs "comparisons/index.html"
-                       '(("*scratch*" . "../")
-                         ("*journal*" . "../journal/")
-                         ("*compare*" . "#top")
-                         ("*benchmark*" . "../benchmark/")
-                         ("*mobile*" . "../mobile/"))
-                       "*compare*")
-(yeah-check--page-tabs "benchmark/index.html"
-                       '(("*scratch*" . "../")
-                         ("*journal*" . "../journal/")
-                         ("*compare*" . "../comparisons/")
-                         ("*benchmark*" . "#top")
-                         ("*mobile*" . "../mobile/"))
-                       "*benchmark*")
-(yeah-check--page-tabs "mobile/index.html"
-                       '(("*scratch*" . "../")
-                         ("*journal*" . "../journal/")
-                         ("*compare*" . "../comparisons/")
-                         ("*benchmark*" . "../benchmark/")
-                         ("*mobile*" . "#top"))
-                       "*mobile*")
+;; The pages of the site: the buffer of the page, its directory and its
+;; file.  One table feeds the tab bar, the Buffers menu and the File menu
+;; of every page, so a page that joins the frame joins it once.
+(defconst yeah-check--pages
+  '(("*scratch*"   ""             "index.html")
+    ("*how*"       "how-it-works/" "how-it-works/index.html")
+    ("*emacs*"     "why-emacs/"    "why-emacs/index.html")
+    ("*install*"   "install/"      "install/index.html")
+    ("*reference*" "reference/"    "reference/index.html")
+    ("*mobile*"    "mobile/"       "mobile/index.html")
+    ("*evidence*"  "evidence/"     "evidence/index.html")
+    ("*compare*"   "comparisons/"  "comparisons/index.html")
+    ("*benchmark*" "benchmark/"    "benchmark/index.html")
+    ("*journal*"   "journal/"      "journal/index.html")))
+
+;; A paper of the journal shows the tab of the journal as its own.
+(defconst yeah-check--papers
+  '(("*journal*" "" "journal/paper-1/index.html")
+    ("*journal*" "" "journal/paper-2/index.html")))
+
+(defun yeah-check--href (file-dir site-dir)
+  "The href of the page in SITE-DIR from the page in FILE-DIR."
+  (if (string= file-dir site-dir)
+      "#top"
+    (let ((file-parts (split-string file-dir "/" t))
+          (site-parts (split-string site-dir "/" t)))
+      (while (and file-parts site-parts
+                  (string= (car file-parts) (car site-parts)))
+        (setq file-parts (cdr file-parts)
+              site-parts (cdr site-parts)))
+      (concat (cl-loop for _ in file-parts concat "../")
+              (if site-parts (concat (mapconcat #'identity site-parts "/") "/") "")))))
+
+(defun yeah-check--dir-of (file)
+  "The directory of the page FILE, relative to the root of the site."
+  (or (file-name-directory file) ""))
+
+(defun yeah-check--expected-tabs (file)
+  "The site tabs FILE must carry: a buffer and an href for each."
+  (let ((dir (yeah-check--dir-of file)))
+    (cl-loop for (buffer page _) in yeah-check--pages
+             collect (cons buffer (yeah-check--href dir page)))))
+
+(defun yeah-check--other-pages (file)
+  "The hrefs of every page of the site but FILE itself."
+  (let ((dir (yeah-check--dir-of file)))
+    (delete-dups
+     (cl-loop for (_buffer page _file) in yeah-check--pages
+              unless (string= page dir)
+              collect (yeah-check--href dir page)))))
+
+;; Every page of the table: its tabs, its Buffers menu and its File menu.
+(cl-loop for (buffer _page file) in (append yeah-check--pages yeah-check--papers)
+         do (yeah-check--page-tabs file (yeah-check--expected-tabs file) buffer))
 
 ;; The footer of the main page: the map without the metaphor.
 (let ((page (yeah-check--page "index.html")))

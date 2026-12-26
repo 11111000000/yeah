@@ -43,10 +43,11 @@
     ""))
 
 (let ((page (yeah-check--read (expand-file-name "site/index.html" (yeah-check--root))))
+      (reference (yeah-check--read (expand-file-name "site/reference/index.html" (yeah-check--root))))
       (script (yeah-check--read (expand-file-name "site/script.js" (yeah-check--root)))))
   (when (string-empty-p page)
     (push "site/index.html is not to be read" yeah-check--failures))
-  (unless (string-match-p "<a role=\"menuitem\" href=\"#keys\">Yeah Tutorial</a>" page)
+  (unless (string-match-p "<a role=\"menuitem\" href=\"reference/#keys\">Yeah Tutorial</a>" page)
     (push "the tutorial of the frame is not named Yeah Tutorial" yeah-check--failures))
   (unless (string-match-p "<a role=\"menuitem\" href=\"https://elpa\\.gnu\\.org/\"" page)
     (push "Find Emacs Packages does not point at ELPA" yeah-check--failures))
@@ -62,7 +63,9 @@
     (push "find-file does not open the File menu" yeah-check--failures))
   (unless (string-match-p "run: function () { openFileMenu(); }" script)
     (push "the find-file command is not bound to openFileMenu" yeah-check--failures))
-  (unless (string-match-p "C-x C-f</kbd></dt><dd>Find file: the File menu of the frame" page)
+  (when (string-empty-p reference)
+    (push "site/reference/index.html is not to be read: the keys of the frame live there since 2026-12-26" yeah-check--failures))
+  (unless (string-match-p "C-x C-f</kbd></dt><dd>Find file: the File menu of the frame" reference)
     (push "the keybindings text does not say what C-x C-f does" yeah-check--failures)))
 
 (dolist (failure (nreverse yeah-check--failures))

@@ -84,7 +84,7 @@ test("the page is the frame: seven windows, a tab and a Buffers entry for each",
   }
   assert.equal(count(page, 'data-buffer="*benchmark*"'), 1, "the page itself is one site tab");
   assert.ok(page.includes('href="#top">*benchmark*</a>'), "the Buffers menu lists the page itself");
-  assert.equal(count(page, 'class="tab tab--site"'), 5, "the tab bar carries the five pages");
+  assert.equal(count(page, 'class="tab tab--site"'), 10, "the tab bar carries the ten pages of the site");
   assert.equal(count(page, '<script src="bench.js"></script>'), 1, "the page loads its script once");
   assert.equal(count(page, '<script src="../script.js"></script>'), 1, "the page loads the script of the frame once");
   assert.equal(count(page, "/* The benchmark results, live"), 0, "the old widget is gone from the page");
