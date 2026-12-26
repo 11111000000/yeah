@@ -37,7 +37,29 @@
       (let ((keymap (get-text-property 0 'keymap button)))
         (should (keymapp keymap))
         (should (eq (lookup-key keymap [header-line mouse-1])
-                    'yeah-compose-send))))))
+                    'yeah-compose-send))
+        ;; The stylus arrives as mouse-3, and a tap whose nib slid
+        ;; arrives as a drag (the walk of 2026-12-26): the button
+        ;; answers both, and the press stays unbound -- a swipe that
+        ;; began on the button runs nothing (the walk of 2026-12-23).
+        (should (eq (lookup-key keymap [header-line mouse-3])
+                    'yeah-compose-send))
+        (should (eq (lookup-key keymap [header-line drag-mouse-1])
+                    'yeah-compose--send-drag))
+        (should (eq (lookup-key keymap [header-line drag-mouse-3])
+                    'yeah-compose--send-drag))
+        (should-not (lookup-key keymap [header-line down-mouse-1]))))))
+
+(ert-deftest yeah-compose-header-drag-guard-bites ()
+  "The header drag answers a slide that stayed, and nothing else."
+  (let ((here (list (selected-window) 'header-line '(1 . 1)
+                    nil nil nil nil nil nil nil nil))
+        (there (list (selected-window) 1 '(1 . 1)
+                     nil nil nil nil nil nil nil nil)))
+    (should (yeah-compose--header-drag-stayed
+             (list 'drag-mouse-3 there here)))
+    (should-not (yeah-compose--header-drag-stayed
+                 (list 'drag-mouse-3 here there)))))
 
 (ert-deftest yeah-compose-session-draft-survives-reopening ()
   "Reopening the composer of one session keeps the unsent draft."

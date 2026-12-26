@@ -84,9 +84,35 @@ called again (wave i104)."
 (defvar-local yeah-compose--sent nil
   "Non-nil after this composer has sent its prompt.")
 
+(defun yeah-compose--header-drag-stayed (event)
+  "Return non-nil when the drag EVENT ended in the header line.
+A stylus tap slides between press and release, and the port
+delivers the slide as a drag; a release that left the header line
+was a gesture, not a press on the Send button (the walk of
+2026-12-26: the pen tapped the button and nothing happened,
+because a slide past the click fuzz never arrives as a clean
+click)."
+  (and (consp (event-end event))
+       (eq (posn-area (event-end event)) 'header-line)))
+
+(defun yeah-compose--send-drag (event)
+  "Send the prompt when the drag EVENT stayed in the header line."
+  (interactive "e")
+  (when (yeah-compose--header-drag-stayed event)
+    (yeah-compose-send)))
+
 (defvar yeah-compose--send-keymap
   (let ((map (make-sparse-keymap)))
     (define-key map [header-line mouse-1] #'yeah-compose-send)
+    ;; The stylus arrives as mouse-3, and a tap whose nib slid
+    ;; arrives as a drag: a button that answers only the clean click
+    ;; is a button the pen cannot press (the walks of 2026-12-21 and
+    ;; 2026-12-26).  The drag answers only when it stayed in the
+    ;; header line -- a swipe that began on the button runs nothing,
+    ;; and the press stays unbound (the walk of 2026-12-23).
+    (define-key map [header-line mouse-3] #'yeah-compose-send)
+    (define-key map [header-line drag-mouse-1] #'yeah-compose--send-drag)
+    (define-key map [header-line drag-mouse-3] #'yeah-compose--send-drag)
     map)
   "Keymap of the Send button in the composer's header line.")
 
