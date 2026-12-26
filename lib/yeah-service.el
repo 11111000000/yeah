@@ -26,6 +26,7 @@
 (require 'yeah-client)
 (require 'yeah-life)
 (require 'yeah-proc)
+(require 'yeah-child)
 (require 'yeah-wire-socket)
 
 (defgroup yeah-service nil
@@ -273,25 +274,27 @@ hold its socket and wait for a client that never comes."
     (yeah-life-socket-sweep (yeah-service--socket-directory))
     (yeah-life-socket-create life)
     (setq process
-          (make-process
-           :name (format "yeah-service-%s" name)
-           :buffer buffer
-           :command
-           (append (list (yeah-service--emacs-program))
-                   (if clean (list "-Q" "--batch") (list "--batch"))
-                   (list "-L" (yeah-service--lib-directory)
-                         "-l" "yeah-acp"
-                         "--eval"
-                         (format "(progn %s %s %s %s)"
-                                 (or extra-eval "")
-                                 (if data-home
-                                     (format "(setq yeah-data-home %S)" data-home)
-                                   "")
-                                 ;; RULES may be a function: the person is asked only when a start is real -- a call that lands on a socket another process serves returned above without asking, and a question whose answer would be thrown away is a question the person pays for nothing (the entry pack of 2026-12-18)
-                                 (yeah-service--rules-eval (if (functionp rules) (funcall rules) rules))
-                                 server-form)))
-           :connection-type 'pipe
-           :noquery t))
+          (yeah-child-with-environment
+           (lambda ()
+             (make-process
+              :name (format "yeah-service-%s" name)
+              :buffer buffer
+              :command
+              (append (list (yeah-service--emacs-program))
+                      (if clean (list "-Q" "--batch") (list "--batch"))
+                      (list "-L" (yeah-service--lib-directory)
+                            "-l" "yeah-acp"
+                            "--eval"
+                            (format "(progn %s %s %s %s)"
+                                    (or extra-eval "")
+                                    (if data-home
+                                        (format "(setq yeah-data-home %S)" data-home)
+                                      "")
+                                    ;; RULES may be a function: the person is asked only when a start is real -- a call that lands on a socket another process serves returned above without asking, and a question whose answer would be thrown away is a question the person pays for nothing (the entry pack of 2026-12-18)
+                                    (yeah-service--rules-eval (if (functionp rules) (funcall rules) rules))
+                                    server-form)))
+              :connection-type 'pipe
+              :noquery t))))
     (when (eq family 'ipv4)
       (condition-case error
           (yeah-service--write-port-file socket port)

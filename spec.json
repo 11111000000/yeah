@@ -13702,6 +13702,52 @@
       "catches": null,
       "control_twin": null,
       "waiver": null
+    },
+    {
+      "id": "every-child-rides-one-launcher",
+      "text": "every road that starts a child Emacs of this kernel -- the evaluation in a child, the service, the child of a placement -- takes the program and the environment from one launcher: on the port of Android the environment names the class path of the installed package, and a road that starts a child without it is a defect the unit tests catch",
+      "scope": [ "lib/", "tests/unit/" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-child-launcher.el"
+        }
+      ],
+      "falsifier": "a road that starts a child without the launcher's environment, or an environment that misses the class path beside the launcher",
+      "register": "fact",
+      "control": "sed -i 's|(list (concat \"EMACS_CLASS_PATH=\" apk))|nil|' lib/yeah-child.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
+    },
+    {
+      "id": "a-job-id-answers-its-bare-number",
+      "text": "the tools of a job accept the bare number the answers print: job-read and job-status answer job-15 when the model calls 15, and the refusal for a missing id still refuses",
+      "scope": [ "lib/", "tests/unit/" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-job-bare-id.el"
+        }
+      ],
+      "falsifier": "job-read with the bare number answers the job is gone while the job holds its tail",
+      "register": "fact",
+      "control": "sed -i 's|(gethash (concat \"job-\" id) yeah-process--jobs)|nil|' lib/yeah-process.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
     }
   ],
   "claim_budget": 80
