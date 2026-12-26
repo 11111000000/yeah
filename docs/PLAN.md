@@ -21,7 +21,7 @@
 The kernel, the wires and the product surfaces work and are measured; the
 dated numbers with their commands are `docs/STATUS.md` §2, and the machine
 verdict of the tree is `./scripts/dev map`.  The release of the core is
-v0.16.0 (`VERSION`); the journal of the site and the mobile page carry
+v0.18.0 (`VERSION`); the journal of the site and the mobile page carry
 their own releases.
 
 Stages 0–7 are implemented offline.  The distance to a usable product is
