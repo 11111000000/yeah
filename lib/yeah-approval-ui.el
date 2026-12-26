@@ -779,11 +779,17 @@ that names a question nobody can answer is a lie."
             (eq yeah-approval--request request))
       (if yeah-approval-ui--current
           (yeah-approval--show-question buffer note)
-        (with-current-buffer buffer
-          (setq yeah-approval--decided :expired)
-          (let ((inhibit-read-only t))
-            (goto-char (point-max))
-            (insert "\n" note "\n")))))))
+        ;; The last question left without an answer: the view closes the
+        ;; way it closes after an answer, and the note goes to the echo
+        ;; area -- the decision itself is a record of the journal.  A
+        ;; window that keeps a question nobody can answer is a lie, and
+        ;; its mode line kept reading "Yeah approval" after the run had
+        ;; gone on (the analysis of 2026-12-26).
+        (let ((dead buffer))
+          (yeah-approval-ui--blink-stop)
+          (yeah-layout-hide-question)
+          (kill-buffer dead)
+          (message "Yeah: %s" note))))))
 
 (provide 'yeah-approval-ui)
 ;;; yeah-approval-ui.el ends here

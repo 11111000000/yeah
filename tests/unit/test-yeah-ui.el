@@ -312,8 +312,85 @@ shows the run as finished."
     (dotimes (_ 20)
       (should (equal (yeah-ui-view records) expected)))
     (should (equal (mapcar (lambda (call) (plist-get call :id))
-                           (plist-get expected :calls))
+                   (plist-get expected :calls))
                    '("call-a" "call-b")))))
+
+(ert-deftest yeah-ui-view-a-cancel-settles-the-questions-it-leaves-behind ()
+  "A cancelled run's unanswered question leaves the queue with its
+reason, and the next prompt of the session is not read as a waiting
+approval."
+  (let* ((records (append (yeah-ui-fixture-deferred)
+                          (list (yeah-ui-fixture-event 5 "cancel"
+                                                       :payload "cancelled by user"))))
+         (cancelled (yeah-ui-view records))
+         (approval (yeah-ui-test--one-block cancelled :approval)))
+    (should (eq (plist-get approval :state) 'abandoned))
+    (should (plist-get approval :reason))
+    (should-not (plist-get cancelled :pending-approvals))
+    (should (eq (plist-get (plist-get cancelled :status) :state) 'cancelled))
+    (let ((view (yeah-ui-view
+                 (append records
+                         (list (yeah-ui-fixture-event 6 "user-message"
+                                                      :payload "and now?"))))))
+      (should (= 0 (plist-get (plist-get view :status) :pending-approval-count)))
+      (should (eq (plist-get (plist-get view :status) :state) 'running)))))
+
+(ert-deftest yeah-ui-view-a-turn-that-ends-on-its-tool-is-completed ()
+  "A journal that ends on tool-end and turn-end is a finished turn,
+not a run that is still working."
+  (let ((view (yeah-ui-view
+               (list (yeah-ui-fixture-header)
+                     (yeah-ui-fixture-event 1 "user-message" :payload "go")
+                     (yeah-ui-fixture-event 2 "tool-request"
+                                            :tool_call_id "call-1"
+                                            :tool "probe" :args '("x"))
+                     (yeah-ui-fixture-event 3 "tool-end"
+                                            :tool_call_id "call-1"
+                                            :tool "probe" :ok t :payload "out")
+                     (yeah-ui-fixture-event 4 "turn-end" :state "ended")
+                     (yeah-ui-fixture-event 5 "usage-summary"
+                                            :input 10 :output 5)))))
+    (should (eq (plist-get (plist-get view :status) :state) 'completed))
+    (should (= 0 (plist-get (plist-get view :status) :active-tool-count)))))
+
+(ert-deftest yeah-ui-view-a-service-exit-settles-a-run-still-working ()
+  "A service that stopped under a working run names the run
+unfinished, and the call it never came back from is unknown."
+  (let ((view (yeah-ui-view
+               (list (yeah-ui-fixture-header)
+                     (yeah-ui-fixture-event 1 "user-message" :payload "go")
+                     (yeah-ui-fixture-event 2 "tool-request"
+                                            :tool_call_id "call-1"
+                                            :tool "probe" :args '("x"))
+                     (yeah-ui-fixture-event 3 "service-exit"
+                                            :reason "the service stopped")))))
+    (should (eq (plist-get (plist-get view :status) :state) 'unfinished))
+    (should (eq (plist-get (car (plist-get view :calls)) :state) 'unknown))
+    (should (= 0 (plist-get (plist-get view :status) :active-tool-count)))))
+
+(ert-deftest yeah-ui-view-the-sweeps-word-settles-a-dead-run ()
+  "A journal the sweep marked orphaned reads unfinished, and the
+question its dead run owed leaves the queue, its call refused."
+  (let* ((view (yeah-ui-view
+                (append (yeah-ui-fixture-deferred)
+                        (list (yeah-ui-fixture-event 5 "session-orphaned"
+                                                     :last-type "permission-decision")))))
+         (approval (yeah-ui-test--one-block view :approval))
+         (call (car (plist-get view :calls))))
+    (should (eq (plist-get (plist-get view :status) :state) 'unfinished))
+    (should (eq (plist-get approval :state) 'abandoned))
+    (should (eq (plist-get call :state) 'refused))
+    (should-not (plist-get view :pending-approvals))))
+
+(ert-deftest yeah-ui-view-a-handed-off-turn-keeps-its-run-alive ()
+  "A turn that hands off continues the run in the next micro-run:
+nothing is over, and a question the run carries stays owed."
+  (let* ((view (yeah-ui-view
+                (append (yeah-ui-fixture-deferred)
+                        (list (yeah-ui-fixture-event 5 "turn-end"
+                                                     :state "handed-off"))))))
+    (should (eq (plist-get (plist-get view :status) :state) 'awaiting-approval))
+    (should (= 1 (length (plist-get view :pending-approvals))))))
 
 (provide 'test-yeah-ui)
 ;;; test-yeah-ui.el ends here

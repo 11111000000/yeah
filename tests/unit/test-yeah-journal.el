@@ -251,6 +251,44 @@ every surface that shows the journal."
     (should-not (yeah-journal-timer journal))
     (should-not (yeah-journal-pending journal))))
 
+(ert-deftest yeah-journal-a-waiting-question-keeps-the-pulse-alive ()
+  "The run is alive while it waits for the person: the indicator and
+its clock keep going, and the state word waits with them."
+  (let* ((waiting
+          (list :session (list :title "t" :project "" :placement "attached"
+                               :profile "build" :model "m")
+                :status (list :state 'awaiting-approval
+                              :pending-approval-count 1)
+                :blocks nil :pending-approvals '(question) :pending-inputs nil
+                :usage (list :input nil :output nil :reported-p nil)))
+         (journal (let (noninteractive)
+                    (yeah-journal-open (yeah-journal-test--driver) waiting
+                                       "*Yeah waiting pulse*"))))
+    (unwind-protect
+        (with-current-buffer (yeah-journal-buffer journal)
+          (should (member "awaiting-approval" yeah-journal--live-states))
+          (should yeah-journal--spinner-timer)
+          (should (string-match-p "awaiting-approval"
+                                  (format "%s" (yeah-journal--mode-line)))))
+      (yeah-journal-close journal))))
+
+(ert-deftest yeah-journal-a-waiting-question-is-not-a-run-still-working ()
+  "A journal whose run already ended stops the pulse: no indicator
+runs on a dead session."
+  (let* ((done
+          (list :session (list :title "t" :project "" :placement "attached"
+                               :profile "build" :model "m")
+                :status (list :state 'completed :pending-approval-count 0)
+                :blocks nil :pending-approvals nil :pending-inputs nil
+                :usage (list :input nil :output nil :reported-p nil)))
+         (journal (let (noninteractive)
+                    (yeah-journal-open (yeah-journal-test--driver) done
+                                       "*Yeah done pulse*"))))
+    (unwind-protect
+        (with-current-buffer (yeah-journal-buffer journal)
+          (should-not yeah-journal--spinner-timer))
+      (yeah-journal-close journal))))
+
 (provide 'test-yeah-journal)
 
 (ert-deftest yeah-journal-display-result-elides-past-its-bound ()
