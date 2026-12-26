@@ -1195,5 +1195,48 @@ must leave it."
               (should-not (equal first (plist-get withdrawn :input_id))))))
       (ignore-errors (delete-directory root t t)))))
 
+(ert-deftest yeah-control-a-resumed-dead-journal-carries-the-orphan-word ()
+  "A control that opens a journal whose run died mid-work writes the
+same word the sweep writes, once; a journal that already carries its
+verdict is left alone."
+  (let* ((directory (make-temp-file "yeah-orphan" t))
+         (dead (yeah-session-open "orphan-dead" directory)))
+    (unwind-protect
+        (progn
+          ;; a run that died in the middle of its work, long ago
+          (yeah-events-write dead "user-message" :payload "go")
+          (yeah-events-write dead "tool-request" :tool "probe" :args '("x"))
+          (set-file-times (plist-get dead :path)
+                          (seconds-to-time (- (float-time) 400.0)))
+          (yeah-control--settle-dead-run dead)
+          (let ((quiet (car (last (plist-get dead :records)))))
+            (should (equal "session-orphaned" (plist-get quiet :type)))
+            (should (equal "tool-request" (plist-get quiet :last-type))))
+          ;; a second open carries no second word
+          (yeah-control--settle-dead-run dead)
+          (should (= 1 (cl-count-if
+                        (lambda (record)
+                          (equal "session-orphaned" (plist-get record :type)))
+                        (plist-get dead :records)))))
+      (ignore-errors (delete-directory directory t t)))))
+
+(ert-deftest yeah-control-a-settled-journal-keeps-no-orphan-word ()
+  "A journal that carries its verdict needs no word from the control
+that opens it: a cancelled run is a run that said its word."
+  (let* ((directory (make-temp-file "yeah-settled" t))
+         (session (yeah-session-open "settled" directory)))
+    (unwind-protect
+        (progn
+          (yeah-events-write session "user-message" :payload "hi")
+          (yeah-events-write session "cancel" :payload "cancelled by user")
+          (set-file-times (plist-get session :path)
+                          (seconds-to-time (- (float-time) 400.0)))
+          (yeah-control-new session)
+          (should-not (cl-find "session-orphaned" (plist-get session :records)
+                               :key (lambda (record)
+                                      (plist-get record :type))
+                               :test #'equal)))
+      (ignore-errors (delete-directory directory t t)))))
+
 (provide 'test-yeah-control)
 ;;; test-yeah-control.el ends here

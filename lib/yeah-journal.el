@@ -81,8 +81,11 @@ It is a display, not a poll: no process is watched and no log is read."
   :type 'boolean
   :group 'yeah-journal)
 
-(defconst yeah-journal--live-states '("running" "pending")
-  "Projection states during which the run is alive on the screen.")
+(defconst yeah-journal--live-states '("running" "pending" "awaiting-approval")
+  "Projection states during which the run is alive on the screen.
+Waiting for the person's answer is alive too: the run is working
+under the question, the clock of the pulse keeps counting, and the
+word of the state blinks until the question is answered.")
 
 (defconst yeah-journal--spinner-frames
   '("⠋" "⠙" "⠹" "⠸" "⠼" "⠴" "⠦" "⠧" "⠇" "⠏")

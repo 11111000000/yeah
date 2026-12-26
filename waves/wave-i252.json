@@ -1,0 +1,32 @@
+{
+  "id": "wave-i252",
+  "title": "the end of a run settles the questions it leaves behind, and the pulse lives while a question waits",
+  "intent": "The mode line of a journal read a replay of history as if it were the present: a permission question that was deferred and never answered -- by a Stop, by a cancel, by the death of the Emacs that carried it -- stayed in the queue of the projection forever, and the projection ranks the queue above everything but three terminal words, so every later prompt of that session read `awaiting-approval' with an empty live queue: no toolbar button, a silent tap on the word, and no spinner, because awaiting was never a live state. Measured on 2026-12-26 over every journal of this host (1771 files, batch yeah-ui-view): 13 sessions carried an unanswered question past records that went on without it, 8 ended directly on the deferred question, 7 stayed `running' with no active tool after their turn had ended -- and the same shapes reproduced on synthetic journals (the cancel case, the turn-end case, the orphan case). The wave teaches the projection the end of a run: `turn-end' completes a run that is still working (a handed-off turn keeps it alive), `service-exit' and the sweep's `session-orphaned' and `turn-orphaned' -- which the projection never read -- name the run unfinished, and each of these words turns the questions the run still owed into `abandoned' with the reason in the block, its awaiting call refused, and the calls it never heard back from unknown. The control that opens a journal writes the same word the service's sweep writes when the journal it owns died mid-work and has been quiet for the orphan age, so a resumed session settles before the person asks anything new. The pulse tells the truth about waiting: `awaiting-approval' joins the live states, so the indicator and its clock keep going while the person thinks, and the word blinks. The view that outlives its question closes: the last question that expires by its deadline closes the window, stops the blink timer that no question feeds, and takes its note to the echo area. The faces name the new words: abandoned and unfinished read as warnings, deferred reads as pending.",
+  "touches": [
+    "lib/yeah-ui.el",
+    "lib/yeah-journal.el",
+    "lib/yeah-faces.el",
+    "lib/yeah-approval-ui.el",
+    "lib/yeah-control.el",
+    "tests/unit/test-yeah-ui.el",
+    "tests/unit/test-yeah-journal.el",
+    "tests/unit/test-yeah-approval-ui.el",
+    "tests/unit/test-yeah-control.el",
+    "waves/wave-i252.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-ui.el tests/unit/test-yeah-journal.el tests/unit/test-yeah-approval-ui.el tests/unit/test-yeah-control.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev parens",
+    "./scripts/pr-contract main HEAD",
+    "./scripts/dev gate-fast --limit 900",
+    "./scripts/dev map"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: `turn-end' completing a run may lie while a run continues -- a handoff chains micro-runs, and a service run outlives its turns. The answer: a turn whose end carries `handed-off' keeps the run working and its questions owed, the service placement never reads this word (its buffer overrides the status with its busy flag), and the journal that stops at turn-end with nothing alive behind it was a run that ended, whatever the old word said.  The second objection: abandoning a deferred question may hide a question the person is about to answer over the wire. The answer: the abandon rides only on words that end the run -- cancel, finish, error, unfinished, turn-end, service-exit, orphan -- and a question with a live answerer has none of them behind it; a late decision over an abandoned question lands as an explicit unmatched-permission-decision event and breaks nothing.  The third objection: making awaiting-approval a live state lets the spinner spin forever on the poisoned sessions. The answer: the same wave settles the poison at its source -- the sessions this wave measured will read their verdict word at the next open, because the control writes the orphan word before the first view is built.  The fourth objection: a write of the journal at every open of a session is a side effect a reader should not have. The answer: the write happens only when the file exists, went quiet past `yeah-session-orphan-age', and its last record names no terminal word; the word it writes is itself terminal, so one open writes once, and a fresh or settled journal is not touched.",
+  "allocated_by": "wave-next",
+  "made_by": "codex agent (Paseo, /root) in worktree fix/approval-pulse, 2026-12-26",
+  "note": "Measured 2026-12-26. Before the wave, on the real journals of this host (1771 files under ~/.local/share/yeah/projects, batch yeah-ui-view): poisoned 13 (for example session-1-3ef4e7: six deferred questions, the journal went on), ends-on-deferred 8, running-after-end 7 (for example session-4-d0cb37: tool-end > handoff > turn-end > usage-summary, state running). The four cases reproduced on the projection of main (bb480ab) and again after the fix: cancel-then-prompt reads running, turn-end reads completed, the orphan word reads unfinished with the question abandoned and its call refused, and the waiting question keeps the spinner. The checks through the official runner: the four touched unit files answer 99 of 99; the full unit suite answers 1060 of 1060; byte-compile-all and parens answer exit 0. Found and left alone: the pure projection cannot know a run died when the journal simply stops -- the word comes from the control that opens it (the service placement already had its sweep); the desktop service buffer never reads awaiting-approval at all (its view is the busy flag), which is its own surface and not this wave."
+}
