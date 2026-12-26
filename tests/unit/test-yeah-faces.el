@@ -119,6 +119,39 @@ is believed: `auto' keeps the decoration it promised."
         (should (equal (get-text-property 0 'help-echo rendered)
                        "Пользователь"))))))
 
+(ert-deftest yeah-faces-pressable-answers-the-guarded-drag ()
+  "The pressed thing binds the guarded drag road, and the guard bites.
+A stylus tap slides between press and release, and the port
+delivers the slide as a drag (the walk of 2026-12-26): a release
+that stayed on the stage fires, a release that left runs nothing,
+and the press stays unbound -- a swipe must not grant blind."
+  (let* ((fired nil)
+         (stage (yeah-faces-pressable
+                 "Разрешить" (lambda () (setq fired t))))
+         (keymap (get-text-property 0 'keymap stage)))
+    (should (keymapp keymap))
+    (should (lookup-key keymap [drag-mouse-1]))
+    (should (lookup-key keymap [drag-mouse-3]))
+    ;; The old road stays honest: the press never fires the button,
+    ;; and a swipe that began on it must not grant what the person
+    ;; only meant to scroll past (the walk of 2026-12-23).
+    (should-not (lookup-key keymap [down-mouse-1]))
+    (with-temp-buffer
+      (let ((inhibit-read-only t))
+        (insert "outside " stage " outside"))
+      ;; The positions wear the shape `event-end' returns: window,
+      ;; buffer point, the x-y pair, and the rest of the fields.
+      (let* ((on (list (selected-window) 10 '(1 . 1)
+                       nil nil nil nil nil nil nil nil))
+             (off (list (selected-window) 1 '(1 . 1)
+                        nil nil nil nil nil nil nil nil))
+             (drag (lookup-key keymap [drag-mouse-3])))
+        (funcall drag (list 'drag-mouse-3 off on))
+        (should fired)
+        (setq fired nil)
+        (funcall drag (list 'drag-mouse-3 on off))
+        (should-not fired)))))
+
 (ert-deftest yeah-faces-label-uses-a-mock-icon-provider ()
   "A displayable provider icon decorates rather than replaces the label."
   (let ((yeah-icons 'auto))
