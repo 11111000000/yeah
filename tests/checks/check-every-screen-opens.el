@@ -621,6 +621,11 @@ is an error, never a request."
               :check (lambda ()
                        (when (buffer-live-p (get-buffer "*Yeah Approvals*"))
                          (yeah-walk--fail "the queue list stays open"))))
+    (:command yeah-approval-ui-close-list :in approvals-list
+              :expect :returns
+              :check (lambda ()
+                       (when (buffer-live-p (get-buffer "*Yeah Approvals*"))
+                         (yeah-walk--fail "the queue list stays open"))))
     ;; the composer
     (:command yeah-compose-add-file :in composer :answer "walk-file.txt"
               :expect :returns
@@ -935,7 +940,12 @@ is an error, never a request."
               :check (lambda ()
                        (unless (< (length (yeah-perm-grants))
                                   yeah-walk--grants-before)
-                         (yeah-walk--fail "the grants of the action stand")))))
+                         (yeah-walk--fail "the grants of the action stand"))))
+    (:command yeah-grants-ui-close :in grants
+              :expect :returns
+              :check (lambda ()
+                       (when (buffer-live-p (get-buffer "*Yeah Grants*"))
+                         (yeah-walk--fail "the ledger keeps its window")))))
   "Every interactive command of the kernel, one row each.  The modes are
 walked as the commands they are: the walk turns each on in a buffer of
 its own.")
