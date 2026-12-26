@@ -189,9 +189,8 @@ only what follows it and the mention keeps its marker."
   (interactive)
   (unless (derived-mode-p 'yeah-compose-mode)
     (user-error "Not in a Yeah composer"))
-  (let* ((default (or (buffer-local-value 'default-directory nil)
-                       default-directory))
-         (path (expand-file-name (read-file-name "Add file: " default))))
+  (let* ((path (expand-file-name
+                (read-file-name "Add file: " default-directory))))
     (unless (file-exists-p path)
       (user-error "File does not exist: %s" path))
     (unless (file-readable-p path)
