@@ -1,0 +1,22 @@
+{
+  "id": "i266",
+  "allocated_by": "wave-next",
+  "title": "the handoff reliability test binds the spent budget dynamically: the file loads yeah-turn before it lets the variable",
+  "intent": "The claim the-handoff-scan-anchors-its-path of wave i264 answered refuted on the gate of wave i265 (2026-12-26 12:29 UTC): its verifier runs test-yeah-handoff-reliability.el alone, the file carries lexical-binding t, and it let-bound yeah-turn--output-budget-spent-dyn without loading yeah-turn -- the defvar that makes the variable special was never seen, so the let bound a lexical variable the function never reads and the spent-budget settlement stayed invisible.  The full suite answered green because test-yeah-turn.el loads first in the batch and makes the variable special for everyone; the claim's spec runs the file alone, and alone is how a claim is measured.  The repair is one require: the file loads yeah-turn before it lets the variable, the settlement becomes visible to the single-file run, and the claim holds alone as well as in the crowd.",
+  "touches": [
+    "tests/unit/test-yeah-handoff-reliability.el",
+    "waves/wave-i266.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-handoff-reliability.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev gate-fast --limit 900",
+    "./scripts/dev map"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: the defect is in the verifier or in the claim, not in the test -- a single-file run that loads nothing is the honest road of a claim.  The answer: yes, and that is exactly why the test file must carry its own requirements; the full suite is a crowd where someone else always loads the world first, and a claim that holds only in the crowd is not held.  The second objection: the repair rides the wave of another subject.  The answer: the tree was red -- the refutation stood on main since the merge of i264 and stopped every gate that touched the handoff claims; a red tree does not wait for a wave of its own schedule, and the repair rides the i265 branch with its own wave record and its own number.",
+  "refuted_by": "the single-file run of test-yeah-handoff-reliability.el that answers 1 unexpected, or the settlement test that passes only when another file loaded yeah-turn first",
+  "note": "Measurements (2026-12-26, the tree of this wave).  The single-file run of the repair: recorded with the merge of this wave.",
+  "made_by": "codex"
+}

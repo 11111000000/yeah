@@ -22,6 +22,7 @@ tests/checks/check-a-read-of-a-large-file-is-a-window.el
 tests/checks/check-a-refactoring-tool-names-the-strategy-that-answered.el
 tests/checks/check-a-refusal-names-its-cause.el
 tests/checks/check-a-refused-call-of-a-spent-budget-is-seen-by-the-model.el
+tests/checks/check-a-refused-model-names-the-truth.el
 tests/checks/check-a-repeated-short-answer-is-the-word.el
 tests/checks/check-a-request-with-a-raw-byte-reaches-the-provider.el
 tests/checks/check-a-run-of-a-controller-ends-at-its-deadline.el
