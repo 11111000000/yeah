@@ -356,6 +356,14 @@ is an error, never a request."
   (list :buffer (get-buffer-create "*scratch*") :dir yeah-walk--project))
 
 (defun yeah-walk--ctx-service ()
+  "Open the screen of the service of the walk, or find it open.
+The reset after a case closes every screen, the screen of the service
+with it; the service itself lives on, and the next case opens its
+screen again the way `yeah-service' does -- start or connect.  The
+context is taken before the timers and the processes of the case are
+counted, so what the opening starts is no leak."
+  (unless (buffer-live-p (get-buffer "*Yeah service: default*"))
+    (yeah-service "default"))
   (let ((buffer (get-buffer "*Yeah service: default*")))
     (unless (buffer-live-p buffer)
       (error "yeah-walk: the service screen is not open"))
@@ -700,7 +708,18 @@ is an error, never a request."
                                     (= #o600 (logand #o600
                                                      (file-modes file))))
                                   files)
-                           (yeah-walk--fail "no file of the wizard is 0600")))))
+                           (yeah-walk--fail "no file of the wizard is 0600"))))
+              ;; The wizard sets the init of the service for the session.
+              ;; The service cases of this walk start clean, the way a
+              ;; person's service starts before any wizard ran: the init
+              ;; installs the accounts provider, which needs gptel, and
+              ;; the walk does not carry it -- with the wizard's init in
+              ;; force the service of the walk died on that need before
+              ;; it listened (the log of 2026-12-26: yeah-gptel: the
+              ;; accounts provider needs gptel, which is not loaded).
+              ;; The init itself is the subject of the claims of the wizard.
+              :close (lambda ()
+                       (setq yeah-service-init-file nil)))
     ;; the debrief
     (:command yeah-debrief :in none :expect :shows-buffer
               :buffer "*yeah-debrief*")
@@ -980,6 +999,13 @@ is an error, never a request."
 walked as the commands they are: the walk turns each on in a buffer of
 its own.")
 
+;; The probe of the socket binds inside the runtime directory of the
+;; walk: the directory comes first, or the probe answers that Emacs may
+;; not open a socket when it is the path that is missing -- and the ten
+;; service cases answered blocked on every fresh run (docs/PLAN.md
+;; 17.1 item 20).
+(make-directory yeah-walk--runtime t)
+
 (let* ((sockets (yeah-walk--sockets-p))
        (data-home (alist-get 'yeah-data-home yeah-walk--bindings))
        (input-directory (alist-get 'yeah-input-directory yeah-walk--bindings))
@@ -994,7 +1020,6 @@ its own.")
   (make-directory spool t)
   (make-directory (file-name-directory debrief) t)
   (make-directory emacs-dir t)
-  (make-directory yeah-walk--runtime t)
   (let ((yeah-data-home data-home)
         (yeah-input-directory input-directory)
         (yeah-perm-config-home config-home)

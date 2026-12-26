@@ -1,0 +1,25 @@
+{
+  "id": "i269",
+  "allocated_by": "wave-next",
+  "title": "the hygiene the branch of i260-i263 left: lib passes checkdoc whole, the document names the toggles as they are, and a false fact of a merge message is corrected",
+  "intent": "Three things the branch of waves i260-i263 left behind.  (1) checkdoc: three docstrings carried a first line that is not a complete sentence -- `yeah-faces-icon-font', `yeah-faces-icon-font-dir' and `yeah-presentation-dividers' -- and the «lib passes checkdoc again» of wave i244 held only on the files it looked at; every file of lib/ now passes `checkdoc-file' without a remark.  (2) docs/UI-VIEWS.md said that anything visual the kernel adds to the mode line must answer a presentation toggle that is off by default, while the owner set the presentation layer on by default on 2026-12-24 and every presentation toggle since i225 is on; the sentence now says what is: a toggle of the `yeah-presentation' group, on by default, off in one setting.  (3) A correction of the record: the merge of waves i260-i263 named, among its facts, that three tests of the handoff and of the control supersede fail inside the verifiers of the gate and pass alone.  That reading was wrong.  The lines are the runs of the verifiers AFTER the negative controls of their claims: the control of `the-handoff-scan-anchors-its-path' turns the test of existence off in the scan, and the control of `a-newer-handoff-supersedes-the-queued-one' renames the function it walks -- each verifier fails because its control broke the subject, which is what a control is for («negative control proven»).  In the run before the controls the tests pass -- the gate's own log reads `passed 230/1104 yeah-control-supersede-withdraws-stale-continuations' -- and the whole suite answers 1107 of 1107 in the crowd.  The tests are sound and nothing in them changes.  The false fact stands in the message of a merge already pushed, where it is not amended; this wave and the message of the merge that carries it hold the correction.",
+  "touches": [
+    "lib/yeah-faces.el",
+    "lib/yeah-presentation.el",
+    "docs/UI-VIEWS.md",
+    "waves/wave-i269.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-faces.el tests/unit/test-yeah-presentation.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev parens",
+    "./scripts/dev gate-fast --limit 900",
+    "./scripts/dev map"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: a docstring is prose, and a wave of prose is a comment.  The answer: checkdoc is a tool that answers, and it answered three remarks before the wave and none after: the check could fail and did.  The second objection: the document now says what the code does, which is the optimistic way to settle a contradiction.  The answer: the contradiction was between two words of the owner -- the document written on 2026-12-24 and the instruction the owner gave the same day for the presentation layer -- and the instruction is the later and the plainer, on by default and off in one setting; the code has followed it since i225, and the owner asked that the document follow too.  The third objection: the correction rides a wave that cannot reach the message it corrects.  The answer: a pushed merge is not amended; the correction stands where the next reader looks, in the record of the waves and in the message of the merge that follows.",
+  "refuted_by": "checkdoc-file names a remark in any file of lib/, or the document of the views still says that a presentation toggle is off by default, or the unit suite answers anything but all of its tests in the crowd",
+  "note": "Measurements (2026-12-26, the tree of this wave).  checkdoc-file over every lib/yeah-*.el: no file carries a remark (before: yeah-faces.el two, yeah-presentation.el one).  ./scripts/dev byte-compile-all: exit 0.  ./scripts/dev ert tests/unit/*.el: 1107 of 1107 green, run on the tree after i268.  The evidence of the correction is the gate log of the merge f786da5: «mathc: verifier after negative control: ./scripts/dev ert tests/unit/test-yeah-handoff-reliability.el exited 1» stands above the two failures of that file, «verifier after negative control: ./scripts/dev ert tests/unit/test-yeah-control-supersede.el exited 1» above the third, and the run before the controls reads «passed 230/1104 yeah-control-supersede-withdraws-stale-continuations».  The gate and the map are recorded with the merge of the branch.",
+  "made_by": "codex"
+}
