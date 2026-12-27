@@ -161,6 +161,7 @@ tests/checks/check-the-handoff-carries-no-paths-to-nothing.el
 tests/checks/check-the-journal-carries-turn-boundaries.el
 tests/checks/check-the-journal-holds-the-usage-of-a-request-once.el
 tests/checks/check-the-journal-names-the-model-of-a-child.el
+tests/checks/check-the-journal-mode-line-names-its-refusal.el
 tests/checks/check-the-layer-diagram-points-at-files-that-exist.el
 tests/checks/check-the-list-of-the-run-is-an-obligation.el
 tests/checks/check-the-live-plan-is-readable-in-one-read.el

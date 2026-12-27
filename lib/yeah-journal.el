@@ -934,28 +934,39 @@ not counted."
   "Return the mode-line format of this journal buffer.
 The pulse of the run: the live indicator and its elapsed time while
 the run is alive, then the state, the model and the human usage; and
-how far below the reading place the transcript goes on."
+how far below the reading place the transcript goes on.
+The eval cannot raise: an error inside the pulse would stand as an
+empty mode line -- the silence the person reads as a broken app (the
+phone run of 2026-12-27, v0.66).  The refusal is named in the line
+itself, and the message rides to *Messages* for the journal of the
+trouble."
   (let ((journal yeah-journal--current))
-    (if journal
-        (yeah-mode-line-journal
-         (yeah-journal-view journal)
-         ;; the live indicator, while the run is alive
-         (when yeah-journal--spinner-timer
-           (yeah-journal--spinner-glyph))
-         (when (and yeah-journal--spinner-timer
-                    yeah-journal--spinner-start)
-           (yeah-journal--spinner-elapsed))
-         (yeah-perm-grants-count)
-         yeah-approval-ui--blink
-         ;; The width composes the line: the metrics stand at the right
-         ;; edge while the person keeps the NANO composition on.
-         (when yeah-presentation-mode-line
-           (yeah-journal--header-width))
-         ;; The arguments are positional: a new one rides last, and
-         ;; `yeah-mode-line-journal' says what each place means.
-         (when yeah-presentation-below
-           (yeah-journal--below-count)))
-      (yeah-mode-line-plain "journal"))))
+    (condition-case err
+        (if journal
+            (yeah-mode-line-journal
+             (yeah-journal-view journal)
+             ;; the live indicator, while the run is alive
+             (when yeah-journal--spinner-timer
+               (yeah-journal--spinner-glyph))
+             (when (and yeah-journal--spinner-timer
+                        yeah-journal--spinner-start)
+               (yeah-journal--spinner-elapsed))
+             (yeah-perm-grants-count)
+             yeah-approval-ui--blink
+             ;; The width composes the line: the metrics stand at the right
+             ;; edge while the person keeps the NANO composition on.
+             (when yeah-presentation-mode-line
+               (yeah-journal--header-width))
+             ;; The arguments are positional: a new one rides last, and
+             ;; `yeah-mode-line-journal' says what each place means.
+             (when yeah-presentation-below
+               (yeah-journal--below-count)))
+          (yeah-mode-line-plain "journal"))
+      (error
+       (let ((reason (error-message-string err)))
+         (message "yeah-journal mode line refused: %s" reason)
+         (yeah-mode-line-plain
+          (format "journal refused the pulse: %.70s" reason)))))))
 
 (defun yeah-journal--spinner-stop (journal)
   "Stop the live indicator of JOURNAL."

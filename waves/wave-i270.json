@@ -1,0 +1,25 @@
+{
+  "id": "i270",
+  "allocated_by": "wave-next",
+  "title": "the journal mode line names its refusal: an error in the pulse stands as words, never as an empty line",
+  "intent": "The report of 2026-12-27 with a screenshot: the mode line of the journal on the phone stood empty -- nothing at all, in a session opened from the walk probe.  The compose itself is proven green against the very payload v0.66 carries (the mode-line unit suite answers 18 of 18 against the projection, and the dressed compose of the phone returns its stages on every fixture), so the silence is an error inside the eval: when the pulse raises, redisplay renders an empty line, and the person reads the silence as a broken app -- a false success of the worst kind, because it hides its own cause.  The wave teaches the journal wrapper the one road a redisplay can take: catch the error, name the refusal in the line itself (the reason rides in the pulse, cut to the width a person reads), and write the full reason to *Messages*.  The phone that installs this wave will either see the pulse or read what refused it -- never the silence.",
+  "touches": [
+    "lib/yeah-journal.el",
+    "tests/checks/check-the-journal-mode-line-names-its-refusal.el",
+    "tests/checks/MANIFEST",
+    "waves/wave-i270.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-journal-mode-line-names-its-refusal.el",
+    "./scripts/dev parens",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast --limit 900",
+    "./scripts/dev map"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: the wave ships without the root cause -- the phone still errors, only visibly now.  The answer: that is the honest road; an unexplained error that silences a surface cannot be diagnosed from a host that cannot see the phone, and a mode line that names its refusal turns the person's next screenshot into the diagnosis.  The second objection: the check drives a stub, not the real compose.  The answer: the claim is about the wrapper's refusal road, and the control kills exactly that road; the real compose is held by the mode-line claims that already exist.",
+  "refuted_by": "a wrapper that raises instead of naming, or a named refusal that does not reach the messages, or the control that leaves the line empty and the check green",
+  "note": "Measurements (2026-12-27, the tree of this wave).  The check: exit 0; the control (condition-case -> progn) bites -- exit 1; the revert answers 0.  byte-compile-all clean; gate-fast --limit 900 answered 0 and ./scripts/dev map answered 0 -- the first green map of the day, the claim budget at 100 (the owner's decision of 2026-12-26).  Recorded with the merge of this wave.",
+  "made_by": "codex"
+}
