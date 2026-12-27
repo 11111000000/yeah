@@ -1,0 +1,29 @@
+{
+  "id": "i272",
+  "allocated_by": "wave-next",
+  "title": "the press of a pressed thing feeds the touch road: a stylus tap that slides answers on its release",
+  "intent": "The walk of 2026-12-27 on the phone (Galaxy S pen, Yeah Mobile v0.64-v0.67 -- the build already carries the guarded drag road of the walk of 2026-12-26): the Send button of the composer answered the pen only on the third tap.  The diagnosis from the device answers (no context menu flashes, the guarded build installed) and the port sources: a plain stylus tap arrives through the touch road (the port does not distinguish the pen from the finger), and touch-screen.el reads the press at the touch begin to choose the road of the tap.  With the press unbound -- the shape the walk of 2026-12-23 left on purpose -- the road read the tap as plain text: the slide of a tap reclassified as a scroll, no click was born at all, and the guarded drag of v0.64 was never synthesized for the touch road (it stays reachable only from a real mouse button: the pen with its button pressed, an external mouse).  A tap answers only when it landed still, hence the three taps: two sliding taps died as scrolls, one still tap answered.  The wave binds the press of every pressed thing to a no-op: the touch road now walks a tap into the mouse-drag road, a tap that slides synthesizes the guarded drag on its release, and the press itself still runs nothing -- a swipe that begins on the button fires no action on the way down (the walk of 2026-12-23 stays whole), and the release answers only when it stayed (the walk of 2026-12-26 stays whole).",
+  "touches": [
+    "lib/yeah-faces.el",
+    "tests/unit/test-yeah-faces.el",
+    "tests/checks/check-the-press-of-a-pressed-thing-answers-the-touch-road.el",
+    "tests/checks/MANIFEST",
+    "spec.json",
+    "waves/wave-i272.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-press-of-a-pressed-thing-answers-the-touch-road.el",
+    "./scripts/dev parens",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast --limit 900",
+    "./scripts/dev map"
+  ],
+  "claims": [
+    "the-press-of-a-pressed-thing-answers-the-touch-road"
+  ],
+  "commitment": [],
+  "objection": "The first objection: binding the press reintroduces the defect the walk of 2026-12-23 fixed -- a press fires before the port can see a drag, and a scroll that begins on the button sends.  The answer: the press is bound to a no-op, never to the action; the action still lives only on the release, and the drag release answers only when it stayed on the stage -- the scroll that begins on a button fires nothing on the way down and nothing on the way out.  The second objection: on a desktop the no-op press takes the region selection away from a click that starts on the button.  The answer: a click on a pressed thing runs the thing -- that is the whole contract of the stage -- and the desktop drag-selection that began on a button was already the road the guarded drag declines.  The third objection: the road on the device is proven by the sources of the port and the device answers, not by a walk after the fix.  The answer: the walk on the device is the next step and belongs to the mobile side (the sync, the build and the walk of v0.68 are deliberately left out of this wave); the control bites on the exact predicate touch-screen.el applies, so the check fails the moment the road stops counting the press.  The fourth objection: the unit tests of the faces held the old contract -- the press unbound -- and the wave rewrote them.  The answer: the unit tests are the spec of the old road, and the road changed on purpose; the rewritten units hold the new contract whole -- the press counted by the road and running nothing, the double unbound, the clean clicks and the guarded drag intact -- and the rest of the unit suite answers exactly what the untouched main answers (21 environment failures of process, fetch and turn units, identical on both trees, measured 2026-12-27).",
+  "refuted_by": "a press the touch road does not count (the control removes the binding and the check answers 1), or a press that runs the action on the way down, or a guarded drag that fires a swipe that left the stage",
+  "note": "Measurements (2026-12-27, the tree of this wave, agent sandbox: checks run with YEAH_STATION_TMPDIR=/tmp because the sandbox holds ~/.cache read-only -- the station re-executes in its own environment).  The check: exit 0.  The control (the sed of the claim removes the down-mouse-1 binding): the check answers 1 with 'the touch road does not count the press [down-mouse-1]' recorded -- the control bites by the real assertion, not by a crash.  The revert answers 0.  Recorded with the commit of this wave; the gate and the map are answered before the merge.",
+  "made_by": "codex"
+}
