@@ -1,0 +1,17 @@
+{
+  "id": "i271",
+  "allocated_by": "wave-next",
+  "title": "the bounds of a request measure the time the main thread ran: a freeze gives the request its bound back instead of a timeout",
+  "intent": "Stub, committed at once to claim the number. The wave teaches the silence bound and the total bound of one provider request to count the seconds the main thread was running: on a phone the OS suspends the process while the person is away, the wall-clock timer fires the moment the process thaws, and the request dies as «the provider did not answer within 360 seconds» although the answer may already sit in the pipe.",
+  "touches": [
+    "lib/yeah-gptel.el",
+    "waves/wave-i271.json"
+  ],
+  "checks": [],
+  "claims": [],
+  "commitment": [],
+  "objection": "To be written with the change.",
+  "refuted_by": "To be written with the change.",
+  "note": "Allocated by ./scripts/dev wave-next on 2026-12-27.",
+  "made_by": "codex"
+}
