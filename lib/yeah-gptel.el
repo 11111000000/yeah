@@ -164,7 +164,34 @@ with every chunk can hold the run until its deadline.  This bound
 follows the calendar instead: it is armed when a wait starts, it is not
 reset by the chunks of the stream, and it is paused while the tools of
 the model run, exactly like the silence bound.  When it fires, the
-request is aborted and the reason names the whole life of the wait."
+  request is aborted and the reason names the whole life of the wait."
+  :type 'integer
+  :group 'yeah-gptel)
+
+(defcustom yeah-gptel-freeze-threshold 2.0
+  "Seconds of silence of the main thread that make a freeze, or zero for none.
+The bounds of a request used to follow the calendar: a timer armed for
+360 seconds fired 360 seconds later whatever the main thread did in
+between.  On the phone the OS suspends the process while the person is
+away -- the self-study of 2026-12-27 holds a silence of 1 060 000 ms
+that ended the moment the person returned -- and the timer fired on
+the thaw: the request died as «the provider did not answer within 360
+seconds» while its answer may already have sat in the pipe.  Since wave
+i271 the bounds count the seconds the main thread ran: a tick reads the
+clock once a second, a gap longer than this threshold is a freeze, and
+the seconds of a freeze are not spent.  Zero turns the clock off, and
+the bounds follow the calendar again."
+  :type 'number
+  :group 'yeah-gptel)
+
+(defcustom yeah-gptel-freeze-allowance 3600
+  "Seconds of frozen time one request may be given back, or zero for none.
+A freeze is given back, not forgiven without end: a request frozen for
+an hour has lost its provider, and the bound ends it as it always did.
+The allowance is one number for the whole life of the request, the
+silence bound and the total bound spend it together, and the stall that
+ends a spent request carries the seconds it was frozen.  Zero turns the
+clock off, like a zero threshold."
   :type 'integer
   :group 'yeah-gptel)
 
@@ -191,6 +218,83 @@ without touching its callers."
   (and (numberp yeah-gptel-request-total-timeout)
        (> yeah-gptel-request-total-timeout 0)
        yeah-gptel-request-total-timeout))
+
+(defun yeah-gptel--now ()
+  "Return the time the awake clock reads, in seconds.
+One place, so that a check can hand the clock a time of its own."
+  (float-time))
+
+(defun yeah-gptel--freeze-on-p ()
+  "Return non-nil when the bounds count the time the main thread ran."
+  (and (numberp yeah-gptel-freeze-threshold)
+       (> yeah-gptel-freeze-threshold 0)
+       (numberp yeah-gptel-freeze-allowance)
+       (> yeah-gptel-freeze-allowance 0)))
+
+(cl-defstruct (yeah-gptel--awake
+               (:constructor yeah-gptel--awake-start)
+               (:copier nil))
+  "The awake clock of one request.
+LAST is the time of the previous tick, AWAKE the seconds counted since
+the clock started, FROZEN the seconds the main thread was silent."
+  (last 0.0)
+  (awake 0.0)
+  (frozen 0.0))
+
+(defun yeah-gptel--awake-clock ()
+  "Return the awake clock of a request, or nil when the clock is off."
+  (when (yeah-gptel--freeze-on-p)
+    (let ((clock (yeah-gptel--awake-start)))
+      (setf (yeah-gptel--awake-last clock) (yeah-gptel--now))
+      clock)))
+
+(defun yeah-gptel--awake-tick (clock)
+  "Note that the main thread runs now; return CLOCK.
+The time since the previous tick is awake time when the thread ran
+through it, and a freeze when it was silent longer than
+`yeah-gptel-freeze-threshold': the gap joins FROZEN and spends nothing
+of the bounds."
+  (let* ((now (yeah-gptel--now))
+         (gap (- now (yeah-gptel--awake-last clock))))
+    (setf (yeah-gptel--awake-last clock) now)
+    (if (<= gap yeah-gptel-freeze-threshold)
+        (when (> gap 0)
+          (cl-incf (yeah-gptel--awake-awake clock) gap))
+      (cl-incf (yeah-gptel--awake-frozen clock) gap))
+    clock))
+
+(defun yeah-gptel--bound-remaining (clock base bound)
+  "Return the awake seconds left of BOUND, or nil when the bound is spent.
+BASE is the awake time when the bound was armed and CLOCK carries the
+awake clock; nil for either answers nil -- a bound without a clock is
+spent when its timer fires, as it always was.  A base the clock has not
+reached is no remainder, and a remainder no longer than the threshold
+is the granularity of the tick: both are spent too."
+  (when (and clock (numberp base) (numberp bound))
+    (let ((spent (- (yeah-gptel--awake-awake clock) base)))
+      (and (>= spent 0)
+           (let ((left (- bound spent)))
+             (and (> left yeah-gptel-freeze-threshold) left))))))
+
+(defun yeah-gptel--thaw-p (clock left thawed)
+  "Return non-nil when a bound timer that found LEFT awake seconds is a thaw.
+The timer fired with awake time unspent, which only a freeze arranges,
+and the freeze is inside the allowance of the request.  THAWED is the
+awake time of the previous re-arm of this timer, or nil: a timer that
+fires again without a tick between the two fires saw no thaw -- the
+clock itself stood still -- and the bound ends the request there, so no
+stalled clock can re-arm a request forever."
+  (and clock (numberp left)
+       (<= (yeah-gptel--awake-frozen clock) yeah-gptel-freeze-allowance)
+       (or (null thawed)
+           (> (- (yeah-gptel--awake-awake clock) thawed) 0))))
+
+(defun yeah-gptel--stall-with-freeze (clock info)
+  "Return INFO with the frozen seconds of CLOCK, when the request froze."
+  (if (and clock (> (yeah-gptel--awake-frozen clock) 0))
+      (plist-put (copy-sequence info) :yeah-frozen-seconds
+                 (round (yeah-gptel--awake-frozen clock)))
+    info))
 
 (defun yeah-gptel--require-gptel (what)
   "Signal `user-error' unless gptel is available, naming WHAT wanted it."
@@ -574,7 +678,12 @@ A request that sees no answer of the provider within
 error that names the bound and carries what the provider had delivered --
 the text of it and its counts -- so a run that continues the answer knows
 where the provider stopped; the reasoning of the model re-arms the bound,
-because a provider that is still answering is not silent.
+because a provider that is still answering is not silent.  Both bounds
+count the seconds the main thread ran (wave i271): a freeze of the thread
+-- the OS of a phone suspends the process while the person is away -- is
+given back when the timer fires on the thaw, up to
+`yeah-gptel-freeze-allowance` seconds per request, so a wait that was
+frozen resumes instead of dying by the calendar.
 
 When STREAM is non-nil, the chunks of the streamed answer are not the
 answer: the adapter keeps them, calls ON-CHUNK with every chunk as it
@@ -631,43 +740,82 @@ answer travels as it arrives: it is the road, not the answer."
           (total-bound (yeah-gptel--total-bound model-name))
           (reason (and bound
                        (format "the provider did not answer within %s seconds"
-                               bound))))
-      (let* ((arm
-             (lambda (&optional new-leg)
-               (when bound
-                 (when timer (cancel-timer timer))
-                 (setq timer
-                       (run-at-time
-                        bound nil
-                        (lambda ()
-                          (unless settled
-                            (setq settled t)
-                            (when timer (cancel-timer timer))
-                            (when total-timer (cancel-timer total-timer))
-                           (funcall callback
-                                    (cons 'error reason)
-                                    (yeah-gptel--stalled-request-info
-                                     reason chunks model-name))
-                            (ignore-errors
-                              (yeah-gptel--abort-request fsm buffer)))))))
-               (when (and total-bound new-leg)
-                 (when total-timer (cancel-timer total-timer))
-                 (setq total-timer
-                       (run-at-time
-                        total-bound nil
-                        (lambda ()
-                          (unless settled
-                            (setq settled t)
-                            (when timer (cancel-timer timer))
-                            (let ((why (format
-                                        "the provider did not finish within %s seconds"
-                                        total-bound)))
-                              (funcall callback
-                                       (cons 'error why)
-                                      (yeah-gptel--stalled-request-info
-                                        why chunks model-name)))
-                            (ignore-errors
-                              (yeah-gptel--abort-request fsm buffer)))))))))
+                               bound)))
+          ;; The awake clock of the request (wave i271): the bounds
+          ;; count the seconds the main thread ran, and a freeze gives
+          ;; the request its bound back.  A request without a bound has
+          ;; no clock to keep.
+          (clock (and (or bound total-bound) (yeah-gptel--awake-clock)))
+          (tick nil)
+          (silence-base 0.0)
+          (total-base 0.0)
+          (silence-thawed nil)
+          (total-thawed nil)
+          (born (float-time)))
+      (let* ((end-with
+              (lambda (why)
+                ;; The request ends by its bound: the first terminal
+                ;; answer wins, the timers stop, and the transport is
+                ;; aborted behind the answer.
+                (setq settled t)
+                (when timer (cancel-timer timer))
+                (when total-timer (cancel-timer total-timer))
+                (funcall callback
+                         (cons 'error why)
+                         (yeah-gptel--stall-with-freeze
+                          clock
+                          (yeah-gptel--stalled-request-info
+                           why chunks model-name)))
+                (ignore-errors
+                  (yeah-gptel--abort-request fsm buffer))))
+             (arm
+              (lambda (&optional new-leg)
+                ;; A bound is armed against the awake time of now.
+                (when clock
+                  (setq silence-base (yeah-gptel--awake-awake clock)))
+                (setq silence-thawed nil)
+                (when bound
+                  (when timer (cancel-timer timer))
+                  (let ((retry nil))
+                    (setq retry
+                          (lambda ()
+                            (unless settled
+                              (let ((left (yeah-gptel--bound-remaining
+                                           clock silence-base bound)))
+                                (if (not (yeah-gptel--thaw-p
+                                          clock left silence-thawed))
+                                    (funcall end-with reason)
+                                  ;; The timer fired on a thaw with the
+                                  ;; bound unspent: the freeze is given
+                                  ;; back, and the wait goes on.
+                                  (setq silence-thawed
+                                        (yeah-gptel--awake-awake clock)
+                                        timer (run-at-time left nil retry)))))))
+                    (setq timer (run-at-time bound nil retry))))
+                (when (and total-bound new-leg)
+                  (when total-timer (cancel-timer total-timer))
+                  (setq total-thawed nil)
+                  (when clock
+                    (setq total-base (yeah-gptel--awake-awake clock)))
+                  (let ((retry nil))
+                    (setq retry
+                          (lambda ()
+                            (unless settled
+                              (let ((left (yeah-gptel--bound-remaining
+                                           clock total-base total-bound)))
+                                (if (not (yeah-gptel--thaw-p
+                                          clock left total-thawed))
+                                    (funcall
+                                     end-with
+                                     (format
+                                      "the provider did not finish within %s seconds"
+                                      total-bound))
+                                  (setq total-thawed
+                                        (yeah-gptel--awake-awake clock)
+                                        total-timer
+                                        (run-at-time left nil retry)))))))
+                    (setq total-timer
+                          (run-at-time total-bound nil retry))))))
             (deliver
             (lambda (response info)
                (unless settled
@@ -806,6 +954,17 @@ answer travels as it arrives: it is the road, not the answer."
                          (setq settled t)
                          (when total-timer (cancel-timer total-timer))
                          (yeah-gptel--callback callback answer info model-name))))))))))
+        ;; The awake clock ticks once a second while the request lives
+        ;; and stops itself with the request.  A day is the net under a
+        ;; request that settles by none of its roads.
+        (when clock
+          (setq tick
+                (run-at-time
+                 1 1
+                 (lambda ()
+                   (if (or settled (> (- (float-time) born) 86400))
+                       (when (timerp tick) (cancel-timer tick))
+                     (yeah-gptel--awake-tick clock))))))
         (funcall arm t)
         (yeah-gptel--install-reasoning-advice)
         (yeah-gptel--install-dead-buffer-advice)
