@@ -2,16 +2,26 @@
   "id": "i271",
   "allocated_by": "wave-next",
   "title": "the bounds of a request measure the time the main thread ran: a freeze gives the request its bound back instead of a timeout",
-  "intent": "Stub, committed at once to claim the number. The wave teaches the silence bound and the total bound of one provider request to count the seconds the main thread was running: on a phone the OS suspends the process while the person is away, the wall-clock timer fires the moment the process thaws, and the request dies as «the provider did not answer within 360 seconds» although the answer may already sit in the pipe.",
+  "intent": "The self-study of the phone (2026-12-27, Yeah Mobile 0.67 on SCG06) measured a silence of 1 060 000 ms that ended the moment the person returned, on top of the 4 491 309 ms and 503 000 ms silences the older journals already carried: the OS of the phone suspends the process while the person is away, and the bounds of one provider request followed the calendar -- a timer armed for 360 seconds fired the moment the process thawed, aborted the request as «the provider did not answer within 360 seconds» while its answer may already have sat in the pipe, and the retry budget spent a leg of the run on a request the provider had answered.  The wave teaches both bounds of one request to count the seconds the main thread ran: a tick reads the clock once a second, a gap longer than `yeah-gptel-freeze-threshold' is a freeze and spends nothing, and a timer that fires with its bound unspent is a thaw -- the freeze is given back and the wait goes on, up to `yeah-gptel-freeze-allowance' seconds per request, so a request that is frozen forever still ends by its bound.  A stall that ends a spent request carries the seconds it was frozen as :yeah-frozen-seconds.  The clock is off when either number is zero, and a request without a bound never grows a clock: the desktop keeps the behaviour it had.",
   "touches": [
     "lib/yeah-gptel.el",
+    "tests/unit/test-yeah-gptel-freeze.el",
+    "tests/checks/check-a-request-survives-a-freeze.el",
+    "tests/checks/MANIFEST",
     "waves/wave-i271.json"
   ],
-  "checks": [],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-gptel-freeze.el tests/unit/test-yeah-gptel-request-timeout.el tests/unit/test-yeah-gptel-continuation-bound.el tests/unit/test-yeah-gptel-abort-scope.el",
+    "./scripts/dev check tests/checks/check-a-request-survives-a-freeze.el",
+    "./scripts/dev parens",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast --limit 900",
+    "./scripts/dev map"
+  ],
   "claims": [],
   "commitment": [],
-  "objection": "To be written with the change.",
-  "refuted_by": "To be written with the change.",
-  "note": "Allocated by ./scripts/dev wave-next on 2026-12-27.",
+  "objection": "The first objection: the wave changes the hottest path of the harness -- every model request passes the timers -- for a defect measured on a phone.  The answer: the default behaviour on a thread that runs is the old behaviour, because a bound timer that fires on time finds its awake time spent and answers the same error it always answered; the new road only opens on a timer that fires early in awake time, which no desktop turn produces unless the thread truly pauses.  The second objection: a request frozen past `yeah-gptel-freeze-allowance' still dies, so the wave does not make every frozen turn survive.  The answer: that is the honest road -- a provider connection that outlived an hour of suspension is a dead connection, and a bound that cannot end a request cannot bound it; the allowance is the owner's number to tune.  The third objection: the check holds the clock in its hand, so it tests the clock and not the OS.  The answer: the OS cannot be held by a check on a host that is not the phone; the check holds the one thing the wave changes -- the relation between the bounds and the time the thread ran -- and the phone proves the rest in its own journal.",
+  "refuted_by": "a bound timer that fires on a thaw and still ends the request while its awake bound is unspent, or a request that re-arms forever without a tick between two fires, or an unfrozen request that ends at anything but its own bound, or the control with the threshold at zero that leaves the frozen request alive",
+  "note": "Measurements (2026-12-27, the tree of this wave).  The check answers 0 in 22.5 s: leg 1 (bound 6 s, the clock held 3 s at 2 s, a jump of 1060 s, the provider answering at 7 s) reaches the callback with the answer at 7.0 s; leg 2 (the same freeze, allowance 100) ends with the error that names the bound and carries :yeah-frozen-seconds 1061; leg 3 (no freeze, a silent provider) ends at 6.0 s with the error and no frozen seconds.  The control (the threshold sed to 0) bites: the check answers 1 in 18.3 s -- leg 1 ends at 6.0 s with «the provider did not answer within 6 seconds», leg 2 names no frozen seconds; the revert answers 0.  The unit suite of the wave (6 tests) and the neighbouring gptel suites (timeout, continuation, abort scope) answer 15 of 15; byte-compile-all clean with byte-compile-error-on-warn.  gate-fast and the map recorded with the merge of this wave.",
   "made_by": "codex"
 }
