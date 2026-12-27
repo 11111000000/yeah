@@ -13846,6 +13846,29 @@
       "catches": null,
       "control_twin": null,
       "waiver": null
+    },
+    {
+      "id": "the-press-of-a-pressed-thing-answers-the-touch-road",
+      "text": "The press of a pressed thing answers the touch road: the keymap binds down-mouse-1 and down-mouse-3 to a command the road counts (one without the ignored-mouse-command property), the press itself runs nothing, and the guarded drag still bites -- a slide that stayed runs, a swipe that left runs nothing.  The walk of 2026-12-27 (Galaxy S pen, v0.64-v0.67): with the press unbound the touch road read every sliding tap as plain text, the slide became a scroll, and no click was born; Send answered the pen only when a tap landed still.",
+      "scope": [ "lib/yeah-faces.el", "tests/checks" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-press-of-a-pressed-thing-answers-the-touch-road.el"
+        }
+      ],
+      "falsifier": "an unbound press the touch road does not count, or a press that runs the action on the way down, or a guarded drag that fires a swipe that left the stage",
+      "register": "fact",
+      "control": "sed -i 's/\\(define-key map \\[down-mouse-1\\] \\)[^)]*)/\\1nil)/' lib/yeah-faces.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
     }
   ],
   "claim_budget": 100

@@ -232,10 +232,17 @@ guarded: a stylus tap slides between press and release, and the port
 delivers the slide as a drag the clean bindings never saw (the walk
 of 2026-12-26) -- a drag fires only when its release stayed on the
 thing, so a swipe that began on it and left it runs nothing.  The
-press and the double stay unbound: a swipe must not run what the
-person only meant to scroll past (the walk of 2026-12-23), and a
-second tap must not answer the next question of the queue by
-accident.
+press answers with a no-op, never with the action: the touch road of
+the phone reads the press at the touch begin to choose the road of
+the tap, and a press that answers nothing makes the road read the tap
+as plain text -- the slide of a tap then becomes a scroll and no
+click is born at all (the walk of 2026-12-27: the pen tapped Send
+three times, and only the tap that landed still answered).  A press
+that runs nothing keeps the walk of 2026-12-23 whole -- a swipe that
+begins on the button fires no action on the way down -- and the
+guarded release answers only when it stayed.  The double stays
+unbound: a second tap must not answer the next question of the queue
+by accident.
 
 This is the one road of a pressed thing in a buffer: a word that is
 made pressable takes this keymap -- `yeah-faces-pressable' pads a
@@ -249,6 +256,8 @@ second behaviour of the same press."
                  (when (yeah-faces--drag-stayed event map)
                    (funcall command)))))
     (define-key map "\r" command)
+    (define-key map [down-mouse-1] #'ignore)
+    (define-key map [down-mouse-3] #'ignore)
     (define-key map [mouse-1] command)
     (define-key map [mouse-3] command)
     (define-key map [drag-mouse-1] drag)
@@ -264,12 +273,16 @@ stylus tap slides between press and release, and the port delivers
 the slide as a drag the clean bindings never saw (the walk of
 2026-12-26) -- a drag fires only when its release stayed on the
 stage, so a swipe that began on the button and left it runs
-nothing.  The press and the double stay unbound: a swipe must not
-grant what the person only meant to scroll past (the walk of
-2026-12-23), and a second tap must not answer the next question of
-the queue by accident.  The stage keeps a column of air on each
-side of the word: a button whose tap target is the whole stage is a
-button the finger cannot miss.
+nothing.  The press answers with a no-op, never with the action: the
+touch road of the phone reads the press to choose the road of a tap,
+and an unbound press makes every tap that slides become a scroll
+with no click at all (the walk of 2026-12-27: Send answered the pen
+only when a tap landed still).  A press that runs nothing keeps the
+walk of 2026-12-23 whole -- a swipe must not grant what the person
+only meant to scroll past -- and a second tap must not answer the
+next question of the queue by accident.  The stage keeps a column of
+air on each side of the word: a button whose tap target is the whole
+stage is a button the finger cannot miss.
 
 FACE is the stage, and the default is the stage of every pressed
 thing (`yeah-faces-press'): a view may ask for its own -- the answers

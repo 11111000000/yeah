@@ -196,6 +196,7 @@ tests/checks/check-the-plugin-does-not-trust-a-dead-socket.sh
 tests/checks/check-the-plugin-raises-a-dead-service-again.sh
 tests/checks/check-the-plugin-steers-the-running-turn.sh
 tests/checks/check-the-plugin-talks-to-the-core-over-the-socket.sh
+tests/checks/check-the-press-of-a-pressed-thing-answers-the-touch-road.el
 tests/checks/check-the-prompt-response-carries-the-usage-of-the-turn.el
 tests/checks/check-the-question-of-the-run-stays-in-the-window.el
 tests/checks/check-the-question-offers-the-scope.el

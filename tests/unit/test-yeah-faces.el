@@ -124,7 +124,9 @@ is believed: `auto' keeps the decoration it promised."
 A stylus tap slides between press and release, and the port
 delivers the slide as a drag (the walk of 2026-12-26): a release
 that stayed on the stage fires, a release that left runs nothing,
-and the press stays unbound -- a swipe must not grant blind."
+and the press answers with a no-op the touch road counts, so a tap
+that slides walks the mouse-drag road and the swipe still grants
+nothing blind (the walk of 2026-12-27)."
   (let* ((fired nil)
          (stage (yeah-faces-pressable
                  "Разрешить" (lambda () (setq fired t))))
@@ -132,10 +134,19 @@ and the press stays unbound -- a swipe must not grant blind."
     (should (keymapp keymap))
     (should (lookup-key keymap [drag-mouse-1]))
     (should (lookup-key keymap [drag-mouse-3]))
-    ;; The old road stays honest: the press never fires the button,
-    ;; and a swipe that began on it must not grant what the person
-    ;; only meant to scroll past (the walk of 2026-12-23).
-    (should-not (lookup-key keymap [down-mouse-1]))
+    ;; The press feeds the touch road and fires nothing: the road
+    ;; counts the binding (a command without the `ignored-mouse-command'
+    ;; property, exactly what touch-screen.el reads at the touch begin),
+    ;; and a swipe that began on the stage must not grant what the
+    ;; person only meant to scroll past (the walk of 2026-12-23).
+    (let ((press (lookup-key keymap [down-mouse-1])))
+      (should press)
+      (should (commandp press))
+      (should-not (and (symbolp press)
+                       (get press 'ignored-mouse-command)))
+      (should-not fired)
+      (funcall press)
+      (should-not fired))
     (with-temp-buffer
       (let ((inhibit-read-only t))
         (insert "outside " stage " outside"))
@@ -404,8 +415,9 @@ session list and the sidebar."
 
 (ert-deftest yeah-faces-press-keymap-is-the-one-road ()
   "The road of a pressed thing answers the keyboard, the finger, the
-stylus and the guarded drag, and nothing else: a double or a press
-that only began on the thing must not run what a scroll passed."
+stylus, the guarded drag and the press the touch road reads, and
+nothing else: a double must not run what a scroll passed, and the
+press itself runs nothing."
   (let* ((ran nil)
          (map (yeah-faces-press-keymap (lambda () (push 'ran ran)))))
     (dolist (key (list "\r" [mouse-1] [mouse-3]))
@@ -427,7 +439,13 @@ that only began on the thing must not run what a scroll passed."
                (list 'drag-mouse-3 (list (selected-window) (point-min))))
       (should-not ran))
     (should-not (lookup-key map [double-mouse-1]))
-    (should-not (lookup-key map [down-mouse-1]))
+    ;; the press feeds the touch road and runs nothing
+    (let ((press (lookup-key map [down-mouse-1])))
+      (should (commandp press))
+      (should-not (and (symbolp press)
+                       (get press 'ignored-mouse-command)))
+      (funcall press)
+      (should-not ran))
     ;; the stage of a pressed thing is built on the same road
     (let ((stage (yeah-faces-pressable "Go" (lambda () (push 'go ran)))))
       (dolist (key (list "\r" [mouse-1] [mouse-3] [drag-mouse-1]
