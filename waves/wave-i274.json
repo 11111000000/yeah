@@ -1,0 +1,24 @@
+{
+  "id": "i274",
+  "allocated_by": "wave-next",
+  "title": "the icon registry answers for every state the UI names, and auto yields icons on Android when the bundled font is ready",
+  "intent": "The complaint of 2026-12-28 from the phone: the session list, the sidebar and the mode line spelled every state as text while the owner asked for one central module of icons, enabled by default on Android.  Two defects met in one symptom: `yeah-faces--icon' refused icons on an Android build unconditionally under `auto' -- a policy written before the APK carried Symbols Nerd Font Mono -- and the registry of `yeah-faces--kind-specs' named no icon for the words the run actually speaks (awaiting-approval, deferred, abandoned, blocked, cancelled, done, idle, history, unknown), so even an opt-in had nothing to show.  The wave turns the refusal into a readiness check of the bundled family (never and always keep their words, the batch stays text), extends the registry with the run states over codicon glyphs, and adds `tests/check-icon-registry.el': every entry resolves with a face the kernel defines, a non-empty label and a nf-cod- glyph that exists in the data table of the nerd-icons the APK carries, so the question `do all icons work' has an answer the station re-executes instead of a walk with eyes.",
+  "touches": [
+    "lib/yeah-faces.el",
+    "tests/check-icon-registry.el",
+    "tests/unit/test-yeah-faces.el",
+    "waves/wave-i274.json"
+  ],
+  "checks": [
+    "emacs -Q --batch -L lib -l tests/check-icon-registry.el",
+    "./scripts/dev ert tests/unit/test-yeah-faces.el tests/unit/test-yeah-presentation.el",
+    "./scripts/dev parens",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: auto-by-readiness shows icons on a font the port may render as boxes, and the kernel cannot ask a glyph on Android.  The answer: the readiness is the registration of the family the APK bundles, and the person's `never' stays one setting away; the alternative -- no icons until every phone verifies each glyph by hand -- is the state the owner complained about.  The second objection: the audit checks the nerd-icons data table, not the binary of the font.  The answer: the data table is the source nerd-icons uses to pick the codepoint, and the font in the APK is the official Symbols Nerd Font Mono; a glyphs-file decode belongs to the release ritual of the font, not to this registry.  The third objection: a registry entry without a consumer is dead weight.  The answer: the consumers land in the mobile carry of the same week (sidebar, session list, headers); the registry is the single point they all read, which is the shape the owner asked for.",
+  "refuted_by": "a kind whose :icon names a glyph absent from the codicon data table, or an auto request on an Android build that answers an icon while the family is not in font-family-list, or a text answer while the family is present, or `never' that answers an icon anywhere",
+  "note": "Measurements (2026-12-28, the tree of this wave): the audit answers 0 -- 27 entries against 540 codicon glyphs (2 kinds name no icon by design); the control (a done entry sed to a glyph that does not exist) answers 1 naming the entry; the SKIP leg with no data table answers 0 with the skip spoken.  The unit suite of faces answers 29 of 29 with two new cases (font present, font absent), presentation 44 of 44, byte-compile-all clean, parens 101 files.  The batch truth: font-family-list is nil in batch, so batch stays text by the readiness road alone.",
+  "made_by": "codex"
+}
