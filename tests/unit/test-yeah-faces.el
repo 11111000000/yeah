@@ -475,6 +475,67 @@ press itself runs nothing."
                          [drag-mouse-3]))
         (should (lookup-key (get-text-property 4 'keymap stage) key))))))
 
+(ert-deftest yeah-faces-posn-point-here-reads-the-buffer-being-read ()
+  "The position guard answers a point only inside the visible range
+of the buffer where the property will be read, and nil -- never a
+signal -- for the stale positions the phone log of 2026-12-28 named
+nine times: past the end, before a narrowing, and the shapes of a
+posn that name no buffer place at all."
+  (with-temp-buffer
+    (insert "0123456789")
+    (let ((window (selected-window)))
+      ;; the shape the port hands: window, the buffer position, the
+      ;; x-y pair, and the rest of the fields
+      (should (eq 5 (yeah-faces--posn-point-here
+                     (list window 5 '(0 . 0) nil nil nil))))
+      ;; `posn-point' prefers the recorded position of slot 5
+      (should (eq 2 (yeah-faces--posn-point-here
+                     (list window 9 nil nil nil 2))))
+      (should-not (yeah-faces--posn-point-here nil))
+      (should-not (yeah-faces--posn-point-here (list window)))
+      (should-not (yeah-faces--posn-point-here (list window nil)))
+      (should-not (yeah-faces--posn-point-here (list window 'two)))
+      ;; a position the edits left behind
+      (should-not (yeah-faces--posn-point-here (list window 12)))
+      ;; narrowing moves the walls: the same point is outside now
+      (save-restriction
+        (narrow-to-region 3 7)
+        (should (eq 4 (yeah-faces--posn-point-here (list window 4))))
+        (should-not (yeah-faces--posn-point-here (list window 2)))
+        (should-not (yeah-faces--posn-point-here (list window 8)))))))
+
+(ert-deftest yeah-faces-drag-stayed-reads-a-stale-position-as-gone ()
+  "A release position the journal left behind ends the drag as gone,
+not as a signal from inside the guarded press: the guard may only
+answer nil for a position that no longer exists, and must keep its
+yes and its no for the positions that do."
+  (let* ((ran nil)
+         (map (yeah-faces-press-keymap (lambda () (push 'ran ran))))
+         (window (selected-window)))
+    (with-temp-buffer
+      (insert "stay ")
+      (put-text-property (point-min) (point-max) 'keymap map)
+      (insert "gone")
+      ;; the valid road keeps both of its answers
+      (should (yeah-faces--drag-stayed
+               (list 'drag-mouse-1 nil (list window 3) window 3) map))
+      (should-not (yeah-faces--drag-stayed
+                   (list 'drag-mouse-1 nil (list window 3) window 3)
+                   (make-sparse-keymap)))
+      ;; a point past the buffer reads as gone, without a signal
+      (should-not (yeah-faces--drag-stayed
+                   (list 'drag-mouse-1 nil (list window 12) window 12)
+                   map))
+      ;; and so does a point outside a narrowing the buffer wears now
+      (save-restriction
+        (narrow-to-region 1 4)
+        (should-not (yeah-faces--drag-stayed
+                     (list 'drag-mouse-1 nil (list window 6) window 6)
+                     map))
+        (should (yeah-faces--drag-stayed
+                 (list 'drag-mouse-1 nil (list window 3) window 3)
+                 map))))))
+
 (provide 'test-yeah-faces)
 ;;; test-yeah-faces.el ends here
 

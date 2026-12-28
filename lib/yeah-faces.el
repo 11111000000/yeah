@@ -232,6 +232,24 @@ a phone may repaint the stage with its own colours: the shape belongs
 to the kernel, the paint to the surface."
   :group 'yeah-faces)
 
+(defun yeah-faces--posn-point-here (posn)
+  "Return POSN's point when it names a place in the buffer being read.
+The port hands the release of a drag as a position taken when the
+press happened, and the journal of the phone is a living buffer:
+rows are inserted and removed between press and release, and a
+narrowing may come and go with them (the phone log of 2026-12-28:
+the same `Args out of range' nine times, one argument each, the
+shape of the error `get-char-property' signals for a point beyond
+the visible range of the buffer, as textprop.c does).  A stale
+position is not a place to read a property from -- it is the drag
+walking away from the stage -- and it must read as gone, never as
+a signal from inside the command that guards the press."
+  (let ((point (and (consp posn) (posn-point posn))))
+    (and (integerp point)
+         (>= point (point-min))
+         (<= point (point-max))
+         point)))
+
 (defun yeah-faces--drag-stayed (event map)
   "Return non-nil when the drag EVENT ended still on MAP's stage.
 A stylus tap slides between press and release, and the port
@@ -240,11 +258,11 @@ button leaves the stage.  The release names which one it was: the
 release position still carries the stage's keymap, or it carries
 nothing (the walk of 2026-12-26 found Send and Close dead to the
 pen, because a slide past the click fuzz never arrives as a clean
-click)."
-  (let ((end (event-end event)))
-    (and (consp end)
-         (posn-point end)
-         (eq (get-char-property (posn-point end) 'keymap) map))))
+click).  A release whose position the journal has left behind reads
+as gone, not as a signal (the phone log of 2026-12-28)."
+  (let ((point (yeah-faces--posn-point-here (event-end event))))
+    (and point
+         (eq (get-char-property point 'keymap) map))))
 
 (defun yeah-faces-press-keymap (command)
   "Return the keymap of a thing a person presses to run COMMAND.
