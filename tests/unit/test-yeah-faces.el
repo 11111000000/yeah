@@ -297,6 +297,20 @@ Android build -- whose fallback boxes a missing letter -- answer nil."
     (should (equal (substring-no-properties (yeah-faces-status nil " \t"))
                    "Unknown"))))
 
+(ert-deftest yeah-faces-registry-names-the-header-verbs ()
+  "The close and refresh verbs of a header read from the registry.
+The mobile header buttons dress these two kinds through
+`yeah-faces-icon', so the entry alone names the glyph; a surface may
+not.  The falsifier: delete either :icon and this test fails without
+any font, because it reads the registry, not the rendered glyph."
+  (dolist (case '((close "Close" "nf-cod-close")
+                  (refresh "Refresh" "nf-cod-refresh")))
+    (let* ((kind (car case))
+           (spec (yeah-faces--kind-spec kind)))
+      (should (equal (plist-get spec :label) (nth 1 case)))
+      (should (equal (plist-get spec :icon) (nth 2 case)))
+      (should (facep (plist-get spec :face))))))
+
 (ert-deftest yeah-faces-status-with-mock-icon-still-has-state-text ()
   "Color and an icon are never the only status indicators."
   (let ((yeah-icons 'auto))

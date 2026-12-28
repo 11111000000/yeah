@@ -389,7 +389,17 @@ the buffer names no row."
     (code :face yeah-faces-code :label "Code" :icon "nf-cod-code")
     (output :face yeah-faces-output :label "Output" :icon "nf-cod-output")
     (key-hint :face yeah-faces-key-hint :label "Key" :icon "nf-cod-record_keys")
-    (button :face yeah-faces-button :label "Action"))
+    (button :face yeah-faces-button :label "Action")
+    ;; The header verbs of a screen.  A header button is a thing a
+    ;; person presses -- the stage the approval answers and the grant
+    ;; rows already wear (`yeah-faces-press'), the shape of a press
+    ;; the kernel owns and a surface may repaint -- so the two verb
+    ;; kinds carry it as their decoration face for the icon.  The
+    ;; glyphs are the codicon standards for these very actions, both
+    ;; audited present in the table the APK ships (wave i274), and
+    ;; the readable label of `yeah-faces-label' stands beside them.
+    (close :face yeah-faces-press :label "Close" :icon "nf-cod-close")
+    (refresh :face yeah-faces-press :label "Refresh" :icon "nf-cod-refresh"))
   "Presentation defaults indexed by normalized semantic kind.
 This is the central registry of the decoration of Yeah: the role kinds
 of the transcript ride beside the run and session states the kernel
