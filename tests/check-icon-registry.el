@@ -85,7 +85,7 @@ No data file, no names."
                          tool pending running success warning error grants
                          code output key-hint button
                          awaiting-approval deferred done cancelled abandoned
-                         blocked idle history unknown))
+                         blocked idle history unknown close refresh))
        (required-icons '(("awaiting-approval" . "nf-cod-watch")
                          ("done" . "nf-cod-pass")
                          ("cancelled" . "nf-cod-stop_circle")
@@ -93,7 +93,9 @@ No data file, no names."
                          ("blocked" . "nf-cod-error")
                          ("idle" . "nf-cod-history")
                          ("history" . "nf-cod-history")
-                         ("unknown" . "nf-cod-question")))
+                         ("unknown" . "nf-cod-question")
+                         ("close" . "nf-cod-close")
+                         ("refresh" . "nf-cod-refresh")))
        (failures ())
        (codicons (icon-registry-check--codicon-names)))
   ;; The structural part: the registry resolves, and every entry carries
