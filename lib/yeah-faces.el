@@ -24,6 +24,16 @@
 ;; asks the build (`yeah-faces--android-build-p') and falls back to
 ;; text the bundled fonts carry.
 ;;
+;; The decoration of `yeah-icons' `auto' follows the same rule through
+;; the readiness of its font rather than through a blanket refusal:
+;; on the port the icon rides only when the display carries the
+;; bundled decoration family by name (`yeah-faces--icon-font-family'),
+;; which the APK ships and the mobile fork registers.  The registry
+;; `yeah-faces--kind-specs' is the single place that names the icon of
+;; a role or a run state; a consumer that wants decoration asks it,
+;; and the readable text stands whatever the font, the package or the
+;; display cannot deliver.
+;;
 ;; The type of a surface is a remapping local to the buffer
 ;; (`yeah-faces-adopt'): a family rides into the Yeah buffers, the font
 ;; of the frame is never touched, and a family the display does not
@@ -43,14 +53,16 @@
 
 (defcustom yeah-icons 'auto
   "When Yeah may decorate text labels with icons.
-With `auto', use `nerd-icons' only when it is available and the current
-display can show the resulting glyph -- except on the Android build,
-whose font fallback answers `char-displayable-p' for private-use
-glyphs it draws as empty boxes: the phone walk of 2026-12-23 saw
-unreadable marks beside every touch button.  With `always', use
-`nerd-icons' whenever the package is present -- the explicit opt-in of
-a person who verified the font by hand.  With `never', use text
-alone."
+With `auto', use `nerd-icons' only when it is available and the
+current display can show the resulting glyph.  On the Android build
+`auto' additionally asks for the decoration font by name: the family
+`yeah-faces--icon-font-family' must be among the fonts the display
+carries, because the port's font fallback answers
+`char-displayable-p' for private-use glyphs it draws as empty boxes
+(the phone walk of 2026-12-23 saw unreadable marks beside every touch
+button).  With `always', use `nerd-icons' whenever the package is
+present -- the explicit opt-in of a person who verified the font by
+hand.  With `never', use text alone."
   :type '(choice (const :tag "Use displayable icons when available" auto)
                  (const :tag "Always use nerd-icons when present" always)
                  (const :tag "Never use icons" never))
@@ -86,6 +98,17 @@ The XDG user fonts directory of the station picks it up without root
 and without touching the system configuration."
   :type 'directory
   :group 'yeah-faces)
+
+(defconst yeah-faces--icon-font-family "Symbols Nerd Font Mono"
+  "The family of the decoration font, named as the display lists it.
+The APK of the port carries this font among its assets and
+`yeah-look--register-font' of the yeah-mobile fork puts it in place,
+so a build can be asked whether the family is really there; the
+`auto' policy of `yeah-icons' asks exactly that on Android before it
+decorates a phone.  It is the same name as `nerd-icons-font-family'
+of the optional package; the constant lives here so the kernel can
+name the family without loading that package.")
+
 
 (defface yeah-faces-user-heading
   '((t :inherit font-lock-keyword-face :weight bold))
@@ -335,12 +358,32 @@ the buffer names no row."
     (success :face yeah-faces-success :label "Success" :icon "nf-cod-check")
     (warning :face yeah-faces-warning :label "Warning" :icon "nf-cod-warning")
     (error :face yeah-faces-error :label "Error" :icon "nf-cod-error")
+    (awaiting-approval :face yeah-faces-pending :label "Awaiting Approval" :icon "nf-cod-watch")
+    (deferred :face yeah-faces-pending :label "Deferred" :icon "nf-cod-watch")
+    (blocked :face yeah-faces-error :label "Blocked" :icon "nf-cod-error")
+    (done :face yeah-faces-success :label "Done" :icon "nf-cod-pass")
+    (cancelled :face yeah-faces-warning :label "Cancelled" :icon "nf-cod-stop_circle")
+    (abandoned :face yeah-faces-warning :label "Abandoned" :icon "nf-cod-stop_circle")
+    (idle :face yeah-faces-metadata :label "Idle" :icon "nf-cod-history")
+    (history :face yeah-faces-metadata :label "History" :icon "nf-cod-history")
+    (unknown :face yeah-faces-metadata :label "Unknown" :icon "nf-cod-question")
     (grants :face yeah-faces-pending :label "Grants" :icon "nf-cod-shield")
     (code :face yeah-faces-code :label "Code" :icon "nf-cod-code")
     (output :face yeah-faces-output :label "Output" :icon "nf-cod-output")
     (key-hint :face yeah-faces-key-hint :label "Key" :icon "nf-cod-record_keys")
     (button :face yeah-faces-button :label "Action"))
-  "Presentation defaults indexed by normalized semantic kind.")
+  "Presentation defaults indexed by normalized semantic kind.
+This is the central registry of the decoration of Yeah: the role kinds
+of the transcript ride beside the run and session states the kernel
+names itself -- `awaiting-approval' and `deferred' of the approval
+road, `done' of the journal and the todo, `cancelled' and `abandoned'
+of the stopped run, `blocked' of the rate and the refused wait, `idle'
+and `history' of the quiet session, `unknown' of the state nobody
+read.  A surface asks a state by its own word and gets one icon for
+it; every entry keeps its text label, because the icon is decoration
+and the readable fallback of `yeah-faces-label' and
+`yeah-faces-status' stands whatever the font, the package or the
+display cannot deliver.")
 
 (defconst yeah-faces--status-kinds
   '((idle . metadata)
@@ -531,10 +574,22 @@ OVERRIDE is a literal icon string, `never', or nil for the default icon."
   (unless (or (eq yeah-icons 'never)
               (eq override 'never)
               ;; The Android build cannot be trusted to say whether a
-              ;; private-use glyph renders: `auto' stays text there and
-              ;; `always' is the person's verified opt-in.
+              ;; private-use glyph renders -- its font fallback answers
+              ;; `char-displayable-p' for glyphs it draws as empty
+              ;; boxes.  The blanket refusal of `auto' here predates
+              ;; the APK bundling Symbols Nerd Font Mono (the port
+              ;; ships the font and `yeah-look--register-font' of the
+              ;; yeah-mobile fork puts it in place), so `auto' now asks
+              ;; the build for the family by name instead of refusing
+              ;; outright: a phone that really carries the font draws
+              ;; the icon, and a build without it -- a batch, or a
+              ;; fontless asset tree -- keeps the text.  `always'
+              ;; stays the person's verified opt-in and is asked
+              ;; nothing.
               (and (eq yeah-icons 'auto)
-                   (yeah-faces--android-build-p))
+                   (yeah-faces--android-build-p)
+                   (not (yeah-faces--available-p
+                         yeah-faces--icon-font-family)))
               (not (display-multi-font-p))
               (not (fboundp 'char-displayable-p)))
     (let ((glyph

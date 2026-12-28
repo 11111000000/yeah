@@ -51,8 +51,10 @@
   "The Android font fallback answers `char-displayable-p' for
 private-use glyphs it draws as empty boxes -- the phone walk of
 2026-12-23 saw unreadable marks beside every touch button.  `auto'
-answers text there; only `always', the person's verified opt-in,
-keeps the icon."
+answers text there until the display carries the bundled decoration
+family by name (the ready-build case is
+`yeah-faces-icon-auto-decorates-a-ready-android-build'); only
+`always', the person's verified opt-in, keeps the icon unasked."
   (yeah-faces-test--with-mock-icons "Z"
     (cl-letf (((symbol-function 'yeah-faces--android-build-p) (lambda () t)))
       (let ((yeah-icons 'auto))
@@ -72,6 +74,27 @@ is believed: `auto' keeps the decoration it promised."
       (should (equal "Z Send"
                      (substring-no-properties
                       (yeah-faces-label 'success "Send" "Z")))))))
+
+(ert-deftest yeah-faces-icon-auto-on-android-asks-the-bundled-font ()
+  "On the port `auto' decorates when the display carries the bundled
+decoration family by name -- the APK ships Symbols Nerd Font Mono and
+the fork registers it, so the blanket refusal of the build predates
+the font.  Without the family the text stands alone."
+  (yeah-faces-test--with-mock-icons "Z"
+    (cl-letf (((symbol-function 'yeah-faces--android-build-p) (lambda () t))
+              ((symbol-function 'font-family-list)
+               (lambda (&optional _d) (list yeah-faces--icon-font-family))))
+      (let ((yeah-icons 'auto))
+        (should (equal "Z Send"
+                       (substring-no-properties
+                        (yeah-faces-label 'success "Send"))))))
+    (cl-letf (((symbol-function 'yeah-faces--android-build-p) (lambda () t))
+              ((symbol-function 'font-family-list)
+               (lambda (&optional _d) '("DejaVu Sans"))))
+      (let ((yeah-icons 'auto))
+        (should (equal "Send"
+                       (substring-no-properties
+                        (yeah-faces-label 'success "Send"))))))))
 
 (ert-deftest yeah-faces-all-semantic-faces-inherit-without-colors ()
   "Every semantic face inherits standard styling on light and dark frames."
