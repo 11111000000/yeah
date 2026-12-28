@@ -1,0 +1,22 @@
+{
+  "id": "i275",
+  "allocated_by": "wave-next",
+  "title": "the guarded drag reads a stale release position as a gone drag, never as a signal",
+  "intent": "The complaint of 2026-12-28 from the phone (log of v0.69): `eq: Args out of range: N' nine times, N in {18, 94, 99, 101, 157, 159, 162, 166, 168}.  The mechanism reproduced on Emacs 30.2: `get-char-property' with a point beyond the visible range of the buffer signals args-out-of-range carrying exactly one number, and that is the shape the log prints.  The caller profile matches `yeah-faces--drag-stayed': between press and release the journal re-renders, the position carried by the release event is stale, the guard itself signals inside the drag handler, and the press of the button dies with it -- the same log's silent `the button did nothing'.  The wave puts a reading helper in front of the guard: the point of a posn is used only when it is an integer inside (point-min)..(point-max) of the buffer the property is read from -- the buffer the command runs in, which is where `get-char-property' has always looked -- and a stale position answers nil, the drag walking away from the stage, which is what the guard already means.  Valid positions keep their exact answer, yes and no alike.",
+  "touches": [
+    "lib/yeah-faces.el",
+    "tests/unit/test-yeah-faces.el",
+    "waves/wave-i275.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-faces.el",
+    "./scripts/dev parens",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: a broad condition-case around get-char-property would be three lines instead of a helper.  The answer: the phone log of the same day is a record of errors nobody could attribute; a guard that swallows every args-out-of-range would also swallow the one a real defect signals, and the named predicate states the rule the signal was breaking, so the borders of the rule can be tested in batch.  The second objection: the posn may name a window of another buffer, and reading the current buffer's limits is the wrong frame of reference.  The answer: get-char-property has always read the current buffer, and the drag handler runs in the buffer of its command; the defect of the log is exactly a point from a re-rendered buffer compared beyond the limits of the buffer that answers, and the nil of the guard means the stage is not under the release where the release is being read.  The third objection: nine messages, one guessed caller.  The answer: the one-number shape fits only a handful of spots in the port, drag-stayed is the one that sits inside a press handler and reproduces the dead-button symptom; the walk with eyes on the next APK decides, and the fork of the same text carries the same guard (yeah-mobile, branch fix/touch-event-guards).",
+  "refuted_by": "a posn whose point is past point-max or before point-min (or non-integer, or a posn that names no point) that still signals args-out-of-range from the guarded drag, or a valid position whose yes/no answer changed against the pre-wave body",
+  "note": "Measurements (2026-12-28, the tree of this wave, Emacs 30.2 batch): the error shape reproduced -- `get-char-property' past a narrowed point-max signals (args-out-of-range 99) and before point-min signals (args-out-of-range 18), one number, the log's shape.  The control bit on the pre-wave body: the new drag-stayed test run against the old guard signals (args-out-of-range 12) and fails, exit 1; with the fix the file answers 31 of 31.  Byte-compile of lib/yeah-faces.el emits no diagnostics, parens 101 files.  The full unit suite answers 1115 of 1116 with this wave and 1113 of 1114 on the baseline: the one failure, `yeah-service-ui-starts-clean-and-names-a-missing-model' in a file this wave does not touch, is measured on both trees and is pre-existing, not admitted as this wave's proof.  The posn shape of the tests is the real one of subr.el -- slot 0 the window, slot 1 the buffer position -- verified against `event-end' rather than assumed; a first draft of the guard assumed a buffer slot inside the posn and died on the existing pressable-drag test, which is how the shape was settled.  The phone attribution stays a hypothesis until the next APK walk: the log names the error, not the frame.",
+  "made_by": "codex"
+}

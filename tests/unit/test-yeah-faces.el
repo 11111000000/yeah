@@ -51,8 +51,10 @@
   "The Android font fallback answers `char-displayable-p' for
 private-use glyphs it draws as empty boxes -- the phone walk of
 2026-12-23 saw unreadable marks beside every touch button.  `auto'
-answers text there; only `always', the person's verified opt-in,
-keeps the icon."
+answers text there until the display carries the bundled decoration
+family by name (the ready-build case is
+`yeah-faces-icon-auto-decorates-a-ready-android-build'); only
+`always', the person's verified opt-in, keeps the icon unasked."
   (yeah-faces-test--with-mock-icons "Z"
     (cl-letf (((symbol-function 'yeah-faces--android-build-p) (lambda () t)))
       (let ((yeah-icons 'auto))
@@ -72,6 +74,27 @@ is believed: `auto' keeps the decoration it promised."
       (should (equal "Z Send"
                      (substring-no-properties
                       (yeah-faces-label 'success "Send" "Z")))))))
+
+(ert-deftest yeah-faces-icon-auto-on-android-asks-the-bundled-font ()
+  "On the port `auto' decorates when the display carries the bundled
+decoration family by name -- the APK ships Symbols Nerd Font Mono and
+the fork registers it, so the blanket refusal of the build predates
+the font.  Without the family the text stands alone."
+  (yeah-faces-test--with-mock-icons "Z"
+    (cl-letf (((symbol-function 'yeah-faces--android-build-p) (lambda () t))
+              ((symbol-function 'font-family-list)
+               (lambda (&optional _d) (list yeah-faces--icon-font-family))))
+      (let ((yeah-icons 'auto))
+        (should (equal "Z Send"
+                       (substring-no-properties
+                        (yeah-faces-label 'success "Send"))))))
+    (cl-letf (((symbol-function 'yeah-faces--android-build-p) (lambda () t))
+              ((symbol-function 'font-family-list)
+               (lambda (&optional _d) '("DejaVu Sans"))))
+      (let ((yeah-icons 'auto))
+        (should (equal "Send"
+                       (substring-no-properties
+                        (yeah-faces-label 'success "Send"))))))))
 
 (ert-deftest yeah-faces-all-semantic-faces-inherit-without-colors ()
   "Every semantic face inherits standard styling on light and dark frames."
@@ -451,6 +474,67 @@ press itself runs nothing."
       (dolist (key (list "\r" [mouse-1] [mouse-3] [drag-mouse-1]
                          [drag-mouse-3]))
         (should (lookup-key (get-text-property 4 'keymap stage) key))))))
+
+(ert-deftest yeah-faces-posn-point-here-reads-the-buffer-being-read ()
+  "The position guard answers a point only inside the visible range
+of the buffer where the property will be read, and nil -- never a
+signal -- for the stale positions the phone log of 2026-12-28 named
+nine times: past the end, before a narrowing, and the shapes of a
+posn that name no buffer place at all."
+  (with-temp-buffer
+    (insert "0123456789")
+    (let ((window (selected-window)))
+      ;; the shape the port hands: window, the buffer position, the
+      ;; x-y pair, and the rest of the fields
+      (should (eq 5 (yeah-faces--posn-point-here
+                     (list window 5 '(0 . 0) nil nil nil))))
+      ;; `posn-point' prefers the recorded position of slot 5
+      (should (eq 2 (yeah-faces--posn-point-here
+                     (list window 9 nil nil nil 2))))
+      (should-not (yeah-faces--posn-point-here nil))
+      (should-not (yeah-faces--posn-point-here (list window)))
+      (should-not (yeah-faces--posn-point-here (list window nil)))
+      (should-not (yeah-faces--posn-point-here (list window 'two)))
+      ;; a position the edits left behind
+      (should-not (yeah-faces--posn-point-here (list window 12)))
+      ;; narrowing moves the walls: the same point is outside now
+      (save-restriction
+        (narrow-to-region 3 7)
+        (should (eq 4 (yeah-faces--posn-point-here (list window 4))))
+        (should-not (yeah-faces--posn-point-here (list window 2)))
+        (should-not (yeah-faces--posn-point-here (list window 8)))))))
+
+(ert-deftest yeah-faces-drag-stayed-reads-a-stale-position-as-gone ()
+  "A release position the journal left behind ends the drag as gone,
+not as a signal from inside the guarded press: the guard may only
+answer nil for a position that no longer exists, and must keep its
+yes and its no for the positions that do."
+  (let* ((ran nil)
+         (map (yeah-faces-press-keymap (lambda () (push 'ran ran))))
+         (window (selected-window)))
+    (with-temp-buffer
+      (insert "stay ")
+      (put-text-property (point-min) (point-max) 'keymap map)
+      (insert "gone")
+      ;; the valid road keeps both of its answers
+      (should (yeah-faces--drag-stayed
+               (list 'drag-mouse-1 nil (list window 3) window 3) map))
+      (should-not (yeah-faces--drag-stayed
+                   (list 'drag-mouse-1 nil (list window 3) window 3)
+                   (make-sparse-keymap)))
+      ;; a point past the buffer reads as gone, without a signal
+      (should-not (yeah-faces--drag-stayed
+                   (list 'drag-mouse-1 nil (list window 12) window 12)
+                   map))
+      ;; and so does a point outside a narrowing the buffer wears now
+      (save-restriction
+        (narrow-to-region 1 4)
+        (should-not (yeah-faces--drag-stayed
+                     (list 'drag-mouse-1 nil (list window 6) window 6)
+                     map))
+        (should (yeah-faces--drag-stayed
+                 (list 'drag-mouse-1 nil (list window 3) window 3)
+                 map))))))
 
 (provide 'test-yeah-faces)
 ;;; test-yeah-faces.el ends here
