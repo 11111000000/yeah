@@ -1,0 +1,24 @@
+{
+  "id": "i276",
+  "allocated_by": "wave-next",
+  "title": "the registry names the header verbs, so a close and a refresh read as one thing everywhere",
+  "intent": "The header buttons of the phone — Обновить in the sidebar and the session list, the close mark of every touch screen — paint themselves from the decoration table of yeah-faces, and the table named no kind for the two verbs the headers actually run: a surface asking the registry for a close or a refresh got the generic fallback, no glyph, while the fork carried hand-picked marks for the same acts.  The wave enters the two verbs into `yeah-faces--kind-specs' — `close' with `yeah-faces-press' (the kernel's own face of a thing a person presses, the same stage the approval answers and the grants ledger wear; a header button is exactly that stage, and `yeah-touch-button' of the fork is its mobile repaint) over nf-cod-close, and `refresh' over nf-cod-refresh — and pins both in `tests/check-icon-registry.el': the kind must exist and must carry that exact glyph, so a silent deletion reddens the audit on any machine, with or without the nerd-icons data table for the glyph leg.  The mobile carry of the same branch reads the two kinds through `yeah-faces-icon' alone, so the header verbs wear the registry beside their words and no UI file names a glyph of its own.",
+  "touches": [
+    "lib/yeah-faces.el",
+    "tests/check-icon-registry.el",
+    "tests/unit/test-yeah-faces.el",
+    "waves/wave-i276.json"
+  ],
+  "checks": [
+    "emacs -Q --batch -L lib -l tests/check-icon-registry.el",
+    "./scripts/dev ert tests/unit/test-yeah-faces.el",
+    "./scripts/dev parens",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: the icon of a verb is opinion, and a registry that froze it would make every surface agree on a wrong mark.  The answer: close and refresh are the codicon set's own names for these acts — the VS Code icon font spells a dismiss action `close' and a reload `refresh' — so the registry records the convention instead of inventing one, and the readable word stands beside the glyph whatever the font, because `yeah-faces-label' keeps its text fallback whatever happens.  The second objection: a kind with no kernel consumer is dead weight until the fork reads it.  The answer: the consumers land in the same day's mobile carry (the header of the session list and the sidebar, the close button of yeah-touch), and the pinned audit entries mean the fork reads names that cannot be deleted from under it; the registry is the single point both repositories adjust.  The third objection: `button' already names a pressed thing, why a new face for close.  The answer: `button' is a role with no glyph and its label is the word Action; close is a named act that deserves its own entry the way grants and key-hint have theirs.",
+  "refuted_by": "a registry missing the close or refresh kind, either kind carrying a glyph other than its pinned nf-cod name, a label rendered empty, or a bare `yeah-faces-icon' answering a glyph for these kinds in a batch with no display",
+  "note": "Measurements (2026-12-28, the tree of this wave): the audit answers 0 -- 29 entries against 540 codicon glyphs (2 kinds name no icon by design).  The control bits: deleting the :icon of close reddens the check naming the pinned pair (exit 1, \"the close kind carries nil, not nf-cod-close\"); renaming it to nf-cod-nosuchglyph reddens both the pin and the glyph leg (exit 1); the same deletion with no data table reachable (the glyph leg skipped) still reddens on the structural pin (exit 1), so the guard does not depend on the optional table.  All three rolled back before the commit.  The unit file answers 32 of 32 with the new case (both kinds resolve to their entry, face, Capitalized label and pinned nf-cod name; the bare glyph string is never what the renderer answers -- the label reads glyph-space-word, and the same call in a plain batch keeps the word alone).  Byte-compile-all clean, parens 101 files, gate-fast --limit 900: the verdict and its number stand in the merge message.",
+  "made_by": "codex"
+}
