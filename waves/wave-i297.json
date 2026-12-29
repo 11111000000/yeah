@@ -1,0 +1,24 @@
+{
+  "id": "i297",
+  "allocated_by": "wave-next",
+  "title": "the demand and the verdict honour a delivered answer",
+  "intent": "Wave A (i296) freed the exit from the output budget; wave B covers the broader class of models that deliver substantive text but never call the exit, and removes the duplicate-answer demand and the false failed verdict. Three changes in lib/yeah-turn.el: (1) yeah-turn--end-on-report checks (yeah-turn--delivered-text-p turn) first, guarded by yeah-turn-finish-assisted, and completes the run assisted with the delivered words as the summary (yeah-turn--last-delivered-text, a new helper scanning the run's substantive assistant-message records) instead of writing unfinished+error; thinking-bottom stays for the no-text case and the strict verdict stands when assistance is off. (2) yeah-turn--output-report-text, when the answer is already delivered, asks only for the exit call with a one-line summary, never 'write the answer as the text of your message' (the demand that produced answers #2 and #3 in the live run of 2026-12-29, session-3-c0617c). (3) yeah-turn--nudge-result-text, over a delivered answer, asks only the exit, not another writing. The answer-road premature reclassification (defect 3) is left to a later wave; A+B close the incident and the false-failed class.",
+  "touches": [
+    "lib/yeah-turn.el",
+    "tests/unit/test-yeah-turn-delivered-verdict.el",
+    "tests/unit/test-yeah-turn-assisted.el",
+    "waves/wave-i297.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-turn-delivered-verdict.el",
+    "./scripts/dev ert tests/unit/test-yeah-turn-assisted.el",
+    "./scripts/dev parens",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [],
+  "commitment": "A run whose person holds substantive delivered words and whose exit call never landed ends completed with an assisted finish naming the delivered words, not failed; the spent-output demand and the report nudge over a delivered answer ask only the exit call, never a second writing of the answer; with the assistance switch off the strict verdict stands.",
+  "objection": "The first objection: completing assisted on delivered words could mask a run that only described its next step. The answer: delivered-text-p demands a substantive assistant-message of the run (>= yeah-turn-delivery-min-text-chars, not a progress note), and the assistance switch governs the road; a plan-only answer that never delivered substance still ends strict. The second objection: the assisted finish from end-on-report might not reach the completed state. The answer: the state machine lands no-tool-calls on completed from post-decide (idle -> deciding -> post-decide -> completed); the test ticks stream-end to stand the run where the refusal road actually fires, and the control proves the delivered branch is what changes the verdict.",
+  "refuted_by": "Revert the delivered-check of end-on-report (force the first cond branch to nil): the scripted delivered run ends failed instead of completed, and tests/unit/test-yeah-turn-delivered-verdict.el reddens by the real assertion (eq failed completed).",
+  "note": "Made by Yeah (self-agent session-8-be26b9, qwen3.8-flash: 82 provider requests, 2 nudges, 92 tool calls) which wrote the three kernel changes and the tests; the coordinator (codex) repaired the test harness — the state machine needs a stream-end tick to stand the run at post-decide where the assisted finish lands on completed, and the assistance-off test referenced records outside its let — then demonstrated the control and landed the wave. Control red->green: with the delivered-check forced nil, ./scripts/dev ert tests/unit/test-yeah-turn-delivered-verdict.el answers exit 1, 2 FAILED (2026-12-29 15:47 UTC, /tmp/opencode/genui-storage/e14dbc3f-0028-4371-96c1-b51d50bd4ab7/i297-control-red.log); restored byte-identical, 4/4 green (i297-control-green.log). Neighbours: tests/unit/test-yeah-turn-assisted.el 5/5; parens 101 files 0 unbalanced; byte-compile-all clean. The self-agent stalled twice on its own output budget (the very trap of wave A) and on a provider thinking-only loop; a fresh session implemented the fix, the coordinator finished the test harness — the delivery-health watch (PLAN item 1) keeps this tax in view.",
+  "made_by": "yeah"
+}
