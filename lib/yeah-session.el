@@ -186,8 +186,12 @@ line.  Corruption emits a warning, but never rewrites the log or appends a
 recovery event.  Clean logs have no `:recovery' metadata and emit no warning.
 
 Returns a plist of shape:
-  (:id ID :path PATH :records LIST :next-id N :header RECORD
-   :pending-header BOOL [:cwd CWD] [:recovery RECOVERY])"
+  (:id ID :path PATH :records LIST :tail CONS :next-id N :header RECORD
+   :pending-header BOOL [:cwd CWD] [:recovery RECOVERY])
+
+TAIL is the last cons of RECORDS, kept so an append extends the list in
+place instead of copying it whole: the head of RECORDS stays `eq' across
+appends, which is what an incremental reader of the journal relies on."
   (unless (and (stringp session-id) (> (length session-id) 0))
     (signal 'user-error
             (list (format "yeah-session-open: bad session id %S" session-id))))
@@ -254,6 +258,7 @@ Returns a plist of shape:
                (string= (plist-get (car records) :type) "header"))
       (setq header (car records)))
     (append (list :id session-id :path path :records records
+                  :tail (and records (last records))
                   :next-id (1+ next-id)
                   :header header
                   :pending-header pending-header)
@@ -355,7 +360,10 @@ monotonic integer id."
             (list (format "yeah-session-append: record missing :type %S" record))))
   (yeah-session--flush-header session)
   (let* ((path (plist-get session :path))
-         (next (yeah-session--next-id (plist-get session :records)))
+         ;; The monotonic counter is maintained on the session: reading it
+         ;; is O(1), where walking every record for the greatest id was O(n)
+         ;; on each append (the responsiveness probe of 2026-12-29).
+         (next (plist-get session :next-id))
          (metadata (yeah-session--context context))
          (with-id (plist-put (copy-sequence record) :id next)))
     (setq with-id (plist-put with-id :schema_version yeah-session-schema-version))
@@ -368,8 +376,18 @@ monotonic integer id."
       (when (plist-member metadata key)
         (setq with-id (plist-put with-id key (plist-get metadata key)))))
     (yeah-session--write-line path (yeah-session--serialize with-id))
-    (plist-put session :records (append (plist-get session :records)
-                                        (list with-id)))
+    ;; Extend the record list in place through its tail cons: the head stays
+    ;; `eq', no O(n) copy is consed per record, and an incremental projection
+    ;; can keep reading from the same list.  A session whose records are empty
+    ;; (only ever before the first write) starts the list here.
+    (let ((cell (list with-id))
+          (tail (plist-get session :tail)))
+      (if tail
+          (progn
+            (setcdr tail cell)
+            (plist-put session :tail cell))
+        (plist-put session :records cell)
+        (plist-put session :tail cell)))
     (plist-put session :next-id (1+ next))
     next))
 

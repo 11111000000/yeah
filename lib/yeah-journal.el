@@ -126,13 +126,18 @@ Nil means `yeah-journal-default-view' applies.")
 BUFFER is the transcript buffer.  DRIVER is the plist of action callbacks.
 VIEW is the last pure view rendered.  BLOCKS maps a block id to its text and
 markers.  PENDING is the newest view waiting to be applied.  TIMER coalesces
-updates."
+updates.  SOURCES maps a block id to the (INDEX . BLOCK) that was last
+rendered for it, so a block whose source and place are unchanged is not
+rendered again: the expensive prose typography runs only for what moved.
+UI-CACHE is the incremental projection cache of `yeah-ui-view-cached'."
   (buffer nil)
   (driver nil)
   (view nil)
   (blocks nil)
   (pending nil)
-  (timer nil))
+  (timer nil)
+  (sources (make-hash-table :test 'equal))
+  (ui-cache (make-hash-table :test 'eq)))
 
 (defvar-local yeah-journal--current nil
   "The `yeah-journal' shown in the current buffer.")
@@ -842,34 +847,49 @@ report of 2026-12-22 04:41)."
     (cl-labels ((apply-block (block index)
                   (let* ((id (yeah-journal--block-id block index))
                          (kind (plist-get block :kind))
-                         ;; The chat view types the prose of a message;
-                         ;; the journal view is the audit and types
-                         ;; nothing.
-                         (text (let ((yeah-journal--prose-p
-                                      (and view-chat
-                                           (memq kind '(:user :assistant)))))
-                                 (yeah-journal--render-block block index)))
                          (entry (gethash id (yeah-journal-blocks journal)))
-                         (fontify (and yeah-journal-fontify
-                                       view-chat
-                                       (eq kind :assistant)))
-                         (fold (and view-chat
-                                    (memq kind '(:tool :approval :activity
-                                                 :reasoning :nudge
-                                                 :compaction :pruning
-                                                 :spawn :child-end
-                                                 :input-withdrawn))))
-                         ;; The words of a conversation carry its
-                         ;; addresses; the audit keeps them as text.
-                         (buttonize (and yeah-journal-links
-                                         view-chat
-                                         (memq kind '(:user :assistant)))))
-                    (if (and entry (not (equal (car entry) text)))
-                        (yeah-journal--replace-block
-                         journal id text fontify fold buttonize)
-                      (unless entry
-                        (yeah-journal--append-block
-                         journal id text fontify fold buttonize))))))
+                         (sources (yeah-journal-sources journal))
+                         (cached (gethash id sources)))
+                    ;; A block whose source and place are unchanged already
+                    ;; stands rendered in the buffer: skip the render whole.
+                    ;; The prose typography of a message is the expensive part
+                    ;; of a tick, and on a live run one block moves while the
+                    ;; rest stand still (the responsiveness probe of
+                    ;; 2026-12-29: a full re-render of a 1 MB journal cost
+                    ;; ~55 ms every 0.5 s).  `equal' compares the source data,
+                    ;; whose big strings are shared with the records, so the
+                    ;; test is cheap and never guesses by hash.
+                    (unless (and entry cached
+                                 (= (car cached) index)
+                                 (equal (cdr cached) block))
+                      (let* (;; The chat view types the prose of a message;
+                             ;; the journal view is the audit and types
+                             ;; nothing.
+                             (text (let ((yeah-journal--prose-p
+                                          (and view-chat
+                                               (memq kind '(:user :assistant)))))
+                                     (yeah-journal--render-block block index)))
+                             (fontify (and yeah-journal-fontify
+                                           view-chat
+                                           (eq kind :assistant)))
+                             (fold (and view-chat
+                                        (memq kind '(:tool :approval :activity
+                                                     :reasoning :nudge
+                                                     :compaction :pruning
+                                                     :spawn :child-end
+                                                     :input-withdrawn))))
+                             ;; The words of a conversation carry its
+                             ;; addresses; the audit keeps them as text.
+                             (buttonize (and yeah-journal-links
+                                             view-chat
+                                             (memq kind '(:user :assistant)))))
+                        (if (and entry (not (equal (car entry) text)))
+                            (yeah-journal--replace-block
+                             journal id text fontify fold buttonize)
+                          (unless entry
+                            (yeah-journal--append-block
+                             journal id text fontify fold buttonize)))
+                        (puthash id (cons index block) sources))))))
       (cl-loop for block in blocks
                for index from 0
                do (apply-block block index)))
@@ -1051,6 +1071,7 @@ trouble."
       (let ((inhibit-read-only t))
         (erase-buffer)
         (setf (yeah-journal-blocks journal) (make-hash-table :test 'equal))
+        (setf (yeah-journal-sources journal) (make-hash-table :test 'equal))
         (insert "# Yeah session\n\n")
         (setf (yeah-journal-view journal) view)
         (setq header-line-format

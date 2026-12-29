@@ -895,6 +895,85 @@ It also sets STATE."
        (yeah-ui--generic projection record index)
        (yeah-ui--close-activity projection)))))
 
+(defun yeah-ui--finalize (projection)
+  "Return the view plist of PROJECTION without consuming its accumulation.
+The accumulation lists are kept in push order on the projection so an
+incremental reader can keep handling new records into the same object;
+finalization therefore reverses copies (`reverse', not `nreverse') and
+sets the children and state of each activity block idempotently.  A pure
+one-pass call and an incremental call share this one finalization."
+  (let* ((blocks (reverse (yeah-ui--projection-blocks projection)))
+         (calls (reverse (yeah-ui--projection-calls projection)))
+         (approvals (reverse (yeah-ui--projection-approvals projection)))
+         (inputs (reverse (yeah-ui--projection-inputs projection)))
+         (pending-approvals
+          (cl-remove-if-not (lambda (approval)
+                              (memq (plist-get approval :state)
+                                    '(pending deferred)))
+                            approvals))
+         (pending-inputs
+          (cl-remove-if-not
+           (lambda (input)
+             (gethash (plist-get input :id)
+                      (yeah-ui--projection-inputs-by-id projection)))
+           inputs))
+         (active-count
+          (cl-count-if (lambda (call)
+                         (eq (plist-get call :state) 'running))
+                       calls))
+         (state (yeah-ui--projection-state projection))
+         (status-state
+          (cond ((memq state '(completed cancelled failed)) state)
+                (pending-approvals 'awaiting-approval)
+                ((> active-count 0) 'running)
+                (t state)))
+         (usage (list :input (yeah-ui--projection-usage-input projection)
+                      :output (yeah-ui--projection-usage-output projection)
+                      :reported-p (and (yeah-ui--projection-usage-reported-p
+                                        projection)
+                                       t)
+                      :estimated (yeah-ui--projection-estimated projection))))
+    (dolist (block blocks)
+      (when (eq (plist-get block :kind) :activity)
+        (let ((children
+               (reverse
+                (gethash block (yeah-ui--projection-activity-children projection)))))
+          (setf (plist-get block :children) children
+                (plist-get block :state)
+                (cond
+                 ((cl-some (lambda (call)
+                             (memq (plist-get call :state)
+                                   '(running awaiting-approval)))
+                           children)
+                  'running)
+                 ((cl-some (lambda (call)
+                             (eq (plist-get call :state) 'unknown))
+                           children)
+                  'unknown)
+                 (t 'done))))))
+    (list :session (yeah-ui--projection-session projection)
+          :status (list :state status-state
+                        :active-tool-count active-count
+                        :pending-approval-count (length pending-approvals)
+                        :error (yeah-ui--projection-error projection))
+          :blocks blocks
+          :pending-approvals pending-approvals
+          :pending-inputs pending-inputs
+          :usage usage
+          :capabilities (yeah-ui--projection-capabilities projection)
+          :transcript (cl-remove-if-not
+                       (lambda (block)
+                         (memq (plist-get block :kind) '(:user :assistant)))
+                       blocks)
+          :calls calls
+          :pending pending-approvals)))
+
+(defun yeah-ui--fresh-projection ()
+  "Return an empty projection with the session envelope initialised."
+  (yeah-ui--make-projection
+   :session (list :id nil :title nil :project nil :placement nil
+                  :profile nil :model nil)))
+
 (defun yeah-ui-view (records)
   "Return a pure, deterministic view of journal RECORDS.
 
@@ -948,78 +1027,58 @@ usage and never a dollar cost.
 For compatibility, :transcript contains the same user/assistant block objects,
 :calls the same tool block objects and :pending the same pending approval
 objects as the new fields.  These aliases do not introduce another truth."
-  (let ((projection
-         (yeah-ui--make-projection
-          :session (list :id nil :title nil :project nil :placement nil
-                         :profile nil :model nil))))
+  (let ((projection (yeah-ui--fresh-projection)))
     (cl-loop for record in records
              for index from 0
              do (yeah-ui--handle projection record index))
-    (let* ((blocks (nreverse (yeah-ui--projection-blocks projection)))
-           (calls (nreverse (yeah-ui--projection-calls projection)))
-           (approvals (nreverse (yeah-ui--projection-approvals projection)))
-           (inputs (nreverse (yeah-ui--projection-inputs projection)))
-           (pending-approvals
-            (cl-remove-if-not (lambda (approval)
-                                (memq (plist-get approval :state)
-                                      '(pending deferred)))
-                              approvals))
-           (pending-inputs
-            (cl-remove-if-not
-             (lambda (input)
-               (gethash (plist-get input :id)
-                        (yeah-ui--projection-inputs-by-id projection)))
-             inputs))
-           (active-count
-            (cl-count-if (lambda (call)
-                           (eq (plist-get call :state) 'running))
-                         calls))
-           (state (yeah-ui--projection-state projection))
-           (status-state
-            (cond ((memq state '(completed cancelled failed)) state)
-                  (pending-approvals 'awaiting-approval)
-                  ((> active-count 0) 'running)
-                  (t state)))
-           (usage (list :input (yeah-ui--projection-usage-input projection)
-                        :output (yeah-ui--projection-usage-output projection)
-                        :reported-p (and (yeah-ui--projection-usage-reported-p
-                                          projection)
-                                         t)
-                        :estimated (yeah-ui--projection-estimated projection))))
-      (dolist (block blocks)
-        (when (eq (plist-get block :kind) :activity)
-          (let ((children
-                 (nreverse
-                  (gethash block (yeah-ui--projection-activity-children projection)))))
-            (setf (plist-get block :children) children
-                  (plist-get block :state)
-                  (cond
-                   ((cl-some (lambda (call)
-                               (memq (plist-get call :state)
-                                     '(running awaiting-approval)))
-                             children)
-                    'running)
-                   ((cl-some (lambda (call)
-                               (eq (plist-get call :state) 'unknown))
-                             children)
-                    'unknown)
-                   (t 'done))))))
-      (list :session (yeah-ui--projection-session projection)
-            :status (list :state status-state
-                          :active-tool-count active-count
-                          :pending-approval-count (length pending-approvals)
-                          :error (yeah-ui--projection-error projection))
-            :blocks blocks
-            :pending-approvals pending-approvals
-            :pending-inputs pending-inputs
-            :usage usage
-            :capabilities (yeah-ui--projection-capabilities projection)
-            :transcript (cl-remove-if-not
-                         (lambda (block)
-                           (memq (plist-get block :kind) '(:user :assistant)))
-                         blocks)
-            :calls calls
-            :pending pending-approvals))))
+    (yeah-ui--finalize projection)))
+
+(defun yeah-ui-view-cached (records cache)
+  "Return the view of RECORDS, reusing CACHE across append-only growth.
+CACHE is a hash table (test `eq') kept by the caller (the journal); its
+keys are `projection', `head', `processed', `last-cons', `last-snapshot'
+and `view'.  A hash table is used because `puthash' always mutates in
+place, where `plist-put' conses a new plist when a key first appears.
+When RECORDS is the same list grown at the tail and the last processed
+record is unchanged, only the new records are handled into the kept
+projection and the block objects of unchanged records are reused; otherwise
+the view is rebuilt from scratch.  Correctness never rests on the fast
+path: a changed head, an empty cache, or an in-place amendment of the last
+record forces a full rebuild.  The caller owes the precondition that earlier
+records are not amended in place -- the append-only journal keeps it."
+  (let* ((head records)
+         (processed (or (gethash 'processed cache) 0))
+         (projection (gethash 'projection cache))
+         (last-cons (gethash 'last-cons cache))
+         (incremental (and projection
+                           (eq head (gethash 'head cache))
+                           (> processed 0)
+                           last-cons
+                           (equal (gethash 'last-snapshot cache)
+                                  (car last-cons))))
+         (new-last last-cons)
+         (count processed))
+    (if incremental
+        ;; Continue from the tail cons: only the records appended since the
+        ;; last call are handled, and no unchanged block is consed again.
+        (cl-loop for cell on (cdr last-cons)
+                 do (yeah-ui--handle projection (car cell) count)
+                 (setq new-last cell
+                       count (1+ count)))
+      (setq projection (yeah-ui--fresh-projection)
+            count 0)
+      (cl-loop for cell on records
+               do (yeah-ui--handle projection (car cell) count)
+               (setq new-last cell
+                     count (1+ count)))
+      (puthash 'projection projection cache)
+      (puthash 'head head cache))
+    (puthash 'processed count cache)
+    (puthash 'last-cons new-last cache)
+    (puthash 'last-snapshot (and new-last (copy-sequence (car new-last))) cache)
+    (let ((view (yeah-ui--finalize projection)))
+      (puthash 'view view cache)
+      view)))
 
 (provide 'yeah-ui)
 ;;; yeah-ui.el ends here

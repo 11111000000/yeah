@@ -266,11 +266,16 @@ This is the answerer of the attached placement: the run lives in the
 Emacs of the person, so the person may answer."
   (yeah-product--human-answerer request))
 
-(defun yeah-product--view (control &optional profile root)
+(defun yeah-product--view (control &optional profile root cache)
   "Return the journal view of CONTROL.
-PROFILE and ROOT enrich the session metadata without changing the journal."
+PROFILE and ROOT enrich the session metadata without changing the journal.
+CACHE, when given, is the journal's incremental projection cache: the view
+is continued from the last call instead of rebuilt from every record."
   (let* ((session (yeah-control-session control))
-         (view (yeah-ui-view (yeah-session-records session)))
+         (records (yeah-session-records session))
+         (view (if cache
+                   (yeah-ui-view-cached records cache)
+                 (yeah-ui-view records)))
          (metadata (plist-put (copy-sequence (plist-get view :session))
                               :placement "attached")))
     (plist-put metadata :project (or root
@@ -330,7 +335,8 @@ PROFILE and ROOT enrich the session metadata without changing the journal."
           (yeah-journal-full-render
            journal (yeah-product--view yeah-product--control
                                          yeah-product--profile
-                                         yeah-product--root)))))))
+                                         yeah-product--root
+                                         (yeah-journal-ui-cache journal))))))))
 
 (defun yeah-product--session-moved-p (session)
   "Return non-nil when SESSION changed its records since the last view.
@@ -376,7 +382,8 @@ held).  The match is the session id -- ids are unique by construction
             (yeah-journal-update
              journal (yeah-product--view control
                                          yeah-product--profile
-                                         yeah-product--root)))))))
+                                         yeah-product--root
+                                         (yeah-journal-ui-cache journal))))))))
 
 (defun yeah-product--note-beat ()
   "Note one fire of this buffer's refresh timer.
@@ -624,6 +631,9 @@ input, and the input is what opens."
         ;; person left -- and an explicit COMPOSE opens the input over
         ;; any transcript.
         (yeah-layout-show (yeah-journal-buffer journal) t)
+        ;; The Yeah UI owns its scroll: pixel-precision on a graphic
+        ;; display, the way the touch layer of the phone sets it up.
+        (yeah-presentation-setup-scroll)
         (when yeah-product-sidebar-on-open
           (yeah-sidebar-show root))
         (when (yeah-product--compose-on-open-p session compose)
