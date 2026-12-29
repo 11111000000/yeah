@@ -164,5 +164,31 @@ decoration family draws the marker, a fontless build keeps the stars)."
        ((<= level 1) glyph)
        (t (concat (make-string (1- level) ?\s) glyph))))))
 
+(defcustom yeah-presentation-precision-scroll t
+  "When the Yeah UI scrolls by pixels on a graphic display.
+Enables the built-in `pixel-scroll-precision-mode' and the touch
+precision scroll so the wheel and the finger move the journal smoothly
+by pixels instead of whole lines.  The built-in mode is global by
+nature; the Yeah UI turns it on when a session opens, as the touch
+layer of the phone does.  Set this to nil to keep line scrolling."
+  :type 'boolean
+  :group 'yeah-presentation)
+
+(defun yeah-presentation-precision-scroll-p ()
+  "Return non-nil when the Yeah UI should use precision scrolling now.
+The switch is on and the display is graphic: a text terminal keeps
+line scrolling whatever the switch says."
+  (and yeah-presentation-precision-scroll (display-graphic-p)))
+
+(defun yeah-presentation-setup-scroll ()
+  "Turn on pixel-precision scrolling for the Yeah UI when it is wanted.
+A no-op on a text terminal or when the switch is off; the built-in mode
+is enabled only on a graphic display that carries it."
+  (when (yeah-presentation-precision-scroll-p)
+    (when (fboundp 'pixel-scroll-precision-mode)
+      (pixel-scroll-precision-mode 1))
+    (when (boundp 'touch-screen-precision-scroll)
+      (setq touch-screen-precision-scroll t))))
+
 (provide 'yeah-presentation)
 ;;; yeah-presentation.el ends here

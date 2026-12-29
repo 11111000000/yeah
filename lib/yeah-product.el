@@ -631,6 +631,9 @@ input, and the input is what opens."
         ;; person left -- and an explicit COMPOSE opens the input over
         ;; any transcript.
         (yeah-layout-show (yeah-journal-buffer journal) t)
+        ;; The Yeah UI owns its scroll: pixel-precision on a graphic
+        ;; display, the way the touch layer of the phone sets it up.
+        (yeah-presentation-setup-scroll)
         (when yeah-product-sidebar-on-open
           (yeah-sidebar-show root))
         (when (yeah-product--compose-on-open-p session compose)
