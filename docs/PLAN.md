@@ -556,6 +556,39 @@ What is genuinely open today, each with its evidence:
     control; the jka-compr void-variable and the directory-read refusal
     ride the same reading.
 
+28. **The exit is the one budget that can refuse the end.** The live
+    run of 2026-12-29 14:38–14:46 UTC (session-3-c0617c, turn
+    `input-ebc54c2c…`) delivered one answer **three times** and still
+    ended `failed`. The code confirms four defects in `lib/yeah-turn.el`:
+    (1) `yeah-turn--output-budget-spent-p` (:1746) measures an exit
+    batch against the *full* `max-output`, so once the delivery itself
+    pushes settled past the cap (36671 of 32768) `finish`/`handoff` are
+    refused — while the calls budget (:1703) and the session ceiling
+    (:2102) exempt the exit unconditionally, and the docstring of
+    `batch-carries-exit-p` (:2227) promises the output does not stand in
+    the way of the end; (2) `output-report-text` (:1869) always says
+    «write the answer as the text of your message» even when
+    `delivered-text-p` (:2236) is already true → a duplicate answer;
+    (3) the answer road classes a substantive delivered answer of a
+    supervised tool-using run as premature (`answer-text` :3858) and
+    nudges «not another report» (`nudge-result-text` :4346) → a re-ask
+    and a third answer, while `finish-assisted` (:3709) fires only after
+    the nudges are spent, which the budget refusal (`end-on-report`)
+    pre-empts; (4) `end-on-report` (:1892) fails the run without checking
+    `delivered-text-p` first, and `thinking-bottom-p` (:2613) is blocked
+    when text is delivered, so a run with words but no exit has no
+    rescue → a false `failed`. The repair is two sequential waves (both
+    touch `yeah-turn.el`): **A** — the output budget exempts the exit
+    batch exactly as the calls budget and the session ceiling do, the
+    root that closes the incident after answer #1; **B** — the demand
+    and the verdict stop fighting a delivered answer (ask only the exit
+    when text is delivered, the answer road does not class it premature,
+    `end-on-report` completes assisted on delivered words). Each with a
+    control that bites. The full reading is
+    `docs/archive/EXIT-DELIVERY-REPAIR-PLAN-2026-12-29.md`; it folds into
+    item 1 (the delivery-health watch, re-measured after A+B) and item 15
+    (the handoff refused at a spent budget, retry landed beside A).
+
 ### 17.2 The decisions of the owner
 
 None of these may be decided by an agent.  Each of them is recorded with
