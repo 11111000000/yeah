@@ -574,6 +574,24 @@ Open today:
 The decisions already taken, in one paragraph each, so that nobody has to
 excavate them from the archive to know they exist:
 
+- 2026-12-29 (later): the owner simplified the development procedure
+  and named the self-agent the implementer. Each detail of the open
+  work is developed in a separate session of the Yeah agent itself
+  (the Y-combinator road: Yeah develops Yeah), in its own git
+  worktree, committed and merged into `main` under a shared merge
+  lock. The per-merge gate is the short loop — `parens`, the affected
+  unit file, the byte-compilation, and the wave's own check with a
+  control shown to bite; the full math-coding methodology (gate-fast,
+  the map, the full gate) is reserved for the release of a version,
+  not spent per merge. The wave and its biting control stay
+  mandatory: a check that cannot fail is a comment, and unknown is
+  not pass. The self-development is marked for the Y-combinator
+  count: the wave carries `made_by: "yeah"` (the convention of waves
+  i122/i123) and its note carries the journal-query metrics of the
+  session that made it — requests, nudges, the bash share — so the
+  fixed point is measured, not asserted. The release ritual keeps the
+  long checks before the tag (the decision of 2026-12-24).
+
 - 2026-12-29: the provider carries a fourth default account, Qwen Token
   Plan (`qwen`), beside the three GLM accounts of Z.ai — the owner
   approved the merge-and-release plan that names wave i273.  The
