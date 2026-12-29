@@ -1,0 +1,34 @@
+@startuml journal-road
+' The participation protocol: the three cases of the person.
+'
+' The experiment is open: installing the build is entering the
+' laboratory, and the phone's journal is its instrument.  The protocol
+' names three cases -- the app does not install, does not start, or
+' starts and does not work -- and the command of each.  The report of
+' the third case is the same report the model reads through its tool:
+' there are no two truths about one evening.
+'
+' The picture does not show the roads that wait for the owner's
+' decision (the hardware keys with no binding), and it does not promise
+' an instant answer to the issue: the report is read, not worshipped.
+'
+' Every line of the drawing is wrapped at twenty-eight characters or
+' so: the picture must fit the column of the page at the font size the
+' palette names.
+
+start
+:что случилось?;
+if (не ставится?) then (да)
+  if (стоит v0.69 или раньше?) then (да)
+    :удалить старое приложение\nключи и сессии ввести заново\nпоставить начисто;
+  else (нет)
+    :скачать заново по прямой ссылке\nсверить sha256\nобрезанная загрузка —\nобычная причина «повреждён»;
+  endif
+elseif (не запускается?) then (да)
+  :M-x yeah-doctor\nlib/yeah-product.el:yeah-doctor\nбуфер *Messages* — целиком\nцитаты дословны\nопечатки — данные;
+else (запустилось\nи не работает)
+  :M-x yeah-debrief\nM-x yeah-debrief-copy\nM-x yeah-debrief-copy-file\nlib/yeah-debrief.el:yeah-debrief;
+  :файл или текст —\nв issues репозитория\nyeah-mobile;
+endif
+stop
+@enduml
