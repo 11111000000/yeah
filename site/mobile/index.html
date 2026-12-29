@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
 <title>Yeah Mobile — Emacs 31.1 for Android</title>
-    <meta name="description" content="Yeah Mobile: GNU Emacs 31.1 for Android with the Yeah agent, TLS and text shaping in one signed APK. Download v0.70, install steps and the build journal.">
+    <meta name="description" content="Yeah Mobile: GNU Emacs 31.1 for Android with the Yeah agent, TLS and text shaping in one signed APK. Download v0.71, install steps and the build journal.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#d9d9d9">
 <meta property="og:type" content="website">
@@ -155,7 +155,7 @@
       <span class="header-line__left">
         <span class="header-line__item">Yeah Mobile</span>
         <span class="header-line__sep" aria-hidden="true">·</span>
-        <span class="header-line__item">v0.70</span>
+        <span class="header-line__item">v0.71</span>
       </span>
       <span class="header-line__right">
         <span class="header-line__item">arm64 · org.yeah.mobile</span>
@@ -179,21 +179,21 @@
             <img class="mobile-hero__icon" src="icon.png?v=3" alt="The Yeah Mobile application icon: the white Y mark over the brand purple.">
             <div>
               <h1 id="mobile-title" class="headline">Yeah Mobile</h1>
-              <p class="mobile-hero__sub">GNU Emacs 31.1 for Android · v0.70 · arm64</p>
+              <p class="mobile-hero__sub">GNU Emacs 31.1 for Android · v0.71 · arm64</p>
             </div>
           </div>
 
-          <a class="dl-button" href="https://github.com/11111000000/yeah-mobile/releases/download/v0.70/yeah-mobile-v0.70-arm64.apk">
+          <a class="dl-button" href="https://github.com/11111000000/yeah-mobile/releases/download/v0.71/yeah-mobile-v0.71-arm64.apk">
             <img class="dl-button__icon" src="icon.png?v=3" alt="">
             <span class="dl-button__text">
               <span class="dl-button__title">Download for Android</span>
-              <span class="dl-button__meta">v0.70 · arm64 · 104 MB · signed APK</span>
-              <span class="dl-button__warn">⚠ New signing key — uninstall the old app first, then install fresh. Sessions do not carry over.</span>
+              <span class="dl-button__meta">v0.71 · arm64 · 90 MB · signed APK</span>
+              <span class="dl-button__warn">Regular update over v0.70 — the key and the sessions stay.</span>
             </span>
             <span class="dl-button__mx" aria-hidden="true">M-x yeah-download</span>
           </a>
 
-          <p class="mobile-sha">sha256 <code>458acddcba8a89703b00b38cbefd7cbea1b85f7bdf87dfc3582cb69807f5a5ec</code></p>
+          <p class="mobile-sha">sha256 <code>8554725c8c90607fc1c5ceb7ed8386e9be651d120c16dd6f395f2e1da9b32721</code></p>
 
           <p class="lead lead--wide">
             A private distribution for Android, in three layers: a Unix
@@ -232,7 +232,27 @@
           <p class="comment">;; The journal of builds: what changed and why.</p>
           <h2 id="changelog-title" class="headline">The journal of builds</h2>
 
+          <p class="paper__meta"><strong>v0.71</strong> — 2026-12-29</p>
+          <ul>
+            <li>The endless buzz is dead: the sidebar pointer follower passed a frame where <code>window-list</code> names a window, and its repeating idle timer rang the bell — the phone's vibrator — on every tick until a force stop. The session list header answers Обновить and Закрыть without the error.</li>
+            <li><em>Yeah Sessions</em> leads with «+ Новая» — a new session is the first verb of the list; the refresh rides its registry glyph; the close is the cross of every touch screen at the right border. The sidebar closes with the same cross.</li>
+            <li>The tool bar carries three new buttons: «Логи» opens one list with Сообщения, Ошибки and Предупреждения; «Назад» and «Вперёд» walk the window history through winner — the road the Android system gesture will not hand over at the screen edge.</li>
+            <li>The waiting approval in the dressed mode line keeps its tap: the kernel's state icon moved the road off index zero, and the phone lost the raise on the dress.</li>
+            <li>The scroll hints rest while you scroll and rise over the window when it stops, and the scroll event allocates nothing and touches no frame.</li>
+            <li>Icons ride by default: the kernel at 8677e98 (i274–i281) decorates the journal lines, the session states and the header verbs.</li>
+            <li>Installs as a regular update over v0.70 — the key and the sessions stay.</li>
+          </ul>
+
           <p class="paper__meta"><strong>v0.70</strong> — 2026-12-29</p>
+          <ul>
+            <li>The finger's scroll shows the edge arrows at last: the port's own <code>touch-screen-scroll</code> command is named in the hint set, and the arrow frames bind their buffer through a function that exists.</li>
+            <li>The session list tells the truth: opening a new session moves the sidebar marker at once, the read session carries its own ground, the pointer highlights exactly the line under it, and <em>Yeah Sessions</em> answers Обновить and Закрыть from its header like the sidebar does.</li>
+            <li>Icons ride by default on Android: the auto policy asks whether the bundled Symbols Nerd Font registered; session states wear the registry's icon beside the word (kernel waves i274–i276).</li>
+            <li>A drag that ends where the screen no longer exists reads as a gone drag; a fling longer than the window scrolls the window instead of failing.</li>
+            <li>Signing key rotated (2026-12-29): v0.70 installs fresh over v0.69 and earlier — uninstall first, sessions and keys do not carry over.</li>
+          </ul>
+
+          <p class="paper__meta"><strong>v0.69</strong> — 2026-12-28</p>
           <ul>
             <li>The composer's Send is a real button inside the input field: the empty field says «Введите сообщение для модели…», the read-only footer stays out of the prompt, and a reopened session keeps its composer attached to the journal on the screen.</li>
             <li>The journal tool bar says «Написать» and never Send; the composer's tool bar carries neither Send nor Input, because the button lives in the field. The Splash and the journal root carry no fake close; a close button appears only where a window can close, and settings, doctor, session list and sidebar return to the screen that opened them.</li>
