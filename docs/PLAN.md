@@ -220,6 +220,12 @@ What is genuinely open today, each with its evidence:
    against a person's Emacs in day-to-day use; the picture of the
    interface is compared with itself and not with a stored golden picture.
    PTC stays experimental, off by default, and is not a security boundary.
+   (Reconciled 2026-12-29: the pixel check refuses stored goldens by
+   design — a stored picture fails on every machine whose fonts differ,
+   `tests/pixel/check-interface-is-seen.sh`; the golden road is an owner
+   decision (§17.2) and the same-run A/B stands until then. The
+   contradiction is reported, not resolved silently; see
+   `docs/archive/DEBUG-LOOP-DESIGN-2026-12-29.md` §3.)
 8. **The skills (S9).**  Declarative skills and read-only resources work;
    the scripts a skill may bundle are not executed.
 9. **The packaging wave.**  The kernel does not carry the headers of a
@@ -584,7 +590,12 @@ and a check that cannot fail is a comment:
 8. the guide of the contributor: the phone's own configuration, the
    edit of the payload, the clone of the kernel, the SSH key born on
    the phone, and the PR to the parent;
-9. the release v0.62 of yeah-mobile.
+9. the release v0.62 of yeah-mobile. (Reconciled 2026-12-29: yeah-mobile
+   shipped v0.70 on 2026-12-29 — the signing key rotated, so v0.70 is a
+   fresh install — and its kernel rides the parent at i277; the v0.62
+   target of this list is superseded. The debug-ladder waves i278–i280
+   ride v0.71; the remaining T4 items and the keyboard roadmap stay with
+   the owner. See `docs/archive/DEBUG-LOOP-DESIGN-2026-12-29.md` §10.)
 
 After that road, if the owner says nothing, the waves go in this
 order:

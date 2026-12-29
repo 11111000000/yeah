@@ -13869,6 +13869,58 @@
       "catches": null,
       "control_twin": null,
       "waiver": null
+    },
+    {
+      "id": "the-system-stand-composes-every-surface",
+      "text": "The system stand composes every surface: the default leg table names screens, plugin, acp, mcp, bridge and pixel; a leg's verdict propagates to the stand (a red leg reddens the stand, an unknown leg makes it unknown, never pass); every leg prices itself with its wall time and RSS in the manifest; the manifest holds the tree, the start and the legs.",
+      "scope": [
+        "scripts/lib/system.sh", "scripts/dev",
+        "tests/checks/check-the-system-stand-composes-every-surface.sh"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-system-stand-composes-every-surface.sh"
+        }
+      ],
+      "falsifier": "a table that drops a surface still answers green, or a red or unknown leg gives the stand a pass, or a manifest without the pricing of a leg",
+      "register": "fact",
+      "control": "sed -i /check-bridge-live-server/d scripts/lib/system.sh",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
+    },
+    {
+      "id": "the-postmortem-bundles-the-evidence-of-a-session",
+      "text": "The postmortem collector gathers the evidence of one session into one directory: its journal, the flight-recorder spool, the service-log slice, and a summary whose every number comes from journal-query with the command that measured it and the date; the manifest names what was found and what was missing; a session whose journal cannot be found answers blocked (2), never green.",
+      "scope": [
+        "scripts/postmortem.el", "scripts/dev",
+        "tests/checks/check-the-postmortem-bundles-the-evidence.sh"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-postmortem-bundles-the-evidence.sh"
+        }
+      ],
+      "falsifier": "a bundle without its journal answering green, a summary with a number that carries no command or date, or a journal-less session answering pass",
+      "register": "fact",
+      "control": "sed -i /journal.jsonl/d scripts/postmortem.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
     }
   ],
   "claim_budget": 100
