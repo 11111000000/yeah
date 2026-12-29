@@ -2,7 +2,7 @@ import { defineSettings } from "@getpaseo/plugin";
 import { z } from "zod";
 import { repoPathFromEnv } from "./paths";
 
-/** Один аккаунт провайдера: GLM-аккаунт с именем и своим ключом. */
+/** Один аккаунт провайдера: имя, endpoint, список моделей и путь к ключу. */
 const accountSchema = z.strictObject({
   /** Имя аккаунта: оно же префикс модели (`zai_2/glm-5.3-flash`). */
   id: z.string().max(40),
@@ -37,8 +37,18 @@ const accountSchema = z.strictObject({
  * бандл не знает, где он лежит, поэтому корень ядра приходит из окружения
  * (`YEAH_REPO_PATH`) или из этой настройки.
  */
-/** Аккаунты по умолчанию: три GLM-аккаунта Z.ai, как в конфиге codex. */
-const DEFAULT_ACCOUNTS = [
+/** Qwen через Alibaba Cloud Token Plan (ap-southeast-1). */
+const QWEN_DEFAULT_ACCOUNT = {
+  id: "qwen",
+  host: "token-plan.ap-southeast-1.maas.aliyuncs.com",
+  endpoint: "/compatible-mode/v1/responses",
+  models:
+    "qwen4-max,qwen3.8-max,qwen3.8-flash,qwen3.7-max,qwen3.7-plus,qwen3.6-flash",
+  keyFile: "~/.config/yeah/live-qwen.env",
+};
+
+/** Аккаунты по умолчанию: три GLM-аккаунта Z.ai и Qwen Token Plan. */
+export const DEFAULT_ACCOUNTS = [
   { id: "zai", host: "api.z.ai", endpoint: "/api/v1/responses", models: "glm-5.3-flash,glm-5.3", keyFile: "" },
   {
     id: "zai_2",
@@ -48,6 +58,7 @@ const DEFAULT_ACCOUNTS = [
     keyFile: "~/.config/yeah/live-glm.env",
   },
   { id: "zai_3", host: "api.z.ai", endpoint: "/api/paas/v4/chat/completions", models: "glm-5.3-flash,glm-5.3", keyFile: "" },
+  QWEN_DEFAULT_ACCOUNT,
 ];
 
 export const yeahSettings = defineSettings({
@@ -62,8 +73,8 @@ export const yeahSettings = defineSettings({
     /** Путь к Emacs; пусто — искать в известных местах. */
     emacsPath: z.string().max(4096).default(""),
     /**
-     * Аккаунты провайдера: три GLM-аккаунта Z.ai, как в конфиге codex
-     * (`zai`, `zai_2`, `zai_3`).  Модель каталога носит префикс аккаунта
+     * Аккаунты провайдера: три GLM-аккаунта Z.ai (`zai`, `zai_2`, `zai_3`)
+     * и Qwen Token Plan.  Модель каталога носит префикс аккаунта
      * (`zai_2/glm-5.3-flash`), и ядро ведёт её на бэкенде своего аккаунта.
      * MiniMax здесь нет: решение владельца от 2026-12-08 (docs/PLAN.md §13).
      */
@@ -123,6 +134,7 @@ export const yeahSettings = defineSettings({
         { id: "zai", host, endpoint, models, keyFile: "" },
         { id: "zai_2", host, endpoint, models, keyFile: str(old.keyFile, "~/.config/yeah/live-glm.env") },
         { id: "zai_3", host, endpoint, models, keyFile: "" },
+        QWEN_DEFAULT_ACCOUNT,
       ],
       defaultAccount: "zai_3",
       profile: str(old.profile, "auto"),

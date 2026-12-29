@@ -12,7 +12,24 @@ import {
   type YeahSettingsValues,
 } from "../shared/settings";
 
-/** Значения по умолчанию: те же три аккаунта, что в схеме. */
+const qwenModels = [
+  "qwen4-max",
+  "qwen3.8-max",
+  "qwen3.8-flash",
+  "qwen3.7-max",
+  "qwen3.7-plus",
+  "qwen3.6-flash",
+];
+
+const qwen = {
+  id: "qwen",
+  host: "token-plan.ap-southeast-1.maas.aliyuncs.com",
+  endpoint: "/compatible-mode/v1/responses",
+  models: qwenModels.join(","),
+  keyFile: "~/.config/yeah/live-qwen.env",
+};
+
+/** Значения по умолчанию: те же четыре аккаунта, что в схеме. */
 const base: YeahSettingsValues = {
   repoPath: "/tmp/yeah",
   gptelPath: "",
@@ -21,6 +38,7 @@ const base: YeahSettingsValues = {
     { id: "zai", host: "api.z.ai", endpoint: "/api/v1/responses", models: "glm-5.3-flash,glm-5.3", keyFile: "" },
     { id: "zai_2", host: "api.z.ai", endpoint: "/api/v1/responses", models: "glm-5.3-flash,glm-5.3", keyFile: "" },
     { id: "zai_3", host: "api.z.ai", endpoint: "/api/v1/responses", models: "glm-5.3-flash,glm-5.3", keyFile: "" },
+    qwen,
   ],
   defaultAccount: "zai_2",
   profile: "auto",
@@ -45,6 +63,7 @@ test("каталог несёт модели каждого аккаунта с 
     "zai_2/glm-5.3",
     "zai_3/glm-5.3-flash",
     "zai_3/glm-5.3",
+    ...qwenModels.map((model) => `qwen/${model}`),
   ]);
 });
 
@@ -84,6 +103,7 @@ test("ключ аккаунта Z.ai демона живёт в ZAI<n>_API_KEY",
   assert.equal(yeahProviderKeyName("zai_2"), "ZAI2_API_KEY");
   assert.equal(yeahProviderKeyName("zai_3"), "ZAI3_API_KEY");
   assert.equal(yeahProviderKeyName("minimax"), "");
+  assert.equal(yeahProviderKeyName("qwen"), "");
 });
 
 test("миграция v1 хранит размещение и переносит ключ главного аккаунта в zai_2", () => {
@@ -108,11 +128,15 @@ test("миграция v1 хранит размещение и переноси�
   assert.equal(migrated.serviceMode, "service");
   assert.equal(migrated.profile, "auto");
   assert.equal(migrated.defaultAccount, "zai_3");
-  assert.equal(migrated.accounts.length, 3);
+  assert.equal(migrated.accounts.length, 4);
   const zai2 = yeahAccountOf(migrated, "zai_2");
+  const migratedQwen = yeahAccountOf(migrated, "qwen");
   assert.equal(zai2?.keyFile, "~/.config/yeah/live-glm.env");
   assert.equal(yeahAccountOf(migrated, "zai")?.keyFile, "");
   assert.equal(yeahAccountOf(migrated, "zai_3")?.keyFile, "");
+  assert.equal(migratedQwen?.host, qwen.host);
+  assert.equal(migratedQwen?.endpoint, qwen.endpoint);
+  assert.deepEqual(yeahAccountModels(migratedQwen!), qwenModels);
   assert.deepEqual(yeahCatalogModels(migrated), [
     "zai/glm-5.3-flash",
     "zai/glm-5.3",
@@ -120,6 +144,7 @@ test("миграция v1 хранит размещение и переноси�
     "zai_2/glm-5.3",
     "zai_3/glm-5.3-flash",
     "zai_3/glm-5.3",
+    ...qwenModels.map((model) => `qwen/${model}`),
   ]);
 });
 
@@ -129,5 +154,12 @@ test("миграция пустого хранилища даёт умолчан
   ) as YeahSettingsValues;
   assert.equal(migrated.defaultAccount, "zai_3");
   assert.equal(migrated.serviceMode, "spawn");
-  assert.equal(migrated.accounts.length, 3);
+  assert.equal(migrated.accounts.length, 4);
+  assert.equal(yeahAccountOf(migrated, "qwen")?.keyFile, qwen.keyFile);
+});
+
+test("умолчания схемы публикуют Qwen в каталоге Yeah", () => {
+  const values = yeahSettings.schema.parse({}) as YeahSettingsValues;
+  assert.deepEqual(yeahAccountModels(yeahAccountOf(values, "qwen")!), qwenModels);
+  assert.ok(yeahCatalogModels(values).includes("qwen/qwen4-max"));
 });
