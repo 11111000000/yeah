@@ -82,6 +82,7 @@ tests/checks/check-every-diagram-names-what-it-does-not-show.el
 tests/checks/check-every-placement-has-its-own-session.el
 tests/checks/check-every-transition-of-the-table-is-taken.el
 tests/checks/check-every-whole-read-in-lib-is-registered.el
+tests/checks/check-extension-contract-v1.el
 tests/checks/check-git-tools.el
 tests/checks/check-gptel-hooks-live-in-one-module.sh
 tests/checks/check-gptel-is-the-only-call-site.el

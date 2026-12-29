@@ -887,6 +887,9 @@ responsive cancellation and clean-Emacs installation are release gates.
 - destructive compaction or snapshots replacing the journal;
 - unrestricted evaluation presented as safe;
 - a plugin ecosystem duplicating the tool and skill registries;
+- automatic loading of arbitrary extension code or a separate extension store:
+  packages activate through the service init file and the public contracts
+  in `docs/EXTENSIONS.md`;
 - telemetry, provider lock-in or mandatory cloud-only operation.
 
 ## 12. Research references

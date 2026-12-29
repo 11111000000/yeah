@@ -1,0 +1,34 @@
+{
+  "id": "i306",
+  "allocated_by": "wave-next",
+  "title": "the public extension contract v1 is explicit, checked and small",
+  "intent": "The session's first request was to make extension work safe before many agents and packages start changing Yeah. This wave defines the minimal public contract without inventing an extension loader or store. A package activates through the service init file, checks the exact contract version, registers through the existing tool registry, and declares its kind and risk. The example under examples/extension-v1 is external to lib/ and carries no private kernel symbols or advice. The documentation states the trust boundary: code runs in the same Emacs, so condition-case is not a sandbox.",
+  "touches": [
+    "README.md",
+    "docs/ARCHITECTURE.md",
+    "docs/EXTENSIONS.md",
+    "examples/extension-v1/README.md",
+    "examples/extension-v1/example-tool.el",
+    "lib/yeah-extension.el",
+    "tests/checks/check-extension-contract-v1.el",
+    "tests/checks/MANIFEST",
+    "spec.json",
+    "waves/wave-i306.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-extension-contract-v1.el",
+    "./scripts/dev check tests/checks/check-a-custom-tool-of-the-init-file-runs.el",
+    "./scripts/dev check tests/checks/check-every-control-reaches-its-subject.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev parens"
+  ],
+  "claims": [
+    "extension-contract-v1-version-is-enforced",
+    "sample-extension-v1-registers-a-tool"
+  ],
+  "commitment": "The kernel states extension contract 1 and refuses another version by name; a separate example package checks that contract, activates through the public registries, registers a tool with declared kind and risk, returns its result, and uninstalls cleanly. The existing service-init extension road remains green, and the documentation binds the community without adding an automatic loader, second registry or store.",
+  "objection": "The first objection: an extension mechanism without an automatic loader is not a mechanism. The answer: Emacs already owns package installation and the service init file owns activation; an automatic loader of arbitrary Elisp would add a second registry and still could not isolate side effects. The second objection: an exact contract version is too rigid. The answer: a silent mismatch is worse; a package may inspect the constant and ship adapters, while activation of an unsupported version must fail by name. The third objection: the example lives in this repository and could quietly become a built-in. The answer: it is under examples/, is never loaded by the kernel, has no `yeah-` symbols, and the check proves the example leaves the registry after uninstall.",
+  "refuted_by": "sed -i 's/(defconst yeah-extension-contract-version 1/(defconst yeah-extension-contract-version 0/' lib/yeah-extension.el made the check answer exit 1 with the named incompatible-version assertions; sed -i 's/(format \"example echo: %s\" text)/\"broken\"/' examples/extension-v1/example-tool.el independently made it answer exit 1 with «the registered tool did not return the example result»; both controls were restored green (2026-12-29, /tmp/yeah-ext-control2-contract-Bpt8fB and /tmp/yeah-ext-control2-handler-mm8RwH).",
+  "note": "2026-12-29 (UTC): the contract check green in 0.24 s; the existing service-init custom-tool check green in 8.75 s; byte-compile-all and parens clean; both controls red then restored green. The contract was deliberately kept to one constant and one refusal function rather than a loader.",
+  "made_by": "codex"
+}

@@ -14131,6 +14131,60 @@
       "catches": null,
       "control_twin": null,
       "waiver": null
+    },
+    {
+      "id": "extension-contract-v1-version-is-enforced",
+      "text": "the kernel offers extension contract 1 and yeah-extension-require refuses another version with a user-error naming both versions",
+      "scope": [
+        "lib/yeah-extension.el",
+        "tests/checks/check-extension-contract-v1.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-extension-contract-v1.el"
+        }
+      ],
+      "falsifier": "the kernel states another contract version or accepts an unsupported one without a named refusal",
+      "register": "fact",
+      "control": "sed -i 's/(defconst yeah-extension-contract-version 1/(defconst yeah-extension-contract-version 0/' lib/yeah-extension.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
+    },
+    {
+      "id": "sample-extension-v1-registers-a-tool",
+      "text": "the contract-v1 example activates through public contracts, declares a read tool's kind and risk, returns its result through yeah-tools-call, and leaves no registry entry after uninstall",
+      "scope": [
+        "examples/extension-v1/example-tool.el",
+        "lib/yeah-extension.el",
+        "lib/yeah-tools.el",
+        "tests/checks/check-extension-contract-v1.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-extension-contract-v1.el"
+        }
+      ],
+      "falsifier": "the example needs a private kernel symbol or a new registry, loses the tool's declaration, returns the wrong result, or leaves the registry dirty",
+      "register": "fact",
+      "control": "sed -i 's/(format \"example echo: %s\" text)/\"broken\"/' examples/extension-v1/example-tool.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
     }
   ],
   "claim_budget": 100
