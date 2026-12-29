@@ -1,0 +1,22 @@
+{
+  "id": "i287",
+  "allocated_by": "wave-next",
+  "title": "the self-rule names the unknown, the instrument, the cheap measurement, and bars self-contamination",
+  "intent": "The same-day session that measured the budgets stamped its body but then invented the parts the stamp did not carry: the self-template told the model its body is stamped in the journal (`kernel' records) and that the loaded Emacs, the installed copy and the repository can differ, but never said that a body fact absent from the stamp or from a tool result is UNKNOWN rather than guessed, never named the instrument that answers the live Emacs version, never priced the order of measurement, and never warned that a journal query of one's own session with a bare prefix the session's own commands contain measures the measurement itself.  The same session spent its budget on expensive reads before the decisive cheap check.  The repair extends the stamped-body passage of yeah-discipline-self-template with the four rules: unknown is the honest answer when the stamp and the tool results are silent (no invented version, commit or path); debrief_text, not memory, answers the live Emacs version; the decisive fact is measured first and cheaply, expensive context after; and a self-journal measurement filters by the full turn_id field, never a bare prefix its own commands contain.  The template keeps exactly one %d, so the rendered block still carries only the live threshold number.",
+  "touches": [
+    "lib/yeah-disciplines.el",
+    "tests/unit/test-yeah-disciplines-self.el",
+    "waves/wave-i287.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-disciplines-self.el",
+    "./scripts/dev parens",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: prompt text is a wish, not a mechanism, so the test only greps words.  The answer: the wave is the grounding of the rule the owner decision named -- the model cannot be forced to say unknown, but it can be told in the same block that already changes its behaviour (the stray-threshold and the stamped body); the test freezes the words so a later edit cannot silently drop a rule, and the control shows the freeze bites.  The second objection: the bare `unknown' assertion matches the word anywhere in the block.  The answer: it is paired with the phrase assertion `invent a version, a commit, or a path', which names the rule the word serves; the control removes a whole sentence and the matching assertion reddens.  The third objection: four rules in one block dilute the prompt.  The answer: the block already carries eight rules and grew by sentences, not paragraphs; each rule answers a cost the live sessions of 2026-12-29 paid -- an invented version, a journal polluted by its own commands, and a budget spent on expensive reads before the cheap decisive one.",
+  "refuted_by": "a session that holds this prompt and still states a body version the kernel stamp does not carry, or greps its own journal by a bare prefix its commands contain, or a template edit that drops a rule while the unit file stays green",
+  "note": "Measured 2026-12-29 on the tree of this wave (worktree n2-self-discipline, branch feat/self-discipline-grounding).  After the extension: tests/unit/test-yeah-disciplines-self.el 5/5, exit 0 (14:17:15).  Control: the debrief_text sentence removed from the template, the same file answers 4/5 with FAILED yeah-disciplines/self-text-names-the-instrument by the real assertion (should (string-match-p \"debrief_text\" (yeah-discipline-self-text))), exit 1 (14:17:29, /tmp/i287-red.log); the sentence restored, the file answers 5/5, exit 0 (14:17:43), and the restored source is byte-identical to the commit.  Neighbours: tests/unit/test-yeah-disciplines-plan.el exit 0; parens 101 files, 0 unbalanced; byte-compile-all exit 0 with no warnings (raw batch-byte-compile over the same 101 files: 0 error or warning lines, 1.9 s; .elc artifacts cleaned).  The one %d is preserved and asserted: the rendered block carries the live threshold number and no leftover %d.  Journal metrics of this very session (session-7-652998, one turn; the whole journal is this run, so no own-record filter was needed and none contaminated the count): 169 records at 14:18:44, 20 provider requests, 0 nudges, 0 denied permissions, 31 tool calls of which 11 bash (35%), 25446 tokens in and 6307 out.",
+  "made_by": "yeah"
+}
