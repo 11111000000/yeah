@@ -14026,6 +14026,58 @@
       "catches": null,
       "control_twin": null,
       "waiver": null
+    },
+    {
+      "id": "the-stall-schema-accepts-the-gc-awake-sleep-breakdown",
+      "text": "the main-thread-stall record accepts the optional :gc_s :awake_s :sleep_s breakdown beside the required :duration_ms",
+      "scope": [
+        "lib/yeah-events.el",
+        "tests/checks/check-a-stall-record-may-name-its-gc-awake-and-sleep.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-stall-record-may-name-its-gc-awake-and-sleep.el"
+        }
+      ],
+      "falsifier": "the schema refuses the fork's diagnostic fields and the refresh swallows the error",
+      "register": "fact",
+      "control": "sed -i 's/:optional (:gc_s :awake_s :sleep_s)/:optional ()/' lib/yeah-events.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
+    },
+    {
+      "id": "a-record-push-refreshes-the-journal",
+      "text": "a record appended to a session refreshes its journal buffer at once through yeah-events-write-functions, without waiting for the half-second poll",
+      "scope": [
+        "lib/yeah-product.el",
+        "tests/checks/check-a-record-push-refreshes-the-journal.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-record-push-refreshes-the-journal.el"
+        }
+      ],
+      "falsifier": "a sent request waits for the poll timer and the journal lags behind the run",
+      "register": "fact",
+      "control": "sed -i \"/(add-hook 'yeah-events-write-functions #'yeah-product--push-refresh)/d\" lib/yeah-product.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
     }
   ],
   "claim_budget": 100

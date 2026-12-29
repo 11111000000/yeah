@@ -386,6 +386,26 @@ held).  The match is the session id -- ids are unique by construction
                                          yeah-product--root
                                          (yeah-journal-ui-cache journal))))))))
 
+(defun yeah-product--push-refresh (session _type _fields _id)
+  "Refresh the journal of SESSION as soon as a record lands.
+The half-second poll still runs; this push makes a sent request and
+a streaming answer appear without waiting for the next tick (the
+responsiveness request of 2026-12-30).  `yeah-journal-update'
+coalesces the flush and the view is continued from the cache, so a
+burst of records costs one cheap incremental update, not a rebuild
+per record.  The listener is observational: it only reads the buffer
+list and refreshes the buffers that show SESSION."
+  (dolist (buffer (buffer-list))
+    (when (buffer-live-p buffer)
+      (with-current-buffer buffer
+        (when (and (derived-mode-p 'yeah-mode)
+                   yeah-product--control
+                   (eq (yeah-control-session yeah-product--control)
+                       session))
+          (yeah-product--refresh))))))
+
+(add-hook 'yeah-events-write-functions #'yeah-product--push-refresh)
+
 (defun yeah-product--note-beat ()
   "Note one fire of this buffer's refresh timer.
 A gap between two fires names a stall of the main thread: the timer

@@ -1,0 +1,30 @@
+{
+  "id": "i302",
+  "allocated_by": "wave-next",
+  "title": "the journal keeps up with the run: the stall schema accepts the fork's diagnostic, and a record pushes a refresh",
+  "intent": "Two fixes from the analysis of the phone session of 2026-12-30 (session.txt). (1) The mobile fork names a survived stall with :gc_s :awake_s :sleep_s, but the schema of main-thread-stall knew only :duration_ms; the fork's richer record was refused, the refresh timer swallowed the error, and the journal stopped updating on its own until g. The schema now accepts the breakdown as optional fields (the duration stays required), so the fork's diagnostic is legitimate and the refresh no longer throws. (2) The journal refreshed only on the half-second poll; a sent request waited for the next tick. A listener on yeah-events-write-functions now refreshes the journal of the written session at once; yeah-journal-update coalesces the flush and the view is continued from the cache, so a burst of records costs one cheap incremental update. Both fixes ride the sync to the phone (the fork rebase is the mobile wave A).",
+  "touches": [
+    "lib/yeah-events.el",
+    "lib/yeah-product.el",
+    "tests/checks/check-a-stall-record-may-name-its-gc-awake-and-sleep.el",
+    "tests/checks/check-a-record-push-refreshes-the-journal.el",
+    "spec.json",
+    "waves/wave-i302.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-a-stall-record-may-name-its-gc-awake-and-sleep.el",
+    "./scripts/dev check tests/checks/check-a-record-push-refreshes-the-journal.el",
+    "./scripts/dev ert tests/unit/test-yeah-product.el tests/unit/test-yeah-journal.el tests/unit/test-yeah-events-handoff.el tests/unit/test-yeah-journal-files.el",
+    "./scripts/dev parens",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [
+    "the-stall-schema-accepts-the-gc-awake-sleep-breakdown",
+    "a-record-push-refreshes-the-journal"
+  ],
+  "commitment": "A main-thread-stall record carrying :duration_ms :gc_s :awake_s :sleep_s is accepted whole and read back with every field; a user-message appended to a live session reaches its journal buffer within the coalescing delay even when the poll interval is thirty seconds. The 74 unit tests of product/journal/events stay green; parens and byte-compile-all are clean.",
+  "objection": "The first objection: adding optional fields could let a malformed stall record through. The answer: :duration_ms stays required and the check reads every field back; the control (emptying the optional list) made the check refuse the record with 'unknown fields (:gc_s :awake_s :sleep_s)' — exit 1, restored green. The second objection: the push could refresh on every bookkeeping record and cost more than the poll. The answer: yeah-product--refresh first asks yeah-product--session-moved-p and the view is continued from the incremental cache; yeah-journal-update coalesces the flush at 0.05 s, so a burst is one update. The third objection: the push could re-enter the writer. The answer: refresh only reads records and renders; it writes no journal record (note-beat is the timer's own road), so the listener cannot recurse. The control (removing the add-hook) left the sent record out of the buffer for the whole 0.4 s wait — exit 1, restored green.",
+  "refuted_by": "sed -i 's/:optional (:gc_s :awake_s :sleep_s)/:optional ()/' lib/yeah-events.el — check-a-stall-record-may-name-its-gc-awake-and-sleep answers exit 1 ('unknown fields (:gc_s :awake_s :sleep_s)'), restored byte-identical, green. sed -i \"/(add-hook 'yeah-events-write-functions #'yeah-product--push-refresh)/d\" lib/yeah-product.el — check-a-record-push-refreshes-the-journal answers exit 1 ('the sent record did not reach the journal without the poll'), restored, green (2026-12-29, /tmp/ctrlB2.log /tmp/ctrlD.log).",
+  "note": "2026-12-29 (UTC): both checks green (196 ms, 915 ms); both negative controls proven red then restored green; 74/74 unit tests of product/journal/events-handoff/journal-files; parens 103 files 0 unbalanced; byte-compile-all clean (0 warnings). Claims declared via mathc add. The mobile fork rebase (wave A in yeah-mobile) inherits both fixes through sync-kernel.sh.",
+  "made_by": "codex"
+}
