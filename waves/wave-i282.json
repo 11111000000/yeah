@@ -1,0 +1,28 @@
+{
+  "id": "i282",
+  "allocated_by": "wave-next",
+  "title": "the journal tick renders only what moved and the UI scrolls by pixels",
+  "intent": "The responsiveness analysis of 2026-12-29 measured what steals the main thread while the person scrolls a live journal: every 0.5 s tick re-rendered every block of the transcript (~55 ms of prose typography on a 1 MB session) and rebuilt the whole projection from every record (~25 ms), with stop-the-world GC pauses to match (7 GC over 20 ticks), while session-append copied the whole record list and walked every record for the greatest id (0.5 ms growing to 2.8 ms at 3000 records).  The per-frame Elisp (mode-line, header, below-count) was measured cheap and left alone.  This wave makes the tick incremental: apply-view keeps the (index . block) source it last rendered for each block id and skips a block whose source and place are unchanged (equal on the source data, whose big strings are shared with the records); yeah-ui-view-cached continues a kept projection from the tail cons of the append-only record list, reusing unchanged block objects, with a full rebuild whenever the head changes or the last record was amended in place; yeah-ui-view stays pure and shares one finalization that reverses copies so the projection survives across calls; session-append extends the record list through a tail cons and reads the monotonic counter it already maintains, keeping the head eq and the per-record durable disk write.  The Yeah UI also turns on the built-in pixel-precision scroll when a session opens on a graphic display (yeah-presentation-precision-scroll, default t), the way the phone's touch layer does.  The phone momentum is prepared as an opt-in switch in yeah-mobile (feat/scroll-momentum, not merged) because whether Emacs momentum adds to the Android port's own fling is a question only a run on the device answers.",
+  "touches": [
+    "lib/yeah-session.el",
+    "lib/yeah-journal.el",
+    "lib/yeah-ui.el",
+    "lib/yeah-product.el",
+    "lib/yeah-presentation.el",
+    "tests/checks/check-the-journal-tick-renders-only-what-moved.el",
+    "tests/checks/MANIFEST",
+    "waves/wave-i282.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-journal-tick-renders-only-what-moved.el",
+    "./scripts/dev ert tests/unit/test-yeah-ui.el tests/unit/test-yeah-journal.el tests/unit/test-yeah-product.el tests/unit/test-yeah-session.el tests/unit/test-yeah-sessions.el tests/unit/test-yeah-service-ui.el tests/unit/test-yeah-service-ui-journal.el tests/unit/test-yeah-session-orphan.el",
+    "./scripts/dev parens",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: the source cache holds a block plist per id and doubles the journal's memory.  The answer: the big payload strings are shared with the session records (yeah-ui--message passes the record's payload through), so the cache adds the plist cons cells, not copies of the text, and full-render clears it.  The second objection: the incremental projection is correct only while earlier records are never amended in place.  The answer: that is the append-only journal's contract; a changed head, an empty cache, or an amendment of the last record forces a full rebuild, and the check verifies the incremental view equals the pure view over growth including tool correlation and an in-place amendment.  The third objection: a wall-clock bound is machine-dependent and cannot gate.  The answer: the gate is the deterministic structural property (one render for one changed block, reused block objects, equal views); the wall-clock numbers are evidence in this note, not the gate.  The fourth objection: pixel-scroll-precision-mode is global, and the kernel forbids global mutation.  The answer: it is enabled only when the Yeah UI opens on a graphic display, behind an opt-out switch, exactly as the phone's touch layer enables it; a text terminal and a nil switch leave it alone.",
+  "refuted_by": "a journal tick that re-renders an unchanged block (the render spy counting more than the changed blocks), or an incremental view that differs from the pure view on append-only growth or misses an in-place amendment of the last record, or a session-append that copies the record list head away from eq or breaks id monotonicity, or the scroll setup enabling precision with the switch off or on a text terminal",
+  "note": "Measurements (2026-12-29, batch Emacs 30.2, this machine, tree of this wave): unchanged apply-view 55.24 -> 1.42 ms @1 MB; incremental ui-view-cached 25.8 -> 0.69 ms; live tick compute (ui-view-cached + apply-view, growth untimed) ~4.7 ms with GC off, head-eq=t; session-append first100 0.56 ms / last100 0.52 ms flat at 3000 records (was 0.5 -> 2.8 ms), head eq and ids monotonic.  Correctness: 0 mismatches between yeah-ui-view-cached and yeah-ui-view over 60 growth steps including a tool-request/tool-end correlation and an in-place amendment.  Control verified: disabling the unchanged-block skip reddens the check (exit 1, 'one changed block of 13 rendered 13 blocks, not 1').  Affected unit files 116/116, journal checks 5/5, byte-compile clean, parens clean.  Honest limit: the phone scroll feel and the GC jitter under a real run are not measured in batch; the momentum switch in yeah-mobile awaits a run on the device.",
+  "made_by": "codex"
+}
