@@ -1,0 +1,23 @@
+{
+  "id": "i290",
+  "allocated_by": "wave-next",
+  "title": "the journal keeps following its tail when a block is replaced and when the reader's window is not the selected one",
+  "intent": "The responsiveness probe of 2026-12-29 measured the live tick; wave i282 made apply-view render only the blocks whose source moved. That repair changed how a growing answer reaches the buffer: the last block is now REPLACED (delete-region plus insert) instead of appended, and yeah-journal--replace-block called yeah-journal--restore-window-state with FOLLOWING hardcoded nil -- so the reader standing at the end was thrown back to the old point while the tail grew past it. The save of the window state recorded only (window . window-start), so the reading place of a window that was not the selected one stayed a stale marker in the middle of the buffer: switching to a window that had been watching the output dropped the person away from it. The repair records, per window displaying the buffer, the window's own point together with its start, and the tail of the buffer before the change; the restore takes every place that stood at that tail -- buffer point, focused window or not -- to the new end, and leaves a place that was reading the middle exactly where it was.",
+  "touches": [
+    "lib/yeah-journal.el",
+    "tests/unit/test-yeah-journal.el",
+    "waves/wave-i290.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-journal.el",
+    "./scripts/dev parens",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev check tests/checks/check-the-journal-tick-renders-only-what-moved.el"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: following every window that stood at the tail could hijack a window the person deliberately parked at the end of an older run. The answer: the follow is the behaviour the end of a transcript means; a window whose point is one line off the tail keeps that line -- only a place at the saved tail moves, and a place reading the middle is untouched (the third test asserts exactly that). The second objection: set-window-start with FORCE nil lets point move the window, so why keep the explicit scroll? The answer: the scroll of a following window is what the person asked for at the end, and forcing it costs one redisplay; the non-forcing set stays for the parked places. The third objection: a replaced block re-renders the whole block, so the tick's saved allocation (i282) could regress here. The answer: check-the-journal-tick-renders-only-what-moved.el stays green -- the follow rides the existing save/restore pair, no block renders that did not move.",
+  "refuted_by": "a live streaming session where a window at the end stops moving while the answer grows, or a tick that re-renders unchanged blocks after this change",
+  "note": "Measured 2026-12-29 on the tree of this wave (worktree f1-follow-tail, branch feat/follow-tail). After the repair: test-yeah-journal.el answers 53/53, 0 unexpected (14:47 UTC); parens 101 files, 0 unbalanced; byte-compile-all exits 0 with no warnings; check-the-journal-tick-renders-only-what-moved.el exits 0 (444 ms). The control -- git checkout of lib/yeah-journal.el to the pre-fix source, tests kept -- reddens exactly the two new tail tests (yeah-journal-replaced-tail-block-keeps-the-window-at-the-tail at tests/unit/test-yeah-journal.el:1017, yeah-journal-unfocused-window-at-the-end-follows-new-output) by real ert assertions (should (>= ...)), not by an error; the restored fix answers 53/53 again (14:47:21). Session journal of the making (session-13-9c176a): 47 requests, 132458 tokens in, 74913 out, 2041856 cached, 62 tool-end records, 0 denied permission decisions; the first micro-run of this wave died on its output budget after the diagnosis, this one executed the fix.",
+  "made_by": "yeah"
+}
