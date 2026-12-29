@@ -1,0 +1,27 @@
+{
+  "id": "i273",
+  "allocated_by": "wave-next",
+  "title": "the provider carries a fourth account: Qwen Token Plan beside the three GLM accounts",
+  "intent": "The owner's decision of 2026-12-29 (the approval of the merge-and-release plan in the Paseo session) extends the decision of 2026-12-09: the defaults of the plugin carry a fourth account, qwen, on the Alibaba Cloud Token Plan host (token-plan.ap-southeast-1.maas.aliyuncs.com, /compatible-mode/v1/responses) beside the three GLM accounts of Z.ai.  The account is data, not code: the launch form already builds a gptel-openai-responses backend for any endpoint that names 'responses' (plugin/yeah-provider/server/launch.ts), so the kernel is untouched; an account without a resolvable key is skipped and never published in the catalog.  The default account stays zai_3 -- Qwen is a road the person picks, not a replacement, and every live test run stays on the cheap glm-5.3-flash.  DEFAULT_ACCOUNTS becomes the one source both the schema defaults and the server DEFAULTS read; the v1 migration and the empty storage both yield the four accounts.  The README's stale defaultAccount row (zai_2 against the schema's zai_3) is repaired to the truth of the code, and the account section names the new decision.",
+  "touches": [
+    "plugin/yeah-provider/shared/settings.ts",
+    "plugin/yeah-provider/index.server.ts",
+    "plugin/yeah-provider/test/settings.test.ts",
+    "plugin/yeah-provider/README.md",
+    "docs/PLAN.md",
+    "waves/wave-i273.json"
+  ],
+  "checks": [
+    "cd plugin/yeah-provider && npm run typecheck && npm test",
+    "./scripts/dev check tests/checks/check-a-plugin-carries-the-second-account.sh",
+    "./scripts/dev parens",
+    "./scripts/dev gate-fast",
+    "./scripts/dev map"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: a fourth default account changes what the catalog offers every install, and the decision of 2026-12-09 named three.  The answer: the owner extended that decision on 2026-12-29 by approving the plan that names this wave; the extension is recorded in the README and docs/PLAN.md §17.2, not made silently.  The second objection: the Qwen endpoint is another provider's dialect and the kernel may not speak it.  The answer: the endpoint names 'responses', so the launch form builds the same gptel-openai-responses backend it builds for zai; the host and the endpoint are data of the account, and the key resolves from the account's keyFile (YEAH_ACP_KEY) like every other account's.  An install without the key file simply does not see the account -- the skip rule of the accounts layer holds.  The third objection: a new parent claim would be the proper binding.  The answer: spec.json is a protected path (owner-reviewed); this wave follows the shape of i281/i283 -- the plugin's own suite and the standing account canary, re-executed by the station -- and adds no parent claim.  The fourth objection: the default model of a new session could drift to Qwen.  The answer: defaultAccount stays zai_3 in the schema, in the server DEFAULTS and in the migration, and the tests name it.",
+  "refuted_by": "a default catalog without the qwen models when the key resolves, or a qwen account published without a key, or a default account other than zai_3, or a v1 migration that drops or duplicates an account, or a kernel change needed to route qwen/<model>",
+  "note": "Measured 2026-12-29 on the tree of this wave (worktree yeah-qwen-provider, main merged in clean): npm run typecheck exit 0; npm test 102/102 pass, 0 fail (3.1 s); the control -- QWEN_DEFAULT_ACCOUNT removed from DEFAULT_ACCOUNTS by an exact string anchor -- reddens test/settings.test.ts (exit 1, one 'not ok': the schema defaults no longer publish Qwen), restored exit 0, 10/10 in the file, the restored source byte-identical to the commit.  Standing canary check-a-plugin-carries-the-second-account.sh answers 0 in 1395 ms (two accounts, two backends, an account without a key is no account).  parens: 101 files, 0 unbalanced.  The kernel is untouched: the launch form routes any 'responses' endpoint, and the key file ~/.config/yeah/live-qwen.env carries YEAH_ACP_KEY.",
+  "made_by": "codex"
+}

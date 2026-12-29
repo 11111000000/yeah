@@ -37,6 +37,7 @@ import {
 import { yeahThinkingNotification } from "./server/thinking";
 import { yeahDeliveryNotification } from "./server/delivery";
 import {
+  DEFAULT_ACCOUNTS,
   yeahAccountModels,
   yeahCatalogEntries,
   yeahDefaultModelId,
@@ -51,17 +52,7 @@ const DEFAULTS: YeahSettingsValues = {
   repoPath: repoPathFromEnv(),
   gptelPath: "",
   emacsPath: "",
-  accounts: [
-    { id: "zai", host: "api.z.ai", endpoint: "/api/v1/responses", models: "glm-5.3-flash,glm-5.3", keyFile: "" },
-    {
-      id: "zai_2",
-      host: "api.z.ai",
-      endpoint: "/api/v1/responses",
-      models: "glm-5.3-flash,glm-5.3",
-      keyFile: "~/.config/yeah/live-glm.env",
-    },
-    { id: "zai_3", host: "api.z.ai", endpoint: "/api/paas/v4/chat/completions", models: "glm-5.3-flash,glm-5.3", keyFile: "" },
-  ],
+  accounts: DEFAULT_ACCOUNTS,
   defaultAccount: "zai_3",
   profile: "auto",
   dataHome: "",

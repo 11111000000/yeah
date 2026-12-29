@@ -186,7 +186,10 @@ What is genuinely open today, each with its evidence:
    in the live path of the child turn.  Measured 2026-12-10:
    `tests/live/live-two-children.el` answered red twice (glm-5.3-flash
    through the zai responses endpoint).  This is the top of the order
-   (§18, T4).
+   (§18, T4).  The spike of the child-process road lives in the parked
+   branch `feat/recursive-spawn` (06755f7, 2026-12-27:
+   `lib/yeah-subagent-process.el`, the wire answers pending); it is WIP,
+   not merge-ready, and its worktree in /tmp is gone.
 3. **The mixed message.**  A message that reports a finished work and
    announces the next step still reads as a result, because
    `yeah-turn-plan-regexp` matches the announcement only in its pure
@@ -487,6 +490,13 @@ Open today:
 
 The decisions already taken, in one paragraph each, so that nobody has to
 excavate them from the archive to know they exist:
+
+- 2026-12-29: the provider carries a fourth default account, Qwen Token
+  Plan (`qwen`), beside the three GLM accounts of Z.ai — the owner
+  approved the merge-and-release plan that names wave i273.  The
+  decision of 2026-12-09 (three GLM accounts) is extended, not replaced;
+  the default account stays `zai_3`, and every live test run stays on
+  the cheap `glm-5.3-flash`.
 
 - 2026-12-26: the claim budget rises from 80 to 100 (the owner's
   decision, spec.json `claim_budget`).  The waves i251-i266 outgrew the
