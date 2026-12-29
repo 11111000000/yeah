@@ -1,0 +1,26 @@
+{
+  "id": "i296",
+  "allocated_by": "wave-next",
+  "title": "the output budget never refuses the exit",
+  "intent": "The live run of 2026-12-29 14:38-14:46 UTC (session-3-c0617c, turn input-ebc54c2c) delivered one answer three times and still ended `failed`. Root cause, defect (1) of docs/PLAN.md §17.1 item 28: `yeah-turn--output-budget-spent-p` (lib/yeah-turn.el:1746) measured an exit batch against the FULL `max-output`, so once the delivery itself pushed the settled output tokens past the cap -- 36671 of 32768 -- the `finish`/`handoff` that carried it was refused by the very budget that owes the end its road. The calls budget (:1703), the delivery line (:1712) and the session ceiling (:2102) already exempt the exit unconditionally with (not (yeah-turn--batch-carries-exit-p calls)), and the docstring of `batch-carries-exit-p` (:2227) promises the budgets do not stand in the way of an end. This wave makes the output predicate honour that promise: a batch carrying `finish` or `handoff` is never refused by the output budget, whatever the settled tokens. The work line still binds every work batch -- the delivery reserve protects the delivery from the WORK, not the exit from the delivery. `yeah-turn--settlement-spent-p` (:1775) calls the predicate with nil calls; `batch-carries-exit-p` of nil is nil, so the settlement still measures the work line, and the new test asserts it.",
+  "checks": [
+    "./scripts/dev parens",
+    "./scripts/dev ert tests/unit/test-yeah-turn-reserve.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev ert tests/unit/*.el"
+  ],
+  "claims": [],
+  "commitment": [
+    "The output budget exempts the exit unconditionally, as the calls budget and the session ceiling do; the docstring of the predicate states the contract."
+  ],
+  "objection": "The first objection: the exemption lets a runaway exit burn unbounded tokens. The answer: the exit call is the delivery the reserve was kept for -- refusing it does not save the tokens, it only prevents the run from ending, which is the trap this wave fixes (the run paid three refused answers and ended `failed`). The ceiling of the calls and of the session still bound the run, and they exempt the exit for the same reason. The second objection: `yeah-turn--settlement-spent-p` measures the budget through nil calls and could lose the spent verdict the handoff settlement depends on. The answer: nil carries no exit, `batch-carries-exit-p` of nil is nil, so the settlement road is unchanged -- the new test asserts nil calls are spent over the work line, and test-yeah-turn-settlement.el and test-yeah-handoff-reliability.el pass unchanged. The third objection: the old test comment said `the exit stands on the full budget`, so the behaviour was intended. The answer: the docstring of `batch-carries-exit-p` and the code of the two sibling budgets say the opposite -- the contradiction is the defect, and the wave that wrote the full-budget branch (the reserve of 2026-12-17) left the exit measured against a cap the delivery itself breaks.",
+  "note": "Measured 2026-12-29 on the tree of this wave (worktree exit-a, branch feat/exit-always-lands). Control red->green: with the exemption reverted (lib/yeah-turn.el restored from HEAD, the test file kept), ./scripts/dev ert tests/unit/test-yeah-turn-reserve.el answers exit 1 -- yeah-turn-reserve-exit-never-refused-over-the-full-budget fails by the real assertion, (ert-test-failed ((should-not (yeah-turn--output-budget-spent-p turn (list (list (list :name (quote finish)) nil))))) ... 36671 >= 32768), the exit refused over the cap (15:15:34). After the source is restored byte-identically (cmp with the committed file: identical), the same command answers 5/5, 0 unexpected, exit 0 (15:15:34). The neighbouring budget files pass on the fixed tree: test-yeah-turn-settlement.el, test-yeah-turn-spent-demand.el, test-yeah-handoff-reliability.el, test-yeah-turn-batch-finish.el -- 12/12, 0 unexpected (15:16:51). Full unit suite on the fixed tree: 1148/1148, 0 unexpected (15:18:46, 34.8 s). parens: ok, 101 files. byte-compile-all: exit 0. Session journal of this run (session-2-758f7d, turn-1): 27 requests, 0 nudges, 19 bash calls at the moment of writing (journal-query runs).",
+  "refuted_by": "a batch that carries `finish' or `handoff' is refused by `yeah-turn--output-budget-spent-p' at any settled token count, or a work batch passes the work line because the exemption widened past the exit",
+  "touches": [
+    "lib/yeah-turn.el",
+    "tests/unit/test-yeah-turn-reserve.el",
+    "waves/wave-i296.json",
+    "docs/PLAN.md"
+  ],
+  "made_by": "yeah"
+}
