@@ -13,7 +13,7 @@
 ;; an empty *Messages* are named, not skipped.
 
 ;; Control: the sed that silences the empty recorder line
-;;   sed -i 's/самописец не включался/самописец молчит/' lib/yeah-debrief.el
+;;   sed -i 's/самописец не включался/самописец молчит/' lib/yeah-i18n-ru.el
 ;; turns this check red.
 
 ;;; Code:
@@ -27,6 +27,9 @@
        (yeah-debug-directory (expand-file-name "debug" home))
        (yeah-debug--armed nil)
        (yeah-debug--armed-origin nil)
+       ;; The report speaks the language of the person; this check
+       ;; walks the Russian road (the English road is the unit test's).
+       (yeah-language 'ru)
        (failures nil)
        (text nil))
   (with-current-buffer (get-buffer-create "*Messages*")

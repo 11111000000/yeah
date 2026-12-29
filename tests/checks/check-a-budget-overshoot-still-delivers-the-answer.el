@@ -9,6 +9,15 @@
 
 ;;; Commentary:
 ;;
+;; Wave i301 retargeted the control: the old one nil-ed
+;; `yeah-turn--thinking-bottom-p', but the delivery this check
+;; exercises rides the in-round `from-thinking' guard (waves i147 and
+;; i101), which never consults that predicate -- the control reached
+;; the subject yet bit nothing.  The control now nil-es the guard's
+;; two disjuncts (delivery-nudged and provider-shape-known), and the
+;; check reddens with its own falsifier: the answer did not survive
+;; the overshoot.
+;;
 ;; The live session of 2026-12-12 (session-2-de7533) measured the road
 ;; of a long-thinking run against the budget: one request of the run
 ;; settled 14,706 output tokens -- the share of the budget that warns

@@ -20,6 +20,15 @@
 ;; part: a finish that arrives after a progress note, with no other
 ;; words for the person, is refused with the truth exactly as if the
 ;; run had said nothing.
+;;
+;; Wave i301: the ladder's length is the kernel's documented contract,
+;; not the check's memory of it.  Since wave i188 a run whose thinking
+;; already holds the composition delivers on its SECOND wordless
+;; finish (the provider-shape shortcut); the check was written at i86
+;; and still demanded three asks.  The failure pre-dates wave i297
+;; (measured at 6ec3477, 2026-12-29).  The contract under test is
+;; unchanged: the note never buys the verdict, the first finish is
+;; refused, and the delivered answer is the composition from thinking.
 
 ;; The model here is a FAKE with the live shape.  No network is
 ;; touched.
@@ -143,7 +152,10 @@ thinking and finishes with a claim."
                    (plist-get (car answers) :from-thinking))
         (push "the delivered composition is not the single non-progress answer"
               failures))
-      (unless (>= yeah-check--asks 3)
+      ;; The i188 shortcut: the composition in the thinking at the
+      ;; first finish remembers the shape, and the second wordless
+      ;; finish delivers it.  Two asks are the ladder now.
+      (unless (>= yeah-check--asks 2)
         (push (format "the run ended on ask %d" yeah-check--asks)
               failures)))
     (ignore-errors (delete-directory root t)))
