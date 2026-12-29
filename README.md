@@ -432,6 +432,7 @@ Deliberately not built:
 | [`docs/AGENT-SAFETY.md`](docs/AGENT-SAFETY.md) | the map of what is and is not protected: risks, grants and the honest boundary |
 | [`docs/SITE-STYLE.md`](docs/SITE-STYLE.md) | the voice of the site and of the journal — binding for every page and paper |
 | [`docs/ENGINEERING.md`](docs/ENGINEERING.md) | how the project is built, tested and operated |
+| [`docs/EXTENSIONS.md`](docs/EXTENSIONS.md) | the public extension contract v1, its trust boundary and the minimal external example |
 | [`docs/LIVE-EVIDENCE.md`](docs/LIVE-EVIDENCE.md) | the ledger of the runs against a real provider |
 | [`docs/archive/PASEO-INTEGRATION-PLAN.md`](docs/archive/PASEO-INTEGRATION-PLAN.md) | the integration with the orchestrator Paseo |
 | [`docs/DECENTRALIZED-DEVELOPMENT.md`](docs/DECENTRALIZED-DEVELOPMENT.md) | the map of the decentralized development: both repos, the three contours, what is fact and what is target |
