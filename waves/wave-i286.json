@@ -1,0 +1,24 @@
+{
+  "id": "i286",
+  "allocated_by": "wave-next",
+  "title": "the kernel stamp names the Emacs it runs on",
+  "intent": "A self-session read its own journal and reported 'Emacs 30.0.5' -- a version no machine of the owner runs (the live Emacs is 30.2).  The journal's kernel record carries :digest :source :version :commit :files :client and names no Emacs at all, so the model filled the silence with a guess: what the journal does not name, the model invents.  The live version was available -- (emacs-version) answers it in any process -- but unstamped.  Wave i286 adds one field: yeah-acp--kernel-stamp-ensure stamps :emacs-version with the live emacs-version, and the kernel entry of the events vocabulary lists :emacs-version as optional, so the record writer carries it and the validator allows it.  A reader of a journal now reads which Emacs served the session instead of confabulating one.  Nothing else changes: the digest is untouched, the field is additive, older kernel records stay valid.",
+  "touches": [
+    "lib/yeah-acp.el",
+    "lib/yeah-events.el",
+    "tests/unit/test-yeah-kernel-stamp.el",
+    "waves/wave-i286.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-kernel-stamp.el",
+    "./scripts/dev ert tests/unit/test-yeah-acp-client-id.el",
+    "./scripts/dev parens",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: emacs-version differs across builds, so the stamp becomes less comparable.  The answer: it is a new optional field beside :version and :commit, the digest is untouched, and a reader who wants the code compares the digest and a reader who wants the host reads the Emacs version -- the two questions were conflated only by their absence.  The second objection: the stamp is cached once per process, so a field that names the live Emacs goes stale if the Emacs is upgraded under the process.  The answer: true of every field of the stamp and the documented contract of it -- the stamp names the kernel the process serves, not the world of a later moment.  The third objection: the unit test rebinds a global and could poison the session's stamp.  The answer: the let-binding makes the setq of the ensure land on the dynamic binding, and the global value returns when the binding unwinds; the neighbour test-yeah-acp-client-id, which reads the same variable, passes after it.",
+  "refuted_by": "a journal whose kernel record was written by a stamping process lacks :emacs-version, or the events validator rejects the field on a kernel record, or the stamp's :emacs-version differs from (emacs-version) of the serving process",
+  "note": "Made by Yeah in worktree 0q5paa66/n1-emacs-version on branch feat/emacs-version-stamp, 2026-12-29 14:17-14:19 UTC, Emacs 30.2.  Control red->green on tests/unit/test-yeah-kernel-stamp.el (2 tests): green first 2/2 (14:17:48); with the :emacs-version line removed from the setq of yeah-acp--kernel-stamp-ensure the run answers 1 unexpected (14:17:59) -- FAILED yeah-kernel-stamp-names-the-emacs-it-runs-on at tests/unit/test-yeah-kernel-stamp.el:23 by the real ert assertion (ert-fail (equal nil \"GNU Emacs 30.2 ...\"), explanation different-types nil versus the string), not a crash; the line restored, 2/2 (14:18:13).  Short loop: parens 101 files, 0 unbalanced (rc 0); byte-compile-all rc 0; neighbour test-yeah-acp-client-id 3/3 (14:18:41).  Journal metrics of this very session (session-5-113aeb, measured at the writing of this note): 19 provider requests, 43968 tokens in / 539648 cached / 7067 out, 0 nudges (no nudge record), 0 denied permissions; 36 tool requests -- bash 9 (25%), read 6, todo_add 6, edit 5, todo_update 3, glob 2, grep 2, journal-query 2, write 1.",
+  "made_by": "yeah"
+}

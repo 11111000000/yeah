@@ -141,10 +141,14 @@ once per process and cached in `yeah-acp--kernel-stamp'."
   "Compute the stamp of the kernel once, if it was not computed yet.
 The stamp is a plist: the `:digest' of every `yeah-*.el' file of `lib/'
 in sorted order, the trimmed `:version' of the VERSION file at the root
-above `lib/', the short `:commit' of HEAD that git names there, and the
-`:files' count of the kernel files.  Every field is computed once per
-process: a reader of a journal then reads the code the process serves,
-not the code a later moment keeps on its disk."
+above `lib/', the short `:commit' of HEAD that git names there, the
+`:files' count of the kernel files, and the live `:emacs-version' this
+process runs on.  Every field is computed once per process: a reader of
+a journal then reads the code the process serves, not the code a later
+moment keeps on its disk.  The Emacs version is stamped because a
+self-session confabulated \"Emacs 30.0.5\" from a journal that named no
+Emacs at all (wave i286): what the journal does not name, the model
+invents."
   (unless yeah-acp--kernel-stamp
     (let* ((directory (yeah-acp--lib-directory))
            (files (when (file-directory-p directory)
@@ -165,7 +169,8 @@ not the code a later moment keeps on its disk."
                   :source directory
                   :version (yeah-acp--kernel-version root)
                   :commit (yeah-acp--kernel-commit root)
-                  :files (yeah-acp--kernel-files directory))))
+                  :files (yeah-acp--kernel-files directory)
+                  :emacs-version (emacs-version))))
     yeah-acp--kernel-stamp))
 
 (defun yeah-acp--write-kernel (session)
