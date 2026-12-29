@@ -6,7 +6,7 @@ user-visible change.
 
 ## v0.20.0 — 2026-12-29
 
-Waves i267–i284: the responsive journal, the debug ladder, and the
+Waves i267–i285: the responsive journal, the debug ladder, and the
 Qwen road.
 
 - the journal tick renders only what moved and the UI scrolls by pixels (i282); the decoration reaches every line of the journal, and the phone is trusted by its font (i277)
@@ -17,7 +17,7 @@ Qwen road.
 - the journal mode line names its refusal as words, never as an empty line (i270), and the bounds of a request measure the time the main thread ran — a freeze gives the request its bound back instead of a timeout (i271)
 - the system stand composes every surface on demand and prices every leg (i278), reaches the phone clothes (i280), and the postmortem bundles the evidence of a session — a journal-less session is blocked (i279)
 - the walk of the screens walks its service again: ten cases that never ran, and a cancel nobody confirmed (i268); the supersede control breaks the function the test drives (i267); lib passes checkdoc whole and the document names the toggles as they are (i269)
-- the service-UI test waits for the consequence within a bound, not one fixed slice of time — the full suite no longer reddens when a neighbour's process output steals the debounce window (i284)
+- the service-UI test waits for the consequence within a bound, not one fixed slice of time — the wait is the while's body, so a late render is waited for up to the deadline, and the full suite no longer reddens when a neighbour's process output steals the debounce window (i284, i285)
 
 ## v0.19.0 — 2026-12-26
 

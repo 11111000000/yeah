@@ -1,0 +1,23 @@
+{
+  "id": "i285",
+  "allocated_by": "wave-next",
+  "title": "the wait's accept-process-output is the while's body, not a member of its condition",
+  "intent": "The bounded wait of wave i284 carried a structural defect: accept-process-output sat as the third member of the and that forms the while's condition.  On a timeout with no process output it answers nil, the and answered nil, and the loop exited after the first empty-buffer check -- the full suite still reddened in 0.106 s (2026-12-29 13:42:50, 1128/1129, the same empty service buffer) while the file alone and the method copy passed because the note rendered before the first check.  The repair closes the and on the condition line and makes accept-process-output the while's body: a late render is now waited for up to the 2.0 s deadline instead of ending the loop.  The observable that distinguishes the broken wait from the working one is the control's timing: the payload control failed in 0.15 s before the repair and fails at 2.117 s after it -- the deadline is honoured.",
+  "touches": [
+    "tests/unit/test-yeah-service-ui-journal.el",
+    "waves/wave-i285.json",
+    "docs/PLAN.md",
+    "CHANGELOG.md"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-service-ui-journal.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev parens"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: i284's checks passed, so why a second wave.  The answer: the file alone and the method copy rendered the note before the first condition check; the defect only shows when the render is late under the suite's load, and the full suite of the release preparation caught it.  i284 is merged and pushed; the contract requires a new wave for a new diff, and the correction is its own unit with its own control.  The second objection: a 2.0 s deadline slows the suite.  The answer: the deadline is reached only when the note never renders -- the green path exits on the first check that sees the note, and the three full-suite runs after the repair answer in 35 s, the same as before.  The third objection: the control's timing is not an assertion.  The answer: the control still fails by the real assertion (should (string-match-p \"has no model\" (buffer-string))); the 2.117 s elapsed is the additional observable that proves the wait waited, recorded in the note.",
+  "refuted_by": "a control run that fails faster than the deadline while the note never renders, or a full-suite red on an empty service buffer",
+  "note": "Measured 2026-12-29 on the tree of this wave (worktree yeah-service-ui-body).  Before the repair: the full suite of the release preparation answered 1128/1129 at 13:42:50 with the test failing in 0.106 s -- the loop exited on the and's nil.  After the repair: the control -- sed 's|has no model|has no engine|' lib/yeah-service-ui.el -- answers exit 1 by the real assertion at 2.117237 s (the deadline waited), the restored source answers exit 0 and is byte-identical to the commit; the instrumented full suite answers 1129/1129 (13:47:34), and two plain full suites answer 1129/1129 (13:48:28 and 13:49:04, 35.0 s and 35.3 s); parens 101 files, 0 unbalanced.",
+  "made_by": "codex"
+}
