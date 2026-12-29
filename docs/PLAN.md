@@ -468,6 +468,40 @@ What is genuinely open today, each with its evidence:
     now fails at the 2.1 s deadline (the wait is real), and three
     full-suite runs answer 1129/1129 (13:47–13:49).
 
+22. **The kernel stamp does not name the Emacs it runs on.** The
+    kernel entry of `yeah-events.el` carries `:digest :source`
+    (required) and `:version :commit :files :client` (optional) — no
+    `:emacs-version`; `yeah-acp--kernel-stamp-ensure`
+    (`yeah-acp.el:140`) computes no version. The self-session of
+    2026-12-29 (`session-3-c0617c`) confabulated «Emacs 30.0.5» while
+    the service runs 30.2 (`readlink /proc/4779/exe`, 2026-12-29):
+    the journal had no version to read, and the model guessed. The
+    live version is available (`yeah-debrief.el:273`,
+    `yeah-debug.el:465`) but unstamped. The wave: the optional field,
+    the stamp writes `emacs-version`, a control that bites. The
+    reading is `docs/archive/SELF-KNOWLEDGE-VERIFICATION-2026-12-29.md`.
+
+23. **The self-discipline names the stamp but not the unknown-rule.**
+    `yeah-discipline-self-template` (`yeah-disciplines.el:221`) says
+    «Your body is stamped in the journal… say which one», but it does
+    not say that a body fact absent from the stamp or a tool result
+    is unknown rather than guessed, and it does not name
+    `debrief_text` as the instrument of the live version. The same
+    self-session paid for the gap with the confabulation of item 22.
+    The wave enhances the template and checks the built prompt
+    carries the rule.
+
+24. **The skill body travels without a frame.** `yeah-skill-load`
+    (`yeah-skill.el:270`) returns the instruction text of a skill
+    with no line naming it as instructions rather than facts about
+    the session or the environment. The self-session of 2026-12-29
+    loaded humanize-writer (47210 bytes of payload, journal id 118)
+    and mixed its text with an imagined «claude-opus-4-8 catalog»
+    (reasoning ids 14, 46, 58; the string is absent from the repo and
+    the skill file). The wave prepends the framing line; the control
+    strips it and reddens the check. The prompt's own origin stays
+    unproven — the full system prompt is not journaled.
+
 ### 17.2 The decisions of the owner
 
 None of these may be decided by an agent.  Each of them is recorded with
