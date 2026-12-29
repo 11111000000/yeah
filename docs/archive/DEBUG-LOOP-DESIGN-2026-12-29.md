@@ -317,3 +317,91 @@ the bundle, the profile and the smoke are targets; each arrives with
 its wave and its control, or it does not arrive at all. The emulator
 footprint is an estimate; the CI KVM availability is a hypothesis with
 a probe; the phone profile is not Android. Unknown is not pass.
+
+## 14. The scope of v0.71: the device-less server ladder
+
+The owner narrowed the scope on 2026-12-29: the main development model
+is the server; the phone can join only over the internet (adb across a
+Tailscale net, for instance), and that road belongs to a later version.
+What is planned now is everything that can be tested **without a
+device, on this low-memory host**. The device roads of §8 and §11 stay
+in the design as future work, not as v0.71 waves.
+
+### The measured price of every device-less leg (2026-12-29)
+
+Measured with GNU `time -v` around each leg (the maximum resident set
+size of the whole process tree), one leg at a time, in the main
+checkout at f0c2047; the raw records are
+`$BB_THREAD_STORAGE/leg-costs.jsonl`, the script `/tmp/measure-legs.sh`
+and `/tmp/measure-legs2.sh`. Every leg answered 0.
+
+| Leg | Wall | Tree max RSS |
+|---|---|---|
+| `dev parens` | 2.6 s | 64 MB |
+| `dev ert tests/unit/test-yeah-journal.el` | 0.5 s | 83 MB |
+| one mobile claim (`check-edge-history.el`, host Emacs) | 0.2 s | 66 MB |
+| the walk of the screens (whole kernel + service cases) | 7.2 s | 195 MB |
+| one plugin test (`tsx --test test/paths.test.ts`) | 1.3 s | 101 MB |
+| the whole unit suite (160 files) | 37.0 s | 184 MB |
+| `dev byte-compile-all` (warm: the `.elc` already stood) | 1.7 s | 88 MB |
+| the pixel check (Xvfb + xterm + magick) | 8.9 s | 80 MB |
+
+**The verdict the numbers force:** the device-less ladder is not
+memory-bound on this host — the heaviest leg measured is the walk at
+195 MB, and the whole unit suite is 184 MB. The memory danger lives in
+the APK build (nix, NDK, gradle) and the full math-coding gate (tree
+copies, many Emacs runs), not in the legs of the stand. The budget
+rules of the stand:
+
+- legs run one after another by default; two legs at once stay under
+  ~400 MB by the measurements, but the default is sequential;
+- at most one heavy job (APK build or full gate) at a time, never two;
+- the stand prices itself: every leg runs under `time -v` and its wall
+  and RSS land in the artifact directory, so a run that grows slow or
+  fat is seen in its own record, not in a memory.
+
+### The device-less option space, with verdicts
+
+| Option | Verdict for v0.71 | Ground |
+|---|---|---|
+| The existing offline legs (walk, plugin socket, wires, bridge, pixel, mobile claims) | **take as they are** | measured above; all green |
+| `dev system` composition (i277) | **take** | §5; sequential legs, ~200 MB peak |
+| `dev postmortem` (i278) | **take** | §6; file reads, negligible |
+| The phone profile at Elisp level (i279) | **take** | §7; `(provide 'android)`, not Android |
+| The mobile suite under the 31.1 stand (i279) | **take** | §9; the stand binary is real, measured |
+| The full APK build + static artifact gates | **already exists, ritualize** | `build-yeah-mobile.sh` (splash gate), `check-apk-assets.py` (payload byte-for-byte, manifest, every elisp asset parses), `check-install-readiness.py` (16 KB pages, versionCode), `check-update.sh` (manifest + comparator). "Build and look" without a device is these gates; no new wave |
+| OTA staged-swap dry run in a temp HOME | **optional small wave** | the offline comparator exists (`check-update-verify.el`); a dry run of the swap and the `lib.bak` rollback in a sandboxed HOME would prove the road the phone walks — first check what the comparator already covers |
+| Journal-replay canary | **optional small wave** | `bench/measure-the-context.el` already replays journals through `yeah-turn--transcript-text`; a canary that replays a recorded server session through the current kernel and asserts the rebuild is error-free catches context regressions offline, on real data |
+| Fault legs in the stand (chaos provider, stall, killed service) | **optional, compose existing** | `check-a-chaos-provider-ends-honestly.el` and the killed-service canaries exist; the stand composes them as negative cases of the scenario |
+| Soak leg (N fake turns, one service, no leak) | **optional small wave** | the walk drains per case; a bounded soak asserts no timer/process growth and a named RSS ceiling over N turns |
+| Android emulator on this host (TCG) | **not possible** | §8: no KVM, 14 GB disk, TCG boot in tens of minutes |
+| Waydroid / binder | **not now** | kernel modules absent; a system change, owner decision |
+| adb over Tailscale to the owner's phone | **later version** | §15 sketch |
+| CI emulator / yeah-mobile station | **later version, owner decision** | §3, §11: the station is absent, KVM is a hypothesis with a probe |
+| Golden pictures | **owner decision, not a wave** | §3, §10 |
+
+### The re-scoped wave list of v0.71
+
+Core: i277 (`dev system`), i278 (`dev postmortem`), i279 (phone profile
++ mobile suite on the 31.1 stand). Optional, only if the owner keeps
+them: the OTA dry run, the journal-replay canary, the fault legs, the
+soak leg — each its own wave with a control, each cheap by the
+measurements above. The doc reconciliation of §10 rides along. Nothing
+in v0.71 needs a device, a key (except the optional `--live` road) or
+more than ~200 MB per leg.
+
+## 15. The device roads of the later versions (sketch, not plan)
+
+- **adb over Tailscale.** The server and the phone join one tailnet;
+  the phone enables wireless debugging (Android 11+: pair once with a
+  code, then `adb connect <tailnet-ip>:<port>`), or the owner runs
+  `adb tcpip 5555` once over USB. The server already carries adb
+  (measured). The smoke of §8 then runs unchanged against the remote
+  device. Security: the tailnet ACL names who may reach the adb port;
+  adb's own key auth stays on; the port never faces the public
+  internet. This is a sketch for a later version, not a v0.71 wave.
+- **The station of yeah-mobile and the CI emulator probe.** First the
+  station (owner decision), then a probe job that prints `/dev/kvm`;
+  only a runner that answers with KVM earns the emulator job.
+- **The device smoke ritual** (§8) once a device is reachable.
+- **The golden picture** if the owner chooses it over the same-run A/B.
