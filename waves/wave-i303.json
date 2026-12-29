@@ -1,0 +1,21 @@
+{
+  "id": "i303",
+  "allocated_by": "wave-next",
+  "title": "the agent-names test binds its directories to nil",
+  "intent": "The empty case of yeah-agent-names-lists-the-presets asserted (yeah-agent-names) nil under the default directories. A parallel agent's docs-planner preset in ~/.config/yeah/agents (created 2026-12-29 18:51:46, between the green i301 suite run of 18:32 and the post-merge run of 18:53) made the user's global presets the subject of the test, and the full unit suite reddened on main without any code change. The test now let-binds yeah-agent-directories to nil for the empty case: the subject is 'no directories -> no names', not today's ~/.config. The second assertion (a directory of two presets -> reviewer, scout) is unchanged.",
+  "touches": [
+    "tests/unit/test-yeah-agent.el",
+    "waves/wave-i303.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-agent.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [],
+  "commitment": "The full unit suite answers 1154/1154 with the person's global agent presets present; unit-tests-pass holds again on main; the map verdict is green.",
+  "objection": "The first objection: the test was green yesterday and the preset is the owner's business, not the test's. The answer: exactly -- a unit test that reads the real ~/.config/yeah/agents is a test of the machine, not of yeah-agent; binding the directories to nil is the only honest scope. The second objection: this rides a separate wave from i301. The answer: i301 was already merged and green at 18:32; the preset landed at 18:51 and exposed this sensitivity in the post-merge verification, so the repair is its own wave (i303) with its own record.",
+  "refuted_by": "Before the fix the post-merge suite on main answered 1153/1154 with FAILED yeah-agent-names-lists-the-presets (line 103); the preset file's mtime 18:51:46 is the proof of the culprit. After the bind: test-yeah-agent 6/6 (i303-agent-green.log), full suite 1154/1154 (i303-ert-full.log), gate-fast verdict green 19:00:15, map green.",
+  "note": "2026-12-29 (UTC): ~/.config/yeah/agents/docs-planner.md mtime 18:51:46 (created by a parallel agent); i301 full suite 1154/1154 at 18:32 (without the preset); post-merge 1153/1154 at 18:53 (with it). After the bind: agent tests 6/6, full suite 1154/1154 (46.2 s), gate-fast exit 0 verdict green (19:00:15), map green. The i301 merge had been pushed before this drift (1fdd10a); the repair follows as i303.",
+  "made_by": "codex"
+}
