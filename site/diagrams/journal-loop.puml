@@ -1,0 +1,41 @@
+@startuml journal-loop
+' The complaint cycle of the port: the phone's journal as the spec.
+'
+' The phone lives and echoes what happens into *Messages*.  The
+' editorial reads the journal line by line: every line to the file and
+' the line of code that echoes it.  A defect becomes a wave: a repair
+' and a control, and the control must be able to redden the check on
+' broken code.  The build signs the APK and passes the install gate;
+' the phone takes the update and echoes a new journal.  The cycle is
+' the method of the port: each build repairs what the previous one
+' echoed.
+'
+' The picture does not show the road of the owner: the keys with no
+' binding wait for his decision, not for a wave.  It does not show the
+' signing key either: the one component no self-repair reached (the
+' paper tells that story in its own section).
+'
+' Every line of the drawing is wrapped at twenty-eight characters or
+' so: the picture must fit the column of the page at the font size the
+' palette names.
+
+|Телефон|
+start
+:живёт и эхоит\nбуфер *Messages*\n76 строк одной установки;
+
+|Редакция|
+:читает журнал построчно\nкаждая строка — к файлу\nи строке кода, который её эхоит;
+:дефект становится волной\nнапример waves/wave-i275.json\nправка + контроль\nконтроль обязан уронить\nпроверку на сломанном коде;
+
+|Сборка|
+:APK подписан\ninstall gate и splash gate\nversionCode монотонен;
+
+|Телефон|
+:обновление или чистая установка\nновый журнал — новый материал;
+note right
+  цикл не сходится:
+  каждая сборка чинит то,
+  что предыдущая эхоила
+end note
+stop
+@enduml
