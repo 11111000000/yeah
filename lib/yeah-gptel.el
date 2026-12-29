@@ -539,6 +539,80 @@ is used as an explicit list of gptel tool objects."
                     "no response")))
     (if (stringp reason) reason (format "%S" reason))))
 
+(defun yeah-gptel--http-status (info)
+  "Return the HTTP status of INFO as an integer, or nil.
+The transport can report the status as a number or as a string such as
+`HTTP 429'."
+  (let ((status (or (plist-get info :http-status)
+                    (plist-get info :status))))
+    (cond
+     ((integerp status) status)
+     ((and (stringp status)
+           (string-match "\\([0-9]\\{3\\}\\)" status))
+      (string-to-number (match-string 1 status)))
+     (t nil))))
+
+(defun yeah-gptel--failure-fields (response info)
+  "Return the structured fields carried by RESPONSE and INFO.
+The provider can put a JSON error object in `:error' of INFO, in the
+error response itself, or only in the text of a failure.  The adapter
+keeps its own knowledge of provider spellings; the run consumes the
+classification this function produces, not those spellings."
+  (let* ((error (plist-get info :error))
+         (reason (and (consp response) (eq (car response) 'error)
+                      (cdr response)))
+         (body (cond
+                ((and (listp error) error) error)
+                ((and (listp reason) reason) reason)
+                (t nil)))
+         (code (or (plist-get body :code) (plist-get body :type)))
+         (message (or (plist-get body :message)
+                      (and (stringp (plist-get body :error))
+                           (plist-get body :error))
+                      (and (stringp error) error)
+                      (and (stringp reason) reason)
+                      (plist-get info :status))))
+    (list :code (and code (format "%s" code))
+          :message (and message (format "%s" message)))))
+
+(defun yeah-gptel--classify-failure (response info)
+  "Classify a provider failure into the vocabulary of `yeah-turn'.
+The result is one of `:quota-exhausted', `:rate-limited',
+`:auth-failed', `:transport-failed' or `:provider-refused'.  The
+classification is the adapter's structured output: a provider that
+says `insufficient quota' in some arbitrary field is classified here,
+not by a string search in the turn loop."
+  (let* ((status (yeah-gptel--http-status info))
+         (fields (yeah-gptel--failure-fields response info))
+         (code (or (plist-get fields :code) ""))
+         (message (or (plist-get fields :message) ""))
+         (text (downcase (concat code " " message))))
+    (cond
+     ((string-match-p
+       "\\(?:insufficient[_ -]?\\(?:quota\\|balance\\)\\|quota[_ -]?\\(?:exceeded\\|exhausted\\)\\|limit[_ -]?exhausted\\|billing[_ -]?hard[_ -]?limit\\|free[_ -]?models?[_ -]?per[_ -]?day\\)"
+       text)
+      :quota-exhausted)
+     ((or (equal status 429)
+          (string-match-p
+           "\\(?:rate[_ -]?limit\\(?:ed\\|_exceeded\\)?\\|too many requests\\)"
+           text))
+      :rate-limited)
+     ((or (equal status 401)
+          (and (equal status 403)
+               (string-match-p
+                "\\(?:api[_ -]?key\\|auth\\|token\\|forbidden\\)" text))
+          (string-match-p
+           "\\(?:invalid[_ -]?api[_ -]?key\\|authentication\\|unauthorized\\)"
+           text))
+      :auth-failed)
+     ((or (null status)
+          (memq status '(500 502 503 504 529))
+          (string-match-p
+           "\\(?:timeout\\|timed out\\|connection\\|network\\|reset\\|temporary failure\\)"
+           text))
+      :transport-failed)
+     (t :provider-refused))))
+
 (defun yeah-gptel--normalize-response (response info)
   "Normalize gptel RESPONSE and INFO for Yeah's run loop.
 Text, reasoning, tool calls/results and the streaming sentinel t retain
@@ -559,13 +633,20 @@ gptel's public shapes.  Failures and unknown shapes become `(error . REASON)'."
 MODEL, when non-nil, is the name of the model the request ran on; it
 travels with the info so a run can name the model of its request without
 reading the global state of the service."
-  (let ((normalized-info (and (listp info) (copy-sequence info))))
+  (let* ((normalized (yeah-gptel--normalize-response response info))
+         (normalized-info (and (listp info) (copy-sequence info)))
+         (failure (and (consp normalized)
+                       (eq (car normalized) 'error)
+                       (yeah-gptel--classify-failure response info))))
+    (when failure
+      (setq normalized-info
+            (plist-put normalized-info :yeah-failure failure)))
     (when-let* ((usage (yeah-gptel--usage info)))
       (setq normalized-info (plist-put normalized-info :yeah-usage usage)))
     (when (and (stringp model) (not (string-empty-p model)))
       (setq normalized-info (plist-put normalized-info :yeah-model model)))
     (funcall callback
-             (yeah-gptel--normalize-response response info)
+             normalized
              normalized-info)))
 
 (defun yeah-gptel--request-model-name (name model)

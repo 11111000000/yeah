@@ -45,7 +45,10 @@
         (list :id "hollow" :kind 'openai :host "hollow.example"
               :endpoint "/api/chat"
               :models (list "m-1")
-              :key-env "YEAH_ACP_ACCOUNT_HOLLOW_KEY")))
+              :key-env "YEAH_ACP_ACCOUNT_HOLLOW_KEY")
+        (list :id "local" :auth :none :kind 'openai :host "127.0.0.1"
+              :endpoint "/v1/chat/completions"
+              :models (list "m-local"))))
 
 (defun yeah-accounts-inner--scenario-full (dir)
   (when (locate-library "gptel")
@@ -68,15 +71,23 @@
         (yeah-accounts-inner--fail "the generated code carries the secret"))
       (when (string-match-p "gptel" text)
         (yeah-accounts-inner--fail "the generated code names gptel")))
-    ;; The generated file loads and installs the routes of the keyed
-    ;; account -- the keyless one is skipped.
+    ;; The generated file loads and installs the keyed account and the
+    ;; explicit local account; the keyed account without a key is skipped.
     (let ((yeah-model-backends nil))
       (load accounts nil t)
       (yeah-accounts-inner--check
-       "route count" (length yeah-model-backends) 2)
+       "route count" (length yeah-model-backends) 3)
       (yeah-accounts-inner--check
        "first route" (plist-get (car yeah-model-backends) :name)
        "zai_2/glm-5.3-flash")
+      (let ((local (cl-find "local/m-local" yeah-model-backends
+                            :key (lambda (route) (plist-get route :name))
+                            :test #'equal)))
+        (unless local
+          (yeah-accounts-inner--fail "the explicit local account built no route"))
+        (when local
+          (yeah-accounts-inner--check
+           "local backend key" (nth 2 (plist-get local :backend)) nil)))
       (dolist (route yeah-model-backends)
         (when (string-prefix-p "hollow/" (plist-get route :name))
           (yeah-accounts-inner--fail "the keyless account built a route"))))))
@@ -92,17 +103,29 @@
                   specs
                   (list (cons "YEAH_ACP_ACCOUNT_ZAI_2_KEY" "kk")
                         (cons "YEAH_ACP_ACCOUNT_HOLLOW_KEY" "")))))
-    (yeah-accounts-inner--check "route count" (length routes) 2)
+    (yeah-accounts-inner--check "route count" (length routes) 3)
+    (unless (cl-find "local/m-local" routes
+                     :key (lambda (route) (plist-get route :name))
+                     :test #'equal)
+      (yeah-accounts-inner--fail "the explicit local account built no route"))
     (dolist (route routes)
       (when (string-prefix-p "hollow/" (plist-get route :name))
         (yeah-accounts-inner--fail
          "a keyless account with an empty key built a route")))
-    ;; A gone keys file holds no keys: every account is keyless, and
-    ;; the answer is nil routes, never a pretend success.
+    ;; A gone keys file holds no keys: the keyed accounts are skipped,
+    ;; while the explicit local account still builds its one route.
     (yeah-accounts-inner--check
      "gone-file route count"
      (length (yeah-accounts-build specs nil))
-     0)))
+     1)
+    (condition-case nil
+        (progn
+          (yeah-accounts-build
+           (list (list :id "bad-auth" :auth :sometimes :kind 'openai
+                       :host "h" :endpoint "/e" :models (list "m")))
+           nil)
+          (yeah-accounts-inner--fail "an unknown :auth built a route"))
+      (user-error nil))))
 
 (let ((scenario (getenv "YEAH_ACCOUNTS_SCENARIO"))
       (dir (getenv "YEAH_ACCOUNTS_DIR")))

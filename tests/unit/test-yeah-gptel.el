@@ -223,6 +223,30 @@ reserves the shell for work that no purpose-built tool covers."
     (should (equal '(:input 120 :output 7 :cache 3 :cached nil)
                    (plist-get received-info :yeah-usage)))))
 
+(ert-deftest yeah-gptel-callback-classifies-provider-failures ()
+  "The adapter classifies failures before the turn decides its road."
+  (dolist (case
+           (list
+            (list (list :error
+                        (list :code "rate_limit_exceeded"
+                              :message "Weekly/Monthly Limit Exhausted"
+                              :type "rate_limit_exceeded"))
+                  :quota-exhausted)
+            (list (list :http-status 429 :error "too many requests")
+                  :rate-limited)
+            (list (list :http-status 401 :error "invalid api key")
+                  :auth-failed)
+            (list (list :error "connection reset")
+                  :transport-failed)
+            (list (list :http-status 400 :error "unknown model")
+                  :provider-refused)))
+    (let (received-info)
+      (yeah-gptel--callback
+       (lambda (_response info) (setq received-info info))
+       nil (car case))
+      (should (eq (cadr case)
+                  (plist-get received-info :yeah-failure))))))
+
 (ert-deftest yeah-gptel-callback-carries-the-model-of-the-request ()
   "The info of an answer names the model the request ran on."
   (let (received-info)

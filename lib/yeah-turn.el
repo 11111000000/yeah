@@ -672,6 +672,52 @@ that only knows the integer would never see the busy provider of the wire."
            (string-to-number status))
           (t nil))))
 
+(defconst yeah-turn--failure-classes
+  '(:quota-exhausted :rate-limited :auth-failed :transport-failed
+    :provider-refused)
+  "The structured failures a provider adapter may report in INFO.
+The classification is the provider's fact; the turn loop decides retry
+or fallback from it, never from a provider's prose.")
+
+(defun yeah-turn--failure-class (info)
+  "Return the structured failure class of INFO, or nil when it names none.
+The provider adapter sets `:yeah-failure'.  A caller without that field
+still gets a conservative class from the HTTP status: 429 is transient
+rate limiting, a client refusal is final, and a transport without a
+status is retryable.  Quota exhaustion must be classified by the
+provider; the status alone cannot tell a per-minute limit from a spent
+account."
+  (when (and (listp info)
+             (or (plist-get info :yeah-failure)
+                 (plist-get info :error)
+                 (plist-get info :http-status)
+                 (plist-get info :status)))
+    (let ((class (plist-get info :yeah-failure))
+          (status (yeah-turn--status-code info)))
+      (cond
+       ((memq class yeah-turn--failure-classes) class)
+       ((equal status 429) :rate-limited)
+       ((equal status 401) :auth-failed)
+       ((or (null status)
+            (memq status yeah-turn--busy-statuses))
+        :transport-failed)
+       (t :provider-refused)))))
+
+(defun yeah-turn--quota-failure-p (info)
+  "Return non-nil when INFO names a spent account quota."
+  (eq (yeah-turn--failure-class info) :quota-exhausted))
+
+(defun yeah-turn--failure-name (failure)
+  "Return the journal name of the keyword FAILURE."
+  (when failure
+    (let ((name (symbol-name failure)))
+      (if (string-prefix-p ":" name)
+          (substring name 1)
+        name))))
+
+;; Compatibility helper for old callers that carry a raw reason without
+;; the structured info.  The turn loop uses `yeah-turn--failure-class' and
+;; the provider adapter classifies the spelling before the decision.
 (defun yeah-turn--quota-error-p (reason)
   "Return non-nil when REASON reports a spent quota of the account.
 A provider that answers `rate_limit_exceeded' with a limit-exhausted or
@@ -701,21 +747,12 @@ the road)."
 
 (defun yeah-turn--retryable-p (info)
   "Return non-nil when the failure described by INFO may be asked again.
-The failure is retryable when the provider never answered (the transport
-failed and there is no HTTP status) or when the provider was busy.  A refusal
-of the provider (an HTTP status of the client, a refusal of the model) is not
-retryable: the run says why it stopped.  A spent quota is a refusal of its
-own: the answer names a reset hours away, and no ask brings it back, so a
-limit-exhausted text is not a retry -- not even under a busy status."
-  (let ((status (yeah-turn--status-code info)))
-    (or (and (listp info)
-             (plist-get info :error)
-             (null status)
-             (not (yeah-turn--quota-error-p (plist-get info :error))))
-        (and status
-             (memq status yeah-turn--busy-statuses)
-             (not (yeah-turn--quota-error-p
-                   (and (listp info) (plist-get info :error))))))))
+The turn retries a transient rate limit or a transport failure.  A
+spent quota, an authentication refusal and a provider refusal are final
+decisions of that backend: the first may fall back, while the other two
+stop and name what the provider said."
+  (memq (yeah-turn--failure-class info)
+        '(:rate-limited :transport-failed)))
 
 (defun yeah-turn--retry-delay (turn)
   "Return the seconds before the next ask of TURN, or nil for at once.
@@ -854,10 +891,15 @@ backend that failed is spent; the run writes what it did into the journal,
                         :payload (plist-get partial :text)
                         :chars (plist-get partial :chars)
                         :bytes (plist-get partial :bytes)))
-    (yeah-turn--write turn "model-fallback"
-                      (yeah-turn--context turn)
-                      :from from :to to
-                      :reason (yeah-turn--reason-text reason))
+    (let ((failure (and (listp info) (plist-get info :yeah-failure))))
+      (apply #'yeah-turn--write
+             turn "model-fallback"
+             (yeah-turn--context turn)
+             (append
+              (list :from from :to to
+                    :reason (yeah-turn--reason-text reason))
+              (and failure
+                   (list :failure (yeah-turn--failure-name failure))))))
     (yeah-turn--ask-after turn (car (last yeah-turn-retry-delays))
                           transport answerer)))
 
@@ -1060,8 +1102,10 @@ name the failure are kept, and the text is cut at `yeah-turn--reason-limit'."
 
 ;;;; Failure
 
-(defun yeah-turn--fail (turn reason)
+(defun yeah-turn--fail (turn reason &optional failure)
   "Stop TURN because of REASON, and say why in the log.
+FAILURE, when non-nil, is the structured failure class of the provider;
+the journal carries its name beside the bounded reason.
 The reason that goes into the log is bounded: the answer of a provider that
 refused a request holds the whole conversation of the run, and the journal
 keeps records, not conversations."
@@ -1081,9 +1125,13 @@ keeps records, not conversations."
     (setf (yeah-turn-error turn) text)
     (yeah-turn--mark-done turn)
     (when (yeah-turn-session turn)
-      (yeah-turn--write turn "error"
-                        (yeah-turn--context turn nil (yeah-turn-turn-event-id turn))
-                        :payload text))
+      (apply #'yeah-turn--write
+             turn "error"
+             (yeah-turn--context turn nil (yeah-turn-turn-event-id turn))
+             (append
+              (list :payload text)
+              (and failure
+                   (list :failure (yeah-turn--failure-name failure))))))
     text))
 
 ;;;; Permission: asking and answering
@@ -4170,10 +4218,11 @@ renders Thinking see the same bounded text."
          ;; fallback road is open -- the owner decided that an agent with
          ;; another backend does not fall (2026-12-05) -- and without a
          ;; spare backend the run says why it stopped.
-         ((yeah-turn--quota-error-p reason)
+         ((yeah-turn--quota-failure-p info)
           (if (yeah-turn--fallback-model turn)
               (yeah-turn--fall-back turn reason transport answerer info)
-            (yeah-turn--fail turn (format "%s" reason))))
+            (yeah-turn--fail turn (format "%s" reason)
+                             (yeah-turn--failure-class info))))
          ((and (yeah-turn--retryable-p info)
                (< (yeah-turn-retries turn) (yeah-turn-max-retries turn)))
           ;; The provider dropped the request, and it is asked again: the
@@ -4190,7 +4239,8 @@ renders Thinking see the same bounded text."
           ;; and the agent that switches backends does not fall.
           (yeah-turn--fall-back turn reason transport answerer info))
          (t
-          (yeah-turn--fail turn (format "%s" reason))))))
+          (yeah-turn--fail turn (format "%s" reason)
+                           (yeah-turn--failure-class info))))))
      (t
       (yeah-turn--fail turn (format "the model answered with %S" answer))))))
 

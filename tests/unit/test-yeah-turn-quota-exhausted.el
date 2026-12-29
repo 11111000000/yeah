@@ -57,7 +57,8 @@ two retries with the fix on board)."
                                  :message "Weekly/Monthly Limit Exhausted. Your limit will reset at 2026-12-16"
                                  :param :null
                                  :type "rate_limit_exceeded"))
-                     (list :yeah-model "glm-5.3-flash"))))
+                     (list :yeah-model "glm-5.3-flash"
+                           :yeah-failure :quota-exhausted))))
          (answerer (lambda (_request) (list :effect :allow :reply :once))))
     (let ((yeah-turn-retry-delays nil))
       (let ((turn (yeah-turn-run session "the task" transport answerer)))
@@ -68,7 +69,13 @@ two retries with the fix on board)."
         (let* ((records (yeah-turn-quota-test--records root "quota-no-status"))
                (types (mapcar (lambda (r) (plist-get r :type)) records)))
           (should (member "error" types))
-          (should-not (member "retry" types)))))))
+          (should-not (member "retry" types))
+          (let ((error (cl-find-if
+                        (lambda (record)
+                          (equal (plist-get record :type) "error"))
+                        records)))
+            (should (equal "quota-exhausted"
+                           (plist-get error :failure)))))))))
 
 (ert-deftest yeah-turn-quota-exhausted-under-a-busy-status-is-not-a-retry ()
   "A quota answer under a busy status names the account, not the road.
@@ -85,7 +92,8 @@ a reset that is hours away."
             (funcall callback
                      (cons 'error "quota exceeded for this account")
                      (list :error "quota exceeded for this account"
-                           :http-status 429))))
+                           :http-status 429
+                           :yeah-failure :quota-exhausted))))
          (answerer (lambda (_request) (list :effect :allow :reply :once))))
     (let ((yeah-turn-retry-delays nil))
       (let ((turn (yeah-turn-run session "the task" transport answerer)))
@@ -95,7 +103,45 @@ a reset that is hours away."
         (let* ((records (yeah-turn-quota-test--records root "quota-429"))
                (types (mapcar (lambda (r) (plist-get r :type)) records)))
           (should (member "error" types))
-          (should-not (member "retry" types)))))))
+          (should-not (member "retry" types))
+          (let ((error (cl-find-if
+                        (lambda (record)
+                          (equal (plist-get record :type) "error"))
+                        records)))
+            (should (equal "quota-exhausted"
+                           (plist-get error :failure)))))))))
+
+(ert-deftest yeah-turn-structured-rate-limit-is-retried ()
+  "A structured transient rate limit is retried, not treated as quota."
+  (let* ((root (make-temp-file "yeah-rate-limit" t))
+         (session (yeah-session-open "rate-limit" root))
+         (calls 0)
+         (transport
+          (lambda (_prompt callback)
+            (setq calls (1+ calls))
+            (if (= calls 1)
+                (funcall callback
+                         (cons 'error "the provider is busy")
+                         (list :yeah-failure :rate-limited
+                               :yeah-model "glm-5.3-flash"))
+              (funcall callback
+                       (list 'tool-call
+                             (list (list :name "finish")
+                                   (list "the answer")
+                                   (lambda (_value) nil)))
+                       (list :yeah-streamed-text
+                             "Вот полный ответ человеку, длиннее порога обрывков.")))))
+         (answerer (lambda (_request) (list :effect :allow :reply :once))))
+    (let ((yeah-turn-retry-delays nil))
+      (let ((turn (yeah-turn-run session "the task" transport answerer)))
+        (cl-loop until (yeah-turn-done turn) do (sit-for 0.05))
+        (should (eq 'completed (yeah-turn-state turn)))
+        (should (= 2 calls))
+        (let ((records (yeah-turn-quota-test--records root "rate-limit")))
+          (should (cl-find-if
+                   (lambda (record)
+                     (equal "retry" (plist-get record :type)))
+                   records)))))))
 
 (provide 'test-yeah-turn-quota-exhausted)
 ;;; test-yeah-turn-quota-exhausted.el ends here

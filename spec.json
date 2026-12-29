@@ -12991,7 +12991,7 @@
     },
     {
       "id": "an-account-without-a-key-is-skipped",
-      "text": "an account whose key is absent or empty builds no routes, and the keyed account builds its own",
+      "text": "an account with the default key authentication whose key is absent or empty builds no routes, the keyed account builds its own, an account with explicit :auth :none builds its local routes without a secret, and an unknown :auth refuses by name",
       "scope": [
         "lib/yeah-accounts.el",
         "tests/checks/check-an-account-without-a-key-is-skipped.el",
@@ -13010,7 +13010,7 @@
           "spec": "./scripts/dev check tests/checks/check-an-account-without-a-key-is-skipped.el"
         }
       ],
-      "falsifier": "a keyless account appears in the routes the client is offered",
+      "falsifier": "a keyed account without a key appears in the routes, an explicit no-auth account is skipped, or an unknown authentication kind builds",
       "register": "fact",
       "control": "sed -i 's/(when (and key (not (string-empty-p key)))$/(when t/' lib/yeah-accounts.el",
       "catches": null,
@@ -13019,10 +13019,14 @@
     },
     {
       "id": "the-gptel-provider-builds-the-kind-it-names",
-      "text": "the gptel provider builds the backend of the kind its account names, carries the host, endpoint, key and models of the spec, and refuses a kind it does not build",
+      "text": "the gptel provider builds the backend of the kind its account names, carries the host, endpoint, key and models of the spec, classifies a provider failure into the structured classes the turn consumes, and refuses a kind it does not build",
       "scope": [
+        "lib/yeah-gptel.el",
         "lib/yeah-gptel-providers.el",
-        "tests/unit/test-yeah-gptel-providers.el"
+        "lib/yeah-turn.el",
+        "tests/unit/test-yeah-gptel-providers.el",
+        "tests/unit/test-yeah-gptel.el",
+        "tests/unit/test-yeah-turn-quota-exhausted.el"
       ],
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
@@ -13033,10 +13037,10 @@
       "requirements": [
         {
           "kind": "verifier",
-          "spec": "./scripts/dev ert tests/unit/test-yeah-gptel-providers.el"
+          "spec": "./scripts/dev ert tests/unit/test-yeah-gptel-providers.el tests/unit/test-yeah-gptel.el tests/unit/test-yeah-turn-quota-exhausted.el"
         }
       ],
-      "falsifier": "the backend of a kind lands on the wrong constructor, or the fields of the spec do not reach it, or an unknown kind builds instead of refusing",
+      "falsifier": "the backend of a kind lands on the wrong constructor, the fields of the spec do not reach it, a failure reaches the turn without its structured class, the turn retries quota or stops a retryable rate limit, or an unknown kind builds instead of refusing",
       "register": "fact",
       "control": "sed -i 's/(openai . (gptel-openai gptel-make-openai))/(openai . (gptel-openai gptel-make-openai-responses))/' lib/yeah-gptel-providers.el",
       "catches": null,
