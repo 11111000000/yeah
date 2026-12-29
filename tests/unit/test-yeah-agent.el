@@ -103,8 +103,13 @@
 (ert-deftest yeah-agent-names-lists-the-presets ()
   "The names of the presets are what a caller may ask for."
   (yeah-agent-test--with-directory
-    (lambda (directory)
-      (should (equal (yeah-agent-names) nil))
+   (lambda (directory)
+      ;; The empty case binds the directories to nil: the person's
+      ;; global presets (~/.config/yeah/agents) are not the subject of
+      ;; this test, and a preset landing there mid-day must not redden
+      ;; the suite (wave i303; docs-planner.md of 2026-12-29 18:51).
+      (let ((yeah-agent-directories nil))
+        (should (equal (yeah-agent-names) nil)))
       (let ((yeah-agent-directories (list directory)))
         (should (equal (yeah-agent-names) '("reviewer" "scout")))))))
 
