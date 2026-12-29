@@ -132,7 +132,8 @@
     (:type "error"
      :required (:payload))
     (:type "main-thread-stall"
-     :required (:duration_ms))
+     :required (:duration_ms)
+     :optional (:gc_s :awake_s :sleep_s))
     (:type "unfinished"
      :required (:payload :reason))
     (:type "raw-thought"
