@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
 <title>Пять дней порта: журнал телефона как техническое задание (n = 76) — The Yeah Journal of Unread Documentation</title>
-<meta name="description" content="Five days of the Android port told for the person holding the phone: eleven builds v0.60–v0.71, one phone’s 76-line *Messages* journal read as the spec, what got better for the user, the benchmark that prices a task, and a signing key destroyed by git pull. Unknown is not pass.">
+<meta name="description" content="Five days of the Android port read from the diffs, for the person holding the phone: eleven builds v0.60–v0.71, one phone’s 76-line *Messages* journal as the spec, each fix named by its diff — the void function that switched the mode off on a name, the window-list slot that rang the vibrator, the clamp the docstring forbids — and the benchmark that prices a task. Unknown is not pass.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#d9d9d9">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://11111000000.github.io/yeah/journal/paper-3/">
 <meta property="og:title" content="Пять дней порта: журнал телефона как техническое задание (n = 76) — The Yeah Journal of Unread Documentation">
-<meta property="og:description" content="Five days of the Android port told for the person holding the phone: eleven builds v0.60–v0.71, one phone’s 76-line *Messages* journal read as the spec, what got better for the user, the benchmark that prices a task, and a signing key destroyed by git pull. Unknown is not pass.">
+<meta property="og:description" content="Five days of the Android port read from the diffs, for the person holding the phone: eleven builds v0.60–v0.71, one phone’s 76-line *Messages* journal as the spec, each fix named by its diff — the void function that switched the mode off on a name, the window-list slot that rang the vibrator, the clamp the docstring forbids — and the benchmark that prices a task. Unknown is not pass.">
 <meta property="og:image" content="https://11111000000.github.io/yeah/assets/og.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -236,8 +236,9 @@
   юникс-утилиты; полное определение дано в выпуске 2 и здесь не повторяется.
   Существенно одно: агент и человек работают в одной среде, и среда умеет
   рассказывать о себе — буфер <code>*Messages*</code> пишет всё, что
-  происходит. Идея самопочинки наследует метациркулярному оценщику (SICP,
-  §4.1): интерпретатор на языке, который он исполняет, может править сам себя.
+  происходит. Рефлексивность, которой пользуется самопочинка, принадлежит
+  субстрату — Emacs, где функция переопределяется на ходу, — а правит себя порт через
+  репозиторий и сборки, не через живой образ (вып. 2, исправленное определение).
 </p>
 <p class="paper__prose">
   Обычный путь разработки: пользователь жалуется, жалоба становится issue,
@@ -277,7 +278,7 @@
     <tr><th scope="row">v0.68</th><td>27.12</td><td>Сон телефона больше не убивает запрос; первые агенты delegate; stall называет тишину</td></tr>
     <tr><th scope="row">v0.69</th><td>28.12</td><td>Send — кнопка в поле ввода; закрытие окон честно; доктор с кнопкой обновления</td></tr>
     <tr><th scope="row">v0.70</th><td>29.12</td><td>Стрелки скролла работают; drag и fling не падают; C-\ тёплый; иконки по умолчанию; ключ сменён</td></tr>
-    <tr><th scope="row">v0.71</th><td>29.12</td><td>Вибрация-будильник умер; «+ Новая»; Логи, Назад/Вперёд; fling без аллокаций. Собран, не выпущен на момент написания</td></tr>
+    <tr><th scope="row">v0.71</th><td>29.12</td><td>Вибрация-будильник умер; «+ Новая»; Логи, Назад/Вперёд; fling без аллокаций; релиз 2026-12-29T09:25Z</td></tr>
   </tbody>
 </table>
 </div>
@@ -359,26 +360,41 @@
   <footer>— *Messages*, v0.69, 2026-12-28; два эха</footer>
 </blockquote>
 <p class="paper__prose">
-  Функции <code>set-frame-buffer</code> в Emacs нет и не было: порт звал
-  призрака, и стрелки края молча не показывались на каждом телефоне. v0.70
-  называет настоящую функцию — стрелки работают. Drag, который кончается там,
-  где экрана уже нет, читается как ушедший drag («eq: Args out of range: 99»,
-  волна i275); fling длиннее окна листает окно, а не падает
-  («pixel-scroll-precision-scroll-up-page: Wrong type argument: wholenump,
-  -342» — страница зажата границами). Палец быстрее окна — не ошибка
+  Функции <code>set-frame-buffer</code> в Emacs нет и не было. Дифф v0.70
+  показывает механизм: ошибка void-function ехала верхом на сообщении
+  child-frame, и режим выключал себя на имени, а не на отказе — порт звал
+  призрака и принимал его молчание за невозможность. Теперь стрелка едет
+  настоящей функцией — <code>set-window-buffer</code> на корневом окне фрейма, —
+  а сообщение об отказе принадлежит одному <code>make-frame</code> и больше никому. Drag, который кончается там,
+  где экрана уже нет, читается как ушедший (волна i275): журнал
+  перерисовывается между нажатием и отпусканием, и устаревшая точка
+  отпускания заставляет <code>get-char-property</code> сигналить args-out-of-range
+  внутри охраняемого drag. Fling длиннее окна листает окно, а не падает:
+  docstring <code>pixel-scroll-precision-scroll-up-page</code> прямо говорит, что
+  при DELTA больше высоты окна функция не работает, — кламп хранит знак,
+  прижимает страницу к высоте окна и советует обеим командам страницы,
+  идемпотентно. Палец быстрее окна — не ошибка
   пользователя, а непокрытый случай; покрыт. v0.71 доводит дело до горячего
-  пути: событие скролла не аллоцирует и не трогает фрейм, стрелки отдыхают,
-  пока палец ведёт, и встают, когда он остановился.
+  пути (дифф на 135 строк и 37-строчная проверка): вердикт журнала кэшируется
+  парой (буфер . major-mode) — событие читает его за два <code>eq</code>; один
+  таймер скользит вместо отмены и перестройки; а dismiss бежит, только пока
+  стрелки действительно стоят — фрейм, которого палец не коснулся, порт не
+  компонует. Проверка 2026-12-29 поймала одноключевой кэш устаревшим: кэш без
+  второго ключа живёт ровно до смены режима.
 </p>
 
 <p class="paper__prose">
   <strong>Кириллица с первого нажатия.</strong> «toggle-input-method:
-  Recursive use of ‘toggle-input-method’»: первое включение quail спрашивало
-  prompt, prompt звал toggle снова, и первые кириллические буквы умирали
-  неопределёнными. v0.70: C-\ переворачивает раскладку тёплой. Буква,
-  набранная в окне разрешения, отвечала «byte-code: Buffer is read-only:
-  #&lt;buffer *Yeah Approval*&gt;»; теперь отвечает словами. Вежливость
-  оказалась дешевле read-only.
+  Recursive use of ‘toggle-input-method’»: механизм прочитан на портовом
+  лиспе — <code>toggle-input-method</code> ставит себе страж, а когда ни один
+  default не называет раскладку, читает ввод внутри собственной динамической
+  протяжённости (<code>read-input-method-name</code> с
+  <code>enable-recursive-minibuffers</code> в t); второй нажим C-\, пока
+  prompt ждёт — авто-повтор клавиатуры телефона, — зовёт toggle рекурсивно,
+  и первые кириллические буквы умирают неопределёнными. v0.70 предзагружает
+  раскладку: default называет её сам, prompt не открывается, C-\
+  переворачивает тёплой. Буква, набранная в окне разрешения, отвечала
+  «byte-code: Buffer is read-only…»; теперь отвечает словами.
 </p>
 
 <p class="paper__prose">
@@ -395,10 +411,12 @@
 <p class="paper__prose">
   <strong>Телефон спит — задача ждёт.</strong> Запрос модели ждал настенных
   часов и умирал «did not answer within 360 seconds», когда телефон засыпал в
-  кармане. Волна i271 (v0.68): границы считают секунды, которые главный поток
-  был awake, и замёрзший turn возобновляется вместо смерти. Запись stall
-  называет, чем была тишина: секунды сборщика мусора, секунды awake, секунды
-  asleep. Тишина получила показания.
+  кармане: таймер, взведённый по календарю, стрелял в момент оттаивания и
+  убивал запрос, чей ответ уже лежал в трубе. Волна i271 (v0.68) вводит
+  awake-часы: структура считает секунды awake и frozen, тик отмечает, что
+  главный поток бежал, а разморозка — таймер, стрельнувший при неистраченном
+  awake-времени, — перевзводит границу вместо смерти. Запись stall называет,
+  чем была тишина: секунды сборщика мусора, awake, asleep.
 </p>
 
 <p class="paper__prose">
@@ -435,10 +453,11 @@
   стоит ровно под пальцем. v0.71 ставит «+ Новая» первым глаголом списка,
   закрывает крестом каждого тачскрина, несёт «Логи» (Сообщения, Ошибки,
   Предупреждения) и «Назад»/«Вперёд» по истории окон. И убивает вибрацию:
-  следователь указателя сайдбара передавал фрейм, где <code>window-list</code>
-  называет окно, и повторяющийся idle-таймер звонил в колокол — вибратор
-  телефона — на каждом тике, пока приложение не остановили принудительно.
-  Теперь следователь спрашивает окна, а сломанный тик разоружается вместо
+  третьим аргументом <code>window-list</code> ждёт окно, а следователь
+  передавал ему фрейм — ошибка на каждом idle-тике; повторяющийся таймер
+  сигналит в колокол, на телефоне колокол — вибратор, и он звонил на каждом
+  тике, пока приложение не остановили принудительно. Дифф выкидывает третий
+  аргумент и добавляет стражу: любая ошибка разоружает следователя вместо
   звона. Телефон сообщал о себе чаще, чем о задачах; это исправлено.
 </p>
 
@@ -529,19 +548,18 @@
   <strong>Случай A: не ставится.</strong> Android пишет о подписи или о
   повреждённом пакете. Стоит v0.69 или раньше — удалить старое приложение и
   поставить начисто: поверх них новая подпись не встанет. Стоит v0.70 —
-  обычное обновление; если установщик зовёт пакет повреждённым, скачать
+  обычное обновление до v0.71; если установщик зовёт пакет повреждённым, скачать
   заново по прямой ссылке: обрезанная загрузка есть обычная причина
   (CHANGELOG v0.66). Контроль целостности:
 </p>
-<pre class="code"><code>sha256sum yeah-mobile-v0.70-arm64.apk
-# 458acddcba8a89703b00b38cbefd7cbea1b85f7bdf87dfc3582cb69807f5a5ec</code></pre>
+<pre class="code"><code>sha256sum yeah-mobile-v0.71-arm64.apk
+# 8554725c8c90607fc1c5ceb7ed8386e9be651d120c16dd6f395f2e1da9b32721</code></pre>
 <p class="paper__prose">
-  v0.71 на момент написания собран, но не выпущен: артефакт существует (sha256
-  <code>8554725c8c90607fc1c5ceb7ed8386e9be651d120c16dd6f395f2e1da9b32721</code>),
-  тега v0.71 нет (<code>git ls-remote --tags origin</code>, 2026-12-29);
-  последний опубликованный релиз — v0.70 (2026-12-29T04:29:55Z,
-  <code>gh release list</code>). Собранное не считается выпущенным; неизвестное
-  у журнала и у шлюза установки успехом не считается.
+  Последний опубликованный релиз — v0.71
+  (2026-12-29T09:25:16Z, <code>gh release view v0.71</code>): поверх v0.70 он
+  ставится обычным обновлением, поверх v0.69 и раньше — только начисто, по
+  смене ключа. Обрезанная загрузка — обычная причина «пакет повреждён»;
+  сверить sha256 стоит до установки, а не после.
 </p>
 <p class="paper__prose">
   <strong>Случай B: не запускается.</strong> Сплэш называет вещь сам; если
@@ -589,9 +607,11 @@ M-x yeah-debrief-copy-file</code></pre>
 <p class="paper__prose">
   Самоулучшение измерено, а не заявлено: 25 из 262 волн с i12 сделаны через
   само ядро — 9,5% (<code>sh scripts/fixed-point-share</code>, 2026-12-29).
-  Остальные 237 — вне ядра, людьми и другими агентами. Точка не неподвижна;
-  она ползёт, и направление ползка видно в журнале сборок: каждая следующая
-  версия чинит то, что предыдущая эхоила в журнал телефона.
+  Остальные 237 — вне ядра, людьми и другими агентами. В терминах выпуска 2
+  неподвижная точка обещана именем и измерена как расстояние: журнал телефона —
+  тонкая категория, сборка — морфизм, и последовательность сборок ползёт к
+  пределу, не достигая его. Объявлять достижение заранее журнал запрещает —
+  unknown is not pass.
 </p>
 
 <h2 id="paper-3-conflict">Конфликт интересов</h2>
@@ -613,7 +633,7 @@ M-x yeah-debrief-copy-file</code></pre>
   <li>yeah, docs/LIVE-EVIDENCE.md: сравнение трёх прогонов 2026-12-25; волны i270–i281.</li>
   <li>yeah, bench/README.md: parity-set-v4, 27 задач; site/benchmark/data/index.json: прогон 20261226T054957Z.</li>
   <li>Abelson, Sussman. SICP, §4.1: The Metacircular Evaluator.</li>
-  <li>The Yeah Journal of Unread Documentation, вып. 1 (n = 30) и вып. 2 (n = 94): определение и метод.</li>
+  <li>The Yeah Journal of Unread Documentation, вып. 1 (n = 30) и вып. 2 (n = 101): определение и метод.</li>
 </ol>
 
 <p class="note"><span class="face-comment">;;</span> Адрес для переписки: буфер <code>*scratch*</code>. <a href="..">Back to the journal.</a></p>
