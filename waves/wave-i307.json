@@ -1,0 +1,25 @@
+{
+  "id": "i307",
+  "allocated_by": "wave-next",
+  "title": "the service child rides the child program: the port's launcher, not /proc/self/exe",
+  "intent": "The phone of 2026-12-29 answered \"Setup failed: yeah-client-connect: no service on ...sock\" because the service placement could not start its child: yeah-service--emacs-program resolved to /proc/self/exe, and on the port of Android that names a libemacs the OS cannot exec as a new process. The child that works on the phone (yeah-eval-child) starts through yeah-child-program -- the launcher the package ships beside its kernel -- so the service now prefers it when the configured name is not on PATH. On a station the child program names the running binary, so nothing changes there.",
+  "touches": [
+    "lib/yeah-service.el",
+    "tests/checks/check-the-service-child-rides-the-child-program.el",
+    "spec.json",
+    "waves/wave-i307.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-service-child-rides-the-child-program.el",
+    "./scripts/dev parens",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [
+    "the-service-child-rides-the-child-program"
+  ],
+  "commitment": "When the configured service Emacs is not executable, yeah-service--emacs-program returns yeah-child-program (the launcher of the Android port; the running binary on a station) and that program is executable. Parens and byte-compile-all stay clean.",
+  "objection": "The first objection: preferring the child program could start a different Emacs than the one running. The answer: yeah-child-program is the program that carries this kernel (the running binary on a station, the package launcher on the port) -- exactly the child eval-child starts, and the one program proven to spawn on the phone. The second objection: the check could pass vacuously when the child program equals /proc/self/exe. The answer: the control removes the branch and the check fails, naming /proc/self/exe against the child program -- the difference the phone paid for.",
+  "refuted_by": "sed -i '/^     ((and (fboundp .yeah-child-program)/,+2d' lib/yeah-service.el removes the branch; check-the-service-child-rides-the-child-program answers exit 1 ('the service program is \"/proc/self/exe\", not the child program ...'), restored byte-identical, green (2026-12-29).",
+  "note": "2026-12-29 (UTC): check green; control red then restored green; parens 103 files 0 unbalanced; byte-compile-all clean. Ships the v0.75 phone hotfix together with the mobile service init and the header buttons.",
+  "made_by": "codex"
+}
