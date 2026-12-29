@@ -20,6 +20,7 @@
 ;;; Code:
 
 (require 'cl-lib)
+(require 'yeah-i18n)
 (require 'ring)
 (require 'subr-x)
 (require 'text-mode)
@@ -128,24 +129,24 @@ click)."
 The button does what \\<yeah-compose-mode-map>\\[yeah-compose-send] does;
 its label stays readable text when the icon package is absent, and
 the key hint stays beside it."
-  (propertize (yeah-faces-label 'success "Send")
+  (propertize (yeah-faces-label 'success (yeah-tr "Send"))
               'keymap yeah-compose--send-keymap
               'mouse-face 'highlight
-              'help-echo "Send the prompt (C-c C-c)"))
+              'help-echo (yeah-tr "Send the prompt (C-c C-c)")))
 
 (defun yeah-compose--header ()
   "Return the header line for the current composer."
-  (let ((kind (if (eq yeah-compose--kind :steering) "Steering" "New prompt"))
+  (let ((kind (if (eq yeah-compose--kind :steering) (yeah-tr "Steering") (yeah-tr "New prompt")))
         (file (plist-get yeah-compose--context :file))
         (buffer (plist-get yeah-compose--context :buffer)))
     (list
      (yeah-compose--send-button)
      (propertize (format "Yeah %s" kind) 'face 'mode-line-emphasis)
      (when file
-       (concat "  " (yeah-compose--pill 'file "file" file)))
+       (concat "  " (yeah-compose--pill 'file (yeah-tr "file") file)))
      (when buffer
-       (concat "  " (yeah-compose--pill 'buffer "buffer" buffer)))
-     (concat "  " (propertize "C-c C-c send · C-c C-k cancel"
+       (concat "  " (yeah-compose--pill 'buffer (yeah-tr "buffer") buffer)))
+     (concat "  " (propertize (yeah-tr "C-c C-c send · C-c C-k cancel")
                                'face 'help-key-binding)))))
 
 (defun yeah-compose--pill (kind label value)
@@ -214,13 +215,13 @@ only what follows it and the mention keeps its marker."
   "Add an existing project file to the current prompt context."
   (interactive)
   (unless (derived-mode-p 'yeah-compose-mode)
-    (user-error "Not in a Yeah composer"))
+    (user-error (yeah-tr "Not in a Yeah composer")))
   (let* ((path (expand-file-name
-                (read-file-name "Add file: " default-directory))))
+                (read-file-name (yeah-tr "Add file: ") default-directory))))
     (unless (file-exists-p path)
-      (user-error "File does not exist: %s" path))
+      (user-error (yeah-tr "File does not exist: %s" path)))
     (unless (file-readable-p path)
-      (user-error "File is not readable: %s" path))
+      (user-error (yeah-tr "File is not readable: %s" path)))
     (setq yeah-compose--context
           (plist-put (copy-sequence yeah-compose--context)
                      :file (file-truename path)))
@@ -230,11 +231,11 @@ only what follows it and the mention keeps its marker."
   "Add a live Emacs buffer to the current prompt context."
   (interactive)
   (unless (derived-mode-p 'yeah-compose-mode)
-    (user-error "Not in a Yeah composer"))
+    (user-error (yeah-tr "Not in a Yeah composer")))
   (let ((name (completing-read
-                "Add buffer: " (mapcar #'buffer-name (buffer-list)) nil t)))
+                (yeah-tr "Add buffer: ") (mapcar #'buffer-name (buffer-list)) nil t)))
     (unless (get-buffer name)
-      (user-error "Buffer does not exist: %s" name))
+      (user-error (yeah-tr "Buffer does not exist: %s" name)))
     (setq yeah-compose--context
           (plist-put (copy-sequence yeah-compose--context) :buffer name))
     (yeah-compose--refresh-header)))
@@ -243,7 +244,7 @@ only what follows it and the mention keeps its marker."
   "Remove all explicit context from the current prompt."
   (interactive)
   (unless (derived-mode-p 'yeah-compose-mode)
-    (user-error "Not in a Yeah composer"))
+    (user-error (yeah-tr "Not in a Yeah composer")))
   (setq yeah-compose--context nil)
   (yeah-compose--refresh-header))
 
@@ -251,7 +252,7 @@ only what follows it and the mention keeps its marker."
   "Insert the previous prompt from history."
   (interactive)
   (unless (derived-mode-p 'yeah-compose-mode)
-    (user-error "Not in a Yeah composer"))
+    (user-error (yeah-tr "Not in a Yeah composer")))
   (let* ((items (yeah-compose-history-list))
          (index (or yeah-compose--history-index -1)))
     (when (> (length items) 0)
@@ -265,7 +266,7 @@ only what follows it and the mention keeps its marker."
   "Insert the next prompt from history."
   (interactive)
   (unless (derived-mode-p 'yeah-compose-mode)
-    (user-error "Not in a Yeah composer"))
+    (user-error (yeah-tr "Not in a Yeah composer")))
   (let* ((items (yeah-compose-history-list))
          (index (or yeah-compose--history-index 0)))
     (when (> (length items) 0)
@@ -280,13 +281,13 @@ only what follows it and the mention keeps its marker."
 (defun yeah-compose-prompt ()
   "Return the current prompt text."
   (unless (derived-mode-p 'yeah-compose-mode)
-    (user-error "Not in a Yeah composer"))
+    (user-error (yeah-tr "Not in a Yeah composer")))
   (buffer-string))
 
 (defun yeah-compose-context ()
   "Return the current explicit prompt context."
   (unless (derived-mode-p 'yeah-compose-mode)
-    (user-error "Not in a Yeah composer"))
+    (user-error (yeah-tr "Not in a Yeah composer")))
   yeah-compose--context)
 
 (defun yeah-compose-send ()
@@ -297,14 +298,14 @@ the text and send it again.  The window dies only after the target
 took the prompt."
   (interactive)
   (unless (derived-mode-p 'yeah-compose-mode)
-    (user-error "Not in a Yeah composer"))
+    (user-error (yeah-tr "Not in a Yeah composer")))
   (when yeah-compose--sent
-    (user-error "This prompt has already been sent"))
+    (user-error (yeah-tr "This prompt has already been sent")))
   (let ((text (string-trim (yeah-compose-prompt))))
     (when (string-empty-p text)
-      (user-error "The prompt is empty"))
+      (user-error (yeah-tr "The prompt is empty")))
     (unless (functionp yeah-compose--target)
-      (user-error "This composer has no target"))
+      (user-error (yeah-tr "This composer has no target")))
     (let ((target yeah-compose--target)
           (context (yeah-compose-context)))
       (setf yeah-compose--sent t)
@@ -322,10 +323,10 @@ took the prompt."
   "Cancel the current prompt, preserving an unsent draft after confirmation."
   (interactive)
   (unless (derived-mode-p 'yeah-compose-mode)
-    (user-error "Not in a Yeah composer"))
+    (user-error (yeah-tr "Not in a Yeah composer")))
   (if (and (not yeah-compose--sent)
            (not (string-empty-p (string-trim (yeah-compose-prompt))))
-           (not (y-or-n-p "Discard the unsent prompt? ")))
+           (not (y-or-n-p (yeah-tr "Discard the unsent prompt? "))))
       nil
     (kill-buffer (current-buffer))))
 

@@ -54,6 +54,7 @@
 ;;; Code:
 
 (require 'cl-lib)
+(require 'yeah-i18n)
 (require 'yeah-perm)
 (require 'yeah-tools)
 
@@ -161,12 +162,12 @@ The words are the ones of the plan: one time, this session, this
 project, always, and the refusal.  The names are written here, next to
 the dictionary of the answers, and nowhere else."
   (pcase (yeah-approval--kind-name answer)
-    ("once" "Allow once")
-    ("session" "Allow for this session")
-    ("project" "Allow for this project")
-    ("global" "Allow always")
-    ("reject" "Reject")
-    (_ (format "Allow %s" (yeah-approval--kind-name answer)))))
+    ("once" (yeah-tr "Allow once"))
+    ("session" (yeah-tr "Allow for this session"))
+    ("project" (yeah-tr "Allow for this project"))
+    ("global" (yeah-tr "Allow always"))
+    ("reject" (yeah-tr "Reject"))
+    (_ (yeah-tr "Allow %s" (yeah-approval--kind-name answer)))))
 
 (defun yeah-approval-reply-on-wire (effect kind)
   "Return the wire name of the answer EFFECT with the canonical kind KIND.

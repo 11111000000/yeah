@@ -192,8 +192,18 @@ line scan would miss it."
     ;; written: the reader macro of the backquote would eat the list.
     (unless (memq (car form) (list 'quote 'function (intern "`")))
       (funcall visit form)
-      (yeah-i18n--walk-forms (car form) visit)
-      (yeah-i18n--walk-forms (cdr form) visit)))
+      (if (memq (car form) '(defun defmacro defsubst))
+          ;; The tail of a definition is (NAME ARGLIST BODY...), not a
+          ;; call of NAME: the mechanism's own (defun yeah-tr ...)
+          ;; would read as a dynamic call of itself.  Walk the arglist
+          ;; and each body form, never the tail as one form.
+          (progn
+            (yeah-i18n--walk-forms (caddr form) visit)
+            (mapc (lambda (body)
+                    (yeah-i18n--walk-forms body visit))
+                  (cdddr form)))
+        (yeah-i18n--walk-forms (car form) visit)
+        (yeah-i18n--walk-forms (cdr form) visit))))
    ((vectorp form)
     (mapc (lambda (elt) (yeah-i18n--walk-forms elt visit)) form))))
 
@@ -217,6 +227,10 @@ Return a plist:
   :dynamic     the files holding a `yeah-tr'/`yeah-trn' call whose key
                is not a literal string;
   :unreadable  the files that did not read as Elisp.
+  :call-sites  the number of distinct literal keys the files name --
+               the vacuity guard: a report of zero call sites is a
+               report about nothing, and a completeness check reads
+               this number before it believes the empty lists.
 For LANG `en' the English text is the key itself, so :missing, :dead
 and the catalog side of :specs are empty; the call sites are still
 walked, and a non-literal key or a broken English pair is named.  The
@@ -283,7 +297,8 @@ that repository and the catalog its data files registered."
             :dead (nreverse dead)
             :specs (delete-dups (nreverse specs))
             :dynamic (delete-dups (nreverse dynamic))
-            :unreadable (delete-dups (nreverse unreadable))))))
+            :unreadable (delete-dups (nreverse unreadable))
+            :call-sites (hash-table-count keys)))))
 
 (defun yeah-i18n-skeleton (report)
   "Return the alist skeleton of the missing keys of REPORT.

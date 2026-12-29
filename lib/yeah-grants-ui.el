@@ -38,6 +38,7 @@
 ;;; Code:
 
 (require 'cl-lib)
+(require 'yeah-i18n)
 (require 'yeah-events)
 (require 'yeah-faces)
 (require 'yeah-layout)
@@ -63,7 +64,7 @@
 
 (define-derived-mode yeah-grants-mode special-mode "Yeah-Grants"
   "Read and take back the standing grants of Yeah."
-  (setq-local mode-line-format (yeah-mode-line-plain "grants"))
+  (setq-local mode-line-format (yeah-mode-line-plain (yeah-tr "grants")))
   (setq-local buffer-read-only t))
 
 (defvar-local yeah-grants-ui--session nil
@@ -117,26 +118,26 @@ landed."
   "Render the ledger into the current buffer."
   (let ((inhibit-read-only t))
     (erase-buffer)
-    (insert (propertize "Yeah grants" 'face 'mode-line-emphasis)
+    (insert (propertize (yeah-tr "Yeah grants") 'face 'mode-line-emphasis)
             "  "
-            (propertize "the allow rules that stand now"
+            (propertize (yeah-tr "the allow rules that stand now")
                         'face 'yeah-faces-metadata)
             "\n\n")
     (condition-case err
         (let ((grants (yeah-perm-grants)))
           (if (null grants)
-              (insert (propertize "No grant stands: every question asks.\n"
+              (insert (propertize (yeah-tr "No grant stands: every question asks.\n")
                                   'face 'yeah-faces-metadata))
             (dolist (grant grants)
               (insert (yeah-grants-ui--row grant)))))
       (error
        (insert (propertize
-                (format "The rules cannot be read: %s\n"
+                (yeah-tr "The rules cannot be read: %s\n"
                         (error-message-string err))
                 'face 'yeah-faces-error))))
     (insert "\n")
     (insert (propertize
-             "take back: RET or tap on a grant   ·   R  every grant of its action   ·   g  refresh   ·   q  close"
+             (yeah-tr "take back: RET or tap on a grant   ·   R  every grant of its action   ·   g  refresh   ·   q  close")
              'face 'help-key-binding))
     (insert "\n")
     (goto-char (point-min))))
@@ -161,10 +162,10 @@ reads the rules again.  ORIGIN names the one carrier the grant came
 from: a row takes back its own grant."
   (let ((retracted (yeah-perm-rules-retract action resource origin)))
     (if (null retracted)
-        (message "Yeah: no such grant stands any more")
+        (message (yeah-tr "Yeah: no such grant stands any more"))
       (yeah-grants-ui--record action resource (length retracted))
-      (message "Yeah: took back %d grant(s) of %s"
-               (length retracted) action)))
+      (message (yeah-tr "Yeah: took back %d grant(s) of %s"
+                        (length retracted) action))))
   (yeah-grants-ui--render))
 
 (defun yeah-grants-ui-revoke-at-point ()
@@ -175,7 +176,7 @@ same action in another carrier stands."
   (let* ((grant (yeah-grants-ui--grant-of-press))
          (rule (and grant (plist-get grant :rule))))
     (unless rule
-      (user-error "No grant here"))
+      (user-error (yeah-tr "No grant here")))
     (yeah-grants-ui--retract (plist-get rule :action)
                              (plist-get rule :resource)
                              (plist-get grant :origin))))
@@ -189,7 +190,7 @@ grant, never a family."
   (let* ((grant (yeah-grants-ui--grant-of-press))
          (rule (and grant (plist-get grant :rule))))
     (unless rule
-      (user-error "No grant here"))
+      (user-error (yeah-tr "No grant here")))
     (yeah-grants-ui--retract (plist-get rule :action))))
 
 (defun yeah-grants-ui-refresh ()
@@ -221,7 +222,7 @@ window goes away and the layout the person had returns.  A person is
 never left with a blinking mode line and no question to answer."
   (interactive)
   (unless (derived-mode-p 'yeah-grants-mode)
-    (user-error "Not in the ledger of the grants"))
+    (user-error (yeah-tr "Not in the ledger of the grants")))
   ;; the window of the ledger is named before the buffer goes
   (let ((window (cl-find-if
                  (lambda (candidate)

@@ -17,6 +17,7 @@
 ;;; Code:
 
 (require 'cl-lib)
+(require 'yeah-i18n)
 (require 'project)
 (require 'yeah-acp-vocabulary)
 (require 'yeah-approval)
@@ -74,7 +75,7 @@ model.  The buffer carries the record at the open, and it names the
 road to a model instead of leaving a red service nobody can read."
   (list :type "error"
         :id (yeah-service-ui--next-id "error")
-        :payload "The service is clean and has no model: set yeah-service-init-file to the file that configures gptel (M-x yeah-configure-model creates one)."))
+        :payload (yeah-tr "The service is clean and has no model: set yeah-service-init-file to the file that configures gptel (M-x yeah-configure-model creates one).")))
 
 (defcustom yeah-service-ui-export-directory
   (expand-file-name
@@ -203,7 +204,7 @@ session."
          (state (pcase yeah-service-ui--busy
                   (:cancelling "cancelling")
                   (_ (if yeah-service-ui--busy "running" "idle")))))
-    (plist-put session :title "Yeah service")
+    (plist-put session :title (yeah-tr "Yeah service"))
     (plist-put view :session session)
     (plist-put view :status (list :state state :active-tool-count 0 :error nil))
     view))
@@ -446,9 +447,9 @@ running while the person decides."
 (defun yeah-service-ui--send-prompt (prompt callback)
   "Send PROMPT through this buffer's service session with CALLBACK."
   (unless (and yeah-service-ui--client yeah-service-ui--session-id)
-    (user-error "No service session in this buffer"))
+    (user-error (yeah-tr "No service session in this buffer")))
   (when yeah-service-ui--busy
-    (user-error "The service is answering; cancel it first (C-c C-k)"))
+    (user-error (yeah-tr "The service is answering; cancel it first (C-c C-k)")))
   (let ((buffer (current-buffer)))
     (setq yeah-service-ui--busy t)
     (yeah-service-ui--update-journal)
@@ -490,7 +491,7 @@ the difference, or the person reads a refusal as a success."
 (defun yeah-service-ui--ask (prompt)
   "Send PROMPT to this buffer's service session."
   (unless (stringp prompt)
-    (user-error "The service prompt must be text"))
+    (user-error (yeah-tr "The service prompt must be text")))
   (yeah-service-ui--send-prompt prompt nil))
 
 (defun yeah-service-ui--cancel ()
@@ -509,7 +510,7 @@ walk of the screens, 2026-12-26, found the status line stuck on it
 with nothing to cancel)."
   (interactive)
   (unless (and yeah-service-ui--client yeah-service-ui--session-id)
-    (user-error "No service session in this buffer"))
+    (user-error (yeah-tr "No service session in this buffer")))
   (yeah-client-notify yeah-service-ui--client "session/cancel"
                       (list :sessionId yeah-service-ui--session-id))
   (let ((payload
@@ -533,7 +534,7 @@ with nothing to cancel)."
   "Send the control request METHOD with PARAMS for this service session.
 CALLBACK, when given, receives the ACP result and error."
   (unless (and yeah-service-ui--client yeah-service-ui--session-id)
-    (user-error "No service session in this buffer"))
+    (user-error (yeah-tr "No service session in this buffer")))
   (let ((buffer (current-buffer)))
     (yeah-client-request
      yeah-service-ui--client method params
@@ -561,7 +562,7 @@ CALLBACK, when given, receives the ACP result and error."
   "Queue steering TEXT with CONTEXT for the running service prompt.
 CALLBACK, when given, receives the ACP result and error."
   (unless (stringp text)
-    (user-error "The service steering must be text"))
+    (user-error (yeah-tr "The service steering must be text")))
   (yeah-service-ui--request-control
    "session/steer"
    (list :sessionId yeah-service-ui--session-id
@@ -589,11 +590,11 @@ Interactively, open the full steering composer."
                             (plist-get input :id)))
                     pending)))
      (unless choices
-       (user-error "Yeah service: no pending input"))
-     (cdr (assoc (completing-read "Withdraw service input: " choices nil t)
+       (user-error (yeah-tr "Yeah service: no pending input")))
+     (cdr (assoc (completing-read (yeah-tr "Withdraw service input: ") choices nil t)
                  choices))))
   (unless (stringp id)
-    (user-error "Yeah service: the pending input id must be text"))
+    (user-error (yeah-tr "Yeah service: the pending input id must be text")))
   (yeah-service-ui--request-control
    "session/withdraw"
    (list :sessionId yeah-service-ui--session-id
@@ -711,10 +712,10 @@ the agent look but not touch, `build' asks the person for every effect
        (lambda ()
          (yeah-service-ui--rules
           (completing-read
-           "Yeah service permissions: "
-           '(("Build — ask before changing the world" . "build")
-             ("Plan — read only" . "plan")
-             ("Auto — unattended, nobody answers" . "auto"))
+           (yeah-tr "Yeah service permissions: ")
+           (list (cons (yeah-tr "Build — ask before changing the world") "build")
+                 (cons (yeah-tr "Plan — read only") "plan")
+                 (cons (yeah-tr "Auto — unattended, nobody answers") "auto"))
            nil t nil nil "build")))))
     (setq client
           (yeah-client-connect
@@ -733,7 +734,7 @@ the agent look but not touch, `build' asks the person for every effect
                  (setq yeah-service-ui--busy nil)
                  (yeah-service-ui--append-record
                   (list :type "error" :id (yeah-service-ui--next-id "error")
-                        :payload "The service disconnected."))
+                        :payload (yeah-tr "The service disconnected.")))
                  (yeah-service-ui--update-journal))))))
     (setq journal (yeah-service-ui--journal-for name))
     (setf (yeah-journal-driver journal) (yeah-service-ui--driver journal))

@@ -24,6 +24,7 @@
 ;;; Code:
 
 (require 'cl-lib)
+(require 'yeah-i18n)
 
 (defun yeah-mode-line--format-count (count)
   "Return COUNT as a human token count: 1.2K, 3.4M."
@@ -40,10 +41,41 @@
         (input (plist-get usage :input))
         (output (plist-get usage :output)))
     (if reported
-        (format "%s in / %s out"
+        (yeah-tr "%s in / %s out"
                 (yeah-mode-line--format-count input)
                 (yeah-mode-line--format-count output))
-      "usage unknown")))
+      (yeah-tr "usage unknown"))))
+
+(defun yeah-mode-line--state-word (state)
+  "Return the display word of STATE in the language of the person.
+The states are a closed vocabulary: every word is a literal key of
+the catalog, so the audit names them all; a state outside the
+vocabulary answers its own name -- the machine vocabulary,
+untranslated.  STATE may be a symbol or its name as a string: the
+service road spells its states as strings."
+  (pcase (if (stringp state) (intern state) state)
+    ('idle (yeah-tr "idle"))
+    ('deciding (yeah-tr "deciding"))
+    ('post-decide (yeah-tr "post-decide"))
+    ('awaiting-tool (yeah-tr "awaiting-tool"))
+    ('awaiting-user-permission (yeah-tr "awaiting-user-permission"))
+    ('awaiting-approval (yeah-tr "awaiting-approval"))
+    ('accumulating (yeah-tr "accumulating"))
+    ('compacting (yeah-tr "compacting"))
+    ('blocked-on-rate (yeah-tr "blocked-on-rate"))
+    ('interrupted (yeah-tr "interrupted"))
+    ('completed (yeah-tr "completed"))
+    ('handed-off (yeah-tr "handed-off"))
+    ('failed (yeah-tr "failed"))
+    ;; The session-list statuses share the word road: a journal ends
+    ;; in one of these, and the person reads the same language there.
+    ('error (yeah-tr "error"))
+    ('unfinished (yeah-tr "unfinished"))
+    ('cancelled (yeah-tr "cancelled"))
+    ('unknown (yeah-tr "unknown"))
+    ('cancelling (yeah-tr "cancelling"))
+    ('running (yeah-tr "running"))
+    (_ (format "%s" (or state "idle")))))
 
 (defun yeah-mode-line--state-face (state)
   "Return the semantic face of STATE."
@@ -106,8 +138,9 @@ ahead of the word when the display can be trusted with one."
                        (numberp pending-approvals)
                        (> pending-approvals 0)))
          (text (if waiting
-                   (format "%s·%d" state pending-approvals)
-                 (format "%s" (or state "idle"))))
+                   (format "%s·%d" (yeah-mode-line--state-word state)
+                           pending-approvals)
+                 (yeah-mode-line--state-word state)))
          (face (cond
                 ((and waiting blink) 'yeah-faces-pending)
                 (waiting 'yeah-faces-dimmed)
@@ -122,7 +155,7 @@ ahead of the word when the display can be trusted with one."
                                'keymap yeah-mode-line--approval-map
                                'mouse-face 'highlight
                                'help-echo
-                               "Raise the view of the waiting approval")
+                               (yeah-tr "Raise the view of the waiting approval"))
                  (propertize text 'face (list face 'bold)))))
     ;; The icon keeps the face its provider gave it: a blanket
     ;; propertize of the whole line would set the default family on a
@@ -137,12 +170,12 @@ zero or an unknown count names nothing: the mode line stays quiet
 when the person gave nothing."
   (when (and (numberp count) (> count 0))
     (let ((icon (yeah-faces-icon 'grants 'yeah-faces-pending))
-          (word (propertize (format "grant·%d" count)
+          (word (propertize (yeah-tr "grant·%d" count)
                             'face 'yeah-faces-pending
                             'keymap yeah-mode-line--grants-map
                             'mouse-face 'highlight
                             'help-echo
-                            "Open the ledger of the standing grants")))
+                            (yeah-tr "Open the ledger of the standing grants"))))
       (if icon
           (concat icon " " word)
         word))))
@@ -156,10 +189,10 @@ reads in words elsewhere; the Android build is never trusted with a
 glyph."
   (when (and (numberp count) (> count 0))
     (propertize (if (yeah-faces-glyph "↓")
-                    (format "↓ %d" count)
-                  (format "%d below" count))
+                  (format "↓ %d" count)
+                  (yeah-tr "%d below" count))
                 'face 'yeah-faces-metadata
-                'help-echo "Lines of the transcript below the reading place")))
+                'help-echo (yeah-tr "Lines of the transcript below the reading place"))))
 
 (defun yeah-mode-line--model (model)
   "Return MODEL as a short mode-line segment."

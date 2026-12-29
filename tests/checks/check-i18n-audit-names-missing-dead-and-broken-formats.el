@@ -34,7 +34,10 @@
             "(yeah-tr \"Beta %d\" 2)\n"
             "(yeah-tr (concat \"Dyn\" \"amic\"))\n"
             "(defun f () (yeah-tr \"Gamma\"))\n"
-            "(yeah-trn \"%d item\" \"%s items\" 3)\n"))
+            "(yeah-trn \"%d item\" \"%s items\" 3)\n"
+            ;; The tail of a definition is not a call of its name: a
+            ;; function named yeah-tr must not read as a dynamic key.
+            "(defun yeah-tr (x) \"doc\" x)\n"))
   ;; Gamma is present, Alpha is missing, the entry of the Beta key
   ;; carries %s where the key carries %d, Ghost is dead, the concat
   ;; key is dynamic, and the English pair of the yeah-trn call differs.

@@ -21,6 +21,7 @@
 
 (require 'cl-lib)
 (require 'yeah-faces)
+(require 'yeah-i18n)
 (require 'yeah-mode-line)
 (require 'yeah-sessions)
 
@@ -55,7 +56,7 @@ Interactive use leaves it nil and opens through `yeah-product'.")
         ;; the session opens whatever the session's age is (wave i198).
         (yeah-product-open yeah-sidebar--root
                            nil nil nil nil nil nil id t)
-      (user-error "No session opener is available"))))
+      (user-error (yeah-tr "No session opener is available")))))
 
 (defun yeah-sidebar--short-title (title)
   "Return the first line of TITLE, at most 40 columns."
@@ -94,7 +95,7 @@ CURRENT-P marks the session the journal is reading."
   (let* ((id (format "%s" (plist-get session :id)))
          (title (yeah-sidebar--short-title (plist-get session :title)))
          (status (plist-get session :status))
-         (state (format "%s" (or status "unknown")))
+         (state (yeah-mode-line--state-word (or status 'unknown)))
          (mtime (plist-get session :mtime))
          (when (if (or (numberp mtime) (consp mtime))
                    (format-time-string "%m-%d %H:%M" mtime t)
@@ -107,7 +108,7 @@ CURRENT-P marks the session the journal is reading."
            (propertize state 'face (yeah-sidebar--state-face status)
                  'help-echo
                  (when (memq status '(running awaiting-approval))
-                   "the journal ends mid-run; the run may be dead - open the session to see"))
+                   (yeah-tr "the journal ends mid-run; the run may be dead - open the session to see")))
            "  "
            (propertize title 'face title-face)
            "  "
@@ -131,8 +132,8 @@ Return the number of sessions listed."
         (erase-buffer)
         (if (null sessions)
             (insert (propertize
-                     (format "No Yeah sessions under %s/sessions\n"
-                             (or root "this project"))
+                     (yeah-tr "No Yeah sessions under %s/sessions\n"
+                             (or root (yeah-tr "this project")))
                      'face 'yeah-faces-metadata))
           (dolist (session sessions)
             (insert (yeah-sidebar--line
@@ -158,7 +159,7 @@ Return the number of sessions listed."
   (interactive)
   (let ((buffer (get-buffer "*Yeah Sidebar*")))
     (if (not buffer)
-        (user-error "No Yeah sidebar is open")
+        (user-error (yeah-tr "No Yeah sidebar is open"))
       (let ((count (yeah-sidebar--render buffer)))
         (with-current-buffer buffer
           (setq mode-line-format
@@ -226,10 +227,10 @@ stays closed -- navigation follows the person, not the other way."
   "Open the session under point through the sidebar."
   (interactive)
   (unless (derived-mode-p 'yeah-sidebar-mode)
-    (user-error "Not in the Yeah sidebar"))
+    (user-error (yeah-tr "Not in the Yeah sidebar")))
   (let ((id (get-text-property (point) 'yeah-sidebar--id)))
     (unless id
-      (user-error "No session is under point"))
+      (user-error (yeah-tr "No session is under point")))
     (yeah-sidebar--open-session-1 id)))
 
 (defvar-keymap yeah-sidebar-mode-map
@@ -242,11 +243,11 @@ stays closed -- navigation follows the person, not the other way."
   "A side window that lists the sessions of one Yeah project."
   (setq buffer-read-only t)
   (setq header-line-format
-        (list (propertize "Yeah sessions" 'face 'mode-line-emphasis)
+        (list (propertize (yeah-tr "Yeah sessions") 'face 'mode-line-emphasis)
               "  "
-              (propertize "RET open · g · q"
+              (propertize (yeah-tr "RET open · g · q")
                           'face 'shadow
-                          'help-echo "RET open · g refresh · q close")))
+                          'help-echo (yeah-tr "RET open · g refresh · q close"))))
   (yeah-faces-adopt))
 
 (provide 'yeah-sidebar)

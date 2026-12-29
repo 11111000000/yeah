@@ -12,6 +12,7 @@
 ;;; Code:
 
 (require 'cl-lib)
+(require 'yeah-i18n)
 (require 'subr-x)
 (require 'yeah-faces)
 (require 'yeah-gptel)
@@ -104,38 +105,38 @@ the room is near its high bound, an `:action'."
     (cond
      ((not (and path current))
       (list :status :unavailable
-            :detail "The cgroup of this Emacs is not readable"))
+            :detail (yeah-tr "The cgroup of this Emacs is not readable")))
      ((and (numberp high) (> high 0) (>= current (* 0.9 high)))
       (list :status :action
-            :detail (format "Cgroup %s: %.1f GiB of %.1f GiB high (%d%%)"
+            :detail (yeah-tr "Cgroup %s: %.1f GiB of %.1f GiB high (%d%%)"
                             path
                             (yeah-doctor-ui--cgroup-gib current)
                             (yeah-doctor-ui--cgroup-gib high)
                             (round (* 100 (/ current (float high)))))
-            :action "The cgroup is near its high bound; other processes share it"))
+            :action (yeah-tr "The cgroup is near its high bound; other processes share it")))
      (t
       (list :status :ok
-            :detail (format "Cgroup %s: %.1f GiB%s%s"
+            :detail (yeah-tr "Cgroup %s: %.1f GiB%s%s"
                             path
                             (yeah-doctor-ui--cgroup-gib current)
                             (if (and (numberp high) (> high 0))
-                                (format " of %.1f GiB high"
+                                (yeah-tr " of %.1f GiB high"
                                         (yeah-doctor-ui--cgroup-gib high))
                               "")
                             (if (and (numberp max) (> max 0))
-                                (format ", %.1f GiB max"
+                                (yeah-tr ", %.1f GiB max"
                                         (yeah-doctor-ui--cgroup-gib max))
                               "")))))))
 
 (defun yeah-doctor-ui--directory-status (directory)
   "Return the status of DIRECTORY as a plist."
   (cond ((not (stringp directory))
-         (list :status :unavailable :detail "Directory is not configured"))
+         (list :status :unavailable :detail (yeah-tr "Directory is not configured")))
         ((not (file-directory-p directory))
-         (list :status :unavailable :detail "Directory does not exist"))
+         (list :status :unavailable :detail (yeah-tr "Directory does not exist")))
         ((not (file-writable-p directory))
-         (list :status :action :detail "Directory is not writable"))
-        (t (list :status :ok :detail "Directory is writable"))))
+         (list :status :action :detail (yeah-tr "Directory is not writable")))
+        (t (list :status :ok :detail (yeah-tr "Directory is writable")))))
 
 (defun yeah-doctor-ui--report ()
   "Return every diagnostic of the doctor as a list of plists.
@@ -149,7 +150,7 @@ Each check has `:name', `:status', `:detail' and optional `:action'."
            (if (yeah-doctor-ui--version-ok-p) :ok :action)
            (format "Emacs: %s" emacs-version)
            (and (not (yeah-doctor-ui--version-ok-p))
-                "Yeah requires Emacs 30.2 or newer"))
+                (yeah-tr "Yeah requires Emacs 30.2 or newer")))
       (let ((gptel
              (condition-case err
                  (if (yeah-gptel-check-contract) :ok :action)
@@ -157,82 +158,82 @@ Each check has `:name', `:status', `:detail' and optional `:action'."
         (add "gptel"
              (if (eq gptel :ok) :ok :action)
              (if (eq gptel :ok)
-                 (format "supported gptel %s" gptel-version)
+                 (yeah-tr "supported gptel %s" gptel-version)
                (format "%s" gptel))
              (and (not (eq gptel :ok))
-                  "Configure a supported gptel version, then run M-x yeah-doctor")))
-      (add "Model backend"
+                  (yeah-tr "Configure a supported gptel version, then run M-x yeah-doctor"))))
+      (add (yeah-tr "Model backend")
            (if (and (boundp 'gptel-backend) gptel-backend) :ok :action)
            (if (and (boundp 'gptel-backend) gptel-backend)
-               "A backend is configured"
-             "No backend is configured")
-           "This Emacs serves the attached placement; M-x yeah runs the agent in a clean service Emacs whose model comes from yeah-service-init-file (M-x yeah-configure-model creates one)")
-      (add "Model"
+               (yeah-tr "A backend is configured")
+             (yeah-tr "No backend is configured"))
+           (yeah-tr "This Emacs serves the attached placement; M-x yeah runs the agent in a clean service Emacs whose model comes from yeah-service-init-file (M-x yeah-configure-model creates one)"))
+      (add (yeah-tr "Model")
            (if (and (boundp 'gptel-model) gptel-model) :ok :action)
            (if (and (boundp 'gptel-model) gptel-model)
-               "A model is configured"
-             "No model is configured")
-           "M-x yeah takes the model from the service init file, not from this Emacs")
+               (yeah-tr "A model is configured")
+             (yeah-tr "No model is configured"))
+           (yeah-tr "M-x yeah takes the model from the service init file, not from this Emacs"))
       (let* ((file (bound-and-true-p yeah-service-init-file))
              (ok (and (stringp file) (file-exists-p file))))
-        (add "Service model init"
+        (add (yeah-tr "Service model init")
              (if ok :ok :action)
              (if ok
-                 (format "Service init file: %s" file)
-               "No service init file is set: the service starts clean with no model")
+                 (yeah-tr "Service init file: %s" file)
+               (yeah-tr "No service init file is set: the service starts clean with no model"))
              (and (not ok)
-                  "Run M-x yeah-configure-model to create one; it sets yeah-service-init-file")))
+                  (yeah-tr "Run M-x yeah-configure-model to create one; it sets yeah-service-init-file"))))
       (dolist (item
-               (list (list "Session data" (yeah-doctor-ui--data-home))
-                     (list "Pending input" yeah-input-directory)
-                     (list "Output artifacts" yeah-result-artifact-directory)))
+               (list (list (yeah-tr "Session data") (yeah-doctor-ui--data-home))
+                     (list (yeah-tr "Pending input") yeah-input-directory)
+                     (list (yeah-tr "Output artifacts") yeah-result-artifact-directory)))
         (let ((report (yeah-doctor-ui--directory-status (cadr item))))
           (add (car item)
                (plist-get report :status)
                (plist-get report :detail)
                (and (not (eq (plist-get report :status) :ok))
-                    "Choose a writable data directory"))))
-      (add "Service Emacs"
+                    (yeah-tr "Choose a writable data directory")))))
+      (add (yeah-tr "Service Emacs")
            (if (and (file-executable-p yeah-service-emacs)
                     (fboundp 'make-network-process))
                :ok :action)
            (if (file-executable-p yeah-service-emacs)
-               (format "%s is executable" yeah-service-emacs)
-             "No executable service Emacs was found")
+               (yeah-tr "%s is executable" yeah-service-emacs)
+             (yeah-tr "No executable service Emacs was found"))
            (unless (and (file-executable-p yeah-service-emacs)
                         (fboundp 'make-network-process))
-             "Set yeah-service-emacs or install Emacs 30.2"))
+             (yeah-tr "Set yeah-service-emacs or install Emacs 30.2")))
       (let ((report (yeah-doctor-ui--cgroup-report)))
-        (add "Cgroup memory"
+        (add (yeah-tr "Cgroup memory")
              (plist-get report :status)
              (plist-get report :detail)
              (plist-get report :action)))
-      (add "Icons"
+      (add (yeah-tr "Icons")
            :ok
            (if (or (featurep 'nerd-icons) (locate-library "nerd-icons"))
-               "Optional nerd-icons are available"
-             "Text labels will be used; nerd-icons is optional"))
-      (add "Debrief"
+               (yeah-tr "Optional nerd-icons are available")
+             (yeah-tr "Text labels will be used; nerd-icons is optional")))
+      (add (yeah-tr "Debrief")
            :ok
-           "M-x yeah-debrief reports recent errors and stalls as one copyable report")
+           (yeah-tr "M-x yeah-debrief reports recent errors and stalls as one copyable report"))
       (nreverse checks))))
 
 (defun yeah-doctor-ui--status-label (status)
   "Return a readable label and face for STATUS."
   (pcase status
-    (:ok (cons "OK" 'yeah-faces-success))
-    (:action (cons "ACTION NEEDED" 'yeah-faces-warning))
-    (:unavailable (cons "UNAVAILABLE" 'yeah-faces-metadata))
-    (:warning (cons "WARNING" 'yeah-faces-warning))
-    (:error (cons "ERROR" 'yeah-faces-error))
-    (_ (cons "UNKNOWN" 'yeah-faces-metadata))))
+    (:ok (cons (yeah-tr "OK") 'yeah-faces-success))
+    (:action (cons (yeah-tr "ACTION NEEDED") 'yeah-faces-warning))
+    (:unavailable (cons (yeah-tr "UNAVAILABLE") 'yeah-faces-metadata))
+    (:warning (cons (yeah-tr "WARNING") 'yeah-faces-warning))
+    (:error (cons (yeah-tr "ERROR") 'yeah-faces-error))
+    (_ (cons (yeah-tr "UNKNOWN") 'yeah-faces-metadata))))
 
 (defun yeah-doctor-ui--render (checks)
   "Return the rendered diagnostic report of the doctor.
 CHECKS are the diagnostics that were run."
   (concat
-   (propertize "Yeah Doctor\n\n" 'face 'yeah-faces-user-heading)
-   "No API keys or secrets are printed.\n\n"
+   (propertize (yeah-tr "Yeah Doctor\n\n") 'face 'yeah-faces-user-heading)
+   (yeah-tr "No API keys or secrets are printed.\n\n")
    (mapconcat
     (lambda (check)
       (let* ((status (plist-get check :status))
@@ -243,7 +244,7 @@ CHECKS are the diagnostics that were run."
          (format " %s\n" (plist-get check :name))
          (format "  %s\n" (plist-get check :detail))
          (when action
-           (format "  Next: %s\n" action))
+           (yeah-tr "  Next: %s\n" action))
          "\n")))
     checks
     "\n")))

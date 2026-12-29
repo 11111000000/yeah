@@ -14000,6 +14000,32 @@
       "catches": null,
       "control_twin": null,
       "waiver": null
+    },
+    {
+      "id": "the-kernel-catalog-covers-the-kernel-call-sites",
+      "text": "Every user-facing string of the kernel goes through yeah-tr with a literal English key, and the Russian catalog carries every key the kernel names: the audit of lib/*.el for ru answers no missing entry, no dead entry, no format-letter mismatch, no dynamic key and no unreadable file, and the report names call sites -- the empty lists of a report about nothing prove nothing. The model-facing text (disciplines, nudges, tool descriptions, journal vocabulary) stays outside the catalog; the answer-language clause is its one reader of the setting.",
+      "scope": [
+        "lib/yeah-i18n.el", "lib/yeah-i18n-ru.el",
+        "tests/checks/check-i18n-kernel-catalog-complete.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-i18n-kernel-catalog-complete.el"
+        }
+      ],
+      "falsifier": "a kernel call site whose key the Russian catalog lacks, a catalog entry no kernel call site names, a translation whose format letters differ from its key, a non-literal key, or an audit report that names no call sites",
+      "register": "fact",
+      "control": "sed -i '/(\"Allow once\" . \"Разрешить один раз\")/d' lib/yeah-i18n-ru.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
     }
   ],
   "claim_budget": 100
