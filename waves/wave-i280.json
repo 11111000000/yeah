@@ -7,6 +7,7 @@
     "scripts/lib/system.sh",
     "scripts/dev",
     "tests/checks/check-the-phone-profile-answers.sh",
+    "tests/checks/MANIFEST",
     "docs/PLAN.md",
     "waves/wave-i280.json"
   ],

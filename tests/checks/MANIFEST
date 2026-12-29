@@ -190,6 +190,7 @@ tests/checks/check-the-nudge-names-a-tool-that-cannot-change-the-world.el
 tests/checks/check-the-one-turn-diagram-shows-the-turn-of-the-agent.el
 tests/checks/check-the-orchestrator-is-not-shown-the-nudge.sh
 tests/checks/check-the-orchestrator-sees-the-usage-of-the-turn.el
+tests/checks/check-the-phone-profile-answers.sh
 tests/checks/check-the-pictures-are-readable-in-the-column.el
 tests/checks/check-the-plugin-asks-nobody.sh
 tests/checks/check-the-plugin-contracts-page.el
