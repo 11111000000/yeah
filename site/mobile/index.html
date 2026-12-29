@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
 <title>Yeah Mobile — Emacs 31.1 for Android</title>
-    <meta name="description" content="Yeah Mobile: GNU Emacs 31.1 for Android with the Yeah agent, TLS and text shaping in one signed APK. Download v0.74, install steps and the build journal.">
+    <meta name="description" content="Yeah Mobile: GNU Emacs 31.1 for Android with the Yeah agent, TLS and text shaping in one signed APK. Download v0.75, install steps and the build journal.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#d9d9d9">
 <meta property="og:type" content="website">
@@ -155,7 +155,7 @@
       <span class="header-line__left">
         <span class="header-line__item">Yeah Mobile</span>
         <span class="header-line__sep" aria-hidden="true">·</span>
-        <span class="header-line__item">v0.74</span>
+        <span class="header-line__item">v0.75</span>
       </span>
       <span class="header-line__right">
         <span class="header-line__item">arm64 · org.yeah.mobile</span>
@@ -179,21 +179,21 @@
             <img class="mobile-hero__icon" src="icon.png?v=3" alt="The Yeah Mobile application icon: the white Y mark over the brand purple.">
             <div>
               <h1 id="mobile-title" class="headline">Yeah Mobile</h1>
-              <p class="mobile-hero__sub">GNU Emacs 31.1 for Android · v0.74 · arm64</p>
+              <p class="mobile-hero__sub">GNU Emacs 31.1 for Android · v0.75 · arm64</p>
             </div>
           </div>
 
-          <a class="dl-button" href="https://github.com/11111000000/yeah-mobile/releases/download/v0.74/yeah-mobile-v0.74-arm64.apk">
+          <a class="dl-button" href="https://github.com/11111000000/yeah-mobile/releases/download/v0.75/yeah-mobile-v0.75-arm64.apk">
             <img class="dl-button__icon" src="icon.png?v=3" alt="">
             <span class="dl-button__text">
               <span class="dl-button__title">Download for Android</span>
-              <span class="dl-button__meta">v0.74 · arm64 · 90 MB · signed APK</span>
+              <span class="dl-button__meta">v0.75 · arm64 · 90 MB · signed APK</span>
               <span class="dl-button__warn">Regular update over v0.70; over v0.69 and older — uninstall first (the key changed).</span>
             </span>
             <span class="dl-button__mx" aria-hidden="true">M-x yeah-download</span>
           </a>
 
-          <p class="mobile-sha">sha256 <code>ed7ad01b73fe9543b2f6d7eadcf3dbd3a4e063142467a6d9f34c7252ee665c54</code></p>
+          <p class="mobile-sha">sha256 <code>17360aa29db768263aa0acc8f383a117c2ea81f5b92341e9efe38c7e14f4e1d4</code></p>
 
           <p class="lead lead--wide">
             A private distribution for Android, in three layers: a Unix
@@ -234,6 +234,15 @@
         <div class="window__body">
           <p class="comment">;; The journal of builds: what changed and why.</p>
           <h2 id="changelog-title" class="headline">The journal of builds</h2>
+
+          <p class="paper__meta"><strong>v0.75</strong> — 2026-12-29</p>
+          <ul>
+            <li>The agent opens again: the service placement starts its child through the launcher the port ships (kernel wave i307 — no more <code>/proc/self/exe</code>), and the clean child now loads its model init — the payload's <code>gptel</code> load-path, <code>gptel</code>, <code>gptel-openai</code> and <code>yeah-gptel</code>, then <code>settings.el</code> — so it binds its socket instead of dying on <code>(require 'gptel-openai)</code> and leaving the phone with «no service on …sock». If the service still cannot start, the Agent falls back to the attached placement instead of returning to the splash with the error.</li>
+            <li>Header buttons answer the finger and the stylus: the button keymap binds the raw <code>touchscreen-begin</code>/<code>touchscreen-end</code> events directly (the press records, the release runs the command only for the same touch on the same button within the click fuzz), so the doctor's Refresh/Tests/Font, Back and the cross respond again; the mouse road stays for a mouse.</li>
+            <li>One button is one highlight: every header button carries its own <code>mouse-face</code> specification, so a stylus hover lights the one button under the nib instead of the whole concatenated strip.</li>
+            <li>The kernel rides the main through wave i307 (the service child program, the extension contract v1, Emacs 31.1 with xwidgets).</li>
+            <li>Installs as a regular update over v0.70+ — the key and the sessions stay.</li>
+          </ul>
 
           <p class="paper__meta"><strong>v0.74</strong> — 2026-12-29</p>
           <ul>
