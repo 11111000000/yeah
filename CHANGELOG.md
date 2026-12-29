@@ -4,6 +4,15 @@ All notable changes to Yeah are documented here, one section per
 release, newest first.  Dates are ISO, in UTC.  One bullet per
 user-visible change.
 
+## v0.22.0 — 2026-12-29
+
+Waves i305–i307: xwidgets in the default Emacs, the public extension
+contract, and the service child of the phone.
+
+- the default Emacs of the development shell carries xwidgets: Emacs 31.1 gtk3 from a pinned nixpkgs input, while the other shell tools and the explicit `emacs30` command stay on the stable release; the obsolete macros are migrated, a real WebKit page changes its title under Xvfb, and the kernel byte-compiles clean on 29.4, 31.1 and 32.0.50 (i305)
+- the public extension contract v1 is explicit, checked and small: a package activates through the service init file, checks the exact contract version, registers through the existing tool registry and declares its kind and risk; the example under `examples/extension-v1/` registers, runs and leaves the registry clean after uninstall (i306)
+- the service child of the phone rides the child program: `yeah-service--emacs-program` prefers `yeah-child-program` -- the launcher the port ships, which `yeah-eval-child` already uses -- over `/proc/self/exe`, so the service placement starts on Android instead of dying before it binds its socket (i307)
+
 ## v0.21.0 — 2026-12-29
 
 Waves i286–i304: the person's language, the journal that keeps up, and the
