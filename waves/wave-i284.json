@@ -1,0 +1,22 @@
+{
+  "id": "i284",
+  "allocated_by": "wave-next",
+  "title": "the service-UI test waits for the consequence within a bound, not one fixed slice of time",
+  "intent": "Two consecutive full-suite runs of the v0.20.0 release preparation (2026-12-29 13:30:28 and 13:32:17 UTC) answered 1128/1129: yeah-service-ui-starts-clean-and-names-a-missing-model read an empty buffer where the journal owes 'has no model'.  The test gave the 0.05 s debounce one (accept-process-output nil 0.2), and accept-process-output returns early when any process speaks -- under the load of the full suite a neighbour's output stole the window.  The file alone answered 2/2 (13:30:56) and the method copy answered 1129/1129 (13:27, the gate-fast of the i273 merge), so the defect is the test's fixed slice, not the kernel.  The repair waits for the consequence -- the buffer names the missing model -- within a 2.0 s deadline in 0.05 s slices.  The init-file branch asserts an absence, and the note is written only when the init file is nil (lib/yeah-service-ui.el:752), so no timing can change its verdict.  The kernel is untouched.",
+  "touches": [
+    "tests/unit/test-yeah-service-ui-journal.el",
+    "waves/wave-i284.json",
+    "docs/PLAN.md"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-service-ui-journal.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev parens"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: a 2.0 s bound could mask a broken render by waiting longer.  The answer: the wait observes the consequence and fails at the deadline -- a render that never arrives still reddens the test, two seconds later; the control (the payload sed) proves the failure is a real assertion, not a crash.  The second objection: a loop of accept-process-output spins the event loop.  The answer: this is a batch test, the loop is bounded by the deadline, and accept-process-output is the sanctioned way to let timers run in batch; no interactive execution is involved.  The third objection: the init-file branch no longer waits at all.  The answer: its assertion is an absence, and the note is written only when the init file is nil, so the verdict of that branch is independent of the render's timing.",
+  "refuted_by": "a full-suite run where the service-UI test reads an empty buffer, or a wait that passes while the note never renders within the bound",
+  "note": "Measured 2026-12-29 on the tree of this wave (worktree yeah-service-ui-wait).  Before the repair, on the release-preparation tree: full suite 1128/1129 twice (13:30:28 and 13:32:17 UTC, the same test, an empty buffer at tests/unit/test-yeah-service-ui-journal.el:56); the file alone 2/2 (13:30:56); the method copy 1129/1129 (13:27, gate-fast of the i273 merge).  After the repair: the file 2/2 (13:38:07); the control -- sed 's|has no model|has no engine|' lib/yeah-service-ui.el -- answers exit 1 by the real assertion (should (string-match-p \"has no model\" (buffer-string))), the restored source answers exit 0 and is byte-identical to the commit; the full suite answers 1129/1129, 0 unexpected (13:39:14, 36.1 s); parens 101 files, 0 unbalanced.",
+  "made_by": "codex"
+}

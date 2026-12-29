@@ -77,21 +77,35 @@ init file says, and a service without a model says so in its buffer."
         (unwind-protect
             (let ((yeah-service-init-file init-file))
               (yeah-service name)
-              ;; the journal renders on a debounce; let the timer run
-              (accept-process-output nil 0.2)
+              ;; The journal renders on a debounce (0.05 s).  Wait for
+              ;; the consequence within a bound, not one fixed slice of
+              ;; time: `accept-process-output' returns early when any
+              ;; process speaks, and under the full suite a neighbour's
+              ;; output stole the window (2026-12-29: two full-suite
+              ;; reds on an empty buffer, the file alone green).  The
+              ;; init-file branch asserts an absence, and the note is
+              ;; written only when the init file is nil, so no timing
+              ;; can change its verdict.
+              (let ((buffer (get-buffer (format "*Yeah service: %s*" name)))
+                    (deadline (+ (float-time) 2.0)))
+                (should (buffer-live-p buffer))
+                (when (null init-file)
+                  (while (and (< (float-time) deadline)
+                              (with-current-buffer buffer
+                                (not (string-match-p "has no model"
+                                                     (buffer-string))))
+                    (accept-process-output nil 0.05))))
               ;; the consequence: the command the service runs
               (should (member "-Q" captured))
               (should (member "--batch" captured))
               ;; the surface: a service with no model says so
-              (let ((buffer (get-buffer (format "*Yeah service: %s*" name))))
-                (should (buffer-live-p buffer))
-                (with-current-buffer buffer
-                  (if init-file
-                      (should-not (string-match-p "has no model"
-                                                  (buffer-string)))
-                    (should (string-match-p "has no model" (buffer-string)))
-                    (should (string-match-p "yeah-service-init-file"
-                                            (buffer-string)))))))
+              (with-current-buffer buffer
+                (if init-file
+                    (should-not (string-match-p "has no model"
+                                                (buffer-string)))
+                  (should (string-match-p "has no model" (buffer-string)))
+                  (should (string-match-p "yeah-service-init-file"
+                                          (buffer-string)))))))
           (yeah-service-stop name)
           (yeah-test-journal--cleanup name))))))
 

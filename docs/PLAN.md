@@ -446,20 +446,22 @@ What is genuinely open today, each with its evidence:
     What stays open: the road a person really takes -- the wizard,
     then yeah -- is not walked, because the walk carries no gptel.
 
-21. **The service-UI test races the debounce.**  Measured 2026-12-29
+21. **The service-UI test races the debounce.**  Repaired on
+    2026-12-29 by wave i284.  Measured 2026-12-29
     13:30 UTC on the tree of the v0.20.0 release preparation:
     `./scripts/dev ert tests/unit/*.el` answered 1128/1129 —
     `yeah-service-ui-starts-clean-and-names-a-missing-model`
     (tests/unit/test-yeah-service-ui-journal.el:56) read an empty
     buffer where the journal owes «has no model».  The test lets the
     debounce timer run with one `(accept-process-output nil 0.2)`;
-    under the load of the full suite the render did not arrive in
-    that window.  The same file alone answers 2/2 (13:30:56), and the
+    `accept-process-output' returns early when any process speaks,
+    and under the load of the full suite a neighbour's output stole
+    the window.  The same file alone answers 2/2 (13:30:56), and the
     method copy answered 1129/1129 at 13:27 (`gate-fast` of the i273
-    merge).  The repair is a wave of its own: the wait observes the
-    consequence (the buffer names the missing model) within a bound,
-    not one fixed slice of time.  Until then a full-suite red of this
-    one test is re-run before it is read as a defect of the tree.
+    merge).  The repair waits for the consequence (the buffer names
+    the missing model) within a 2.0 s bound, not one fixed slice of
+    time; the full suite answers 1129/1129 on the repaired tree
+    (13:39:14).
 
 ### 17.2 The decisions of the owner
 
