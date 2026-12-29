@@ -1,0 +1,23 @@
+{
+  "id": "i294",
+  "allocated_by": "wave-next",
+  "title": "the self-discipline budget fits the block the self-knowledge rules grew",
+  "intent": "The self-discipline block of the session prompt grew with the self-knowledge rules of wave i287 (the body stamp, the unknown-not-guessed, the debrief_text instrument, the decisive-first measure, the own-run exclusion) and the recovery rule: yeah-discipline-self-text answers 1630 characters on 2026-12-29, while the budget assertion of test-yeah-acp-self-discipline.el still named 1200, the size of the block before those rules.  The unit-tests-pass claim therefore reddened on main (1140/1141) and blocked every merge gate.  The repair raises the budget assertion to 1800 -- it fits the legitimate rules with headroom and still guards against unbounded growth of a block every request pays for.  The rules themselves are untouched; this is the stale test budget, not the prompt content.",
+  "touches": [
+    "tests/unit/test-yeah-acp-self-discipline.el",
+    "waves/wave-i294.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-acp-self-discipline.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev parens",
+    "./scripts/dev gate-fast",
+    "./scripts/dev map"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: raising the budget weakens the guard on prompt size.  The answer: the guard exists to catch unbounded growth, not to freeze the block at its 2026-12-13 size; the rules i287 added are deliberate product content the owner's self-knowledge work named, and 1800 leaves headroom while still bounding the block.  Trimming the rules to fit 1200 would delete knowledge the live sessions paid for.  The second objection: this is another wave's territory.  The answer: the red blocks the whole tree's merge gate, the fix is the stale assertion only (the prompt content is untouched), and it is recorded as its own wave with its own control rather than folded silently into the delegation wave.",
+  "refuted_by": "a self-discipline block longer than the budget the test names, or a budget raised so far it no longer bounds the block",
+  "note": "Measured 2026-12-29: on main before the repair, test-yeah-acp-self-discipline.el answered 1/2 -- (<= 1630 1200) nil, the full suite 1140/1141.  After the repair the file answers 2/2; the control (the budget sed back to 1200) reddens it by the same assertion (<= 1630 1200), restored 2/2.  The block length 1630 is measured from yeah-discipline-self-text with yeah-turn-delivery-min-text-chars at its default 32.",
+  "made_by": "codex"
+}
