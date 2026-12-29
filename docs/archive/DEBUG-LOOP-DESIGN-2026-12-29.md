@@ -405,3 +405,80 @@ more than ~200 MB per leg.
   only a runner that answers with KVM earns the emulator job.
 - **The device smoke ritual** (§8) once a device is reachable.
 - **The golden picture** if the owner chooses it over the same-run A/B.
+
+## 16. The speed contract (owner steering, 2026-12-29)
+
+The owner is optimizing the long operations of the development loop in
+a parallel session («Analyze mathc sessions, report check time
+optimization»): long runs happen sometimes and stably, not constantly.
+The ladder must raise the speed of development, not pile overhead on
+it. The contract:
+
+- **The inner loop stays seconds.** `parens`, one unit file, one check.
+  Nothing in this design adds a step to the edit loop.
+- **The merge cadence is unchanged.** `gate-fast` (`--changed`) + `map`
+  + unit + byte-compile. The stand is NOT a new per-merge ritual.
+- **`dev system` is on demand.** Run it to debug an incident, to
+  reproduce a cross-surface defect, or before a release. Never polled,
+  never scheduled per merge.
+- **A claim pays only when touched.** `gate-fast` re-executes the
+  claims whose scope changed; the weekly full gate recomputes the map.
+  The stand's claim costs its full run (the measured legs sum to
+  ~70–90 s) only then; the rest of the time it costs nothing.
+- **The stand supports subsets.** `--legs a,b,c` runs named legs;
+  `--quick` skips the heavy pixel and MCP legs for interactive
+  debugging; the full run is the ritual, not the default of every call.
+- **Every leg prices itself.** `time -v` wall and RSS land in the
+  manifest, so a leg that grows slow or fat is seen in its own record —
+  the optimization session reads these numbers, not memories.
+- **No second engine.** The stand composes existing checks; the
+  postmortem reads existing stores; the phone profile loads the
+  existing payload. The new code is thin glue, not new infrastructure.
+- **Full testing exists but is spent on demand.** The whole stand, the
+  live suite, the APK gates — available when necessary, not per edit.
+
+Minimum actions to the goal: L0/L1 for every edit, L2 on demand, L3 per
+merge, L4/L5 per release. A test that runs constantly without being
+asked is a tax; a test that cannot be run when asked is a gap. The
+ladder keeps the first kind out and the second kind available.
+
+## 17. The first catch of the ladder: a pre-existing red on main
+
+Building the stand surfaced a real defect that predates this work
+(measured 2026-12-29 at main 2db95ce): both plugin socket checks answer
+red — `check-the-plugin-talks-to-the-core-over-the-socket.sh` and
+`check-the-plugin-raises-a-dead-service-again.sh`.
+
+Two causes, separated by experiment:
+
+1. **The drivers carry the pre-accounts launch shape.** `YeahLaunch`
+   now requires `accounts`, `defaultAccount`, `client`; `launchEnv`
+   reads `launch.accounts.map` (launch.ts:233). Both service drivers
+   still build `model`/`models`/`host` and no `accounts`, so
+   `launchEnv` throws `Cannot read properties of undefined (reading
+   'map')`. The drift was silent: the drivers run under node
+   type-stripping, outside the plugin's tsconfig.
+2. **The spawn env of the harness is minimal.** After repairing cause 1
+   in a scratch edit (reverted, not landed), `session/new` still hangs
+   in the driver (30 s timeout). `ensureService` spawns the service
+   with `launchEnv(launch, "")` — an empty base, so the child gets no
+   `HOME`. A minimal-env probe (`env -i`, only the launch variables)
+   reproduces a failure: `session/new` answers `-32700 Parse error`
+   with an empty id, and the service writes its data home into the
+   checkout (`.local/share/yeah`) because `HOME` is unset. A full-env
+   probe answers `initialize` and `session/new` correctly, with or
+   without the plugin's `_meta` capability flags — the kernel itself
+   is healthy.
+
+**Verdict:** a focused wave of its own (the drivers' launch shape, the
+spawn env of the check harness, and the typecheck gap that let the
+drift pass), not part of the ladder. The ladder surfaces it and does
+not paper over it: `dev system` runs the real legs on demand and
+reports their true verdicts, red included.
+
+**The claim of the stand therefore verifies the composition**, not the
+legs: the leg table names every surface, a leg's verdict propagates to
+the stand's verdict, every leg prices itself, and the manifest holds
+the record. The canary proves this with cheap controlled legs in under
+two seconds (the speed contract); the real legs keep their own claims,
+and the full stand run is the on-demand ritual.

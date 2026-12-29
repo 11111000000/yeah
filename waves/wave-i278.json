@@ -1,0 +1,26 @@
+{
+  "id": "i278",
+  "allocated_by": "wave-next",
+  "title": "the system stand composes every surface on demand, and prices every leg",
+  "intent": "The owner asked for one coherent debugging mechanism: a cheap loop that emulates the whole system inside Emacs, and a full loop on demand. The cheap loop already exists in pieces -- the walk of the screens loads the whole kernel and walks every screen against a real service, the plugin socket check speaks to the real kernel with a fake model, the wire checks prove ACP permission, MCP over HTTP and the bridge against a live server, the pixel check photographs the interface. What was missing is one command that composes these legs into one run with one artifact directory, propagates their verdicts, and prices every leg so a slow or fat leg is seen in its own record. The wave adds `scripts/dev system` (thin glue in `scripts/lib/system.sh` over `dev check`, not a second engine): a leg table naming six surfaces (screens, plugin, acp, mcp, bridge, pixel), --list to print and assert the table, --legs/--quick for subsets, --live for the live service-path leg, --out for the artifact directory. Every leg runs under `time -v` and its wall and RSS land in manifest.json with the tree, the start and the per-leg logs. The stand is on demand (the speed contract of DEBUG-LOOP-DESIGN-2026-12-29 §16): never a per-merge ritual; the merge gate stays gate-fast. The claim verifies the COMPOSITION with cheap controlled legs in under a second; the real legs keep their own claims, and the full stand run is the ritual. Building the stand surfaced a pre-existing red on main (both plugin socket checks: the drivers carry the pre-accounts launch shape, and the harness spawns the service with no HOME); that defect is filed in DEBUG-LOOP-DESIGN §17 for a focused wave of its own, not papered over here.",
+  "touches": [
+    "scripts/dev",
+    "scripts/lib/system.sh",
+    "tests/checks/check-the-system-stand-composes-every-surface.sh",
+    "spec.json",
+    "waves/wave-i278.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-system-stand-composes-every-surface.sh",
+    "./scripts/dev system --list",
+    "./scripts/dev parens"
+  ],
+  "claims": [
+    "the-system-stand-composes-every-surface"
+  ],
+  "commitment": [],
+  "objection": "The first objection: a stand that composes checks is a wrapper, and a wrapper adds a tax without adding proof. The answer: the proof of each surface stays with its own claim and its own control; the stand adds the cross-surface run and the pricing that no single check owns, and it is on demand -- the edit loop and the merge gate pay nothing for it. The second objection: the canary uses fake legs, so it proves nothing about the real surfaces. The answer: the canary's subject is the composition (table completeness, verdict propagation, pricing, manifest), and fake legs are the right instrument for that subject -- a real leg's behaviour is its own claim's subject; the full stand run with the real legs is available on demand and reports their true verdicts, red included. The third objection: --live promises a live road the canary does not exercise. The answer: --live adds the existing live-service-path driver as a leg; without the key it is blocked and the stand answers unknown, never pass; the live road keeps its own evidence in docs/LIVE-EVIDENCE.md.",
+  "refuted_by": "a default table that drops a surface answering --list green, a red or unknown leg giving the stand a pass, a manifest without the wall or RSS of a leg, or the canary answering red on the restored subject",
+  "note": "Measured 2026-12-29: the canary answers 0 in 0.76 s; the control (drop the bridge leg from the default table) reddens it by the --list assertion (exit 1, 'the default table names no leg of the surface bridge'). Leg costs measured the same day (GNU time -v, tree RSS): walk 7.2 s/195 MB, wire-permission 18.8 s/102 MB, mcp-http 31.3 s/102 MB, bridge-live 1.0 s/68 MB, pixel 8.9 s/80 MB; the plugin socket leg is red on main (DEBUG-LOOP-DESIGN §17), so a full stand run today reports that red honestly.",
+  "made_by": "codex"
+}

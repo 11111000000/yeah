@@ -12,6 +12,7 @@
 #   bench [--run]         — validate the benchmark task set, or run the benchmark
 #   pixel                 — photograph the real interface and compare two pictures
 #   check-all             — every check of tests/checks, sequentially (a pattern names a subset)
+#   system                — the on-demand stand: every surface composed, one artifact dir
 #   diagrams              — render every diagram of site/diagrams in both themes
 #   state-diagram         — write site/diagrams/state-machine.puml out of the code
 #   map                   — the standing specification: claims, states, uncovered
@@ -312,6 +313,13 @@ Subcommands:
                           limit answers 3 (unknown)
   bench [--run]         — validate the benchmark task set, or run the benchmark
   pixel                 — photograph the real interface and compare two pictures
+  system [--out DIR] [--legs a,b,c] [--quick] [--live] [--list]
+                        — the on-demand stand: compose the checks of every
+                          surface into one run and one artifact directory;
+                          every leg prices itself (wall, RSS) in the manifest;
+                          --list prints the leg table, --quick skips the heavy
+                          legs, --legs names a subset, --live adds the live
+                          service-path leg. Not a per-merge ritual (speed contract)
   diagrams              — render every diagram of site/diagrams in both themes
   state-diagram         — write site/diagrams/state-machine.puml out of the code
   map                   — the standing specification: claims, states, uncovered
@@ -923,6 +931,14 @@ EOF
       printf "[%s] %s\n", strftime("%H:%M:%S"), $0
       fflush()
     }'
+    exit $?
+    ;;
+
+  system)
+    # The stand is thin glue over `dev check`: every leg is an existing
+    # check with its own claim. The composition, the propagation of
+    # verdicts, the self-pricing and the manifest live in lib/system.sh.
+    bash "$script_dir/lib/system.sh" "$@"
     exit $?
     ;;
 
