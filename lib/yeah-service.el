@@ -69,6 +69,16 @@ fallback, and `EMACS' comes before it."
      ((executable-find configured) (executable-find configured))
      ((and (getenv "EMACS") (file-executable-p (getenv "EMACS")))
       (getenv "EMACS"))
+     ;; The port of Android starts a child through the launcher the
+     ;; package ships beside its kernel (`yeah-child-program'), not
+     ;; through /proc/self/exe: the port's libemacs is not a process
+     ;; the OS can exec alone, and the service child died before it
+     ;; bound its socket (the phone's "no service on socket",
+     ;; 2026-12-29).  On a station the child program names the running
+     ;; binary, so it comes before /proc/self/exe everywhere.
+     ((and (fboundp 'yeah-child-program)
+           (file-executable-p (yeah-child-program)))
+      (yeah-child-program))
      ((file-executable-p "/proc/self/exe") "/proc/self/exe")
      ((file-executable-p (expand-file-name "~/.nix-profile/bin/emacs"))
       (expand-file-name "~/.nix-profile/bin/emacs"))

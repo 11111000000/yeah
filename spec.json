@@ -14185,6 +14185,32 @@
       "catches": null,
       "control_twin": null,
       "waiver": null
+    },
+    {
+      "id": "the-service-child-rides-the-child-program",
+      "text": "yeah-service--emacs-program resolves to yeah-child-program (the launcher of the port) when the configured name is not executable, so the service child starts on Android instead of dying before its socket",
+      "scope": [
+        "lib/yeah-service.el",
+        "tests/checks/check-the-service-child-rides-the-child-program.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-service-child-rides-the-child-program.el"
+        }
+      ],
+      "falsifier": "the service child starts the port's libemacs through /proc/self/exe and the child dies without a socket",
+      "register": "fact",
+      "control": "sed -i '/^     ((and (fboundp .yeah-child-program)/,+2d' lib/yeah-service.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
     }
   ],
   "claim_budget": 100
