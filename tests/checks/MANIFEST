@@ -124,6 +124,7 @@ tests/checks/check-the-agent-can-ask-what-its-run-has-cost.el
 tests/checks/check-the-agent-task-cli.el
 tests/checks/check-the-agents-entry-names-the-report-discipline.el
 tests/checks/check-the-answer-of-bash-names-the-job.el
+tests/checks/check-the-auto-approval-settles-its-request.el
 tests/checks/check-the-auto-permission-writes-one-record.el
 tests/checks/check-the-auto-profile-asks-nobody.el
 tests/checks/check-the-bench-runs-on-the-cheap-model.el

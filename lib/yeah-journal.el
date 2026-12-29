@@ -584,8 +584,14 @@ it (wave i277)."
 (defun yeah-journal--block-visible-p (block)
   "Return non-nil when BLOCK is visible at the view level."
   (or (not (eq (yeah-journal--view-level) 'chat))
-      (not (eq (plist-get block :kind) :bookkeeping))
-      (eq yeah-journal-bookkeeping 'dim)))
+      (and
+       ;; An approval the rules allowed without a question (`:auto') is a
+       ;; grant, not a conversation: the chat view hides it as machinery,
+       ;; the journal view keeps it.  A question a person answered stays.
+       (not (and (eq (plist-get block :kind) :approval)
+                 (plist-get block :auto)))
+       (or (not (eq (plist-get block :kind) :bookkeeping))
+           (eq yeah-journal-bookkeeping 'dim)))))
 
 (defun yeah-journal--visible-blocks (view)
   "Return the blocks of VIEW visible at the current view level."
