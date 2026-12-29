@@ -682,24 +682,56 @@ old header printed as columns rides in the tooltip of the title."
      (list hints))))
 
 (defun yeah-journal--save-window-state (buffer)
-  "Return a saved point/window state for BUFFER."
-  (list :point (with-current-buffer buffer (point))
-        :windows
-        (mapcar (lambda (window)
-                  (cons window (window-start window)))
-                (get-buffer-window-list buffer nil t))))
+  "Return a saved point/window state for BUFFER.
+The state carries the tail of the buffer before the change and the
+reading place of every window: a window whose point stood at that
+tail was following the output, and the restore takes it back to the
+new tail even when the buffer point sat elsewhere (wave i290)."
+  (with-current-buffer buffer
+    (list :point (point)
+          :tail (1- (point-max))
+          :windows
+          (mapcar (lambda (window)
+                    (list window (window-start window) (window-point window)))
+                  (get-buffer-window-list buffer nil t)))))
+
+(defun yeah-journal--scroll-window-to-end (window)
+  "Show the end of WINDOW's buffer and place its point there.
+WINDOW keeps its unselected state: the reading place of a window
+that stood at the end follows the streaming output on its own, and
+the window the person is reading is not touched (wave i290)."
+  (let ((height (max 2 (window-body-height window))))
+    (set-window-point window (point-max))
+    (set-window-start window
+                      (save-excursion
+                        (goto-char (point-max))
+                        (forward-line (- height))
+                        (max (point-min) (point)))
+                      t)))
 
 (defun yeah-journal--restore-window-state (buffer state following)
   "Restore BUFFER's point/window state from STATE.
-FOLLOWING means output was at the end and should remain there."
+FOLLOWING means output was at the end and should remain there.  When
+it is nil the saved state still decides, place by place: the buffer
+point returns to its saved spot unless it stood at the saved tail,
+and a window whose reading place stood at that tail — focused or not
+— follows the new one, because after wave i282 the growing answer
+of a live run is a replaced block and the append's FOLLOWING never
+reaches it.  A window scrolled into the transcript keeps the line
+it was reading (wave i290)."
   (when state
     (with-current-buffer buffer
-      (unless following
-        (goto-char (min (point-max) (plist-get state :point))))
-      (dolist (entry (plist-get state :windows))
-        (let ((window (car entry)))
-          (when (window-live-p window)
-            (set-window-start window (min (point-max) (cdr entry)) t)))))))
+      (let ((tail (plist-get state :tail)))
+        (if (or following (and tail (>= (plist-get state :point) tail)))
+            (goto-char (point-max))
+          (goto-char (min (point-max) (plist-get state :point))))
+        (dolist (entry (plist-get state :windows))
+          (let ((window (car entry)))
+            (when (window-live-p window)
+              (if (and tail (>= (nth 2 entry) tail))
+                  (yeah-journal--scroll-window-to-end window)
+                (set-window-point window (min (point-max) (nth 2 entry)))
+                (set-window-start window (min (point-max) (nth 1 entry)) t)))))))))
 
 (defun yeah-journal--fold-machinery (start end)
   "Fold the machinery entries between START and END.
