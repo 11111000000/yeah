@@ -14,14 +14,30 @@ no renderer ever prints a raw record.
 | | Chat view (default) | Journal view |
 |---|---|---|
 | What it is for | reading the work as a conversation | auditing what the run actually recorded |
-| Messages, reasoning, tools, approvals, finish, errors | shown | shown |
-| Bookkeeping (input-queued/taken, turn-start/end, usage-summary, todo) | dim one-liners, or hidden — `yeah-journal-bookkeeping` | dim one-liners, always |
+| Messages, reasoning, tools, finish, errors | shown | shown |
+| Approvals a person answered | shown | shown |
+| Approvals the rules allowed without a question (`:auto`) | hidden — machinery, not conversation | shown |
+| Bookkeeping (input-queued/taken, turn-start/end, request-started, permission-auto, usage-summary, todo) | dim one-liners, or hidden — `yeah-journal-bookkeeping` | dim one-liners, always |
 | Unknown or uncorrelatable records | dim one-liner naming the event | dim one-liner naming the event |
 
 Switch: `v` (`yeah-journal-toggle-view`) flips the buffer between the
 views; the header line names the current one.  The journal keeps every
 record in both views — the view is a projection, not a filter of the
 log itself.
+
+An auto allow settles the request it answers.  The asynchronous road
+(the attached and mobile placements) writes the `permission-request`
+before it asks the answerer, and an answer that comes at once with no
+question is journaled as one `permission-auto` record instead of a
+decision; the projection reads that record as the answer to the request
+of the same `tool_call_id`, so the approval becomes `approved` and the
+run reads `running`, not a question forever owed.  The phone walk of
+2026-12-29 read `awaiting-approval·20` for twenty auto-allowed calls
+before this settle existed.  Such an approval carries `:auto`, and the
+chat view hides it as a grant nobody was asked about; a question a
+person answered stays in the conversation.  `request-started`, the
+boundary of a model request, is bookkeeping too: a quiet line the chat
+toggle governs, not a generic event name on every request.
 
 ## The surfaces of a session
 

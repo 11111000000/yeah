@@ -1,0 +1,25 @@
+{
+  "id": "i279",
+  "allocated_by": "wave-next",
+  "title": "the postmortem bundles the evidence of a session, and a journal-less session is blocked",
+  "intent": "The owner asked for one coherent debugging mechanism; the second piece is the one bundle of evidence. The roads already exist separately -- the append-only journal and journal-query, the flight-recorder spool of yeah-debug, the service-log of yeah-service-log -- but a live report had nothing to attach as one file. The wave adds `scripts/dev postmortem SESSION [OUT]' (the Elisp collector scripts/postmortem.el): it resolves the journal of the session under the data home or the session root, copies it with the spool of the window and the service-log slice into one directory, and writes a summary whose every number comes from journal-query (mode=summary, mode=runs) with the command that measured it and the date, and a manifest that names what was found and what was missing. It reads, never writes into the sources; the bundle is private life, not cargo. A session whose journal cannot be found answers blocked (2), never green: a bundle without its journal is not evidence. The canary drives a controlled data home with a fake session, trace and service log; the control deletes the journal-copy line and the bundle then lacks its journal while the collector answers green, which the canary's assertion catches.",
+  "touches": [
+    "scripts/postmortem.el",
+    "scripts/dev",
+    "tests/checks/check-the-postmortem-bundles-the-evidence.sh",
+    "spec.json",
+    "waves/wave-i279.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-postmortem-bundles-the-evidence.sh",
+    "./scripts/dev parens"
+  ],
+  "claims": [
+    "the-postmortem-bundles-the-evidence-of-a-session"
+  ],
+  "commitment": [],
+  "objection": "The first objection: copying the journal into a bundle leaks private life. The answer: the bundle is the evidence the person attaches to a report, it stays with the person, and the collector redacts nothing it did not already record -- the journal is the private record by design (MOBILE-CONTRIBUTION-ARCHITECTURE: the journal stays on the device); the bundle is local, not cargo. The second objection: a collector that reads three stores is a wrapper with no proof. The answer: the proof is the bundle's completeness and the blocked-when-no-journal rule, and the control bites by deleting the journal copy; the stores keep their own claims. The third objection: the summary numbers could drift from the journal. The answer: every number is produced by journal-query at collection time and carries the command and the date, so a number without them is a memory and the summary refuses to be one.",
+  "refuted_by": "a bundle without its journal answering green, a summary number without a command or date, a journal-less session answering pass, or the canary answering red on the restored subject",
+  "note": "Measured 2026-12-29: the canary answers 0 in 0.95 s; the control (delete the journal-copy line) reddens it ('the bundle holds no journal'); a session without a journal answers 2 with manifest journal null and missing naming it. Manual bundle over a fake session: journal.jsonl, spool/trace-001.txt, service-log.jsonl, summary.txt (4 records, 1 turn, dated, command named), manifest.json.",
+  "made_by": "codex"
+}

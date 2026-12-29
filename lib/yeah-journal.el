@@ -126,13 +126,18 @@ Nil means `yeah-journal-default-view' applies.")
 BUFFER is the transcript buffer.  DRIVER is the plist of action callbacks.
 VIEW is the last pure view rendered.  BLOCKS maps a block id to its text and
 markers.  PENDING is the newest view waiting to be applied.  TIMER coalesces
-updates."
+updates.  SOURCES maps a block id to the (INDEX . BLOCK) that was last
+rendered for it, so a block whose source and place are unchanged is not
+rendered again: the expensive prose typography runs only for what moved.
+UI-CACHE is the incremental projection cache of `yeah-ui-view-cached'."
   (buffer nil)
   (driver nil)
   (view nil)
   (blocks nil)
   (pending nil)
-  (timer nil))
+  (timer nil)
+  (sources (make-hash-table :test 'equal))
+  (ui-cache (make-hash-table :test 'eq)))
 
 (defvar-local yeah-journal--current nil
   "The `yeah-journal' shown in the current buffer.")
@@ -399,8 +404,47 @@ what the truth is."
     (concat
      (yeah-journal--outline-stars 1 'yeah-faces-metadata 'activity t)
      " "
-     (yeah-faces-label 'metadata "Activity")
+     (yeah-faces-label 'activity "Activity")
      (if (equal text "") "" (concat "\n" text)))))
+
+(defun yeah-journal--event-kind (event-type)
+  "Return the semantic kind of the quiet line for EVENT-TYPE.
+The bookkeeping of a run names its own acts, and each act wears the
+icon of its kind when the display can draw it: a permission allowed
+without a question is a grant, a boundary of a turn is the run's pulse,
+a todo is a checklist, a death or a stall is a warning.  An event the
+map does not name keeps the generic event kind, so a new record still
+reads with a mark beside its words (wave i277)."
+  (pcase event-type
+    ("permission-auto" 'grants)
+    ("input-queued" 'pending)
+    ("input-recovered" 'pending)
+    ("input-taken" 'running)
+    ("turn-start" 'running)
+    ("turn-end" 'done)
+    ("todo" 'todo)
+    ("service-exit" 'warning)
+    ("session-orphaned" 'warning)
+    ("turn-orphaned" 'warning)
+    ("main-thread-stall" 'warning)
+    (_ 'event)))
+
+(defun yeah-journal--quiet-line (event-type text)
+  "Return the quiet one-line TEXT of EVENT-TYPE, iconed when possible.
+The dot stays in the text so copying keeps its words and the copy road
+strips the same prefix it always did; the icon of the event's kind
+rides the `display' property of the dot, the way the outline stars
+carry their marker, and a display that cannot draw it keeps the dot.
+The line stays dimmed: the icon decorates the note, it does not shout
+it (wave i277)."
+  (let ((line (propertize (concat "· " text) 'face 'yeah-faces-metadata))
+        (icon (yeah-faces-icon (yeah-journal--event-kind event-type)
+                               'yeah-faces-metadata)))
+    (when icon
+      (put-text-property 0 2 'display
+                         (concat (substring-no-properties icon) " ")
+                         line))
+    line))
 
 (defun yeah-journal--render-block (block index)
   "Return the rendered text of BLOCK at INDEX."
@@ -515,20 +559,17 @@ what the truth is."
                                     (plist-get block :reason)))
         (format "\n%s" (or (plist-get block :text) (plist-get block :reason) ""))))
       (:bookkeeping
-       (propertize
-        (concat "· " (or (plist-get block :text) ""))
-        'face 'yeah-faces-metadata))
+       (yeah-journal--quiet-line (plist-get block :event-type)
+                                 (or (plist-get block :text) "")))
       (_
        ;; Unknown and uncorrelatable records stay visible, but no renderer
        ;; prints a raw record at the person: the quiet line names the event,
        ;; and `v' (the journal view) keeps the same honesty in words.
-       (propertize
-        (concat "· "
-                (or (plist-get block :text)
-                    (format "%s event"
-                            (capitalize (or (plist-get block :event-type)
-                                            "unknown")))))
-        'face 'yeah-faces-metadata)))))
+       (yeah-journal--quiet-line (plist-get block :event-type)
+                                 (or (plist-get block :text)
+                                     (format "%s event"
+                                             (capitalize (or (plist-get block :event-type)
+                                                             "unknown")))))))))
 
 ;;;; The view of the buffer
 
@@ -543,8 +584,14 @@ what the truth is."
 (defun yeah-journal--block-visible-p (block)
   "Return non-nil when BLOCK is visible at the view level."
   (or (not (eq (yeah-journal--view-level) 'chat))
-      (not (eq (plist-get block :kind) :bookkeeping))
-      (eq yeah-journal-bookkeeping 'dim)))
+      (and
+       ;; An approval the rules allowed without a question (`:auto') is a
+       ;; grant, not a conversation: the chat view hides it as machinery,
+       ;; the journal view keeps it.  A question a person answered stays.
+       (not (and (eq (plist-get block :kind) :approval)
+                 (plist-get block :auto)))
+       (or (not (eq (plist-get block :kind) :bookkeeping))
+           (eq yeah-journal-bookkeeping 'dim)))))
 
 (defun yeah-journal--visible-blocks (view)
   "Return the blocks of VIEW visible at the current view level."
@@ -806,34 +853,49 @@ report of 2026-12-22 04:41)."
     (cl-labels ((apply-block (block index)
                   (let* ((id (yeah-journal--block-id block index))
                          (kind (plist-get block :kind))
-                         ;; The chat view types the prose of a message;
-                         ;; the journal view is the audit and types
-                         ;; nothing.
-                         (text (let ((yeah-journal--prose-p
-                                      (and view-chat
-                                           (memq kind '(:user :assistant)))))
-                                 (yeah-journal--render-block block index)))
                          (entry (gethash id (yeah-journal-blocks journal)))
-                         (fontify (and yeah-journal-fontify
-                                       view-chat
-                                       (eq kind :assistant)))
-                         (fold (and view-chat
-                                    (memq kind '(:tool :approval :activity
-                                                 :reasoning :nudge
-                                                 :compaction :pruning
-                                                 :spawn :child-end
-                                                 :input-withdrawn))))
-                         ;; The words of a conversation carry its
-                         ;; addresses; the audit keeps them as text.
-                         (buttonize (and yeah-journal-links
-                                         view-chat
-                                         (memq kind '(:user :assistant)))))
-                    (if (and entry (not (equal (car entry) text)))
-                        (yeah-journal--replace-block
-                         journal id text fontify fold buttonize)
-                      (unless entry
-                        (yeah-journal--append-block
-                         journal id text fontify fold buttonize))))))
+                         (sources (yeah-journal-sources journal))
+                         (cached (gethash id sources)))
+                    ;; A block whose source and place are unchanged already
+                    ;; stands rendered in the buffer: skip the render whole.
+                    ;; The prose typography of a message is the expensive part
+                    ;; of a tick, and on a live run one block moves while the
+                    ;; rest stand still (the responsiveness probe of
+                    ;; 2026-12-29: a full re-render of a 1 MB journal cost
+                    ;; ~55 ms every 0.5 s).  `equal' compares the source data,
+                    ;; whose big strings are shared with the records, so the
+                    ;; test is cheap and never guesses by hash.
+                    (unless (and entry cached
+                                 (= (car cached) index)
+                                 (equal (cdr cached) block))
+                      (let* (;; The chat view types the prose of a message;
+                             ;; the journal view is the audit and types
+                             ;; nothing.
+                             (text (let ((yeah-journal--prose-p
+                                          (and view-chat
+                                               (memq kind '(:user :assistant)))))
+                                     (yeah-journal--render-block block index)))
+                             (fontify (and yeah-journal-fontify
+                                           view-chat
+                                           (eq kind :assistant)))
+                             (fold (and view-chat
+                                        (memq kind '(:tool :approval :activity
+                                                     :reasoning :nudge
+                                                     :compaction :pruning
+                                                     :spawn :child-end
+                                                     :input-withdrawn))))
+                             ;; The words of a conversation carry its
+                             ;; addresses; the audit keeps them as text.
+                             (buttonize (and yeah-journal-links
+                                             view-chat
+                                             (memq kind '(:user :assistant)))))
+                        (if (and entry (not (equal (car entry) text)))
+                            (yeah-journal--replace-block
+                             journal id text fontify fold buttonize)
+                          (unless entry
+                            (yeah-journal--append-block
+                             journal id text fontify fold buttonize)))
+                        (puthash id (cons index block) sources))))))
       (cl-loop for block in blocks
                for index from 0
                do (apply-block block index)))
@@ -1015,6 +1077,7 @@ trouble."
       (let ((inhibit-read-only t))
         (erase-buffer)
         (setf (yeah-journal-blocks journal) (make-hash-table :test 'equal))
+        (setf (yeah-journal-sources journal) (make-hash-table :test 'equal))
         (insert "# Yeah session\n\n")
         (setf (yeah-journal-view journal) view)
         (setq header-line-format

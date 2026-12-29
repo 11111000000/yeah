@@ -2136,7 +2136,7 @@ details.fold-group[open] > summary { margin-bottom: 1.1rem; }
 .dl-button {
   display: inline-flex;
   align-items: center;
-  gap: 1.2rem;
+  gap: 1rem;
   /* A button, not a banner: the width is the width of its content,
    * so the text sits in the button instead of stretching the button
    * across the whole frame. */
@@ -2144,7 +2144,7 @@ details.fold-group[open] > summary { margin-bottom: 1.1rem; }
   max-width: 100%;
   box-sizing: border-box;
   margin: 1.5rem 0 0.6rem;
-  padding: 1.05rem 1.5rem;
+  padding: 0.95rem 1.35rem;
   background: #3d3d6b;
   border-style: solid;
   border-width: 3px;
@@ -2187,9 +2187,18 @@ details.fold-group[open] > summary { margin-bottom: 1.1rem; }
   opacity: 0.85;
 }
 
+/* The fresh-install note rides inside the button but must not widen
+ * it: the button sizes to its title, and the note wraps under it. */
+.dl-button__warn {
+  font-size: 0.82rem;
+  line-height: 1.45;
+  max-width: 21rem;
+  opacity: 0.88;
+}
+
 .dl-button__mx {
   margin-left: auto;
-  padding-left: 1rem;
+  padding-left: 0.8rem;
   text-align: right;
   opacity: 0.72;
   white-space: nowrap;

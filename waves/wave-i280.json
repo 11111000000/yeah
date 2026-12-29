@@ -1,0 +1,25 @@
+{
+  "id": "i280",
+  "allocated_by": "wave-next",
+  "title": "the stand reaches the phone clothes, and the plan reconciles with the shipped v0.70",
+  "intent": "The third piece of the debug ladder: the phone profile of the stand, and the reconciliation of the live plan with the facts. The stand gains `--profile phone', which adds a leg reaching into yeah-mobile (the routing rule of AGENTS-MOBILE.md): tests/checks/check-the-phone-profile-answers.sh runs scripts/check-phone-emacs.sh 31 there, the canary of the mobile claim the-phone-clothes-answer-on-the-emacs-of-the-phone (committed in yeah-mobile on feat/debug-ladder-mobile). The leg asserts nothing of its own — the proof stays with the mobile claim — and without the yeah-mobile checkout it is blocked (2), never pass. The phone clothes load under a provided android feature on the 31.1 stand, the Emacs of the phone; the honest limit stands: a provided feature is not Android, the device smoke proves the rest. The plan reconciliation reports two contradictions with measured facts instead of resolving them silently: PLAN §18 T4 named the release v0.62 while yeah-mobile shipped v0.70 (2026-12-29, key rotated, kernel at i277), and §17.1 item 7 names the golden picture as open while the pixel check refuses stored goldens by design. Both notes carry the date and point at DEBUG-LOOP-DESIGN-2026-12-29. No new parent claim: the phone proof is the mobile claim, and a cross-repo claim in the parent gate would be blocked whenever the sibling is absent.",
+  "touches": [
+    "scripts/lib/system.sh",
+    "scripts/dev",
+    "tests/checks/check-the-phone-profile-answers.sh",
+    "tests/checks/MANIFEST",
+    "docs/PLAN.md",
+    "waves/wave-i280.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-system-stand-composes-every-surface.sh",
+    "YEAH_MOBILE_REPO=/home/az/Projects/yeah-mobile ./scripts/dev check tests/checks/check-the-phone-profile-answers.sh",
+    "./scripts/dev system --list"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: a phone profile that provides the android feature is a fake phone. The answer: it is named as one — the Elisp roads it proves are real, the window system and suspension of the device are not, and the device smoke (a later version) owns those; the profile is the cheap loop the owner asked for, not a replacement for the device. The second objection: a cross-repo leg makes the parent depend on yeah-mobile. The answer: the leg is optional (--profile phone) and blocked when the sibling is absent, never pass; the parent's standing claim names the six offline surfaces and does not require the phone leg, so the parent gate pays nothing for it. The third objection: editing the live plan is the owner's. The answer: the edit reports contradictions with dated facts and resolves nothing silently (the rule of AGENTS.md); the golden road and the T4 remainder stay owner decisions, named as such.",
+  "refuted_by": "the stand canary answering red after the --profile change, the phone leg answering green without the yeah-mobile checkout, or a reconciliation note that resolves a contradiction silently instead of reporting it",
+  "note": "Measured 2026-12-29: the stand canary answers 0 in 0.92 s after the --profile change; the phone leg (YEAH_MOBILE_REPO=the mobile worktree) answers 0 in 0.4 s on the 31.1 stand; without the checkout it answers 2. The mobile claim's control (drop the drag-mouse-1 binding) reddens the mobile check, proven in the mobile method copy.",
+  "made_by": "codex"
+}

@@ -12,6 +12,8 @@
 #   bench [--run]         — validate the benchmark task set, or run the benchmark
 #   pixel                 — photograph the real interface and compare two pictures
 #   check-all             — every check of tests/checks, sequentially (a pattern names a subset)
+#   system                — the on-demand stand: every surface composed, one artifact dir
+#   postmortem SESSION [OUT] — collect the evidence of one session into one directory
 #   diagrams              — render every diagram of site/diagrams in both themes
 #   state-diagram         — write site/diagrams/state-machine.puml out of the code
 #   map                   — the standing specification: claims, states, uncovered
@@ -312,6 +314,19 @@ Subcommands:
                           limit answers 3 (unknown)
   bench [--run]         — validate the benchmark task set, or run the benchmark
   pixel                 — photograph the real interface and compare two pictures
+  system [--out DIR] [--legs a,b,c] [--quick] [--live] [--profile desktop|phone] [--list]
+                        — the on-demand stand: compose the checks of every
+                          surface into one run and one artifact directory;
+                          every leg prices itself (wall, RSS) in the manifest;
+                          --list prints the leg table, --quick skips the heavy
+                          legs, --legs names a subset, --live adds the live
+                          service-path leg, --profile phone adds the phone-clothes
+                          leg of yeah-mobile. Not a per-merge ritual (speed contract)
+  postmortem SESSION [OUT]
+                        — collect the journal, the flight-recorder spool, the
+                          service-log slice and a journal-query summary of one
+                          session into one directory; a session without a
+                          journal answers blocked (2), never pass
   diagrams              — render every diagram of site/diagrams in both themes
   state-diagram         — write site/diagrams/state-machine.puml out of the code
   map                   — the standing specification: claims, states, uncovered
@@ -923,6 +938,33 @@ EOF
       printf "[%s] %s\n", strftime("%H:%M:%S"), $0
       fflush()
     }'
+    exit $?
+    ;;
+
+  system)
+    # The stand is thin glue over `dev check`: every leg is an existing
+    # check with its own claim. The composition, the propagation of
+    # verdicts, the self-pricing and the manifest live in lib/system.sh.
+    bash "$script_dir/lib/system.sh" "$@"
+    exit $?
+    ;;
+
+  postmortem)
+    # The collector reads the existing stores (journal, flight-recorder
+    # spool, service log) and writes one bundle; it never writes into the
+    # sources. The Elisp lives in scripts/postmortem.el.
+    if [ $# -lt 1 ]; then
+      echo "scripts/dev postmortem: needs a session id or a journal path" >&2
+      exit 2
+    fi
+    emacs_bin="$(find_emacs)" || {
+      echo "scripts/dev postmortem: emacs is not on PATH and EMACS is not set" >&2
+      exit 3
+    }
+    YEAH_POSTMORTEM_SESSION="$1" \
+      YEAH_POSTMORTEM_OUT="${2:-}" \
+      "$emacs_bin" -Q --batch -L lib -l scripts/postmortem.el \
+      --eval "(yeah-postmortem-cli)"
     exit $?
     ;;
 

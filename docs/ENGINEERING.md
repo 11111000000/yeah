@@ -255,7 +255,8 @@ evidence in seconds, without re-running it; its unknown between full runs
 is on the record, not a pass.
 
 The cadence of the gates is fixed by the owner (2026-12-03, revised on
-2026-12-09): **a merge into `main` answers `gate-fast` (the claims the
+2026-12-09, reconfirmed on 2026-12-29): **a merge into `main` answers
+`gate-fast` (the claims the
 change touched) plus the unit tests and the byte-compilation, and runs
 `map` for the record; the full `gate` — every claim, three attempts,
 thirty minutes — runs once a week** on the schedule of the orchestrator,
@@ -266,6 +267,13 @@ copy of the checkout waits for the run lock beside development work.
 When the map is stale after the week's work, `gate-fast`'s default bound
 of five minutes does not cover the backlog: the merge then pays for it
 with `./scripts/dev gate-fast --limit 900`.
+
+The trigger of the full gate stays this and nothing more: a batch-merge
+trigger (a full run after every N merges) was proposed on the reading of
+2026-12-27–29 and was not adopted by the owner (2026-12-29).  The weekly
+run and the release ritual are the only full runs; the wait for them is
+the foreground wait of the runner, never a `sleep` of the agent beside a
+log.
 
 If `mathc` is unavailable or incompatible, report the map/gate as blocked.
 Do not replace a failing standard check with a custom success command.

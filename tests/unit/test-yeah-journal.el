@@ -817,6 +817,50 @@ and `v' brings it back in the journal view."
           (should (string-match-p "· prompt queued" (buffer-string))))
       (yeah-journal-close journal))))
 
+(ert-deftest yeah-journal-chat-hides-an-approval-nobody-was-asked ()
+  "An approval the rules allowed without a question is machinery: the
+chat view hides its heading, the journal view keeps it.  The phone walk
+of 2026-12-29 read a wall of Approval headings for auto-allowed calls."
+  (let* ((view (yeah-ui-view
+                (list (list :type "header" :id 0 :session_id "s")
+                      (list :type "tool-request" :id 1
+                            :tool_call_id "c" :tool "probe" :args '("x"))
+                      (list :type "permission-request" :id 2
+                            :tool_call_id "c" :parent_event_id 1
+                            :action "probe" :resource "x")
+                      (list :type "permission-auto" :id 3
+                            :tool_call_id "c" :parent_event_id 1
+                            :action "probe" :resource "x" :effect "allow"))))
+         (journal (yeah-journal-open (yeah-journal-test--driver)
+                                     view "*Yeah auto approval*")))
+    (unwind-protect
+        (with-current-buffer (yeah-journal-buffer journal)
+          (should-not (string-match-p "Approval" (buffer-string)))
+          (yeah-journal-toggle-view)
+          (should (string-match-p "Approval" (buffer-string))))
+      (yeah-journal-close journal))))
+
+(ert-deftest yeah-journal-chat-keeps-an-approval-a-person-answered ()
+  "A question a person answered is conversation: its heading stays in
+the chat view, unlike an auto grant."
+  (let* ((view (yeah-ui-view
+                (list (list :type "header" :id 0 :session_id "s")
+                      (list :type "tool-request" :id 1
+                            :tool_call_id "c" :tool "probe" :args '("x"))
+                      (list :type "permission-request" :id 2
+                            :tool_call_id "c" :parent_event_id 1
+                            :action "probe" :resource "x")
+                      (list :type "permission-decision" :id 3
+                            :tool_call_id "c" :parent_event_id 2
+                            :action "probe" :resource "x"
+                            :effect "allow" :reply "once"))))
+         (journal (yeah-journal-open (yeah-journal-test--driver)
+                                     view "*Yeah person approval*")))
+    (unwind-protect
+        (with-current-buffer (yeah-journal-buffer journal)
+          (should (string-match-p "Approval" (buffer-string))))
+      (yeah-journal-close journal))))
+
 (defun yeah-journal-test--clocked-view ()
   "Return a VIEW whose user message carries a journal clock."
   (yeah-ui-view
@@ -1104,3 +1148,47 @@ the frame and the words keep the default type."
                             (ensure-list (get-text-property (1- (point))
                                                             'face)))))
       (yeah-journal-close journal))))
+
+(ert-deftest yeah-journal-quiet-line-rides-its-icon-on-the-dot ()
+  "The quiet line keeps the dot in its text so copying keeps its words,
+and the icon of the event's kind rides the `display' property of the
+dot when the display can draw it (wave i277)."
+  (cl-letf (((symbol-function 'yeah-faces-icon)
+             (lambda (_kind face) (propertize "Z" 'face face))))
+    (let ((line (yeah-journal--quiet-line
+                 "permission-auto" "bash shell · allowed without a question")))
+      (should (equal "· bash shell · allowed without a question"
+                     (substring-no-properties line)))
+      (should (equal "Z " (get-text-property 0 'display line)))))
+  (cl-letf (((symbol-function 'yeah-faces-icon) (lambda (_kind _face) nil)))
+    (let ((line (yeah-journal--quiet-line "turn-start" "turn started")))
+      (should (equal "· turn started" (substring-no-properties line)))
+      (should-not (get-text-property 0 'display line)))))
+
+(ert-deftest yeah-journal-event-kind-names-the-act ()
+  "The bookkeeping acts map to their semantic kinds, and an unnamed
+event keeps the generic event kind (wave i277)."
+  (should (eq 'grants (yeah-journal--event-kind "permission-auto")))
+  (should (eq 'todo (yeah-journal--event-kind "todo")))
+  (should (eq 'running (yeah-journal--event-kind "turn-start")))
+  (should (eq 'done (yeah-journal--event-kind "turn-end")))
+  (should (eq 'warning (yeah-journal--event-kind "session-orphaned")))
+  (should (eq 'event (yeah-journal--event-kind "request-started")))
+  (should (eq 'event (yeah-journal--event-kind nil))))
+
+(ert-deftest yeah-journal-renders-a-quiet-line-with-its-icon ()
+  "End to end: a permission allowed without a question renders as a
+quiet line whose dot carries the grant icon, and the words still copy
+without the dot (wave i277)."
+  (cl-letf (((symbol-function 'yeah-faces-icon)
+             (lambda (_kind face) (propertize "Z" 'face face))))
+    (yeah-journal-test--with-copy
+        (yeah-ui-view (list (list :type "permission-auto" :id 1
+                                  :action "bash" :resource "shell")))
+      (goto-char (point-min))
+      (search-forward "allowed without a question")
+      (beginning-of-line)
+      (should (equal "Z " (get-text-property (point) 'display)))
+      (should (equal "bash shell · allowed without a question"
+                     (yeah-journal-test--copy-at
+                      "allowed without a question"))))))

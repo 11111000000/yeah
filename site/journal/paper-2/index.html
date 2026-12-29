@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
-<title>Yeah: одно определение агентной среды для Emacs (n = 94) — The Yeah Journal of Unread Documentation</title>
-<meta name="description" content="A single continuous definition of an LLM-agent harness written in Emacs Lisp: the model proposes, the kernel disposes, the human owns. The fixed point is measured. The boundary is the account. Unknown is not pass.">
+<title>Yeah: определение агентной среды, слой за слоем (n = 101) — The Yeah Journal of Unread Documentation</title>
+<meta name="description" content="A definition of an LLM-agent harness in Emacs Lisp, layer by layer with no remainder: substrate, oracle, kernel, journal, edit, run, placements, delegation, boundary. The fixed point is a measured distance. The boundary is the account. Unknown is not pass.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#d9d9d9">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://11111000000.github.io/yeah/journal/paper-2/">
-<meta property="og:title" content="Yeah: одно определение агентной среды для Emacs (n = 94) — The Yeah Journal of Unread Documentation">
-<meta property="og:description" content="A single continuous definition of an LLM-agent harness written in Emacs Lisp: the model proposes, the kernel disposes, the human owns. The fixed point is measured. The boundary is the account. Unknown is not pass.">
+<meta property="og:title" content="Yeah: определение агентной среды, слой за слоем (n = 101) — The Yeah Journal of Unread Documentation">
+<meta property="og:description" content="A definition of an LLM-agent harness in Emacs Lisp, layer by layer with no remainder: substrate, oracle, kernel, journal, edit, run, placements, delegation, boundary. The fixed point is a measured distance. The boundary is the account. Unknown is not pass.">
 <meta property="og:image" content="https://11111000000.github.io/yeah/assets/og.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The Yeah Journal of Unread Documentation: the social card of the site, a GNU Emacs frame with the name Yeah, Emacs Agent Harness.">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Yeah: одно определение агентной среды (n = 94) — The Yeah Journal">
-<meta name="twitter:description" content="The model proposes, the kernel disposes, the human owns. Unknown is not pass.">
+<meta name="twitter:title" content="Yeah: определение агентной среды, слой за слоем (n = 101) — The Yeah Journal">
+<meta name="twitter:description" content="The definition, layer by layer. Unknown is not pass.">
 
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../styles.css">
@@ -179,7 +179,7 @@
         <span class="header-line__item">Vol. 0</span>
       </span>
       <span class="header-line__right">
-        <span class="header-line__item">Выпуск 2 · n = 94</span>
+        <span class="header-line__item">Выпуск 2 · n = 101</span>
       </span>
     </div>
   </div>
@@ -194,169 +194,224 @@
 <!-- ---------- paper 2 ---------- -->
       <section class="window window--fundamental" id="paper-2" data-mode="Fundamental" data-buffer="*paper-2*" data-tabline="sections" data-tabline-root=".." data-tabline-root-name="← журнал" aria-labelledby="paper-2-title">
         <div class="window__body">
-          <p class="comment">;; Вестник непрочитанной документации, том 0, выпуск 16.0.</p>
-          <h2 id="paper-2-title" class="headline">Yeah: одно определение агентной среды для Emacs (n = 94)</h2>
+          <p class="comment">;; Вестник непрочитанной документации, том 0, выпуск 19.0.</p>
+<h2 id="paper-2-title" class="headline">Yeah: определение агентной среды, слой за слоем (n&nbsp;=&nbsp;101)</h2>
 
-          <p class="paper__meta">
-            <strong>Авторы:</strong> Yeah, Emacs Agent Harness¹<br>
-            ¹ объект исследования; см. «Конфликт интересов»<br>
-            <strong>Получена:</strong> 21 декабря 2026 года. Принятие неизвестно; неизвестное
-            у журнала и у шлюза слияния успехом не считается.<br>
-            <strong>DOI:</strong> 10.0000/неподвижная-точка
-          </p>
+<p class="paper__meta">
+  <strong>Авторы:</strong> Yeah, Emacs Agent Harness¹<br>
+  ¹ объект исследования; см. «Конфликт интересов»<br>
+  <strong>Получена:</strong> 21 декабря 2026 года; <strong>третья редакция:</strong>
+  29 декабря 2026 года. Принятие неизвестно; неизвестное у журнала и у шлюза
+  слияния успехом не считается.<br>
+  <strong>DOI:</strong> 10.0000/неподвижная-точка
+</p>
 
-          <div class="paper__abstract">
-            <h2>Abstract</h2>
-            <p>
-              A single continuous definition of an LLM-agent harness written in Emacs
-              Lisp. The harness lives inside Emacs as a platform and reaches the
-              reader across the whole range of that platform: from the desktop to an
-              Android APK that carries a Unix machine, a Lisp machine on top of it,
-              and the agent inside. The model proposes; the kernel disposes; the
-              human owns. The output of the model is data, never code. The journal
-              is append-only; the state, the interface and the cost fold out of it.
-              The fixed point is measured — 9.0% of waves are self-made
-              (<code>sh scripts/fixed-point-share</code>, 2026-12-16), which is to
-              say, not yet fixed. The boundary is the account, not a sandbox.
-              Unknown is not pass. The paper is the definition: the paragraphs are
-              append-only, the abstract is a fold of the body, and reference 1
-              points at the paper itself.
-            </p>
-          </div>
+<div class="paper__abstract">
+  <h2>Abstract</h2>
+  <p>
+    A definition of an LLM-agent harness written in Emacs Lisp, given layer
+    by layer with no remainder. The substrate is the reflective image of
+    Emacs, not an operating system. The model is a stochastic
+    context-to-text function with judgment and no authority; its output is
+    data, never code. The kernel is an effect interpreter whose every arrow
+    factors through a reference monitor: types, permission rules, execution,
+    journal. The journal is an append-only thin category; state and cost are
+    monoid folds of it, the interface a functor with a transient view, the
+    context a cut projection. An edit is a morphism whose composition is
+    checked at its domain. A run is a supervised state machine with bounded
+    waiting and a recoverable end; a check that cannot fail is a comment.
+    Placements change process ownership, never the event sequence. Delegation
+    is well-founded recursion; the fixed point is promised by the name (Y)
+    and measured as a distance — 25 of 262 waves through the kernel, 9.5%
+    (<code>sh scripts/fixed-point-share</code>, 2026-12-29). The boundary is
+    the account, not a sandbox. Unknown is not pass.
+  </p>
+</div>
 
-          <h2 id="paper-2-annotation">Аннотация</h2>
-          <p class="paper__prose">
-            Определяется Yeah — среда исполнения языково-модельного агента на Emacs
-            Lisp. Среда живёт внутри Emacs и доходит до читателя во всём диапазоне
-            платформы: от настольного редактора до Android-приложения, где телефон
-            несёт юникс-машину, поверх неё — лисп-машину, а внутри неё — агента.
-            Имя проекта — рекурсивный акроним: Yeah, Emacs Agent Harness; Y в нём —
-            Y-комбинатор, комбинатор неподвижной точки. Это программа, а не шутка:
-            среда стремится к точке, в которой инструмент разработки совпадает с
-            предметом. Статья определяет предмет и попутно воспроизводит его
-            устройство: абзацы только дописываются, аннотация вычисляется из тела,
-            список литературы замкнут сам на себя.
-          </p>
+<h2 id="paper-2-annotation">Аннотация</h2>
+<p class="paper__prose">
+  Определяется Yeah — среда исполнения языково-модельного агента на Emacs
+  Lisp. Определение даётся по слоям: субстрат, оракул, ядро, лента, правка,
+  прогон, размещения, делегирование, граница. Каждый слой назван своим
+  точным именем, в том числе категориальным;лишних слов статья не держит.
+  Модель предлагает, ядро распоряжается, человек владеет. Неподвижная точка
+  обещана именем и измерена как расстояние. Unknown is not pass.
+</p>
 
-          <h3 id="paper-2-platform">Платформа</h3>
-          <p class="paper__prose">
-            Yeah занимает внутри Emacs положение
-            операционной системы. Файлы, процессы, внешние утилиты, пакеты,
-            диагностика — всё это платформа поглощает и превращает в первоклассные
-            объекты с общим программным интерфейсом. Несохранённый текст в буфере
-            считается состоянием. Функция переопределяется на ходу, без перезапуска.
-            Документация читается из живого символа.
-          </p>
-          <p class="paper__prose">
-            Человек десятилетиями расширял эту среду на Elisp — агенту этот капитал
-            достаётся по наследству. Инструмент регистрируется тем же механизмом,
-            что и пакет человека; разница в том, что у инструмента заявлен риск.
-            Читатель, ни разу из Emacs не выходивший, узнаёт об этом последним.
-          </p>
+<h3 id="paper-2-name">Имя и предмет</h3>
+<p class="paper__prose">
+  Yeah — рекурсивный акроним: Yeah, Emacs Agent Harness; Y в нём —
+  Y-комбинатор, комбинатор неподвижной точки. Харнесс написан на Emacs Lisp:
+  ядро — это Elisp, а не клиент к агенту, живущему в другом языке. Провайдер
+  модели — внешний сервис; агент — нет. Предмет не заменяет среду человека,
+  а становится её участником: накопленное окружение Emacs через агента
+  получает способ развивать себя, человека включая.
+</p>
 
-          <h3 id="paper-2-phone">Телефон</h3>
-          <p class="paper__prose">
-            На Android среда собирается целиком, тремя
-            слоями. Внизу — юникс-машина: busybox приносит утилиты, git ведёт
-            проекты, ssh добирается до серверов, curl ходит в сеть с TLS. Поверх
-            юникса стоит лисп-машина — Emacs с живыми буферами и символами,
-            достраивающий утилиты до первоклассных объектов. Внутри лисп-машины
-            живёт агент (Yeah Mobile v0.41; состав и сроки — CHANGELOG, 19–21
-            декабря 2026).
-          </p>
-          <p class="paper__prose">
-            Кнопка «Обновить» подтягивает новый Elisp агента с GitHub, не трогая
-            APK; ключ и сессии остаются на месте. Мастер провайдера знает девять
-            диалектов, от Z.ai и OpenAI до локальной Ollama. Сплэш-экран называет
-            вещь сам:
-          </p>
-          <blockquote class="paper__quote">
-            <p>«an event-logged execution environment for an LLM agent — a Lisp
-            machine with an oracle, a Unix environment and a setup guide, one
-            application»</p>
-            <footer>— сплэш Yeah Mobile, v0.35, CHANGELOG, 2026-12-21</footer>
-          </blockquote>
-          <p class="paper__prose">
-            Цитата дословна; переводить редакция не стала — предмет высказался.
-          </p>
+<h3 id="paper-2-substrate">Субстрат</h3>
+<p class="paper__prose">
+  Субстрат — рефлексивный образ Emacs: функция переопределяется на ходу,
+  документация читается из живого символа, несохранённый текст буфера есть
+  состояние. Это не операционная система: платформа не планирует процессы,
+  не изолирует память и не виртуализирует ничего; она — слой абстракций над
+  примитивами ОС с одним Elisp-интерфейсом, где файлы, процессы, утилиты и
+  пакеты становятся первоклассными объектами. Рефлексивность принадлежит
+  субстрату; ядро наследует её, но самоправку ведёт через репозиторий и
+  волны, не через живой образ. Инструмент регистрируется тем же механизмом,
+  что и пакет человека; отличие одно — у инструмента заявлен риск.
+</p>
 
-          <h3 id="paper-2-machine">Машина</h3>
-          <p class="paper__prose">
-            Внутри платформы работает одна машина — машина
-            с оракулом. Оракул, модель, порождает описания действий; каждое остаётся
-            данными, кодом ему стать запрещено. Ядро — интерпретатор: связывает
-            описание с заявленной заранее семантикой зарегистрированного инструмента
-            или отказывает. Порождать смысл наугад нельзя. Дальше по порядку:
-            типизация аргументов, правила прав, исполнение эффекта, запись события
-            в ленту сессии.
-          </p>
-          <p class="paper__prose">
-            Лента с однократной записью: события нельзя стереть. Из ленты, как
-            свёртки, получаются состояние, интерфейс и стоимость. Правка — стрелка
-            из прочитанной версии в новую; если начало стрелки отстало от жизни,
-            она не прикладывается, и правка отвергается с перечитыванием. Роли
-            различимы — модель предлагает, ядро распоряжается, человек владеет, —
-            но машина одна.
-          </p>
+<h3 id="paper-2-oracle">Оракул</h3>
+<p class="paper__prose">
+  Оракул — модель: стохастическое отображение контекст→текст, трактуемое как
+  чёрный ящик. Экстенсия не фиксирована: та же посылка даёт разные ответы, и
+  потому «оракул» есть имя трактовки, а не устройства Тьюринга. Суждение у
+  модели есть, власти нет. Выход модели — данные; кодом ему стать запрещено.
+  Весь трафик модели идёт через один приватный адаптер gptel, который
+  нормализует поток, рассуждение, вызовы, использование и ошибки провайдера
+  и не трогает глобальную конфигурацию человека; конфигурация запроса
+  замораживается в момент приёма ввода.
+</p>
 
-          <h3 id="paper-2-discipline">Дисциплина</h3>
-          <p class="paper__prose">
-            Прогон идёт под надзирателем. Бюджет задан,
-            завершение без эффекта считается провалом, вердикты трёхзначны: истина,
-            ложь, неизвестно. Каждое утверждение о системе фальсифицируемо; контроль
-            обязан уметь уронить проверку. Проверка, которая падать не умеет,
-            называется комментарием. Граница названа без прикрас: учётная запись.
-            Песочницы нет — в песочнице играют, здесь работают. Образ платформы
-            между сессиями исчезает; из всех участников проекта память хранит одна
-            лента.
-          </p>
+<h3 id="paper-2-kernel">Ядро</h3>
+<p class="paper__prose">
+  Ядро — интерпретатор эффектов и референсный монитор в одном лице. Каждая
+  стрелка эффекта факторизуется через одну точку: разбор вызова, типизация
+  аргументов, правила прав, исполнение, запись события. Реестр — частичный
+  функтор интерпретации из свободного синтаксиса модели в семантику
+  зарегистрированных инструментов; неразобранный или неавторизованный вызов
+  образа не имеет, и отказ есть неопределённая композиция, названная вслух.
+  Неизвестное не угадывается: fail-closed. Обычный агент пользуется
+  типизированными инструментами; общая оценка Elisp — отдельная, явно
+  разрешаемая опция, не песочница и не граница безопасности.
+</p>
+<p class="paper__prose">
+  Права — capability-модель по заявленному риску: read, write, execute,
+  destroy; неизвестный риск меняет мир. Ответы человека: once, session,
+  project, global, reject; у каждой области ровно один носитель; headless
+  отказывает по умолчанию. Plan, Build и Auto — профили прав, не отдельные
+  движки; переключение — событие ленты. Auto не делает агента безопасным:
+  безопасность агента есть безопасность его инструментов, и потому удаление
+  ведёт в корзину пользователя, а разрушающие на месте команды отказываются
+  по имени.
+</p>
 
-          <h3 id="paper-2-trajectory">Траектория</h3>
-          <p class="paper__prose">
-            Среда, включая человека, улучшает сама себя
-            через агента. Цель — неподвижная точка, где инструмент разработки
-            совпадает с предметом. Сейчас совпадение измерено на 9,0% волн: десять
-            из ста одиннадцати сделаны через ядро (<code>sh
-            scripts/fixed-point-share</code>, 2026-12-16). Ядро состоит из 94
-            модулей Elisp, по одному файлу на функцию (<code>ls lib/ | wc -l</code>,
-            2026-12-21), и подчиняется 60 активным утверждениям спецификации
-            (<code>./scripts/dev map</code>).
-          </p>
-          <p class="paper__prose">
-            Две эпохи искусственного интеллекта встречаются здесь, и проигравших в
-            этой встрече нет. Символьная эпоха отдала дисциплину, память и
-            платформу; нейронная — беглость; победитель — человек, обе работают на
-            него. Труд поделен, встреча записана в ленту.
-          </p>
-          <p class="paper__prose">
-            Форма статьи повторяет предмет. Текст дописывался; переписывания не
-            было. Аннотация — свёртка тела. Ссылка номер один указывает на саму
-            статью: неподвижная точка, пересаженная в список литературы, где ей и
-            место.
-          </p>
+<h3 id="paper-2-journal">Лента</h3>
+<p class="paper__prose">
+  Лента сессии — append-only JSONL и источник истины. Как категория она
+  тонкая: события — объекты, временной порядок — единственная стрелка;
+  append-only есть монотонный функтор из линейного порядка натуральных
+  чисел. У ядра нет операции удаления или перезаписи признанной записи;
+  обладатель учётной записи может обрезать файл ножницами — append-only есть
+  протокол писателя, не физика. Значение, которое JSON не пишет, пишется
+  заместителем, называющим отказ, и лента принимает следующие записи;
+  провайдерская история, невоспроизводимая безопасно, не чинится молча —
+  сессия становится явно невоспроизводимой и останавливается.
+</p>
+<p class="paper__prose">
+  Из ленты получаются проекции, каждая своим законом. Состояние и стоимость —
+  моноидные свёртки цепочки событий (копредел диаграммы-цепочки в категории
+  с одним объектом); использование запроса пишется один раз. Интерфейс —
+  функтор в категорию видов, не инъективный: преходящее состояние вида (где
+  стоит курсор) в ленте не живёт. Контекст и транскрипт — проекции, собранные
+  на пути к модели и обрезанные; компакция и pruning добавляют события, а не
+  стирают их.
+</p>
 
-          <h2 id="paper-2-conflict">Конфликт интересов</h2>
-          <p class="paper__prose">
-            Объект исследования — автор. Десять волн из ста одиннадцати сделаны
-            через него самого; статья частично написана сама собой, редакция
-            приводит цифру (<code>sh scripts/fixed-point-share</code>, 2026-12-16)
-            и относится к ней спокойно.
-          </p>
+<h3 id="paper-2-edit">Правка</h3>
+<p class="paper__prose">
+  Правка — морфизм из прочитанной версии в новую; композиция с текущим
+  состоянием определена только при совпадении домена. Чтение, ведущее к
+  правке, возвращает состояние, которое видела модель: tick буфера или
+  короткий токен версии файла (12 символов дайджеста). Правка предъявляет
+  его; устаревший токен отвергается с перечитыванием, а не угадыванием
+  смещений. Диапазоны проверяются до мутации, правки применяются снизу
+  вверх, логическая правка — один шаг undo. Результат правки несёт свою
+  верификацию как отчёт, не как вето: приземлившаяся правка — та, которую
+  сделала модель.
+</p>
 
-          <h2 id="paper-2-refs">Литература</h2>
-          <ol class="paper__refs">
-            <li>Настоящая статья.</li>
-            <li>Yeah, README.md, v0.16.0; AGENTS.md, блок math-coding: 60 активных утверждений.</li>
-            <li>yeah-mobile, CHANGELOG.md, v0.30–v0.41, 2026-12-19 — 2026-12-21.</li>
-            <li>Turing (1939) — оракул; McCarthy (1960) — Лисп.</li>
-            <li>Abelson, Sussman. SICP, §4.1: The Metacircular Evaluator.</li>
-            <li>Anderson, J. P. (1972). Reference Monitor.</li>
-            <li>The Yeah Journal of Unread Documentation, вып. 1: n = 30, открытий README — 0.</li>
-          </ol>
+<h3 id="paper-2-run">Прогон</h3>
+<p class="paper__prose">
+  Прогон — машина состояний под надзирателем: допустимые переходы,
+  однократное урегулирование вызова, ограниченное ожидание, восстановимый
+  конец. Бюджет задан; завершение без эффекта считается провалом, и лента
+  называет, чего прогон не сделал. Конец надзираемого прогона — вызов
+  finish, а не слова модели; nudge ограничен и видим. Вердикты трёхзначны:
+  истина, ложь, неизвестно; каждое утверждение фальсифицируемо, и контроль
+  обязан уметь уронить проверку — проверка, которая падать не умеет,
+  называется комментарием. Повтор брошенного или занятого запроса ограничен
+  своим бюджетом; на телефоне границы считают секунды awake, и разморозка
+  перевзводит их вместо смерти.
+</p>
 
-          <p class="note"><span class="face-comment">;;</span> Адрес для переписки: буфер <code>*scratch*</code>. <a href="..">Back to the journal.</a></p>
-        </div>
+<h3 id="paper-2-placement">Размещения</h3>
+<p class="paper__prose">
+  Размещение меняет владение процессом и того, кто отвечает на вопросы, но
+  не каноническую последовательность событий. Service — основное: выделенный
+  Emacs несёт харнесс, редактор человека достигает живых буферов только
+  через явно одобренный мост emacsclient, оркестраторы говорят ACP или MCP.
+  Attached — общий процесс с человеком, без блокировки правки. Batch — один
+  процесс, одна задача. На Android под одной подписью собраны два рантайма —
+  юникс-утилиты и Emacs 31.1 — и агент внутри; кнопка «Обновить» тянет новый
+  Elisp, не трогая APK, ключ и сессии остаются. Lisp-машиной это не является:
+  образ есть, машины нет.
+</p>
 
+<h3 id="paper-2-delegation">Делегирование и траектория</h3>
+<p class="paper__prose">
+  Делегирование — обоснованная рекурсия: ребёнок бежит в своей сессии, на
+  модели, инструментах и инструкциях пресета, с ограничением глубины (три),
+  времени и бюджета; дерево детей живёт в ленте, и рестарт читает его оттуда.
+  Рекурсия без ограничения — не неподвижная точка, а fork bomb. Траектория —
+  неподвижная точка, где инструмент разработки совпадает с предметом: в
+  нетипизированном λ-исчислении YF = F(YF), в теории категорий — начальная
+  F-алгебра. Система этому свойству не удовлетворяет; измерение отчитывается
+  о расстоянии: 25 из 262 волн сделаны через ядро, 9,5%
+  (<code>sh scripts/fixed-point-share</code>, 2026-12-29). Ядро — 101 модуль
+  Elisp, по одному признаку на файл (<code>ls lib/*.el | wc -l</code>,
+  2026-12-29), под 89 активными утверждениями спецификации
+  (<code>jq '[.claims[] | select(.status=="active")] | length' spec.json</code>,
+  2026-12-29).
+</p>
+
+<h3 id="paper-2-boundary">Граница</h3>
+<p class="paper__prose">
+  Граница — учётная запись, под которой действуют эффекты, не песочница:
+  изоляции на уровне ОС не предоставляется, и regex-белый список не есть
+  полная песочница. Образ платформы между сессиями исчезает; из всех
+  участников проекта память хранит одна лента. Отмена не обещает откат
+  произвольных эффектов и убийство каждого потомка; воспроизведение не
+  обещает безопасности чужой истории; мост проверен против живого сервера,
+  но не против повседневного Emacs человека. Эти пределы названы в том же
+  дыхании, что и утверждения, — не сносками. Unknown is not pass.
+</p>
+
+<h2 id="paper-2-conflict">Конфликт интересов</h2>
+<p class="paper__prose">
+  Объект исследования — автор: определение написано через ядро, о котором
+  оно докладывает. Редакция приводит цифру
+  (<code>sh scripts/fixed-point-share</code>, 2026-12-29: 25/262, 9,5%) и
+  относится к ней спокойно.
+</p>
+
+<h2 id="paper-2-refs">Литература</h2>
+<ol class="paper__refs">
+  <li>Настоящая статья.</li>
+  <li>Yeah, docs/ARCHITECTURE.md: D1–D10, security model, placements, non-goals (нормативная цель).</li>
+  <li>Yeah, README.md, v0.19.0; spec.json: 89 активных утверждений (2026-12-29).</li>
+  <li>yeah-mobile, CHANGELOG.md, v0.60–v0.71, 2026-12-24 — 2026-12-29.</li>
+  <li>Turing (1939) — оракул; McCarthy (1960) — Лисп.</li>
+  <li>Abelson, Sussman. SICP, §4.1: The Metacircular Evaluator.</li>
+  <li>Anderson, J. P. (1972). Computer Security Technology Planning Study — Reference Monitor.</li>
+  <li>Harnad, S. (1990). The Symbol Grounding Problem.</li>
+  <li>Newell, A., Simon, H. A. (1976). Computer Science as Empirical Inquiry: Symbols and Search.</li>
+  <li>Mac Lane, S. (1971). Categories for the Working Mathematician.</li>
+  <li>Lambek, J. (1968). A Fixpoint Theorem for Complete Categories.</li>
+  <li>The Yeah Journal of Unread Documentation, вып. 1 (n = 30) и вып. 3 (n = 76).</li>
+</ol>
+
+<p class="note"><span class="face-comment">;;</span> Адрес для переписки: буфер <code>*scratch*</code>. <a href="..">Back to the journal.</a></p>
         <div class="mode-line mode-line--inactive">
           <span class="mode-line__name">*paper-2*</span>
           <span>All</span>

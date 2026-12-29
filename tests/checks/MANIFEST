@@ -124,6 +124,7 @@ tests/checks/check-the-agent-can-ask-what-its-run-has-cost.el
 tests/checks/check-the-agent-task-cli.el
 tests/checks/check-the-agents-entry-names-the-report-discipline.el
 tests/checks/check-the-answer-of-bash-names-the-job.el
+tests/checks/check-the-auto-approval-settles-its-request.el
 tests/checks/check-the-auto-permission-writes-one-record.el
 tests/checks/check-the-auto-profile-asks-nobody.el
 tests/checks/check-the-bench-runs-on-the-cheap-model.el
@@ -163,6 +164,7 @@ tests/checks/check-the-journal-carries-turn-boundaries.el
 tests/checks/check-the-journal-holds-the-usage-of-a-request-once.el
 tests/checks/check-the-journal-names-the-model-of-a-child.el
 tests/checks/check-the-journal-mode-line-names-its-refusal.el
+tests/checks/check-the-journal-tick-renders-only-what-moved.el
 tests/checks/check-the-layer-diagram-points-at-files-that-exist.el
 tests/checks/check-the-list-of-the-run-is-an-obligation.el
 tests/checks/check-the-live-plan-is-readable-in-one-read.el
@@ -190,6 +192,7 @@ tests/checks/check-the-nudge-names-a-tool-that-cannot-change-the-world.el
 tests/checks/check-the-one-turn-diagram-shows-the-turn-of-the-agent.el
 tests/checks/check-the-orchestrator-is-not-shown-the-nudge.sh
 tests/checks/check-the-orchestrator-sees-the-usage-of-the-turn.el
+tests/checks/check-the-phone-profile-answers.sh
 tests/checks/check-the-pictures-are-readable-in-the-column.el
 tests/checks/check-the-plugin-asks-nobody.sh
 tests/checks/check-the-plugin-contracts-page.el

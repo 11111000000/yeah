@@ -1,0 +1,23 @@
+{
+  "id": "i281",
+  "allocated_by": "wave-next",
+  "title": "the icon gate asks char-displayable-p with a character, reviving every icon",
+  "intent": "The phone walk of 2026-12-29 (v0.70, icons=auto, member=t, ready=t, codicon=t) still answered icon=nil: the readiness gate passed but `yeah-faces--icon' returned nil.  The cause is the final displayability gate calling `(char-displayable-p glyph)' with the glyph STRING; the real function signals wrong-type-argument on a string and the surrounding condition-case swallows it to nil, so every icon on every display and under every `yeah-icons' policy was silently dead.  The unit suite never caught it because its mock char-displayable-p accepted any argument.  The wave asks the function about `(string-to-char glyph)' and adds a control whose mock behaves like the real function (signals on a non-character), so the string-call defect reddens the test.  This is the true root of 'icons off by default'; the Android auto refusal layered on top was a second, separate gate.",
+  "touches": [
+    "lib/yeah-faces.el",
+    "tests/unit/test-yeah-faces.el",
+    "waves/wave-i281.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-faces.el",
+    "emacs -Q --batch -L lib -l tests/check-icon-registry.el",
+    "./scripts/dev parens",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: on Android char-displayable-p lies (answers t for boxes), so asking it with a char re-introduces the tofu risk the auto gate was written to avoid.  The answer: auto on Android is already gated by the bundled family being present by name (i274/i277) before this final check runs, so the char question is only reached on a phone that really carries the decoration font; on a fontless build the earlier gate keeps the text.  The second objection: a mock that signals on non-characters is stricter than Emacs and may reject legitimate calls.  The answer: it mirrors the real function's measured behaviour (string->wrong-type-argument, char->displayable, verified in batch on 2026-12-29), which is exactly the contract the gate must respect.",
+  "refuted_by": "yeah-faces-label of an iconed kind answering text-only under `always' on a multi-font display whose char-displayable-p behaves like the real function, or the final gate passing a string to char-displayable-p",
+  "note": "Measurements (2026-12-29, tree of this wave): batch probe string->(ERR wrong-type-argument), char->unicode, private-use char->unicode.  Unit file 36 of 36 with the new faithful-mock case; reverting the char call reddens the suite (exit 1).  Canary registry sound (34 entries / 540 codicons), parens 101, byte-compile clean.  Phone diagnostic that exposed it: icons=auto android=t member=t ready=t codicon=t icon=nil.",
+  "made_by": "codex"
+}

@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
+<title>Пять дней порта: журнал телефона как техническое задание (n = 76) — The Yeah Journal of Unread Documentation</title>
+<meta name="description" content="Five days of the Android port read from the diffs, for the person holding the phone: eleven builds v0.60–v0.71, one phone’s 76-line *Messages* journal as the spec, each fix named by its diff — the void function that switched the mode off on a name, the window-list slot that rang the vibrator, the clamp the docstring forbids — and the benchmark that prices a task. Unknown is not pass.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#d9d9d9">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://11111000000.github.io/yeah/journal/paper-3/">
+<meta property="og:title" content="Пять дней порта: журнал телефона как техническое задание (n = 76) — The Yeah Journal of Unread Documentation">
+<meta property="og:description" content="Five days of the Android port read from the diffs, for the person holding the phone: eleven builds v0.60–v0.71, one phone’s 76-line *Messages* journal as the spec, each fix named by its diff — the void function that switched the mode off on a name, the window-list slot that rang the vibrator, the clamp the docstring forbids — and the benchmark that prices a task. Unknown is not pass.">
+<meta property="og:image" content="https://11111000000.github.io/yeah/assets/og.png?v=3">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Yeah Journal of Unread Documentation: the social card of the site, a GNU Emacs frame with the name Yeah, Emacs Agent Harness.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Пять дней порта: журнал телефона как ТЗ (n = 76) — The Yeah Journal">
+<meta name="twitter:description" content="Eleven builds, 76 log lines as the spec, what got better for the user, the price of a task. Unknown is not pass.">
+
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../styles.css">
+
+<script>
+  (function () {
+    try {
+      if (window.localStorage.getItem("yeah-theme") === "dark") {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    } catch (error) { /* private mode: the default theme stands */ }
+  })();
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<div class="frame" id="frame">
+
+  <!-- ============================ 1. MENU BAR ============================ -->
+  <header class="menu-bar">
+    <div class="menu-bar__inner">
+      <a class="wordmark" href="../../" aria-label="Yeah — back to the site">
+        <span class="wordmark__paren" aria-hidden="true">(</span>
+        <span class="wordmark__mark" aria-hidden="true"></span>
+        <span class="wordmark__name">Yeah</span>
+        <span class="wordmark__paren" aria-hidden="true">)</span>
+      </a>
+
+      <nav class="menus" aria-label="Main menu">
+        <details class="menu" data-menu="file">
+          <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">F</span>ile</summary>
+          <ul class="menu__list" role="menu" aria-label="File">
+            <li role="none"><a role="menuitem" href="../../">Open Site…</a></li>
+            <li role="none"><a role="menuitem" href="../../how-it-works/">Open How it Works…</a></li>
+            <li role="none"><a role="menuitem" href="../../why-emacs/">Open Why Emacs…</a></li>
+            <li role="none"><a role="menuitem" href="../../install/">Open Install…</a></li>
+            <li role="none"><a role="menuitem" href="../../reference/">Open Reference…</a></li>
+            <li role="none"><a role="menuitem" href="../../mobile/">Open Yeah Mobile…</a></li>
+            <li role="none"><a role="menuitem" href="../../evidence/">Open Evidence…</a></li>
+            <li role="none"><a role="menuitem" href="../../comparisons/">Open Comparison…</a></li>
+            <li role="none"><a role="menuitem" href="../../benchmark/">Open Benchmark…</a></li>
+            <li role="none"><a role="menuitem" href="../">Open Journal…</a></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/README.md" rel="noopener">Open File (README)</a></li>
+            <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah" rel="noopener">Open Directory (repository)</a></li>
+          </ul>
+        </details>
+
+        <details class="menu" data-menu="edit">
+          <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">E</span>dit</summary>
+          <ul class="menu__list" role="menu" aria-label="Edit">
+            <li role="none"><button type="button" role="menuitem" disabled>Read only</button></li>
+          </ul>
+        </details>
+
+        <details class="menu" data-menu="options">
+          <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">O</span>ptions</summary>
+          <ul class="menu__list" role="menu" aria-label="Options">
+            <li role="none"><button type="button" role="menuitem" data-action="theme-light">Theme: Emacs Default</button></li>
+            <li role="none"><button type="button" role="menuitem" data-action="theme-dark">Theme: Modus Vivendi</button></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><button type="button" role="menuitem" data-action="isearch">Incremental Search…</button></li>
+            <li role="none"><button type="button" role="menuitem" data-action="zoom-in">Zoom In</button></li>
+            <li role="none"><button type="button" role="menuitem" data-action="zoom-out">Zoom Out</button></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><button type="button" role="menuitem" data-action="toggle-chrome">Toggle Frame Chrome</button></li>
+          </ul>
+        </details>
+
+        <details class="menu" data-menu="buffers">
+          <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">B</span>uffers</summary>
+          <ul class="menu__list" role="menu" aria-label="Buffers">
+            <li role="none"><a role="menuitem" href="../../">*scratch*</a></li>
+            <li role="none"><a role="menuitem" href="../../how-it-works/">*how*</a></li>
+            <li role="none"><a role="menuitem" href="../../why-emacs/">*emacs*</a></li>
+            <li role="none"><a role="menuitem" href="../../install/">*install*</a></li>
+            <li role="none"><a role="menuitem" href="../../reference/">*reference*</a></li>
+            <li role="none"><a role="menuitem" href="../../mobile/">*mobile*</a></li>
+            <li role="none"><a role="menuitem" href="../../evidence/">*evidence*</a></li>
+            <li role="none"><a role="menuitem" href="../../comparisons/">*compare*</a></li>
+            <li role="none"><a role="menuitem" href="../../benchmark/">*benchmark*</a></li>
+            <li role="none"><a role="menuitem" href="../">*journal*</a></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><a role="menuitem" href="#paper-3">*paper-3*</a></li>
+            <li role="separator" class="menu__sep"></li>
+            <li role="none"><button type="button" role="menuitem" data-action="next-buffer">Next Buffer</button></li>
+            <li role="none"><button type="button" role="menuitem" data-action="previous-buffer">Previous Buffer</button></li>
+            <li role="none"><button type="button" role="menuitem" data-action="switch-to-buffer">Select Named Buffer…</button></li>
+          </ul>
+        
+        </details>
+
+        <details class="menu" data-menu="help">
+          <summary class="menu__title" aria-haspopup="true"><span class="mnemonic">H</span>elp</summary>
+          <ul class="menu__list" role="menu" aria-label="Help">
+            <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/docs/SITE-STYLE.md" rel="noopener">C-h style</a></li>
+            <li role="none"><a role="menuitem" href="https://github.com/11111000000/yeah/blob/main/docs/SITE-DESIGN.md" rel="noopener">C-h design</a></li>
+          </ul>
+        </details>
+      </nav>
+
+      <div class="menu-bar__right">
+        <button type="button" class="theme-button" data-action="toggle-theme" aria-label="Change theme">
+          <span class="theme-button__swatch" aria-hidden="true"></span>
+          <span class="theme-button__label" data-theme-label>Emacs default</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================ 2. TAB BAR ============================ -->
+  <!-- The tab bar: the pages of the site.  The tab line below: the
+       buffers the window of this page displays. -->
+    <div class="tab-bar" role="tablist" aria-label="Pages of the site">
+    <div class="tab-bar__tabs">
+      <a class="tab tab--site" role="tab" href="../../" data-buffer="*scratch*" aria-selected="false"><span class="tab__name">*scratch*</span></a>
+      <a class="tab tab--site" role="tab" href="../../how-it-works/" data-buffer="*how*" aria-selected="false"><span class="tab__name">*how*</span></a>
+      <a class="tab tab--site" role="tab" href="../../why-emacs/" data-buffer="*emacs*" aria-selected="false"><span class="tab__name">*emacs*</span></a>
+      <a class="tab tab--site" role="tab" href="../../install/" data-buffer="*install*" aria-selected="false"><span class="tab__name">*install*</span></a>
+      <a class="tab tab--site" role="tab" href="../../reference/" data-buffer="*reference*" aria-selected="false"><span class="tab__name">*reference*</span></a>
+      <a class="tab tab--site" role="tab" href="../../mobile/" data-buffer="*mobile*" aria-selected="false"><span class="tab__name">*mobile*</span></a>
+      <a class="tab tab--site" role="tab" href="../../evidence/" data-buffer="*evidence*" aria-selected="false"><span class="tab__name">*evidence*</span></a>
+      <a class="tab tab--site" role="tab" href="../../comparisons/" data-buffer="*compare*" aria-selected="false"><span class="tab__name">*compare*</span></a>
+      <a class="tab tab--site" role="tab" href="../../benchmark/" data-buffer="*benchmark*" aria-selected="false"><span class="tab__name">*benchmark*</span></a>
+      <a class="tab tab--site" role="tab" href="../" data-buffer="*journal*" aria-selected="true"><span class="tab__name">*journal*</span></a>
+      <button type="button" class="tab tab--new" data-action="new-buffer" title="Switch to buffer" aria-label="Switch to buffer">+</button>
+    </div>
+  </div>
+
+  <div class="tab-line" role="tablist" aria-label="Windows of this page">
+    <div class="tab-line__tabs"><a class="tab" role="tab" href=".." aria-selected="false"><span class="tab__name">← журнал</span></a></div>
+  </div>
+
+  <!-- ============================ 3. HEADER LINE ============================ -->
+  <div class="header-line">
+    <div class="frame-width header-line__inner">
+      <span class="header-line__left">
+        <span class="header-line__item">The Yeah Journal of Unread Documentation</span>
+        <span class="header-line__sep" aria-hidden="true">·</span>
+        <span class="header-line__item">Vol. 0</span>
+      </span>
+      <span class="header-line__right">
+        <span class="header-line__item">Выпуск 3 · n = 76</span>
+      </span>
+    </div>
+  </div>
+
+  <!-- ============================ 4. THE BUFFER ============================ -->
+  <main id="main" class="buffer">
+    <div class="fringe" aria-hidden="true"></div>
+
+    <div class="buffer__content">
+            <span id="top" class="anchor"></span>
+
+<!-- ---------- paper 3 ---------- -->
+      <section class="window window--fundamental" id="paper-3" data-mode="Fundamental" data-buffer="*paper-3*" data-tabline="sections" data-tabline-root=".." data-tabline-root-name="← журнал" aria-labelledby="paper-3-title">
+        <div class="window__body">
+          <p class="comment">;; Вестник непрочитанной документации, том 0, выпуск 19.0.</p>
+<h2 id="paper-3-title" class="headline">Пять дней порта: журнал телефона как техническое задание, одиннадцать сборок как ответ (n&nbsp;=&nbsp;76)</h2>
+
+<p class="paper__meta">
+  <strong>Авторы:</strong> Yeah, Emacs Agent Harness¹; владелец телефона²<br>
+  ¹ объект исследования; см. «Конфликт интересов»<br>
+  ² поставщик журнала <code>*Messages*</code>; он же рецензент<br>
+  <strong>Получена:</strong> 29 декабря 2026 года. Принятие неизвестно; неизвестное
+  у журнала и у шлюза слияния успехом не считается.<br>
+  <strong>DOI:</strong> 10.0000/журнал-как-тз
+</p>
+
+<div class="paper__abstract">
+  <h2>Abstract</h2>
+  <p>
+    Five days of field work on the Android port of an Emacs Lisp agent
+    harness (24–29 December 2026), told from the side of the person who
+    holds the phone. Eleven signed builds, v0.60 through v0.71 with v0.63
+    skipped, answer one phone's <code>*Messages*</code> journal of 76 lines
+    (sha256 <code>c06d57ee…</code>) read line by line as the specification:
+    every complaint is traced to the code that echoes it and to the wave
+    that repairs it. For the user the screen now names its refusals instead
+    of falling silent, the finger's scroll and drag are heard, Cyrillic
+    starts warm, permissions are visible and revocable, a sleeping phone no
+    longer kills a waiting turn, ssh and git work over the network, and the
+    endless buzz of the sidebar is dead. The kernel inside passes the
+    standing benchmark: 81 of 81 tasks across three runs against pi on the
+    same model, at 6&nbsp;493 tokens per task against 17&nbsp;643, with no
+    parity verdict claimed — the set sits at its ceiling. The journal-lag
+    hypothesis is falsified by measurement (0.092–0.095&nbsp;s for 200 moves
+    over 50&nbsp;000 lines, 2026-12-29). One component no self-repair
+    reached: the signing key, destroyed by a <code>git pull</code> in a
+    sibling checkout. A participation protocol closes the paper: what to run
+    when the app does not install, does not start, or starts and does not
+    work. Unknown is not pass.
+  </p>
+</div>
+
+<h2 id="paper-3-annotation">Аннотация</h2>
+<p class="paper__prose">
+  За пять дней порт Yeah на Android прошёл одиннадцать сборок — от v0.60 до
+  v0.71; номер v0.63 пропущен и не выдуман. Материал — 76 строк буфера
+  <code>*Messages*</code> одного телефона: каждая строка отнесена к коду,
+  который её пишет, и к правке, которая её чинит. Статья рассказывает, что из
+  этого стало лучше для человека с телефоном: экран говорит правду, палец
+  слышат, кириллица набирается с первого нажатия, разрешения видно и можно
+  забрать, сон телефона больше не убивает задачу, сеть работает, назойливая
+  вибрация умерла. Цена задачи измерена бенчмарком, а не обещана. Ключ подписи
+  уничтожен <code>git pull</code>'ом — единственное, что порт не починил сам;
+  что делать человеку, написано в протоколе участия.
+</p>
+
+<h3 id="paper-3-context">Контекст</h3>
+<p class="paper__prose">
+  Yeah Mobile — приложение для Android, в котором живёт агент: программа
+  читает файлы, правит код, запускает команды и спрашивает разрешение там,
+  где правила его требуют. Внутри приложения — настоящий Emacs, под ним —
+  юникс-утилиты; полное определение дано в выпуске 2 и здесь не повторяется.
+  Существенно одно: агент и человек работают в одной среде, и среда умеет
+  рассказывать о себе — буфер <code>*Messages*</code> пишет всё, что
+  происходит. Рефлексивность, которой пользуется самопочинка, принадлежит
+  субстрату — Emacs, где функция переопределяется на ходу, — а правит себя порт через
+  репозиторий и сборки, не через живой образ (вып. 2, исправленное определение).
+</p>
+<p class="paper__prose">
+  Обычный путь разработки: пользователь жалуется, жалоба становится issue,
+  issue — правкой. Мы проверили более короткий путь: журнал самой установки
+  как спецификация. <strong>Гипотеза:</strong> 76 строк <code>*Messages*</code>
+  одной установки достаточны, чтобы назвать дефекты следующего выпуска и
+  проверить починку. Метод — построчная классификация; контроль — проверка,
+  которая обязана падать на сломанном коде. Отрицательные результаты
+  записываются наравне с положительными: гипотеза о тормозящем счётчике строк
+  отвергнута измерением (§«Материалы и методы»).
+</p>
+<p class="paper__prose">
+  Окно наблюдения — с 24 по 29 декабря 2026 года. За окно собрано одиннадцать
+  подписанных APK (таблица 1); номер v0.63 в журнале сборок отсутствует —
+  пропуск в нумерации есть данные, а не ошибка редакции. На телефоне стоит
+  Emacs 31.1 (<code>build/emacs/configure.ac</code>), на хосте редакции — 30.2;
+  где версия важна, статья это называет. Объём работ за окно: 53 новых файла
+  волн (<code>git log --since=2026-12-24 --diff-filter=A --name-only -- waves/</code>,
+  2026-12-29), 89 активных утверждений спецификации
+  (<code>jq '[.claims[] | select(.status=="active")] | length' spec.json</code>,
+  2026-12-29), 101 модуль Elisp (<code>ls lib/*.el | wc -l</code>, 2026-12-29).
+</p>
+
+<p class="paper__prose"><strong>Таблица 1.</strong> Журнал сборок окна: что получил человек. Даты и формулировки — CHANGELOG yeah-mobile, v0.60–v0.71.</p>
+<div class="ref-table-wrap">
+<table class="ref-table">
+  <caption class="visually-hidden">Журнал сборок окна 24–29 декабря 2026 года</caption>
+  <thead><tr><th scope="col">Сборка</th><th scope="col">Дата</th><th scope="col">Что получил человек</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">v0.60</th><td>24.12</td><td>Строка состояния оделась: индикатор, время, модель, токены; диффы раскрашены</td></tr>
+    <tr><th scope="row">v0.61</th><td>24.12</td><td>Кнопки стали кнопками; вопрос разрешения — в отдельном окне, ответы по одному в строке</td></tr>
+    <tr><th scope="row">v0.62</th><td>26.12</td><td>Сеть: ssh, scp, curl, git clone по https; разрешения видно и можно забрать</td></tr>
+    <tr><th scope="row">v0.64</th><td>26.12</td><td>Правда об остановленном прогоне; типографика; стрелки у края экрана; бренд на первом экране</td></tr>
+    <tr><th scope="row">v0.65</th><td>26.12</td><td>Телефон снова запускается: лишняя скобка в init убрана, сборка читает свой init</td></tr>
+    <tr><th scope="row">v0.66</th><td>26.12</td><td>Поверхности сессий читаются как в ядре; <code>w</code> копирует секцию</td></tr>
+    <tr><th scope="row">v0.67</th><td>27.12</td><td>Строка состояния называет отказ словами, а не пустотой</td></tr>
+    <tr><th scope="row">v0.68</th><td>27.12</td><td>Сон телефона больше не убивает запрос; первые агенты delegate; stall называет тишину</td></tr>
+    <tr><th scope="row">v0.69</th><td>28.12</td><td>Send — кнопка в поле ввода; закрытие окон честно; доктор с кнопкой обновления</td></tr>
+    <tr><th scope="row">v0.70</th><td>29.12</td><td>Стрелки скролла работают; drag и fling не падают; C-\ тёплый; иконки по умолчанию; ключ сменён</td></tr>
+    <tr><th scope="row">v0.71</th><td>29.12</td><td>Вибрация-будильник умер; «+ Новая»; Логи, Назад/Вперёд; fling без аллокаций; релиз 2026-12-29T09:25Z</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3 id="paper-3-methods">Материалы и методы</h3>
+<p class="paper__prose">
+  Материал: <code>phone-messages-2026-12-28.log</code>, 76 строк, sha256
+  <code>c06d57eeb20582f4d2981ac03f3c1648e747e0f347f2e01505b9b3629bfc225a</code>,
+  установка v0.69 (дерево <code>c226f015</code>). Метод: построчная
+  классификация (<code>docs/PHONE-LOG-ANALYSIS-2026-12-28.md</code>) — каждая
+  строка к файлу и строке кода, который её эхоит, и к волне, которая её чинит.
+  Девять классов: шум запуска и загрузки; эхо движения и правки; события
+  сессий и мастера; клавиши без дороги (10 строк); три дефекта touch-дороги;
+  метод ввода; правка payload на телефоне; дорога разрешений; тап сайдбара.
+  Самая частая строка журнала — «Beginning of buffer»: 80 эхо в 11 строках.
+  Телефон сообщал о границе буфера чаще, чем о чём-либо ещё; граница, как и
+  положено границе, оказалась самой многословной частью системы.
+</p>
+
+<figure class="diagram">
+  <a class="diagram__open" href="../../assets/diagrams/journal-loop-light.svg" title="Открыть картинку в полный размер"><img class="diagram__img diagram__img--light" src="../../assets/diagrams/journal-loop-light.svg"
+       alt="Цикл жалобы: телефон эхоит буфер Messages в 76 строк; редакция читает журнал построчно и относит каждую строку к коду; дефект становится волной — правка плюс контроль, который обязан уронить проверку на сломанном коде; сборка подписывает APK и проходит install gate; телефон ставит обновление и эхоит новый журнал."></a>
+  <a class="diagram__open" href="../../assets/diagrams/journal-loop-dark.svg" title="Открыть картинку в полный размер"><img class="diagram__img diagram__img--dark" src="../../assets/diagrams/journal-loop-dark.svg"
+       alt="Цикл жалобы: телефон эхоит буфер Messages в 76 строк; редакция читает журнал построчно и относит каждую строку к коду; дефект становится волной — правка плюс контроль, который обязан уронить проверку на сломанном коде; сборка подписывает APK и проходит install gate; телефон ставит обновление и эхоит новый журнал."></a>
+  <figcaption>Рисунок 1. Цикл жалобы — метод порта: журнал телефона становится техническим заданием, волна чинит дефект, сборка доставляет починку, телефон эхоит новый журнал. Картинка не показывает дорогу владельца (клавиши без привязки ждут его решения, а не волну) и не показывает ключ подписи — единственный узел, которого самопочинка не достигла.</figcaption>
+</figure>
+
+<p class="paper__prose">
+  Каждая правка едет волной с контролем: контроль ломает предмет и обязан
+  уронить проверку настоящим утверждением, а не падением Emacs. Проверка,
+  которая падать не умеет, называется комментарием. Отрицательный результат
+  тоже записан. Контроль гипотезы лага: пакетный Emacs, буфер в 50&nbsp;000
+  строк, 200 перемещений точки чтения, после каждого — счётчик строк ниже
+  точки, который спрашивает mode-line:
+</p>
+<pre class="code"><code>emacs -Q --batch -L lib -l yeah-journal --eval '(with-temp-buffer (dotimes (i 50000) (insert "x\n")) (goto-char (point-min)) (let ((t0 (float-time))) (dotimes (i 200) (forward-line 200) (yeah-journal--below-count)) (message "%.3f s" (- (float-time) t0))))'</code></pre>
+<p class="paper__prose">
+  Два прогона 2026-12-29 на master <code>8677e98</code>: 0,095&nbsp;с и
+  0,092&nbsp;с. Гипотеза «счётчик строк ниже точки тормозит журнал»
+  отвергается: сотые доли секунды на 200 перемещений не являются лагом. Лаг,
+  если он есть, живёт не здесь; отрицательный результат внесён в протокол
+  наравне с положительными.
+</p>
+<p class="paper__prose">
+  Второй прибор — бенчмарк (<code>bench/README.md</code>): постоянный набор
+  <code>parity-set-v4</code> из 27 задач, которые человек действительно просит
+  агента сделать — прочитать файл и ответить числом, починить тест,
+  переименовать функцию во всех файлах, остановить дерево процессов, ответить
+  на русский вопрос по-русски. Судья один — <code>check.sh</code> задачи;
+  runner (<code>./scripts/dev bench --run</code>) даёт одни и те же задачи Yeah
+  и конкуренту на одной модели и одном аккаунте и записывает, что случилось.
+  Результаты — §«Цена задачи».
+</p>
+
+<h3 id="paper-3-user">Результаты: что стало лучше для человека</h3>
+<p class="paper__prose">
+  Наблюдения сгруппированы не по дефектам, а по тому, что человек делает с
+  телефоном. Каждая тема называет, что было, что стало и в какой сборке;
+  цитаты журнала дословны, опечатки — данные.
+</p>
+
+<p class="paper__prose">
+  <strong>Экран говорит правду.</strong> Строка состояния могла замолчать:
+  ошибка внутри пульса стояла пустой строкой, и молчание читалось как
+  поломка (отчёт 2026-12-27 со скриншотом). v0.67 и v0.68 пишут отказ словами
+  в самой строке, а полную причину несут в messages: телефон либо показывает
+  пульс, либо говорит, что его сломало. v0.64 доводит правду до остановленного
+  прогона: вопрос, оставленный Stop'ом, отменой или смертью приложения, больше
+  не держит журнал в <code>awaiting-approval</code> навсегда — ядро гасит
+  каждый неотвеченный вопрос на слове, которое заканчивает прогон.
+</p>
+
+<p class="paper__prose">
+  <strong>Палец слышат.</strong> Журнал эхоил:
+</p>
+<blockquote class="paper__quote">
+  <p>«yeah-scroll: child frames are not available: "Symbol’s function
+  definition is void: set-frame-buffer" -- the hints stay off»</p>
+  <footer>— *Messages*, v0.69, 2026-12-28; два эха</footer>
+</blockquote>
+<p class="paper__prose">
+  Функции <code>set-frame-buffer</code> в Emacs нет и не было. Дифф v0.70
+  показывает механизм: ошибка void-function ехала верхом на сообщении
+  child-frame, и режим выключал себя на имени, а не на отказе — порт звал
+  призрака и принимал его молчание за невозможность. Теперь стрелка едет
+  настоящей функцией — <code>set-window-buffer</code> на корневом окне фрейма, —
+  а сообщение об отказе принадлежит одному <code>make-frame</code> и больше никому. Drag, который кончается там,
+  где экрана уже нет, читается как ушедший (волна i275): журнал
+  перерисовывается между нажатием и отпусканием, и устаревшая точка
+  отпускания заставляет <code>get-char-property</code> сигналить args-out-of-range
+  внутри охраняемого drag. Fling длиннее окна листает окно, а не падает:
+  docstring <code>pixel-scroll-precision-scroll-up-page</code> прямо говорит, что
+  при DELTA больше высоты окна функция не работает, — кламп хранит знак,
+  прижимает страницу к высоте окна и советует обеим командам страницы,
+  идемпотентно. Палец быстрее окна — не ошибка
+  пользователя, а непокрытый случай; покрыт. v0.71 доводит дело до горячего
+  пути (дифф на 135 строк и 37-строчная проверка): вердикт журнала кэшируется
+  парой (буфер . major-mode) — событие читает его за два <code>eq</code>; один
+  таймер скользит вместо отмены и перестройки; а dismiss бежит, только пока
+  стрелки действительно стоят — фрейм, которого палец не коснулся, порт не
+  компонует. Проверка 2026-12-29 поймала одноключевой кэш устаревшим: кэш без
+  второго ключа живёт ровно до смены режима.
+</p>
+
+<p class="paper__prose">
+  <strong>Кириллица с первого нажатия.</strong> «toggle-input-method:
+  Recursive use of ‘toggle-input-method’»: механизм прочитан на портовом
+  лиспе — <code>toggle-input-method</code> ставит себе страж, а когда ни один
+  default не называет раскладку, читает ввод внутри собственной динамической
+  протяжённости (<code>read-input-method-name</code> с
+  <code>enable-recursive-minibuffers</code> в t); второй нажим C-\, пока
+  prompt ждёт — авто-повтор клавиатуры телефона, — зовёт toggle рекурсивно,
+  и первые кириллические буквы умирают неопределёнными. v0.70 предзагружает
+  раскладку: default называет её сам, prompt не открывается, C-\
+  переворачивает тёплой. Буква, набранная в окне разрешения, отвечала
+  «byte-code: Buffer is read-only…»; теперь отвечает словами.
+</p>
+
+<p class="paper__prose">
+  <strong>Разрешения видно, и их можно забрать.</strong> Пока ждёт
+  подтверждение, кнопка «Разрешение» стоит первой на каждом экране и носит
+  счёт («Разрешение ·2»); тап открывает старейший вопрос (v0.58–v0.62).
+  v0.61 выносит вопрос в отдельное окно — журнал и ввод остаются там, где
+  человек их оставил, — и даёт каждому ответу свою строку: ряд ответов был
+  рядом промахов. Реестр постоянных грантов показывает каждое правило и
+  забирает его тапом; грант ключуется по вещи, на которую действует действие,
+  а не по тексту команды — потому телефон и спрашивал снова.
+</p>
+
+<p class="paper__prose">
+  <strong>Телефон спит — задача ждёт.</strong> Запрос модели ждал настенных
+  часов и умирал «did not answer within 360 seconds», когда телефон засыпал в
+  кармане: таймер, взведённый по календарю, стрелял в момент оттаивания и
+  убивал запрос, чей ответ уже лежал в трубе. Волна i271 (v0.68) вводит
+  awake-часы: структура считает секунды awake и frozen, тик отмечает, что
+  главный поток бежал, а разморозка — таймер, стрельнувший при неистраченном
+  awake-времени, — перевзводит границу вместо смерти. Запись stall называет,
+  чем была тишина: секунды сборщика мусора, awake, asleep.
+</p>
+
+<p class="paper__prose">
+  <strong>Сеть работает.</strong> v0.62 собирает для телефона ssh, scp и
+  ssh-keygen — дотоле это были x86-64 бинарники, которые телефон не мог
+  запустить; curl несёт свой libcurl с CA-бандлом, git возит https-remote, и
+  <code>git clone</code> по https работает на телефоне. Исходники едут клоном:
+  <code>git pull</code> в <code>files/src/yeah-mobile</code> плюс перезапуск
+  обновляет агента. Честная граница названа сразу: SSHFP-записи на телефоне
+  не проверяются — lookup за ними сидит на внутренностях резолвера, которых
+  bionic не отдаёт.
+</p>
+
+<p class="paper__prose">
+  <strong>Читать приятно.</strong> v0.64 приносит типографику ядра: проза
+  читается в Fira pitch с заголовками, цитатами и кодом, строки дышат. v0.60
+  красит диффы — добавленное зелёным, удалённое красным, hunks приглушены.
+  v0.70–v0.71 включают иконки по умолчанию: политика auto спрашивает,
+  зарегистрирован ли bundled Symbols Nerd Font, а не отказывает до того, как
+  шрифт доехал до APK; реестр — одна точка правды, ни один UI-файл не пишет
+  имя глифа руками, аудит сверяет каждую запись с codicon-таблицей, которую
+  APK несёт. Настоящий корень «иконок нет» оказался глубже (волна i281):
+  шлюз годности спрашивал <code>char-displayable-p</code> о строке, та
+  сигналила wrong-type-argument, и condition-case глотал её в nil — каждая
+  иконка на каждом дисплее была молча мертва. Теперь шлюз спрашивает о
+  символе, а контроль мокает функцию так, что строковый вызов краснит тест.
+</p>
+
+<p class="paper__prose">
+  <strong>Сессии и навигация.</strong> v0.69 делает Send настоящей кнопкой в
+  поле ввода и убирает фальшивые закрытия: кнопка закрытия есть только там,
+  где окно можно закрыть. v0.70 приводит список сессий к правде: маркер
+  сайдбара двигается сразу, прочитанная сессия несёт свою почву, подсветка
+  стоит ровно под пальцем. v0.71 ставит «+ Новая» первым глаголом списка,
+  закрывает крестом каждого тачскрина, несёт «Логи» (Сообщения, Ошибки,
+  Предупреждения) и «Назад»/«Вперёд» по истории окон. И убивает вибрацию:
+  третьим аргументом <code>window-list</code> ждёт окно, а следователь
+  передавал ему фрейм — ошибка на каждом idle-тике; повторяющийся таймер
+  сигналит в колокол, на телефоне колокол — вибратор, и он звонил на каждом
+  тике, пока приложение не остановили принудительно. Дифф выкидывает третий
+  аргумент и добавляет стражу: любая ошибка разоружает следователя вместо
+  звона. Телефон сообщал о себе чаще, чем о задачах; это исправлено.
+</p>
+
+<h3 id="paper-3-bench">Результаты: цена задачи</h3>
+<p class="paper__prose">
+  Агент внутри телефона — то же ядро, которое решает эти задачи; цена задачи
+  измерена, а не обещана. Три независимых полных прогона 2026-12-25, 27 задач
+  <code>parity-set-v4</code>, glm-5.3-flash первого аккаунта Z.ai на обеих
+  сторонах (Yeah — OpenAI-совместимый endpoint, pi — anthropic-messages того
+  же хоста и ключа). Судья — <code>check.sh</code> задачи
+  (<code>./scripts/dev bench --run</code>; агрегат — python по трём файлам
+  результатов, команда в заметке волны i249; таблица 2 —
+  <code>docs/LIVE-EVIDENCE.md</code>, §«The first comparison on parity-set-v4»).
+</p>
+
+<p class="paper__prose"><strong>Таблица 2.</strong> Три прогона Yeah против pi, 2026-12-25. Время — медиана на задачу; токены — вход/выход за прогон.</p>
+<div class="ref-table-wrap">
+<table class="ref-table">
+  <caption class="visually-hidden">Три прогона сравнения Yeah и pi на parity-set-v4</caption>
+  <thead><tr><th scope="col">Прогон (UTC)</th><th scope="col">Yeah</th><th scope="col">pi</th><th scope="col">Медиана, Yeah / pi</th><th scope="col">Токены Yeah</th><th scope="col">Токены pi</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">14:34–14:53</th><td>27 из 27</td><td>27 из 27</td><td>16,0 / 12,9 с</td><td>195&nbsp;712 / 37&nbsp;728</td><td>442&nbsp;437 / 16&nbsp;596</td></tr>
+    <tr><th scope="row">14:54–15:10</th><td>27 из 27</td><td>27 из 27</td><td>15,7 / 12,1 с</td><td>113&nbsp;426 / 25&nbsp;038</td><td>478&nbsp;483 / 20&nbsp;628</td></tr>
+    <tr><th scope="row">15:11–15:28</th><td>27 из 27</td><td>27 из 27</td><td>16,9 / 11,0 с</td><td>117&nbsp;165 / 36&nbsp;842</td><td>455&nbsp;511 / 15&nbsp;398</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p class="paper__prose">
+  Агрегат по трём прогонам: Yeah прошёл <strong>81 из 81</strong>, pi —
+  <strong>81 из 81</strong>; ни одна задача не потеряна ни одной стороной.
+  Медиана настенных часов на пройденную задачу — 16,0&nbsp;с у Yeah против
+  11,7&nbsp;с у pi (отношение 1,37, ниже порога 2 правила cost-flag). Полная
+  цена задачи — <strong>6&nbsp;493 токена у Yeah против 17&nbsp;643 у pi</strong>;
+  вызовов инструмента 7,1 против 4,7 на задачу. Доля результатов инструментов,
+  дошедших до модели, измерена впервые: медиана 1,00, минимум 0,04 (задача,
+  которая захлёбывает вывод). По-человечески: обе среды решают всё; Yeah тратит
+  меньше токенов на задачу, pi отвечает быстрее.
+</p>
+<p class="paper__prose">
+  Границы названы в том же дыхании. <strong>Потолок:</strong> обе стороны
+  прошли каждую задачу каждого прогона — набор не различает харнессы на этой
+  модели; вердикт паритета не заявлен (пороги объявлены для parity-set-v3 и
+  не обновлены для постоянного набора, решение владельца открыто).
+  <strong>Диалект и модель:</strong> вердикт о glm-5.3-flash первого аккаунта
+  и не переносится на другую модель. Цена — отдельный вердикт: цена никогда
+  не есть провал паритета.
+</p>
+<p class="paper__prose">
+  Релизное чтение того же набора: прогон <code>20261226T054957Z</code>,
+  2026-12-26 05:49–05:59 UTC, ядро v0.18.0 (<code>ab310aec</code>) — 27 из 27,
+  медиана 14,8&nbsp;с, 393&nbsp;004 токена входа и 37&nbsp;405 выхода
+  (<code>site/benchmark/data/index.json</code>, экспорт
+  <code>./scripts/dev bench --export</code>). Графики по категориям и журналы
+  каждой задачи — на <a href="../../benchmark/">странице бенчмарка</a>.
+</p>
+
+<h3 id="paper-3-key">Ключ</h3>
+<p class="paper__prose">
+  28 декабря <code>git pull</code> в соседнем checkout положил отслеживаемый
+  git'ом symlink <code>keystore</code> поверх настоящего каталога с ключом;
+  копий не осталось. v0.70 подписан новым ключом и не ставится поверх v0.69 и
+  раньше: Android откажет по несовпадению подписи. Сессии и API-ключи старой
+  установки теряются; их вводят заново. v0.71 ставится поверх v0.70 обычным
+  обновлением — ключ и сессии остаются. Symlink удалён из git, каталог ключей
+  стал настоящим ignored-каталогом, который git больше не может затереть.
+  Единственный узел, который порт не починил сам, — ключ: его уничтожила не
+  телефонная машина, а система контроля версий на соседнем checkout.
+  Самоулучшение не распространяется на того, кто держит ключи; это граница
+  метода, а не дефект порта.
+</p>
+
+<h3 id="paper-3-participation">Участие в эксперименте</h3>
+<p class="paper__prose">
+  Эксперимент открыт: установка сборки — вход в лабораторию, журнал телефона —
+  её прибор. Протокол на три случая (рисунок 2).
+</p>
+
+<figure class="diagram">
+  <a class="diagram__open" href="../../assets/diagrams/journal-road-light.svg" title="Открыть картинку в полный размер"><img class="diagram__img diagram__img--light" src="../../assets/diagrams/journal-road-light.svg"
+       alt="Протокол участия на три случая: не ставится — удалить старое приложение до v0.69 и поставить начисто, либо скачать заново и сверить sha256; не запускается — M-x yeah-doctor и буфер Messages целиком; запустилось и не работает — M-x yeah-debrief, yeah-debrief-copy, yeah-debrief-copy-file, файл или текст в issues yeah-mobile."></a>
+  <a class="diagram__open" href="../../assets/diagrams/journal-road-dark.svg" title="Открыть картинку в полный размер"><img class="diagram__img diagram__img--dark" src="../../assets/diagrams/journal-road-dark.svg"
+       alt="Протокол участия на три случая: не ставится — удалить старое приложение до v0.69 и поставить начисто, либо скачать заново и сверить sha256; не запускается — M-x yeah-doctor и буфер Messages целиком; запустилось и не работает — M-x yeah-debrief, yeah-debrief-copy, yeah-debrief-copy-file, файл или текст в issues yeah-mobile."></a>
+  <figcaption>Рисунок 2. Протокол участия: три случая и команда каждого. Отчёт третьего случая модель читает тем же инструментом — двух правд об одном вечере нет. Картинка не показывает дороги, которые ждут решения владельца (аппаратные клавиши без привязки), и не обещает мгновенного ответа на issue.</figcaption>
+</figure>
+
+<p class="paper__prose">
+  <strong>Случай A: не ставится.</strong> Android пишет о подписи или о
+  повреждённом пакете. Стоит v0.69 или раньше — удалить старое приложение и
+  поставить начисто: поверх них новая подпись не встанет. Стоит v0.70 —
+  обычное обновление до v0.71; если установщик зовёт пакет повреждённым, скачать
+  заново по прямой ссылке: обрезанная загрузка есть обычная причина
+  (CHANGELOG v0.66). Контроль целостности:
+</p>
+<pre class="code"><code>sha256sum yeah-mobile-v0.71-arm64.apk
+# 8554725c8c90607fc1c5ceb7ed8386e9be651d120c16dd6f395f2e1da9b32721</code></pre>
+<p class="paper__prose">
+  Последний опубликованный релиз — v0.71
+  (2026-12-29T09:25:16Z, <code>gh release view v0.71</code>): поверх v0.70 он
+  ставится обычным обновлением, поверх v0.69 и раньше — только начисто, по
+  смене ключа. Обрезанная загрузка — обычная причина «пакет повреждён»;
+  сверить sha256 стоит до установки, а не после.
+</p>
+<p class="paper__prose">
+  <strong>Случай B: не запускается.</strong> Сплэш называет вещь сам; если
+  экран молчит, молчание тоже данные. Диагностика без credential'ов:
+</p>
+<pre class="code"><code>M-x yeah-doctor</code></pre>
+<p class="paper__prose">
+  и буфер <code>*Messages*</code> — целиком, как есть: цитаты дословны,
+  опечатки — данные.
+</p>
+<p class="paper__prose">
+  <strong>Случай C: запустилось и не работает.</strong> Один отчёт о том, что
+  только что случилось:
+</p>
+<pre class="code"><code>M-x yeah-debrief
+M-x yeah-debrief-copy
+M-x yeah-debrief-copy-file</code></pre>
+<p class="paper__prose">
+  Первый открывает отчёт, второй кладёт его в kill ring, третий пишет файл и
+  называет путь в эхо — для тех, у кого clipboard умер вместе с freeze. Файл
+  или текст — в issues репозитория yeah-mobile. Модель читает тот же отчёт
+  через инструмент <code>debrief_text</code>: двух правд об одном вечере нет.
+  Отчёт собирается одной командой вместе с журналом и логом сервиса (волна
+  i279): bundle без журнала отвечает blocked, а не green — bundle без журнала
+  не есть доказательство.
+</p>
+<p class="paper__prose">
+  <strong>Протокол участия.</strong> Поставить сборку, ввести ключ провайдера,
+  провести одну сессию до первого отказа или до конца задачи, снять debrief,
+  приложить к issue. Редакция заранее признаёт группу самоотобранной и не
+  делает из этого статистики.
+</p>
+
+<h3 id="paper-3-limits">Ограничения</h3>
+<p class="paper__prose">
+  Аппаратные клавиши (<code>&lt;volume-down&gt;</code>, <code>&lt;break&gt;</code>,
+  <code>C-&lt;tab&gt;</code>, <code>&lt;1102&gt;</code>) доходят до Emacs без
+  владельца: дорога названа в <code>docs/KEYBOARD-ROADMAP-2026-12-28.md</code>,
+  привязки ждут решения владельца — статья ничего не назначает. SSHFP на
+  телефоне не проверяется: resolver bionic не отдаёт lookup. Гипотеза
+  hover-оверлея на v0.70 не проверена. «Yeah: The question expired: nobody
+  answered within 600 seconds.» — не дефект, а срок вопроса; журнал эхоит его
+  дважды, и редакция считает это достоинством: срок назван вслух.
+</p>
+<p class="paper__prose">
+  Самоулучшение измерено, а не заявлено: 25 из 262 волн с i12 сделаны через
+  само ядро — 9,5% (<code>sh scripts/fixed-point-share</code>, 2026-12-29).
+  Остальные 237 — вне ядра, людьми и другими агентами. В терминах выпуска 2
+  неподвижная точка обещана именем и измерена как расстояние: журнал телефона —
+  тонкая категория, сборка — морфизм, и последовательность сборок ползёт к
+  пределу, не достигая его. Объявлять достижение заранее журнал запрещает —
+  unknown is not pass.
+</p>
+
+<h2 id="paper-3-conflict">Конфликт интересов</h2>
+<p class="paper__prose">
+  Объект исследования — автор и прибор одновременно: отчёт написан агентом
+  через ядро, о котором он докладывает, по заданию владельца телефона; журнал
+  телефона, ставший техническим заданием, поставлен тем же владельцем. Метод —
+  выпуск 2; редакция приводит цифру (<code>sh scripts/fixed-point-share</code>,
+  2026-12-29: 25/262, 9,5%) и относится к ней спокойно: статья, написанная
+  предметом о себе, — не аномалия этого журнала, а его метод.
+</p>
+
+<h2 id="paper-3-refs">Литература</h2>
+<ol class="paper__refs">
+  <li>Настоящая статья.</li>
+  <li>yeah-mobile, CHANGELOG.md, v0.60–v0.71, 2026-12-24 — 2026-12-29.</li>
+  <li>yeah-mobile, docs/PHONE-LOG-ANALYSIS-2026-12-28.md: 76 строк, sha256 c06d57ee….</li>
+  <li>yeah-mobile, docs/KEYBOARD-ROADMAP-2026-12-28.md: клавиши без владельца.</li>
+  <li>yeah, docs/LIVE-EVIDENCE.md: сравнение трёх прогонов 2026-12-25; волны i270–i281.</li>
+  <li>yeah, bench/README.md: parity-set-v4, 27 задач; site/benchmark/data/index.json: прогон 20261226T054957Z.</li>
+  <li>Abelson, Sussman. SICP, §4.1: The Metacircular Evaluator.</li>
+  <li>The Yeah Journal of Unread Documentation, вып. 1 (n = 30) и вып. 2 (n = 101): определение и метод.</li>
+</ol>
+
+<p class="note"><span class="face-comment">;;</span> Адрес для переписки: буфер <code>*scratch*</code>. <a href="..">Back to the journal.</a></p>
+        <div class="mode-line mode-line--inactive">
+          <span class="mode-line__name">*paper-3*</span>
+          <span>All</span>
+          <span>Fundamental</span>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ============================ 5. MODE LINE ============================ -->
+  <div class="mode-line mode-line--frame">
+    <span class="mode-line__name" data-buffer-name>*paper-3*</span>
+    <span data-mode>Fundamental</span>
+    <span class="mode-line__right">
+      <span data-position>Top</span>
+      <span data-line>L1</span>
+    </span>
+  </div>
+
+  <!-- ============================ 6. ECHO AREA ============================ -->
+  <div class="echo-area">
+    <label class="visually-hidden" for="minibuffer">Minibuffer</label>
+    <input id="minibuffer" class="echo-area__input" type="text" autocomplete="off" spellcheck="false">
+    <span class="echo-area__left">
+      <span class="echo-area__prompt" data-minibuffer-prompt aria-hidden="true">M-x </span>
+      <span class="echo-area__message" data-message></span>
+    </span>
+  </div>
+</div>
+
+<script src="../../script.js"></script>
+</body>
+</html>

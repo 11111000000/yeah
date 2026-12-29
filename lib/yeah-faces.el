@@ -24,6 +24,16 @@
 ;; asks the build (`yeah-faces--android-build-p') and falls back to
 ;; text the bundled fonts carry.
 ;;
+;; The decoration of `yeah-icons' `auto' follows the same rule through
+;; the readiness of its font rather than through a blanket refusal:
+;; on the port the icon rides only when the display carries the
+;; bundled decoration family by name (`yeah-faces--icon-font-family'),
+;; which the APK ships and the mobile fork registers.  The registry
+;; `yeah-faces--kind-specs' is the single place that names the icon of
+;; a role or a run state; a consumer that wants decoration asks it,
+;; and the readable text stands whatever the font, the package or the
+;; display cannot deliver.
+;;
 ;; The type of a surface is a remapping local to the buffer
 ;; (`yeah-faces-adopt'): a family rides into the Yeah buffers, the font
 ;; of the frame is never touched, and a family the display does not
@@ -43,14 +53,16 @@
 
 (defcustom yeah-icons 'auto
   "When Yeah may decorate text labels with icons.
-With `auto', use `nerd-icons' only when it is available and the current
-display can show the resulting glyph -- except on the Android build,
-whose font fallback answers `char-displayable-p' for private-use
-glyphs it draws as empty boxes: the phone walk of 2026-12-23 saw
-unreadable marks beside every touch button.  With `always', use
-`nerd-icons' whenever the package is present -- the explicit opt-in of
-a person who verified the font by hand.  With `never', use text
-alone."
+With `auto', use `nerd-icons' only when it is available and the
+current display can show the resulting glyph.  On the Android build
+`auto' additionally asks for the decoration font by name: the family
+`yeah-faces--icon-font-family' must be among the fonts the display
+carries, because the port's font fallback answers
+`char-displayable-p' for private-use glyphs it draws as empty boxes
+(the phone walk of 2026-12-23 saw unreadable marks beside every touch
+button).  With `always', use `nerd-icons' whenever the package is
+present -- the explicit opt-in of a person who verified the font by
+hand.  With `never', use text alone."
   :type '(choice (const :tag "Use displayable icons when available" auto)
                  (const :tag "Always use nerd-icons when present" always)
                  (const :tag "Never use icons" never))
@@ -86,6 +98,17 @@ The XDG user fonts directory of the station picks it up without root
 and without touching the system configuration."
   :type 'directory
   :group 'yeah-faces)
+
+(defconst yeah-faces--icon-font-family "Symbols Nerd Font Mono"
+  "The family of the decoration font, named as the display lists it.
+The APK of the port carries this font among its assets and
+`yeah-look--register-font' of the yeah-mobile fork puts it in place,
+so a build can be asked whether the family is really there; the
+`auto' policy of `yeah-icons' asks exactly that on Android before it
+decorates a phone.  It is the same name as `nerd-icons-font-family'
+of the optional package; the constant lives here so the kernel can
+name the family without loading that package.")
+
 
 (defface yeah-faces-user-heading
   '((t :inherit font-lock-keyword-face :weight bold))
@@ -209,6 +232,24 @@ a phone may repaint the stage with its own colours: the shape belongs
 to the kernel, the paint to the surface."
   :group 'yeah-faces)
 
+(defun yeah-faces--posn-point-here (posn)
+  "Return POSN's point when it names a place in the buffer being read.
+The port hands the release of a drag as a position taken when the
+press happened, and the journal of the phone is a living buffer:
+rows are inserted and removed between press and release, and a
+narrowing may come and go with them (the phone log of 2026-12-28:
+the same `Args out of range' nine times, one argument each, the
+shape of the error `get-char-property' signals for a point beyond
+the visible range of the buffer, as textprop.c does).  A stale
+position is not a place to read a property from -- it is the drag
+walking away from the stage -- and it must read as gone, never as
+a signal from inside the command that guards the press."
+  (let ((point (and (consp posn) (posn-point posn))))
+    (and (integerp point)
+         (>= point (point-min))
+         (<= point (point-max))
+         point)))
+
 (defun yeah-faces--drag-stayed (event map)
   "Return non-nil when the drag EVENT ended still on MAP's stage.
 A stylus tap slides between press and release, and the port
@@ -217,11 +258,11 @@ button leaves the stage.  The release names which one it was: the
 release position still carries the stage's keymap, or it carries
 nothing (the walk of 2026-12-26 found Send and Close dead to the
 pen, because a slide past the click fuzz never arrives as a clean
-click)."
-  (let ((end (event-end event)))
-    (and (consp end)
-         (posn-point end)
-         (eq (get-char-property (posn-point end) 'keymap) map))))
+click).  A release whose position the journal has left behind reads
+as gone, not as a signal (the phone log of 2026-12-28)."
+  (let ((point (yeah-faces--posn-point-here (event-end event))))
+    (and point
+         (eq (get-char-property point 'keymap) map))))
 
 (defun yeah-faces-press-keymap (command)
   "Return the keymap of a thing a person presses to run COMMAND.
@@ -335,12 +376,54 @@ the buffer names no row."
     (success :face yeah-faces-success :label "Success" :icon "nf-cod-check")
     (warning :face yeah-faces-warning :label "Warning" :icon "nf-cod-warning")
     (error :face yeah-faces-error :label "Error" :icon "nf-cod-error")
+    (awaiting-approval :face yeah-faces-pending :label "Awaiting Approval" :icon "nf-cod-watch")
+    (deferred :face yeah-faces-pending :label "Deferred" :icon "nf-cod-watch")
+    (blocked :face yeah-faces-error :label "Blocked" :icon "nf-cod-error")
+    (done :face yeah-faces-success :label "Done" :icon "nf-cod-pass")
+    (cancelled :face yeah-faces-warning :label "Cancelled" :icon "nf-cod-stop_circle")
+    (abandoned :face yeah-faces-warning :label "Abandoned" :icon "nf-cod-stop_circle")
+    (idle :face yeah-faces-metadata :label "Idle" :icon "nf-cod-history")
+    (history :face yeah-faces-metadata :label "History" :icon "nf-cod-history")
+    (unknown :face yeah-faces-metadata :label "Unknown" :icon "nf-cod-question")
     (grants :face yeah-faces-pending :label "Grants" :icon "nf-cod-shield")
     (code :face yeah-faces-code :label "Code" :icon "nf-cod-code")
     (output :face yeah-faces-output :label "Output" :icon "nf-cod-output")
     (key-hint :face yeah-faces-key-hint :label "Key" :icon "nf-cod-record_keys")
-    (button :face yeah-faces-button :label "Action"))
-  "Presentation defaults indexed by normalized semantic kind.")
+    (button :face yeah-faces-button :label "Action")
+    ;; The header verbs of a screen.  A header button is a thing a
+    ;; person presses -- the stage the approval answers and the grant
+    ;; rows already wear (`yeah-faces-press'), the shape of a press
+    ;; the kernel owns and a surface may repaint -- so the two verb
+    ;; kinds carry it as their decoration face for the icon.  The
+    ;; glyphs are the codicon standards for these very actions, both
+    ;; audited present in the table the APK ships (wave i274), and
+    ;; the readable label of `yeah-faces-label' stands beside them.
+    (close :face yeah-faces-press :label "Close" :icon "nf-cod-close")
+    (refresh :face yeah-faces-press :label "Refresh" :icon "nf-cod-refresh")
+    ;; The machinery of a run as the journal draws it.  An approval is
+    ;; a permission question, so it wears the shield the grants ledger
+    ;; wears; an activity is the pulse of the run; a quiet event and a
+    ;; bookkeeping note are the run talking to itself, and a todo is a
+    ;; checklist.  Each keeps the dimmed metadata face of the quiet
+    ;; line and a readable label, because the icon is decoration and
+    ;; the words stand whatever the font (wave i277).
+    (approval :face yeah-faces-pending :label "Approval" :icon "nf-cod-shield")
+    (activity :face yeah-faces-metadata :label "Activity" :icon "nf-cod-pulse")
+    (event :face yeah-faces-metadata :label "Event" :icon "nf-cod-broadcast")
+    (bookkeeping :face yeah-faces-metadata :label "Note" :icon "nf-cod-note")
+    (todo :face yeah-faces-metadata :label "Todo" :icon "nf-cod-checklist"))
+  "Presentation defaults indexed by normalized semantic kind.
+This is the central registry of the decoration of Yeah: the role kinds
+of the transcript ride beside the run and session states the kernel
+names itself -- `awaiting-approval' and `deferred' of the approval
+road, `done' of the journal and the todo, `cancelled' and `abandoned'
+of the stopped run, `blocked' of the rate and the refused wait, `idle'
+and `history' of the quiet session, `unknown' of the state nobody
+read.  A surface asks a state by its own word and gets one icon for
+it; every entry keeps its text label, because the icon is decoration
+and the readable fallback of `yeah-faces-label' and
+`yeah-faces-status' stands whatever the font, the package or the
+display cannot deliver.")
 
 (defconst yeah-faces--status-kinds
   '((idle . metadata)
@@ -435,6 +518,21 @@ real frame of Emacs 30.2 -- so the family is asked for by name."
        (member family (font-family-list))
        t))
 
+(defun yeah-faces--android-font-ready-p ()
+  "Return non-nil when the display may be trusted with a glyph.
+Off the Android build the display's own font handling and
+`char-displayable-p' are trusted.  On the port the font fallback
+answers `char-displayable-p' for private-use glyphs it draws as empty
+boxes (the walks of 2026-12-23 and 2026-12-24), so trust is asked of
+the bundled decoration family by name instead: the APK ships Symbols
+Nerd Font Mono and `yeah-look--register-font' of the yeah-mobile fork
+puts it in place (wave i274).  A phone that really carries the family
+is ready; a build without it -- a batch, or a fontless asset tree --
+is not.  One predicate serves the `auto' icon policy and the chrome
+glyphs alike, so a surface cannot trust a glyph the policy refuses."
+  (or (not (yeah-faces--android-build-p))
+      (yeah-faces--available-p yeah-faces--icon-font-family)))
+
 (defun yeah-faces-adopt ()
   "Make the current buffer read in the type of Yeah.
 Every surface of Yeah calls this when its mode starts: the default
@@ -457,15 +555,18 @@ remapping table of the buffer."
 
 (defun yeah-faces-glyph (glyph &optional fallback)
   "Return GLYPH when the display can be trusted to draw it.
-Otherwise return FALLBACK, or nil when FALLBACK is absent.  The
-Android build is not trusted in any mode: its font fallback answers
-`char-displayable-p' for glyphs it draws as empty boxes (the walks
-of 2026-12-23 and 2026-12-24), so chrome asks the build first and
-keeps the text it was given.  A nil or empty GLYPH answers FALLBACK:
-decoration is an addition, never a replacement of the text."
+Otherwise return FALLBACK, or nil when FALLBACK is absent.  Trust is
+the readiness of the display (`yeah-faces--android-font-ready-p'): off
+the Android build the display is believed; on the port the bundled
+decoration family must be present by name, because the font fallback
+answers `char-displayable-p' for glyphs it draws as empty boxes (the
+walks of 2026-12-23 and 2026-12-24).  A ready phone draws the marker;
+a fontless build keeps the text it was given.  A nil or empty GLYPH
+answers FALLBACK: decoration is an addition, never a replacement of
+the text."
   (if (and (stringp glyph)
            (not (string-empty-p glyph))
-           (not (yeah-faces--android-build-p))
+           (yeah-faces--android-font-ready-p)
            (fboundp 'char-displayable-p)
            (char-displayable-p (string-to-char glyph)))
       glyph
@@ -531,10 +632,20 @@ OVERRIDE is a literal icon string, `never', or nil for the default icon."
   (unless (or (eq yeah-icons 'never)
               (eq override 'never)
               ;; The Android build cannot be trusted to say whether a
-              ;; private-use glyph renders: `auto' stays text there and
-              ;; `always' is the person's verified opt-in.
+              ;; private-use glyph renders -- its font fallback answers
+              ;; `char-displayable-p' for glyphs it draws as empty
+              ;; boxes.  The blanket refusal of `auto' here predates
+              ;; the APK bundling Symbols Nerd Font Mono (the port
+              ;; ships the font and `yeah-look--register-font' of the
+              ;; yeah-mobile fork puts it in place), so `auto' now asks
+              ;; the build for the family by name instead of refusing
+              ;; outright: a phone that really carries the font draws
+              ;; the icon, and a build without it -- a batch, or a
+              ;; fontless asset tree -- keeps the text.  `always'
+              ;; stays the person's verified opt-in and is asked
+              ;; nothing.
               (and (eq yeah-icons 'auto)
-                   (yeah-faces--android-build-p))
+                   (not (yeah-faces--android-font-ready-p)))
               (not (display-multi-font-p))
               (not (fboundp 'char-displayable-p)))
     (let ((glyph
@@ -550,7 +661,12 @@ OVERRIDE is a literal icon string, `never', or nil for the default icon."
       (when (and (stringp glyph)
                  (not (string-empty-p glyph))
                  (condition-case nil
-                     (char-displayable-p glyph)
+                     ;; `char-displayable-p' takes a CHARACTER: given the
+                     ;; glyph string it signals wrong-type-argument, and
+                     ;; swallowing that error answered nil for every icon
+                     ;; on every display (the phone walk of 2026-12-29).
+                     ;; Ask it about the first character of the glyph.
+                     (char-displayable-p (string-to-char glyph))
                    (error nil)))
         (if (stringp override)
             (propertize glyph 'face face)
