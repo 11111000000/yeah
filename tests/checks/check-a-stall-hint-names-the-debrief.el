@@ -13,7 +13,7 @@
 ;; depend on memory.
 
 ;; Control: the sed that removes the hint
-;;   sed -i '/M-x yeah-debrief назовёт это/,+1d' lib/yeah-product.el
+;;   sed -i 's/интерфейс молчал/интерфейс молчит/' lib/yeah-i18n-ru.el
 ;; turns this check red.
 
 ;;; Code:
@@ -27,6 +27,9 @@
        (yeah-data-home (make-temp-file "yeah-hint-data" t))
        (yeah-product-refresh-interval 0.05)
        (yeah-product-stall-threshold 0.5)
+       ;; The hint speaks the language of the person; this check
+       ;; walks the Russian road (the catalog audit covers the English).
+       (yeah-language 'ru)
        (buffer nil)
        (captured nil))
   (unwind-protect

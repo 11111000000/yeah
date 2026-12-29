@@ -1,0 +1,33 @@
+{
+  "id": "i301",
+  "allocated_by": "wave-next",
+  "title": "the guidance-artifacts tests stand again, and every control bites",
+  "intent": "Repair the two tests of tests/unit/test-yeah-turn-guidance-artifacts.el that wave i297 left failing: the nudge reads the delivery fact of the journal since i297, and a turn without a session has no journal to read (yeah-session-records signals on nil by contract). The tests now open a session the way the assisted-verdict tests of i297 do; the fresh session holds no assistant-message, so the non-delivered branch stays the branch under test, and the premise is asserted. No kernel guard was added: a live turn always has a session, and the nil-session user-error is the contract that catches a session lost mid-run. The wave also repairs the control collateral of the i299/i300 migration and one older stale control: four controls reached nothing (the progress-note line-number sed shifted by the new require; the debrief and stall seds targeted Russian text that moved into the catalog; the spent-demand sed targeted a phrase the source wraps across two lines), and the budget-overshoot control reached its subject but bit nothing (the delivery road of its scenario is the in-round from-thinking guard of waves i147/i101, not thinking-bottom-p). The debrief and stall checks walk the Russian road explicitly (the English road is the unit test's and the catalog audit's); the progress-note check's asks expectation follows the documented i188 shortcut (delivery on the second wordless finish) -- its failure pre-dates i297, measured at 6ec3477; the progress claim's text names the setting, not the question's language.",
+  "touches": [
+    "tests/unit/test-yeah-turn-guidance-artifacts.el",
+    "tests/checks/check-a-progress-note-is-not-an-answer.el",
+    "tests/checks/check-the-debrief-names-what-it-does-not-know.el",
+    "tests/checks/check-a-stall-hint-names-the-debrief.el",
+    "tests/checks/check-a-budget-overshoot-still-delivers-the-answer.el",
+    "spec.json",
+    "waves/wave-i301.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-turn-guidance-artifacts.el",
+    "./scripts/dev ert tests/unit/*.el",
+    "./scripts/dev check tests/checks/check-every-control-reaches-its-subject.el",
+    "./scripts/dev check tests/checks/check-a-progress-note-is-not-an-answer.el",
+    "./scripts/dev check tests/checks/check-the-debrief-names-what-it-does-not-know.el",
+    "./scripts/dev check tests/checks/check-a-stall-hint-names-the-debrief.el",
+    "./scripts/dev check tests/checks/check-a-budget-overshoot-still-delivers-the-answer.el",
+    "./scripts/dev parens",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast"
+  ],
+  "claims": [],
+  "commitment": "The full unit suite answers 1154/1154 (unit-tests-pass holds again); every one of the 209 controls reaches its subject; the budget-overshoot control bites with the claim's own falsifier; the map verdict is green and gate-fast answers 0.",
+  "objection": "The first objection: the kernel owes a nil-session guard in delivered-text-p. The answer: a live turn always has a session; the nil-session user-error of yeah-session-records is the deliberate contract that catches a session lost mid-run, and a guard would hide that defect class. The harness repair follows the precedent i297 itself set in the assisted tests. The second objection: the progress-note check now accepts two asks where it demanded three. The answer: the three-ask ladder was the pre-i188 contract; i188 documents delivery on the second wordless finish when the composition sits in the thinking, and the check's failure pre-dates i297 (measured at 6ec3477). The core contract is untouched and asserted: the note never buys the verdict, the first finish is refused, the delivered answer is the composition from thinking. The third objection: the budget-overshoot control change weakens the claim. The answer: the old control reached the subject but bit nothing -- a check that cannot fail is a comment; the new control nil-es the two disjuncts of the guard that actually delivers, and the check reddens with 'the answer did not survive the overshoot'.",
+  "refuted_by": "Guidance: sed the session argument out of the first test ((yeah-turn--make :session session :id \"t-guidance\") -> (yeah-turn--make :id \"t-guidance\")) -- ERT answers exit 1 with the user-error condition. Controls: the four retargeted seds each reddened their check (spent-demand ERT FAILED; stall-hint red; debrief-unknown 'the unarmed recorder is not named'; progress-note 'the note bought the verdict'), and the budget guard sed reddened with 'the answer did not survive the overshoot'. All demonstrated 2026-12-29, restored byte-identical, green.",
+  "note": "Honest correction: the i300 merge message said the fast gate was red 'solely on unit-tests-pass'; the control-reach meta-claim was also red then (two control-reach lines in the i300 gate-fast-2 log) -- this wave repairs both classes. 2026-12-29 (UTC): guidance 4/4; full suite 1154/1154 (36.1 s); meta-check 209 controls reach; the four checks green; budget control red->green; parens 103/0; byte-compile clean; mathc run --changed re-bound the amended claims (budget-overshoot pass + control proven); map verdict GREEN (18:51); gate-fast exit 0, verdict green. Advisory: 1 dormant claim went stale -- the full run's territory, unknown is not pass. The pre-i297 measurement rode a detached worktree at 6ec3477, removed after.",
+  "made_by": "codex"
+}
