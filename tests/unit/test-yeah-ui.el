@@ -494,6 +494,92 @@ walk of 2026-12-18 could not)."
     (should (equal (mapcar (lambda (block) (plist-get block :text)) blocks)
                    '("read notes.txt · allowed without a question")))))
 
+(ert-deftest yeah-ui-permission-auto-settles-the-request-the-async-road-wrote ()
+  "The async road writes the permission-request before it asks, and an
+immediate auto allow answers with one permission-auto record (waves
+i116/i50): the projection must settle that request, not carry it as a
+question forever owed -- the phone walk of 2026-12-29 read
+awaiting-approval·20 for twenty auto-allowed calls."
+  (let* ((records
+          (list
+           (yeah-ui-fixture-header)
+           (yeah-ui-fixture-event 1 "user-message" :payload "run it")
+           (yeah-ui-fixture-event 2 "tool-request"
+                                  :tool_call_id "call-auto"
+                                  :tool "probe" :args '("target"))
+           (yeah-ui-fixture-event 3 "permission-request"
+                                  :tool_call_id "call-auto" :parent_event_id 2
+                                  :action "probe" :resource "target")
+           (yeah-ui-fixture-event 4 "permission-auto"
+                                  :tool_call_id "call-auto" :parent_event_id 2
+                                  :action "probe" :resource "target"
+                                  :effect "allow")))
+         (view (yeah-ui-view records))
+         (approval (yeah-ui-test--one-block view :approval))
+         (call (car (plist-get view :calls))))
+    (should (eq (plist-get approval :state) 'approved))
+    (should (plist-get approval :auto))
+    (should (equal (plist-get approval :effect) "allow"))
+    (should (= 4 (plist-get approval :decision-id)))
+    (should-not (plist-get view :pending-approvals))
+    (should (= 0 (plist-get (plist-get view :status) :pending-approval-count)))
+    (should (eq (plist-get call :state) 'running))
+    (should (eq (plist-get (plist-get view :status) :state) 'running))
+    ;; the call still finishes through its own tool-end and finish
+    (let* ((done (yeah-ui-view
+                  (append records
+                          (list (yeah-ui-fixture-event
+                                 5 "tool-end" :tool_call_id "call-auto"
+                                 :parent_event_id 2 :tool "probe"
+                                 :ok t :payload "result")
+                                (yeah-ui-fixture-event 6 "finish"
+                                                       :summary "done")))))
+           (done-call (car (plist-get done :calls))))
+      (should (eq (plist-get done-call :state) 'done))
+      (should (eq (plist-get (plist-get done :status) :state) 'completed)))))
+
+(ert-deftest yeah-ui-permission-auto-settles-only-its-own-call ()
+  "An auto record settles the one question of its own tool_call_id and
+leaves a different call's question owed: correlation is by the stable
+id, never a guess across calls."
+  (let* ((view (yeah-ui-view
+                (list
+                 (yeah-ui-fixture-header)
+                 (yeah-ui-fixture-event 1 "tool-request"
+                                        :tool_call_id "call-a"
+                                        :tool "probe" :args '("a"))
+                 (yeah-ui-fixture-event 2 "permission-request"
+                                        :tool_call_id "call-a" :parent_event_id 1
+                                        :action "probe" :resource "a")
+                 (yeah-ui-fixture-event 3 "tool-request"
+                                        :tool_call_id "call-b"
+                                        :tool "probe" :args '("b"))
+                 (yeah-ui-fixture-event 4 "permission-request"
+                                        :tool_call_id "call-b" :parent_event_id 3
+                                        :action "probe" :resource "b")
+                 (yeah-ui-fixture-event 5 "permission-auto"
+                                        :tool_call_id "call-a" :parent_event_id 1
+                                        :action "probe" :resource "a"
+                                        :effect "allow"))))
+         (approvals (yeah-ui-test--blocks view :approval)))
+    (should (= 2 (length approvals)))
+    (should (eq (plist-get (nth 0 approvals) :state) 'approved))
+    (should (eq (plist-get (nth 1 approvals) :state) 'pending))
+    (should (= 1 (length (plist-get view :pending-approvals))))
+    (should (eq (plist-get (plist-get view :status) :state)
+                'awaiting-approval))))
+
+(ert-deftest yeah-ui-request-started-is-quiet-bookkeeping ()
+  "The boundary of a model request is machinery: a bookkeeping line the
+chat toggle governs, not a generic event name on every request."
+  (let* ((view (yeah-ui-view
+                (list (yeah-ui-fixture-header)
+                      (yeah-ui-fixture-event 1 "request-started"))))
+         (block (yeah-ui-test--one-block view :bookkeeping)))
+    (should (equal (plist-get block :event-type) "request-started"))
+    (should (equal (plist-get block :text) "model request started"))
+    (should-not (yeah-ui-test--blocks view :event))))
+
 (ert-deftest yeah-ui-unknown-record-carries-a-quiet-line-not-a-plist ()
   "A record the projection cannot interpret still names itself in words."
   (let* ((view (yeah-ui-view

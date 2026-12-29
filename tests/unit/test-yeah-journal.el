@@ -817,6 +817,50 @@ and `v' brings it back in the journal view."
           (should (string-match-p "· prompt queued" (buffer-string))))
       (yeah-journal-close journal))))
 
+(ert-deftest yeah-journal-chat-hides-an-approval-nobody-was-asked ()
+  "An approval the rules allowed without a question is machinery: the
+chat view hides its heading, the journal view keeps it.  The phone walk
+of 2026-12-29 read a wall of Approval headings for auto-allowed calls."
+  (let* ((view (yeah-ui-view
+                (list (list :type "header" :id 0 :session_id "s")
+                      (list :type "tool-request" :id 1
+                            :tool_call_id "c" :tool "probe" :args '("x"))
+                      (list :type "permission-request" :id 2
+                            :tool_call_id "c" :parent_event_id 1
+                            :action "probe" :resource "x")
+                      (list :type "permission-auto" :id 3
+                            :tool_call_id "c" :parent_event_id 1
+                            :action "probe" :resource "x" :effect "allow"))))
+         (journal (yeah-journal-open (yeah-journal-test--driver)
+                                     view "*Yeah auto approval*")))
+    (unwind-protect
+        (with-current-buffer (yeah-journal-buffer journal)
+          (should-not (string-match-p "Approval" (buffer-string)))
+          (yeah-journal-toggle-view)
+          (should (string-match-p "Approval" (buffer-string))))
+      (yeah-journal-close journal))))
+
+(ert-deftest yeah-journal-chat-keeps-an-approval-a-person-answered ()
+  "A question a person answered is conversation: its heading stays in
+the chat view, unlike an auto grant."
+  (let* ((view (yeah-ui-view
+                (list (list :type "header" :id 0 :session_id "s")
+                      (list :type "tool-request" :id 1
+                            :tool_call_id "c" :tool "probe" :args '("x"))
+                      (list :type "permission-request" :id 2
+                            :tool_call_id "c" :parent_event_id 1
+                            :action "probe" :resource "x")
+                      (list :type "permission-decision" :id 3
+                            :tool_call_id "c" :parent_event_id 2
+                            :action "probe" :resource "x"
+                            :effect "allow" :reply "once"))))
+         (journal (yeah-journal-open (yeah-journal-test--driver)
+                                     view "*Yeah person approval*")))
+    (unwind-protect
+        (with-current-buffer (yeah-journal-buffer journal)
+          (should (string-match-p "Approval" (buffer-string))))
+      (yeah-journal-close journal))))
+
 (defun yeah-journal-test--clocked-view ()
   "Return a VIEW whose user message carries a journal clock."
   (yeah-ui-view

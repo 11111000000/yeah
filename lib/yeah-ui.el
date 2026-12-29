@@ -134,6 +134,7 @@ PROJECTION is the projection the block joins."
        (format "%s %s · allowed without a question"
                (or (plist-get record :action) "tool")
                (or (plist-get record :resource) "")))
+      ("request-started" "model request started")
       ("input-recovered" "prompt recovered")
       ("turn-start" "turn started")
       ("turn-end"
@@ -566,6 +567,45 @@ key."
      (t
       (yeah-ui--generic projection record index 'unmatched-permission-decision)))))
 
+(defun yeah-ui--auto-settle (projection record)
+  "Settle the question that a permission-auto RECORD answers in PROJECTION.
+The asynchronous road writes the permission-request before it asks the
+answerer (wave i116), and an answer that comes at once with no question
+is journaled as one permission-auto record instead of a decision (wave
+i50): the request must not stay owed forever, or the mode line reads a
+waiting run that nobody waits on -- the phone walk of 2026-12-29 carried
+twenty such questions for twenty auto-allowed calls.  The auto record
+names the tool_call_id of the call it allows; the one matching question
+still owed becomes approved, the call runs again, and the run is
+working.  With no matching question the record is pure bookkeeping and
+nothing is settled; an ambiguous match is left owed rather than guessed."
+  (let* ((tool-id (yeah-ui--value record :tool_call_id :tool-call-id))
+         (candidates
+          (cl-remove-if-not
+           (lambda (approval)
+             (memq (plist-get approval :state) yeah-ui--owed-states))
+           (or (and tool-id
+                    (gethash tool-id
+                             (yeah-ui--projection-approvals-by-tool projection)))
+               (gethash (yeah-ui--approval-key record)
+                        (yeah-ui--projection-legacy-approvals projection))))))
+    (when (= (length candidates) 1)
+      (let* ((approval (car candidates))
+             (call (and tool-id
+                        (gethash tool-id
+                                 (yeah-ui--projection-calls-by-id projection)))))
+        (yeah-ui--forget-approval projection approval)
+        (plist-put approval :state 'approved)
+        (plist-put approval :effect "allow")
+        ;; :auto marks a grant nobody was asked about: the chat view
+        ;; hides it as machinery, the journal view keeps it.
+        (plist-put approval :auto t)
+        (plist-put approval :decision-id (plist-get record :id))
+        (plist-put approval :event-id (plist-get record :id))
+        (when (and call (eq (plist-get call :state) 'awaiting-approval))
+          (setf (plist-get call :state) 'running))
+        (setf (yeah-ui--projection-state projection) 'running)))))
+
 ;;;; Children and inputs
 
 (defun yeah-ui--spawn (projection record index)
@@ -813,7 +853,16 @@ It also sets STATE."
       ("spawn" (yeah-ui--spawn projection record index))
       ("child-end" (yeah-ui--child-end projection record index))
       ("permission-auto"
+       ;; The auto record answers the request the async road already
+       ;; wrote, so the question does not stay owed forever.
+       (yeah-ui--auto-settle projection record)
        (yeah-ui--bookkeeping projection record index))
+      ("request-started"
+       ;; The boundary of a model request is machinery, not conversation:
+       ;; a quiet bookkeeping line the chat toggle governs, not a generic
+       ;; event name piled on every request (the phone walk of 2026-12-29).
+       (yeah-ui--bookkeeping projection record index)
+       (yeah-ui--close-activity projection))
       ("permission-revoke"
        ;; A revoke is a decision of the person about the standing
        ;; policy, not conversation: the journal keeps the record, the

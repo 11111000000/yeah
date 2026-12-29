@@ -1,1 +1,31 @@
-{}
+{
+  "id": "i283",
+  "allocated_by": "wave-next",
+  "title": "an auto allow settles the request the async road wrote, and the chat hides the grant nobody was asked about",
+  "intent": "The phone walk of 2026-12-29 read `awaiting-approval·20' for a session whose every confirmation was given automatically, and the chat carried an Approval heading plus a request-started event name on every call.  The cause is the asynchronous road (the attached/mobile placement, yeah-product.el): yeah-turn--ask-later writes the permission-request BEFORE it asks the answerer (wave i116, so a delayed answer finds its record), and an immediate auto allow then writes one permission-auto record instead of a decision (wave i50).  The request is left without a decision; yeah-ui--handle treated permission-auto as pure bookkeeping, so the approval stayed pending forever and the mode line counted a waiting run nobody waited on.  The existing check the-auto-permission-writes-one-record covers only the SYNC answerer, so the async leak was never caught.  This wave teaches the projection to read permission-auto as the answer to the request of the same tool_call_id (yeah-ui--auto-settle): the approval becomes approved and :auto, the call runs, the state is running.  It repairs existing journals without rewriting them.  The chat view hides an :auto approval as machinery (a person-answered approval stays), and request-started becomes quiet bookkeeping the toggle governs instead of a generic event name.  The kernel record-writing is untouched: i116 (request before the answerer) and i50 (one record for a sync auto allow) both hold.",
+  "touches": [
+    "lib/yeah-ui.el",
+    "lib/yeah-journal.el",
+    "tests/unit/test-yeah-ui.el",
+    "tests/unit/test-yeah-journal.el",
+    "tests/checks/check-the-auto-approval-settles-its-request.el",
+    "tests/checks/MANIFEST",
+    "docs/UI-VIEWS.md",
+    "waves/wave-i283.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-auto-approval-settles-its-request.el",
+    "./scripts/dev check tests/checks/check-the-auto-permission-writes-one-record.el",
+    "./scripts/dev check tests/checks/check-the-chat-view-folds-the-machinery-of-a-session.el",
+    "./scripts/dev ert tests/unit/test-yeah-ui.el",
+    "./scripts/dev ert tests/unit/test-yeah-journal.el",
+    "./scripts/dev parens",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: settling the request in the projection rather than the kernel leaves the async path writing two records (request + auto) where the sync path writes one, so the noise of i50 is only half-paid.  The answer: the request-before-answerer ordering is the audit-trail invariant of i116 -- the wire question must not run ahead of its record -- and the kernel cannot know before calling the answerer whether the answer will be auto; writing the request lazily would let a deferred wire question precede its record.  The projection reading auto as the answer is the honest, minimal repair, and it heals the journals already on the phone without rewriting an append-only log.  The second objection: hiding auto approvals and reclassifying request-started changes what the chat shows by default.  The answer: it hides only machinery nobody was asked about (an :auto grant, a model-request boundary); a person-answered approval, the tool blocks and the conversation stay, the journal view keeps every word, and the existing dim-line and icon tests (wave i277) stay green because the permission-auto quiet line and the 'dim default are unchanged.  The third objection: a new parent claim would be the proper binding.  The answer: spec.json is a protected path (owner-reviewed); this wave follows i281's shape -- a canary check with a control plus unit tests, re-executed by the station -- and adds no parent claim.",
+  "refuted_by": "an async auto allow whose projection still reads awaiting-approval or carries a pending approval, or a sync auto allow that writes a request-decision pair, or a person-answered approval hidden from the chat view",
+  "note": "Measured 2026-12-29 on the tree of this wave: batch repro through yeah-turn--prepare with an async profile answerer -- before the fix types (header tool-request permission-request permission-auto), state awaiting-approval, pending 1; after the fix state running, pending 0, approval approved and :auto.  Sync auto unchanged (one permission-auto, running, pending 0).  New canary check-the-auto-approval-settles-its-request answers 0 in 330 ms; its control (remove the yeah-ui--auto-settle call) reddens it by assertion -- 'the async auto request stayed owed: pending 1', 'reads awaiting-approval', 'not approved and :auto' -- exit 1, restored exit 0.  Unit files: test-yeah-ui 30/30 (was 27, +3), test-yeah-journal 50/50 (was 48, +2).  Neighbor canaries the-auto-permission-writes-one-record and the-chat-view-folds-the-machinery-of-a-session answer 0.  parens 101 files 0 unbalanced; byte-compile-all clean (no Warning:).",
+  "made_by": "codex"
+}
