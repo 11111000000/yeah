@@ -79,7 +79,35 @@
        (should (equal (plist-get (yeah-skill-load "test-skill" root directories)
                                  :body
                                  )
-                      yeah-skill-test--body))))))
+                      (concat yeah-skill--body-frame
+                              yeah-skill-test--body)))))))
+
+(ert-deftest yeah-skill-load-frames-the-body ()
+  "The loaded body opens with the line that names it as instructions."
+  (yeah-skill-test--with-root
+   (lambda (root)
+     (let ((directories (list (expand-file-name ".agents/skills" root))))
+       (let ((body (plist-get (yeah-skill-load "test-skill" root directories)
+                              :body)))
+         (should (string-prefix-p yeah-skill--body-frame body))
+         (should (string-match-p
+                  "not facts about the session or the environment"
+                  body)))))))
+
+(ert-deftest yeah-skill-truncated-body-keeps-the-frame ()
+  "A body cut at the bound carries the frame and the cut note together."
+  (let ((root (make-temp-file "yeah-skill-frame" t)))
+    (unwind-protect
+        (progn
+          (yeah-skill-test--write
+           (expand-file-name ".agents/skills/big-skill/SKILL.md" root)
+           (concat "---\nname: big-skill\ndescription: Big.\n---\n"
+                   (make-string 3000 ?x) "\n"))
+          (let ((yeah-skill-body-max-bytes 100))
+            (let ((body (plist-get (yeah-skill-load "big-skill" root) :body)))
+              (should (string-prefix-p yeah-skill--body-frame body))
+              (should (string-match-p "was cut at 100 bytes" body)))))
+      (ignore-errors (delete-directory root t)))))
 
 (ert-deftest yeah-skill-activation-lists-read-only-resources ()
   "The resources of a skill are listed, not read or executed."
@@ -196,7 +224,8 @@
                  (skill (yeah-skill-load "shadow"
                                          project
                                          (append project-skills user-skills))))
-            (should (equal (plist-get skill :body) "Project body."))))
+            (should (equal (plist-get skill :body)
+                           (concat yeah-skill--body-frame "Project body.")))))
       (ignore-errors (delete-directory project t))
       (ignore-errors (delete-directory user t)))))
 

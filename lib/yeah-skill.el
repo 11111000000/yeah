@@ -76,6 +76,15 @@ returns the load to the behaviour that read the whole file."
   :type 'integer
   :group 'yeah-skill)
 
+(defconst yeah-skill--body-frame
+  "[This is the instruction text of a skill, not facts about the session or the environment.]\n\n"
+  "The line every loaded skill body opens with.
+The instructions of a skill say what the model should do; they say
+nothing about what the session is.  A self-session of 2026-12-29 read
+the prose of a loaded skill as evidence about its environment and
+mixed it with an invented model catalog.  The frame travels on every
+body the load returns so that the text never arrives bare.")
+
 (defconst yeah-skill--frontmatter-keys
   '("name" "description" "license" "compatibility" "allowed-tools"
     "metadata")
@@ -269,8 +278,10 @@ DIRECTORIES the directories to search."
 
 (defun yeah-skill-load (name &optional root directories)
   "Return the skill NAME with its instructions, or nil when there is none.
-The body of the skill is read here and nowhere else.  ROOT is the project
-root and DIRECTORIES the directories to search."
+The body of the skill is read here and nowhere else, and every body
+travels framed: it opens with `yeah-skill--body-frame', which names it
+as instructions and not as facts.  ROOT is the project root and
+DIRECTORIES the directories to search."
   (let ((header (yeah-skill-find name root directories)))
     (when header
       (let* ((file (plist-get header :file))
@@ -303,13 +314,15 @@ root and DIRECTORIES the directories to search."
                      (buffer-substring-no-properties
                       (point-min) (point-max)))))
         (plist-put header :body
-                   (string-trim
-                    (if truncated
-                        (concat text
-                                (format
-                                 "\n\n[The body of the skill was cut at %d bytes.]"
-                                 limit))
-                      text)))
+                   (concat yeah-skill--body-frame
+                           (string-trim
+                            (if truncated
+                                (concat
+                                 text
+                                 (format
+                                  "\n\n[The body of the skill was cut at %d bytes.]"
+                                  limit))
+                              text))))
         (when truncated
           (plist-put header :body-truncated t))
         header))))
