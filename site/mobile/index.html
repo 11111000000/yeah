@@ -188,7 +188,7 @@
             <span class="dl-button__text">
               <span class="dl-button__title">Download for Android</span>
               <span class="dl-button__meta">v0.71 · arm64 · 90 MB · signed APK</span>
-              <span class="dl-button__warn">Regular update over v0.70 — the key and the sessions stay.</span>
+              <span class="dl-button__warn">Regular update over v0.70; over v0.69 and older — uninstall first (the key changed).</span>
             </span>
             <span class="dl-button__mx" aria-hidden="true">M-x yeah-download</span>
           </a>
@@ -208,12 +208,15 @@
 
           <ol class="quick-start">
             <li><span>1</span><p>Tap the button above; Android asks to allow installs from the browser — allow once.</p></li>
-            <li><span>2</span><p>Install over any previous build: the session data and the agent key survive.</p></li>
+            <li><span>2</span><p>Over v0.70 or newer — a regular update: the session data and the agent key survive. Over v0.69 or older — uninstall first: the signing key changed in v0.70, and Android refuses an update from a different signer. Save the key with «Резервная копия» in settings before uninstalling.</p></li>
             <li><span>3</span><p>The first start writes <code>~/.emacs.d/init.el</code>, copies the payload and opens the splash with the logo.</p></li>
             <li><span>4</span><p>The agent key lives in <code>settings.el</code>; the «Open settings» button appears until the key is filled.</p></li>
           </ol>
 
-          <p class="note"><span class="face-comment">;;</span> Package <code>org.yeah.mobile</code>. All builds live in
+          <p class="note"><span class="face-comment">;;</span> Package <code>org.yeah.mobile</code>, arm64-v8a only:
+            an x86_64 emulator refuses the APK (<code>NO_MATCHING_ABIS</code>) — use an arm64 system image.
+            Check the sha256 of the downloaded file against the line above before installing: a truncated
+            download is the usual cause of «the package is broken». All builds live in
             the <a href="https://github.com/11111000000/yeah-mobile/tree/main/artifacts" rel="noopener">artifacts</a>
             of the repository; the build is reproducible:
             <code>nix develop -c ./scripts/build-yeah-mobile.sh</code>.</p>
