@@ -180,16 +180,26 @@ What is genuinely open today, each with its evidence:
    The prevention waves i187/i188 are in; the ritual stays: watch the
    share, and a week whose meaningful window answers red again is the
    next prevention wave.
-2. **The live delegation gap.**  The parent spawns two children and their
-   journals open, but the children's turns never start; the parent ends
-   with zero child ends.  The offline canary of wave 110 holds; the gap is
-   in the live path of the child turn.  Measured 2026-12-10:
-   `tests/live/live-two-children.el` answered red twice (glm-5.3-flash
-   through the zai responses endpoint).  This is the top of the order
-   (§18, T4).  The spike of the child-process road lives in the parked
-   branch `feat/recursive-spawn` (06755f7, 2026-12-27:
-   `lib/yeah-subagent-process.el`, the wire answers pending); it is WIP,
-   not merge-ready, and its worktree in /tmp is gone.
+2. **The live delegation gap.**  Repaired on 2026-12-29 (verified, wave
+   i293): `tests/live/live-two-children.el` answered green twice on
+   qwen3.8-flash (the owner named it for the run while the GLM quota is
+   exhausted) — the parent completes, two spawns sub-1/sub-2 in one turn,
+   two child-ends.  The red of 2026-12-10 (glm-5.3-flash through the zai
+   responses endpoint) was closed by the waves that followed; the
+   children's turns start and end on the current tree.  The offline
+   canary of wave 110 had quietly gone red — its claim is archived (the
+   gate skips it) and its fakes predated the delivery guard of wave i83;
+   wave i293 repaired the fakes (the parent carries its answer as
+   streamed message text; supervision is isolated as in the unit test),
+   the control bitten.  What stays open: the live journals still show
+   caught rough edges — an intermittent `file-already-exists' on the
+   sessions directory during concurrent spawns, and `void-variable'
+   jka-compr errors in a child (item 27).  The spike of the child-process
+   road lives in the parked branch `feat/recursive-spawn` (06755f7,
+   2026-12-27: `lib/yeah-subagent-process.el`, the wire answers pending);
+   it is WIP, not merge-ready — the owner chose the in-process path (A)
+   for this gap on 2026-12-29, and the process road stays a separate
+   effort.
 3. **The mixed message.**  A message that reports a finished work and
    announces the next step still reads as a result, because
    `yeah-turn-plan-regexp` matches the announcement only in its pure
@@ -529,6 +539,23 @@ What is genuinely open today, each with its evidence:
     discipline side rides item 23 (decisive-cheap-first, and the
     self-contamination rule for measuring one's own session).
 
+27. **The delegation path's caught rough edges.**  The live run of
+    2026-12-29 14:32 UTC (qwen3.8-flash, wave i293) completed, but its
+    journals carried errors the flight recorder caught: an intermittent
+    `file-already-exists' on the sessions directory during concurrent
+    child spawns (the parent journal, id 15; also seen in offline
+    async-parent probes), `void-variable' jka-compr-shell /
+    jka-compr-dd-program in child sub-1 (ids 42–44), and a `read' of a
+    directory answered `Not a regular file' in sub-2.  None broke the
+    run — the assertions held — but the race is a real defect of the
+    concurrent spawn path.  It is intermittent: five offline probes and
+    the second live run did not reproduce it, and `make-directory' with
+    parents t is exist-ok, so the culprit is not yet pinned (no biting
+    control yet).  The wave: catch the signal with a backtrace in a
+    faithful concurrent-spawn probe, pin the caller, fix it with a
+    control; the jka-compr void-variable and the directory-read refusal
+    ride the same reading.
+
 ### 17.2 The decisions of the owner
 
 None of these may be decided by an agent.  Each of them is recorded with
@@ -573,6 +600,14 @@ Open today:
 
 The decisions already taken, in one paragraph each, so that nobody has to
 excavate them from the archive to know they exist:
+
+- 2026-12-29 (the delegation run): the owner named qwen3.8-flash for
+  `tests/live/live-two-children.el` while the GLM quota is exhausted
+  (zai: insufficient balance; zai_3: weekly limit, reset 2026-12-30
+  21:54 UTC).  The standing rule reserves live test runs to the cheap
+  GLM model; this is the owner's named exception for this run, not a
+  change of the rule.  The owner also chose the in-process path (A) for
+  the live delegation gap over finishing the process-road spike (B).
 
 - 2026-12-29 (later): the owner simplified the development procedure
   and named the self-agent the implementer. Each detail of the open

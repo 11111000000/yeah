@@ -78,15 +78,25 @@ and the model of the parent goes on where it left off."
                     (list "reviewer" (format "the task %d" step))
                     (lambda (_value)
                       (funcall callback
-                               (yeah-check--parent-answer asked callback)))))
+                               (yeah-check--parent-answer asked callback)
+                               (yeah-check--parent-info)))))
       (yeah-check--finish "the parent is done"))))
+
+(defun yeah-check--parent-info ()
+  "Return the info that carries the parent's answer as message text.
+The delivery guard (wave i83, the contract of 2026-12-11) refuses a finish
+whose run holds no assistant-message of substance: the streamed text rides
+every answer, so the journal holds the message before the finish is taken."
+  (list :yeah-streamed-text
+        "The parent reviewed both texts through two children of this turn and consolidates their reviews into this answer."))
 
 (defun yeah-check--parent-transport (asked)
   "Return the transport of the parent run.
 ASKED counts the answers the parent gave; see `yeah-check--parent-answer'."
   (lambda (_prompt callback)
     (funcall callback
-             (yeah-check--parent-answer asked callback))))
+             (yeah-check--parent-answer asked callback)
+             (yeah-check--parent-info))))
 
 (defun yeah-check--spawns (session)
   "Return the records of the spawn of the children of the run of SESSION."
@@ -121,6 +131,13 @@ Return the value of PREDICATE."
 (let* ((directory (yeah-check--directory))
        (session (yeah-session-open "parent" directory))
        (asked nil)
+       ;; This check measures delegation, not completion supervision: the
+       ;; supervision budget is zero, as in the unit test of two children
+       ;; (test-yeah-subagent.el), so a child ends on its own answer and the
+       ;; delivery guard does not nudge the fake parent that finishes without
+       ;; a message of substance.
+       (yeah-subagent-max-nudges 0)
+       (yeah-turn-default-max-nudges 0)
        (yeah-agent-directories (list directory))
        (yeah-delegate--transport-factory
         (lambda (_model _system _tools)

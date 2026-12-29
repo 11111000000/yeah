@@ -29,7 +29,12 @@
              "When the person reports that thinking leaked" text))
     (should (string-match-p
              "corrected answer as message text immediately" text))
-    (should (<= (length text) 1200))))
+    ;; The block grew with the self-knowledge rules of wave i287 (the
+    ;; stamp, the unknown, the instrument, the decisive-first measure,
+    ;; the own-run exclusion): 1630 characters on 2026-12-29.  The budget
+    ;; rises to fit the legitimate rules with headroom; it still guards
+    ;; against unbounded growth of a block every request pays for.
+    (should (<= (length text) 1800))))
 
 (ert-deftest yeah-acp-session-prompt-carries-the-self-discipline ()
   "The system prompt of a session contains the block before the
