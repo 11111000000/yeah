@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
 <title>Yeah Mobile — Emacs 31.1 for Android</title>
-    <meta name="description" content="Yeah Mobile: GNU Emacs 31.1 for Android with the Yeah agent, TLS and text shaping in one signed APK. Download v0.75, install steps and the build journal.">
+    <meta name="description" content="Yeah Mobile: GNU Emacs 31.1 for Android with the Yeah agent, TLS and text shaping in one signed APK. Download v0.76, install steps and the build journal.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#d9d9d9">
 <meta property="og:type" content="website">
@@ -155,7 +155,7 @@
       <span class="header-line__left">
         <span class="header-line__item">Yeah Mobile</span>
         <span class="header-line__sep" aria-hidden="true">·</span>
-        <span class="header-line__item">v0.75</span>
+        <span class="header-line__item">v0.76</span>
       </span>
       <span class="header-line__right">
         <span class="header-line__item">arm64 · org.yeah.mobile</span>
@@ -179,21 +179,21 @@
             <img class="mobile-hero__icon" src="icon.png?v=3" alt="The Yeah Mobile application icon: the white Y mark over the brand purple.">
             <div>
               <h1 id="mobile-title" class="headline">Yeah Mobile</h1>
-              <p class="mobile-hero__sub">GNU Emacs 31.1 for Android · v0.75 · arm64</p>
+              <p class="mobile-hero__sub">GNU Emacs 31.1 for Android · v0.76 · arm64</p>
             </div>
           </div>
 
-          <a class="dl-button" href="https://github.com/11111000000/yeah-mobile/releases/download/v0.75/yeah-mobile-v0.75-arm64.apk">
+          <a class="dl-button" href="https://github.com/11111000000/yeah-mobile/releases/download/v0.76/yeah-mobile-v0.76-arm64.apk">
             <img class="dl-button__icon" src="icon.png?v=3" alt="">
             <span class="dl-button__text">
               <span class="dl-button__title">Download for Android</span>
-              <span class="dl-button__meta">v0.75 · arm64 · 90 MB · signed APK</span>
+              <span class="dl-button__meta">v0.76 · arm64 · 90 MB · signed APK</span>
               <span class="dl-button__warn">Regular update over v0.70; over v0.69 and older — uninstall first (the key changed).</span>
             </span>
             <span class="dl-button__mx" aria-hidden="true">M-x yeah-download</span>
           </a>
 
-          <p class="mobile-sha">sha256 <code>17360aa29db768263aa0acc8f383a117c2ea81f5b92341e9efe38c7e14f4e1d4</code></p>
+          <p class="mobile-sha">sha256 <code>96dd7ec94545f882059f8f0c9c2d762458c3b841e4147a5da1a709cd0e966258</code></p>
 
           <p class="lead lead--wide">
             A private distribution for Android, in three layers: a Unix
@@ -234,6 +234,14 @@
         <div class="window__body">
           <p class="comment">;; The journal of builds: what changed and why.</p>
           <h2 id="changelog-title" class="headline">The journal of builds</h2>
+
+          <p class="paper__meta"><strong>v0.76</strong> — 2026-12-29</p>
+          <ul>
+            <li>The agent in a separate process reaches its turn from the phone (wave F, stages 2–3): the service placement is the Android default, the child starts through the port's launcher (kernel wave i307) and loads its model init, and its sockets now live under the app's files directory (<code>HOME/.local/share/yeah/run</code>, kernel wave i309) instead of the cache Android may clear. The composer sends <code>session/prompt</code>, steering sends <code>session/steer</code>, Stop sends <code>session/cancel</code>; the child's permission question opens the UI's approval view and the person's answer returns; a running service turn shows Stop in the toolbar and the header strip, and the composer opens for a service-ui journal.</li>
+            <li>The kernel rides v0.22.0 (waves i305–i309): xwidgets in the default Emacs, the public extension contract v1, the service child program, keyless local accounts with structured provider failure classes, and the Android sockets under <code>files/</code>.</li>
+            <li>The forward button follows a back step: the toolbar buttons and the edge swipe bind <code>last-command</code> around winner, so forward answers after back instead of «Previous command was not a winner-undo».</li>
+            <li>Installs as a regular update over v0.70+ — the key and the sessions stay.</li>
+          </ul>
 
           <p class="paper__meta"><strong>v0.75</strong> — 2026-12-29</p>
           <ul>
