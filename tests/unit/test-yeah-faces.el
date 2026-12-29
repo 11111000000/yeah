@@ -603,3 +603,44 @@ a silent nothing."
           (should-not (file-exists-p
                        (expand-file-name "target" fixture))))
       (delete-directory fixture 'recursive))))
+
+(ert-deftest yeah-faces-glyph-on-android-asks-the-bundled-font ()
+  "The chrome marker follows the same readiness as the `auto' icon:
+a phone carrying the bundled decoration family draws the glyph, a
+fontless build keeps the fallback it was given (wave i277)."
+  (cl-letf (((symbol-function 'yeah-faces--android-build-p) (lambda () t))
+            ((symbol-function 'char-displayable-p) (lambda (_g) t)))
+    (cl-letf (((symbol-function 'font-family-list)
+               (lambda (&optional _d) (list yeah-faces--icon-font-family))))
+      (should (equal "▸" (yeah-faces-glyph "▸" "*"))))
+    (cl-letf (((symbol-function 'font-family-list)
+               (lambda (&optional _d) '("DejaVu Sans"))))
+      (should (equal "*" (yeah-faces-glyph "▸" "*"))))))
+
+(ert-deftest yeah-faces-glyph-believes-a-non-android-display ()
+  "Off the port the display's own answer is believed: a displayable
+glyph rides, an undisplayable one keeps the fallback (wave i277)."
+  (cl-letf (((symbol-function 'yeah-faces--android-build-p) (lambda () nil))
+            ((symbol-function 'char-displayable-p) (lambda (g) (equal g ?▸))))
+    (should (equal "▸" (yeah-faces-glyph "▸" "*")))
+    (should (equal "*" (yeah-faces-glyph "☃" "*")))))
+
+(ert-deftest yeah-faces-journal-kinds-decorate-a-ready-android-build ()
+  "The machinery kinds the journal draws resolve to an icon on a ready
+phone and keep the word alone on a fontless build (wave i277)."
+  (yeah-faces-test--with-mock-icons "Z"
+    (cl-letf (((symbol-function 'yeah-faces--android-build-p) (lambda () t)))
+      (cl-letf (((symbol-function 'font-family-list)
+                 (lambda (&optional _d) (list yeah-faces--icon-font-family))))
+        (let ((yeah-icons 'auto))
+          (dolist (kind '(approval activity event bookkeeping todo))
+            (should (string-prefix-p
+                     "Z "
+                     (substring-no-properties (yeah-faces-label kind "Word")))))))
+      (cl-letf (((symbol-function 'font-family-list)
+                 (lambda (&optional _d) '("DejaVu Sans"))))
+        (let ((yeah-icons 'auto))
+          (dolist (kind '(approval activity event bookkeeping todo))
+            (should (equal "Word"
+                           (substring-no-properties
+                            (yeah-faces-label kind "Word"))))))))))

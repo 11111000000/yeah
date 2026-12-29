@@ -399,7 +399,19 @@ the buffer names no row."
     ;; audited present in the table the APK ships (wave i274), and
     ;; the readable label of `yeah-faces-label' stands beside them.
     (close :face yeah-faces-press :label "Close" :icon "nf-cod-close")
-    (refresh :face yeah-faces-press :label "Refresh" :icon "nf-cod-refresh"))
+    (refresh :face yeah-faces-press :label "Refresh" :icon "nf-cod-refresh")
+    ;; The machinery of a run as the journal draws it.  An approval is
+    ;; a permission question, so it wears the shield the grants ledger
+    ;; wears; an activity is the pulse of the run; a quiet event and a
+    ;; bookkeeping note are the run talking to itself, and a todo is a
+    ;; checklist.  Each keeps the dimmed metadata face of the quiet
+    ;; line and a readable label, because the icon is decoration and
+    ;; the words stand whatever the font (wave i277).
+    (approval :face yeah-faces-pending :label "Approval" :icon "nf-cod-shield")
+    (activity :face yeah-faces-metadata :label "Activity" :icon "nf-cod-pulse")
+    (event :face yeah-faces-metadata :label "Event" :icon "nf-cod-broadcast")
+    (bookkeeping :face yeah-faces-metadata :label "Note" :icon "nf-cod-note")
+    (todo :face yeah-faces-metadata :label "Todo" :icon "nf-cod-checklist"))
   "Presentation defaults indexed by normalized semantic kind.
 This is the central registry of the decoration of Yeah: the role kinds
 of the transcript ride beside the run and session states the kernel
@@ -506,6 +518,21 @@ real frame of Emacs 30.2 -- so the family is asked for by name."
        (member family (font-family-list))
        t))
 
+(defun yeah-faces--android-font-ready-p ()
+  "Return non-nil when the display may be trusted with a glyph.
+Off the Android build the display's own font handling and
+`char-displayable-p' are trusted.  On the port the font fallback
+answers `char-displayable-p' for private-use glyphs it draws as empty
+boxes (the walks of 2026-12-23 and 2026-12-24), so trust is asked of
+the bundled decoration family by name instead: the APK ships Symbols
+Nerd Font Mono and `yeah-look--register-font' of the yeah-mobile fork
+puts it in place (wave i274).  A phone that really carries the family
+is ready; a build without it -- a batch, or a fontless asset tree --
+is not.  One predicate serves the `auto' icon policy and the chrome
+glyphs alike, so a surface cannot trust a glyph the policy refuses."
+  (or (not (yeah-faces--android-build-p))
+      (yeah-faces--available-p yeah-faces--icon-font-family)))
+
 (defun yeah-faces-adopt ()
   "Make the current buffer read in the type of Yeah.
 Every surface of Yeah calls this when its mode starts: the default
@@ -528,15 +555,18 @@ remapping table of the buffer."
 
 (defun yeah-faces-glyph (glyph &optional fallback)
   "Return GLYPH when the display can be trusted to draw it.
-Otherwise return FALLBACK, or nil when FALLBACK is absent.  The
-Android build is not trusted in any mode: its font fallback answers
-`char-displayable-p' for glyphs it draws as empty boxes (the walks
-of 2026-12-23 and 2026-12-24), so chrome asks the build first and
-keeps the text it was given.  A nil or empty GLYPH answers FALLBACK:
-decoration is an addition, never a replacement of the text."
+Otherwise return FALLBACK, or nil when FALLBACK is absent.  Trust is
+the readiness of the display (`yeah-faces--android-font-ready-p'): off
+the Android build the display is believed; on the port the bundled
+decoration family must be present by name, because the font fallback
+answers `char-displayable-p' for glyphs it draws as empty boxes (the
+walks of 2026-12-23 and 2026-12-24).  A ready phone draws the marker;
+a fontless build keeps the text it was given.  A nil or empty GLYPH
+answers FALLBACK: decoration is an addition, never a replacement of
+the text."
   (if (and (stringp glyph)
            (not (string-empty-p glyph))
-           (not (yeah-faces--android-build-p))
+           (yeah-faces--android-font-ready-p)
            (fboundp 'char-displayable-p)
            (char-displayable-p (string-to-char glyph)))
       glyph
@@ -615,9 +645,7 @@ OVERRIDE is a literal icon string, `never', or nil for the default icon."
               ;; stays the person's verified opt-in and is asked
               ;; nothing.
               (and (eq yeah-icons 'auto)
-                   (yeah-faces--android-build-p)
-                   (not (yeah-faces--available-p
-                         yeah-faces--icon-font-family)))
+                   (not (yeah-faces--android-font-ready-p)))
               (not (display-multi-font-p))
               (not (fboundp 'char-displayable-p)))
     (let ((glyph

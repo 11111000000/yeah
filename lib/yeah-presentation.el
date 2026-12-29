@@ -152,7 +152,8 @@ text keeps the stars, so outline navigation, folding and copying
 keep working.  A nil answer keeps the stars as they are -- the
 feature is off, the marker is empty, or the display cannot be
 trusted to draw the glyph (the Android build is never trusted; see
-the faces policy of `yeah-faces-glyph')."
+the readiness rule of `yeah-faces-glyph': a phone carrying the bundled
+decoration family draws the marker, a fontless build keeps the stars)."
   (when yeah-presentation-markers
     (let* ((speaker (yeah-presentation--speaker-marker kind))
            (glyph (yeah-faces-glyph

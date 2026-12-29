@@ -21,8 +21,10 @@
 ;; a face that exists and a non-empty label, and that the run-state
 ;; kinds the words of the kernel name (`running', `awaiting-approval',
 ;; `deferred', `done', `cancelled', `abandoned', `blocked', `idle',
-;; `unknown') are in the registry.  A consumer may ask a state by its
-;; own word; the registry answers.
+;; `unknown') are in the registry, and that the machinery kinds the
+;; journal draws (`approval', `activity', `event', `bookkeeping',
+;; `todo') are present with their pinned glyphs.  A consumer may ask a
+;; state by its own word; the registry answers.
 ;;
 ;; The path of the data directory is taken from the environment
 ;; variable YEAH_NERD_ICONS_DATA.  Without it the check looks in the
@@ -85,7 +87,8 @@ No data file, no names."
                          tool pending running success warning error grants
                          code output key-hint button
                          awaiting-approval deferred done cancelled abandoned
-                         blocked idle history unknown close refresh))
+                         blocked idle history unknown close refresh
+                         approval activity event bookkeeping todo))
        (required-icons '(("awaiting-approval" . "nf-cod-watch")
                          ("done" . "nf-cod-pass")
                          ("cancelled" . "nf-cod-stop_circle")
@@ -95,7 +98,12 @@ No data file, no names."
                          ("history" . "nf-cod-history")
                          ("unknown" . "nf-cod-question")
                          ("close" . "nf-cod-close")
-                         ("refresh" . "nf-cod-refresh")))
+                         ("refresh" . "nf-cod-refresh")
+                         ("approval" . "nf-cod-shield")
+                         ("activity" . "nf-cod-pulse")
+                         ("event" . "nf-cod-broadcast")
+                         ("bookkeeping" . "nf-cod-note")
+                         ("todo" . "nf-cod-checklist")))
        (failures ())
        (codicons (icon-registry-check--codicon-names)))
   ;; The structural part: the registry resolves, and every entry carries

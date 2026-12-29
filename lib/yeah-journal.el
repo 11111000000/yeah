@@ -399,8 +399,47 @@ what the truth is."
     (concat
      (yeah-journal--outline-stars 1 'yeah-faces-metadata 'activity t)
      " "
-     (yeah-faces-label 'metadata "Activity")
+     (yeah-faces-label 'activity "Activity")
      (if (equal text "") "" (concat "\n" text)))))
+
+(defun yeah-journal--event-kind (event-type)
+  "Return the semantic kind of the quiet line for EVENT-TYPE.
+The bookkeeping of a run names its own acts, and each act wears the
+icon of its kind when the display can draw it: a permission allowed
+without a question is a grant, a boundary of a turn is the run's pulse,
+a todo is a checklist, a death or a stall is a warning.  An event the
+map does not name keeps the generic event kind, so a new record still
+reads with a mark beside its words (wave i277)."
+  (pcase event-type
+    ("permission-auto" 'grants)
+    ("input-queued" 'pending)
+    ("input-recovered" 'pending)
+    ("input-taken" 'running)
+    ("turn-start" 'running)
+    ("turn-end" 'done)
+    ("todo" 'todo)
+    ("service-exit" 'warning)
+    ("session-orphaned" 'warning)
+    ("turn-orphaned" 'warning)
+    ("main-thread-stall" 'warning)
+    (_ 'event)))
+
+(defun yeah-journal--quiet-line (event-type text)
+  "Return the quiet one-line TEXT of EVENT-TYPE, iconed when possible.
+The dot stays in the text so copying keeps its words and the copy road
+strips the same prefix it always did; the icon of the event's kind
+rides the `display' property of the dot, the way the outline stars
+carry their marker, and a display that cannot draw it keeps the dot.
+The line stays dimmed: the icon decorates the note, it does not shout
+it (wave i277)."
+  (let ((line (propertize (concat "· " text) 'face 'yeah-faces-metadata))
+        (icon (yeah-faces-icon (yeah-journal--event-kind event-type)
+                               'yeah-faces-metadata)))
+    (when icon
+      (put-text-property 0 2 'display
+                         (concat (substring-no-properties icon) " ")
+                         line))
+    line))
 
 (defun yeah-journal--render-block (block index)
   "Return the rendered text of BLOCK at INDEX."
@@ -515,20 +554,17 @@ what the truth is."
                                     (plist-get block :reason)))
         (format "\n%s" (or (plist-get block :text) (plist-get block :reason) ""))))
       (:bookkeeping
-       (propertize
-        (concat "· " (or (plist-get block :text) ""))
-        'face 'yeah-faces-metadata))
+       (yeah-journal--quiet-line (plist-get block :event-type)
+                                 (or (plist-get block :text) "")))
       (_
        ;; Unknown and uncorrelatable records stay visible, but no renderer
        ;; prints a raw record at the person: the quiet line names the event,
        ;; and `v' (the journal view) keeps the same honesty in words.
-       (propertize
-        (concat "· "
-                (or (plist-get block :text)
-                    (format "%s event"
-                            (capitalize (or (plist-get block :event-type)
-                                            "unknown")))))
-        'face 'yeah-faces-metadata)))))
+       (yeah-journal--quiet-line (plist-get block :event-type)
+                                 (or (plist-get block :text)
+                                     (format "%s event"
+                                             (capitalize (or (plist-get block :event-type)
+                                                             "unknown")))))))))
 
 ;;;; The view of the buffer
 
