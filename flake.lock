@@ -53,6 +53,22 @@
         "type": "github"
       }
     },
+    "nixpkgs-xwidgets": {
+      "locked": {
+        "lastModified": 1798465808,
+        "narHash": "sha256-5MIUMnEVzI7fB5zVYtp7fVQCyDzDlwexov826oEZs/E=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "c4761e97a7a1219b83355ea42658cecc5f6d9b40",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "c4761e97a7a1219b83355ea42658cecc5f6d9b40",
+        "type": "github"
+      }
+    },
     "nixpkgs_2": {
       "locked": {
         "lastModified": 1782847189,
@@ -72,7 +88,8 @@
     "root": {
       "inputs": {
         "math-coding": "math-coding",
-        "nixpkgs": "nixpkgs_2"
+        "nixpkgs": "nixpkgs_2",
+        "nixpkgs-xwidgets": "nixpkgs-xwidgets"
       }
     },
     "systems": {

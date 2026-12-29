@@ -592,6 +592,25 @@ What is genuinely open today, each with its evidence:
     item 1 (the delivery-health watch, re-measured after A+B) and item 15
     (the handoff refused at a spent budget, retry landed beside A).
 
+29. **The xwidgets build is in; its legal product use is not designed
+    yet.**  The owner made xwidgets mandatory in our desktop build on
+    2026-12-29.  Wave i305 pins Emacs 31.1 with xwidgets from a second
+    nixpkgs input and keeps the rest of the toolchain stable; the obsolete
+    `if-let`/`when-let` forms are migrated so the byte-compilation is
+    clean on the 29.4, 31.1 and 32.0.50 stands.  The claim
+    `default-emacs-carries-xwidgets` runs
+    `tests/checks/check-default-emacs-carries-xwidgets.sh` under the
+    default shell: a real GUI WebKit page changes its title through
+    `xwidget-webkit-execute-script` under Xvfb (green, 3.5 s warm,
+    2026-12-29; the cold run took 39.1 s).  The runtime remains loadable
+    without xwidget-internal and the explicit `emacs30` command keeps the
+    30.2 compatibility check on Emacs 30.2.  What stays open is the
+    product design: which authorised UI surfaces (embedded help, legal
+    login, an owned web UI)
+    use the carrier, and how their session data is isolated.  Web-chat
+    automation remains outside the public catalog and outside the
+    assumed product; Android WebView is a separate yeah-mobile question.
+
 ### 17.2 The decisions of the owner
 
 None of these may be decided by an agent.  Each of them is recorded with

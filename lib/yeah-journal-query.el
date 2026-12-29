@@ -377,8 +377,8 @@ carry the reasons of the deaths; the analysis of the live session of
                             (plist-get entry :micro-run-depth)
                             (or (plist-get entry :parent-input) "?"))
                   "")
-                (if-let ((tools (yeah-journal-query--tools-text
-                                 (plist-get entry :tools))))
+                (if-let* ((tools (yeah-journal-query--tools-text
+                                  (plist-get entry :tools))))
                     (format " · tools: %s" tools)
                   "")))
       run-list "\n"))))

@@ -1,0 +1,35 @@
+{
+  "id": "i305",
+  "allocated_by": "wave-next",
+  "title": "the default Emacs carries xwidgets and the kernel compiles on 31.1",
+  "intent": "The owner made xwidgets mandatory in our desktop build on 2026-12-29. The development shell now takes the default Emacs 31.1 gtk3 from a pinned nixpkgs input that carries xwidgets, while the other shell tools and the explicit emacs30 compatibility command stay on the stable release. The three obsolete macros reported by Emacs 31.1 are migrated, and a real GUI WebKit page proves the capability under Xvfb. xwidgets is a browser capability, not permission to automate a web chat.",
+  "touches": [
+    "flake.nix",
+    "flake.lock",
+    "lib/yeah-i18n.el",
+    "lib/yeah-journal-query.el",
+    "tests/checks/check-default-emacs-carries-xwidgets.sh",
+    "tests/checks/lib/stand-green.sh",
+    "tests/checks/MANIFEST",
+    "spec.json",
+    "waves/wave-i305.json",
+    "docs/ENGINEERING.md",
+    "docs/PLAN.md"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-default-emacs-carries-xwidgets.sh",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev check tests/checks/check-i18n-falls-back-to-english.el tests/checks/check-i18n-plural-forms-follow-the-language-rule.el",
+    "./scripts/dev ert tests/unit/test-yeah-journal-query.el",
+    "./scripts/dev parens"
+  ],
+  "claims": [
+    "default-emacs-carries-xwidgets",
+    "lib-byte-compiles-clean"
+  ],
+  "commitment": "The default Nix development command names an Emacs configured with xwidgets, a real WebKit page changes its title through xwidget-webkit-execute-script under Xvfb, the kernel byte-compiles without warnings on Emacs 29.4, 31.1 and 32.0.50, and an explicit emacs30 command still names Emacs 30.2 for the compatibility stand.",
+  "objection": "The first objection: a developer-environment claim must not need a computer without Nix. The answer: the subject is the pinned build itself, so Nix is the right instrument; the check reports 2 when Nix is unavailable and never turns a blocked measurement into pass. The second objection: a second nixpkgs input can hide a broad upgrade. The answer: only Emacs is taken from nixpkgs-xwidgets; the shell, node, git and media tools stay on the stable release. The third objection: xwidgets could be read as permission to drive a web chat. The answer: the owner requires the capability, while the public catalog policy excludes browser-chat automation; this wave adds no method and no bridge.",
+  "refuted_by": "sed -i 's/emacs-xwidgets = pkgs-xwidgets.emacs31-gtk3;/emacs-xwidgets = pkgs.emacs;/' flake.nix in a temporary copy; the check answered exit 1 with «the flake Emacs was not configured with xwidgets», restored green (2026-12-29, /tmp/yeah-xw-control3-nomEBd).",
+  "note": "2026-12-29 (UTC): the flake package and GUI WebKit execute-script check green in 3.5 s warm (the first cold run took 39.1 s); byte-compile-all clean on Emacs 29.4, 31.1 and 32.0.50; i18n checks and 13 journal-query tests green on 31.1; the control was red then restored green.",
+  "made_by": "codex"
+}

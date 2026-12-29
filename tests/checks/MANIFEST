@@ -75,6 +75,7 @@ tests/checks/check-coding-tools-end-to-end.el
 tests/checks/check-compaction-degrades-when-the-summary-is-missing.el
 tests/checks/check-compaction-is-a-model-call.el
 tests/checks/check-compaction-keeps-sources.el
+tests/checks/check-default-emacs-carries-xwidgets.sh
 tests/checks/check-emcp-registry-matches-schema.el
 tests/checks/check-events-are-typed.el
 tests/checks/check-every-diagram-names-what-it-does-not-show.el

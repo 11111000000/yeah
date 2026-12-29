@@ -14104,6 +14104,33 @@
       "catches": null,
       "control_twin": null,
       "waiver": null
+    },
+    {
+      "id": "default-emacs-carries-xwidgets",
+      "text": "the default Nix development Emacs is built with xwidgets and a real GUI WebKit page changes its title through xwidget-webkit-execute-script under Xvfb",
+      "scope": [
+        "flake.nix",
+        "flake.lock",
+        "tests/checks/check-default-emacs-carries-xwidgets.sh"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-default-emacs-carries-xwidgets.sh"
+        }
+      ],
+      "falsifier": "the default development Emacs lacks xwidget-internal, or its GUI WebKit page does not return the title changed by execute-script",
+      "register": "fact",
+      "control": "sed -i 's/emacs-xwidgets = pkgs-xwidgets.emacs31-gtk3;/emacs-xwidgets = pkgs.emacs;/' ./flake.nix",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
     }
   ],
   "claim_budget": 100
