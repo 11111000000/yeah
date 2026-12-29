@@ -4,6 +4,17 @@ All notable changes to Yeah are documented here, one section per
 release, newest first.  Dates are ISO, in UTC.  One bullet per
 user-visible change.
 
+## v0.21.0 — 2026-12-29
+
+Waves i286–i304: the person's language, the journal that keeps up, and the
+agent in a separate process.
+
+- the interface and the agent speak the person's language: English by default, Russian when the setting says so; every kernel surface — approval, composer, session list, sidebar, doctor, mode line, product, debrief — goes through one catalog, and the audit names missing, dead and broken entries (i298–i300)
+- the journal keeps up with the run: the refresh timer no longer dies after a stall the fork diagnosed (the schema accepts the `:gc_s :awake_s :sleep_s` breakdown), and a record appended to a session pushes a refresh instead of waiting for the half-second poll (i302); a replaced block keeps the tail follow, and an unselected window follows its own tail (i290)
+- the service placement opens without prompting: `yeah-service-open` starts a clean service Emacs, answers a prompt and reloads a session through `session/load`, so the mobile product can run the agent in a separate process and keep the UI on its own thread (i304)
+- the usage record attests the model that actually served the request (i295); the output budget never refuses the exit (i296); the demand and the verdict honour a delivered answer (i297)
+- the kernel stamp names the Emacs it runs on (i286); the loaded skill body travels framed as instructions (i288); journal-query measures a turn and its tool counts (i292); a fresh worktree inherits the method evidence (i291); the guidance-artifacts tests stand and every control bites (i301, i303); the self-rule names the unknown and bars self-contamination (i287, i294); the delegation canary speaks the delivery contract (i293)
+
 ## v0.20.0 — 2026-12-29
 
 Waves i267–i285: the responsive journal, the debug ladder, and the
