@@ -89,7 +89,8 @@ fallback, and `EMACS' comes before it."
 Anyone who can connect to the socket drives the agent with the person's
 permissions, so the socket never sits in a world-writable /tmp: it goes
 under XDG_RUNTIME_DIR when there is one, else under a directory of this
-user with mode 0700."
+user with mode 0700.  On the port of Android it sits under the app's
+files directory (`yeah-life-directory'), never under the cache."
   (yeah-life-directory))
 
 ;;;###autoload

@@ -14215,6 +14215,33 @@
       "catches": null,
       "control_twin": null,
       "waiver": null
+    },
+    {
+      "id": "the-android-socket-directory-lives-under-files",
+      "text": "on the port of Android yeah-life-directory (and so yeah-service--socket-directory) puts the service and life sockets under the app's files directory -- HOME/.local/share/yeah/run -- never under TMPDIR, the cache Android may clear between launches, so the next owner finds and sweeps the socket of a dead owner and a child is not left serving a socket nobody names",
+      "scope": [
+        "lib/yeah-life.el",
+        "lib/yeah-service.el",
+        "tests/checks/check-the-android-socket-directory-lives-under-files.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-android-socket-directory-lives-under-files.el"
+        }
+      ],
+      "falsifier": "the Android socket directory is computed under TMPDIR (the cache), so a cleared cache leaves the next owner no socket to find and sweep, or the non-Android XDG_RUNTIME_DIR/TMPDIR roads change",
+      "register": "fact",
+      "control": "sed -i '/featurep .android./,+6d' lib/yeah-life.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
     }
   ],
   "claim_budget": 100
