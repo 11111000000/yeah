@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
 <title>Yeah Mobile — Emacs 31.1 for Android</title>
-    <meta name="description" content="Yeah Mobile: GNU Emacs 31.1 for Android with the Yeah agent, TLS and text shaping in one signed APK. Download v0.69, install steps and the build journal.">
+    <meta name="description" content="Yeah Mobile: GNU Emacs 31.1 for Android with the Yeah agent, TLS and text shaping in one signed APK. Download v0.70, install steps and the build journal.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#d9d9d9">
 <meta property="og:type" content="website">
@@ -155,7 +155,7 @@
       <span class="header-line__left">
         <span class="header-line__item">Yeah Mobile</span>
         <span class="header-line__sep" aria-hidden="true">·</span>
-        <span class="header-line__item">v0.69</span>
+        <span class="header-line__item">v0.70</span>
       </span>
       <span class="header-line__right">
         <span class="header-line__item">arm64 · org.yeah.mobile</span>
@@ -179,20 +179,21 @@
             <img class="mobile-hero__icon" src="icon.png?v=3" alt="The Yeah Mobile application icon: the white Y mark over the brand purple.">
             <div>
               <h1 id="mobile-title" class="headline">Yeah Mobile</h1>
-              <p class="mobile-hero__sub">GNU Emacs 31.1 for Android · v0.69 · arm64</p>
+              <p class="mobile-hero__sub">GNU Emacs 31.1 for Android · v0.70 · arm64</p>
             </div>
           </div>
 
-          <a class="dl-button" href="https://github.com/11111000000/yeah-mobile/releases/download/v0.69/yeah-mobile-v0.69-arm64.apk">
+          <a class="dl-button" href="https://github.com/11111000000/yeah-mobile/releases/download/v0.70/yeah-mobile-v0.70-arm64.apk">
             <img class="dl-button__icon" src="icon.png?v=3" alt="">
             <span class="dl-button__text">
               <span class="dl-button__title">Download for Android</span>
-              <span class="dl-button__meta">v0.69 · arm64 · 89.8 MB · signed APK</span>
+              <span class="dl-button__meta">v0.70 · arm64 · 104 MB · signed APK</span>
+              <span class="dl-button__warn">⚠ New signing key — uninstall the old app first, then install fresh. Sessions do not carry over.</span>
             </span>
             <span class="dl-button__mx" aria-hidden="true">M-x yeah-download</span>
           </a>
 
-          <p class="mobile-sha">sha256 <code>0fb087e059aaae72eaf99d4b15e53b5b8e2ede8fce6c82c950031bf199ffd79a</code></p>
+          <p class="mobile-sha">sha256 <code>458acddcba8a89703b00b38cbefd7cbea1b85f7bdf87dfc3582cb69807f5a5ec</code></p>
 
           <p class="lead lead--wide">
             A private distribution for Android, in three layers: a Unix
@@ -231,7 +232,7 @@
           <p class="comment">;; The journal of builds: what changed and why.</p>
           <h2 id="changelog-title" class="headline">The journal of builds</h2>
 
-          <p class="paper__meta"><strong>v0.69</strong> — 2026-12-28</p>
+          <p class="paper__meta"><strong>v0.70</strong> — 2026-12-29</p>
           <ul>
             <li>The composer's Send is a real button inside the input field: the empty field says «Введите сообщение для модели…», the read-only footer stays out of the prompt, and a reopened session keeps its composer attached to the journal on the screen.</li>
             <li>The journal tool bar says «Написать» and never Send; the composer's tool bar carries neither Send nor Input, because the button lives in the field. The Splash and the journal root carry no fake close; a close button appears only where a window can close, and settings, doctor, session list and sidebar return to the screen that opened them.</li>
