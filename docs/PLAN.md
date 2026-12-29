@@ -502,6 +502,33 @@ What is genuinely open today, each with its evidence:
     strips it and reddens the check. The prompt's own origin stays
     unproven — the full system prompt is not journaled.
 
+25. **The transport's served model is not attested.** `session-model`
+    records the client's choice (`yeah-acp.el:2267`), and the prompt
+    line is built from the same state (`:979`) — but neither `usage`
+    (input/output/cached only) nor `request-started` (turn_id only)
+    names the model the transport really answered with; the
+    vocabulary has `model-fallback`, yet a fallback leaves no
+    per-request trace. The self-session of 2026-12-29 closed «кто я»
+    too confidently: «я qwen4-max» is a fact about configuration, not
+    about the weights. The wave: the usage writer
+    (`yeah-turn.el:4042`) stamps the served model, the schema gains
+    the optional field, a fallback run journals served ≠ configured,
+    and the control bites. Sequenced after item 22 (both touch the
+    schema). The reading is
+    `docs/archive/SELF-KNOWLEDGE-VERIFICATION-2026-12-29.md` §7.
+
+26. **The journal measurement road has a gap the verifier fell into.**
+    `journal-query` offers `runs` (per-turn requests/input/output,
+    `yeah-journal-query.el:211`) but no per-turn tool distribution and
+    no turn filter on `count`/`records`. The verification turn of
+    2026-12-29 grepped the raw JSONL by a bare turn-id prefix its own
+    commands contained (bash ids 412/430), self-matched, and its
+    clean full-field filter (id 467) was refused by the output budget
+    (tool-end 468) — the decisive check died last. The wave: turn
+    scoping on count/records and tool counts in the runs entry; the
+    discipline side rides item 23 (decisive-cheap-first, and the
+    self-contamination rule for measuring one's own session).
+
 ### 17.2 The decisions of the owner
 
 None of these may be decided by an agent.  Each of them is recorded with

@@ -2,7 +2,9 @@
 
 > **Status: a reading of a past tree.** Written 2026-12-29 on the tree
 > of `4a5f318` (yeah, main). It verifies the self-knowledge report the
-> owner brought from the Yeah session `session-3-c0617c` (journal
+> owner brought from the Yeah session `session-3-c0617c`; §7–§8 extend
+> it at `e37dcbf` (the v0.20.0 release tree) with the third pass.
+> The review verifies the report of that session (journal
 > `~/.local/share/yeah/projects/2fc80a2b…/sessions/session-3-c0617c.jsonl`),
 > corrects the report where the journal disagrees with it, and lays the
 > repair work out as parallel lanes. Every number carries the command
@@ -70,6 +72,10 @@ of the session of this review.
    reading, not a proof. The report states it as fact; the honest
    verdict is «confirmed confabulation over a correct nameplate, the
    catalog's origin unproven».
+   (Sharpened by the third pass, §7: the journal proves the phantom's
+   birth before the first instrument and the agreement of the two real
+   nameplates — not the psychological mechanism. «Identity prior» is
+   the leading interpretation, not evidence.)
 10. **Fix #2 is an enhancement, not a novelty.** The self-template
     (`yeah-disciplines.el:221`) already says «Your body is stamped in
     the journal (`kernel' records)… say which one». What it lacks is
@@ -179,3 +185,85 @@ The full system prompt of the self-session is not journaled, so the
 origin of the «claude-opus catalog» stays a hypothesis (§3.9). The
 tool-schema counts stay unverified (§3.8). The phone behaviour keeps
 its own device road. Unknown is not pass.
+
+## 7. The third pass (turn 3, 13:56–14:02): the verifier verified
+
+The owner brought a third report from the same session — turn 3, five
+requests, 23 tool calls, zero nudges, ended 14:02:30 (journal id 740).
+It re-checks turn 2 with clean filters and names the process defects
+of the verification itself. Its claims, checked against the journal
+(python over the JSONL, `$BB_THREAD_STORAGE/third-pass-measures.txt`):
+
+| Claim | Verdict | Evidence |
+|---|---|---|
+| the phantom was born before any instrument | confirmed | turn 1: first tool-request id **17**; «claude-opus» first in reasoning id **14**, «30.0.5» in id **62**, «f84e98a» in id **88**; the only tool-end carrying any of them is id **141** — the finish echo of the model's own answer |
+| turn 2 grepped the journal by bare turn-id prefix and self-matched | confirmed | bash ids **412**, **430** grep the journal with `T1=input-1977665e` (a bare prefix their own commands contain); the clean filter by the full `"turn_id":"…"` field is bash id **467** |
+| the decisive clean check was refused by the budget | confirmed | tool-end id **468**: «The call was refused: The budget of the output tokens of this run is spent: 26407 of 32768» — the nudge id 466 preceded it; the central negative conclusion travelled undelivered-proof (it later proved true) |
+| 4 job-read polls instead of one wait | confirmed | job-read ids 307, 356, 358, 433 |
+| the version was measured via PATH binary + ps, not debrief/eval | confirmed | bash id 367: `emacs --version` + `ps … grep emacs`; the binding to pid 4779 is accidental (same nix-profile binary) |
+| turn 2 «~39 calls» | confirmed with note | 44 tool-requests total, **39** without the five todo calls; 72794 in / 30850 out exact |
+| «0 nudges» was true at measurement, stale by delivery | consistent | the only nudge (id 466) landed 13:48:53, near the turn's end 13:49:44 |
+| PLAN §17.1 item 15 names ~25k, not 21.4k | confirmed | item 15: «about 25k tokens per read-only request» (2026-12-19); 21363 is this session's first usage, a different fact |
+| the prompt line and the journal write from one state field; replay restores from the journal | confirmed | `yeah-acp.el:979` (model line), `:2267–2268` (write), `:2050–2057` (replay reads the last session-model record) |
+| the journal does not attest the served model | confirmed | `usage` fields: input/output/cached/run_id/turn_id — **no model**; `request-started` required: turn_id only; `model-fallback` records: 0. `session-model` is the client's choice, not the transport's attestation |
+| stamp 7 behind HEAD at 4a5f318 | confirmed at the time | now **10** behind `e37dcbf` (the v0.20.0 release landed mid-review) |
+
+**The correction this review accepts.** Its own earlier verdict
+«identity-prior перебил промпт» overreached in the same direction it
+policed: the journal proves the phantom-before-instruments and the
+agreement of the two real nameplates, but the psychological mechanism
+is interpretation. And the residual uncertainty is real: «я qwen4-max»
+is a fact about the kernel's configuration, not about the weights that
+answered — the transport's served model is nowhere stamped. The honest
+residue is exactly what the third report says: a per-request
+attestation is missing, and until it exists the question «кто я»
+provokes confabulation where the instruments are silent.
+
+**The new repair roots.** Two more small waves join §4:
+
+- **N4: the served model is attested per request.** The `usage`
+  record (writer `yeah-turn.el:4042`) gains the model the transport
+  really answered with; the schema (`yeah-events.el`) gains the
+  optional field; a fallback run must journal served ≠ configured.
+  Control: a check that drives a fallback and reads the attestation;
+  removing the field reddens it. Sequenced after N1 (both touch the
+  schema).
+- **N5: the journal measurement road.** `journal-query` already has
+  `runs` (per-turn requests/input/output, `yeah-journal-query.el:211`)
+  but no per-turn tool distribution and no turn filter on `count` —
+  the gap the verifier fell into with bash+grep. The wave adds turn
+  scoping (a `turn` parameter on count/records, tool counts in the
+  runs entry) so a session measures its own turns without grepping
+  raw JSONL. The discipline side (N2) gains two lines: measure the
+  decisive fact first and cheaply, expensive context after; and a
+  journal measurement of one's own session excludes one's own run's
+  records — the self-contamination rule.
+
+## 8. The plan after the third pass (supersedes the batches of §5)
+
+**Closed since §4:** R1 — the core v0.20.0 was released by the
+parallel session at 14:03:05 (`e37dcbf`, tag pushed, VERSION 0.20.0);
+the N-waves ride the next release, not this one. The debounce race
+(§17.1 item 21) is closed by i284/i285.
+
+**Batch 1 (three lanes, disjoint files):** N1 (i286, stamp
+emacs-version), N2 (i287, discipline: unknown-rule + debrief_text +
+decisive-first + self-contamination rule), N3 (i288, skill frame).
+**Batch 2 (three lanes):** N4 (i289, served-model attestation, after
+N1 merges), F1 (i290, follow-tail), R2 (mobile v0.72: push doctor,
+sync-fork-guard, kernel sync, android-15 preflight, the APK alone,
+release, site page).
+**Coordinator between batches:** R3 — settle the connected client,
+`service-stop`, the next start stamps the new code (the drift is now
+10 commits; turn 3 ended 14:02:30, so only the client connection
+holds the stop).
+**Batch 3 (three lanes):** F2 (i291, worktree-seed), N5 (i292,
+journal-query turn road), F3 (the static-context measurement, then
+the diet by the owner's word).
+**Phase 2:** the order of `docs/PLAN.md` §18 — the live delegation
+child-start gap, the delivery watch, the mixed message, the ACP wire,
+the packaging, the product checks, the hygiene waves.
+
+The contract of §5 stands: central wave allocation (286 free at
+14:10 UTC), own worktree, seeded `.math`, short loop, one gate-fast
+at readiness, sequential merges under the lock, heavy jobs alone.
