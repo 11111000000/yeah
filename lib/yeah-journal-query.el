@@ -231,7 +231,7 @@ paid twenty-one python heredocs for."
                                  :first (plist-get record :timestamp)
                                  :last (plist-get record :timestamp)
                                  :requests 0 :input 0 :output 0
-                                 :terminal nil))
+                                 :tools nil :terminal nil))
                (puthash turn-id entry table)
                (setq order (cons turn-id order)))
              (setq entry (plist-put entry :last (plist-get record :timestamp)))
@@ -240,6 +240,23 @@ paid twenty-one python heredocs for."
                 (setq entry (plist-put entry
                                        :requests
                                        (1+ (plist-get entry :requests)))))
+               ("tool-request"
+                ;; Wave i292: the tool calls of the turn counted by
+                ;; name, so a session measures its own turns through
+                ;; this tool instead of grepping the raw JSONL -- the
+                ;; verification turn of 2026-12-29 counted 18 calls
+                ;; where 17 were real, because its own grep commands
+                ;; matched the turn-id prefix they carried.  The count
+                ;; accumulates as an alist during the scan and leaves
+                ;; as a keyword plist.
+                (let* ((tool (or (plist-get record :tool) "?"))
+                       (tools (plist-get entry :tools))
+                       (cell (assoc tool tools)))
+                  (if cell
+                      (setcdr cell (1+ (cdr cell)))
+                    (setq entry
+                          (plist-put entry :tools
+                                     (cons (cons tool 1) tools))))))
                ("usage"
                 (setq entry (plist-put entry
                                        :input
@@ -294,8 +311,35 @@ paid twenty-one python heredocs for."
                                        "the service ended"
                                      "running (the turn is still open)")))
             (puthash turn-id entry table))
+          (when (plist-get entry :tools)
+            ;; The alist of the scan becomes a keyword plist, so the
+            ;; distribution travels as a JSON object and not as printed
+            ;; conses -- the same road `yeah-journal-query--counts-plist'
+            ;; takes for the record types.
+            (setq entry
+                  (plist-put
+                   entry :tools
+                   (let ((plist nil))
+                     (dolist (cell (nreverse (plist-get entry :tools))
+                               plist)
+                       (setq plist
+                             (plist-put plist
+                                        (intern (format ":%s" (car cell)))
+                                        (cdr cell))))))))
           entry))
       order))))
+
+(defun yeah-journal-query--tools-text (tools)
+  "Return the text of the per-turn tool distribution TOOLS.
+TOOLS is the keyword plist built by `yeah-journal-query--runs'; the
+answer is \"bash 2, read 1\", and nil for a turn without calls."
+  (when tools
+    (mapconcat
+     (lambda (cell)
+       (format "%s %d" (substring (symbol-name (car cell)) 1) (cdr cell)))
+     (cl-loop for (name count) on tools by #'cddr
+              collect (cons name count))
+     ", ")))
 
 (defun yeah-journal-query--exits (path)
   "Return the exit records found in the journal at PATH.
@@ -320,7 +364,7 @@ carry the reasons of the deaths; the analysis of the live session of
      (format "%d turns in %s:\n" (length run-list) path)
      (mapconcat
       (lambda (entry)
-        (format "%s: %s → %s, %d requests, %d in / %d out, %s%s"
+        (format "%s: %s → %s, %d requests, %d in / %d out, %s%s%s"
                 (plist-get entry :turn_id)
                 (plist-get entry :first)
                 (plist-get entry :last)
@@ -332,6 +376,10 @@ carry the reasons of the deaths; the analysis of the live session of
                     (format " · micro-run %s (parent %s)"
                             (plist-get entry :micro-run-depth)
                             (or (plist-get entry :parent-input) "?"))
+                  "")
+                (if-let ((tools (yeah-journal-query--tools-text
+                                 (plist-get entry :tools))))
+                    (format " · tools: %s" tools)
                   "")))
       run-list "\n"))))
 
@@ -354,15 +402,21 @@ carry the reasons of the deaths; the analysis of the live session of
                   "")))
       exits "\n"))))
 
-(defun yeah-journal-query-tool (&optional path type mode last skip limit)
+(defun yeah-journal-query-tool
+    (&optional path type mode last skip limit turn)
   "Answer a question about the journal at PATH by the fields of its schema.
 TYPE filters the records by their `type'.  MODE is `summary' by
 default, `count' for the number of the records TYPE names, or
 `records' for the last LAST records of TYPE, a window with
-SKIP and LIMIT answering the records TYPE names.  The tool reads
+SKIP and LIMIT answering the records TYPE names.  TURN, when given,
+restricts the `count' and `records' modes to the records whose
+`turn_id' equals it -- a full-field equality, never a prefix or a
+substring, because the verification turn of 2026-12-29 grepped the raw
+journal for a bare turn-id prefix its own grep commands carried and
+counted 18 calls where 17 were real.  The tool reads
 and never writes: the journal is append-only.  A path that is empty or
-not a string is \"not given\": the model of the evening of 2026-12-03
-sent \"\" in the meaning of \"the session I live in\" and was told that
+not a string is \\\"not given\\\": the model of the evening of 2026-12-03
+sent \\\"\\\" in the meaning of \\\"the session I live in\\\" and was told that
 no session was running, which was false."
   (let* ((given (and (stringp path) (> (length path) 0) path))
          (path (or given (yeah-journal-query--default-path))))
@@ -373,12 +427,24 @@ no session was running, which was false."
       (signal 'user-error
               (list (format "journal-query: the journal does not exist: %s" path))))
     (let* ((all (yeah-journal-query--records path))
-           (records (if type
-                        (cl-remove-if-not
-                         (lambda (record)
-                           (equal (plist-get record :type) type))
-                         all)
-                      all))
+           (turn-given (and (stringp turn) (> (length turn) 0) turn))
+           (records (let ((typed (if type
+                                     (cl-remove-if-not
+                                      (lambda (record)
+                                        (equal (plist-get record :type) type))
+                                      all)
+                                   all)))
+                      ;; The turn filter is a full-field equality: a
+                      ;; turn "t1" never carries the records of "t10",
+                      ;; the prefix collision that made the raw grep of
+                      ;; the verification turn lie.
+                      (if turn-given
+                          (cl-remove-if-not
+                           (lambda (record)
+                             (equal (plist-get record :turn_id)
+                                    turn-given))
+                           typed)
+                        typed)))
            (mode (or mode "summary")))
       (let ((answer
              (pcase mode
@@ -395,6 +461,7 @@ no session was running, which was false."
                                     :requests (plist-get entry :requests)
                                     :input (plist-get entry :input)
                                     :output (plist-get entry :output)
+                                    :tools (plist-get entry :tools)
                                     :terminal (plist-get entry :terminal)))
                             runs)))))
         ("exits"
@@ -405,8 +472,12 @@ no session was running, which was false."
                   :records (mapcar #'yeah-result-json-safe exits)))))
         ("count"
          (yeah-result-ok
-          (format "%d records of type %s in %s" (length records) type path)
-          (list :count (length records) :type type :path path)))
+          (format "%d records of type %s%s in %s"
+                  (length records) type
+                  (if turn-given (format ", turn %s" turn-given) "")
+                  path)
+          (list :count (length records) :type type :path path
+                :turn turn-given)))
         ("records"
          (let* ((bounded (let ((n (or limit last
                                       yeah-journal-query--records-limit)))
@@ -435,12 +506,16 @@ no session was running, which was false."
                                                  yeah-journal-query--record-chars))))
                       picked "\n")))
            (yeah-result-ok
-            (if (> (length records) (length picked))
-                (format "%d of %d records of type %s (the last ones):\n%s"
-                        (length picked) (length records) type text)
-              (format "%d records of type %s:\n%s"
-                      (length picked) type text))
-            (list :count (length picked) :total (length records)))))
+            (let ((turn-note (if turn-given
+                                 (format ", turn %s" turn-given)
+                               "")))
+              (if (> (length records) (length picked))
+                  (format "%d of %d records of type %s%s (the last ones):\n%s"
+                          (length picked) (length records) type turn-note text)
+                (format "%d records of type %s%s:\n%s"
+                        (length picked) type turn-note text)))
+            (list :count (length picked) :total (length records)
+                  :turn turn-given))))
         (_
          (yeah-result-ok
           (yeah-journal-query--summary-text path all)
@@ -470,13 +545,14 @@ no session was running, which was false."
   (list
    (list :name "journal-query"
          :description
-         "Ask a question about a session journal (append-only JSONL) and answer by the fields of its schema, not by searching words. Modes: summary (counts by type, usage totals, denied decisions), count (the number of records of one type), records (a window of records of one type: skip and limit), runs (one line per turn: boundaries, requests, tokens, terminal state), exits (service-exit, session-orphaned and turn-orphaned records with their reasons). The read is streamed, not a whole-file parse. Without a path, the journal of the running session is read."
+         "Ask a question about a session journal (append-only JSONL) and answer by the fields of its schema, not by searching words. Modes: summary (counts by type, usage totals, denied decisions), count (the number of records of one type), records (a window of records of one type: skip and limit), runs (one line per turn: boundaries, requests, tokens, terminal state, and the turn's tool calls counted by name), exits (service-exit, session-orphaned and turn-orphaned records with their reasons). The optional turn restricts count and records to the records whose turn_id equals it -- full-field equality, never a prefix match. The read is streamed, not a whole-file parse. Without a path, the journal of the running session is read."
          :input (list (list :name "path" :type 'string :optional t)
                       (list :name "type" :type 'string :optional t)
                       (list :name "mode" :type 'string :optional t)
                       (list :name "last" :type 'number :optional t)
                       (list :name "skip" :type 'number :optional t)
-                      (list :name "limit" :type 'number :optional t))
+                      (list :name "limit" :type 'number :optional t)
+                      (list :name "turn" :type 'string :optional t))
          :kind "read"
          :risk "read"
          :handler #'yeah-journal-query-tool)))
