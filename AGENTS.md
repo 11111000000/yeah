@@ -127,6 +127,22 @@ optimistic.
   copy of the stop of a tree is a second behaviour of the stop.
 - The run of the method is waited for, not watched: no log is polled to find out
   whether a run is alive, and no runner holds a command that sleeps.
+- The wait binds the agent at the shell as it binds the runner: a gate or a
+  long check runs in the foreground with a patient yield, never through
+  `nohup … &` plus `sleep N; tail <log>` — a run that is backgrounded is a
+  run nobody owns.  Measured 2026-12-29: 45 sleep-poll calls burned 129
+  minutes in two days — 80 of them beside gates, 46 beside the Android
+  build (the timelines of Paseo and `.math/v7/runs.jsonl`).
+- `gate-fast` runs once per branch, at merge readiness; the loop inside the
+  branch is `parens`, the one affected unit file and the byte-compilation —
+  seconds, not the method.  A gate that answers 3 (the lock, the limit)
+  reports its reason and is not silently restarted.  Measured 2026-12-29:
+  branches paid 2–5 gate-fast runs each, and a fresh worktree paid a full
+  87/87 run (525 s) because the evidence of `.math/` does not travel with
+  `git worktree add`.
+- A long build is a job, not a watch: the mobile APK build and its kin run
+  as background work that reports completion (a schedule, a finish
+  subscription), and the agent does not stand beside the log for an hour.
 - A server goes away with the owner that started it: the life of the server is
   the socket of the life (`lib/yeah-life.el`), and the owner passes it through
   `YEAH_LIFE_SOCKET`.
