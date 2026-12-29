@@ -447,7 +447,7 @@ What is genuinely open today, each with its evidence:
     then yeah -- is not walked, because the walk carries no gptel.
 
 21. **The service-UI test races the debounce.**  Repaired on
-    2026-12-29 by wave i284.  Measured 2026-12-29
+    2026-12-29 by waves i284 and i285.  Measured 2026-12-29
     13:30 UTC on the tree of the v0.20.0 release preparation:
     `./scripts/dev ert tests/unit/*.el` answered 1128/1129 —
     `yeah-service-ui-starts-clean-and-names-a-missing-model`
@@ -461,7 +461,12 @@ What is genuinely open today, each with its evidence:
     merge).  The repair waits for the consequence (the buffer names
     the missing model) within a 2.0 s bound, not one fixed slice of
     time; the full suite answers 1129/1129 on the repaired tree
-    (13:39:14).
+    (13:39:14).  The first repair misplaced `accept-process-output'
+    as a member of the while's condition: its nil timeout ended the
+    loop, and the full suite still reddened (13:42:50, the test
+    failing in 0.106 s).  i285 made it the while's body; the control
+    now fails at the 2.1 s deadline (the wait is real), and three
+    full-suite runs answer 1129/1129 (13:47–13:49).
 
 ### 17.2 The decisions of the owner
 

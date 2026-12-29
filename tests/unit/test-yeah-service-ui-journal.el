@@ -93,8 +93,8 @@ init file says, and a service without a model says so in its buffer."
                   (while (and (< (float-time) deadline)
                               (with-current-buffer buffer
                                 (not (string-match-p "has no model"
-                                                     (buffer-string))))
-                    (accept-process-output nil 0.05))))
+                                                     (buffer-string)))))
+                    (accept-process-output nil 0.05)))
               ;; the consequence: the command the service runs
               (should (member "-Q" captured))
               (should (member "--batch" captured))
