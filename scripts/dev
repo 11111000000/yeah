@@ -314,13 +314,14 @@ Subcommands:
                           limit answers 3 (unknown)
   bench [--run]         — validate the benchmark task set, or run the benchmark
   pixel                 — photograph the real interface and compare two pictures
-  system [--out DIR] [--legs a,b,c] [--quick] [--live] [--list]
+  system [--out DIR] [--legs a,b,c] [--quick] [--live] [--profile desktop|phone] [--list]
                         — the on-demand stand: compose the checks of every
                           surface into one run and one artifact directory;
                           every leg prices itself (wall, RSS) in the manifest;
                           --list prints the leg table, --quick skips the heavy
                           legs, --legs names a subset, --live adds the live
-                          service-path leg. Not a per-merge ritual (speed contract)
+                          service-path leg, --profile phone adds the phone-clothes
+                          leg of yeah-mobile. Not a per-merge ritual (speed contract)
   postmortem SESSION [OUT]
                         — collect the journal, the flight-recorder spool, the
                           service-log slice and a journal-query summary of one

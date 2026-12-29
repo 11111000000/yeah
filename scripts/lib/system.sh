@@ -59,7 +59,7 @@ leg_table() {
 }
 
 usage() {
-  echo "scripts/dev system: usage: system [--out DIR] [--legs a,b,c] [--quick] [--live] [--list]" >&2
+  echo "scripts/dev system: usage: system [--out DIR] [--legs a,b,c] [--quick] [--live] [--profile desktop|phone] [--list]" >&2
   exit 2
 }
 
@@ -68,16 +68,23 @@ legs=""
 quick=0
 live=0
 list=0
+profile=desktop
 while [ $# -gt 0 ]; do
   case "$1" in
     --out) [ $# -ge 2 ] || usage; out="$2"; shift 2 ;;
     --legs) [ $# -ge 2 ] || usage; legs="$2"; shift 2 ;;
     --quick) quick=1; shift ;;
     --live) live=1; shift ;;
+    --profile) [ $# -ge 2 ] || usage; profile="$2"; shift 2 ;;
     --list) list=1; shift ;;
     *) usage ;;
   esac
 done
+
+case "$profile" in
+  desktop|phone) ;;
+  *) echo "system: unknown profile: $profile (desktop or phone)" >&2; exit 2 ;;
+esac
 
 cd "$root_dir" || exit 2
 
@@ -138,6 +145,10 @@ EOF
 
 if [ "$live" -eq 1 ]; then
   selected="$selected""live"$'\t'"live"$'\t'"tests/live/live-service-path.el"$'\n'
+fi
+
+if [ "$profile" = phone ]; then
+  selected="$selected""phone"$'\t'"phone"$'\t'"tests/checks/check-the-phone-profile-answers.sh"$'\n'
 fi
 
 if [ -z "$selected" ]; then
@@ -208,6 +219,7 @@ cat > "$out/manifest.json" <<EOF
   "tree": "$sha",
   "mode": "$([ -n "$legs" ] && echo legs || ([ "$quick" -eq 1 ] && echo quick || echo full))",
   "live": $([ "$live" -eq 1 ] && echo true || echo false),
+  "profile": "$profile",
   "verdict": $verdict,
   "legs": [$manifest_legs]
 }
