@@ -1,0 +1,26 @@
+{
+  "id": "i309",
+  "allocated_by": "wave-next",
+  "title": "the Android socket directory lives under files: the mobile service spawn reaches its stable sockets",
+  "intent": "Wave F, stage 2 of docs/AGENT-IN-CHILD-DESIGN.md (the mobile service spawn): the agent already starts in a child Emacs at session open (yeah-product-placement defaults to service on Android, yeah-product--open-service calls yeah-service-open, kernel i307 resolves the child through yeah-child-program and v0.75 teaches the clean child its model init), and the UI attaches to the service journal through yeah-service-ui. One adaptation of the stage was still missing: the service and life sockets lived under TMPDIR, which on the port of Android is the app's cache directory -- the v0.74 phone's error path named /data/data/org.yeah.mobile/cache/yeah-.../yeah-service-mobile.sock. The cache may be cleared between launches, and a socket in a cleared cache is a socket the next owner cannot find and sweep while the old child keeps serving nobody. On Android yeah-life-directory (and through it yeah-service--socket-directory) now uses HOME/.local/share/yeah/run -- HOME is the app's files directory, the run dir sits beside the data home -- and the old XDG_RUNTIME_DIR/TMPDIR roads stay unchanged off Android.",
+  "touches": [
+    "lib/yeah-life.el",
+    "lib/yeah-service.el",
+    "tests/checks/check-the-android-socket-directory-lives-under-files.el",
+    "spec.json",
+    "waves/wave-i309.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-android-socket-directory-lives-under-files.el",
+    "./scripts/dev parens",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [
+    "the-android-socket-directory-lives-under-files"
+  ],
+  "commitment": "On the port of Android (the android feature is present and HOME names the app's files directory) yeah-life-directory returns HOME/.local/share/yeah/run, creates it with mode 0700 and returns the same path on every call; the directory is not under TMPDIR, the cache. Off Android XDG_RUNTIME_DIR/yeah and TMPDIR/yeah-<uid> are unchanged, and yeah-service--socket-directory keeps delegating to yeah-life-directory.",
+  "objection": "The first objection: a run directory inside files/ is a second place for sockets next to the data home. The answer: it is the data home's own run subdirectory, so one owner directory holds the sessions and the sockets of the same store, and HOME on Android is the files directory the port sets. The second objection: moving the directory could orphan the sockets of a service started by an older build. The answer: those were in the cache with a per-process cache subdirectory and were already unreachable by the next owner; the life socket of the old child ends it when the owner's life socket closes, and the new directory is stable, so the next owner can sweep it. The third objection: the check simulates the Android feature rather than running on a phone. The answer: the branch is one `(featurep 'android)` and one HOME read, both driven by the port; the phone walk of the next build proves the real process on the device, and the check proves the path logic and its control on the host.",
+  "refuted_by": "sed -i '/featurep .android./,+6d' lib/yeah-life.el removes the Android clause; check-the-android-socket-directory-lives-under-files answers exit 1 naming the cache path (yeah-<uid>) instead of the files directory; restored byte-identical, green (2026-12-29).",
+  "note": "2026-12-29 (UTC): check green; control red then restored green; parens 104 files 0 unbalanced; byte-compile-all clean.",
+  "made_by": "codex"
+}

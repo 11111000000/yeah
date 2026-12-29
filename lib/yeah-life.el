@@ -70,11 +70,28 @@ that is not alive any more."
   "Return the user-private directory of the life sockets.
 Anyone who can connect to a life socket can end the life of a child, so
 the directory is never world-writable: it goes under XDG_RUNTIME_DIR when
-there is one, else under a directory of this user with mode 0700."
-  (let ((dir (if-let* ((runtime (getenv "XDG_RUNTIME_DIR")))
-                 (expand-file-name "yeah" runtime)
-               (expand-file-name (format "yeah-%d" (user-uid))
-                                 (or (getenv "TMPDIR") "/tmp")))))
+there is one, else under a directory of this user with mode 0700.
+
+On the port of Android (wave F, stage 2) the directory sits under the
+app's files directory -- the HOME the port sets -- beside the data home
+of Yeah, never under TMPDIR: the cache may be cleared between launches,
+and a socket left in a cleared cache is a socket no next owner finds
+and sweeps (the child of the old owner stays live with nobody naming
+its socket)."
+  (let ((dir
+         (cond
+          ((and (featurep 'android) (getenv "HOME"))
+           (expand-file-name
+            "run"
+            (expand-file-name
+             "yeah"
+             (or (getenv "XDG_DATA_HOME")
+                 (expand-file-name ".local/share" (getenv "HOME"))))))
+          ((getenv "XDG_RUNTIME_DIR")
+           (expand-file-name "yeah" (getenv "XDG_RUNTIME_DIR")))
+          (t
+           (expand-file-name (format "yeah-%d" (user-uid))
+                             (or (getenv "TMPDIR") "/tmp"))))))
     (unless (file-directory-p dir)
       (make-directory dir t)
       (set-file-modes dir #o700))
