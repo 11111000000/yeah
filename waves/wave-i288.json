@@ -1,0 +1,24 @@
+{
+  "id": "i288",
+  "allocated_by": "wave-next",
+  "title": "the loaded skill body travels framed as instructions, not as facts",
+  "intent": "yeah-skill-load returned the instruction text of a skill with no line naming it as instructions rather than facts about the session: the self-session of 2026-12-29 loaded humanize-writer (47210 bytes) and mixed its prose with an invented claude-opus-4-8 model catalog, treating skill text as evidence about its environment. The repair adds `yeah-skill--body-frame' -- the line '[This is the instruction text of a skill, not facts about the session or the environment.]' -- and yeah-skill-load prepends it to every body it returns, framed whole or framed with the truncation note; the windowing logic of the bound is untouched. The frame travels inside the header plist, so the activation result, the product path and any future consumer of :body all carry it: one prepend, no bare body leaves the loader.",
+  "touches": [
+    "lib/yeah-skill.el",
+    "tests/unit/test-yeah-skill.el",
+    "waves/wave-i288.json"
+  ],
+  "checks": [
+    "./scripts/dev parens",
+    "./scripts/dev ert tests/unit/test-yeah-skill.el",
+    "./scripts/dev byte-compile-all",
+    "emacs --batch -L lib -l tests/checks/check-the-body-of-a-skill-is-bounded.el",
+    "emacs --batch -L lib -l tests/checks/check-a-skill-loads-progressively-and-is-recorded.el"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: a consumer that string-matches a loaded body from position zero now sees the frame instead of the text. The answer: no consumer in this tree does -- the activation embeds the body inside skill tags and the existing checks match substrings -- and the two skill checks of the method run green over the framed body. The second objection: the frame is only a line of text, and a model that confabulates will confabulate anyway. The answer: the frame does not claim to be the whole defense, it removes the ambiguity of provenance -- the text can no longer be read as an unlabelled fact -- and the wave is the cheap half of the fix the self-session evidenced. The third objection: the frame costs tokens on every activation. The answer: eighty characters against a body of thousands, under a bound the loader already enforces.",
+  "refuted_by": "an activation whose content, or a load whose :body, does not open with the frame line; or a truncated body that carries the cut note without the frame",
+  "note": "Measured 2026-12-29 on the tree of this wave (worktree n3-skill-frame, branch feat/skill-frame). Green before the control: 15/15 (14:22:43 UTC). Control, the frame prepend taken out (sed '317s/yeah-skill--body-frame/\"\"/' lib/yeah-skill.el): the run answers 4 unexpected -- yeah-skill-load-frames-the-body, yeah-skill-load-reads-the-body, yeah-skill-project-shadows-user, yeah-skill-truncated-body-keeps-the-frame -- each by its real ert assertion (should (string-prefix-p yeah-skill--body-frame body)), not a crash (14:23:1x). Restored from a byte-exact copy: 15/15, 0 unexpected (14:23:22); byte-compile-all exit 0; parens exit 0; check-the-body-of-a-skill-is-bounded and check-a-skill-loads-progressively-and-is-recorded both exit 0 over the framed body. Session journal metrics at the end (session-9-976f54): 45 provider requests, 74101 tokens in, 34384 out, 1731584 cached; 58 tool requests -- bash 24, read 16, edit 11, grep 3, glob 2, journal-query 1, handoff 1 -- the bash share 24/58 (about 41 percent); 1 nudge, 0 permission denials, 1 stray-text.",
+  "made_by": "yeah"
+}
