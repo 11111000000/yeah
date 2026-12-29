@@ -4,6 +4,20 @@ All notable changes to Yeah are documented here, one section per
 release, newest first.  Dates are ISO, in UTC.  One bullet per
 user-visible change.
 
+## v0.20.0 — 2026-12-29
+
+Waves i267–i283: the responsive journal, the debug ladder, and the
+Qwen road.
+
+- the journal tick renders only what moved and the UI scrolls by pixels (i282); the decoration reaches every line of the journal, and the phone is trusted by its font (i277)
+- an auto allow settles the request it answers: the run reads running, not a question forever owed, and the chat hides the grant nobody was asked about — the phone walk no longer counts twenty waiting approvals that were never questions (i283)
+- the provider carries a fourth account: Qwen Token Plan beside the three GLM accounts of Z.ai; the default account stays `zai_3`, and an account without a key is not published (i273, the owner's decision of 2026-12-29)
+- the icons revive: the gate asks `char-displayable-p` with a character (i281), the registry answers for every state the UI names and yields icons on Android when the bundled font is ready (i274), and the header verbs read as one thing everywhere (i276)
+- the stylus tap that slides answers on its release (i272), and the guarded drag reads a stale release position as a gone drag, never as a signal (i275)
+- the journal mode line names its refusal as words, never as an empty line (i270), and the bounds of a request measure the time the main thread ran — a freeze gives the request its bound back instead of a timeout (i271)
+- the system stand composes every surface on demand and prices every leg (i278), reaches the phone clothes (i280), and the postmortem bundles the evidence of a session — a journal-less session is blocked (i279)
+- the walk of the screens walks its service again: ten cases that never ran, and a cancel nobody confirmed (i268); the supersede control breaks the function the test drives (i267); lib passes checkdoc whole and the document names the toggles as they are (i269)
+
 ## v0.19.0 — 2026-12-26
 
 Waves i251–i266: the short front page, and the refusal that names the
