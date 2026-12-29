@@ -1,0 +1,13 @@
+{
+  "id": "i301",
+  "allocated_by": "wave-next",
+  "title": "the guidance-artifacts tests stand again after the delivered-answer wave",
+  "intent": "Repair the two tests of tests/unit/test-yeah-turn-guidance-artifacts.el that wave i297 left failing (user-error yeah-session-records: not a session nil). Diagnose whether the kernel owes a nil-session guard or the harness owes a session, fix the right side, and prove the control.",
+  "touches": ["waves/wave-i301.json"],
+  "checks": [],
+  "claims": [],
+  "commitment": "",
+  "objection": "",
+  "refuted_by": "",
+  "made_by": "codex"
+}
