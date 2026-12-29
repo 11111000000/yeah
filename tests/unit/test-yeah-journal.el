@@ -1104,3 +1104,47 @@ the frame and the words keep the default type."
                             (ensure-list (get-text-property (1- (point))
                                                             'face)))))
       (yeah-journal-close journal))))
+
+(ert-deftest yeah-journal-quiet-line-rides-its-icon-on-the-dot ()
+  "The quiet line keeps the dot in its text so copying keeps its words,
+and the icon of the event's kind rides the `display' property of the
+dot when the display can draw it (wave i277)."
+  (cl-letf (((symbol-function 'yeah-faces-icon)
+             (lambda (_kind face) (propertize "Z" 'face face))))
+    (let ((line (yeah-journal--quiet-line
+                 "permission-auto" "bash shell · allowed without a question")))
+      (should (equal "· bash shell · allowed without a question"
+                     (substring-no-properties line)))
+      (should (equal "Z " (get-text-property 0 'display line)))))
+  (cl-letf (((symbol-function 'yeah-faces-icon) (lambda (_kind _face) nil)))
+    (let ((line (yeah-journal--quiet-line "turn-start" "turn started")))
+      (should (equal "· turn started" (substring-no-properties line)))
+      (should-not (get-text-property 0 'display line)))))
+
+(ert-deftest yeah-journal-event-kind-names-the-act ()
+  "The bookkeeping acts map to their semantic kinds, and an unnamed
+event keeps the generic event kind (wave i277)."
+  (should (eq 'grants (yeah-journal--event-kind "permission-auto")))
+  (should (eq 'todo (yeah-journal--event-kind "todo")))
+  (should (eq 'running (yeah-journal--event-kind "turn-start")))
+  (should (eq 'done (yeah-journal--event-kind "turn-end")))
+  (should (eq 'warning (yeah-journal--event-kind "session-orphaned")))
+  (should (eq 'event (yeah-journal--event-kind "request-started")))
+  (should (eq 'event (yeah-journal--event-kind nil))))
+
+(ert-deftest yeah-journal-renders-a-quiet-line-with-its-icon ()
+  "End to end: a permission allowed without a question renders as a
+quiet line whose dot carries the grant icon, and the words still copy
+without the dot (wave i277)."
+  (cl-letf (((symbol-function 'yeah-faces-icon)
+             (lambda (_kind face) (propertize "Z" 'face face))))
+    (yeah-journal-test--with-copy
+        (yeah-ui-view (list (list :type "permission-auto" :id 1
+                                  :action "bash" :resource "shell")))
+      (goto-char (point-min))
+      (search-forward "allowed without a question")
+      (beginning-of-line)
+      (should (equal "Z " (get-text-property (point) 'display)))
+      (should (equal "bash shell · allowed without a question"
+                     (yeah-journal-test--copy-at
+                      "allowed without a question"))))))

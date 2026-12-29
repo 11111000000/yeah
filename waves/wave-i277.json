@@ -1,0 +1,28 @@
+{
+  "id": "i277",
+  "allocated_by": "wave-next",
+  "title": "the decoration reaches every line of the journal, and the phone is trusted by its font",
+  "intent": "The owner's decision of 2026-12-29: an icon of the right meaning rides every surface wherever the display can draw it, on the phone as on the station.  Three places still refused.  (1) The registry named no kind for the machinery the journal draws: `approval' and `activity' reached `yeah-faces--kind-spec' as unknown kinds, faceless and glyphless, and the quiet bookkeeping and event lines carried a bare middle dot with no kind at all.  The wave enters `approval' (nf-cod-shield, the grant's shield, on the pending stage), `activity' (nf-cod-pulse), `event' (nf-cod-broadcast), `bookkeeping' (nf-cod-note) and `todo' (nf-cod-checklist), and `yeah-journal--event-kind' maps the bookkeeping acts the kernel names to their kinds -- permission-auto to grants, the turn boundaries to running and done, the deaths and stalls to warning, the todo to its checklist -- with the generic event kind for whatever the map does not name.  (2) The quiet line now draws its icon the way the outline stars draw their marker: the dot stays in the text so the copy road strips the same prefix it always did, and the glyph of the kind rides the `display' property of the dot; a display that cannot draw it keeps the dot whole.  (3) `yeah-faces-glyph' refused the Android build in any mode, a rule written before the APK bundled Symbols Nerd Font Mono, so the speaker and machinery markers never rode the phone even when the font was there.  The refusal and the `auto' icon gate of i274 collapse into one predicate, `yeah-faces--android-font-ready-p': off the port the display is believed; on the port the bundled decoration family must be present by name; one readiness, so no surface can trust a glyph the policy refuses.",
+  "touches": [
+    "lib/yeah-faces.el",
+    "lib/yeah-journal.el",
+    "lib/yeah-presentation.el",
+    "tests/check-icon-registry.el",
+    "tests/unit/test-yeah-faces.el",
+    "tests/unit/test-yeah-journal.el",
+    "waves/wave-i277.json"
+  ],
+  "checks": [
+    "emacs -Q --batch -L lib -l tests/check-icon-registry.el",
+    "./scripts/dev ert tests/unit/test-yeah-faces.el",
+    "./scripts/dev ert tests/unit/test-yeah-journal.el",
+    "./scripts/dev parens",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: the quiet lines are deliberately quiet, and an icon shouts over a dimmed note.  The answer: the icon rides the metadata face of the line, so it dims with the words, and it replaces the dot the line already carried -- the mark was always there, only the kind was missing.  The second objection: the marker glyphs are ordinary Unicode and render in any font, so gating them on the bundled family is over-strict.  The answer: the gate is not about the marker's own font but about the port's honesty -- its fallback answers `char-displayable-p' for glyphs it draws as boxes, and the family is the one observable fact that says this build ships the decoration the chrome also uses; a phone that carries the font draws the markers, a fontless build keeps the stars, and the rule is the same one `auto' already answers.  The third objection: the event-kind map is a string match on record types, and a renamed type silently loses its icon.  The answer: the map's default is the event kind, so a renamed type still reads with a mark beside its words; the unit test pins the whole vocabulary the kernel emits today, and a rename reddens that test at the table, not on the phone.",
+  "refuted_by": "a registry missing any of the five new kinds or carrying a glyph other than its pinned nf-cod name, a quiet line whose copied text loses the dot or whose rendered line carries the icon as literal text, a quiet line for permission-auto rendering without the grants glyph on a ready display, or `yeah-faces-glyph' answering a glyph on a fontless Android build",
+  "note": "Measurements (2026-12-29, the tree of this wave): the audit answers 0 -- 34 entries against 540 codicon glyphs (2 kinds name no icon by design).  The unit files answer 35 of 35 and 48 of 48 with the new cases.  The controls bit: deleting the :icon of approval reddens the canary naming the pinned pair (exit 1, \"the approval kind carries nil, not nf-cod-shield\"); a quiet line that drops its display property reddens both the helper and the end-to-end render test (exit 1); restoring the blanket Android refusal in `yeah-faces-glyph' reddens the ready-phone glyph case (exit 1).  All three rolled back before the commit.  Byte-compile-all clean, parens 101 files.",
+  "made_by": "codex"
+}
