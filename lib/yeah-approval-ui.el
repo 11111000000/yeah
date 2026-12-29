@@ -24,6 +24,7 @@
 
 (require 'cl-lib)
 (require 'yeah-approval)
+(require 'yeah-i18n)
 (require 'yeah-diff)
 (require 'yeah-faces)
 (require 'yeah-layout)
@@ -169,13 +170,14 @@ A tool that declares no risk is a risk that changes the world, so the
 unknown declaration shows as a warning and never as a pass."
   (let ((risk (yeah-risk-of action)))
     (concat
-     "risk: "
+     (yeah-tr "risk: ")
      (pcase risk
-       ((or "read" "session") (yeah-faces-label 'metadata risk))
-       ("write" (yeah-faces-label 'warning "write"))
-       ("execute" (yeah-faces-label 'warning "execute"))
-       ("destroy" (yeah-faces-label 'error "destroy"))
-       (_ (yeah-faces-label 'warning "unknown"))))))
+       ("read" (yeah-faces-label 'metadata (yeah-tr "read")))
+       ("session" (yeah-faces-label 'metadata (yeah-tr "session")))
+       ("write" (yeah-faces-label 'warning (yeah-tr "write")))
+       ("execute" (yeah-faces-label 'warning (yeah-tr "execute")))
+       ("destroy" (yeah-faces-label 'error (yeah-tr "destroy")))
+       (_ (yeah-faces-label 'warning (yeah-tr "unknown")))))))
 
 (defun yeah-approval--one-line (value)
   "Return VALUE as one display line, its full text kept in help-echo."
@@ -296,7 +298,7 @@ not the paperwork, and the paperwork is never lost."
          (argument-lines (yeah-approval--argument-lines arguments))
          (text
           (concat
-           (yeah-faces-label 'pending "Yeah needs permission")
+           (yeah-faces-label 'pending (yeah-tr "Yeah needs permission"))
            "  "
            (yeah-approval--risk-line action)
            "\n\n"
@@ -308,20 +310,20 @@ not the paperwork, and the paperwork is never lost."
            (when yeah-approval--details-p
              (concat
               "\n"
-              (concat "Action: " (yeah-faces-label 'tool action) "\n")
-              (format "Resource: %s\n" resource)
+              (concat (yeah-tr "Action: ") (yeah-faces-label 'tool action) "\n")
+              (yeah-tr "Resource: %s\n" resource)
               (if argument-lines
-                  (concat "Arguments:\n"
+                  (concat (yeah-tr "Arguments:\n")
                           (mapconcat (lambda (line)
                                        (concat "  " line "\n"))
                                      argument-lines ""))
                 "")
               (if (plist-get preview :ok)
-                  (concat "\nPreview\n" (plist-get preview :text))
+                  (concat (yeah-tr "\nPreview\n") (plist-get preview :text))
                 (concat "\n"
-                        (format "No read-only preview is available: %s\n"
+                        (yeah-tr "No read-only preview is available: %s\n"
                                 (or (plist-get preview :error)
-                                    "this tool has no diff preview"))))))
+                                    (yeah-tr "this tool has no diff preview")))))))
            "\n"
            (yeah-approval--footer)
            "\n")))
@@ -337,11 +339,11 @@ is already reading -- and the key `l' stays on the keyboard for a
 queue of one.  The two are quieter than the answers: they are not
 answers, and a person who taps one must not believe a question left."
   (concat
-   (yeah-faces-pressable "d · details" #'yeah-approval-toggle-details)
+   (yeah-faces-pressable (yeah-tr "d · details") #'yeah-approval-toggle-details)
    (when (> (length yeah-approval-ui--current) 1)
      (concat "\n"
              (yeah-faces-pressable
-              (format "l · all questions (%d)"
+              (yeah-tr "l · all questions (%d)"
                       (length yeah-approval-ui--current))
               #'yeah-approval-ui-pick)))
    "\n"))
@@ -361,7 +363,7 @@ paperwork of the question: the minimal view asks the question, and
 the key `d' carries the paperwork to the person who wants it."
   (interactive)
   (unless (derived-mode-p 'yeah-approval-mode)
-    (user-error "Not in a Yeah approval"))
+    (user-error (yeah-tr "Not in a Yeah approval")))
   (setq yeah-approval--details-p (not yeah-approval--details-p))
   (yeah-approval--refresh))
 
@@ -370,11 +372,11 @@ the key `d' carries the paperwork to the person who wants it."
 REPLY is one of the answers of the kernel; the legacy name `always' is
 the answer `session' and is accepted as well."
   (unless (derived-mode-p 'yeah-approval-mode)
-    (user-error "Not in a Yeah approval"))
+    (user-error (yeah-tr "Not in a Yeah approval")))
   (when yeah-approval--decided
-    (user-error "This request has already been answered"))
+    (user-error (yeah-tr "This request has already been answered")))
   (unless (yeah-approval-reply-p reply)
-    (user-error "Unknown approval reply: %S" reply))
+    (user-error (yeah-tr "Unknown approval reply: %S" reply)))
   (let ((callback (plist-get (pop yeah-approval-ui--current) :callback)))
     (setq yeah-approval--decided t)
     (when (functionp callback)
@@ -408,7 +410,7 @@ the window took the work away from the person).  `q' closes the list
 and gives the window back to the question, without choosing one."
   (interactive)
   (unless yeah-approval-ui--current
-    (user-error "No question waits"))
+    (user-error (yeah-tr "No question waits")))
   (let ((buffer (get-buffer-create "*Yeah Approvals*"))
         (n 1))
     (with-current-buffer buffer
@@ -416,9 +418,9 @@ and gives the window back to the question, without choosing one."
         (yeah-approvals-list-mode))
       (let ((inhibit-read-only t))
         (erase-buffer)
-        (insert (propertize "Yeah approvals" 'face 'mode-line-emphasis)
+        (insert (propertize (yeah-tr "Yeah approvals") 'face 'mode-line-emphasis)
                 "  "
-                (propertize "the questions that wait"
+                (propertize (yeah-tr "the questions that wait")
                             'face 'yeah-faces-metadata)
                 "\n\n")
         (dolist (entry yeah-approval-ui--current)
@@ -426,7 +428,7 @@ and gives the window back to the question, without choosing one."
           (setq n (1+ n)))
         (insert "\n")
         (insert (propertize
-                 "RET or tap  raise the question   ·   q  back to the question"
+                 (yeah-tr "RET or tap  raise the question   ·   q  back to the question")
                  'face 'help-key-binding))
         (insert "\n")
         (goto-char (point-min))))
@@ -469,7 +471,7 @@ event: the finger of a phone does not move point."
                   (point))
                 'yeah-approval-entry)))
     (unless entry
-      (user-error "No question at point"))
+      (user-error (yeah-tr "No question at point")))
     (setq yeah-approval-ui--current
           (cons entry (delq entry yeah-approval-ui--current)))
     (yeah-approval-ui--unpick)))
@@ -512,7 +514,7 @@ open takes the window away.  A person is never left with a blinking
 mode line and no question to answer."
   (interactive)
   (unless (derived-mode-p 'yeah-approvals-list-mode)
-    (user-error "Not in the list of the questions"))
+    (user-error (yeah-tr "Not in the list of the questions")))
   (yeah-approval-ui--unpick))
 
 (defvar yeah-approvals-list-mode-map

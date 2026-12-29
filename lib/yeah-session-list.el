@@ -15,6 +15,7 @@
 (require 'cl-lib)
 (require 'tabulated-list)
 (require 'yeah-faces)
+(require 'yeah-i18n)
 (require 'yeah-layout)
 (require 'yeah-mode-line)
 (require 'yeah-sessions)
@@ -67,11 +68,11 @@ A session's name is a line, not a whole prompt."
                                                 (plist-get session :id))))
                   (yeah-session-list--time (plist-get session :mtime))
                   (propertize
-                   (format "%s" state)
+                   (yeah-mode-line--state-word state)
                    'face (yeah-session-list--status-face state)
                    'help-echo
                    (when (memq state '(running awaiting-approval))
-                     "the journal ends mid-run; the run may be dead - open the session to see"))
+                     (yeah-tr "the journal ends mid-run; the run may be dead - open the session to see")))
                   (format "%s" (or (plist-get session :model) "-"))
                   (format "%s" (or (plist-get session :placement) "-"))))))
 
@@ -79,13 +80,13 @@ A session's name is a line, not a whole prompt."
   "Open the selected session through the list's callback."
   (interactive)
   (unless (derived-mode-p 'yeah-session-list-mode)
-    (user-error "Not in a Yeah session list"))
+    (user-error (yeah-tr "Not in a Yeah session list")))
   (let ((id (tabulated-list-get-id)))
     (unless id
-      (user-error "No session is selected"))
+      (user-error (yeah-tr "No session is selected")))
     (if (functionp yeah-session-list--open)
       (funcall yeah-session-list--open id)
-      (user-error "No session opener is configured"))))
+      (user-error (yeah-tr "No session opener is configured")))))
 
 (defun yeah-session-list--tap (event)
   "Open the session of the row tapped in EVENT.
@@ -112,7 +113,9 @@ road of RET -- one implementation of the open, two roads in."
 The Model and Placement columns ride only when a journal of this
 project carries them: a column that holds nothing but dashes is a
 column that answers no question."
-  (let ((base [("Session" 30 t) ("Updated" 18 nil) ("Status" 14 nil)])
+  (let ((base (vector (list (yeah-tr "Session") 30 t)
+                      (list (yeah-tr "Updated") 18 nil)
+                      (list (yeah-tr "Status") 14 nil)))
         (model (seq-some (lambda (session)
                            (not (string-empty-p
                                  (format "%s" (or (plist-get session :model) "")))))
@@ -122,8 +125,8 @@ column that answers no question."
                                      (format "%s" (or (plist-get session :placement) "")))))
                                sessions)))
     (vconcat base
-             (when model [("Model" 20 nil)])
-             (when placement [("Placement" 12 nil)]))))
+             (when model (vector (list (yeah-tr "Model") 20 nil)))
+             (when placement (vector (list (yeah-tr "Placement") 12 nil))))))
 
 (define-derived-mode yeah-session-list-mode tabulated-list-mode "Yeah-Sessions"
   "List the sessions of one Yeah project."
@@ -155,7 +158,7 @@ The empty state promises `g refreshes'; this command is the promise
 kept."
   (interactive)
   (unless (derived-mode-p 'yeah-session-list-mode)
-    (user-error "Not in a Yeah session list"))
+    (user-error (yeah-tr "Not in a Yeah session list")))
   (yeah-session-list--populate (yeah-sessions-index yeah-session-list--root)))
 
 ;;;###autoload

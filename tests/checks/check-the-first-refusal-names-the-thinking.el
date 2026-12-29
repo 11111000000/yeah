@@ -104,13 +104,13 @@ refusal literally on the second.  Return the finished TURN."
   ;; The contract of the texts: the hint names the thinking, advises
   ;; only the deliverable road, and never the summary.
   (unless (string-match-p "composition is already written"
-                          yeah-turn-delivery-refusal-with-thinking)
+                          (yeah-turn-delivery-refusal-with-thinking))
     (push "the hint variant does not name the thinking composition" failures))
   (unless (string-match-p "text of your message"
-                          yeah-turn-delivery-refusal-with-thinking)
+                          (yeah-turn-delivery-refusal-with-thinking))
     (push "the hint variant does not name the deliverable road" failures))
   (when (string-match-p "into the summary of `finish'"
-                        yeah-turn-delivery-refusal-with-thinking)
+                        (yeah-turn-delivery-refusal-with-thinking))
     (push "the hint variant advises the summary path the guard does not count"
           failures))
   ;; The fat thinking: the hint rides the first refusal.

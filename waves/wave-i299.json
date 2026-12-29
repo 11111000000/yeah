@@ -1,0 +1,39 @@
+{
+  "id": "i299",
+  "allocated_by": "wave-next",
+  "title": "the answer language follows the setting of the person, from one clause",
+  "intent": "W2 of the i18n plan (owner-approved 2026-12-29): the language of the agent's answer is the setting yeah-language, not the language of the question — English by default, Russian when the setting says so. One clause source: yeah-i18n-language-name (the public accessor yeah-i18n-language normalizes the setting) feeds yeah-discipline-answer (now a function; both roads hear it through yeah-disciplines-text), the say tool description, and the two delivery refusals that named the question's language. The legacy ACP copy of the answer discipline becomes a defalias of the one source — a discipline that lives twice drifts twice. The dormant claim the-session-prompt-names-the-answer-and-its-language is amended to the new rule and reactivated; its check now asserts the configured language on the ACP road, the product road, the say description and both refusals, on the default and on the Russian setting.",
+  "touches": [
+    "lib/yeah-i18n.el",
+    "lib/yeah-disciplines.el",
+    "lib/yeah-say.el",
+    "lib/yeah-turn.el",
+    "lib/yeah-acp.el",
+    "tests/checks/check-the-session-prompt-names-the-answer-and-its-language.el",
+    "tests/checks/check-the-product-prompt-carries-the-answer-discipline.el",
+    "tests/checks/check-the-four-disciplines-have-distinct-openings.el",
+    "tests/checks/check-the-first-refusal-names-the-thinking.el",
+    "tests/unit/test-yeah-turn-fast-path.el",
+    "spec.json",
+    "waves/wave-i299.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-session-prompt-names-the-answer-and-its-language.el",
+    "./scripts/dev check tests/checks/check-the-product-prompt-carries-the-answer-discipline.el",
+    "./scripts/dev check tests/checks/check-the-four-disciplines-have-distinct-openings.el",
+    "./scripts/dev check tests/checks/check-the-prompt-opens-with-the-answer-discipline.el",
+    "./scripts/dev check tests/checks/check-the-first-refusal-names-the-thinking.el",
+    "./scripts/dev check tests/checks/check-the-refusal-advises-only-deliverable-paths.el",
+    "./scripts/dev ert tests/unit/test-yeah-turn-fast-path.el tests/unit/test-yeah-turn-assisted.el tests/unit/test-yeah-turn-delivered-verdict.el",
+    "./scripts/dev parens",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [
+    "the-session-prompt-names-the-answer-and-its-language"
+  ],
+  "commitment": "The answer of the agent is written in the language of the person's setting on both roads, in the progress notes and in the delivery refusals; English is the default even over a Russian question, Russian follows the setting even over an English question; the clause lives once and the legacy ACP copy is the same source.",
+  "objection": "The first objection: answering a Russian question in English by default reverses the mirror rule the incident of 2026-12-10 taught. The answer: the incident taught that the answer lives in the message, not that the question's language governs; the owner's decision of 2026-12-29 makes the language a setting of the person, and the check's narrative records both facts. The second objection: a defconst turned defun breaks the consumers that read it as a value. The answer: every consumer was found by grep and updated in this wave (the disciplines concatenation, the distinct-openings check, the refusal checks, the fast-path unit test, the two refuse-calls sites); the unit suite and the six discipline/refusal checks answer green. The third objection: the say description and the refusals could drift from the discipline clause. The answer: all four consume the one function yeah-i18n-language-name, and the amended claim's check asserts all four surfaces on both settings.",
+  "refuted_by": "sed -i 's/(assq (yeah-i18n-language) yeah-i18n--language-names)/(assq (quote en) yeah-i18n--language-names)/' lib/yeah-i18n.el — the clause ignores the setting: check-the-session-prompt-names-the-answer-and-its-language answers exit 1 naming the session prompt, the say description and the delivery refusals, and check-the-product-prompt-carries-the-answer-discipline answers exit 1 naming the product road (2026-12-29, i299-control-red.log); restored byte-identical, both green (i299-control-green.log).",
+  "note": "2026-12-29 (UTC): six discipline/refusal checks green (2596 ms total), 11/11 unit tests of the fast-path/assisted/delivered-verdict files, i298 checks still green, parens 103 files 0 unbalanced, byte-compile-all clean. spec.json: the dormant claim amended (text, scope, falsifier, control) and reactivated via mathc activate under the owner-approved i18n plan; the product-prompt check now asserts the configured language on both settings.",
+  "made_by": "codex"
+}

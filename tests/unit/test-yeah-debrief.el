@@ -11,22 +11,35 @@
 (require 'yeah-debrief)
 
 (ert-deftest yeah-debrief-ago-names-the-distance-in-words ()
-  "Time is words: «12 минут назад», not an ISO string."
-  (should (equal "только что"
-                 (yeah-debug--format-ago (format-time-string
-                                          "%Y-%m-%dT%H:%M:%SZ" nil t))))
-  (should (equal "2 минуты назад"
-                 (yeah-debug--format-ago
-                  (format-time-string "%Y-%m-%dT%H:%M:%SZ"
-                                      (time-subtract nil 125)))))
-  (should (equal "5 минут назад"
-                 (yeah-debug--format-ago
-                  (format-time-string "%Y-%m-%dT%H:%M:%SZ"
-                                      (time-subtract nil 295)))))
-  (should (equal "3 часа назад"
-                 (yeah-debug--format-ago
-                  (format-time-string "%Y-%m-%dT%H:%M:%SZ"
-                                      (time-subtract nil 10800))))))
+  "Time is words in the language of the person, not an ISO string."
+  (let ((yeah-language 'ru))
+    (should (equal "только что"
+                   (yeah-debug--format-ago (format-time-string
+                                            "%Y-%m-%dT%H:%M:%SZ" nil t))))
+    (should (equal "2 минуты назад"
+                   (yeah-debug--format-ago
+                    (format-time-string "%Y-%m-%dT%H:%M:%SZ"
+                                        (time-subtract nil 125)))))
+    (should (equal "5 минут назад"
+                   (yeah-debug--format-ago
+                    (format-time-string "%Y-%m-%dT%H:%M:%SZ"
+                                        (time-subtract nil 295)))))
+    (should (equal "3 часа назад"
+                   (yeah-debug--format-ago
+                    (format-time-string "%Y-%m-%dT%H:%M:%SZ"
+                                        (time-subtract nil 10800))))))
+  (let ((yeah-language 'en))
+    (should (equal "just now"
+                   (yeah-debug--format-ago (format-time-string
+                                            "%Y-%m-%dT%H:%M:%SZ" nil t))))
+    (should (equal "2 minutes ago"
+                   (yeah-debug--format-ago
+                    (format-time-string "%Y-%m-%dT%H:%M:%SZ"
+                                        (time-subtract nil 125)))))
+    (should (equal "3 hours ago"
+                   (yeah-debug--format-ago
+                    (format-time-string "%Y-%m-%dT%H:%M:%SZ"
+                                        (time-subtract nil 10800)))))))
 
 (ert-deftest yeah-debrief-names-what-it-does-not-know ()
   "An empty evening is named, not skipped."
@@ -34,9 +47,10 @@
          (default-directory (file-name-as-directory home))
          (yeah-data-home home)
          (yeah-debug-directory (expand-file-name "debug" home))
-        (yeah-debug--armed nil)
-        (yeah-debug--armed-origin nil)
-        (text nil))
+         (yeah-debug--armed nil)
+         (yeah-debug--armed-origin nil)
+         (yeah-language 'ru)
+         (text nil))
     (with-current-buffer (get-buffer-create "*Messages*")
       (let ((inhibit-read-only t))
         (erase-buffer)))
@@ -100,10 +114,16 @@
 
 (ert-deftest yeah-debrief-the-report-is-bounded ()
   "A huge evening cannot freeze the reader of the debrief."
-  (let ((text (make-string (* 2 yeah-debrief--human-cap) ?z)))
+  (let ((text (make-string (* 2 yeah-debrief--human-cap) ?z))
+        (yeah-language 'ru))
     (should (<= (length (yeah-debrief--cut text yeah-debrief--human-cap))
                 yeah-debrief--human-cap))
     (should (string-match-p "отчёт сокращён"
+                            (yeah-debrief--cut text
+                                               yeah-debrief--human-cap))))
+  (let ((text (make-string (* 2 yeah-debrief--human-cap) ?z))
+        (yeah-language 'en))
+    (should (string-match-p "report truncated"
                             (yeah-debrief--cut text
                                                yeah-debrief--human-cap)))))
 

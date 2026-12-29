@@ -1,0 +1,32 @@
+{
+  "id": "i300",
+  "allocated_by": "wave-next",
+  "title": "the kernel surfaces speak the language of the person; the catalog covers the kernel",
+  "intent": "W3 of the i18n plan (owner-approved 2026-12-29): every user-facing string of the kernel UI goes through yeah-tr with a literal English key, and the Russian catalog (208 entries, two plural vectors) carries every key. Migrated: approval (the answer words, the risk line, the view, the footer, the list), compose (Send, the header, the pills, the prompts, the errors), session-list (headers, status words, errors), sidebar (header, hints, status words, errors), service-ui (title, profile question, errors, disconnect record), doctor-ui (every check name, detail, action, status label), grants-ui (ledger, hints, messages), mode-line (state words, usage, grants, below, help-echoes), product (profile question, stall message, errors), debrief (the whole human report; the full-detail report stays English — its reader is the model), debug (format-ago through yeah-trn; the ru-form copy retired, one plural rule in the language data). The audit gained two repairs found by running it: the definition-tail false positive ((defun yeah-tr ...) read as a dynamic call of itself) and the :call-sites vacuity guard. The permanent completeness check binds the new claim.",
+  "touches": [
+    "lib/yeah-i18n.el", "lib/yeah-i18n-ru.el",
+    "lib/yeah-approval.el", "lib/yeah-approval-ui.el",
+    "lib/yeah-compose.el", "lib/yeah-session-list.el", "lib/yeah-sidebar.el",
+    "lib/yeah-service-ui.el", "lib/yeah-doctor-ui.el", "lib/yeah-grants-ui.el",
+    "lib/yeah-mode-line.el", "lib/yeah-product.el", "lib/yeah-debrief.el", "lib/yeah-debug.el",
+    "tests/checks/check-i18n-kernel-catalog-complete.el",
+    "tests/checks/check-i18n-audit-names-missing-dead-and-broken-formats.el",
+    "tests/unit/test-yeah-debrief.el",
+    "spec.json", "waves/wave-i300.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-i18n-kernel-catalog-complete.el",
+    "./scripts/dev check tests/checks/check-i18n-audit-names-missing-dead-and-broken-formats.el",
+    "./scripts/dev check tests/checks/check-i18n-falls-back-to-english.el",
+    "./scripts/dev check tests/checks/check-i18n-plural-forms-follow-the-language-rule.el",
+    "./scripts/dev ert tests/unit/test-yeah-approval-ui.el tests/unit/test-yeah-compose.el tests/unit/test-yeah-sidebar.el tests/unit/test-yeah-session-list.el tests/unit/test-yeah-doctor-ui.el tests/unit/test-yeah-mode-line.el tests/unit/test-yeah-debrief.el tests/unit/test-yeah-product.el tests/unit/test-yeah-turn-fast-path.el",
+    "./scripts/dev parens",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": ["the-kernel-catalog-covers-the-kernel-call-sites"],
+  "commitment": "The kernel UI answers in the language of the person: English by default with the exact pre-migration English text (the unit suites of every migrated module stay green without edits except the debrief, which now asserts both languages), Russian when the setting says so; the audit of the kernel answers zero missing, zero dead, zero format mismatches, zero dynamic keys, zero unreadable files, and names its call sites.",
+  "objection": "The first objection: English-text keys with a silent fallback can ship an untranslated string. The answer: the completeness check is a permanent claim verifier — a missing entry is red, and the control (deleting the Allow once entry) demonstrated it; the dead direction catches the orphaned translation after an English edit. The second objection: the audit could pass vacuously on an empty scan. The answer: :call-sites guards it, and the check refuses a report of zero call sites. The third objection: wrapping a string in yeah-tr changes the English text. The answer: the English source is the pre-migration text verbatim (brand names Emacs/gptel and the neutral Yeah %s template stay unwrapped); the 82 unit tests of the migrated modules answer green, and the debrief test asserts both languages. The fourth objection: the debrief docstring promised «когда-то» for an unparseable time while the code answered «только что». The answer: the migration made the docstring honest to the code (the quiet word of a fresh event), and the wave names the pre-existing mismatch instead of silently changing behaviour.",
+  "refuted_by": "sed -i '/(\"Allow once\" . \"Разрешить один раз\")/d' lib/yeah-i18n-ru.el — check-i18n-kernel-catalog-complete answers exit 1 naming :missing \"Allow once\" (2026-12-29 17:09 UTC, i300-control-red.log); restored byte-identical, green (i300-control-green.log).",
+  "note": "2026-12-29 (UTC): audit of lib/*.el for ru — missing 0, dead 0, specs 0, dynamic 0, unreadable 0, call-sites 208; 82/82 unit tests of the migrated modules; the four i18n checks green (1022 ms); parens 103 files 0 unbalanced; byte-compile-all clean (one docstring-width warning found and fixed). The audit's definition-tail false positive was found by running it on the mechanism itself and repaired with a regression fixture. spec.json gains the claim via mathc add under the owner-approved i18n plan.",
+  "made_by": "codex"
+}

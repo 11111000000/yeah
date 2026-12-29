@@ -27,6 +27,7 @@
 ;;; Code:
 
 (require 'cl-lib)
+(require 'yeah-i18n)
 (require 'yeah-debug)
 (require 'yeah-events)
 (require 'yeah-journal-query)
@@ -90,10 +91,10 @@ answers the defect the merge had already fixed.")
              (compiled (and source (concat source "c")))
              (stale
               (yeah-debrief--stale-bytecode-p source compiled)))
-        (push (format "  %s: %s" feature (or file "не загружен")) lines)
+        (push (format "  %s: %s" feature (or file (yeah-tr "not loaded"))) lines)
         (when stale
           (push (format
-                 "  %s: ВНИМАНИЕ: байт-код старее исходника (%s) — Emacs может грузить устаревший .elc"
+                 (yeah-tr "  %s: WARNING: byte-code is older than the source (%s) — Emacs may load a stale .elc")
                  feature compiled)
                 lines))))
     (nreverse lines)))
@@ -206,14 +207,14 @@ limit of the human report."
 (defun yeah-debrief--event-line (event)
   "Return EVENT as one human line: words, times, no stack."
   (if (plist-get event :duration)
-      (format "  Зависание, ~%.1f с, %s"
+      (yeah-tr "  Freeze, ~%.1f s, %s"
               (/ (plist-get event :duration) 1000.0)
               (yeah-debug--format-ago (plist-get event :time)))
-    (format "  Ошибка %s, %s%s"
-            (or (plist-get event :symbol) "неизвестный")
+    (yeah-tr "  Error %s, %s%s"
+            (or (plist-get event :symbol) (yeah-tr "unknown symbol"))
             (yeah-debug--format-ago (plist-get event :time))
             (if (and (plist-get event :count) (> (plist-get event :count) 1))
-                (format " (повторилась %d раз)"
+                (yeah-tr " (repeated %d times)"
                         (plist-get event :count))
               ""))))
 
@@ -233,31 +234,31 @@ limit of the human report."
 (defun yeah-debrief--recorder-line ()
   "Return the state of the flight recorder as one human line."
   (if yeah-debug--armed
-      (format "  самописец включён (%s), трейсов: %d, спул: %s"
+      (yeah-tr "  flight recorder armed (%s), traces: %d, spool: %s"
               (pcase yeah-debug--armed-origin
-                ('env "с запуска, по окружению")
-                ('run "на время рана")
-                ('manual "вручную")
-                (_ "неизвестно откуда"))
+                ('env (yeah-tr "since startup, from the environment"))
+                ('run (yeah-tr "for the run"))
+                ('manual (yeah-tr "manually"))
+                (_ (yeah-tr "origin unknown")))
               (length (yeah-debug--spool-files))
               (yeah-debug-directory))
-    "  самописец не включался — истории ошибок нет; включить: попросите агента (debug_recorder arm) или YEAH_DEBUG_RECORD=1"))
+    (yeah-tr "  flight recorder was never armed — no error history; to arm: ask the agent (debug_recorder arm) or YEAH_DEBUG_RECORD=1")))
 
 (defun yeah-debrief--bridge-line ()
   "Return the state of the bridge of the attached placement."
   (cond
    ((not (fboundp 'yeah-bridge-available-p))
-    "  мост: не загружен в этом Emacs")
+    (yeah-tr "  bridge: not loaded in this Emacs"))
    ((condition-case nil (yeah-bridge-available-p) (error nil))
-    "  мост: доступен")
-   (t "  мост: недоступен")))
+    (yeah-tr "  bridge: available"))
+   (t (yeah-tr "  bridge: unavailable"))))
 
 (defun yeah-debrief--cut (text cap)
   "Return TEXT cut at CAP, naming the cut when it happened."
   (if (<= (length text) cap)
       text
-    (concat (substring text 0 (- cap (length "\n[... отчёт сокращён]\n")))
-            "\n[... отчёт сокращён]\n")))
+    (concat (substring text 0 (- cap (length (yeah-tr "\n[... report truncated]\n"))))
+            (yeah-tr "\n[... report truncated]\n"))))
 
 (defun yeah-debrief--human-text ()
   "Return the human report: words, times, no stack."
@@ -267,33 +268,33 @@ limit of the human report."
          (events (yeah-debrief--events paths))
          (messages (yeah-debrief--messages-tail)))
     (with-temp-buffer
-      (insert "Yeah — разбор полёта\n"
-              (format "время: %s\n"
+      (insert (yeah-tr "Yeah — debrief\n")
+              (yeah-tr "time: %s\n"
                       (format-time-string "%Y-%m-%d %H:%M:%S"))
               (format "Emacs: %s, uptime: %s\n" emacs-version
                       (format-seconds
                        "%h:%m:%s"
                        (time-subtract nil before-init-time)))
-              "\nЯдро:\n"
+              (yeah-tr "\nKernel:\n")
               (mapconcat #'identity (yeah-debrief--library-lines) "\n")
-              "\n\nОкружение:\n"
+              (yeah-tr "\n\nEnvironment:\n")
               (yeah-debrief--bridge-line) "\n"
               (yeah-debrief--recorder-line) "\n"
               (if paths
-                  (format "  журналы: %s" (mapconcat #'identity paths ", "))
-                (format "  журналы не найдены: %s"
+                  (yeah-tr "  journals: %s" (mapconcat #'identity paths ", "))
+                (yeah-tr "  journals not found: %s"
                         (mapconcat #'identity searched ", ")))
-              "\n\nСобытия (последние, словами):\n"
+              (yeah-tr "\n\nEvents (latest, in words):\n")
               (if events
                   (mapconcat #'yeah-debrief--event-line events "\n")
-                "  событий нет")
-              "\n\n*Messages* (последние строки, обезличено):\n"
-              (or messages "  пусто")
-              "\n\nЧто делать:\n"
-              "  1. Скопируйте весь отчёт: M-x yeah-debrief-copy.\n"
-              (format "     Файл уже записан: %s\n" yeah-debrief-file)
-              "  2. Вставьте отчёт в чат бота.\n"
-              "  3. Скажите: «вот дебриф».\n")
+                (yeah-tr "  no events"))
+              (yeah-tr "\n\n*Messages* (last lines, redacted):\n")
+              (or messages (yeah-tr "  empty"))
+              (yeah-tr "\n\nWhat to do:\n")
+              (yeah-tr "  1. Copy the whole report: M-x yeah-debrief-copy.\n")
+              (yeah-tr "     The file is already written: %s\n" yeah-debrief-file)
+              (yeah-tr "  2. Paste the report into the bot chat.\n")
+              (yeah-tr "  3. Say: \"here is the debrief\".\n"))
       (yeah-debrief--cut (buffer-substring-no-properties
                            (point-min) (point-max))
                           yeah-debrief--human-cap))))
@@ -369,7 +370,7 @@ disk, and the message names the path."
     (condition-case nil
         (kill-new text)
       (error nil))
-    (message "yeah-debrief: отчёт в буфере обмена и в файле: %s" path)
+    (message (yeah-tr "yeah-debrief: report in the clipboard and in the file: %s" path))
     path))
 
 ;;;###autoload
@@ -378,7 +379,7 @@ disk, and the message names the path."
 For the person whose clipboard died with the freeze."
   (interactive)
   (let ((path (yeah-debrief--write-file (yeah-debrief-text))))
-    (message "yeah-debrief: файл отчёта: %s" path)
+    (message (yeah-tr "yeah-debrief: report file: %s" path))
     path))
 
 ;;;###autoload
@@ -399,8 +400,8 @@ tool `debrief_text'."
       (goto-char (point-min)))
     (display-buffer buffer)
     (message
-     "yeah-debrief: отчёт готов; скопировать: M-x yeah-debrief-copy; файл: %s"
-     path)
+     (yeah-tr "yeah-debrief: report ready; copy: M-x yeah-debrief-copy; file: %s"
+              path))
     path))
 
 (defun yeah-debrief-tool (&optional detail)
