@@ -1747,18 +1747,23 @@ behind the line belong to the delivery of the answer."
   "Return non-nil when TURN has spent the budget of its output tokens.
 The tokens are the ones the provider reported for the settled requests of
 the run, the same numbers `run-status' names.  The exception is a batch
-whose CALLS carry `finish': the run is ending, and the budget of the
-output does not stand in the way of the end."
+whose CALLS carry `finish' or `handoff': the run is ending, and the
+budget of the output does not stand in the way of the end -- the exit is
+exempt unconditionally, whatever the settled tokens, exactly as the
+budgets of the calls and of the session ceiling exempt it.  The
+delivery reserve protects the delivery from the work behind the work
+line, not the exit from the delivery (wave i296)."
   (and (> (yeah-turn-max-output turn) 0)
+       ;; The exit of the run is never refused by this budget (wave
+       ;; i296).  The live trap of 2026-12-29 measured the exit batch
+       ;; against the full budget, so once the delivery itself pushed
+       ;; the settled tokens past the cap -- 36671 of 32768 -- the exit
+       ;; was refused by the very budget that owes the end its road.
+       (not (yeah-turn--batch-carries-exit-p calls))
+       ;; The work line: the tokens behind it are the delivery reserve
+       ;; the owner decided on, and a work batch stands on the line.
        (>= (yeah-turn-output-tokens turn)
-           ;; The work line: the tokens behind it are the delivery
-           ;; reserve the owner decided on.  A batch that carries the
-           ;; exit of the run (`finish' or `handoff') is measured against
-           ;; the full budget -- the delivery itself is what the reserve
-           ;; was kept for -- and a work batch stands on the work line.
-           (if (yeah-turn--batch-carries-exit-p calls)
-               (yeah-turn-max-output turn)
-             (yeah-turn--work-budget turn)))))
+           (yeah-turn--work-budget turn))))
 
 (defun yeah-turn--settlement-spent-p (turn)
   "Return non-nil when the settlement of the handoff applies to TURN.

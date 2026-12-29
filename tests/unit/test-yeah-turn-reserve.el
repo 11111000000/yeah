@@ -42,9 +42,29 @@
     (setf (yeah-turn-output-tokens turn) 26215)
     (should (yeah-turn--output-budget-spent-p
              turn (list (list (list :name "read") nil))))
-    ;; The exit stands on the full budget, not on the work line.
+    ;; The exit is not bound by this budget at all (wave i296).
     (should-not (yeah-turn--output-budget-spent-p
                  turn (list (list (list :name "finish") nil))))))
+
+(ert-deftest yeah-turn-reserve-exit-never-refused-over-the-full-budget ()
+  "The output budget never refuses the exit, even over the full budget.
+The live trap of 2026-12-29: the exit batch was measured against the
+full `max-output', so once the delivery itself pushed the settled
+tokens past the cap -- 36671 of 32768 -- the exit was refused by the
+very budget that owes the end its road.  Wave i296 exempts a batch
+carrying `finish' or `handoff' unconditionally, exactly as the budgets
+of the calls and of the session ceiling do; a work batch at the same
+tokens stands on the work line and is spent, and nil calls -- the
+settlement scan -- still measure the work line."
+  (let ((turn (yeah-turn--make :max-output 32768)))
+    (setf (yeah-turn-output-tokens turn) 36671)
+    (should-not (yeah-turn--output-budget-spent-p
+                 turn (list (list (list :name "finish") nil))))
+    (should-not (yeah-turn--output-budget-spent-p
+                 turn (list (list (list :name "handoff") nil))))
+    (should (yeah-turn--output-budget-spent-p
+             turn (list (list (list :name "read") nil))))
+    (should (yeah-turn--output-budget-spent-p turn nil))))
 
 (ert-deftest yeah-turn-reserve-zero-is-the-old-road ()
   "A reserve of zero restores the road the kernel owned before."

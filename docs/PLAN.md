@@ -556,8 +556,11 @@ What is genuinely open today, each with its evidence:
     control; the jka-compr void-variable and the directory-read refusal
     ride the same reading.
 
-28. **The exit is the one budget that can refuse the end.** The live
-    run of 2026-12-29 14:38–14:46 UTC (session-3-c0617c, turn
+28. **The exit is the one budget that can refuse the end.**  Part A
+    (defect 1, the root) repaired on 2026-12-29 by wave i296: the
+    output budget exempts the exit batch unconditionally, as the
+    budgets of the calls and of the ceiling do; part B (defects 2–4)
+    stays open.  The live run of 2026-12-29 14:38–14:46 UTC (session-3-c0617c, turn
     `input-ebc54c2c…`) delivered one answer **three times** and still
     ended `failed`. The code confirms four defects in `lib/yeah-turn.el`:
     (1) `yeah-turn--output-budget-spent-p` (:1746) measures an exit
