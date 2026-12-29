@@ -1880,17 +1880,31 @@ see that no further work is affordable (wave i118).  The demand names
 both of the exits of the micro-run architecture: an unfinished task is
 handed to the next run by `handoff', a finished one ends in `finish' --
 a demand that knows only `finish' leaves a model with work left no way
-out but the blind call (the live run of 2026-12-15)."
+out but the blind call (the live run of 2026-12-15).
+
+When the person already holds a substantive delivered answer, the demand
+does not ask for it again: the live run of 2026-12-29 read \"write the
+answer as the text of your message\" over an answer it had already
+delivered, and wrote the same answer a second and a third time (wave
+i297).  The delivered answer needs only the exit call."
   (format (concat "The budget of the output tokens of this run is spent: "
-                  "%d of %d tokens.  Do not call more tools.  If the task "
-                  "is not done, call `handoff' now -- hand over the work "
-                  "with a compact `state' and one exact `next_step' the "
-                  "next run continues from: the `next_step' carries at most 1024 "
-                  "characters and names no file that does not exist -- a file you "
-                  "meant to write but did not, describe by its content in the "
-                  "`state'.  If the task is done, write the answer as the text of "
-                  "your message, then call `finish' now with a short report of "
-                  "what you have changed and what remains undone.")
+                  "%d of %d tokens.  Do not call more tools.  "
+                  (if (yeah-turn--delivered-text-p turn)
+                      (concat "The answer is already delivered: do not "
+                              "write the answer again.  Call `finish' now "
+                              "with a one-line summary of the run, or "
+                              "`handoff' if the work is not done.")
+                    (concat "If the task is not done, call `handoff' now -- "
+                            "hand over the work with a compact `state' and "
+                            "one exact `next_step' the next run continues "
+                            "from: the `next_step' carries at most 1024 "
+                            "characters and names no file that does not "
+                            "exist -- a file you meant to write but did "
+                            "not, describe by its content in the `state'.  "
+                            "If the task is done, write the answer as the "
+                            "text of your message, then call `finish' now "
+                            "with a short report of what you have changed "
+                            "and what remains undone.")))
           (yeah-turn-output-tokens turn)
           (yeah-turn-max-output turn)))
 
@@ -1903,9 +1917,28 @@ made, so that the reader of the journal sees the cause and not only the
 verdict.  The exception is the bottom of the delivery ladder: a run
 whose composed answer sits whole in its final thinking does not end in
 silence -- the kernel delivers the composition, and the records say the
-delivery came from thinking (wave i96)."
-  (if (yeah-turn--thinking-bottom-p turn)
-      (yeah-turn--deliver-thinking-bottom turn)
+delivery came from thinking (wave i96).
+
+The road above it belongs to the words the person already holds.  The
+live run of 2026-12-29 (session-3-c0617c) delivered its answer on the
+refusal road of a spent output budget and still ended `failed', because
+the exit call never landed: the verdict confused \"no exit call\" with
+\"no answer\", and the demand it answered was a demand to write the
+answer a second time.  When the journal holds a substantive delivered
+message, the run is completed with the harness's hand and the assisted
+finish names the rescue (wave i297).  The assistance switch governs
+this road too: with it off, the strict verdict stands."
+  (cond
+   ((and yeah-turn-finish-assisted (yeah-turn--delivered-text-p turn))
+    ;; The person holds substantive words: complete assisted, not a
+    ;; false failed (wave i297).
+    (yeah-turn--finish-assisted
+     turn
+     (or (yeah-turn--last-delivered-text turn)
+         "the run reported its result in words")))
+   ((yeah-turn--thinking-bottom-p turn)
+    (yeah-turn--deliver-thinking-bottom turn))
+   (t
     (yeah-turn--write turn "unfinished"
                       (yeah-turn--context
                        turn nil (yeah-turn-turn-event-id turn))
@@ -1914,7 +1947,7 @@ delivery came from thinking (wave i96)."
                                        (yeah-turn-calls turn))
                       :reason reason)
     (yeah-turn--fail turn
-                     (format "%s and the model did not report" reason))))
+                     (format "%s and the model did not report" reason)))))
 
 (defun yeah-turn--refuse-calls (turn calls transport answerer reason text budget)
   "Refuse in TURN the batch that the model brought.
@@ -2260,6 +2293,24 @@ the letter as words."
           (>= (length (plist-get record :payload))
               yeah-turn-delivery-min-text-chars)))
    (yeah-session-records (yeah-turn-session turn))))
+
+(defun yeah-turn--last-delivered-text (turn)
+  "Return the last substantive text TURN delivered to the person, or nil.
+The record scan is the one `yeah-turn--delivered-text-p' performs: an
+`assistant-message' of this run, not a progress note, holding at least
+`yeah-turn-delivery-min-text-chars' characters.  The verdict road of
+wave i297 needs the words themselves, not only the fact that some
+substantive message was delivered."
+  (let ((found nil))
+    (dolist (record (yeah-session-records (yeah-turn-session turn)))
+      (when (and (equal "assistant-message" (plist-get record :type))
+                 (not (plist-get record :progress))
+                 (equal (yeah-turn-id turn) (plist-get record :run_id))
+                 (stringp (plist-get record :payload))
+                 (>= (length (plist-get record :payload))
+                     yeah-turn-delivery-min-text-chars))
+        (setq found (plist-get record :payload))))
+    found))
 
 (defun yeah-turn--answer-in-thinking-p (turn)
   "Return non-nil when the raw thought of TURN carries answer-like volume.
@@ -4353,22 +4404,32 @@ needs one."
 The report comes without the `finish' call: the words of the model are
 not the end of the run.  The nudge asks for the call that ends the run, or
 for the work that is left, and it carries the state of the work so that the
-model continues instead of starting the task over."
-  (let ((repeated (> (yeah-turn-nudges turn) 1)))
+model continues instead of starting the task over.
+
+When the person already holds a substantive delivered answer, the nudge
+asks for the exit call alone: re-demanding the report is what produced
+the duplicate answers of the live run of 2026-12-29 (wave i297)."
+  (let ((repeated (> (yeah-turn-nudges turn) 1))
+        (delivered (yeah-turn--delivered-text-p turn)))
     (concat
      (when repeated
        "You have already been asked to finish: your next answer must be the call of `finish' or the next tool call, not another report.\n\n")
-     "Your answer is not a completion: this run ends through the `finish' tool.\n\n"
-     (yeah-turn--work-state-text turn)
-     (yeah-turn--artifact-text turn)
-     (concat "If the work is done and verified, call `finish' with a summary of "
-             "what you changed and how you checked it. If it is not done, "
-             "continue with the tools you still need.\n\n")
-     ;; The exact call rides with the first nudge: the live session of
-     ;; 2026-12-03 evening lost a whole roundtrip between the first and
-     ;; the second nudge -- the model rewrote its report once more before
-     ;; the demand reached it.
-     "Make this call now: `finish', with the summary argument. Your next answer must be the call of `finish', not another report.\n\n")))
+     (if delivered
+         (concat "The person already holds your answer: do not write it again.\n\n"
+                 "Make this call now: `finish', with a one-line summary of the "
+                 "run, or `handoff' if the work is not done. Your next answer "
+                 "must be the call of `finish', not another report.\n\n")
+       (concat "Your answer is not a completion: this run ends through the `finish' tool.\n\n"
+               (yeah-turn--work-state-text turn)
+               (yeah-turn--artifact-text turn)
+               (concat "If the work is done and verified, call `finish' with a summary of "
+                       "what you changed and how you checked it. If it is not done, "
+                       "continue with the tools you still need.\n\n")
+               ;; The exact call rides with the first nudge: the live session of
+               ;; 2026-12-03 evening lost a whole roundtrip between the first and
+               ;; the second nudge -- the model rewrote its report once more before
+               ;; the demand reached it.
+               "Make this call now: `finish', with the summary argument. Your next answer must be the call of `finish', not another report.\n\n")))))
 
 (defun yeah-turn--nudge-text (turn &optional answer context)
   "Return the nudge text for TURN after the model answered ANSWER.
