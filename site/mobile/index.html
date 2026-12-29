@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
 <title>Yeah Mobile — Emacs 31.1 for Android</title>
-    <meta name="description" content="Yeah Mobile: GNU Emacs 31.1 for Android with the Yeah agent, TLS and text shaping in one signed APK. Download v0.71, install steps and the build journal.">
+    <meta name="description" content="Yeah Mobile: GNU Emacs 31.1 for Android with the Yeah agent, TLS and text shaping in one signed APK. Download v0.72, install steps and the build journal.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#d9d9d9">
 <meta property="og:type" content="website">
@@ -155,7 +155,7 @@
       <span class="header-line__left">
         <span class="header-line__item">Yeah Mobile</span>
         <span class="header-line__sep" aria-hidden="true">·</span>
-        <span class="header-line__item">v0.71</span>
+        <span class="header-line__item">v0.72</span>
       </span>
       <span class="header-line__right">
         <span class="header-line__item">arm64 · org.yeah.mobile</span>
@@ -179,21 +179,21 @@
             <img class="mobile-hero__icon" src="icon.png?v=3" alt="The Yeah Mobile application icon: the white Y mark over the brand purple.">
             <div>
               <h1 id="mobile-title" class="headline">Yeah Mobile</h1>
-              <p class="mobile-hero__sub">GNU Emacs 31.1 for Android · v0.71 · arm64</p>
+              <p class="mobile-hero__sub">GNU Emacs 31.1 for Android · v0.72 · arm64</p>
             </div>
           </div>
 
-          <a class="dl-button" href="https://github.com/11111000000/yeah-mobile/releases/download/v0.71/yeah-mobile-v0.71-arm64.apk">
+          <a class="dl-button" href="https://github.com/11111000000/yeah-mobile/releases/download/v0.72/yeah-mobile-v0.72-arm64.apk">
             <img class="dl-button__icon" src="icon.png?v=3" alt="">
             <span class="dl-button__text">
               <span class="dl-button__title">Download for Android</span>
-              <span class="dl-button__meta">v0.71 · arm64 · 90 MB · signed APK</span>
+              <span class="dl-button__meta">v0.72 · arm64 · 97 MB · signed APK</span>
               <span class="dl-button__warn">Regular update over v0.70; over v0.69 and older — uninstall first (the key changed).</span>
             </span>
             <span class="dl-button__mx" aria-hidden="true">M-x yeah-download</span>
           </a>
 
-          <p class="mobile-sha">sha256 <code>8554725c8c90607fc1c5ceb7ed8386e9be651d120c16dd6f395f2e1da9b32721</code></p>
+          <p class="mobile-sha">sha256 <code>f26e80b29f5451f259966807af6152e9bafb1c395a89ec21a8612c2ce8321e33</code></p>
 
           <p class="lead lead--wide">
             A private distribution for Android, in three layers: a Unix
@@ -234,6 +234,15 @@
         <div class="window__body">
           <p class="comment">;; The journal of builds: what changed and why.</p>
           <h2 id="changelog-title" class="headline">The journal of builds</h2>
+
+          <p class="paper__meta"><strong>v0.72</strong> — 2026-12-29</p>
+          <ul>
+            <li>The APK installs on modern Android: the build rides build-tools 35 with 16 KB zipalign (<code>-P</code>), so the native libraries align for the 16 KB-page devices of Android 15+ — the refusal the v0.69 build met on GrapheneOS and LineageOS is gone.</li>
+            <li>Every release passes an install-readiness gate before it publishes: a compressed <code>resources.arsc</code>, a missing <code>lib/arm64-v8a</code>, a <code>versionCode</code> that does not grow past the previous release, and a changed signing certificate are each refused. The gate's negative control is proven — every mutation refused, the intact APK passes (claim <code>install-gate-continuity</code>, ADR 0001).</li>
+            <li>The download is verifiable: the release carries a <code>.sha256</code> asset and the signing-certificate fingerprint, so «the key changed» tells apart from «the download broke» — the two looked identical in the v0.69 Android 17 refusal.</li>
+            <li>A device smoke script (clean install / over-previous / launch, naming the <code>INSTALL_FAILED_*</code> cause) and a reporter template (error, sha256, model/ROM, <code>PAGE_SIZE</code>, abilist, previous version) ship for the phone walk.</li>
+            <li>Installs as a regular update over v0.70+ — the key and the sessions stay.</li>
+          </ul>
 
           <p class="paper__meta"><strong>v0.71</strong> — 2026-12-29</p>
           <ul>
