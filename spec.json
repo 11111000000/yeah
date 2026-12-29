@@ -13921,6 +13921,84 @@
       "catches": null,
       "control_twin": null,
       "waiver": null
+    },
+    {
+      "id": "the-i18n-catalog-falls-back-to-english",
+      "text": "The i18n catalog answers the English source text for every key the catalog of the person's language does not carry, in every language, with or without format arguments; the English setting reads no catalog, a language without a data file answers English without an error, and the Russian data file registers its plural rule. A partial catalog is a valid intermediate state of the migration; the fallback is what makes it safe.",
+      "scope": [
+        "lib/yeah-i18n.el", "lib/yeah-i18n-ru.el",
+        "tests/checks/check-i18n-falls-back-to-english.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-i18n-falls-back-to-english.el"
+        }
+      ],
+      "falsifier": "a missing key answering nil or a wrong text, the English setting reading a catalog, or a language without a data file signaling an error",
+      "register": "fact",
+      "control": "sed -i 's/(t key)/(t \"\")/' lib/yeah-i18n.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
+    },
+    {
+      "id": "the-i18n-audit-names-missing-dead-and-broken-formats",
+      "text": "The i18n audit reads the source files as Elisp forms and names, in one report, the keys the catalog lacks (:missing), the entries no call site of the audited files names (:dead), the translations whose format conversion letters differ from the key or whose English yeah-trn pair differs within itself (:specs), the calls whose key is not a literal string (:dynamic), and the files that do not read as Elisp (:unreadable). The audit is the machine that makes adding a translation mechanical: it names the work, the data file fills it, the audit turns green.",
+      "scope": [
+        "lib/yeah-i18n.el",
+        "tests/checks/check-i18n-audit-names-missing-dead-and-broken-formats.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-i18n-audit-names-missing-dead-and-broken-formats.el"
+        }
+      ],
+      "falsifier": "a direction of the audit silent on its fixture, naming the wrong item, or a file that does not read passing as clean",
+      "register": "fact",
+      "control": "sed -i 's/(push key dead)/(ignore key)/' lib/yeah-i18n.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
+    },
+    {
+      "id": "the-i18n-plural-forms-follow-the-language-rule",
+      "text": "yeah-trn picks the plural form by the rule of the person's language, not by the English two-form rule: Russian 1 is one, 2-4 are few, 5 and 11-14 are many, 21 is one again; the English setting answers the English pair, and a language whose catalog lacks the entry falls back to the English pair. The rule lives in the language data file, so the mechanism knows no language.",
+      "scope": [
+        "lib/yeah-i18n.el", "lib/yeah-i18n-ru.el",
+        "tests/checks/check-i18n-plural-forms-follow-the-language-rule.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-i18n-plural-forms-follow-the-language-rule.el"
+        }
+      ],
+      "falsifier": "a count picking the form of another language, or a missing plural entry answering an error instead of the English pair",
+      "register": "fact",
+      "control": "sed -i 's/((and (>= hundred 11) (<= hundred 14)) 2)/((and (>= hundred 11) (<= hundred 14)) 0)/' lib/yeah-i18n-ru.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
     }
   ],
   "claim_budget": 100

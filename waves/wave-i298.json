@@ -2,12 +2,31 @@
   "id": "i298",
   "allocated_by": "wave-next",
   "title": "the i18n catalog: one mechanism, languages as data, an audit that bites",
-  "intent": "W1 of the i18n plan (owner-approved 2026-12-29): lib/yeah-i18n.el carries the mechanism (defcustom yeah-language 'en, yeah-tr with English-text keys and English fallback, yeah-trn with per-language plural rules, yeah-i18n-audit reading Elisp forms via read), lib/yeah-i18n-ru.el carries the Russian data lazily. The audit lands before any string migration so every later wave is machine-guided.",
-  "touches": ["lib/yeah-i18n.el", "lib/yeah-i18n-ru.el", "tests/checks/", "waves/wave-i298.json"],
-  "checks": [],
-  "claims": [],
-  "commitment": "",
-  "objection": "",
-  "refuted_by": "",
+  "intent": "W1 of the i18n plan (owner-approved 2026-12-29): lib/yeah-i18n.el carries the mechanism — defcustom yeah-language 'en, yeah-tr with English-text keys and an English fallback that never errors, yeah-trn with per-language plural rules, and yeah-i18n-audit that reads the source as Elisp forms and names missing entries, dead entries, format-letter mismatches, non-literal keys and unreadable files. lib/yeah-i18n-ru.el carries the Russian data (the plural rule now; the catalog entries arrive with the migration waves, each guided by the audit). The audit lands before any string migration so every later wave is machine-guided; a new language is one data file and one symbol in the choice, never a mechanism edit.",
+  "touches": [
+    "lib/yeah-i18n.el",
+    "lib/yeah-i18n-ru.el",
+    "tests/checks/check-i18n-falls-back-to-english.el",
+    "tests/checks/check-i18n-audit-names-missing-dead-and-broken-formats.el",
+    "tests/checks/check-i18n-plural-forms-follow-the-language-rule.el",
+    "spec.json",
+    "waves/wave-i298.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-i18n-falls-back-to-english.el",
+    "./scripts/dev check tests/checks/check-i18n-audit-names-missing-dead-and-broken-formats.el",
+    "./scripts/dev check tests/checks/check-i18n-plural-forms-follow-the-language-rule.el",
+    "./scripts/dev parens",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [
+    "the-i18n-catalog-falls-back-to-english",
+    "the-i18n-audit-names-missing-dead-and-broken-formats",
+    "the-i18n-plural-forms-follow-the-language-rule"
+  ],
+  "commitment": "Every user-facing string can go through yeah-tr with its English source text as the key; a key the catalog lacks answers the English text, never an error, in every language; the English setting reads no catalog; yeah-trn picks the plural form by the language's own rule; and the audit names missing, dead, format-broken, dynamic and unreadable items so the migration waves and every future translation are machine-guided.",
+  "objection": "The first objection: English-text keys are fragile — editing the English source silently orphans its translation. The answer: the audit walks the call sites structurally (read over the forms, not a regex) and names dead entries in both directions, so an orphaned translation is a red audit, not a silent fallback; the format-letter comparison catches the other classic i18n defect, a translation whose %s/%d no longer match the key. The second objection: a mechanism that knows no language cannot pick plural forms. The answer: the plural rule is data of the language file (yeah-i18n-ru--plural), registered with the catalog; the mechanism only indexes the vector the rule selects, and the English pair is the fallback. The third objection: an empty ru catalog at landing is a placeholder. The answer: the mechanism is fully exercised by the checks with their own catalogs, and the entries land with the migration waves whose call sites introduce the keys — the audit of each wave names exactly what that wave must fill.",
+  "refuted_by": "Three controls, each demonstrated red then restored byte-identical (2026-12-29): (1) sed -i 's/(t key)/(t \"\")/' lib/yeah-i18n.el — check-i18n-falls-back-to-english answers exit 1 with four named assertions (missing key, en path, format args); (2) sed -i 's/(push key dead)/(ignore key)/' lib/yeah-i18n.el — check-i18n-audit answers exit 1 naming the silent :dead direction; (3) sed -i 's/((and (>= hundred 11) (<= hundred 14)) 2)/((and (>= hundred 11) (<= hundred 14)) 0)/' lib/yeah-i18n-ru.el — check-i18n-plural answers exit 1 naming counts 11 and 14.",
+  "note": "Controls red->green 2026-12-29 (UTC), logs in the thread storage: i298-control1-red.log, i298-control2-red.log, i298-control3-red.log, i298-checks-green.log (3/3, 427 ms total), i298-byte-compile.log (clean), parens 103 files 0 unbalanced. The checks themselves bit during development: the first mechanism draft crashed on a language without a data file (gethash on nil) and the audit read an unbalanced file as a clean end-of-file — both repaired before landing (when-let guard; scan-lists balance over the Elisp syntax table). spec.json gains three claims via mathc add under the owner-approved i18n plan of 2026-12-29 (the plan named spec.json in W1).",
   "made_by": "codex"
 }
