@@ -109,6 +109,24 @@
                       (string-prefix-p "hollow/" (plist-get route :name)))
                     routes))))))
 
+(ert-deftest yeah-accounts-build-serves-explicit-local-without-a-key ()
+  "`:auth :none' builds without a secret; another :auth refuses by name."
+  (yeah-test--with-fake-provider
+   (let* ((local (list :id "local" :auth :none :kind 'openai
+                       :host "127.0.0.1" :endpoint "/v1/chat/completions"
+                       :models (list "m-local")))
+          (routes (yeah-accounts-build (list local) nil)))
+     (should (= 1 (length routes)))
+     (should (equal "local/m-local" (plist-get (car routes) :name)))
+     (should (equal (list 'fake "local" nil)
+                    (plist-get (car routes) :backend))))
+   (should-error
+    (yeah-accounts-build
+     (list (list :id "bad" :auth :sometimes :kind 'openai
+                 :host "h" :endpoint "/e" :models (list "m")))
+     nil)
+    :type 'user-error)))
+
 (ert-deftest yeah-accounts-build-refuses-without-a-provider ()
   "No provider registered: the build refuses, it does not pretend."
   (should-error (yeah-accounts-build nil nil) :type 'user-error))

@@ -1,0 +1,39 @@
+{
+  "id": "i308",
+  "allocated_by": "wave-next",
+  "title": "local accounts need no secret and provider failures have structured classes",
+  "intent": "Make the free-tier road honest in two places. An account spec gains an explicit :auth :none for a local or self-hosted endpoint; the default :auth :key keeps the old no-key skip, and an unknown authentication kind refuses by name. The gptel adapter classifies a provider failure into quota-exhausted, rate-limited, auth-failed, transport-failed or provider-refused, and the turn consumes that class instead of searching provider prose. The structured class travels into model-fallback and error records, so retry and fallback are observable.",
+  "touches": [
+    "docs/EXTENSIONS.md",
+    "lib/yeah-accounts.el",
+    "lib/yeah-events.el",
+    "lib/yeah-gptel.el",
+    "lib/yeah-turn.el",
+    "spec.json",
+    "tests/checks/check-an-account-without-a-key-is-skipped.el",
+    "tests/support/yeah-accounts-inner.el",
+    "tests/unit/test-yeah-accounts.el",
+    "tests/unit/test-yeah-gptel-providers.el",
+    "tests/unit/test-yeah-gptel.el",
+    "tests/unit/test-yeah-turn-quota-exhausted.el",
+    "waves/wave-i308.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-an-account-without-a-key-is-skipped.el",
+    "./scripts/dev check tests/checks/check-accounts-run-without-gptel.el",
+    "./scripts/dev check tests/checks/check-a-chaos-provider-ends-honestly.el",
+    "./scripts/dev ert tests/unit/test-yeah-accounts.el tests/unit/test-yeah-gptel-providers.el tests/unit/test-yeah-gptel.el tests/unit/test-yeah-turn-quota-exhausted.el",
+    "./scripts/dev check tests/checks/check-every-control-reaches-its-subject.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev parens"
+  ],
+  "claims": [
+    "an-account-without-a-key-is-skipped",
+    "the-gptel-provider-builds-the-kind-it-names"
+  ],
+  "commitment": "The accounts layer keeps the default keyed skip, builds an explicit :auth :none local account without a secret, and refuses an unknown authentication kind. The gptel adapter attaches a structured failure class to provider failures; the turn retries only transient rate limits and transport failures, falls back on quota exhaustion, stops auth/provider refusals, and journals the class with the fallback or error. The existing claims are expanded and their controls still bite.",
+  "objection": "The first objection: a local server often accepts a dummy key, so why add a contract. The answer: a dummy secret is a lie in the keys file and makes key absence ambiguous; :auth :none states the fact and lets the provider pass no key. The second objection: a provider's error text still contains the only evidence of quota. The answer: the text is read in the transport adapter that owns provider spellings, once; the turn consumes a structured class and no longer decides retry by prose. The third objection: this wave changes a core fallback contract. The answer: existing tests keep the retryable/refusal behavior, the explicit classes preserve quota fallback and add observable journal fields, and both controls are restored green. The claim budget is 100; the wave expands two existing claims instead of adding new ones.",
+  "refuted_by": "For the account claim, sed -i 's/(when (and key (not (string-empty-p key)))$/(when t/' lib/yeah-accounts.el made the keyless check fail with route count 4 instead of 3 and 4 instead of 1; restored green. For the provider claim, its constructor control made the provider tests fail. An additional classifier control, sed -i 's/^      :quota-exhausted)/      :rate-limited)/' lib/yeah-gptel.el, made test-yeah-gptel.el fail at yeah-gptel-callback-classifies-provider-failures; restored green (2026-12-29, /tmp/yeah-p3-control-account-uucYsG, /tmp/yeah-p3-control-provider-FCAi5W, /tmp/yeah-p3-control-classifier-DvcfLT).",
+  "note": "2026-12-29 (UTC): 51 focused unit tests green; the accounts checks green; the chaos-provider check green; byte-compile-all and parens clean on 30.2 and 31.1; all three controls red then restored green. The legacy quota text helper is left only as an unused compatibility function; the turn decision path uses the structured class. The wave was renumbered from i307 after a parallel main wave occupied that number.",
+  "made_by": "codex"
+}

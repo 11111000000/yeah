@@ -87,6 +87,19 @@
                     (yeah-gptel-providers-build spec "kk")))
      (should (eq 'openai (car yeah-gptel-providers-test--built))))))
 
+(ert-deftest yeah-gptel-providers-build-carries-a-keyless-local-account ()
+  "A local `:auth :none' account reaches the constructor with no key."
+  (yeah-gptel-providers-test--with-fake-transport
+   (let ((yeah-gptel-providers--kinds yeah-gptel-providers-test--fake-table)
+         (spec (list :id "local" :auth :none :kind 'openai
+                     :host "127.0.0.1" :endpoint "/v1/chat/completions"
+                     :models (list "local-model"))))
+     (should (equal '(backend openai "yeah-local")
+                    (yeah-gptel-providers-build spec nil)))
+     (let ((slots (nth 2 yeah-gptel-providers-test--built)))
+       (should (equal "127.0.0.1" (plist-get slots :host)))
+       (should (null (plist-get slots :key)))))))
+
 (ert-deftest yeah-gptel-providers-build-refuses-an-unknown-kind ()
   "A kind the table does not name refuses, and names the kind."
   (yeah-gptel-providers-test--with-fake-transport

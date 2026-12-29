@@ -29,6 +29,8 @@
 ;;
 ;;   :id       the account name; the prefix of its models ("zai_2")
 ;;   :kind     the API dialect as a symbol (openai-responses, ...)
+;;   :auth     optional; :key (default) requires a key, :none serves a
+;;             local or self-hosted endpoint without one
 ;;   :host     the API host ("api.z.ai")
 ;;   :endpoint the API endpoint ("/api/v1/responses")
 ;;   :models   the model names, as strings
@@ -118,25 +120,47 @@ Nil or empty names no key."
           ((and from-file (not (string-empty-p from-file))) from-file)
           (t nil))))
 
+(defun yeah-accounts--auth (spec)
+  "Return the explicit authentication kind of SPEC.
+An absent `:auth' is `:key`, the compatibility default.  `:none' is the
+explicit keyless account of a local or self-hosted service.  Any other
+value refuses instead of being treated as a keyless account."
+  (let ((auth (or (plist-get spec :auth) :key)))
+    (unless (memq auth '(:key :none))
+      (user-error
+       "yeah-accounts: account %S names unknown :auth %S; use :key or :none"
+       (plist-get spec :id) auth))
+    auth))
+
 (defun yeah-accounts-build (specs keys)
   "Turn SPECS and KEYS into the routes of `yeah-model-backends'.
 Each route is a plist (:name \"id/model\" :backend BACKEND :model
 MODEL-SYMBOL); the backend comes from the registered provider's build.
-An account without a key is skipped: the client is never offered what
-the transport cannot run."
+An account with the default `:auth :key' and no nonempty key is skipped:
+the client is never offered what the transport cannot run.  An account
+with `:auth :none' builds its routes without a secret, which is the road
+of a local or self-hosted endpoint.  An unknown `:auth' refuses by name."
   (unless yeah-accounts--provider
     (user-error "yeah-accounts: No provider registered; the transport layer registers one before accounts build"))
   (let ((build (plist-get yeah-accounts--provider :build))
         (routes nil))
     (dolist (spec specs)
-      (let ((key (yeah-accounts-key-of spec keys)))
-        (when (and key (not (string-empty-p key)))
-          (let ((backend (funcall build spec key)))
-            (dolist (model (plist-get spec :models))
-              (push (list :name (concat (plist-get spec :id) "/" model)
-                          :backend backend
-                          :model (intern model))
-                    routes))))))
+      (let* ((auth (yeah-accounts--auth spec))
+             (key (yeah-accounts-key-of spec keys))
+             (install
+              (lambda (account-key)
+                (let ((backend (funcall build spec account-key)))
+                  (dolist (model (plist-get spec :models))
+                    (push (list :name (concat (plist-get spec :id) "/" model)
+                                :backend backend
+                                :model (intern model))
+                          routes))))))
+        (pcase auth
+          (:key
+           (when (and key (not (string-empty-p key)))
+             (funcall install key)))
+          (:none
+           (funcall install nil)))))
     (nreverse routes)))
 
 (defun yeah-accounts-install (&optional keys-file)

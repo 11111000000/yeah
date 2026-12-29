@@ -16,7 +16,8 @@
 ;; lib/yeah-accounts.el -- "(when (and key (not (string-empty-p
 ;; key)))" -- with "(when t" turns this check red: the guard is gone,
 ;; the hollow account builds its route, and the counts the scenario
-;; reads are wrong (three routes where two belong, three where none).
+;; reads are wrong (four routes where three belong, four where only the
+;; explicit local account belongs).
 
 ;;; Code:
 

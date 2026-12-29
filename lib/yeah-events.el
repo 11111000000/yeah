@@ -130,7 +130,8 @@
     (:type "todo"
      :required (:items :operation))
     (:type "error"
-     :required (:payload))
+     :required (:payload)
+     :optional (:failure))
     (:type "main-thread-stall"
      :required (:duration_ms)
      :optional (:gc_s :awake_s :sleep_s))
@@ -149,7 +150,8 @@
      :required (:digest :source)
      :optional (:version :commit :files :client :emacs-version))
     (:type "model-fallback"
-     :required (:from :to :reason))
+     :required (:from :to :reason)
+     :optional (:failure))
     (:type "service-exit"
      :required (:reason)
      :optional (:exit_code :client :signal))
