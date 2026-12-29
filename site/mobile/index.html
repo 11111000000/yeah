@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
 <title>Yeah Mobile — Emacs 31.1 for Android</title>
-    <meta name="description" content="Yeah Mobile: GNU Emacs 31.1 for Android with the Yeah agent, TLS and text shaping in one signed APK. Download v0.73, install steps and the build journal.">
+    <meta name="description" content="Yeah Mobile: GNU Emacs 31.1 for Android with the Yeah agent, TLS and text shaping in one signed APK. Download v0.74, install steps and the build journal.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#d9d9d9">
 <meta property="og:type" content="website">
@@ -155,7 +155,7 @@
       <span class="header-line__left">
         <span class="header-line__item">Yeah Mobile</span>
         <span class="header-line__sep" aria-hidden="true">·</span>
-        <span class="header-line__item">v0.73</span>
+        <span class="header-line__item">v0.74</span>
       </span>
       <span class="header-line__right">
         <span class="header-line__item">arm64 · org.yeah.mobile</span>
@@ -179,21 +179,21 @@
             <img class="mobile-hero__icon" src="icon.png?v=3" alt="The Yeah Mobile application icon: the white Y mark over the brand purple.">
             <div>
               <h1 id="mobile-title" class="headline">Yeah Mobile</h1>
-              <p class="mobile-hero__sub">GNU Emacs 31.1 for Android · v0.73 · arm64</p>
+              <p class="mobile-hero__sub">GNU Emacs 31.1 for Android · v0.74 · arm64</p>
             </div>
           </div>
 
-          <a class="dl-button" href="https://github.com/11111000000/yeah-mobile/releases/download/v0.73/yeah-mobile-v0.73-arm64.apk">
+          <a class="dl-button" href="https://github.com/11111000000/yeah-mobile/releases/download/v0.74/yeah-mobile-v0.74-arm64.apk">
             <img class="dl-button__icon" src="icon.png?v=3" alt="">
             <span class="dl-button__text">
               <span class="dl-button__title">Download for Android</span>
-              <span class="dl-button__meta">v0.73 · arm64 · 98 MB · signed APK</span>
+              <span class="dl-button__meta">v0.74 · arm64 · 90 MB · signed APK</span>
               <span class="dl-button__warn">Regular update over v0.70; over v0.69 and older — uninstall first (the key changed).</span>
             </span>
             <span class="dl-button__mx" aria-hidden="true">M-x yeah-download</span>
           </a>
 
-          <p class="mobile-sha">sha256 <code>aca43a103f189da0ae6ee0815b63a2e358137d6ae04f3aeb8d432d7e94274626</code></p>
+          <p class="mobile-sha">sha256 <code>ed7ad01b73fe9543b2f6d7eadcf3dbd3a4e063142467a6d9f34c7252ee665c54</code></p>
 
           <p class="lead lead--wide">
             A private distribution for Android, in three layers: a Unix
@@ -234,6 +234,16 @@
         <div class="window__body">
           <p class="comment">;; The journal of builds: what changed and why.</p>
           <h2 id="changelog-title" class="headline">The journal of builds</h2>
+
+          <p class="paper__meta"><strong>v0.74</strong> — 2026-12-29</p>
+          <ul>
+            <li>The agent runs in a separate process by default: the app opens the agent in a clean child Emacs (the service placement, wave F stage 1) and the UI only renders the journal and reads the finger, so a long turn no longer shares the main thread with input and cursor. Sessions resume through <code>session/load</code>; the wiring rides the new kernel <code>yeah-service-open</code>.</li>
+            <li>The journal keeps up with the run: the fork carries the kernel's incremental projection, the render-only-moved-blocks cache and the tail follow again (the drift that reverted them is gone), so a long session no longer pays a full O(N) fold every half second; a record appended to a session pushes a refresh, so a sent message appears at once instead of waiting for the poll; and a stall record with the phone's gc/awake/sleep breakdown is accepted by the schema, so the refresh timer no longer dies silently after the first stall.</li>
+            <li>Icons: <code>yeah-look</code> locates the bundled <code>NFM.ttf</code> the APK ships (the kernel also names <code>SymbolsNerdFontMono-Regular.ttf</code>), so the icon gate can open on the real display; the probe <code>scripts/probe-icons.el</code> names what the display actually carries.</li>
+            <li>Header buttons: the close keymap answers a raw touchscreen tap beside the mouse road, so a finger tap the port does not translate still fires the button; the probe <code>scripts/probe-buttons.el</code> separates a dead tap from a dead command.</li>
+            <li>The kernel rides v0.21.0 (waves i286–i304): the person's language, the responsive journal, the usage that attests the served model, and <code>yeah-service-open</code>. The Qwen preset speaks the Token Plan endpoint the key actually belongs to.</li>
+            <li>Installs as a regular update over v0.70+ — the key and the sessions stay.</li>
+          </ul>
 
           <p class="paper__meta"><strong>v0.73</strong> — 2026-12-29</p>
           <ul>
