@@ -9366,15 +9366,16 @@
     },
     {
       "id": "the-session-prompt-names-the-answer-and-its-language",
-      "text": "The system prompt of a session tells the model where the answer of the person lives: the answer is the text of the message, written in the language of the question; the thinking is the road to the answer and not the answer itself; the summary of the `finish' tool is a short report of the run and not the place for the answer. The live session of 2026-12-10 (session-2-4ac805) was asked in Russian what Yeah is -- the model wrote its whole answer as thinking, the client printed only the finish summary, and the first summary was English over a Russian question.",
+      "text": "The system prompt of a session tells the model where the answer of the person lives and the language the person reads: the answer is the text of the message, written in the language of the person's setting -- English by default, Russian when the setting says so -- regardless of the language of the question (the owner's decision of 2026-12-29); the thinking is the road to the answer and not the answer itself; the summary of the `finish' tool is a short report of the run and not the place for the answer. Both roads (the wire of yeah-acp and the product of yeah-product) hear the clause from the one source, and the say description and the delivery refusals name the same language. The live session of 2026-12-10 (session-2-4ac805) was asked in Russian what Yeah is -- the model wrote its whole answer as thinking, the client printed only the finish summary, and the first summary was English over a Russian question; the lesson stands: the answer lives in the message.",
       "scope": [
-        "lib/yeah-disciplines.el", "lib/yeah-acp.el",
+        "lib/yeah-disciplines.el", "lib/yeah-acp.el", "lib/yeah-i18n.el",
+        "lib/yeah-say.el", "lib/yeah-turn.el",
         "tests/checks/check-the-session-prompt-names-the-answer-and-its-language.el"
       ],
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "dormant",
+      "status": "active",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -9383,9 +9384,9 @@
           "spec": "./scripts/dev check tests/checks/check-the-session-prompt-names-the-answer-and-its-language.el"
         }
       ],
-      "falsifier": "the system prompt of a session names neither the message as the answer nor the language of the question, or says nothing of the road the thinking is, or leaves the summary of finish as the place for the answer",
+      "falsifier": "the prompt of a road names the language of the question instead of the setting, or omits the clause, or the Russian setting leaves the clause English, or the say description or a delivery refusal names another language",
       "register": "fact",
-      "control": "sed -i 's/the text of your message/a place of your choice/' lib/yeah-disciplines.el",
+      "control": "sed -i 's/(assq (yeah-i18n-language) yeah-i18n--language-names)/(assq (quote en) yeah-i18n--language-names)/' lib/yeah-i18n.el",
       "catches": null,
       "control_twin": null,
       "waiver": null

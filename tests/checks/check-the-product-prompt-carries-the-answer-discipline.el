@@ -46,9 +46,15 @@
         (unless (stringp prompt)
           (push "the system prompt of the product is not a string" failures))
         (when (stringp prompt)
-          (unless (string-match-p "language of their question" prompt)
-            (push "the product prompt does not name the language of the answer"
+          (unless (string-match-p "written in English" prompt)
+            (push "the product prompt does not name the default answer language"
                   failures))
+          (let ((yeah-language 'ru))
+            (unless (string-match-p
+                     "written in Russian"
+                     (yeah-product--system-prompt root))
+              (push "the product prompt does not follow the language setting"
+                    failures)))
           (unless (string-match-p "short report of the run" prompt)
             (push "the product prompt does not bound the summary of finish"
                   failures))

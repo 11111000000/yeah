@@ -81,7 +81,7 @@ one turn, the same composition emitted as the message, a sentence for
 a bare word.  Control: dropping any of the three lines reds the
 matching should."
   (require 'yeah-acp)
-  (let ((text yeah-acp--answer-discipline))
+  (let ((text (yeah-acp--answer-discipline)))
     (should (string-match-p "in the same turn" text))
     (should (string-match-p "same composition" text))
     (should (string-match-p "sentence that" text))

@@ -27,6 +27,7 @@
 ;;; Code:
 
 (require 'yeah-events)
+(require 'yeah-i18n)
 (require 'yeah-result)
 (require 'yeah-todo)
 
@@ -54,7 +55,8 @@ count it as the delivered words of the run."
   (list
    (list :name "say"
          :description
-         "Tell the person one short sentence about the progress of this run, in the language of their question. Use it between the steps of long work so the person sees what is happening. The note is part of the transcript and is never the answer of the run: the answer is written as the text of your message when the work is done."
+         (format "Tell the person one short sentence about the progress of this run, in %s. Use it between the steps of long work so the person sees what is happening. The note is part of the transcript and is never the answer of the run: the answer is written as the text of your message when the work is done."
+                 (yeah-i18n-language-name))
          :input (list (list :name "text" :type 'string))
          :kind "other"
          :risk "read"

@@ -89,9 +89,29 @@ same hash, and a later registration of one key wins."
       (setf (alist-get lang yeah-i18n--plural-rules) plural-rule))
     hash))
 
-(defun yeah-i18n--lang ()
-  "Return `yeah-language' as a symbol; a string setting is interned."
+(defun yeah-i18n-language ()
+  "Return `yeah-language' as a symbol; a string setting is interned.
+The public accessor of the setting: the surfaces and the prompt clause
+read the language through it, never through the raw variable."
   (if (stringp yeah-language) (intern yeah-language) yeah-language))
+
+(defalias 'yeah-i18n--lang 'yeah-i18n-language)
+
+(defconst yeah-i18n--language-names
+  '((en . "English") (ru . "Russian"))
+  "The English name of each answer language, as the prompt names it.
+The prompt instruction is English on every road; the name it inserts
+is the language the person reads.  A new language adds its name here
+and its data file to the catalog; the mechanism itself does not
+change.")
+
+(defun yeah-i18n-language-name ()
+  "Return the English name of the answer language of the person.
+The setting of the person governs the answer, not the language of the
+question (the owner's decision of 2026-12-29).  An unknown setting
+answers English -- the default, never an error."
+  (or (cdr (assq (yeah-i18n-language) yeah-i18n--language-names))
+      "English"))
 
 (defun yeah-i18n--catalog (lang)
   "Return the catalog hash of LANG, loading its data file once.

@@ -28,6 +28,7 @@
 
 (require 'cl-lib)
 (require 'yeah-turn)
+(require 'yeah-i18n)
 
 (defcustom yeah-disciplines-conventions-limit 8192
   "How many characters of the conventions of a project the model reads.
@@ -140,16 +141,32 @@ nothing, and the run writes the file before it hands off."
 The claim of wave i48 made the discipline a rule of the waves; this text
 makes it a habit of every session, told before the first word.")
 
-(defconst yeah-discipline-answer
-  "The answer of the person is the text of your message, written in the
-language of their question.  Your thinking is the road to the answer, not
+(defun yeah-discipline-answer ()
+  "Return the discipline of the answer the model owes the person.
+The language of the answer is the setting of the person, not the
+language of the question (the owner's decision of 2026-12-29): the
+clause is the one place the setting enters the prompt, and both roads
+hear it from this one function.  The wire carries two channels: the
+thought is the road, and the message is the answer.  A model that
+answers inside its thinking leaves the printed answer to the summary
+of `finish', and the person reads a report about the work instead of
+the work's answer.
+
+The fast path is the contract of the first turn: an answer the model
+already holds deserves one round-trip, not several.  The live probes
+of 2026-12-16 paid three nudges for a two-character answer because
+the model composed in its thinking and sent a fragment; the kernel
+completes a correct answer in one ask (the fast-path unit test proves
+it), and the model that knows the answer owes it the same speed."
+  (format "The answer of the person is the text of your message, written in %s,
+regardless of the language of the question.  Your thinking is the road to the answer, not
 the answer itself: a person who reads only the message must receive the
 whole answer.  The summary of the `finish' tool is a short report of the
 run, not the place for the answer -- the live session of 2026-12-10
 answered a Russian question with an English summary over a full answer
 that lived only in its thinking.  While the work takes more than one
 step, keep the person informed: one short sentence through the `say'
-tool between the steps, in the language of their question -- a progress
+tool between the steps, in %s -- a progress
 note is part of the transcript and never counts as the answer; the
 answer itself is written as the text of your message when the work is
 done.
@@ -161,18 +178,8 @@ thinking, stop and emit that same composition as your message: the
 same words, not a summary of them and not a report about them.  A
 bare word is not a message: write the answer as a sentence that
 carries it."
-  "The discipline of the answer the model owes the person.
-The wire carries two channels: the thought is the road, and the message
-is the answer.  A model that answers inside its thinking leaves the
-printed answer to the summary of `finish', and the person reads a
-report about the work instead of the work's answer.
-
-The fast path is the contract of the first turn: an answer the model
-already holds deserves one round-trip, not several.  The live probes
-of 2026-12-16 paid three nudges for a two-character answer because
-the model composed in its thinking and sent a fragment; the kernel
-completes a correct answer in one ask (the fast-path unit test proves
-it), and the model that knows the answer owes it the same speed.")
+          (yeah-i18n-language-name)
+          (yeah-i18n-language-name)))
 
 (defconst yeah-discipline-question
   "One question, one call.  When a call of this run already answered the
@@ -259,7 +266,7 @@ The product path tells the same four disciplines the ACP path tells:
 one function keeps the two roads from growing a second copy of the
 words -- a discipline that lives twice drifts twice."
   (concat (format "%s\n" yeah-discipline-journal)
-          (format "%s\n" yeah-discipline-answer)
+          (format "%s\n" (yeah-discipline-answer))
           (format "%s\n" (yeah-discipline-self-text))
           (format "%s\n" yeah-discipline-question)
           (format "%s\n" yeah-discipline-plan)))

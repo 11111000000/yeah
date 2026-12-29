@@ -1,4 +1,4 @@
-;;; check-the-session-prompt-names-the-answer-and-its-language.el --- the prompt teaches the answer its channel and language -*- lexical-binding: t; no-byte-compile: t -*-
+;;; check-the-session-prompt-names-the-answer-and-its-language.el --- the prompt teaches the answer its channel and the language of the person -*- lexical-binding: t; no-byte-compile: t -*-
 ;;
 ;; Copyright (C) 2026  Petr Kosov
 ;;
@@ -15,15 +15,26 @@
 ;;
 ;; Since wave i68 the system prompt of a session names the two rules
 ;; the answer owes the person: the answer is the text of the message,
-;; written in the language of the question, and the summary of
-;; `finish' is a short report of the run, not the answer itself.
+;; and the summary of `finish' is a short report of the run, not the
+;; answer itself.  The language of the answer was the language of the
+;; question until the owner's decision of 2026-12-29 (wave i299): the
+;; setting of the person governs it now -- English by default, Russian
+;; when the setting says so, regardless of the language of the
+;; question.  The lesson of 2026-12-10 stands: the answer lives in the
+;; message, and the prompt names the language the person reads.
 ;;
-;; Exit codes: 0 -- both rules are named; 1 -- one of them is not.
+;; Control (must answer exit 1):
+;;   sed -i 's/(assq (yeah-i18n-language) yeah-i18n--language-names)/(assq (quote en) yeah-i18n--language-names)/' lib/yeah-i18n.el
+;;
+;; Exit codes: 0 -- the channel and the configured language are named
+;; on the default and on the Russian setting; 1 -- one of them is not.
 
 ;;; Code:
 
 (require 'cl-lib)
 (require 'yeah-acp)
+(require 'yeah-say)
+(require 'yeah-turn)
 
 (let* ((root (make-temp-file "yeah-prompt-answer" t))
        (state (list :id "check-prompt"
@@ -45,9 +56,35 @@
     (unless (string-match-p "the text of your message" prompt)
       (push "the system prompt does not name the message as the answer"
             failures))
-    (unless (string-match-p "language of their question" prompt)
-      (push "the system prompt does not name the language of the answer"
+    (unless (string-match-p "written in English" prompt)
+      (push "the default system prompt does not name English as the answer language"
             failures))
+    (unless (string-match-p "regardless of the language of the question" prompt)
+      (push "the system prompt does not say the setting governs over the question"
+            failures))
+    (let ((yeah-language 'ru))
+      (unless (string-match-p "written in Russian"
+                              (yeah-acp--session-system-prompt state))
+        (push "the system prompt does not follow the Russian setting"
+              failures))
+      (unless (string-match-p "in Russian"
+                              (plist-get (car (yeah-say-tools)) :description))
+        (push "the say description does not follow the Russian setting"
+              failures))
+      (unless (and (string-match-p "in Russian"
+                                   (yeah-turn-delivery-synthesis-refusal))
+                   (string-match-p "in Russian"
+                                   (yeah-turn-delivery-refusal-with-thinking)))
+        (push "the delivery refusals do not follow the Russian setting"
+              failures)))
+    (unless (string-match-p "in English"
+                            (plist-get (car (yeah-say-tools)) :description))
+      (push "the say description does not name the default language" failures))
+    (unless (and (string-match-p "in English"
+                                 (yeah-turn-delivery-synthesis-refusal))
+                 (string-match-p "in English"
+                                 (yeah-turn-delivery-refusal-with-thinking)))
+      (push "the delivery refusals do not name the default language" failures))
     (unless (and (string-match-p "road to the answer" prompt)
                  (string-match-p "the answer itself" prompt))
       (push "the system prompt does not say the thinking is the road"
@@ -63,4 +100,4 @@
       (kill-emacs 1)
     (kill-emacs 0)))
 
-;;; check-the-session-prompt-names-the-answer-and-its-language.el ends here.
+;;; check-the-session-prompt-names-the-answer-and-its-language.el ends here

@@ -40,6 +40,7 @@
 
 (require 'cl-lib)
 (require 'yeah-answer)
+(require 'yeah-i18n)
 (require 'yeah-model)
 (require 'yeah-context)
 (require 'yeah-state)
@@ -2167,40 +2168,45 @@ assistant-message record; the refusal tells the model what the journal
 already knows, before the run can end on a claim the machine cannot
 check.")
 
-(defconst yeah-turn-delivery-synthesis-refusal
-  "The person has still received no words: your finish arrived without
-message text, and the summary does not answer for it.  The composition
-is already in your last thinking -- write it NOW, as the plain text of
-your message, in the language of the person's question.  Do not call
-`finish' and do not call any tool: the next thing this run needs from
-you is the answer itself.  If you finish again without writing the
-text, the kernel delivers your raw thinking to the person, planning
-words included."
-  "The synthesis demand a second finish without words is answered with.
+(defun yeah-turn-delivery-synthesis-refusal ()
+  "Return the synthesis demand a second finish without words is answered with.
 The separation of the reasoning from the message is the shape the
 protocol promises (the way the Responses API of Codex carries typed
 items); a provider whose shape breaks the contract is answered with the
 demand that restores it -- the answer travels the message channel or
 the person reads the raw road.  The live session of 2026-12-11
 \(session-4-938e07) needed this second ask: the model was refused once
-and finished again without words.")
+and finished again without words.  The language the demand names is
+the setting of the person, the one clause of the prompt that follows
+`yeah-language'."
+  (format "The person has still received no words: your finish arrived without
+message text, and the summary does not answer for it.  The composition
+is already in your last thinking -- write it NOW, as the plain text of
+your message, in %s.  Do not call
+`finish' and do not call any tool: the next thing this run needs from
+you is the answer itself.  If you finish again without writing the
+text, the kernel delivers your raw thinking to the person, planning
+words included."
+          (yeah-i18n-language-name)))
 
-(defconst yeah-turn-delivery-refusal-with-thinking
-  "The person has received no answer text: this run holds no message of
-yours, and your finish summary is a report about the answer, not the
-answer.  The composition is already written -- it is in the thinking
-this run accumulated.  Do not reason it out again: turn it into the
-plain text of your message, in the language of the person's question,
-and call `finish' again.  The summary is not the road: the guard counts
-only the words of your message.  The thinking is the road to the
-answer; the person reads the message."
-  "The first refusal when the thinking already holds answer-like volume.
+(defun yeah-turn-delivery-refusal-with-thinking ()
+  "Return the first refusal when the thinking already holds answer-like volume.
 The live session of 2026-12-19 (session-2-4c26fe, turn 1) paid three
 finish attempts, two nudges and 8439 output tokens to learn what the
 kernel knew at the first refusal: the raw thought carried the
 composition (`raw-thought' with :answer-in-thinking, wave i147).  The
 hint rides the first refusal only when the volume is really there --
-never as a promise of a composition nobody wrote.")
+never as a promise of a composition nobody wrote.  The language the
+refusal names is the setting of the person."
+  (format "The person has received no answer text: this run holds no message of
+yours, and your finish summary is a report about the answer, not the
+answer.  The composition is already written -- it is in the thinking
+this run accumulated.  Do not reason it out again: turn it into the
+plain text of your message, in %s,
+and call `finish' again.  The summary is not the road: the guard counts
+only the words of your message.  The thinking is the road to the
+answer; the person reads the message."
+          (yeah-i18n-language-name)))
 
 (defconst yeah-turn-bash-repeat-refusal
   "You already asked this exact command, and its answer is in your
@@ -2997,7 +3003,7 @@ lost either."
                 (setf (yeah-turn-delivery-synthesized turn) t)
                 (yeah-turn--refuse-calls turn new transport answerer
                                          "the run delivered no answer text"
-                                         yeah-turn-delivery-synthesis-refusal
+                                         (yeah-turn-delivery-synthesis-refusal)
                                          nil))
             (yeah-turn--refuse-calls turn new transport answerer
                                      "the run delivered no answer text"
@@ -3009,7 +3015,7 @@ lost either."
                                      ;; wrote is the defect the ladder of
                                      ;; 2026-12-13 paid for.
                                      (if (yeah-turn--answer-in-thinking-p turn)
-                                         yeah-turn-delivery-refusal-with-thinking
+                                         (yeah-turn-delivery-refusal-with-thinking)
                                        yeah-turn-delivery-refusal)
                                      nil))))
        ((yeah-turn--tasks-done-p turn new)

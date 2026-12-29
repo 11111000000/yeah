@@ -25,7 +25,7 @@
 (require 'yeah-disciplines)
 
 (let ((blocks (list (list "journal" yeah-discipline-journal)
-                    (list "answer" yeah-discipline-answer)
+                    (list "answer" (yeah-discipline-answer))
                     (list "question" yeah-discipline-question)
                     (list "self" (format yeah-discipline-self-template 32))))
       (failures nil))
@@ -37,8 +37,8 @@
     (push "the journal discipline opens with the wrong words" failures))
   (unless (string-prefix-p
            "The answer of the person"
-           (substring yeah-discipline-answer 0
-                      (min 24 (length yeah-discipline-answer))))
+           (substring (yeah-discipline-answer) 0
+                      (min 24 (length (yeah-discipline-answer)))))
     (push "the answer discipline opens with the wrong words" failures))
   (unless (string-prefix-p
            "One question, one call"
