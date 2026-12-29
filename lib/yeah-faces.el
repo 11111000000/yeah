@@ -661,7 +661,12 @@ OVERRIDE is a literal icon string, `never', or nil for the default icon."
       (when (and (stringp glyph)
                  (not (string-empty-p glyph))
                  (condition-case nil
-                     (char-displayable-p glyph)
+                     ;; `char-displayable-p' takes a CHARACTER: given the
+                     ;; glyph string it signals wrong-type-argument, and
+                     ;; swallowing that error answered nil for every icon
+                     ;; on every display (the phone walk of 2026-12-29).
+                     ;; Ask it about the first character of the glyph.
+                     (char-displayable-p (string-to-char glyph))
                    (error nil)))
         (if (stringp override)
             (propertize glyph 'face face)
