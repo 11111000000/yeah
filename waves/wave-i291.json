@@ -1,0 +1,24 @@
+{
+  "id": "i291",
+  "allocated_by": "wave-next",
+  "title": "a fresh worktree inherits the method evidence from the main checkout",
+  "intent": "Root cause, verified 2026-12-29: `.math/' is gitignored, so `git worktree add' carries the tree but no `.math/v7/', and the map step of the gate in a fresh worktree answered 3 (\"54 claims need a fresh check\") until the coordinator copied `.math/v7/{evidence,runs}.jsonl' from the main checkout by hand — after which gate-fast answered 0, and the prototype measured 539 -> 145 s (session 11a01f7).  This wave makes the manual seeding a command: `scripts/dev worktree-seed' finds the main checkout through `git rev-parse --path-format=absolute --git-common-dir', copies the regular files of its `.math/v7/' — the evidence records the method reads, never the whole `.math', so the lock of the run stays where it lives — into the current worktree's `.math/v7/', creating the directory.  A file already present is kept, so a seeding never rewrites evidence the worktree has bound on its own; `--force' names the replacement.  The kernel is untouched: one subcommand of scripts/dev, one new canary, one MANIFEST line.",
+  "touches": [
+    "scripts/dev",
+    "tests/checks/check-worktree-seed-carries-evidence.sh",
+    "tests/checks/MANIFEST",
+    "waves/wave-i291.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-worktree-seed-carries-evidence.sh",
+    "./scripts/dev check tests/checks/check-every-check-is-bound.sh",
+    "./scripts/dev parens",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: copying evidence into a worktree that did not run the checks fabricates proof.  The answer: the evidence is the same trail the fingerprint binds, the worktree shares the repository's commits, and the map step only answers green when the fingerprint of the tree matches the bound one — a worktree with other content still reddens the map, so the seed carries freshness, not a false verdict.  The second objection: `--force' can overwrite evidence the worktree itself has run.  The answer: the default refuses and prints what it kept; `--force' is a named human decision, the same way the manual copy was one.  The third objection: the check registers a temporary worktree in the shared `.git/worktrees' and a crash would leave a ghost.  The answer: the trap removes the worktree and prunes on every exit path, and the check ran red-to-green with the removal measured, not assumed.",
+  "refuted_by": "a fresh worktree where `scripts/dev worktree-seed' leaves `.math/v7/evidence.jsonl' absent or byte-different from the main checkout's, or a reseed that overwrites a present file without `--force'",
+  "note": "Measured 2026-12-29 on the tree of this wave (worktree f2-worktree-seed, branch feat/worktree-seed).  The check adds a real detached worktree of HEAD (0.4 s to create), asserts the evidence absent there, runs the command from that worktree, and asserts both evidence.jsonl and runs.jsonl byte-identical to the main checkout's, then that a reseed keeps a made-stale runs.jsonl and that --force restores it: green, exit 0, 512 ms.  The control: the copy line of scripts/dev (cp -> true), the seeded files never arrive — the check answers exit 1 by the real assertion `worktree-seed: worktree-seed did not seed evidence.jsonl into the fresh worktree', and the restored scripts/dev answers exit 0 again (red -> green).  The binding: tests/checks/MANIFEST names the canary, and check-every-check-is-bound answers exit 0.  The short loop: parens 101 files ok, byte-compile-all exit 0.  Session journal at the writing of this note (session-17-e970c1): 411 records, 44 requests, 60 tool-requests, 0 permission denials, 74357 tokens in and 25237 out.",
+  "made_by": "yeah"
+}

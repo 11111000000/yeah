@@ -18,6 +18,7 @@
 #   state-diagram         — write site/diagrams/state-machine.puml out of the code
 #   map                   — the standing specification: claims, states, uncovered
 #   run                   — execute the checks, bind the evidence, write the trail
+#   worktree-seed         — carry the method evidence of the main checkout into this worktree
 #   gate                  — the gate of the project (scripts/gate); the exit code is the verdict
 #   gate-fast             — the gate of the development loop (scripts/gate --changed)
 #   help                  — this text
@@ -331,6 +332,10 @@ Subcommands:
   state-diagram         — write site/diagrams/state-machine.puml out of the code
   map                   — the standing specification: claims, states, uncovered
   run                   — execute the checks, bind the evidence, write the trail
+  worktree-seed [--force]
+                        — copy the method evidence (.math/v7/) of the main
+                          checkout into this worktree; files already present
+                          are kept unless --force replaces them
   gate                  — the gate of the project (scripts/gate); the exit code is the verdict
   gate-fast             — the gate of the development loop: only the changed
                           claims, one attempt, five minutes, every line
@@ -903,6 +908,80 @@ EOF
     # that is alive is left alone.
     sweep_method_copies
     exit $rc
+    ;;
+  worktree-seed)
+    # A fresh worktree inherits the tree but not the evidence of the
+    # method: `.math/' is gitignored, so `git worktree add' writes no
+    # `.math/v7/', and the map step of the gate answers 3 ("claims need
+    # a fresh check") until a coordinator copies the trail by hand —
+    # verified 2026-12-29: the manual copy turned the answer 3 into 0,
+    # and the prototype measured 539 -> 145 s (session 11a01f7).  This
+    # subcommand is that copy made a command: it seeds `.math/v7/' of
+    # the current checkout from the `.math/v7/' of the main checkout —
+    # the evidence files the method reads, and nothing else: the whole
+    # `.math/' is not copied, the lock of the run stays where it lives.
+    # Files already present are kept, so a seeding never rewrites the
+    # evidence a worktree has bound on its own; --force replaces.
+    force=0
+    for arg in "$@"; do
+      case "$arg" in
+        --force) force=1 ;;
+        *)
+          echo "scripts/dev worktree-seed: unknown option: $arg" >&2
+          exit 2
+          ;;
+      esac
+    done
+    if ! command -v git >/dev/null 2>&1; then
+      echo "scripts/dev worktree-seed: git is not on PATH" >&2
+      exit 3
+    fi
+    dest_root="$(git rev-parse --show-toplevel 2>/dev/null)" || {
+      echo "scripts/dev worktree-seed: not inside a git worktree" >&2
+      exit 2
+    }
+    common_dir="$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)" || {
+      echo "scripts/dev worktree-seed: git cannot name the common directory" >&2
+      exit 2
+    }
+    # The common directory of every linked worktree is the `.git' of the
+    # main checkout, and of the main checkout it is its own `.git': one
+    # answer, whatever tree the command runs in.
+    main_checkout="${common_dir%/.git}"
+    src="$main_checkout/.math/v7"
+    dest="$dest_root/.math/v7"
+    if [ ! -d "$src" ]; then
+      echo "scripts/dev worktree-seed: the main checkout holds no method evidence ($src)" >&2
+      exit 2
+    fi
+    copied=0
+    kept=0
+    for f in "$src"/*; do
+      # Only the regular files of the evidence directory travel: the
+      # glob may match nothing, and a directory inside it is not a
+      # record the map step reads.
+      [ -f "$f" ] || continue
+      name="$(basename "$f")"
+      if [ -f "$dest/$name" ] && [ "$force" -ne 1 ]; then
+        echo "worktree-seed: kept $name (already present; --force replaces it)"
+        kept=$((kept + 1))
+        continue
+      fi
+      mkdir -p "$dest" || {
+        echo "scripts/dev worktree-seed: cannot make $dest" >&2
+        exit 3
+      }
+      cp "$f" "$dest/$name" || {
+        echo "scripts/dev worktree-seed: cannot copy $name" >&2
+        exit 3
+      }
+      echo "worktree-seed: seeded $name from $src"
+      copied=$((copied + 1))
+    done
+    if [ "$copied" -eq 0 ] && [ "$kept" -eq 0 ]; then
+      echo "worktree-seed: $src holds no evidence files to seed"
+    fi
+    exit 0
     ;;
   gate)
     # The gate of the project is one runner: scripts/gate.  This wrapper
