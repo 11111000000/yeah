@@ -1005,6 +1005,104 @@ under the body, not under the heading."
           (should (equal (get-text-property (1- (point)) 'wrap-prefix)
                          "  ")))
       (yeah-journal-close journal))))
+(defun yeah-journal-test--records (&optional assistant extra)
+  "Return the records of `yeah-journal-test--view' with a longer tail.
+ASSISTANT is the final answer; EXTRA appends records after it."
+  (append
+   (list (list :type "user-message" :id 1 :payload "hello")
+         (list :type "assistant-message" :id 2
+               :payload (or assistant "done")))
+   extra))
+
+(ert-deftest yeah-journal-replaced-tail-block-keeps-the-window-at-the-tail ()
+  "A reader standing at the end of a streaming answer stays there.
+Wave i282 made the growing block a REPLACE instead of an append, and
+the restore of a replaced block restored the old point unconditionally:
+the tail grew under the reader while the reading place jumped back to
+the previous end of the buffer (wave i290)."
+  (let* ((journal (yeah-journal-open (yeah-journal-test--driver)
+                                     (yeah-ui-view (yeah-journal-test--records
+                                                    "first answer"))))
+         (buffer (yeah-journal-buffer journal))
+         (window (selected-window)))
+    (unwind-protect
+        (progn
+          (set-window-buffer window buffer)
+          (with-current-buffer buffer (goto-char (point-max)))
+          (yeah-journal--apply-view
+           journal
+           (yeah-ui-view (yeah-journal-test--records
+                          (concat "first answer and a long second half "
+                                  "that pushes the tail well past the "
+                                  "place the reader stood on\n"
+                                  (make-string 300 ?\n)))))
+          (with-current-buffer buffer
+            (should (>= (point) (1- (point-max))))
+            (should (>= (window-point window) (1- (point-max))))
+            (should (>= (window-end window t) (1- (point-max))))))
+      (set-window-buffer window (current-buffer)))))
+
+(ert-deftest yeah-journal-unfocused-window-at-the-end-follows-new-output ()
+  "A window that was not the selected one keeps following the tail.
+The save recorded only the top of each window, so the reading place
+of an unfocused window stayed a stale marker in the middle of the
+buffer: switching to it dropped the person away from the output it
+was watching (wave i290)."
+  (let* ((journal (yeah-journal-open (yeah-journal-test--driver)
+                                     (yeah-ui-view (yeah-journal-test--records
+                                                    "one"))))
+         (buffer (yeah-journal-buffer journal))
+         (other (split-window-right)))
+    (unwind-protect
+        (progn
+          (set-window-buffer other buffer)
+          ;; the selected window reads the top, the other stands at the end
+          (with-current-buffer buffer (goto-char (point-min)))
+          (set-window-point other (with-current-buffer buffer (point-max)))
+          (yeah-journal--apply-view
+           journal
+           (yeah-ui-view (yeah-journal-test--records
+                          "one"
+                          (list (list :type "assistant-message" :id 3
+                                      :payload (make-string 300 ?\n))))))
+          (should (>= (window-point other)
+                      (1- (with-current-buffer buffer (point-max)))))
+          (should (>= (window-end other t)
+                      (1- (with-current-buffer buffer (point-max)))))
+          (should (= (point) (with-current-buffer buffer (point-min)))))
+      (delete-window other))))
+
+(ert-deftest yeah-journal-window-scrolled-up-keeps-its-place ()
+  "A window reading the middle of the transcript is not dragged along.
+The follow of the tail is for the windows that stood at the tail; a
+window scrolled into the conversation keeps its line through a
+re-render (wave i290)."
+  (let* ((journal (yeah-journal-open (yeah-journal-test--driver)
+                                     (yeah-ui-view (yeah-journal-test--records
+                                                    "first answer"))))
+         (buffer (yeah-journal-buffer journal))
+         (window (selected-window))
+         (fill (make-string 1200 ?y)))
+    (unwind-protect
+        (let ((mid (with-current-buffer buffer
+                     (save-excursion (goto-char (point-min))
+                                     (forward-line 1)
+                                     (point)))))
+          (set-window-buffer window buffer)
+          (with-current-buffer buffer
+            (goto-char mid)
+            (set-window-start window mid t))
+          (yeah-journal--apply-view
+           journal
+           (yeah-ui-view (list (list :type "user-message" :id 1
+                                     :payload (concat "hello " fill))
+                               (list :type "assistant-message" :id 2
+                                     :payload (concat "replacement " fill)))))
+          (should (= (window-point window) mid))
+          (should (= (window-start window) mid))
+          (should (= (with-current-buffer buffer (point)) mid)))
+      (set-window-buffer window (current-buffer)))))
+
 ;;; test-yeah-journal.el ends here
 
 (ert-deftest yeah-journal-chat-view-folds-reasoning-and-nudges ()
