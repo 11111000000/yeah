@@ -644,3 +644,20 @@ phone and keep the word alone on a fontless build (wave i277)."
             (should (equal "Word"
                            (substring-no-properties
                             (yeah-faces-label kind "Word"))))))))))
+
+(ert-deftest yeah-faces-icon-asks-displayability-with-a-char ()
+  "The final gate must ask `char-displayable-p' with a character, not
+the glyph string: the real function signals wrong-type-argument on a
+string, and swallowing that error silently answered nil for every icon
+on every display (the phone walk of 2026-12-29, wave i281).  This mock
+behaves like the real function instead of accepting anything, so the
+string-call defect reddens the test."
+  (yeah-faces-test--with-mock-icons "Z"
+    (cl-letf (((symbol-function 'char-displayable-p)
+               (lambda (g &optional _face)
+                 (if (characterp g) t
+                   (signal 'wrong-type-argument (list 'characterp g))))))
+      (let ((yeah-icons 'always))
+        (should (equal "Z Send"
+                       (substring-no-properties
+                        (yeah-faces-label 'success "Send"))))))))
