@@ -218,6 +218,14 @@ success, and a waived claim is never read as a passing one.
   `byte-compile-all` removes it after compiling.
 - **Convention:** a check that modifies a source and runs the tests
   proves nothing until the bytecode is gone.
+  This bites the ad-hoc control proof too: `cp -r` of a payload carries
+  its `.elc`, and the emacs verifier loads the copied bytecode, not the
+  `sed`-edited `.el` -- delete `*.elc` from the copy (or bind
+  `load-prefer-newer`) before the verifier runs (2026-12-29, the
+  scroll-hints control copy answered green on stale bytecode).  The
+  standing `check-every-control-reaches-its-subject` copies only the
+  named `.el` and diffs its bytes, so it is not exposed; the exposure is
+  the script that copies a whole tree and then loads it.
 
 ### §11.3 — `write-region` appends whenever `APPEND` is non-nil
 
@@ -951,3 +959,32 @@ list
   `case-fold-search' to nil around its use -- the fold is a global
   default, and a class that relies on it silently matches more than it
   says.
+
+### §11.39 — a nested-quantifier regex over a whole file is an unbounded run
+
+- **Date:** 2026-12-29 (the control-proof of the scroll-hints hot path)
+- **Symptom:** an ad-hoc python patch script burned 97 % of one core for
+  ~58 minutes beside the v0.71 Android build.  Its search was
+  `re.search(r"\(defun …\b.*?\n(?:  .*\n)+?    \(setq …", source, re.S)`;
+  the anchor did not match (the body was indented six spaces, the pattern
+  assumed four), and the nested quantifier `(?:  .*\n)+?` under `re.S`
+  backtracked over every partition of the file before giving up.
+- **Cause:** a quantifier inside a quantifier, over a whole buffer, with
+  `.` matching newlines, is exponential in the worst case, and a
+  non-matching anchor is exactly the worst case: the engine tries every
+  split of every line.  The one-liner looked like a string edit and ran
+  like an unbounded computation; nothing bounded it, and the turn that
+  started it was aborted, so the child survived as init's orphan
+  (§11.26) and kept burning the core.
+- **Fix:** patch code by exact string anchors -- `assert old in source`
+  then `source.replace(old, new)` -- or by whole-line operations.  The
+  controls of `spec.json` are exact `sed`/string edits for this reason;
+  a control that needs a regex needs a linear, anchored one, without a
+  quantifier nested in a quantifier.  An ad-hoc script that could loop
+  carries a `timeout` bound: the rule of §11.27 for the interactive
+  thread is the same rule for the shell.
+- **Convention:** a regex is a computation, and a computation over a
+  whole file must be linear or bounded.  `.*` nested in `+`/`*` under
+  `re.S` is neither.  Find the lines by an exact anchor, rewrite the
+  lines found, and never let the engine search for the anchor by
+  backtracking through the file.

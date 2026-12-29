@@ -143,6 +143,21 @@ optimistic.
 - A long build is a job, not a watch: the mobile APK build and its kin run
   as background work that reports completion (a schedule, a finish
   subscription), and the agent does not stand beside the log for an hour.
+- An ad-hoc command is a run the agent owns end to end: it carries a
+  `timeout` bound, and the turn that was aborted sweeps its survivors
+  before the next heavy command.  An aborted turn does not kill its
+  children -- the exec shell dies and the python or emacs under it is
+  adopted by init and keeps burning a core (ELISP §11.26).  After an
+  abort, `pgrep -f` the script and temp-dir names and kill the survivors
+  by PID.  Kill by PID, not by a pattern that matches the killing
+  command: `pkill -f ctrl-bite` also matches the shell whose argv carries
+  `ctrl-bite`, so it kills the caller and leaves the target's child
+  (ELISP §11.24).  Patch code by exact string anchors, never a
+  nested-quantifier regex over a whole file: that is an unbounded run
+  wearing a one-liner's clothes (ELISP §11.39).  Measured 2026-12-29:
+  such a regex in a control-proof script burned 97 % of one core for
+  ~58 minutes beside the v0.71 build, and the aborted turn left it an
+  orphan.
 - A server goes away with the owner that started it: the life of the server is
   the socket of the life (`lib/yeah-life.el`), and the owner passes it through
   `YEAH_LIFE_SOCKET`.
@@ -347,6 +362,11 @@ A claim has a scope, requirement, falsifier, register and **control**. The
 control breaks the subject and must make the check fail by a real assertion,
 not merely by making the test unreadable or crashing Emacs. A claim whose
 control has not bitten is not established.
+The assertion observes the consequence, not the object's identity: a
+cancelled timer keeps its `eq` identity and reveals nothing, so an
+identity-only check passes on the broken subject (2026-12-29, the
+scroll-hints settle timer -- the check asks `memq` of the timer list, not
+`eq` of the slot).
 
 Two rules are not negotiable:
 
