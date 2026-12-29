@@ -676,47 +676,47 @@ rid of it."
         :capabilities '(:ask :steer :cancel :export)))
 
 ;;;###autoload
-(defun yeah-service (&optional name)
-  "Start or connect to a Yeah service Emacs and drive it from a buffer.
-The service always starts clean: with `yeah-service-init-file' set it
-loads only that file (the gptel configuration); without it there is no
-model, and the buffer says so, naming the init file as the road to one.
-A batch Emacs never reads the person's init, so inheritance was never
-a road at all.  NAME names the service; the default is \"default\".
-The person chooses the standing permissions of the service: `plan' lets
-the agent look but not touch, `build' asks the person for every effect
-\(this buffer answers over the wire) and `allow' lets the agent edit."
-  (interactive)
+(cl-defun yeah-service-open (&key name root rules init-file session-id data-home)
+  "Start or connect to a Yeah service Emacs NAME and drive it from a buffer.
+NAME defaults to \"default\".  ROOT is the working directory of the
+session; nil takes the project root of `default-directory' or
+`default-directory' itself.  RULES is a list of permission rule plists,
+or a function returning them, evaluated only when a real start happens;
+nil means every effect is asked over the wire.  INIT-FILE, when non-nil,
+is loaded in the clean service before the server starts -- the road to
+a model for a batch Emacs that never reads the person's init.  DATA-HOME,
+when non-nil, is the data directory of the service, so its sessions land
+in the store the caller reads.  SESSION-ID, when non-nil, loads that
+session again (`session/load') instead of starting a new one.
+Return the journal buffer of the service."
   (let* ((name (or name "default"))
+         (root (or root
+                   (and (fboundp 'project-current)
+                        (when-let* ((project (project-current)))
+                          (project-root project)))
+                   default-directory))
          (existing (gethash name yeah-service--processes))
          (reused (yeah-service-ui--journal-live-p name))
          (buffer nil)
          (client nil)
          (journal nil))
     (unless (and existing (process-live-p existing))
-      ;; RULES travels as a function: yeah-service-start asks the
-      ;; person only when a start is real.  The default rides in the
-      ;; DEF position, so RET accepts "Build" outright -- an initial
-      ;; input that matches no candidate once stranded the first
-      ;; launch in [No match] (the walk of 2026-12-18).
+      ;; RULES may be a function: yeah-service-start calls it only when a
+      ;; start is real -- a call that lands on a socket another process
+      ;; serves returned above without asking, and a question whose
+      ;; answer would be thrown away is a question the person pays for
+      ;; nothing (the entry pack of 2026-12-18).
       (yeah-service-start
        name
-       (when yeah-service-init-file
-         (format "(load %S)" (expand-file-name yeah-service-init-file)))
-       nil nil
+       (when init-file
+         (format "(load %S)" (expand-file-name init-file)))
+       data-home nil
        ;; The service always starts clean: a batch Emacs never reads
        ;; the person's init, so the only road to a model is the init
-       ;; file that EXTRA-EVAL below loads, or the environment of the
-       ;; plugin that raised the service.
+       ;; file that EXTRA-EVAL loads, or the environment of the plugin
+       ;; that raised the service.
        t
-       (lambda ()
-         (yeah-service-ui--rules
-          (completing-read
-           (yeah-tr "Yeah service permissions: ")
-           (list (cons (yeah-tr "Build — ask before changing the world") "build")
-                 (cons (yeah-tr "Plan — read only") "plan")
-                 (cons (yeah-tr "Auto — unattended, nobody answers") "auto"))
-           nil t nil nil "build")))))
+       (if (functionp rules) rules (lambda () rules))))
     (setq client
           (yeah-client-connect
            (yeah-service-socket-path name)
@@ -750,7 +750,7 @@ the agent look but not touch, `build' asks the person for every effect
             ;; and their ids stay, only the connection is fresh.
             yeah-service-ui--records (if reused yeah-service-ui--records nil)
             yeah-service-ui--event-id (if reused yeah-service-ui--event-id 0))
-      (when (and (null yeah-service-init-file) (not reused))
+      (when (and (null init-file) (not reused))
         (yeah-service-ui--append-record
          (yeah-service-ui--note-no-model)))
       (yeah-service-ui--update-journal))
@@ -762,34 +762,61 @@ the agent look but not touch, `build' asks the person for every effect
                                :clientCapabilities
                                (yeah-acp-queue-events-capabilities))
                          (lambda (_result _error) nil))
-    (yeah-client-request
-     client "session/new"
-     (list :cwd (or (and (fboundp 'project-current)
-                         (when-let* ((project (project-current)))
-                           (project-root project)))
-                      default-directory)
-           :mcpServers nil)
-     (lambda (result error)
-       (when (buffer-live-p buffer)
-         (with-current-buffer buffer
-           (if error
-               (progn
+    (let ((method (if session-id "session/load" "session/new"))
+          (params (if session-id
+                      (list :sessionId session-id :cwd root :mcpServers nil)
+                    (list :cwd root :mcpServers nil))))
+      (yeah-client-request
+       client method params
+       (lambda (result error)
+         (when (buffer-live-p buffer)
+           (with-current-buffer buffer
+             (if error
+                 (progn
+                   (yeah-service-ui--append-record
+                    (list :type "error" :id (yeah-service-ui--next-id "error")
+                          :payload (format "%s" error)))
+                   (yeah-service-ui--update-journal))
+               (setq yeah-service-ui--session-id
+                     (or (plist-get result :sessionId) session-id))
+               ;; The answer names the model the session runs on now:
+               ;; the header of the journal shows it from the start.
+               (when-let* ((model (yeah-service-ui--option-value
+                                   (plist-get result :configOptions)
+                                   yeah-acp-model-option-id)))
                  (yeah-service-ui--append-record
-                  (list :type "error" :id (yeah-service-ui--next-id "error")
-                        :payload (format "%s" error)))
-                 (yeah-service-ui--update-journal))
-             (setq yeah-service-ui--session-id
-                   (plist-get result :sessionId))
-             ;; The answer of session/new names the model the session runs
-             ;; on now: the header of the journal shows it from the start.
-             (when-let* ((model (yeah-service-ui--option-value
-                                 (plist-get result :configOptions)
-                                 yeah-acp-model-option-id)))
-               (yeah-service-ui--append-record
-                (yeah-service-ui--record-model model)))
-             (yeah-service-ui--update-journal))))))
+                  (yeah-service-ui--record-model model)))
+               (yeah-service-ui--update-journal)))))))
     (yeah-layout-show buffer t)
     buffer))
+
+(defun yeah-service (&optional name)
+  "Start or connect to a Yeah service Emacs and drive it from a buffer.
+The service always starts clean: with `yeah-service-init-file' set it
+loads only that file (the gptel configuration); without it there is no
+model, and the buffer says so, naming the init file as the road to one.
+A batch Emacs never reads the person's init, so inheritance was never
+a road at all.  NAME names the service; the default is \"default\".
+The person chooses the standing permissions of the service: `plan' lets
+the agent look but not touch, `build' asks the person for every effect
+\(this buffer answers over the wire) and `allow' lets the agent edit."
+  (interactive)
+  (yeah-service-open
+   :name (or name "default")
+   :init-file yeah-service-init-file
+   ;; RULES travels as a function: yeah-service-start asks the person
+   ;; only when a start is real.  The default rides in the DEF position,
+   ;; so RET accepts "Build" outright -- an initial input that matches
+   ;; no candidate once stranded the first launch in [No match] (the
+   ;; walk of 2026-12-18).
+   :rules (lambda ()
+            (yeah-service-ui--rules
+             (completing-read
+              (yeah-tr "Yeah service permissions: ")
+              (list (cons (yeah-tr "Build — ask before changing the world") "build")
+                    (cons (yeah-tr "Plan — read only") "plan")
+                    (cons (yeah-tr "Auto — unattended, nobody answers") "auto"))
+              nil t nil nil "build")))))
 
 (provide 'yeah-service-ui)
 ;;; yeah-service-ui.el ends here

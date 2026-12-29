@@ -1,0 +1,25 @@
+{
+  "id": "i304",
+  "allocated_by": "wave-next",
+  "title": "the service placement opens without prompting: yeah-service-open starts, answers and reloads a session",
+  "intent": "Wave F of the mobile agent-in-child plan, stage 1: the kernel gains a non-interactive opener for the service placement. yeah-service-open(name, root, rules, init-file, session-id, data-home) starts a clean service Emacs (or attaches to the running one), connects the client, initializes, starts a session (session/new) or reloads one (session/load), and returns the journal buffer. yeah-service becomes its interactive wrapper (completing-read for rules, project-current for root). The mobile product then opens the service placement by default and calls this opener instead of prompting. The check drives the whole road with a FAKE transport: open, prompt, answer in the journal, stop, reopen with session-id, replay.",
+  "touches": [
+    "lib/yeah-service-ui.el",
+    "tests/checks/check-service-open-drives-and-reloads.el",
+    "spec.json",
+    "waves/wave-i304.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-service-open-drives-and-reloads.el",
+    "./scripts/dev parens",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [
+    "yeah-service-open-drives-and-reloads-a-session"
+  ],
+  "commitment": "yeah-service-open starts a clean service Emacs without a prompt, drives a prompt to an answer in the service journal, and session/load reloads the same session id with its replayed answer. The interactive yeah-service keeps its prompting behaviour through the same opener. Parens and byte-compile-all stay clean.",
+  "objection": "The first objection: a non-interactive opener could bypass the person's permission choice. The answer: RULES is an explicit argument (a list or a function evaluated only on a real start); the mobile product passes the session profile's rules, and nil means every effect is asked over the wire. The second objection: session/load could silently start a fresh session and lose the replay. The answer: the check asserts the session id is kept and the first session's message is replayed; the control (always session/new) made the check fail with both messages, exit 1, restored green. The third objection: the check could pass with a stub that never ends the turn. The answer: the stub streams a substance-length answer and calls finish; the check awaits the turn's completion and reads the answer text in the journal.",
+  "refuted_by": "sed -i 's/(let ((method (if session-id \"session\\/load\" \"session\\/new\"))/(let ((method \"session\\/new\")/' lib/yeah-service-ui.el — check-service-open-drives-and-reloads answers exit 1 ('session/load did not replay the first session's message', 'did not keep the session id'), restored byte-identical, green (2026-12-29, /tmp/sopen-ctrl.log).",
+  "note": "2026-12-29 (UTC): check green 1.26 s; control red then restored green; parens and byte-compile clean. This is the kernel half of wave F stage 1; the mobile product's placement switch rides the next mobile wave.",
+  "made_by": "codex"
+}
