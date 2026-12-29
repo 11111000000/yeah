@@ -1,0 +1,26 @@
+{
+  "id": "i293",
+  "allocated_by": "wave-next",
+  "title": "the delegation canary speaks the delivery contract; the live gap is verified closed and recorded",
+  "intent": "The live delegation gap (docs/PLAN.md §17.1 item 2, red on 2026-12-10 with glm-5.3-flash through the zai responses endpoint) is closed on the current tree: tests/live/live-two-children.el answered green twice on qwen3.8-flash, the model the owner named for this run while the GLM quota is exhausted (the decision of 2026-12-29).  The offline canary of wave 110 had quietly gone red: its claim is archived, so the gate skips it, and its fakes predated the delivery guard of wave i83 (2026-12-11) -- a finish whose run holds no assistant-message of substance is refused, and a talk-only child is nudged.  The repair isolates delegation from completion supervision (yeah-subagent-max-nudges and yeah-turn-default-max-nudges bound to 0, as the unit test yeah-subagent-two-children-run-at-the-same-time does) and carries the parent's answer as :yeah-streamed-text of substance, so the journal holds the message before the finish is taken and the delivery guard accepts it.  The kernel is untouched.  The caught rough edges of the live journals (an intermittent file-already-exists on the sessions directory during concurrent spawns, void-variable jka-compr in a child, a directory read refusal) are recorded as open work item 27, not fixed here: they are intermittent and no biting control is pinned yet.",
+  "touches": [
+    "tests/checks/check-two-children-run-in-one-turn-of-the-parent.el",
+    "waves/wave-i293.json",
+    "docs/LIVE-EVIDENCE.md",
+    "docs/PLAN.md"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-two-children-run-in-one-turn-of-the-parent.el",
+    "./scripts/dev ert tests/unit/test-yeah-subagent.el tests/unit/test-yeah-delegate-journal.el",
+    "./scripts/dev parens",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev gate-fast",
+    "./scripts/dev map"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: the claim of wave 110 stays archived, so the map still binds nothing to the canary.  The answer: the unit test yeah-subagent-two-children-run-at-the-same-time covers the concurrency and rides the gate; the canary is a standing check of tests/checks/MANIFEST, now repaired; reactivating the archived claim is a separate decision, not made silently here.  The second objection: binding the nudge budgets to zero hides supervision.  The answer: the canary measures delegation -- two children in one turn, the parent finishing after them, the children ending on their own -- not supervision; the unit test takes the same isolation, and supervision has its own checks.  The third objection: the live model is qwen, not the cheap GLM the rule reserves.  The answer: the owner named qwen3.8-flash for this run while the GLM quota is exhausted (zai insufficient balance, zai_3 weekly limit until 2026-12-30 21:54 UTC); the rule allows the model the owner names for a run, and the decision is recorded in docs/PLAN.md §17.2.  The fourth objection: the live run carried errors, so it is not really green.  The answer: the errors were caught by the flight recorder and the assertions held (exit 0, two spawns, two child-ends, the finish after the spawns); the rough edges are recorded as open work item 27 with their evidence, not hidden.",
+  "refuted_by": "a canary run where the parent ends deciding or the journal holds other than two spawns and two child-ends, or a live-two-children run that answers red",
+  "note": "Measured 2026-12-29 on the tree of this wave (worktree yeah-delegation-child-start, base f70019b).  Canary: exit 0 in 1.9 s (two spawns sub-1/sub-2, the parent completed, two child-ends).  Control: the :yeah-streamed-text info removed (the parent's answers carry nil info) reddens the check by its own assertion -- the parent ended deciding, exit 1; restored exit 0, the source byte-identical to the commit.  Units test-yeah-subagent + test-yeah-delegate-journal: 12/12.  parens 101 files 0 unbalanced; byte-compile-all clean (0 Warning/Error).  Live: tests/live/live-two-children.el green twice on qwen3.8-flash over token-plan.ap-southeast-1.maas.aliyuncs.com /compatible-mode/v1/chat/completions (14:32 and 14:35 UTC, exit 0, state completed); run 1 carried caught errors (file-already-exists on the sessions directory id 15; void-variable jka-compr in sub-1 ids 42-44; a directory read refusal in sub-2), run 2 clean.  The GLM accounts were probed first: zai insufficient_quota, zai_3 rate_limit_exceeded (reset 2026-12-30 21:54:06).",
+  "made_by": "codex"
+}
