@@ -1,0 +1,22 @@
+{
+  "id": "i292",
+  "allocated_by": "wave-next",
+  "title": "journal-query measures a turn: a full-field turn filter on count and records, and per-turn tool counts in runs",
+  "intent": "The verification turn of 2026-12-29 measured its own session by grepping the raw JSONL for a bare turn-id prefix, and its own grep commands carried that prefix in their text: the count came out 18 where 17 calls were real, and the clean full-field filter was refused by the output budget.  The tool road existed but was blind exactly there: journal-query has a runs mode with per-turn requests and tokens (lib/yeah-journal-query.el) but no turn filter on count or records, so a session could not ask 'what did THIS turn do' through the tool, and its per-turn records carried no tool distribution.  This wave closes the gap: yeah-journal-query-tool takes an optional turn argument that restricts count and records to records whose :turn_id equals it -- a full-field equality, never a prefix or substring, so turn t1 never carries the records of t10 -- and the runs entries now count each turn's tool-request records by tool name, exposed as a :tools keyword plist in the metadata and as ' · tools: read 1, edit 1' in the runs text.  Without a turn the modes answer as before.  A session measures its own turns through the fields of the schema, and never greps raw JSONL for a turn-id a command can contaminate.",
+  "touches": [
+    "lib/yeah-journal-query.el",
+    "tests/unit/test-yeah-journal-query.el",
+    "waves/wave-i292.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-journal-query.el",
+    "./scripts/dev parens",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: a prefix match would be friendlier, letting a turn be named by its short part.  The answer: the prefix is the exact defect this wave closes -- the verification turn's grep matched its own commands by prefix and lied; full-field equality is the repair, and the fixture holds the collision (t1 and t10) with a test that reddens on any substring reading of the filter.  The second objection: counting tool-request and not tool-end miscounts calls that never ended.  The answer: tool-request is the call the model made, which is what a budget accounting of a turn owes; an unanswered request is itself the evidence of the death.  The third objection: the :tools plist changes the shape of the runs metadata and could break a reader.  The answer: it is an added key, existing keys are untouched, and an empty turn carries no :tools at all.",
+  "refuted_by": "a count or records query with turn=X that shows a record of another turn, or a runs entry whose tool counts disagree with the tool-request records of its turn",
+  "note": "Measured 2026-12-29 on the tree of this wave (worktree n5-jq-turn, branch feat/journal-query-turn-road).  The unit file before the wave: 10 tests; after: 13 tests, green 13/13 (14:31:13 and 14:31:57 UTC).  The control bites red: the full-field equal of the turn filter was replaced by string-prefix-p and the suite answered 2 FAILED (14:31:32) -- the count of turn t1 over the prefix-collision fixture came out 3 where 2 were real, and the records text of t1 showed the record of t10, the same self-contamination the verification turn's raw grep produced; restored to equal, the suite is green again.  The new fixture is the live shape itself: turns t1 (tool-requests read, edit) and t10 (tool-request read), where a bare prefix of t1 swallows t10.  parens: 101 files, 0 unbalanced; byte-compile-all rc=0.  The metrics of the session that wrote this wave, taken from the tool this wave builds (journal-query summary of session-15-cf9a59 at 14:32:28): 349 records, 1 turn, 32 requests, 60554 tokens in / 25975 out / 1540096 cached, 49 tool-requests, 0 denied permission decisions.",
+  "made_by": "yeah"
+}

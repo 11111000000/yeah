@@ -194,5 +194,104 @@ and a bound that cut bytes cut the characters of those words in half."
           (should (string-match-p "records" (plist-get result :content))))
       (delete-file path))))
 
+(defconst yeah-journal-query-test--prefix-lines
+  '("{\"type\":\"header\",\"id\":0,\"session_id\":\"s\"}"
+    "{\"type\":\"turn-start\",\"id\":1,\"turn_id\":\"t1\",\"timestamp\":\"2026-12-29T10:00:00+0000\",\"prompt\":\"first\"}"
+    "{\"type\":\"request-started\",\"id\":2,\"turn_id\":\"t1\",\"timestamp\":\"2026-12-29T10:00:01+0000\"}"
+    "{\"type\":\"tool-request\",\"id\":3,\"turn_id\":\"t1\",\"tool\":\"read\",\"timestamp\":\"2026-12-29T10:00:02+0000\"}"
+    "{\"type\":\"tool-end\",\"id\":4,\"turn_id\":\"t1\",\"tool\":\"read\",\"ok\":true,\"timestamp\":\"2026-12-29T10:00:02+0000\"}"
+    "{\"type\":\"tool-request\",\"id\":5,\"turn_id\":\"t1\",\"tool\":\"edit\",\"timestamp\":\"2026-12-29T10:00:03+0000\"}"
+    "{\"type\":\"tool-end\",\"id\":6,\"turn_id\":\"t1\",\"tool\":\"edit\",\"ok\":true,\"timestamp\":\"2026-12-29T10:00:03+0000\"}"
+    "{\"type\":\"usage\",\"id\":7,\"turn_id\":\"t1\",\"input\":100,\"output\":20,\"cached\":0,\"timestamp\":\"2026-12-29T10:00:04+0000\"}"
+    "{\"type\":\"turn-end\",\"id\":8,\"turn_id\":\"t1\",\"state\":\"completed\",\"timestamp\":\"2026-12-29T10:00:05+0000\"}"
+    "{\"type\":\"turn-start\",\"id\":9,\"turn_id\":\"t10\",\"timestamp\":\"2026-12-29T11:00:00+0000\",\"prompt\":\"second\"}"
+    "{\"type\":\"request-started\",\"id\":10,\"turn_id\":\"t10\",\"timestamp\":\"2026-12-29T11:00:01+0000\"}"
+    "{\"type\":\"tool-request\",\"id\":11,\"turn_id\":\"t10\",\"tool\":\"read\",\"timestamp\":\"2026-12-29T11:00:02+0000\"}"
+    "{\"type\":\"tool-end\",\"id\":12,\"turn_id\":\"t10\",\"tool\":\"read\",\"ok\":true,\"timestamp\":\"2026-12-29T11:00:02+0000\"}"
+    "{\"type\":\"usage\",\"id\":13,\"turn_id\":\"t10\",\"input\":50,\"output\":7,\"cached\":0,\"timestamp\":\"2026-12-29T11:00:03+0000\"}"
+    "{\"type\":\"turn-end\",\"id\":14,\"turn_id\":\"t10\",\"state\":\"completed\",\"timestamp\":\"2026-12-29T11:00:04+0000\"}")
+  "Two turns whose ids collide as a bare prefix: t1 and t10.
+The verification turn of 2026-12-29 grepped the raw journal for the
+turn-id prefix its own grep commands carried and counted 18 calls
+where 17 were real -- the neighbour turn t10 leaked into t1.  This
+fixture holds that collision: t1 made two tool calls and t10 one, so a
+substring filter over the same journal answers three.")
+
+(defun yeah-journal-query-test--write-prefix ()
+  "Write the prefix-collision journal to a temporary file."
+  (let ((path (make-temp-file "yeah-journal-prefix" nil ".jsonl")))
+    (with-temp-buffer
+      (dolist (line yeah-journal-query-test--prefix-lines)
+        (insert line "\n"))
+      (write-region (point-min) (point-max) path))
+    path))
+
+(ert-deftest yeah-journal-query-turn-count-is-full-field-not-prefix ()
+  "A turn filter counts the records whose turn_id EQUALS it.
+The control: read the filter as a prefix or a substring and the count
+of turn t1 rises from two to three, the self-contamination of the raw
+grep this wave closes."
+  (let ((path (yeah-journal-query-test--write-prefix)))
+    (unwind-protect
+        (let* ((t1 (yeah-journal-query-tool path "tool-request" "count"
+                                            nil nil nil "t1"))
+               (t10 (yeah-journal-query-tool path "tool-request" "count"
+                                             nil nil nil "t10"))
+               (all (yeah-journal-query-tool path "tool-request" "count"))
+               (empty (yeah-journal-query-tool path "tool-request" "count"
+                                               nil nil nil "")))
+          (should (= (plist-get (plist-get (yeah-result-details t1) :metadata)
+                                :count)
+                     2))
+          (should (= (plist-get (plist-get (yeah-result-details t10) :metadata)
+                                :count)
+                     1))
+          ;; No turn given: the mode answers the whole journal, unchanged.
+          (should (= (plist-get (plist-get (yeah-result-details all) :metadata)
+                                :count)
+                     3))
+          ;; An empty turn is "not given", like an empty path.
+          (should (= (plist-get (plist-get (yeah-result-details empty) :metadata)
+                                :count)
+                     3))
+          (should (equal (plist-get (plist-get (yeah-result-details t1) :metadata)
+                                    :turn)
+                         "t1"))
+          (should (string-match-p "turn t1" (plist-get t1 :content))))
+      (delete-file path))))
+
+(ert-deftest yeah-journal-query-turn-records-never-leak-the-neighbour ()
+  "The records mode with a turn shows no record of another turn."
+  (let ((path (yeah-journal-query-test--write-prefix)))
+    (unwind-protect
+        (let* ((result (yeah-journal-query-tool path "tool-request" "records"
+                                                nil nil nil "t1"))
+               (text (yeah-result-model-text result)))
+          (should (string-match-p "\"turn_id\":\"t1\"" text))
+          (should-not (string-match-p "\"turn_id\":\"t10\"" text))
+          (should (= (plist-get (plist-get (yeah-result-details result)
+                                           :metadata)
+                                :total)
+                     2)))
+      (delete-file path))))
+
+(ert-deftest yeah-journal-query-runs-carry-per-turn-tool-counts ()
+  "The runs entry of a turn names its tool calls by name and count."
+  (let ((path (yeah-journal-query-test--write-prefix)))
+    (unwind-protect
+        (let* ((result (yeah-journal-query-tool path nil "runs"))
+               (entries (plist-get (plist-get result :metadata) :entries))
+               (first (nth 0 entries))
+               (second (nth 1 entries)))
+          (should (equal (plist-get first :turn_id) "t1"))
+          (should (equal (plist-get (plist-get first :tools) :read) 1))
+          (should (equal (plist-get (plist-get first :tools) :edit) 1))
+          (should (equal (plist-get second :turn_id) "t10"))
+          (should (equal (plist-get (plist-get second :tools) :read) 1))
+          (should-not (plist-get (plist-get second :tools) :edit))
+          (should (string-match-p "tools: read 1, edit 1"
+                                  (plist-get result :content))))
+      (delete-file path))))
+
 (provide 'test-yeah-journal-query)
 ;;; test-yeah-journal-query.el ends here
