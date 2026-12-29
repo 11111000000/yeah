@@ -6,12 +6,15 @@ user-visible change.
 
 ## v0.22.0 — 2026-12-29
 
-Waves i305–i307: xwidgets in the default Emacs, the public extension
-contract, and the service child of the phone.
+Waves i305–i309: xwidgets in the default Emacs, the public extension
+contract, the service child of the phone, keyless accounts with failure
+classes, and the Android sockets under files.
 
 - the default Emacs of the development shell carries xwidgets: Emacs 31.1 gtk3 from a pinned nixpkgs input, while the other shell tools and the explicit `emacs30` command stay on the stable release; the obsolete macros are migrated, a real WebKit page changes its title under Xvfb, and the kernel byte-compiles clean on 29.4, 31.1 and 32.0.50 (i305)
 - the public extension contract v1 is explicit, checked and small: a package activates through the service init file, checks the exact contract version, registers through the existing tool registry and declares its kind and risk; the example under `examples/extension-v1/` registers, runs and leaves the registry clean after uninstall (i306)
 - the service child of the phone rides the child program: `yeah-service--emacs-program` prefers `yeah-child-program` -- the launcher the port ships, which `yeah-eval-child` already uses -- over `/proc/self/exe`, so the service placement starts on Android instead of dying before it binds its socket (i307)
+- local accounts need no secret and provider failures have a structured class: an account spec gains an explicit `:auth :none` for a local or self-hosted endpoint while the keyed skip stays the default, and the gptel adapter classifies a provider failure into quota-exhausted, rate-limited, auth-failed, transport-failed or provider-refused; the turn retries, falls back or stops by that class and journals it with the fallback or error (i308)
+- the Android sockets live under the app's files directory -- `HOME/.local/share/yeah/run` -- never under TMPDIR, the cache Android may clear between launches, so the next owner finds the socket of a dead owner and sweeps it while the child is not left serving a socket nobody names (i309)
 
 ## v0.21.0 — 2026-12-29
 
