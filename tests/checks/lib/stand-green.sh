@@ -30,7 +30,7 @@ real_home="$(getent passwd "$(id -u)" | cut -d: -f6)"
 stand="$real_home/emacs-stands"
 
 if [ "$version" = 30 ]; then
-  bin="$(command -v emacs || true)"
+  bin="$(command -v emacs30 || command -v emacs || true)"
 else
   bin="$stand/$version/bin/emacs"
 fi

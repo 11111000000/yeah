@@ -1,20 +1,37 @@
 {
   description = "Yeah — the pinned development toolchain of the Emacs agent harness";
 
-  # Two inputs, no more: the system libraries come from one release of
-  # nixpkgs, and the method comes from the math-coding repository that
-  # builds it. Every other tool the project needs is either an Emacs
-  # built-in, a shell script of this tree, or one of these packages.
+  # Three inputs, no more: the stable release supplies the system libraries
+  # and the explicit emacs30 compatibility command; the default Emacs comes
+  # from the pinned newer release that carries xwidgets; the method comes
+  # from the math-coding repository that builds it. Every other tool the
+  # project needs is either an Emacs built-in, a shell script of this tree,
+  # or one of these packages.
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.11";
+    nixpkgs-xwidgets.url = "github:NixOS/nixpkgs/c4761e97a7a1219b83355ea42658cecc5f6d9b40";
     math-coding.url = "github:11111000000/math-coding";
   };
 
-  outputs = { self, nixpkgs, math-coding }:
+  outputs = { self, nixpkgs, nixpkgs-xwidgets, math-coding }:
     let
       system = "x86_64-linux";
       pkgs = import nixpkgs { inherit system; };
+      pkgs-xwidgets = import nixpkgs-xwidgets { inherit system; };
       inherit (pkgs) lib;
+
+      # The owner's desktop build carries xwidgets.  Emacs 30.2 from
+      # nixos-25.11 refuses the WebKitGTK of this release; Emacs 31.1
+      # lifts that bound and its xwidgets build is cached upstream.  The
+      # rest of the shell stays on the stable release.
+      emacs-xwidgets = pkgs-xwidgets.emacs31-gtk3;
+
+      # The 30.2 compatibility stand remains explicit: the default emacs
+      # command now names the xwidgets build, so a test that claims the
+      # harness on Emacs 30 must not accidentally test 31.1.
+      emacs30 = pkgs.writeShellScriptBin "emacs30" ''
+        exec ${pkgs.emacs}/bin/emacs "$@"
+      '';
 
       # The method binary, built by the flake of the math-coding
       # repository. scripts/dev finds it on PATH; MATHC overrides it.
@@ -41,7 +58,9 @@
         diffutils
         util-linux # flock, setsid
         git
-        emacs
+        emacs-xwidgets
+        emacs30
+        xorg.xvfb
       ];
 
       # The tools of the picture: the frame server, the terminal, the
@@ -107,6 +126,10 @@
           type = "app";
           program = "${runDev "yeah-gate" "gate"}";
         };
+      };
+
+      packages.${system} = {
+        emacs-xwidgets = emacs-xwidgets;
       };
     };
 }

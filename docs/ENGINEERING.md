@@ -50,31 +50,43 @@ Emacs, ERT, `scripts/dev` and math-coding are development tools. Nix and the
 versions; a local incompatible `mathc` is reported as a tooling failure, not
 interpreted as a passing map.
 
-The pinned development environment is `flake.nix`: two inputs (one release of
-nixpkgs, the math-coding repository), Emacs 30.2, node 22 of the plugin gate,
-git and the plain shell tools the scripts name. `nix develop` opens it,
-`nix develop .#checks` adds the tools of the pixel checks and the
-diagrams, and `nix run .#map`, `nix run .#gate-fast` and `nix run .#gate` run
-the method with the pinned tools. The flake is a developer convenience and a
-reproducibility record: nothing in `lib/` reads it, and a user installs Yeah
-with Emacs alone. A new external tool enters the project only through this
-flake, with a reason in this file; a tool that cannot justify itself does not
-enter.
+The pinned development environment is `flake.nix`: three inputs (the
+stable release for the shell and the explicit `emacs30` compatibility
+command, one pinned newer nixpkgs for the default Emacs alone, and the
+math-coding repository), Emacs 31.1 built with xwidgets, node 22 of the
+plugin gate, git, Xvfb for the GUI smoke, and the plain shell tools the
+scripts name. `nix develop` opens it, `nix develop .#checks` adds the tools of
+the pixel checks and the diagrams, and `nix run .#map`, `nix run .#gate-fast`
+and `nix run .#gate` run the method with the pinned tools. The flake is a
+developer convenience and a reproducibility record: nothing in `lib/` reads
+it, and a user installs Yeah with Emacs alone. A new external tool enters the
+project only through this flake, with a reason in this file; a tool that
+cannot justify itself does not enter.
+
+The owner requires xwidgets in our desktop build (2026-12-29). The pinned
+nixos-25.11 Emacs 30.2 cannot carry it: its configure refuses the WebKitGTK
+of that release. The shell therefore takes Emacs from the pinned
+nixpkgs-xwidgets revision and keeps the rest of its tools on the stable
+release. The runtime package remains loadable without `xwidget-internal`: an
+installation of Yeah with an ordinary Emacs does not acquire a new mandatory
+dependency.
 
 Research clones under `../emacs-agents-research/` are references, not runtime
 sources or dependencies. Never load code from that directory in Yeah.
 
 ## 2. Supported environment and packaging
 
-- The currently verified development baseline is Emacs 30.2. Any additional
+- The default development baseline is Emacs 31.1 with xwidgets. Any additional
   supported Emacs version must have CI evidence before documentation claims
   support.
 - The supported floor is Emacs 29.1. The stand of this host keeps the real
-  Emacs of every supported version under `~/emacs-stands/` (29.4, 30.2, 31.1
-  and the master of 32.0.50); the claims `the-harness-runs-on-the-emacs-29-stand`
-  and its siblings for 30, 31 and 32 run the byte-compilation and the unit
-  tests on each of them, and a stand that is incomplete answers unknown for
-  its own version without hiding the verdict of the others, which is not pass.
+  Emacs of every supported version under `~/emacs-stands/` (29.4, 31.1 and
+  the master of 32.0.50), and the shell carries the explicit `emacs30` command
+  for the 30.2 compatibility stand. The claims
+  `the-harness-runs-on-the-emacs-29-stand` and its siblings for 30, 31 and 32
+  run the byte-compilation and the unit tests on each of them, and a stand
+  that is incomplete answers unknown for its own version without hiding the
+  verdict of the others, which is not pass.
 - gptel versions are pinned for contract testing. Internal gptel APIs are not
   assumed stable; the adapter fails explicitly on an unsupported contract.
 - `lexical-binding` is enabled in every Elisp file.

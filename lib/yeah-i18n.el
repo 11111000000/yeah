@@ -135,7 +135,7 @@ of `format' applied to the translated text.  A plural entry (a vector)
 answers its first form; counted strings go through `yeah-trn'."
   (let* ((lang (yeah-i18n--lang))
          (entry (unless (eq lang 'en)
-                  (when-let ((catalog (yeah-i18n--catalog lang)))
+                  (when-let* ((catalog (yeah-i18n--catalog lang)))
                     (gethash key catalog))))
          (text (cond ((stringp entry) entry)
                      ((vectorp entry) (aref entry 0))
@@ -150,7 +150,7 @@ language picks the form.  Without an entry the English pair answers
 by the English rule (N = 1 picks ONE).  ARGS feed `format'."
   (let* ((lang (yeah-i18n--lang))
          (entry (unless (eq lang 'en)
-                  (when-let ((catalog (yeah-i18n--catalog lang)))
+                  (when-let* ((catalog (yeah-i18n--catalog lang)))
                     (gethash one catalog))))
          (text (cond
                 ((vectorp entry)
