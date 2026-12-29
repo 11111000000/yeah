@@ -126,7 +126,7 @@
      :optional (:input_id))
     (:type "usage"
      :required (:input :output)
-     :optional (:cache :cached))
+     :optional (:cache :cached :model))
     (:type "todo"
      :required (:items :operation))
     (:type "error"

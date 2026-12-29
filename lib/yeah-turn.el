@@ -4034,6 +4034,20 @@ renders Thinking see the same bounded text."
              (output (plist-get reported :output))
              (cache (plist-get reported :cache))
              (cached (plist-get reported :cached))
+             ;; The model the transport actually served for this request
+             ;; (wave i295): the report of this answer first, the last
+             ;; report of the turn next.  The name of the configuration is
+             ;; never a candidate -- on a fallback the configured model
+             ;; did not answer, and "I am qwen4-max" is a fact about the
+             ;; configuration, not about the weights that served.  A
+             ;; transport that never names its model leaves the field out:
+             ;; the journal attests what it knows, not what it guesses.
+             (served (or (let ((m (plist-get info :yeah-model)))
+                           (and (stringp m) (not (string-empty-p m)) m))
+                         (and (stringp (yeah-turn-request-model turn))
+                              (not (string-empty-p
+                                    (yeah-turn-request-model turn)))
+                              (yeah-turn-request-model turn))))
              (numbers (list input output cache cached)))
         (when (and (or (numberp input) (numberp output))
                    (not (equal numbers (yeah-turn-last-usage turn))))
@@ -4044,6 +4058,7 @@ renders Thinking see the same bounded text."
                   turn nil (yeah-turn-turn-event-id turn))
                  (append (list :input (if (numberp input) input 0)
                                :output (if (numberp output) output 0))
+                         (when served (list :model served))
                          (when (numberp cache) (list :cache cache))
                          (when (numberp cached) (list :cached cached))))
           (cl-incf (yeah-turn-input-tokens turn) (if (numberp input) input 0))

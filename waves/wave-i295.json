@@ -1,0 +1,23 @@
+{
+  "id": "i295",
+  "allocated_by": "wave-next",
+  "title": "the usage record attests the model that served the request",
+  "intent": "The session-model record names the client's choice and the request line is built from the same state, but no per-request record named the model the transport actually answered with: \"I am qwen4-max\" is a fact about configuration, not about the weights that served. The vocabulary had model-fallback, yet a fallback left no per-request trace in the usage record, so the token lines carried no model at all. The usage writer in yeah-turn--answer now binds served -- the :yeah-model of this answer's report when non-empty, else the turn's request-model -- and adds :model to the usage record only when it is known. lib/yeah-events.el declares :model in the usage :optional list, because yeah-events--check rejects undeclared fields. Three unit tests drive fake transports and hold the journal to what it must say: the usage record names the model that answered, on a fallback it names the fallback and not the configuration, and a transport that never named its model leaves the field out -- the journal attests what it knows, not what it guesses.",
+  "touches": [
+    "lib/yeah-turn.el",
+    "lib/yeah-events.el",
+    "tests/unit/test-yeah-turn-usage-names-served-model.el",
+    "waves/wave-i295.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-turn-usage-names-served-model.el",
+    "./scripts/dev parens",
+    "./scripts/dev byte-compile-all"
+  ],
+  "claims": [],
+  "commitment": [],
+  "objection": "The first objection: the request-model fallback is a guess that could mis-attribute a silent transport. The answer: it names the model the turn sent this request to -- the configuration fact of the request line -- and a transport that reports :yeah-model overrules it with the served fact; a run that names neither writes no field. The second objection: a new field in the usage record breaks a downstream reader. The answer: :model is declared :optional, records without it stay valid, and yeah-events--check needed the declaration precisely so the field is legal, not an accident. The third objection: with a fallback the turn writes several usage records and totals could be pinned on the wrong model. The answer: each record is per request and names the model of its own answer -- that is the attestation the wave exists for; usage-summary keeps its own contract from wave i276.",
+  "refuted_by": "a live turn whose usage record names a model that did not answer it, or a transport that named no model while the record guessed one the request was not sent to",
+  "note": "Measured 2026-12-29 on the tree of this wave (worktree n4-served-model, branch feat/served-model-attestation). The three tests pass together: 3/3, 0 unexpected, 0.083 s (exit 0). Control: sed -i 's|(when served (list :model served))|(when nil (list :model served))|' lib/yeah-turn.el answers exit 1, and both attestation tests fail by the real assertions -- (should (equal \"served/model\" (alist-get 'model (car usages)))) at tests/unit/test-yeah-turn-usage-names-served-model.el:55, and (should (equal \"backup/model\" ...)) for the fallback -- not by a crash; cp restored the file, cmp reports byte-identical, and the re-run answers 3/3 green, exit 0. parens: 101 files checked, 0 unbalanced, exit 0. byte-compile-all exits 0, no error lines, run again after the rename of the wave number in the comments. Session journal of the making (session-11-54aff4): 792 records, 88 requests, 147567 tokens in, 68514 out, 4208896 cached, 3 nudges, 120 tool-requests, 0 denied permission decisions. The owner's request named this wave i289, but ./scripts/dev wave-next answered 293 at 14:47 and 295 at 14:55 UTC: i290 is held by feat/follow-tail, i291 by feat/worktree-seed and main, i292 by feat/journal-query-turn-road and main, and 293-294 were claimed by parallel agents while this run worked. AGENTS.md: take the number wave-next names -- the wave is i295, and the code and test comments say i295.",
+  "made_by": "yeah"
+}
