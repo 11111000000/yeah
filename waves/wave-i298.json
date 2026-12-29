@@ -1,0 +1,13 @@
+{
+  "id": "i298",
+  "allocated_by": "wave-next",
+  "title": "the i18n catalog: one mechanism, languages as data, an audit that bites",
+  "intent": "W1 of the i18n plan (owner-approved 2026-12-29): lib/yeah-i18n.el carries the mechanism (defcustom yeah-language 'en, yeah-tr with English-text keys and English fallback, yeah-trn with per-language plural rules, yeah-i18n-audit reading Elisp forms via read), lib/yeah-i18n-ru.el carries the Russian data lazily. The audit lands before any string migration so every later wave is machine-guided.",
+  "touches": ["lib/yeah-i18n.el", "lib/yeah-i18n-ru.el", "tests/checks/", "waves/wave-i298.json"],
+  "checks": [],
+  "claims": [],
+  "commitment": "",
+  "objection": "",
+  "refuted_by": "",
+  "made_by": "codex"
+}
