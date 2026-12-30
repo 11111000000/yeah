@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
 <title>Yeah Mobile — Emacs 31.1 for Android</title>
-    <meta name="description" content="Yeah Mobile: GNU Emacs 31.1 for Android with the Yeah agent, TLS and text shaping in one signed APK. Download v0.76, install steps and the build journal.">
+    <meta name="description" content="Yeah Mobile: GNU Emacs 31.1 for Android with the Yeah agent, TLS and text shaping in one signed APK. Download v0.84, install steps and the build journal.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#d9d9d9">
 <meta property="og:type" content="website">
@@ -155,7 +155,7 @@
       <span class="header-line__left">
         <span class="header-line__item">Yeah Mobile</span>
         <span class="header-line__sep" aria-hidden="true">·</span>
-        <span class="header-line__item">v0.76</span>
+        <span class="header-line__item">v0.84</span>
       </span>
       <span class="header-line__right">
         <span class="header-line__item">arm64 · org.yeah.mobile</span>
@@ -179,21 +179,21 @@
             <img class="mobile-hero__icon" src="icon.png?v=3" alt="The Yeah Mobile application icon: the white Y mark over the brand purple.">
             <div>
               <h1 id="mobile-title" class="headline">Yeah Mobile</h1>
-              <p class="mobile-hero__sub">GNU Emacs 31.1 for Android · v0.76 · arm64</p>
+              <p class="mobile-hero__sub">GNU Emacs 31.1 for Android · v0.84 · arm64</p>
             </div>
           </div>
 
-          <a class="dl-button" href="https://github.com/11111000000/yeah-mobile/releases/download/v0.76/yeah-mobile-v0.76-arm64.apk">
+          <a class="dl-button" href="https://github.com/11111000000/yeah-mobile/releases/download/v0.84/yeah-mobile-v0.84-arm64.apk">
             <img class="dl-button__icon" src="icon.png?v=3" alt="">
             <span class="dl-button__text">
               <span class="dl-button__title">Download for Android</span>
-              <span class="dl-button__meta">v0.76 · arm64 · 90 MB · signed APK</span>
+              <span class="dl-button__meta">v0.84 · arm64 · 91 MB · signed APK</span>
               <span class="dl-button__warn">Regular update over v0.70; over v0.69 and older — uninstall first (the key changed).</span>
             </span>
             <span class="dl-button__mx" aria-hidden="true">M-x yeah-download</span>
           </a>
 
-          <p class="mobile-sha">sha256 <code>96dd7ec94545f882059f8f0c9c2d762458c3b841e4147a5da1a709cd0e966258</code></p>
+          <p class="mobile-sha">sha256 <code>e5af952376ea073acd653cd23364b5d30a83bc418ee4ac7142b1d70867fc561d</code></p>
 
           <p class="lead lead--wide">
             A private distribution for Android, in three layers: a Unix
@@ -234,6 +234,20 @@
         <div class="window__body">
           <p class="comment">;; The journal of builds: what changed and why.</p>
           <h2 id="changelog-title" class="headline">The journal of builds</h2>
+
+          <p class="paper__meta"><strong>v0.84</strong> — 2026-12-30</p>
+          <ul>
+            <li>A session replay no longer duplicates the answer that was streaming when the session was saved: the streamed text commits as the history the screen already showed, and the replayed record lands as its one canonical row, reconciled by the journal id instead of becoming a second assistant message.</li>
+            <li>Installs as a regular update over v0.70+ — the key and the sessions stay.</li>
+          </ul>
+
+          <p class="paper__meta"><strong>v0.83</strong> — 2026-12-30</p>
+          <ul>
+            <li>The kernel rides v0.23.0 (waves i311–i312): the agent's reads ignore foreign file name handlers — a local package's handler (openwith) can no longer launch an external viewer out of the model's own read path — and prompts strip text properties at the composer, the queue boundary and the serializer, so an Org-formatted prompt no longer inflates past the queue limit.</li>
+            <li>A body button wraps as a whole instead of breaking mid-label, and the label keeps its faces across the wrap.</li>
+            <li>Since v0.76 the phone also carries: the compact journal with a Minimal preset and lazy details, streaming that no longer rebuilds the journal per chunk, one semantic action registry for icons, the model picker and the agent restart without losing history, per-provider keys, and the scroll hints that ride the glass and carry the direction.</li>
+            <li>Installs as a regular update over v0.70+ — the key and the sessions stay.</li>
+          </ul>
 
           <p class="paper__meta"><strong>v0.76</strong> — 2026-12-29</p>
           <ul>
