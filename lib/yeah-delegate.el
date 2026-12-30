@@ -371,6 +371,14 @@ harness is found in the journal of that run."
   "Start the child of the preset AGENT on TASK and return the result of the tool.
 The child works while the parent does: the tool answers at once, with the id
 of the child."
+  (when (and (boundp 'yeah-turn--quota-circuit-open-dyn)
+             yeah-turn--quota-circuit-open-dyn)
+    ;; The circuit of every backend the run knows is open: a child would
+    ;; spend the same spent account and return the same refusal.  The
+    ;; refusal names the road -- the run stops, or a backend with quota
+    ;; is configured -- instead of starting work that cannot be paid for.
+    (yeah-result-error
+     "delegate: the quota circuit is open: every backend this run knows has spent its quota; a child would spend the same empty account. Stop the run or configure a backend with quota."))
   (let* ((session (yeah-delegate--current-session))
          (preset (yeah-delegate--preset agent))
          (record (yeah-delegate--start session preset task))
