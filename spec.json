@@ -14242,6 +14242,33 @@
       "catches": null,
       "control_twin": null,
       "waiver": null
+    },
+    {
+      "id": "prompts-strip-text-properties",
+      "text": "yeah-compose-prompt, yeah-input--normalize and yeah-input--serialize strip Emacs text properties from prompt payloads before sending, id hashing, and queue serialization, so org-mode text with syntax-table char-tables and link keymaps -- including strings nested in :frozen -- is stored and sent as compact plain text",
+      "scope": [
+        "lib/yeah-compose.el",
+        "lib/yeah-input.el",
+        "tests/checks/check-prompts-strip-text-properties.el"
+      ],
+      "source": null,
+      "owner": "igor.bykov@videojet.com",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-prompts-strip-text-properties.el"
+        }
+      ],
+      "falsifier": "a prompt returned or sent by yeah-compose-prompt, an entry returned or stored by yeah-input-enqueue, or a form emitted by yeah-input--serialize retains Emacs text properties (syntax-table, face, keymap) or serializes past the compact size bound",
+      "register": "fact",
+      "control": "sed -i 's/buffer-substring-no-properties (point-min) (point-max)/buffer-string/' lib/yeah-compose.el",
+      "catches": "serialized prompt payload retains text properties",
+      "control_twin": "sed -i 's/(prin1-to-string (yeah-input--plain queue))/(prin1-to-string queue)/' lib/yeah-input.el",
+      "waiver": null
     }
   ],
   "claim_budget": 100

@@ -279,10 +279,10 @@ only what follows it and the mention keeps its marker."
         (yeah-compose--ensure-frame)))))
  
 (defun yeah-compose-prompt ()
-  "Return the current prompt text."
+  "Return the current prompt text without text properties."
   (unless (derived-mode-p 'yeah-compose-mode)
     (user-error (yeah-tr "Not in a Yeah composer")))
-  (buffer-string))
+  (buffer-substring-no-properties (point-min) (point-max)))
 
 (defun yeah-compose-context ()
   "Return the current explicit prompt context."
@@ -346,6 +346,7 @@ took the prompt."
 (define-derived-mode yeah-compose-mode text-mode "Yeah-Compose"
   "Compose a prompt for a Yeah session."
   (setq-local mode-line-format '(:eval (yeah-mode-line-plain "compose")))
+  (setq-local yank-excluded-properties t)
   (setq-local comment-start nil)
   (setq-local comment-end nil)
   (yeah-compose--ensure-frame)
