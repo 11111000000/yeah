@@ -93,8 +93,9 @@ Return (RESULT . ERROR), exactly one of them non-nil."
            (dumps (yeah-check-hs--dump-files dump)))
       (when error
         (push (format "the spent handoff was refused: %S" error) failures))
-      (unless (and (stringp result)
-                   (string-match-p "handed its task" result))
+      (unless (and (yeah-result-p result)
+                   (string-match-p "handed its task"
+                                   (yeah-result-model-text result)))
         (push "the spent handoff did not settle" failures))
       (unless (= (length dumps) 1)
         (push (format "the settlement dumped %d file(s), not one"

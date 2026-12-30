@@ -624,7 +624,8 @@ size and the matching `should' on it reds too."
                              (error-message-string err)))))
   ;; A handoff inside its limits answers and does not signal.
   (should (equal "The run handed its task to the next micro-run."
-                 (yeah-handoff-tool "summary" "step" "state" "risk")))
+                 (yeah-result-model-text
+                  (yeah-handoff-tool "summary" "step" "state" "risk"))))
   ;; The same fields with check_only true validate and answer the dry
   ;; run: nothing ends, no exit is taken.
   (should (equal "the handoff would settle: OK"
@@ -666,7 +667,8 @@ the path should."
           ;; answers the transition, and the dump file holds the full
           ;; state the pointer names.
           (should (equal "The run handed its task to the next micro-run."
-                         (yeah-handoff-tool "summary" "step" state "risk")))
+                         (yeah-result-model-text
+                          (yeah-handoff-tool "summary" "step" state "risk"))))
           (should (file-exists-p path))
           (with-temp-buffer
             (insert-file-contents path)
@@ -716,3 +718,66 @@ plain size refusal instead."
       (ignore-errors (delete-directory tmp t)))))
 
 ;;; test-yeah-turn-handoff.el ends here
+
+(ert-deftest yeah-turn-handoff-settles-the-normalized-next-step ()
+  "A handoff that compacts its next step at the spent budget settles.
+The live session of 2026-12-30 (session-2-f9a4a8) succeeded at the tool
+and died at the write: the tool compacted the field, the writer read the
+raw arguments, and the journal refused them.  The writer now reads the
+fields the tool normalized, and the event carries the compacted next
+step.  Control: make `yeah-turn--settle-handoff' read the raw arguments
+again and this test reds with the journal error."
+  (let* ((root (make-temp-file "yeah-handoff-normalized-" t))
+         (session (yeah-session-open "session-handoff-normalized" root))
+         (asks 0)
+         (turn nil)
+         (turn-callback nil)
+         (yeah-perm--rules (list (yeah-perm-rule-make "*" "*" 'allow)))
+         (next (make-string 1100 ?n))
+         (answer nil))
+    (unwind-protect
+        (let ((yeah-events--vocabulary
+               (append yeah-events--vocabulary
+                       yeah-handoff-test--vocabulary-entry)))
+          (yeah-handoff-test--register-handoff)
+          (yeah-handoff-test--register-probe)
+          (setq answer
+                (lambda ()
+                  (setq asks (1+ asks))
+                  (cond
+                   ((= asks 1)
+                    (funcall turn-callback
+                             (list 'tool-call
+                                   (list (list :name "probe") (list) nil))
+                             (list :yeah-usage (list :input 10 :output 90))))
+                   (t
+                    (funcall turn-callback
+                             (list 'tool-call
+                                   (list (list :name "handoff")
+                                         (list "the survey is done"
+                                               next
+                                               "the map"
+                                               "none")
+                                         nil)))))))
+          (setq turn
+                (yeah-turn-run
+                 session "do the large task"
+                 (lambda (_prompt callback)
+                   (setq turn-callback callback)
+                   (funcall answer))
+                 nil 60000 3 nil nil nil nil nil nil nil nil nil 100))
+          (yeah-handoff-test--wait turn)
+          (should (eq (yeah-turn-state turn) 'handed-off))
+          (let* ((event (car (yeah-handoff-test--records session "handoff")))
+                 (next-step (plist-get event :next_step)))
+            (should event)
+            (should (<= (length next-step) 1024))
+            (should (string-match-p "was saved by the kernel" next-step)))
+          (should-not
+           (cl-find-if
+            (lambda (record)
+              (and (equal "error" (plist-get record :type))
+                   (string-match-p "yeah-events"
+                                   (plist-get record :payload))))
+            (yeah-handoff-test--records session "error"))))
+      (ignore-errors (delete-directory root t)))))
