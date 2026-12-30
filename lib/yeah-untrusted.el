@@ -32,15 +32,29 @@
 
 ;;; Code:
 
+(defun yeah-untrusted--shield (thunk)
+  "Call THUNK with no file name handler for insert-file-contents.
+A package the person installs (openwith and friends) puts a handler into
+`file-name-handler-alist'; without the shield the read of a file the model
+asked for ran that handler and opened an external program.  The harness
+reads text on behalf of the model: no current handler runs for that one
+operation."
+  (let ((inhibit-file-name-operation 'insert-file-contents)
+        (inhibit-file-name-handlers
+         (mapcar #'cdr file-name-handler-alist)))
+    (funcall thunk)))
+
 (defun yeah-untrusted-open-file (path)
   "Open PATH in a buffer and return it.
 The local variables of the file and the directory-local variables of its
 directory are not executed: the project is untrusted input, and the harness
 does not run the code of the project in the Emacs of the person."
-  (let ((enable-local-variables nil)
-        (enable-local-eval nil)
-        (enable-dir-local-variables nil))
-    (find-file-noselect path)))
+  (yeah-untrusted--shield
+   (lambda ()
+     (let ((enable-local-variables nil)
+           (enable-local-eval nil)
+           (enable-dir-local-variables nil))
+       (find-file-noselect path)))))
 
 (provide 'yeah-untrusted)
 
