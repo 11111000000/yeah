@@ -52,6 +52,7 @@
 (require 'yeah-digest)
 (require 'yeah-result)
 (require 'yeah-session)
+(require 'yeah-lease)
 (require 'yeah-session-mcp)
 (require 'yeah-text)
 (require 'yeah-turn)
@@ -2151,22 +2152,43 @@ does not know the field ignores it."
                     (yeah-acp--session-state session-id t)))
          (output (yeah-acp--output-for state))
          (control (plist-get state :control))
-         (prompt (yeah-acp--prompt-text (plist-get request :prompt))))
-    (yeah-control-submit
-     control prompt (yeah-acp--frozen)
-     (lambda (completion)
-       (funcall
-        output
-        (json-serialize
-         (list :jsonrpc "2.0" :id id
-               :result
-               (append
-                (list :stopReason
-                      (yeah-acp--completion-stop-reason completion))
-                (let ((usage (yeah-acp--usage-of-turn
-                              (plist-get state :session)
-                              (plist-get completion :turn))))
-                  (when usage (list :usage usage))))))))))
+         (prompt (yeah-acp--prompt-text (plist-get request :prompt)))
+         (lease-key (yeah-lease-key (or (plist-get state :cwd)
+                                        default-directory)
+                                    prompt))
+         (lease nil))
+    (condition-case err
+        (progn
+          ;; One writer per task: the lease names the owner of this
+          ;; prompt in this worktree.  A second launch of the same task
+          ;; is refused with the owner named instead of writing the same
+          ;; tree twice (the duplicate session of 2026-12-30).
+          (setq lease (yeah-lease-acquire
+                       lease-key
+                       (list :pid (emacs-pid) :session session-id)))
+          (yeah-control-submit
+           control prompt (yeah-acp--frozen)
+           (lambda (completion)
+             (unwind-protect
+                 (funcall
+                  output
+                  (json-serialize
+                   (list :jsonrpc "2.0" :id id
+                         :result
+                         (append
+                          (list :stopReason
+                                (yeah-acp--completion-stop-reason completion))
+                          (let ((usage (yeah-acp--usage-of-turn
+                                        (plist-get state :session)
+                                        (plist-get completion :turn))))
+                            (when usage (list :usage usage)))))))
+               (yeah-lease-release lease)))))
+      (user-error
+       (funcall output
+                (json-serialize
+                 (list :jsonrpc "2.0" :id id
+                       :error (list :code -32000
+                                    :message (error-message-string err))))))))
   nil)
 
 (defvar yeah-acp--last-session-closed nil
