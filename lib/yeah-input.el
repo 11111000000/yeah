@@ -56,8 +56,24 @@ SEEN tracks conses and vectors along the current recursion path."
                               always (yeah-input--serializable-p item seen))
                    (and (yeah-input--serializable-p (car value) seen)
                         (yeah-input--serializable-p (cdr value) seen)))
-               (remhash value seen))))))
+   (remhash value seen))))))
    (t nil)))
+
+(defun yeah-input--plain (value)
+  "Return VALUE with the text properties of every string stripped.
+Conses and vectors are rebuilt, so the result never shares mutable
+structure with VALUE; other leaves pass through unchanged."
+  (cond
+   ((stringp value) (substring-no-properties value))
+   ((consp value)
+    (cons (yeah-input--plain (car value))
+          (yeah-input--plain (cdr value))))
+   ((vectorp value)
+    (let ((plain (make-vector (length value) nil)))
+      (dotimes (i (length value))
+        (aset plain i (yeah-input--plain (aref value i))))
+      plain))
+   (t value)))
 
 (defun yeah-input--session-id (session)
   "Return SESSION's validated id."
@@ -116,9 +132,6 @@ stored shape is required."
   (let ((kind (plist-get input :kind))
         (prompt (plist-get input :prompt))
         (frozen (plist-get input :frozen))
-        (id (if (plist-member input :id)
-                (plist-get input :id)
-              (yeah-input--new-id session-id input existing)))
         (created-at (if (plist-member input :created-at)
                         (plist-get input :created-at)
                       (format-time-string "%Y-%m-%dT%H:%M:%S%z"))))
@@ -130,27 +143,36 @@ stored shape is required."
       (user-error "Yeah-input: :frozen must be a plist"))
     (unless (yeah-input--serializable-p frozen)
       (user-error "Yeah-input: :frozen must contain serializable data"))
-    (unless (and (stringp id) (> (length id) 0))
-      (user-error "Yeah-input: :id must be a nonempty string"))
-    (when (cl-find id existing
-                   :key (lambda (entry) (plist-get entry :id))
-                   :test #'string=)
-      (user-error "Yeah-input: duplicate input id"))
-    (unless (and (stringp created-at) (> (length created-at) 0))
-      (user-error "yeah-input: :created-at must be a nonempty string"))
-    (list :kind kind :prompt prompt :frozen (copy-tree frozen)
-          :id id :created-at created-at)))
+    (let* ((plain (yeah-input--plain input))
+           (id (if (plist-member input :id)
+                   (plist-get input :id)
+                 (yeah-input--new-id session-id plain existing))))
+      (unless (and (stringp id) (> (length id) 0))
+        (user-error "Yeah-input: :id must be a nonempty string"))
+      (when (cl-find id existing
+                     :key (lambda (entry) (plist-get entry :id))
+                     :test #'string=)
+        (user-error "Yeah-input: duplicate input id"))
+      (unless (and (stringp created-at) (> (length created-at) 0))
+        (user-error "yeah-input: :created-at must be a nonempty string"))
+      (list :kind kind
+            :prompt (plist-get plain :prompt)
+            :frozen (plist-get plain :frozen)
+            :id id
+            :created-at created-at))))
 
 (defun yeah-input--payload-bytes (content)
   "Return the number of bytes in CONTENT encoded as UTF-8."
   (string-bytes (encode-coding-string content 'utf-8)))
 
 (defun yeah-input--serialize (queue)
-  "Serialize QUEUE as one readable Lisp form."
+  "Serialize QUEUE as one readable Lisp form.
+The plain walk is the last line of defense: an entry that reaches
+the queue past normalize cannot smuggle text properties into the file."
   (let ((print-length nil)
         (print-level nil)
         (print-circle nil))
-    (concat (prin1-to-string queue) "\n")))
+    (concat (prin1-to-string (yeah-input--plain queue)) "\n")))
 
 (defun yeah-input--read-queue (path session-id)
   "Read and validate SESSION-ID's queue at PATH.

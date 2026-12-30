@@ -203,5 +203,33 @@ The prompt never left, the text stays, and the next send is allowed."
     (should (equal sent "the prompt that went"))
     (should-not (buffer-live-p buffer))))
 
+(ert-deftest yeah-compose-prompt-strips-text-properties ()
+  "The composer returns and sends plain text without text properties."
+  (let* ((sent nil)
+         (buffer (yeah-compose-open
+                  (lambda (text _context)
+                    (setq sent text))))
+         (rich (propertize "* Heading\n#+BEGIN_SRC elisp\n(+ 1 2)\n#+END_SRC"
+                           'face 'bold
+                           'syntax-table (syntax-table))))
+    (with-current-buffer buffer
+      (insert rich)
+      (should (equal-including-properties
+               (yeah-compose-prompt)
+               (substring-no-properties rich)))
+      (yeah-compose-send))
+    (should (equal-including-properties
+             sent
+             (substring-no-properties rich)))))
+
+(ert-deftest yeah-compose-mode-excludes-yanked-text-properties ()
+  "Yanked text arrives in the composer without editor properties."
+  (let ((buffer (yeah-compose-open (lambda (_text _context) nil))))
+    (unwind-protect
+        (with-current-buffer buffer
+          (should (eq yank-excluded-properties t)))
+      (when (buffer-live-p buffer)
+        (kill-buffer buffer)))))
+
 (provide 'test-yeah-compose)
 ;;; test-yeah-compose.el ends here

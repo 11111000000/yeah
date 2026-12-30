@@ -182,5 +182,60 @@
         (should-error (yeah-input-enqueue session input) :type 'user-error))
       (should (= 0 (yeah-input-count session))))))
 
+(ert-deftest yeah-input-strips-prompt-text-properties ()
+  "Text properties on `:prompt' are stripped before id hashing and serialization.
+Org-mode text carries `syntax-table' char-tables and link keymaps that
+inflate `prin1-to-string' by orders of magnitude past the byte limit."
+  (yeah-input-test--with-temp-directory directory
+    (let* ((session '(:id "org-props"))
+           (raw (with-temp-buffer
+                  (insert "* Heading\n#+BEGIN_SRC elisp\n")
+                  (dotimes (i 12)
+                    (insert (format "(defun f%d () \"s%d\" (+ %d %d)) ; c%d\n"
+                                    i i i i i)))
+                  (insert "#+END_SRC\n")
+                  (let ((text (buffer-string)))
+                    ;; Simulate org-mode font-lock syntax-table & link properties.
+                    (put-text-property 0 9 'face 'org-level-1 text)
+                    (put-text-property 10 28 'syntax-table (syntax-table) text)
+                    (put-text-property 10 28 'keymap (make-sparse-keymap) text)
+                    text)))
+           (entry (yeah-input-enqueue session (yeah-input-test--input raw)))
+           (stored (car (yeah-input-pending session)))
+           (path (yeah-input--path "org-props"))
+           (file-bytes (file-attribute-size (file-attributes path))))
+      (should (equal-including-properties
+               (plist-get entry :prompt)
+               (substring-no-properties raw)))
+      (should (equal-including-properties
+               (plist-get stored :prompt)
+               (substring-no-properties raw)))
+      (should (< file-bytes 2048)))))
+
+(ert-deftest yeah-input-frozen-strings-lose-text-properties ()
+  "Strings nested in `:frozen' lose their properties in entry and queue.
+The serializer's plain walk is the backstop that keeps `:frozen' from
+smuggling editor metadata into the stored file."
+  (yeah-input-test--with-temp-directory directory
+    (let* ((session '(:id "frozen-props"))
+           (entry (yeah-input-enqueue
+                   session
+                   (list :kind 'ask
+                         :prompt "prompt"
+                         :frozen (list :note (propertize "frozen note"
+                                                         'face 'bold
+                                                         'syntax-table
+                                                         (syntax-table))))))
+           (stored (car (yeah-input-pending session)))
+           (path (yeah-input--path "frozen-props"))
+           (file-bytes (file-attribute-size (file-attributes path))))
+      (should (equal-including-properties
+               (plist-get (plist-get entry :frozen) :note)
+               "frozen note"))
+      (should (equal-including-properties
+               (plist-get (plist-get stored :frozen) :note)
+               "frozen note"))
+      (should (< file-bytes 2048)))))
+
 (provide 'test-yeah-input)
 ;;; test-yeah-input.el ends here

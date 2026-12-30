@@ -1,0 +1,29 @@
+{
+  "id": "i312",
+  "allocated_by": "wave-next",
+  "title": "strip text properties from prompt payloads at composer, queue boundary and serializer",
+  "intent": "Org-formatted text yanked from an org-mode buffer carries Emacs text properties (notably syntax-table char-tables on #+BEGIN_SRC blocks and link keymaps/help-echo/faces). Neither yeah-compose-prompt nor yeah-input--normalize stripped text properties before id hashing and prin1-to-string serialization, inflating even a 432-byte org prompt past the 262144-byte queue limit (a bare 432-char propertized string serializes to 32977 bytes versus 434 plain, measured). Three layers, each independently observable: yeah-compose-prompt returns buffer-substring-no-properties and the composer mode sets yank-excluded-properties to t; yeah-input--normalize walks the whole input plist with the new yeah-input--plain, so :frozen strings lose properties too and the id hash sees plain text; yeah-input--serialize applies the same walk as the last line of defense for any entry that reaches the queue past normalize.",
+  "touches": [
+    "lib/yeah-compose.el",
+    "lib/yeah-input.el",
+    "spec.json",
+    "tests/checks/check-prompts-strip-text-properties.el",
+    "tests/unit/test-yeah-compose.el",
+    "tests/unit/test-yeah-input.el",
+    "waves/wave-i312.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-prompts-strip-text-properties.el",
+    "./scripts/dev ert tests/unit/test-yeah-compose.el tests/unit/test-yeah-input.el",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev parens"
+  ],
+  "claims": [
+    "prompts-strip-text-properties"
+  ],
+  "commitment": "yeah-compose-prompt returns (buffer-substring-no-properties (point-min) (point-max)); yeah-compose-mode sets yank-excluded-properties to t so yanked org text arrives clean. yeah-input--normalize strips properties from every string of the input (prompt and frozen alike) before id hashing and returns the canonical entry from the walked copy without mutating the caller's plist. yeah-input--serialize walks the queue with the same walker before prin1-to-string, so the serialized file stays compact regardless of the entry path.",
+  "objection": "The first objection: stripping in the composer alone would miss direct callers of yeah-input-enqueue. The answer: yeah-input--normalize strips at the queue boundary as well. The second objection: normalize alone leaves :frozen strings and any future entry path uncovered. The answer: the walker covers the whole entry, and the serializer re-applies it as a backstop. The third objection: a backstop no check observes is a comment, not a control. The answer: check part 3 calls yeah-input--serialize directly with a propertized entry, so breaking only the serializer walker turns the check red (measured below). The fourth objection: stripping could alter prompt text. The answer: substring-no-properties preserves every character and removes only editor metadata no downstream consumer reads.",
+  "refuted_by": "2026-12-30 (UTC), isolated /tmp copy of the branch (tar without .git/.elc/.math), each control applied to a fresh copy, check re-run after every restore. Control 1 (claim control: sed -i 's/buffer-substring-no-properties (point-min) (point-max)/buffer-string/' lib/yeah-compose.el) -- exit 1: yeah-compose-prompt retained text properties (syntax-table char-table printed in the failure), yeah-compose-send delivered text properties. Control 2 (sed -i 's/(yeah-input--plain input)/input/' lib/yeah-input.el) -- exit 1: yeah-input-enqueue returned :prompt and :frozen with text properties. Control 3 (control twin: sed -i 's/(prin1-to-string (yeah-input--plain queue))/(prin1-to-string queue)/' lib/yeah-input.el) -- exit 1: serialized queue form still contains a syntax-table char-table, still contains printed string properties, serialized smuggled entry 32660 bytes (expected < 2048). Sanity after restores: exit 0.",
+  "note": "2026-12-30 (UTC): wave i312 allocated by scripts/dev wave-next (312). Check green in 221 ms; ERT 22/22 green; parens 104 files, 0 unbalanced; byte-compile-all exit 0. Touches spec.json (protected path): the owner reviewed this diff on 2026-12-30 and instructed that the claim keeps its author as owner (igor.bykov@videojet.com) and gains a control twin for the serializer layer. The diff this wave lands extends the original strip-prompt-text-properties patch by igor.bykov@videojet.com with the serializer backstop, the :frozen coverage, the composer yank hygiene and the renumber to i312 (the original i310 was stale: wave-next already issued i311 on the same day).",
+  "made_by": "yeah"
+}
