@@ -1,0 +1,27 @@
+{
+  "id": "i311",
+  "allocated_by": "wave-next",
+  "title": "kernel reads ignore foreign file name handlers",
+  "intent": "The live session of 2026-12-30: a foreign package (openwith) had put its handler into file-name-handler-alist, and the read tool's insert-file-contents ran it -- the handler launched an external viewer for the file the model asked to read and signaled \"Opened %s in external program\" out of the kernel's own read path. The tools of the kernel read text on behalf of the model and must not run the handlers a person's local packages install for opening files. The fix binds inhibit-file-name-operation and inhibit-file-name-handlers around every insert-file-contents on the tool path (the read tool, the grep scan, the untrusted open), so no current file name handler runs for that one operation, and the service child strips openwith from its file-name-handler-alist and turns openwith-mode off at start.",
+  "touches": [
+    "lib/yeah-untrusted.el",
+    "lib/yeah-files.el",
+    "lib/yeah-service.el",
+    "tests/unit/test-yeah-untrusted.el",
+    "tests/unit/test-yeah-service-hygiene.el",
+    "waves/wave-i311.json"
+  ],
+  "checks": [
+    "./scripts/dev parens",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev ert tests/unit/test-yeah-untrusted.el tests/unit/test-yeah-service-hygiene.el"
+  ],
+  "claims": [
+    "kernel-reads-ignore-foreign-file-handlers"
+  ],
+  "commitment": "A stub handler planted in file-name-handler-alist that signals on insert-file-contents does not fire when the model reads the file through yeah-tools-call \"read\", when grep scans it, or when yeah-untrusted-open-file opens it; without the shield the same stub fires. The service start form carries an eval that removes an openwith-file-handler entry from the child's file-name-handler-alist and turns openwith-mode off, and the hygiene eval, eval'd in a plain Emacs, strips a planted entry and keeps the other entries.",
+  "objection": "The first objection: inhibiting every handler for insert-file-contents also silences Emacs' own jka-compr, so a compressed file is read as raw bytes and the binary sniff refuses it. The answer: the tools read text; the refusal is honest, and no external program runs. The second objection: the shield could break non-local reads. The answer: the inhibition names one operation, every other operation keeps its handlers, and the tools read the local tree. The third objection: stripping openwith in the child duplicates the shield. The answer: the shield guards the kernel's reads in the interactive Emacs, the hygiene form guards the child process, which starts its own Emacs.",
+  "refuted_by": "2026-12-30 (UTC), worktree fix-no-foreign-file-handlers: the control leg of yeah-untrusted-a-read-ignores-foreign-file-handlers plants the stub and inserts the file plainly -- the stub fires and signals (should-error :type 'error passed, fired t); the same read through the tool's shield runs silent (fired nil, 2/2 green). The hygiene control: with openwith-file-handler defalias'd and a planted (png . openwith-file-handler) entry plus a (txt . stub) entry, eval of (yeah-service--hygiene-eval) leaves only the txt entry and fboundp/boundp of the openwith symbols stay t (probe /tmp/probe-h10.el: alist=((\\.txt\\' . probe-stub)), fb=t bound=t); 1/1 green.",
+  "note": "2026-12-30 (UTC): stage 2, worktree fix-no-foreign-file-handlers.",
+  "made_by": "yeah"
+}

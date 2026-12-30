@@ -15,6 +15,7 @@
 (require 'cl-lib)
 (require 'yeah-result)
 (require 'yeah-version)
+(require 'yeah-untrusted)
 
 (defconst yeah-files--ignored-directories
   '(".git" ".hg" ".svn"
@@ -234,16 +235,18 @@ answer."
                              (> size 0)
                              (> size (max 1 yeah-files-read-max-bytes)))))
          (with-temp-buffer
-           (let ((coding-system-for-read 'utf-8-unix))
-             (if windowed
-                 ;; The window is bounded before the insert: the freeze
-                 ;; of the interactive session was the insert of the
-                 ;; whole file, not the lines the model asked for.  The
-                 ;; window keeps whole lines and drops the last partial
-                 ;; one, so a cut character never reaches the model.
-                 (insert-file-contents canonical nil 0
-                                       yeah-files-read-max-bytes)
-               (insert-file-contents canonical)))
+           (yeah-untrusted--shield
+            (lambda ()
+              (let ((coding-system-for-read 'utf-8-unix))
+                (if windowed
+                    ;; The window is bounded before the insert: the freeze
+                    ;; of the interactive session was the insert of the
+                    ;; whole file, not the lines the model asked for.  The
+                    ;; window keeps whole lines and drops the last partial
+                    ;; one, so a cut character never reaches the model.
+                    (insert-file-contents canonical nil 0
+                                          yeah-files-read-max-bytes)
+                  (insert-file-contents canonical)))))
            ;; A file that holds a NUL byte is not text, and a text tool
            ;; owes the model a refusal, not the bytes themselves: the
            ;; live session of 2026-12-10 (session-2-4ac805) read a
@@ -355,8 +358,10 @@ Skip large, unreadable, and likely binary files."
                (<= (or (nth 7 attributes) 0) yeah-files--grep-max-file-size)
                (file-readable-p file))
       (with-temp-buffer
-        (let ((coding-system-for-read 'utf-8-unix))
-          (insert-file-contents file))
+        (yeah-untrusted--shield
+         (lambda ()
+           (let ((coding-system-for-read 'utf-8-unix))
+             (insert-file-contents file))))
         (unless (yeah-files--binary-buffer-p)
           (goto-char (point-min))
           (let ((previous-position -1)

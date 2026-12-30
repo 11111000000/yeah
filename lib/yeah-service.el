@@ -33,6 +33,22 @@
   "A service Emacs running the Yeah harness."
   :group 'yeah)
 
+(defun yeah-service--hygiene-eval ()
+  "Return the Elisp form a service child evaluates at start.
+The child is a fresh Emacs: it loads the init of the person, and a
+package such as openwith installs a file name handler that opens files
+in external programs.  The service answers the tools of the kernel; it
+strips such a handler and turns the mode off before it serves."
+  "(when (fboundp 'openwith-file-handler)
+    (setq file-name-handler-alist
+          (cl-delete-if
+           (lambda (entry)
+             (eq (cdr entry) 'openwith-file-handler))
+           file-name-handler-alist)))
+  (when (and (fboundp 'openwith-mode)
+             (boundp 'openwith-mode))
+    (openwith-mode -1))")
+
 (defcustom yeah-service-emacs
   (or (executable-find "emacs")
       (and (file-executable-p (expand-file-name "~/.nix-profile/bin/emacs"))
@@ -296,7 +312,8 @@ hold its socket and wait for a client that never comes."
                       (list "-L" (yeah-service--lib-directory)
                             "-l" "yeah-acp"
                             "--eval"
-                            (format "(progn %s %s %s %s)"
+                            (format "(progn %s %s %s %s %s)"
+                                    (yeah-service--hygiene-eval)
                                     (or extra-eval "")
                                     (if data-home
                                         (format "(setq yeah-data-home %S)" data-home)
