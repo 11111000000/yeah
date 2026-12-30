@@ -11845,7 +11845,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -11898,7 +11898,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -13021,10 +13021,8 @@
       "id": "the-gptel-provider-builds-the-kind-it-names",
       "text": "the gptel provider builds the backend of the kind its account names, carries the host, endpoint, key and models of the spec, classifies a provider failure into the structured classes the turn consumes, and refuses a kind it does not build",
       "scope": [
-        "lib/yeah-gptel.el",
-        "lib/yeah-gptel-providers.el",
-        "lib/yeah-turn.el",
-        "tests/unit/test-yeah-gptel-providers.el",
+        "lib/yeah-gptel.el", "lib/yeah-gptel-providers.el",
+        "lib/yeah-turn.el", "tests/unit/test-yeah-gptel-providers.el",
         "tests/unit/test-yeah-gptel.el",
         "tests/unit/test-yeah-turn-quota-exhausted.el"
       ],
@@ -13693,7 +13691,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -13721,7 +13719,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -13885,7 +13883,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -13911,7 +13909,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -13937,7 +13935,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -13963,7 +13961,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -13989,7 +13987,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -14113,14 +14111,13 @@
       "id": "default-emacs-carries-xwidgets",
       "text": "the default Nix development Emacs is built with xwidgets and a real GUI WebKit page changes its title through xwidget-webkit-execute-script under Xvfb",
       "scope": [
-        "flake.nix",
-        "flake.lock",
+        "flake.nix", "flake.lock",
         "tests/checks/check-default-emacs-carries-xwidgets.sh"
       ],
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -14146,7 +14143,7 @@
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -14166,15 +14163,13 @@
       "id": "sample-extension-v1-registers-a-tool",
       "text": "the contract-v1 example activates through public contracts, declares a read tool's kind and risk, returns its result through yeah-tools-call, and leaves no registry entry after uninstall",
       "scope": [
-        "examples/extension-v1/example-tool.el",
-        "lib/yeah-extension.el",
-        "lib/yeah-tools.el",
-        "tests/checks/check-extension-contract-v1.el"
+        "examples/extension-v1/example-tool.el", "lib/yeah-extension.el",
+        "lib/yeah-tools.el", "tests/checks/check-extension-contract-v1.el"
       ],
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
       "risk": "medium",
-      "status": "active",
+      "status": "dormant",
       "archived": false,
       "risks": [],
       "requirements": [
@@ -14220,8 +14215,7 @@
       "id": "the-android-socket-directory-lives-under-files",
       "text": "on the port of Android yeah-life-directory (and so yeah-service--socket-directory) puts the service and life sockets under the app's files directory -- HOME/.local/share/yeah/run -- never under TMPDIR, the cache Android may clear between launches, so the next owner finds and sweeps the socket of a dead owner and a child is not left serving a socket nobody names",
       "scope": [
-        "lib/yeah-life.el",
-        "lib/yeah-service.el",
+        "lib/yeah-life.el", "lib/yeah-service.el",
         "tests/checks/check-the-android-socket-directory-lives-under-files.el"
       ],
       "source": null,
@@ -14247,8 +14241,7 @@
       "id": "prompts-strip-text-properties",
       "text": "yeah-compose-prompt, yeah-input--normalize and yeah-input--serialize strip Emacs text properties from prompt payloads before sending, id hashing, and queue serialization, so org-mode text with syntax-table char-tables and link keymaps -- including strings nested in :frozen -- is stored and sent as compact plain text",
       "scope": [
-        "lib/yeah-compose.el",
-        "lib/yeah-input.el",
+        "lib/yeah-compose.el", "lib/yeah-input.el",
         "tests/checks/check-prompts-strip-text-properties.el"
       ],
       "source": null,

@@ -1,0 +1,21 @@
+{
+  "id": "i313",
+  "allocated_by": "wave-next",
+  "title": "lifecycle pruning: twelve episodic claims leave the ordinary map",
+  "intent": "The active set stood at 103 against a budget of 100 (2 of the excess pre-date this wave). Twelve active claims protect episodic, environment-coupled or tooling surfaces that no per-merge change can silently break: the xwidgets environment probe (the slowest claim of the changed gate, 82.7 s), the i18n mechanism trio whose per-merge protection remains in the-kernel-catalog-covers-the-kernel-call-sites, the experimental extension-contract-v1 pair (never bound by a run), the bench/exporter quartet of the ritual tooling, the operator stand, and the postmortem collector. All twelve move to dormant by mathc dormant with the owner's decision recorded: they leave the ordinary map and the changed gate, and stay in the weekly full run.",
+  "touches": [
+    "spec.json",
+    "waves/wave-i313.json"
+  ],
+  "checks": [
+    "./scripts/dev parens",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev map"
+  ],
+  "claims": [],
+  "commitment": "The active set shrinks from 103 to 91 against the budget of 100; every dormant claim keeps its verifier, control and weekly-run execution. Nothing in lib/, tests/ or scripts/ changes.",
+  "objection": "The first objection: dormant claims leave the changed gate, so a break of bench/ or yeah-extension would not redden a merge. The answer: those surfaces are ritual tooling and an unbound experiment; the weekly full run still executes them, and the standing kernel contracts stay active. The second objection: freezing instead of raising claim_budget 100 loses headroom. The answer: the freeze restores a margin of nine slots and keeps the pressure the budget exists to create.",
+  "refuted_by": "The map after the freeze counts 91 active claims (below the budget); mathc map no longer names the budget overrun.",
+  "note": "2026-12-30 (UTC): wave i313 allocated by scripts/dev wave-next (313). Twelve mathc dormant commands recorded with --by p.b.kosov@yandex.ru per the owner's decision in this session. spec.json changed through mathc only (no hand editing). The verdict of the tree before the freeze was 3 (budget overrun); the freeze removes that cause.",
+  "made_by": "yeah"
+}
