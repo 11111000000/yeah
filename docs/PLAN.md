@@ -611,6 +611,24 @@ What is genuinely open today, each with its evidence:
     automation remains outside the public catalog and outside the
     assumed product; Android WebView is a separate yeah-mobile question.
 
+30. **The long task does not reliably reach a terminal state.**  The live
+    session of 2026-12-30 (“Stop images opening in external program”,
+    `session-2-f9a4a8`) took 14 turns, 7 handoffs, 3 finishes, 2 service
+    kills and 1 `unfinished`; a duplicate session
+    (`session-2-c55bf7`) ran in parallel on the same worktree.  The code
+    confirms the eight findings of the reliability reading: handoff is
+    validated twice and differently (`yeah-handoff-tool` compacts the
+    state, `yeah-turn--settle-handoff` writes the raw arguments, and
+    `yeah-events--check-handoff` fails on the over-limit field); there is
+    no task lease; a service stop kills a live turn after 2 s; the 32k
+    output budget is spent before the first edit on a research-heavy
+    task; tool errors are opaque; quota exhaustion is retried in a loop;
+    the answer can live in reasoning while the UI waits for a message;
+    and no gate measures the whole road.  The plan, the eight workstreams
+    and the parallel subagent/discriminator protocol are
+    `docs/AGENT-RELIABILITY-PLAN.md`.  Open: all eight findings; the
+    technical `openwith` fix itself is already merged (`59e53db`).
+
 ### 17.2 The decisions of the owner
 
 None of these may be decided by an agent.  Each of them is recorded with
@@ -797,6 +815,13 @@ and a check that cannot fail is a comment:
    target of this list is superseded. The debug-ladder waves i278–i280
    ride v0.71; the remaining T4 items and the keyboard roadmap stay with
    the owner. See `docs/archive/DEBUG-LOOP-DESIGN-2026-12-29.md` §10.)
+
+**T5 - the reliability road of the long task.**  The plan is
+`docs/AGENT-RELIABILITY-PLAN.md`.  The order is B (lease and lifecycle)
+→ A (handoff, budget, quota, delivery) → C (tool contracts and the
+reliability gate), with a read-only discriminator reviewing every branch
+before the root merges it.  The first wave is allocated at implementation
+start with `./scripts/dev wave-next`; the number is never picked by hand.
 
 After that road, if the owner says nothing, the waves go in this
 order:
