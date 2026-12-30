@@ -26,6 +26,7 @@
 
 (require 'cl-lib)
 (require 'yeah-session)
+(require 'yeah-handoff)
 
 (defconst yeah-events--envelope-required
   '(:schema_version :session_id :timestamp)
@@ -139,6 +140,8 @@
      :required (:payload :reason))
     (:type "raw-thought"
      :required (:answer-in-thinking))
+    (:type "budget-checkpoint"
+     :required (:path :fraction :output :budget))
     (:type "finish"
      :required (:summary)
      :optional (:assisted :from-thinking :from-summary))
@@ -210,13 +213,13 @@ excluding `:id' and `:type', for readers that validate complete records."
                               type missing unknown)))))))
 
 (defconst yeah-events--handoff-limits
-  '((:summary . 2048)
-    (:next_step . 1024)
-    (:state . 4096)
-    (:remaining_risk . 512))
+  yeah-handoff--limits
   "The length limits of the handoff fields, field by field.
-A handoff that truncates itself silently hands the next run a lie, so
-an over-limit field is an error on the write, never a cut (wave i119).")
+The table is the one `yeah-handoff' owns: a second copy of the numbers
+is a second contract, and the live session of 2026-12-30 died between
+two copies that disagreed about the normalized field.  A handoff that
+truncates itself silently hands the next run a lie, so an over-limit
+field is an error on the write, never a cut (wave i119).")
 
 (defun yeah-events--check-handoff (fields)
   "Validate the shape and the limits of the handoff FIELDS.
