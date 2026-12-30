@@ -11388,7 +11388,7 @@
       "id": "an-oversized-handoff-state-points-at-a-file-the-kernel-wrote",
       "text": "An oversized state of a handoff is saved by the kernel itself, and the refusal names the file it wrote: the model passes the path with a two-line summary instead of the content, and the next micro-run reads a file that exists -- the kernel wrote it, where a file the model promised may never appear.",
       "scope": [
-        "lib/yeah-builtins.el", "lib/yeah-turn.el",
+        "lib/yeah-handoff.el", "lib/yeah-turn.el",
         "tests/unit/test-yeah-turn-handoff.el"
       ],
       "source": null,
@@ -11405,7 +11405,7 @@
       ],
       "falsifier": "the refusal names a path no file answers, or the file holds a text the model did not try to hand off",
       "register": "fact",
-      "control": "sed -i 's/(write-region (point-min) (point-max) path nil .no-message)/(ignore)/' lib/yeah-builtins.el",
+      "control": "sed -i 's/(write-region (point-min) (point-max) path nil .no-message)/(ignore)/' lib/yeah-handoff.el",
       "catches": null,
       "control_twin": null,
       "waiver": null
@@ -11414,7 +11414,7 @@
       "id": "an-identical-handoff-retry-is-refused-with-the-road",
       "text": "A handoff call that repeats the previous failed handoff of its run byte for byte is refused with the road named -- the same arguments cannot settle twice -- and the refusal carries the pointer of the kernel dump when the field it repeats is oversized.",
       "scope": [
-        "lib/yeah-builtins.el", "lib/yeah-turn.el",
+        "lib/yeah-handoff.el", "lib/yeah-turn.el",
         "tests/unit/test-yeah-turn-handoff.el"
       ],
       "source": null,
@@ -11431,7 +11431,7 @@
       ],
       "falsifier": "a call that repeats a failed call byte for byte hears the ordinary size error again, or a changed call hears the byte-for-byte word",
       "register": "fact",
-      "control": "sed -i 's/yeah-turn--handoff-last-args-dyn))/nil))/' lib/yeah-builtins.el",
+      "control": "sed -i 's/yeah-turn--handoff-last-args-dyn/nil/' lib/yeah-handoff.el",
       "catches": null,
       "control_twin": null,
       "waiver": null
@@ -11518,7 +11518,7 @@
       "id": "an-oversized-handoff-state-is-compacted-into-a-pointer",
       "text": "An oversized state of a handoff is compacted by the kernel before the refusal: the full state goes into a file the kernel wrote, the field the next micro-run reads becomes the pointer to it, and the handoff settles -- the owner decided on 2026-12-17 that the run must not spend its nudges on a field no trimming fits.",
       "scope": [
-        "lib/yeah-builtins.el", "tests/unit/test-yeah-turn-handoff.el"
+        "lib/yeah-handoff.el", "tests/unit/test-yeah-turn-handoff.el"
       ],
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
@@ -11534,7 +11534,7 @@
       ],
       "falsifier": "an oversized state refuses instead of compacting into a pointer, or the pointer names a file the kernel did not write",
       "register": "fact",
-      "control": "sed -i 's/(car (yeah-handoff--compact-state state))/(state)/' lib/yeah-builtins.el",
+      "control": "sed -i 's/(car (yeah-handoff--compact-state state))/(state)/' lib/yeah-handoff.el",
       "catches": null,
       "control_twin": null,
       "waiver": null
@@ -12587,7 +12587,7 @@
       "id": "the-handoff-settles-when-the-budget-is-spent",
       "text": "a handoff whose next step exceeds the limit settles at the spent budget -- the kernel compacts the field into its own file, names the files that were never written in the state, and the chain survives; without the spent budget the refusals stand",
       "scope": [
-        "lib/yeah-builtins.el", "lib/yeah-turn.el",
+        "lib/yeah-handoff.el", "lib/yeah-turn.el",
         "tests/checks/check-the-handoff-settles-when-the-budget-is-spent.el"
       ],
       "source": null,
@@ -12604,7 +12604,7 @@
       ],
       "falsifier": "a clientless -- a run at the spent budget loses its chain to a refused oversized next step, as the live session of 2026-12-19 04:57 UTC lost its wave (wave i179)",
       "register": "fact",
-      "control": "sed -i \"s/(symbol-value 'yeah-turn--output-budget-spent-dyn)/nil/\" lib/yeah-builtins.el",
+      "control": "sed -i \"s/(symbol-value 'yeah-turn--output-budget-spent-dyn)/nil/\" lib/yeah-handoff.el",
       "catches": null,
       "control_twin": null,
       "waiver": null
@@ -13822,7 +13822,7 @@
       ],
       "falsifier": "the scan reads files/tmp as /tmp again, flags an existing /tmp file, or refuses a handoff whose budget the kernel already named spent",
       "register": "fact",
-      "control": "sed -i 's|(unless (file-exists-p path)|(unless t|' lib/yeah-builtins.el",
+      "control": "sed -i 's|(unless (file-exists-p path)|(unless t|' lib/yeah-handoff.el",
       "catches": null,
       "control_twin": null,
       "waiver": null
