@@ -28,6 +28,8 @@
 (require 'yeah-proc)
 (require 'yeah-child)
 (require 'yeah-wire-socket)
+(require 'yeah-session)
+(defvar yeah-data-home nil)
 
 (defgroup yeah-service nil
   "A service Emacs running the Yeah harness."
@@ -61,12 +63,31 @@ strips such a handler and turns the mode off before it serves."
 (defvar yeah-service--processes (make-hash-table :test 'equal)
   "Map a service name to its process.")
 
-(defcustom yeah-service-stop-timeout 2.0
+(defcustom yeah-service-stop-timeout 15.0
   "Seconds a stop waits for the service Emacs to end by itself.
 The stop closes the life of the owner first, and a service that watches
 that life ends on its own; the stop only signals a service that ignored
-the end of its life."
+the end of its life.  The grace is fifteen seconds, not two: the
+`kill-emacs-hook' of the service writes the aborted turn-ends and the
+service-exit records, and the live session of 2026-12-30 lost those
+records to a SIGKILL that arrived before the hook finished."
   :type 'number
+  :group 'yeah-service)
+
+(defcustom yeah-service-stop-drain-timeout 30.0
+  "Seconds a stop waits for a live turn to reach a terminal record.
+A stop that finds a live turn in the journals of the data home waits
+this long for it to settle; a turn that does not settle is named and
+the stop refuses to kill it.  `yeah-service-stop-force' overrides the
+refusal for the one who knows the turn is lost."
+  :type 'number
+  :group 'yeah-service)
+
+(defcustom yeah-service-stop-force nil
+  "When non-nil, a stop kills the service even if a live turn would die.
+The default is nil: a live turn is the work of a person, and the stop
+refuses to kill it.  Bind this only when the turn is known to be lost."
+  :type 'boolean
   :group 'yeah-service)
 
 (defun yeah-service--emacs-program ()
@@ -349,6 +370,54 @@ Waits up to TIMEOUT seconds (default 10) for the socket to appear."
   "Return the socket path of the service NAME."
   (yeah-service--socket-path name))
 
+(defun yeah-service--data-home ()
+  "Return the data home whose journals the stop reads for live turns.
+The service child is started with the data home in its environment; the
+stopper of the same Emacs knows the variable, and a stopper that does not
+uses the default of the product."
+  (or (and (boundp 'yeah-data-home) yeah-data-home
+           (file-name-as-directory yeah-data-home))
+      (expand-file-name
+       "yeah/"
+       (or (getenv "XDG_DATA_HOME")
+           (expand-file-name ".local/share/" (getenv "HOME"))))))
+
+(defun yeah-service--live-turns ()
+  "Return the live turns of the data home, as \"session:turn\" strings.
+A live turn is the last unclosed turn of a journal that changed in the
+last two minutes -- the same reading `scripts/service-stop' performs.
+The stop waits for these turns to settle before it signals the service."
+  (let* ((root (yeah-service--data-home))
+         (files (ignore-errors
+                 (file-expand-wildcards
+                  (expand-file-name "projects/*/sessions/*.jsonl" root))))
+         (live nil))
+    (dolist (file files)
+      (condition-case nil
+          (let* ((mtime (file-attribute-modification-time
+                         (file-attributes file)))
+                 (age (- (float-time) (float-time mtime))))
+            (when (and mtime (< age 120))
+              (let ((turn (with-temp-buffer
+                            (insert-file-contents file)
+                            (yeah-session--last-unclosed-turn
+                             (split-string (buffer-string) "\n" t)))))
+                (when (and turn (not (string-empty-p turn)))
+                  (push (format "%s:%s" (file-name-nondirectory file)
+                                turn)
+                        live)))))
+        (error nil)))
+    (nreverse live)))
+
+(defun yeah-service--wait-for-idle (timeout)
+  "Wait up to TIMEOUT seconds for the live turns of the data home to settle.
+Return the live turns that remain; nil means the service is idle."
+  (let ((deadline (+ (float-time) (or timeout 0))))
+    (while (and (< (float-time) deadline)
+                (yeah-service--live-turns))
+      (accept-process-output nil 0.2))
+    (yeah-service--live-turns)))
+
 ;;;###autoload
 (defun yeah-service-stop (name)
   "Stop the service NAME and remove its socket, and answer t.
@@ -367,19 +436,42 @@ started service carries in its command line."
   (let* ((process (gethash name yeah-service--processes))
          (socket (yeah-service--socket-path name))
          (tracked (and process (process-id process)))
-         (pid (if (and tracked (yeah-proc-alive-p (yeah-proc-state tracked)))
-                  tracked
-                (yeah-service--pid-of-socket socket))))
+         (pid (cond
+               ;; A process this Emacs started is alive while Emacs
+               ;; holds it, whatever the proc filesystem of the phone
+               ;; lets the stopper read (Android hides /proc of other
+               ;; processes from the app).
+               ((and tracked (process-live-p process)) tracked)
+               ((and tracked
+                     (yeah-proc-alive-p (yeah-proc-state tracked)))
+                tracked)
+               (t (yeah-service--pid-of-socket socket)))))
     (when pid
+      ;; A live turn is the work of a person: the stop waits for it to
+      ;; reach a terminal record before it signals the service, and a
+      ;; turn that does not settle is named instead of killed.  The
+      ;; live session of 2026-12-30 lost a finished turn to a stop that
+      ;; killed the service while a client was connected.
+      (unless yeah-service-stop-force
+        (let ((live (yeah-service--wait-for-idle
+                     yeah-service-stop-drain-timeout)))
+          (when live
+            (signal 'user-error
+                    (list (format "yeah-service-stop: a live turn would die with the service: %s; settle it first or bind yeah-service-stop-force"
+                                  (mapconcat #'identity live "; ")))))))
       (yeah-life-socket-close
        (yeah-life-socket-path (yeah-service--socket-directory)
                               (format "service-%s" name)))
       (ignore-errors (signal-process pid 15))
       (let ((deadline (+ (float-time) yeah-service-stop-timeout)))
-        (while (and (yeah-proc-alive-p (yeah-proc-state pid))
+        (while (and (if (and process (process-live-p process))
+                        t
+                      (yeah-proc-alive-p (yeah-proc-state pid)))
                     (< (float-time) deadline))
           (accept-process-output nil 0.05))
-        (when (yeah-proc-alive-p (yeah-proc-state pid))
+        (when (if (and process (process-live-p process))
+                  t
+                (yeah-proc-alive-p (yeah-proc-state pid)))
           (ignore-errors (signal-process pid 9)))))
     (when process
       (when (process-live-p process)
