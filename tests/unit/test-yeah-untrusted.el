@@ -92,5 +92,89 @@ even when the Emacs of the person obeys those variables."
             (delete-directory directory t))))
     (yeah-tools-reset-for-test)))
 
+(defvar yeah-untrusted-test--handler-fired nil
+  "Non-nil when the foreign stub handler ran on an operation.")
+
+(defun yeah-untrusted-test--stub-handler (operation &rest args)
+  "A foreign handler in the style of openwith: it fires on a read.
+An operation it does not handle is declined the way a real handler
+declines: the operation runs again with this handler inhibited."
+  (if (eq operation 'insert-file-contents)
+      (progn
+        (setq yeah-untrusted-test--handler-fired t)
+        (error "Opened file in external program"))
+    (let ((inhibit-file-name-operation operation)
+          (inhibit-file-name-handlers
+           (list #'yeah-untrusted-test--stub-handler)))
+      (apply operation args))))
+
+(defun yeah-untrusted-test--plant-handler (path)
+  "Put the stub handler into `file-name-handler-alist' for PATH.
+Return the old alist: the caller restores it."
+  (setq yeah-untrusted-test--handler-fired nil)
+  (let ((old file-name-handler-alist))
+    (setq file-name-handler-alist
+          (cons (cons (concat (regexp-quote path) "\\'")
+                      #'yeah-untrusted-test--stub-handler)
+                file-name-handler-alist))
+    old))
+
+(defun yeah-untrusted-test--read-clean (directory)
+  "Write a plain text file into DIRECTORY and return its path."
+  (let ((path (expand-file-name "plain.txt" directory)))
+    (with-temp-file path (insert "plain text\n"))
+    path))
+
+(defun yeah-untrusted-test--cleanup (path)
+  "Kill the buffer of PATH and remove it."
+  (let ((buffer (get-file-buffer path)))
+    (when (buffer-live-p buffer) (kill-buffer buffer)))
+  (delete-file path))
+
+(defun yeah-untrusted-test--stub-case (read-form)
+  "Run READ-FORM against a file guarded by the stub handler.
+The alist is restored; the flag says whether the handler fired."
+  (let* ((directory (file-name-as-directory
+                     (make-temp-file "yeah-untrusted-shield-" t)))
+         (path (yeah-untrusted-test--read-clean directory)))
+    (unwind-protect
+        (let ((old (yeah-untrusted-test--plant-handler path)))
+          (unwind-protect
+              (funcall read-form path)
+            (setq file-name-handler-alist old)
+            (yeah-untrusted-test--cleanup path)
+            (delete-directory directory t))))))
+
+(ert-deftest yeah-untrusted-a-read-ignores-foreign-file-handlers ()
+  "A read through the tool path runs no foreign file name handler.
+The same stub fires without the shield: the control bites."
+  (yeah-tools-reset-for-test)
+  (unwind-protect
+      (progn
+        (yeah-tools-unregister "read")
+        (yeah-tools-register (car (yeah-files-tools)))
+        ;; The kernel read: the handler must not fire.
+        (let ((outcome (yeah-untrusted-test--stub-case
+                        (lambda (path)
+                          (let ((result (yeah-tools-call
+                                         "read" (list path))))
+                            (should (yeah-result-success-p result))
+                            (should-not yeah-untrusted-test--handler-fired)
+                            (should (string-match-p
+                                     "plain text"
+                                     (plist-get result :content))))))))
+          (should outcome))
+        ;; The control: without the shield the stub fires.
+        (let ((outcome (yeah-untrusted-test--stub-case
+                        (lambda (path)
+                          (should-error
+                           (with-temp-buffer
+                             (insert-file-contents path))
+                           :type 'error)
+                          t))))
+          (should outcome)
+          (should yeah-untrusted-test--handler-fired)))
+    (yeah-tools-reset-for-test)))
+
 (provide 'test-yeah-untrusted)
 ;;; test-yeah-untrusted.el ends here
