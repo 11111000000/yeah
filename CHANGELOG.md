@@ -4,6 +4,27 @@ All notable changes to Yeah are documented here, one section per
 release, newest first.  Dates are ISO, in UTC.  One bullet per
 user-visible change.
 
+## v0.23.0 — 2026-12-30
+
+Waves i311–i312: the kernel reads stop obeying foreign file name
+handlers, and the prompts shed their text properties.
+
+- a foreign package's file-name handler no longer runs inside the
+  kernel's own read path: the read tool, grep and
+  `yeah-untrusted-open-file` bind `inhibit-file-name-handlers` around
+  every `insert-file-contents`, so a read the model asks for never
+  launches the person's external viewer — openwith had put its handler
+  into `file-name-handler-alist` and the read tool opened the file in
+  it (i311); the service child strips an openwith entry at start as
+  well
+- prompts shed their text properties at three independently checked
+  layers: the composer returns `buffer-substring-no-properties` and
+  sets `yank-excluded-properties` to t, the queue boundary strips every
+  string of an entry — prompt and frozen alike — before id hashing, and
+  the serializer walks the queue before `prin1-to-string`; an
+  org-formatted prompt that carried syntax-table char-tables no longer
+  inflates a 432-byte message past the 262144-byte queue limit (i312)
+
 ## v0.22.0 — 2026-12-29
 
 Waves i305–i309: xwidgets in the default Emacs, the public extension
