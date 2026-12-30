@@ -64,11 +64,17 @@
 
           (list (list :name "finish"
                       :description
-                      "End the run. Call this when the task is done and its work is verified: the run stops with your summary. The summary is a report of the run for the journal -- the person reads only the text of your message, so the answer itself must be written as your message text, never as the summary. A request that needs no work -- a greeting, a question you answer without tools -- ends on your message text: write the answer as your message and call `finish' beside it with a short report. A task that named work is not done until the work is verified."
-                      :input (list (list :name "summary" :type 'string))
+                      "End the run. Call this when the task is done and its work is verified: the run stops. SUMMARY is a report of the run for the journal; ANSWER, when you pass it, is the text the person reads. The person reads the text of your message first: write the answer as your message and call `finish' beside it with a short report. Pass ANSWER too when the finish call is the only channel left -- a run that ends without a message and without an answer is refused. A request that needs no work -- a greeting, a question you answer without tools -- ends on your message text: write the answer as your message and call `finish' beside it with a short report. A task that named work is not done until the work is verified."
+                      :input (list (list :name "summary" :type 'string)
+                                   (list :name "answer" :type 'string
+                                         :optional t))
                       :kind "other"
                       :risk "read"
-                      :handler (lambda (summary) summary)
+                      :handler (lambda (summary &optional answer)
+                                 (yeah-result-ok
+                                  summary
+                                  (list :answer (and (stringp answer) answer)
+                                        :summary summary)))
                       :concurrency 'exclusive)
                  (list :name "handoff"
                        :description

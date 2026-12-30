@@ -56,7 +56,8 @@
      :optional (:model))
     (:type "assistant-message"
      :required (:payload)
-     :optional (:from-thinking :progress :from-summary :short))
+     :optional (:from-thinking :progress :from-summary :short
+                :from-finish))
     (:type "stray-text"
      :required (:payload)
      :optional (:road))
@@ -144,7 +145,7 @@
      :required (:path :fraction :output :budget))
     (:type "finish"
      :required (:summary)
-     :optional (:assisted :from-thinking :from-summary))
+     :optional (:assisted :from-thinking :from-summary :answer))
     (:type "session-mode"
      :required (:mode))
     (:type "session-model"

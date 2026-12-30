@@ -338,6 +338,20 @@ run twice."
   ;; accounts configured; the owner decided on 2026-12-16 that the
   ;; walk does not stop after one hop.
   (models-tried nil)
+  ;; BACKENDS-TRIED holds the backend keys this run already asked, as
+  ;; `yeah-model-backend-key' names them.  The live session of
+  ;; 2026-12-30 (session-4-6072d6) fell nine times in a row between
+  ;; four accounts because the walk compared a candidate with the one
+  ;; model that had just failed, not with every backend the run had
+  ;; already asked: zai/glm-5.3-flash and zai/glm-5.3 are two names of
+  ;; one account, and the walk asked that account twice.  A backend is
+  ;; asked once per run.
+  (backends-tried nil)
+  ;; BACKENDS-EXHAUSTED holds the backends whose quota the provider
+  ;; named as spent.  A spent account is a circuit breaker, not a retry:
+  ;; no ask returns the quota, and the run does not walk back into the
+  ;; same account while another account still holds quota.
+  (backends-exhausted nil)
   (model-fsm nil)
   (input nil)
   (deadline-timer nil)
@@ -870,6 +884,8 @@ not asked yet."
                    (yeah-turn-request-model turn)
                    (yeah-model-default)))
          (tried (yeah-turn-models-tried turn))
+         (backends (yeah-turn-backends-tried turn))
+         (exhausted (yeah-turn-backends-exhausted turn))
          (override (yeah-turn-model-override turn)))
     (cl-find-if
      (lambda (candidate)
@@ -877,10 +893,14 @@ not asked yet."
             (not (member candidate tried))
             (not (equal candidate from))
             (not (equal candidate override))
-            ;; The walk visits backends, not names: two names of one
-            ;; account are one backend, and an account and the backend
-            ;; of the service are two.
-            (yeah-model-other-backend-p candidate from)))
+             ;; The walk visits backends, not names: two names of one
+             ;; account are one backend, and an account and the backend
+             ;; of the service are two.  A backend the run already asked
+             ;; is not a fallback, whatever name of it is still untried.
+             (let ((key (yeah-model-backend-key candidate)))
+               (and (not (member key backends))
+                    (not (member key exhausted))
+                    (yeah-model-other-backend-p candidate from)))))
      (yeah-model-names))))
 
 (defun yeah-turn--fall-back (turn reason transport answerer &optional info)
@@ -895,31 +915,48 @@ backend that failed is spent; the run writes what it did into the journal,
   (let* ((from (or (yeah-turn-model-override turn)
                    (yeah-turn-request-model turn)
                    (yeah-model-default)))
-         ;; The model that failed joins the tried set before the next
-         ;; candidate is picked: the walk visits every backend once.
-         (to (progn
+         (from-backend (yeah-model-backend-key from))
+        ;; The model that failed joins the tried set before the next
+        ;; candidate is picked: the walk visits every backend once.
+        (to (progn
               (cl-pushnew from (yeah-turn-models-tried turn) :test #'equal)
+              (cl-pushnew from-backend (yeah-turn-backends-tried turn)
+                          :test #'equal)
+              ;; A spent quota closes the circuit of that backend for the
+              ;; rest of the run: the live session of 2026-12-30 asked
+              ;; the same spent account three times under three names.
+              (when (yeah-turn--quota-failure-p info)
+                (cl-pushnew from-backend
+                            (yeah-turn-backends-exhausted turn)
+                            :test #'equal))
               (yeah-turn--fallback-model turn))))
-    (setf (yeah-turn-model-override turn) to
-          (yeah-turn-retries turn) 0)
-    (when-let* ((partial (yeah-turn--partial-answer-info info)))
-      (yeah-turn--write turn "partial-answer"
-                        (yeah-turn--context
-                         turn nil (yeah-turn-turn-event-id turn))
-                        :payload (plist-get partial :text)
-                        :chars (plist-get partial :chars)
-                        :bytes (plist-get partial :bytes)))
-    (let ((failure (and (listp info) (plist-get info :yeah-failure))))
-      (apply #'yeah-turn--write
-             turn "model-fallback"
-             (yeah-turn--context turn)
-             (append
-              (list :from from :to to
-                    :reason (yeah-turn--reason-text reason))
-              (and failure
-                   (list :failure (yeah-turn--failure-name failure))))))
-    (yeah-turn--ask-after turn (car (last yeah-turn-retry-delays))
-                          transport answerer)))
+    (if (not to)
+        ;; No backend is left to ask: the run stops with the provider's
+        ;; own words, and the circuit breaker says why the walk is closed.
+        (progn
+          (yeah-turn--fail turn (format "%s" reason)
+                           (yeah-turn--failure-class info))
+          nil)
+      (setf (yeah-turn-model-override turn) to
+            (yeah-turn-retries turn) 0)
+      (when-let* ((partial (yeah-turn--partial-answer-info info)))
+        (yeah-turn--write turn "partial-answer"
+                          (yeah-turn--context
+                           turn nil (yeah-turn-turn-event-id turn))
+                          :payload (plist-get partial :text)
+                          :chars (plist-get partial :chars)
+                          :bytes (plist-get partial :bytes)))
+      (let ((failure (and (listp info) (plist-get info :yeah-failure))))
+        (apply #'yeah-turn--write
+               turn "model-fallback"
+               (yeah-turn--context turn)
+               (append
+                (list :from from :to to
+                      :reason (yeah-turn--reason-text reason))
+                (and failure
+                     (list :failure (yeah-turn--failure-name failure))))))
+      (yeah-turn--ask-after turn (car (last yeah-turn-retry-delays))
+                            transport answerer))))
 
 ;;;; The state of the turn and its journal
 
@@ -2885,6 +2922,22 @@ first element of its arguments; a batch without `finish' answers nil."
             (setq summary (car args))))))
     summary))
 
+(defun yeah-turn--finish-answer-of-batch (calls)
+  "Return the answer string the batch hands to `finish', or nil.
+CALLS is the batch: a call of `finish' may carry its answer as the
+second element of its arguments, beside the report of the summary.
+The answer is the text the person reads; the summary is the report of
+the run.  A batch without `finish', or a finish without an answer,
+answers nil."
+  (cl-loop
+   for call in calls
+   when (equal "finish" (yeah-turn--tool-name (nth 0 call)))
+   thereis (let ((args (nth 1 call)))
+             (and (consp args) (consp (cdr args))
+                  (stringp (nth 1 args))
+                  (not (string-empty-p (nth 1 args)))
+                  (nth 1 args)))))
+
 (defun yeah-turn--maybe-promote-summary (turn calls)
   "Deliver the substantial summary of a batch as the message of TURN.
 CALLS is the batch.  A finish whose summary holds at least
@@ -3060,6 +3113,7 @@ lost either."
                                  nil))
        ((and (yeah-turn--batch-carries-finish-p new)
              (not (yeah-turn--delivered-text-p turn))
+             (not (yeah-turn--finish-answer-of-batch new))
              (not (yeah-turn--repeated-short-answer-p turn))
              (not (yeah-turn--provider-shape-known-p turn))
              (not (and (yeah-turn-delivery-nudged turn)
@@ -3497,6 +3551,14 @@ tool.")
 handler can refuse a call that repeats a failed call byte for byte.
 The value is bound, never set, by the handler.")
 
+(defvar yeah-turn--quota-circuit-open-dyn nil
+  "Dynamic copy of the quota circuit of the run at dispatch.
+`yeah-turn--dispatch-batch' binds it from the turn, so a tool that
+would start a child agent can refuse while every backend the run knows
+has spent its quota: a child spawned into an open circuit spends the
+same empty account and returns the same refusal.  The value is bound,
+never set, by the tool.")
+
 (defun yeah-turn--handoff-slot (prepared)
   "Return the handoff slot of the batch PREPARED, or nil."
   (cl-find-if (lambda (slot)
@@ -3692,14 +3754,33 @@ the results of every batch together."
                           prepared))
              (finish-call-id
               (and finish-slot (plist-get finish-slot :tool-call-id)))
+             (answer
+              (and (yeah-result-p finish)
+                   (let ((metadata (plist-get finish :metadata)))
+                     (and (listp metadata)
+                          (stringp (plist-get metadata :answer))
+                          (not (string-empty-p (plist-get metadata :answer)))
+                          (plist-get metadata :answer)))))
              (from-thinking
               (and (or (yeah-turn-delivery-nudged turn)
                        (yeah-turn--provider-shape-known-p turn))
+                   (not answer)
                    (not (yeah-turn--delivered-text-p turn))
                    (not (yeah-turn--repeated-short-answer-p turn))
                    (>= (length (yeah-turn--final-thinking
                                 turn finish-call-id))
                        (max 1 yeah-turn-delivery-thinking-min-chars)))))
+        ;; The finish call carried the answer itself: the person reads
+        ;; it as the message of the run, and the summary stays the
+        ;; report of the journal.  The delivery rides before the finish
+        ;; record, as every delivery does, and it rides once per run.
+        (when (and answer
+                   (not (yeah-turn--delivered-text-p turn)))
+          (yeah-turn--write turn "assistant-message"
+                            (yeah-turn--context
+                             turn nil (yeah-turn-turn-event-id turn))
+                            :payload answer
+                            :from-finish t))
         ;; The raw thought is not the answer, but a run whose message
         ;; channel stayed empty while its reasoning grew to an
         ;; answer-like volume is a run whose words ride the thinking
@@ -3739,6 +3820,7 @@ the results of every batch together."
                     (plist-get finish-slot :request-event-id))
                  (yeah-turn--context turn nil (yeah-turn-turn-event-id turn)))
                (append (list :summary (yeah-result-model-text finish))
+                       (when answer (list :answer answer))
                        (when from-thinking (list :from-thinking t))
                        (when (yeah-turn-summary-promoted turn)
                          (list :from-summary t))))
@@ -3792,7 +3874,9 @@ CALLS is that batch, and the turn continues when the tools have settled."
           (yeah-turn--output-budget-spent-dyn
            (yeah-turn--settlement-spent-p turn))
           (yeah-turn--handoff-last-args-dyn
-           (yeah-turn-handoff-last-args turn)))
+           (yeah-turn-handoff-last-args turn))
+          (yeah-turn--quota-circuit-open-dyn
+           (and (yeah-turn-backends-exhausted turn) t)))
        (yeah-todo-with-run (yeah-turn-session turn) (yeah-turn-id turn)
          (yeah-scheduler-run
           (mapcar (lambda (slot) (yeah-turn--call-spec turn slot)) runnable)
@@ -4296,10 +4380,7 @@ renders Thinking see the same bounded text."
          ;; another backend does not fall (2026-12-05) -- and without a
          ;; spare backend the run says why it stopped.
          ((yeah-turn--quota-failure-p info)
-          (if (yeah-turn--fallback-model turn)
-              (yeah-turn--fall-back turn reason transport answerer info)
-            (yeah-turn--fail turn (format "%s" reason)
-                             (yeah-turn--failure-class info))))
+          (yeah-turn--fall-back turn reason transport answerer info))
          ((and (yeah-turn--retryable-p info)
                (< (yeah-turn-retries turn) (yeah-turn-max-retries turn)))
           ;; The provider dropped the request, and it is asked again: the
