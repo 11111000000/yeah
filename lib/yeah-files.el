@@ -86,7 +86,7 @@ of paths, and the registry says how much of it may reach the model.")
         (string-match-p pattern "")
         pattern)
     (invalid-regexp
-     (user-error "Invalid regexp %S: %s"
+     (user-error "Invalid regexp %S: %s; pass literal true to search for the string as it is"
                  pattern (error-message-string err)))))
 
 (defun yeah-files--grep-literal-pipe-p (pattern)
@@ -415,17 +415,22 @@ file scope reads like the answer of a directory scope."
          nil
          truncated))))))
 
-(defun yeah-files--grep (pattern &optional directory limit)
+(defun yeah-files--grep (pattern &optional directory limit literal)
   "Search text files below DIRECTORY for Emacs regexp PATTERN.
 DIRECTORY may name a single file: the tool searches that file.  Return
-at most LIMIT path:line:text matches."
-  (let ((target (and (stringp directory)
+at most LIMIT path:line:text matches.  With LITERAL non-nil, PATTERN is
+searched as the string it is: a model that writes `a|b' for the shell
+finds the two characters instead of an empty alternation."
+  (unless (stringp pattern)
+    (user-error "Pattern must be a string, got %S" (type-of pattern)))
+  (let ((effective (if literal (regexp-quote pattern) pattern))
+        (target (and (stringp directory)
                      (not (file-directory-p
                            (directory-file-name (expand-file-name directory))))
                      (file-exists-p (expand-file-name directory)))))
     (if target
-        (yeah-files--grep-single-file pattern directory limit)
-      (yeah-files--grep-directory pattern directory limit))))
+        (yeah-files--grep-single-file effective directory limit)
+      (yeah-files--grep-directory effective directory limit))))
 
 (defun yeah-files--grep-directory (pattern &optional directory limit)
   "Search the text files below the DIRECTORY for PATTERN.
@@ -519,10 +524,11 @@ the bound says so, so the model knows what was not searched."
          :output-limit yeah-files--output-limit
          :handler #'yeah-files--glob)
    (list :name "grep"
-         :description "Search the text files below a directory -- or one named file -- for an Emacs regexp and return path:line:text matches; it returns the matches, not the whole file. To find where a symbol of the code is defined, use xref-definitions instead of grepping for defuns."
+         :description "Search the text files below a directory -- or one named file -- for an Emacs regexp and return path:line:text matches; it returns the matches, not the whole file. To find where a symbol of the code is defined, use xref-definitions instead of grepping for defuns. Pass literal true to search for the pattern as the plain string it is (a model that writes a|b for a shell means the two characters, not an alternation)."
          :input (list (list :name "pattern" :type 'string)
                       (list :name "directory" :type 'string :optional t)
-                      (list :name "limit" :type 'integer :optional t))
+                      (list :name "limit" :type 'integer :optional t)
+                      (list :name "literal" :type 'boolean :optional t))
          :kind "search"
          :risk "read"
          :handler #'yeah-files--grep)))

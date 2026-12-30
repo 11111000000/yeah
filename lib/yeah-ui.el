@@ -838,7 +838,9 @@ It also sets STATE."
       ("finish"
        (yeah-ui--simple-event projection record index :finish
                               (list :summary (plist-get record :summary)
-                                    :text (plist-get record :summary))
+                                    :answer (plist-get record :answer)
+                                    :text (or (plist-get record :answer)
+                                              (plist-get record :summary)))
                               'completed)
        (yeah-ui--abandon-approvals projection record
                                    "the run finished without answering the question"))

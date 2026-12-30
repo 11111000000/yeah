@@ -175,3 +175,14 @@ its own: a grant of the living evaluation does not open the child."
 
 (provide 'test-yeah-eval-child)
 ;;; test-yeah-eval-child.el ends here
+
+(defvar yeah-eval-child--probe-marker nil)
+(ert-deftest yeah-eval-child-probe-cannot-mutate-the-parent ()
+  "A probe that sets a global in the child leaves the parent untouched."
+  (yeah-eval-child-test--with-registry
+    (let ((yeah-eval-child--probe-marker 0))
+      (let* ((settled (yeah-eval-child-test--settle
+                       "(setq yeah-eval-child--probe-marker 42) yeah-eval-child--probe-marker"))
+             (result (nth 2 settled)))
+        (should (string-match-p "42" (plist-get result :content)))
+        (should (equal 0 yeah-eval-child--probe-marker))))))

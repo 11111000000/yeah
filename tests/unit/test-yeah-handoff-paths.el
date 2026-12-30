@@ -34,19 +34,21 @@ with the path named: the next micro-run must not read a lie."
   (let ((written (make-temp-file "yeah-handoff-probe-")))
     (unwind-protect
         (should (equal "The run handed its task to the next micro-run."
-                       (yeah-handoff-tool "did things"
-                                          (format "continue at %s" written)
-                                          "state without paths"
-                                          "risk")))
+                       (yeah-result-model-text
+                        (yeah-handoff-tool "did things"
+                                           (format "continue at %s" written)
+                                           "state without paths"
+                                           "risk"))))
       (ignore-errors (delete-file written)))))
 
 (ert-deftest yeah-handoff-system-paths-are-not-promises ()
   "A path of the system the continuation merely executes is not a
 promise of the run: the validation holds the scratch and home trees."
   (should (equal "The run handed its task to the next micro-run."
-                 (yeah-handoff-tool "did things"
-                                    "run /usr/bin/env to inspect"
-                                    "the tool lives at /usr/bin/env"
-                                    "risk"))))
+                 (yeah-result-model-text
+                  (yeah-handoff-tool "did things"
+                                     "run /usr/bin/env to inspect"
+                                     "the tool lives at /usr/bin/env"
+                                     "risk")))))
 
 ;;; test-yeah-handoff-paths.el ends here

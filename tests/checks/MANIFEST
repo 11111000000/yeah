@@ -260,3 +260,4 @@ tests/checks/check-wire-speaks-over-stdio.el
 tests/checks/check-worktree-seed-carries-evidence.sh
 tests/checks/check-yeah-opens-the-service.el
 tests/checks/lib
+tests/checks/check-agent-reliability-gate.el
