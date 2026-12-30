@@ -399,6 +399,10 @@ reported it."
           (user-error "Edit: path must be a nonempty string"))
         (unless (and (stringp old-str) (not (string= old-str "")))
           (user-error "Edit: old_str must be a nonempty string"))
+        (let ((parent (file-name-directory (expand-file-name path))))
+          (unless (file-directory-p parent)
+            (user-error "Edit: the parent directory %s does not exist; create it before editing %s"
+                        parent path)))
         (unless (stringp new-str)
           (user-error "Edit: new_str must be a string"))
         (when (and tick (not (integerp tick)))
@@ -424,6 +428,10 @@ read."
           (user-error "Write: path must be a nonempty string"))
         (unless (stringp content)
           (user-error "Write: content must be a string"))
+        (let ((parent (file-name-directory (expand-file-name path))))
+          (unless (file-directory-p parent)
+            (user-error "Write: the parent directory %s does not exist; create it before writing %s"
+                        parent path)))
         (when (and overwrite (not (booleanp overwrite)))
           (user-error "Write: overwrite must be a boolean"))
         (when (and version (not (stringp version)))
