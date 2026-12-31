@@ -73,26 +73,37 @@
 and the bound of the record cuts characters and not bytes.
 The live session of 2026-12-04 read its own journal and saw U+FFFD where
 its Russian words were: `json-serialize' answers with the bytes of UTF-8,
-and a bound that cut bytes cut the characters of those words in half."
+and a bound that cut bytes cut the characters of those words in half.
+The compact line states the length the record really has, so the
+reader knows what the cut took."
   (let* ((path (make-temp-file "yeah-journal-query-cyr" nil ".jsonl"))
          (replacement (char-to-string #xfffd))
          (payload (concat "Изучи себя " (make-string 700 ?а)))
+         (full-text (format
+                     "{\"type\":\"user-message\",\"payload\":\"%s\",\"id\":1,\"schema_version\":1,\"session_id\":\"s\"}"
+                     payload))
          (result nil)
-         (text nil))
-    (with-temp-buffer
-      (insert (format
-               "{\"type\":\"user-message\",\"payload\":\"%s\",\"id\":1,\"schema_version\":1,\"session_id\":\"s\"}\n"
-               payload))
-      (write-region (point-min) (point-max) path))
-    (setq result (yeah-journal-query-tool path "user-message" "records" 1)
-          text (yeah-result-model-text result))
-    (should (string-match-p "Изучи себя" text))
-    ;; The bound of one record is characters: a record of multibyte words
-    ;; answers 500 characters and not 500 bytes.
-    (should (equal (+ (length "1 records of type user-message:\n")
-                      yeah-journal-query--record-chars)
-                   (length text)))
-    (should-not (string-match-p (regexp-quote replacement) text))))
+         (text nil)
+         (cut nil))
+    (unwind-protect
+        (progn
+          (with-temp-buffer
+            (insert full-text "\n")
+            (write-region (point-min) (point-max) path))
+          (setq result (yeah-journal-query-tool path "user-message" "records" 1)
+                text (yeah-result-model-text result))
+          (should (string-match-p "Изучи себя" text))
+          ;; The head states the length of the whole record in
+          ;; characters, not in bytes: counted in bytes these Cyrillic
+          ;; words would name twice the number.
+          (should (string-match
+                   (format "user-message  %d  · " (length full-text)) text))
+          ;; The bound cut characters: the visible record is 160 of
+          ;; them, cut whole, and the dots name the cut.
+          (setq cut (substring text (match-end 0)))
+          (should (equal cut (concat (substring full-text 0 160) "...")))
+          (should-not (string-match-p (regexp-quote replacement) text)))
+      (delete-file path))))
 
 (ert-deftest yeah-journal-query-skips-a-foreign-line ()
   "A line that is not a record does not end the answer."
@@ -325,6 +336,230 @@ grep this wave closes."
                                     (plist-get untyped :content)))
             (should-not (string-match-p "0 records of type :"
                                         (plist-get untyped :content)))))
+      (delete-file path))))
+
+(defconst yeah-journal-query-test--timeline-lines
+  '("{\"type\":\"header\",\"id\":0,\"schema_version\":1,\"session_id\":\"s\"}"
+    "{\"type\":\"turn-start\",\"id\":1,\"turn_id\":\"t1\",\"timestamp\":\"2027-01-05T10:00:00+0000\",\"prompt\":\"first\"}"
+    "{\"type\":\"tool-request\",\"id\":2,\"turn_id\":\"t1\",\"tool\":\"bash\",\"args\":{\"command\":\"ls\"}}"
+    "{\"type\":\"tool-end\",\"id\":3,\"turn_id\":\"t1\",\"tool\":\"bash\",\"ok\":false,\"payload\":\"boom\"}"
+    "{\"type\":\"assistant-message\",\"id\":4,\"turn_id\":\"t1\",\"payload\":\"mid\",\"progress\":true,\"from_summary\":true}"
+    "{\"type\":\"finish\",\"id\":5,\"summary\":\"done\",\"assisted\":true,\"from_thinking\":true}")
+  "Six records whose shape the timeline names in one line each:
+id, type, tool, the length of the payload and the flags.")
+
+(defun yeah-journal-query-test--write-timeline ()
+  "Write the timeline journal to a temporary file and return its path."
+  (let ((path (make-temp-file "yeah-journal-timeline" nil ".jsonl")))
+    (with-temp-buffer
+      (dolist (line yeah-journal-query-test--timeline-lines)
+        (insert line "\n"))
+      (write-region (point-min) (point-max) path))
+    path))
+
+(ert-deftest yeah-journal-query-timeline-is-one-line-per-record ()
+  "The timeline answers the shape of the journal, not its payloads:
+one head line per record -- id, type, tool, the length of the
+payload and the flags -- and no payload rides on a line."
+  (let ((path (yeah-journal-query-test--write-timeline)))
+    (unwind-protect
+        (let* ((result (yeah-journal-query-tool path nil "timeline"))
+               (text (yeah-result-model-text result))
+               (lines (split-string text "\n")))
+          (should (string-match-p "\\`6 records:" text))
+          ;; The header line and six head lines, nothing else.
+          (should (= (length lines) 7))
+          (dolist (line (cdr lines))
+            ;; A line keeps its five fields even when the tool or the
+            ;; flags are empty, so a caller reads it without parsing
+            ;; JSON: the id leads and a length field is always there.
+            (should (string-match-p "\\`[0-9]+ [a-z-]+" line))
+            (should (string-match-p " [0-9]+ " line)))
+          ;; No payload and no named field rides on a timeline line.
+          (dolist (forbidden '("session_id" "turn_id" "schema_version"
+                               "command" "boom" "mid" "done"))
+            (should-not (string-match-p (regexp-quote forbidden) text)))
+          ;; The head names the tool and the flags a record carries.
+          (should (string-match-p "\\`2 tool-request bash [0-9]+ \\'"
+                                  (nth 3 lines)))
+          (should (string-match-p "\\`3 tool-end bash [0-9]+ !\\'"
+                                  (nth 4 lines)))
+          (should (string-match-p
+                   "\\`4 assistant-message  [0-9]+ progress,from_summary\\'"
+                   (nth 5 lines)))
+          (should (string-match-p "\\`5 finish  [0-9]+ from_thinking,assisted\\'"
+                                  (nth 6 lines)))
+          ;; A limit cuts the timeline from the end, like records does.
+          (let ((short (yeah-journal-query-tool path nil "timeline" nil nil 3)))
+            (should (string-match-p "3 of 6 records"
+                                    (yeah-result-model-text short)))))
+      (delete-file path))))
+
+(ert-deftest yeah-journal-query-records-are-compact-by-default ()
+  "The records mode answers the payload once, cut at 160 characters
+with the real length stated in the head, and :full t answers it whole."
+  (let* ((path (make-temp-file "yeah-journal-compact" nil ".jsonl"))
+         (payload (make-string 300 ?a))
+         (full-text (format
+                     "{\"type\":\"user-message\",\"payload\":\"%s\",\"id\":1,\"session_id\":\"s\"}"
+                     payload))
+         (result nil)
+         (text nil)
+         (cut nil))
+    (unwind-protect
+        (progn
+          (with-temp-buffer
+            (insert full-text "\n")
+            (write-region (point-min) (point-max) path))
+          (setq result (yeah-journal-query-tool path "user-message" "records" 1)
+                text (yeah-result-model-text result))
+          ;; The head states the length the record really has.
+          (should (string-match
+                   (format "user-message  %d  · " (length full-text)) text))
+          ;; The cut shows and the tail does not: the bound cuts the
+          ;; first 160 characters of the record, and the dots name it.
+          (setq cut (substring text (match-end 0)))
+          (should (equal cut (concat (substring full-text 0 160) "...")))
+          (should-not (string-match-p (make-string 200 ?a) text))
+          ;; :full t answers the whole payload.
+          (let ((whole (yeah-journal-query-tool
+                        path "user-message" "records"
+                        nil nil nil nil nil nil nil t)))
+            (setq text (yeah-result-model-text whole))
+            (should (string-match-p (make-string 300 ?a) text))
+            (should-not (string-match-p "\\.\\.\\." text))))
+      (delete-file path))))
+
+(defconst yeah-journal-query-test--anchor-lines
+  (let ((words '("one" "two" "three" "four" "five" "six" "seven"
+                 "eight" "nine"))
+        (lines nil))
+    (dotimes (i 9)
+      (push (format "{\"type\":\"user-message\",\"id\":%d,\"payload\":\"%s\",\"session_id\":\"s\"}"
+                    (1+ i) (nth i words))
+            lines))
+    (nreverse lines))
+  "Nine user-messages whose ids 1..9 are a cursor to page around.")
+
+(defun yeah-journal-query-test--write-anchor ()
+  "Write the anchor journal to a temporary file and return its path."
+  (let ((path (make-temp-file "yeah-journal-anchor" nil ".jsonl")))
+    (with-temp-buffer
+      (dolist (line yeah-journal-query-test--anchor-lines)
+        (insert line "\n"))
+      (write-region (point-min) (point-max) path))
+    path))
+
+(ert-deftest yeah-journal-query-anchor-pages-around-a-record ()
+  "The anchor is a record id: the window answers around it, ends at
+it with direction `before', starts past it with `after', and the
+anchor counts in the limit."
+  (let ((path (yeah-journal-query-test--write-anchor)))
+    (unwind-protect
+        (progn
+          ;; around: the anchor sits inside the window, five wide.
+          (let ((text (yeah-result-model-text
+                       (yeah-journal-query-tool
+                        path nil "records" 5 nil nil nil "5" "around"))))
+            (should (string-match-p "5 records around anchor 5:" text))
+            (dolist (word '("three" "four" "five" "six" "seven"))
+              (should (string-match-p word text)))
+            (should-not (string-match-p "two" text))
+            (should-not (string-match-p "eight" text)))
+          ;; before: the window ends at the anchor.
+          (let ((text (yeah-result-model-text
+                       (yeah-journal-query-tool
+                        path nil "records" 3 nil nil nil "5" "before"))))
+            (should (string-match-p "3 records up to anchor 5:" text))
+            (dolist (word '("three" "four" "five"))
+              (should (string-match-p word text)))
+            (should-not (string-match-p "two" text))
+            (should-not (string-match-p "six" text)))
+          ;; after: the window starts one past the anchor.
+          (let ((text (yeah-result-model-text
+                       (yeah-journal-query-tool
+                        path nil "records" 3 nil nil nil "5" "after"))))
+            (should (string-match-p "3 records after anchor 5:" text))
+            (dolist (word '("six" "seven" "eight"))
+              (should (string-match-p word text)))
+            (should-not (string-match-p "five" text)))
+          ;; The window stays full past the anchor at the edge.
+          (let ((text (yeah-result-model-text
+                       (yeah-journal-query-tool
+                        path nil "records" 3 nil nil nil "1" "around"))))
+            (should (string-match-p "3 records around anchor 1:" text))
+            (dolist (word '("one" "two" "three"))
+              (should (string-match-p word text)))
+            (should-not (string-match-p "four" text)))
+          ;; No width: the whole journal answers, the edges stay short.
+          (let ((text (yeah-result-model-text
+                       (yeah-journal-query-tool
+                        path nil "records" nil nil nil nil "5" "around"))))
+            (should (string-match-p "9 records around anchor 5:" text))
+            (should (string-match-p "one" text))
+            (should (string-match-p "nine" text)))
+          ;; An anchor no record carries is refused by name.
+          (let ((err (should-error (yeah-journal-query-tool
+                                    path nil "records" nil nil nil nil
+                                    "99" "around")
+                                   :type 'user-error)))
+            (should (string-match-p "no record carries the anchor 99"
+                                    (error-message-string err))))
+          ;; A direction that is not around, before or after is
+          ;; refused by name.
+          (let ((err (should-error (yeah-journal-query-tool
+                                    path nil "records" nil nil nil nil
+                                    "5" "sideways")
+                                   :type 'user-error)))
+            (should (string-match-p "the direction sideways is not around, before or after"
+                                    (error-message-string err)))))
+      (delete-file path))))
+
+(ert-deftest yeah-journal-query-count-by-tools-groups-the-calls ()
+  "The count mode with :by tools answers the distribution of the tool
+calls by name; the turn narrows it and the type filter does not apply."
+  (let ((path (yeah-journal-query-test--write-prefix)))
+    (unwind-protect
+        (progn
+          (let* ((t1 (yeah-journal-query-tool path nil "count" nil nil nil
+                                              "t1" nil nil "tools"))
+                 (details (plist-get (yeah-result-details t1) :metadata)))
+            (should (string-match-p "2 tool calls, turn t1"
+                                    (plist-get t1 :content)))
+            (should (string-match-p "read 1" (plist-get t1 :content)))
+            (should (string-match-p "edit 1" (plist-get t1 :content)))
+            (should (= (plist-get details :count) 2))
+            (should (= (plist-get (plist-get details :tools) :read) 1))
+            (should (= (plist-get (plist-get details :tools) :edit) 1)))
+          ;; The neighbour turn keeps its own distribution.
+          (let ((t10 (yeah-journal-query-tool path nil "count" nil nil nil
+                                              "t10" nil nil "tools")))
+            (should (string-match-p "1 tool calls, turn t10"
+                                    (plist-get t10 :content)))
+            (should (string-match-p "read 1" (plist-get t10 :content)))
+            (should-not (string-match-p "edit" (plist-get t10 :content))))
+          ;; Without a turn the whole journal answers; the type filter
+          ;; does not apply, so the untitled records answer too.
+          (let ((all (yeah-journal-query-tool path nil "count" nil nil nil
+                                              nil nil nil "tools")))
+            (should (string-match-p "3 tool calls in"
+                                    (plist-get all :content)))
+            (should (string-match-p "read 2" (plist-get all :content))))
+          ;; A by value other than tools is refused by name.
+          (let ((err (should-error (yeah-journal-query-tool
+                                    path nil "count" nil nil nil nil
+                                    nil nil "words")
+                                   :type 'user-error)))
+            (should (string-match-p "the by value words is not tools"
+                                    (error-message-string err))))
+          ;; The by value is answered in the count mode only.
+          (let ((err (should-error (yeah-journal-query-tool
+                                    path nil "records" nil nil nil nil
+                                    nil nil "tools")
+                                   :type 'user-error)))
+            (should (string-match-p
+                     "the by value is answered in the count mode only"
+                     (error-message-string err)))))
       (delete-file path))))
 
 (provide 'test-yeah-journal-query)

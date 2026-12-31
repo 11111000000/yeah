@@ -37,8 +37,13 @@
 (defconst yeah-journal-query--records-limit 10
   "How many records the mode `records' returns at most.")
 
-(defconst yeah-journal-query--record-chars 500
-  "How many characters of one record the mode `records' shows.")
+(defconst yeah-journal-query--payload-chars 160
+  "How many characters of the payload the mode `records' shows.
+The line still names the length the record really has, so the reader
+knows what the cut took: the whole record answers on `:full t'.")
+
+(defconst yeah-journal-query--timeline-limit 200
+  "How many records the mode `timeline' returns at most.")
 
 (defun yeah-journal-query--default-path ()
   "Return the path of the journal of the running session, or nil.
@@ -158,6 +163,165 @@ as a JSON object and not as an array of printed conses."
                  (equal (plist-get record :effect) "deny"))
         (cl-incf denied)))
     denied))
+
+(defun yeah-journal-query--payload (record)
+  "Return the JSON text of RECORD as the characters it was written in.
+`json-serialize' answers with the bytes of UTF-8 in a unibyte string:
+the live session of 2026-12-04 saw U+FFFD where its Russian words
+were until the bytes were decoded, and every bound here cuts
+characters."
+  (decode-coding-string (json-serialize (yeah-result-json-safe record))
+                        'utf-8))
+
+(defun yeah-journal-query--flag-p (record key)
+  "Non-nil when the field KEY of RECORD is a flag that was set.
+A JSON `false' arrives as the symbol `:false': that is the flag off."
+  (let ((value (plist-get record key)))
+    (and value (not (eq value :false)))))
+
+(defun yeah-journal-query--flags-text (record)
+  "Return the flags of RECORD as the text of one timeline line.
+The flags a turn carries -- progress, from_summary, from_thinking,
+from_finish, assisted -- and the `!' of a tool that answered not ok."
+  (let ((flags nil))
+    (dolist (key '(:progress :from_summary :from_thinking :from_finish
+                            :assisted))
+      (when (yeah-journal-query--flag-p record key)
+        (push (substring (symbol-name key) 1) flags)))
+    (when (and (equal (plist-get record :type) "tool-end")
+               (eq (plist-get record :ok) :false))
+      (push "!" flags))
+    (mapconcat #'identity (nreverse flags) ",")))
+
+(defun yeah-journal-query--head (record len)
+  "Return the head fields of RECORD with the payload length LEN.
+Five fields: id, type, tool, the length, the flags.  A head field a
+record does not carry answers \"?\" or stays empty -- the line keeps
+its five fields, so a caller reads it without parsing JSON."
+  (format "%s %s %s %d %s"
+          (let ((id (plist-get record :id)))
+            (if id (format "%s" id) "?"))
+          (or (plist-get record :type) "?")
+          (or (and (stringp (plist-get record :tool))
+                   (plist-get record :tool))
+              "")
+          len
+          (yeah-journal-query--flags-text record)))
+
+(defun yeah-journal-query--timeline-line (record)
+  "Return the one line the mode `timeline' answers for RECORD."
+  (yeah-journal-query--head record
+                            (length (yeah-journal-query--payload record))))
+
+(defun yeah-journal-query--compact-line (record)
+  "Return the compact line the mode `records' answers for RECORD.
+The payload rides once, cut at `yeah-journal-query--payload-chars'
+characters when it is longer, and the head states the length the
+record really has, so the reader knows what the cut took."
+  (let* ((payload (yeah-journal-query--payload record))
+         (head (yeah-journal-query--head record (length payload))))
+    (if (> (length payload) yeah-journal-query--payload-chars)
+        (format "%s · %s..." head
+                (substring payload 0 yeah-journal-query--payload-chars))
+      (format "%s · %s" head payload))))
+
+(defun yeah-journal-query--timeline-answer (records type turn limit)
+  "Answer the timeline of RECORDS filtered by TYPE and TURN.
+One line per record, the last LIMIT records first, cut at
+`yeah-journal-query--timeline-limit': the model reads the shape of
+the journal from five head fields instead of the payloads it never
+needed."
+  (let* ((total (length records))
+         (asked (if (and (numberp limit) (> limit 0))
+                    (min limit yeah-journal-query--timeline-limit)
+                  yeah-journal-query--timeline-limit))
+         (picked (last records (min total asked)))
+         (text (mapconcat #'yeah-journal-query--timeline-line
+                          picked "\n")))
+    (yeah-result-ok
+     (if (> total (length picked))
+         (format "%d of %d records (the last ones):\n%s"
+                 (length picked) total text)
+       (format "%d records:\n%s" total text))
+     (list :count (length picked) :total total :type type :turn turn))))
+
+(defun yeah-journal-query--anchor-index (records anchor)
+  "Return the index of the record of RECORDS whose `id' is ANCHOR.
+The anchor is a record id exactly as the timeline shows it: the
+comparison is the whole text of the id, never a prefix of it."
+  (let ((want (format "%s" anchor))
+        (index 0))
+    (catch 'yeah-journal-query-anchor
+      (dolist (record records nil)
+        (let ((id (plist-get record :id)))
+          (when (and id (equal (format "%s" id) want))
+            (throw 'yeah-journal-query-anchor index)))
+        (setq index (1+ index))))))
+
+(defun yeah-journal-query--anchor-window (records anchor direction limit)
+  "Return the records of RECORDS around the record ANCHOR.
+DIRECTION is \"around\" (the default: the anchor inside the window),
+\"before\" (the window ends at the anchor) or \"after\" (it starts
+one past it).  The anchor counts in the LIMIT; an \"around\" window
+stays full past the anchor at the edge of the journal and is short
+only when the journal itself is short."
+  (unless (member direction '("around" "before" "after"))
+    (signal 'user-error
+            (list (format "journal-query: the direction %s is not around, before or after"
+                          direction))))
+  (let* ((index (or (yeah-journal-query--anchor-index records anchor)
+                    (signal 'user-error
+                            (list (format "journal-query: no record carries the anchor %s: the anchor is a record id, as the timeline shows it"
+                                          anchor)))))
+         (n (length records))
+         (start 0)
+         (end 0))
+    (pcase direction
+      ("before"
+       (setq start (max 0 (1+ (- index limit)))
+             end (min n (1+ index))))
+      ("after"
+       (setq start (1+ index)
+             end (min n (+ index 1 limit))))
+      (_
+       (let ((back (max 0 (/ (1- limit) 2))))
+         (setq start (max 0 (min (- index back) (- n limit)))
+               end (min n (+ start limit))))))
+    (cl-subseq records start end)))
+
+(defun yeah-journal-query--tools-answer (records turn path)
+  "Answer the tool-call distribution of RECORDS by name.
+The records of type `tool-request' count by their `tool'; TURN names
+the turn the answer is about, PATH the journal it came from.  The
+distribution is asked instead of a raw grep of the JSONL, whose own
+grep commands used to match the turn ids they carried -- the
+verification turn of 2026-12-29 counted 18 calls where 17 were real."
+  (let ((dist nil)
+        (total 0))
+    (dolist (record records)
+      (when (equal (plist-get record :type) "tool-request")
+        (let* ((tool (or (plist-get record :tool) "?"))
+               (cell (assoc tool dist)))
+          (if cell
+              (setcdr cell (1+ (cdr cell)))
+            (push (cons tool 1) dist)))
+        (cl-incf total)))
+    (setq dist (nreverse dist))
+    (let ((turn-note (if turn (format ", turn %s" turn) ""))
+          (plist nil))
+      (dolist (cell dist)
+        (setq plist (plist-put plist
+                               (intern (format ":%s" (car cell)))
+                               (cdr cell))))
+      (yeah-result-ok
+       (if (null dist)
+           (format "0 tool calls%s in %s" turn-note path)
+         (format "%d tool calls%s in %s:\n%s"
+                 total turn-note path
+                 (mapconcat (lambda (cell)
+                              (format "%s %d" (car cell) (cdr cell)))
+                            dist "\n")))
+       (list :count total :turn turn :tools plist)))))
 
 (defun yeah-journal-query--summary-text (path records)
   "Return the text that answers the summary about PATH and RECORDS."
@@ -411,17 +575,33 @@ matches no file."
   (and (stringp value) (> (length value) 0) value))
 
 (defun yeah-journal-query-tool
-    (&optional path type mode last skip limit turn)
+    (&optional path type mode last skip limit turn anchor direction by full)
   "Answer a question about the journal at PATH by the fields of its schema.
 TYPE filters the records by their `type'.  MODE is `summary' by
-default, `count' for the number of the records TYPE names, or
-`records' for the last LAST records of TYPE, a window with
-SKIP and LIMIT answering the records TYPE names.  TURN, when given,
+default, `count' for the number of the records TYPE names,
+`records' for the last LAST records of TYPE (a window with SKIP
+and LIMIT), `timeline' for one line per record -- id, type, tool,
+the length of the payload and the flags, without the payloads
+themselves -- `runs', or `exits'.  TURN, when given,
 restricts the `count' and `records' modes to the records whose
 `turn_id' equals it -- a full-field equality, never a prefix or a
 substring, because the verification turn of 2026-12-29 grepped the raw
 journal for a bare turn-id prefix its own grep commands carried and
-counted 18 calls where 17 were real.  The tool reads
+counted 18 calls where 17 were real.  ANCHOR names a record id: the
+`records' mode answers the window around that record -- DIRECTION
+`around' by default, `before' for a window that ends at the anchor,
+`after' for one that starts past it -- LIMIT records wide, the
+anchor itself counting in the limit; the window stays full past the
+anchor at the edge of the journal and is short only when the journal
+itself is short.  BY `tools' answers the count mode with the
+distribution of the tool calls by name; the type filter does not
+apply.  FULL answers the `records' mode with the whole payloads; the
+default is compact: the head fields and at most 160 characters of
+the payload with the real length stated, so the model knows what the
+cut took -- the session of 2026-12-31, turn 3, spent 50 of its 138
+tool calls reading its own journal, 36 of them through the shell,
+and the timeline and the compact default are the answer to that.
+The tool reads
 and never writes: the journal is append-only.  A path that is empty or
 not a string is \\\"not given\\\": the model of the evening of 2026-12-03
 sent \\\"\\\" in the meaning of \\\"the session I live in\\\" and was told that
@@ -440,6 +620,18 @@ no session was running, which was false."
     (when (and (stringp type) (= (length type) 0))
       (signal 'user-error
               (list "journal-query: the type is empty; give a record type or omit it")))
+    ;; :by names the field the count mode groups by; only `tools' is
+    ;; answered, and only in the count mode.
+    (when (and (yeah-journal-query--optional by)
+               (not (equal (yeah-journal-query--optional by) "tools")))
+      (signal 'user-error
+              (list (format "journal-query: the by value %s is not tools"
+                            (yeah-journal-query--optional by)))))
+    (when (and (yeah-journal-query--optional by)
+               (not (equal (or (yeah-journal-query--optional mode) "summary")
+                           "count")))
+      (signal 'user-error
+              (list "journal-query: the by value is answered in the count mode only")))
     (let* ((all (yeah-journal-query--records path))
            (turn-given (yeah-journal-query--optional turn))
            (records (let ((typed (if type
@@ -459,6 +651,13 @@ no session was running, which was false."
                                     turn-given))
                            typed)
                         typed)))
+           (anchor-given (yeah-journal-query--optional
+                          (if (numberp anchor)
+                              (number-to-string anchor)
+                            anchor)))
+           (direction-given (or (yeah-journal-query--optional direction)
+                                "around"))
+           (by-given (yeah-journal-query--optional by))
            (mode (or (yeah-journal-query--optional mode) "summary")))
       (let ((answer
              (pcase mode
@@ -484,52 +683,77 @@ no session was running, which was false."
             (yeah-journal-query--exits-text path exits)
             (list :count (length exits)
                   :records (mapcar #'yeah-result-json-safe exits)))))
+        ("timeline" (yeah-journal-query--timeline-answer records type turn-given limit))
         ("count"
-         (yeah-result-ok
-          (format "%d records of type %s%s in %s"
-                  (length records) type
-                  (if turn-given (format ", turn %s" turn-given) "")
-                  path)
-          (list :count (length records) :type type :path path
-                :turn turn-given)))
-        ("records"
-         (let* ((bounded (let ((n (or limit last
-                                      yeah-journal-query--records-limit)))
-                           (if (and (numberp n) (> n 0))
-                               (min n yeah-journal-query--records-limit)
-                             yeah-journal-query--records-limit)))
-               (skipped (max 0 (or skip 0)))
-               (picked (last records
-                             (min (max (- (length records) skipped) 0)
-                                  bounded)))
-               (text (mapconcat
-                      (lambda (record)
-                        ;; `json-serialize' answers with the bytes of
-                        ;; UTF-8 in a unibyte string.  The live session of
-                        ;; 2026-12-04 read its own journal and saw U+FFFD
-                        ;; where its Russian words were: the bytes went to
-                        ;; the model as if they were characters, and the
-                        ;; bound of the record cut them as bytes.  The
-                        ;; words are decoded here, and the bound cuts
-                        ;; characters.
-                        (let ((line (decode-coding-string
-                                     (json-serialize
-                                      (yeah-result-json-safe record))
-                                     'utf-8)))
-                          (substring line 0 (min (length line)
-                                                 yeah-journal-query--record-chars))))
-                      picked "\n")))
+         (if by-given
+             ;; :by tools ignores the type filter: the distribution
+             ;; answers by the names of the tools themselves.
+             (yeah-journal-query--tools-answer
+              (if turn-given
+                  (cl-remove-if-not
+                   (lambda (record)
+                     (equal (plist-get record :turn_id) turn-given))
+                   all)
+                all)
+              turn-given path)
            (yeah-result-ok
-            (let ((turn-note (if turn-given
-                                 (format ", turn %s" turn-given)
-                               "")))
+            (format "%d records of type %s%s in %s"
+                    (length records) type
+                    (if turn-given (format ", turn %s" turn-given) "")
+                    path)
+            (list :count (length records) :type type :path path
+                  :turn turn-given))))
+        ("records"
+         (let* ((turn-note (if turn-given
+                               (format ", turn %s" turn-given)
+                             ""))
+                (picked
+                 (if anchor-given
+                     ;; The anchor is a record id: the window is taken
+                     ;; around it, not from the end of the stream.
+                     (yeah-journal-query--anchor-window
+                      records anchor-given direction-given
+                      (let ((n (or limit last
+                                   yeah-journal-query--records-limit)))
+                        (if (and (numberp n) (> n 0))
+                            n
+                          yeah-journal-query--records-limit)))
+                   (let* ((bounded (let ((n (or limit last
+                                                yeah-journal-query--records-limit)))
+                                     (if (and (numberp n) (> n 0))
+                                         (min n
+                                              yeah-journal-query--records-limit)
+                                       yeah-journal-query--records-limit)))
+                          (skipped (max 0 (or skip 0))))
+                     (last records
+                           (min (max (- (length records) skipped) 0)
+                                bounded)))))
+                (text (mapconcat
+                       (if full
+                           (lambda (record)
+                             (format "%s · %s"
+                                     (yeah-journal-query--timeline-line
+                                      record)
+                                     (yeah-journal-query--payload record)))
+                         #'yeah-journal-query--compact-line)
+                       picked "\n")))
+           (yeah-result-ok
+            (if anchor-given
+                (format "%d records %s anchor %s%s:\n%s"
+                        (length picked)
+                        (pcase direction-given
+                          ("before" "up to")
+                          ("after" "after")
+                          (_ "around"))
+                        anchor-given turn-note text)
               (if (> (length records) (length picked))
                   (format "%d of %d records of type %s%s (the last ones):\n%s"
                           (length picked) (length records) type turn-note text)
                 (format "%d records of type %s%s:\n%s"
                         (length picked) type turn-note text)))
             (list :count (length picked) :total (length records)
-                  :turn turn-given))))
+                  :turn turn-given :anchor anchor-given
+                  :direction (and anchor-given direction-given)))))
         (_
          (yeah-result-ok
           (yeah-journal-query--summary-text path all)
@@ -559,14 +783,18 @@ no session was running, which was false."
   (list
    (list :name "journal-query"
          :description
-         "Ask a question about a session journal (append-only JSONL) and answer by the fields of its schema, not by searching words. Modes: summary (counts by type, usage totals, denied decisions), count (the number of records of one type), records (a window of records of one type: skip and limit), runs (one line per turn: boundaries, requests, tokens, terminal state, and the turn's tool calls counted by name), exits (service-exit, session-orphaned and turn-orphaned records with their reasons). The optional turn restricts count and records to the records whose turn_id equals it -- full-field equality, never a prefix match. The read is streamed, not a whole-file parse. Without a path, the journal of the running session is read."
+         "Ask a question about a session journal (append-only JSONL) and answer by the fields of its schema, not by searching words. Modes: summary (counts by type, usage totals, denied decisions), count (the number of records of one type; :by tools answers the distribution of the tool calls by name instead -- the type filter does not apply), records (a window of records of one type: skip and limit; compact by default -- one head line per record and at most 160 characters of its payload with the real length stated; :full t answers the whole payloads), timeline (one line per record: id, type, tool, the length of the payload and the flags -- the shape of the journal without the payloads), runs (one line per turn: boundaries, requests, tokens, terminal state, and the turn's tool calls counted by name), exits (service-exit, session-orphaned and turn-orphaned records with their reasons). The optional turn restricts count and records to the records whose turn_id equals it -- full-field equality, never a prefix match. The optional anchor is a record id: with it, records answers the window around that record, direction around (default), before or after, the anchor counting in the limit. The read is streamed, not a whole-file parse. Without a path, the journal of the running session is read."
          :input (list (list :name "path" :type 'string :optional t)
                       (list :name "type" :type 'string :optional t)
                       (list :name "mode" :type 'string :optional t)
                       (list :name "last" :type 'number :optional t)
                       (list :name "skip" :type 'number :optional t)
                       (list :name "limit" :type 'number :optional t)
-                      (list :name "turn" :type 'string :optional t))
+                      (list :name "turn" :type 'string :optional t)
+                      (list :name "anchor" :type 'string :optional t)
+                      (list :name "direction" :type 'string :optional t)
+                      (list :name "by" :type 'string :optional t)
+                      (list :name "full" :type 'boolean :optional t))
          :kind "read"
          :risk "read"
          :handler #'yeah-journal-query-tool)))

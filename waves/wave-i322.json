@@ -1,0 +1,27 @@
+{
+  "id": "i322",
+  "allocated_by": "wave-next",
+  "made_by": "yeah",
+  "title": "the compact timeline and the anchor cursor of journal-query",
+  "intent": "§4 L4 of docs/AGENT-EFFICIENCY-PLAN.md — the first long-range item to land — and the reading side of §17.1 item 26 of docs/PLAN.md (the turn scoping of that item landed with wave i292). The session of 2026-12-31 spent 50 of its 138 tool calls reading its own journal, 36 of them through the shell: the records mode answered whole payloads it never needed and there was no cursor to page around a record it had already read. The model is opencode session.search: the answer is compact by default — the timeline mode answers one line per record (id, type, tool, the length of the payload, the flags) and no payload; the records mode cuts every record with the real length stated and answers it whole on :full t; the anchor is a record id (around, before, after) instead of offset arithmetic, and the anchor counts in the limit; the tool distribution of a turn or of the journal rides count :by tools. The i320 guards stand untouched: the empty type is refused, an empty optional string is not given.",
+  "touches": [
+    "lib/yeah-journal-query.el",
+    "tests/unit/test-yeah-journal-query.el",
+    "tests/checks/check-journal-query-timeline-is-compact-and-anchored.el",
+    "tests/checks/MANIFEST",
+    "docs/PLAN.md",
+    "docs/AGENT-EFFICIENCY-PLAN.md",
+    "waves/wave-i322.json"
+  ],
+  "checks": [
+    "./scripts/dev parens",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev ert tests/unit/test-yeah-journal-query.el",
+    "./scripts/dev check tests/checks/check-journal-query-timeline-is-compact-and-anchored.el"
+  ],
+  "claims": [
+    "journal-query-timeline-is-compact-and-anchored"
+  ],
+  "commitment": "The timeline mode of yeah-journal-query-tool answers under a head line that counts the records one line per record — id, type, tool, the length of the payload in characters, and the flags the record carries (progress, from_summary, from_thinking, from_finish, assisted; «!» marks a not-ok tool-end) — and no payload field of any record. The records mode cuts every record at yeah-journal-query--payload-chars (160) characters with «…» and states the real length of the record in the head; :full t answers the record whole and names no cut. ANCHOR names a record id: :direction around answers the window that keeps the anchor inside it, before ends at the anchor, after starts one past it; the anchor counts in the limit; an anchor no record carries is refused by a user-error that names the id. count with :by tools answers the tool distribution of the turn (with :turn) or of the whole journal, in the text and in the metadata (:count, :tools). The compact flags text is keyed by the underscore JSON forms the journals really write (\"from_summary\":true), not by the lisp-hyphen names.",
+  "note": "2026-12-31 (UTC): falsifier of journal-query-timeline-is-compact-and-anchored, executed on this tree: cp lib/yeah-journal-query.el /tmp/check-timeline-jq.bak; sed -i '/(\"timeline\" (yeah-journal-query--timeline-answer/d' lib/yeah-journal-query.el; ./scripts/dev check tests/checks/check-journal-query-timeline-is-compact-and-anchored.el answers exit 1 naming «the timeline head does not count the ten records», «the timeline answers 1 lines, not one head plus one per record», «the timeline does not name the flags of record 6», «the timeline does not name the not-ok tool-end»; cp back and cmp answers the tree byte-identical. VERIFIED, twice (the second run after the timeline failure checks were made nil-safe). Green on the whole tree: parens, byte-compile-all, 18/18 ert, the check 0. Dogfood over the newest worktree journal sessions/wave42-1.jsonl (2465 records): the timeline answers «40 of 2465 records (the last ones)» and no payload («2425 permission-request  564», «2443 tool-end bash 4821», «2445 tool-request edit 3472» among the lines), and count :by tools answers «403 tool calls …: glob 3, bash 212, read 155, grep 22, git_status 4, todo_list 1, git_diff 3, edit 3». The check author met the i317 rake once more and it cost one refusal of the wrong-number-of-arguments kind: the :full t call passed twelve arguments to an eleven-parameter function. Still owed: the measurement over live journals (the :mode and :type the model asks for), the :context search (L6), L1–L13 beyond L4. This wave does not edit spec.json."
+}
