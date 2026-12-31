@@ -61,6 +61,10 @@ text = open('docs/architecture/repo-map.org').read()"
                  "sed -n '1,2p' x"))
   (should (equal (yeah-turn--bash-command
                   (list (list :name "bash")
+                        (list :command "sed -n '1,2p' x" :timeout 120) nil))
+                 "sed -n '1,2p' x"))
+  (should (equal (yeah-turn--bash-command
+                  (list (list :name "bash")
                         "(\"sed -n '1,2p' x\" 120 \"/tmp\")" nil))
                  "sed -n '1,2p' x"))
   (should (null (yeah-turn--bash-command (list (list :name "read") (list "/x") nil)))))
@@ -71,6 +75,12 @@ text = open('docs/architecture/repo-map.org').read()"
       (yeah-turn--note-reading-streak
        turn (list (list (list :name "bash") (list "sed -n '1p' x") t))))
     (should (= (yeah-turn-bash-read-streak turn) 2))
+    ;; The plist the transport delivers counts into the streak too:
+    ;; the reader of the command converts it, idempotently (wave i317).
+    (yeah-turn--note-reading-streak
+     turn (list (list (list :name "bash")
+                      (list :command "sed -n '1p' x") nil)))
+    (should (= (yeah-turn-bash-read-streak turn) 3))
     ;; Any other call in the batch starts the streak over.
     (yeah-turn--note-reading-streak
      turn (list (list (list :name "read") (list "/x") nil)))
