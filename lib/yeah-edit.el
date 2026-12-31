@@ -483,6 +483,7 @@ read."
                        :bytes bytes
                        :characters (length content)
                        :overwritten (and existed t)
+                       :version (yeah-version-file expanded)
                        :verification (plist-get verification :status)
                        :verified (plist-get verification :verified)
                        :not-verified (plist-get verification :not-verified)))))))))

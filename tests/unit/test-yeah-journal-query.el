@@ -293,5 +293,39 @@ grep this wave closes."
                                   (plist-get result :content))))
       (delete-file path))))
 
+(ert-deftest yeah-journal-query-empty-type-is-an-input-error ()
+  ;; The session of 2026-12-31 sent :type "" and was answered with a
+  ;; successful «0 records of type :» in the count and the records
+  ;; modes -- a malformed question answered as if it were a real one.
+  ;; The refusal names the defect; a call without :type still answers.
+  (let* ((path (yeah-journal-query-test--write))
+         (spec (car (yeah-journal-query-tools))))
+    (unwind-protect
+        (progn
+          (dolist (mode '("count" "records"))
+            (let ((err (should-error
+                        (yeah-journal-query-tool path "" mode)
+                        :type 'user-error)))
+              (should (string-match-p
+                       "the type is empty; give a record type or omit it"
+                       (error-message-string err)))
+              ;; The false empty is never the answer of a typed question.
+              (should-not (string-match-p "0 records of type :"
+                                          (error-message-string err)))))
+          ;; A real typed query that finds nothing keeps its text, with
+          ;; the type named.
+          (let ((real (yeah-journal-query-tool path "service-exit" "count")))
+            (should (plist-get real :ok))
+            (should (string-match-p "0 records of type service-exit"
+                                    (plist-get real :content))))
+          ;; A call without :type answers records of every type.
+          (let ((untyped (yeah-journal-query-tool path nil "records")))
+            (should (plist-get untyped :ok))
+            (should (string-match-p "8 records of type"
+                                    (plist-get untyped :content)))
+            (should-not (string-match-p "0 records of type :"
+                                        (plist-get untyped :content)))))
+      (delete-file path))))
+
 (provide 'test-yeah-journal-query)
 ;;; test-yeah-journal-query.el ends here
