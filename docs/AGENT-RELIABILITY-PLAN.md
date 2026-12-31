@@ -134,7 +134,12 @@ Files: `lib/yeah-turn.el`, `lib/yeah-control.el`.
 
 - Add budget profiles: `research`, `implementation`, `delivery`.
 - Checkpoint at 60–70% of the work budget: write the state file and the
-  next step before the warning.
+  next step before the warning.  Landed (wave i323): the checkpoint of
+  the output budget rides at the settle that crosses 65 percent of the
+  full budget (`yeah-turn-output-checkpoint-at`), strictly before the
+  refusal of the spent budget, and the delivery that follows names the
+  file; the work-budget checkpoint at a share of the work line already
+  rode.  The budget profiles stay open.
 - Keep the delivery reserve outside the work budget.
 - Do not raise the default blindly; measure the replay first.
 - Add tests for a research-heavy task and an implementation-heavy task.

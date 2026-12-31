@@ -1,0 +1,28 @@
+{
+  "id": "i323",
+  "allocated_by": "wave-next",
+  "made_by": "yeah",
+  "title": "the handoff checkpoint fires before the budget dies",
+  "intent": "A run that dies on its output budget must leave its state on disk before it dies.  The self-development sessions died thirteen times on the budget of the output tokens (dh-reread of 2026-12-30: 13 refusals of the output budget, 9 handoffs over 20 turns; the run of 2026-12-30 alone died mid-task twice), and every death wrote the handoff state only AFTER the refusal of the spent budget: the next run inherited a summary the dying run made from memory while its budget was already gone.  The kernel already writes a checkpoint of the WORK budget at a share of the work line (`yeah-turn-budget-checkpoint-fraction', 0.65 of the work line: today 26214 of 32768 tokens, about 52 percent of the full budget, after the delivery reserve of 6554 moved the work line), but no nudge names its path and the checkpoint itself refuses nothing -- it only writes a file.  Wave i323 writes the checkpoint of the OUTPUT budget at a percent of the FULL budget (`yeah-turn-output-checkpoint-at', 65): it rides at the settle that crossed the percent -- strictly before the refusal that the spent budget can hand the next ask -- and the delivery that follows names the path of the file in a nudge, so the model can pass the path as the state of a `handoff' instead of re-summarizing the run from memory.  The work-budget checkpoint is untouched: a defcustom of zero or of a hundred turns the new checkpoint off, and the default budget is not raised -- the checkpoint makes the existing budget useful, it does not spend more of it.  The budget profiles of docs/AGENT-RELIABILITY-PLAN.md W4 stay open for a later wave.",
+  "touches": [
+    "lib/yeah-turn.el",
+    "lib/yeah-events.el",
+    "tests/unit/test-yeah-turn-budget-checkpoint.el",
+    "tests/checks/check-budget-checkpoint-fires-before-the-refusal.el",
+    "waves/wave-i323.json",
+    "docs/AGENT-RELIABILITY-PLAN.md",
+    "docs/PLAN.md"
+  ],
+  "checks": [
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev ert tests/unit/test-yeah-turn-budget-checkpoint.el",
+    "./scripts/dev check tests/checks/check-budget-checkpoint-fires-before-the-refusal.el"
+  ],
+  "claims": [
+    "budget-checkpoint-fires-before-the-refusal"
+  ],
+  "commitment": "lib/yeah-turn.el defines `yeah-turn-output-checkpoint-at' (integer, 65; zero or a hundred writes none).  `yeah-turn--maybe-output-checkpoint' rides once per run at the settle whose output tokens reached budget*percent/100: it writes a temp file (Run, Output N of M, Checkpoint percent, the last delivered message to 4096 chars, the reasoning tail to 8192), journals a `budget-checkpoint' record (:path :percent :output :budget), and stashes the path; the settle road calls it right after the work-budget checkpoint, strictly before any refusal of the spent budget can be handed the next ask.  The next delivery consumes the stashed path exactly once and writes a `nudge' (:payload :path :budget) whose text names the file and the road to a `handoff'.  FALSIFIER: delete the settle-road call (sed '/maybe-output-checkpoint turn/d') or set `yeah-turn-output-checkpoint-at' 0 and the check tests/checks/check-budget-checkpoint-fires-before-the-refusal.el fails -- the journal holds no checkpoint, no delivery names a path, and the refusal precedes nothing.  CONTROL: cp lib/yeah-turn.el /tmp/yeah-turn.el.i323-backup; sed -i '/maybe-output-checkpoint turn/d' lib/yeah-turn.el; run the check -> red (exit 1, four failure lines); cp /tmp/yeah-turn.el.i323-backup lib/yeah-turn.el; cmp -> identical; run the check -> green (exit 0).  Ran on this wave: red confirmed, restore cmp-identical confirmed, green confirmed.",
+  "objection": "The first objection: a second checkpoint doubles the files the run leaves behind.  The answer: the work-budget checkpoint and the output-budget checkpoint ride once each, on different roads (share of the work line, percent of the full budget), and today they are the same format -- a later wave may unify them; until then the output-percent checkpoint is the one that fires before the death, because the work line sits below the death line only by the reserve.  The second objection: the nudge spends tokens the run does not have.  The answer: the notice rides a delivery the run already makes and costs one line, while a handoff written from memory after the refusal cost the previous sessions their state; the 2026-12-31 run that made this wave hit its own 65-percent checkpoint mid-task and the file it wrote is the proof the road works on the live budget too.",
+  "note": "The budget profiles (research/implementation/delivery) of docs/AGENT-RELIABILITY-PLAN.md W4 are deferred: this wave lands only the checkpoint half of the finding.  Numbers of the live journal (dh-reread, 2026-12-30): 13 refusals of the output budget, 9 handoffs, 20 turns; the work-budget checkpoint of today fires at fraction 0.65 of the work budget (26214 of 32768 = the full budget minus the 6554 delivery reserve), after a settled batch, and no nudge names its path -- the road this wave adds names it.  The fixture of the full-run test spends 40, 30, 10, 11 and 12 output tokens over a budget of 100: the settle of the second batch (70) crosses the 65 percent, the warning fraction (0.8, hence 80) is crossed only at the third batch -- the settle between the checkpoint and the warning must run a batch, because the batch that crosses the warning line runs its call and every call after it is refused.",
+  "made_by": "yeah"
+}
