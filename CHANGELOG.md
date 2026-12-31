@@ -4,6 +4,50 @@ All notable changes to Yeah are documented here, one section per
 release, newest first.  Dates are ISO, in UTC.  One bullet per
 user-visible change.
 
+## v0.24.0 — 2026-12-31
+
+Waves i313–i326: the road that holds, and the tools that answer with
+what the next call needs.
+
+- a hand-rolled unattended driver no longer strands the work: the tree
+  driver of `scripts/live-task-launch` holds until the chain of
+  micro-runs settles instead of walking away after the first turn —
+  33 of 33 continuations died with their process before (i325)
+- the output-budget checkpoint fires at 65 percent and writes the
+  handoff state proactively, so a run that is about to cross its budget
+  hands the next ask a file instead of a refusal mid-sentence (i323)
+- `journal-query` gains the timeline mode (one line per record), the
+  compact default with the real length stated, and the anchor cursor
+  that pages around a record id — the agent no longer burns 36 shell
+  calls reading its own journal (i322)
+- the `grep` tool names the files it skipped past the size bound with
+  their count and the bound, instead of a bare "No matches" over a
+  silence — the needle was in the skipped 2.8 MB journal (i321)
+- the tools return what the next call needs: `write` answers with the
+  `:version` it wrote, and `journal-query` refuses a present-but-empty
+  `:type` by name instead of answering "0 records of type :" (i320)
+- one definition of the answer for the run: a run that already
+  delivered words promotes a finish summary longer than the longest of
+  them, so the person reads the 261-character summary instead of the
+  82-character road remarks (i319)
+- the journal buffer follows the end it shows, the pulse rides the last
+  row, one heading wears one mark, and the entry is the buffer's text —
+  the live tail no longer fights the reader (i318)
+- the turn reads the arguments the transport sends: plist, positional
+  list or string normalize once at the entry of the batch, and a
+  malformed call names its shape instead of failing downstream (i317)
+- the Yeah provider of Paseo stopped timing out on the phone: the
+  service start no longer builds the data home under a read-only store,
+  and the wire names its failures instead of masking them as a parse
+  error with no id (i316)
+- the entry point AGENTS.md says each rule once and carries the two
+  non-negotiable rules inside the 8192 characters the kernel reads into
+  its prompt (i315)
+- the reliability road lands its eight findings: the handoff
+  normalizer, the task lease, the drain with grace, the budget
+  checkpoint, the literal grep with parent preflight, the quota circuit,
+  the finish answer discipline, and the reliability gate (i314)
+
 ## v0.23.0 — 2026-12-30
 
 Waves i311–i312: the kernel reads stop obeying foreign file name
