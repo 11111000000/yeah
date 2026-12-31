@@ -172,6 +172,7 @@ tests/checks/check-the-journal-mode-line-names-its-refusal.el
 tests/checks/check-the-journal-tick-renders-only-what-moved.el
 tests/checks/check-the-layer-diagram-points-at-files-that-exist.el
 tests/checks/check-the-list-of-the-run-is-an-obligation.el
+tests/checks/check-the-live-driver-holds-the-chain.el
 tests/checks/check-the-live-plan-is-readable-in-one-read.el
 tests/checks/check-the-live-tests-are-whole-files.el
 tests/checks/check-the-loop-hands-the-model-the-fold-of-a-result.el

@@ -69,6 +69,24 @@ mismatch of the tooling is blocked, not a successful check.
   each with the command that measured it and the date; a number without
   them is a memory, and a memory is not evidence (wave i48).
 
+## The road of an unattended task
+
+- Two roads hand a task to the agent without a person. The service
+  road is `scripts/agent-task.el` over the socket of the running
+  service; the batch road is `scripts/live-task-launch <task-file>
+  <session> <branch>`, which makes its own worktree and runs
+  `scripts/live-task-driver.el`. Both hold until the chain of
+  micro-runs settles, and both answer `0` when the run answered, `1`
+  when it did not, `2` when the wire or the arguments failed, `3`
+  when the deadline passed.
+- A client that walks away after the first turn cancels the next
+  micro-run. The hand-rolled drivers of 2026-12-31 walked away 33
+  times: 33 of 33 continuations died with their process, three
+  journals were marked `session-orphaned`, and the work moved only
+  when the orchestrator pushed it again. A driver of one's own is a
+  second behaviour of the road -- hold the chain, or do not start
+  the task.
+
 ## The road of a change
 
 ### In a worktree
