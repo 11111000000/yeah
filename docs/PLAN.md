@@ -749,7 +749,11 @@ What is genuinely open today, each with its evidence:
     catalog, `lib/yeah-model.el:37`, declares names only; no
     reasoning field exists).  Open: W7, W8 of the reliability
     road, L1–L8 and L11–L13 of
-    `docs/AGENT-EFFICIENCY-PLAN.md`.
+    `docs/AGENT-EFFICIENCY-PLAN.md`.  L2 measured 2026-12-31 by wave
+    i324 (docs/archive/REMARK-VS-ANSWER-STUDY-2026-12-31.md): the
+    silent class 51 of 250 completed runs, 47 percent of the
+    delivered runs ended mid-road; the owner chooses among the
+    options A/B/C of the study's section 5.
 
 32. **The gate before a merge is stated three ways.**  `AGENTS.md`
     (e5b2c14, 2026-12-29) runs `./scripts/dev gate-fast` once per branch
