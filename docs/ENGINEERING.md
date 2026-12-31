@@ -436,14 +436,23 @@ The three steps, and why each of them is here:
    modules, and a module that the merge added is not in the autoloads of the
    day before it.
 3. **The restart.**  A core that is already running holds the code of the
-   moment it started: the service of the orchestrator is killed, and the
-   plugin raises it again when the next session asks for it
-   (`plugin/yeah-provider/server/service.ts` removes a socket that no longer
-   listens and starts a new core with the merged `lib/`):
+   moment it started: the service of the orchestrator (`yeah-acp-serve`)
+   is stopped, and the plugin raises it again when the next session asks
+   for it (`plugin/yeah-provider/server/service.ts` removes a socket that
+   no longer listens and starts a new core with the merged `lib/`):
 
    ```sh
-   pkill -f 'yeah-acp-serve[-]socket'
+   scripts/service-stop
    ```
+
+   The stop is the script and not a bare `pkill`: a pkill without
+   judgment killed the service on 2026-12-09 at 17:08 in the middle of a
+   live turn, the answer of 7290 output tokens was lost, and the plugin
+   raised the service only sixteen minutes later, on the next request
+   (the header of `scripts/service-stop`).  While a turn is live the
+   script answers 3 and touches nothing: settle the turn first, then run
+   the stop again.  A dead service is raised by the plugin on its own
+   since wave i43.
 
 What the rule does not do: it does not restart the Emacs of the person (that
 is a change of the machine of the person, and it is asked for), and it does
