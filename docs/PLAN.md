@@ -675,7 +675,21 @@ What is genuinely open today, each with its evidence:
     `docs/AGENT-EFFICIENCY-PLAN.md`; the reading is
     `docs/archive/DELIVERY-EFFICIENCY-READING-2026-12-31.md`.  N1 of
     the plan is the prerequisite of W7 and W8 of the reliability road
-    (§18 T5).  Open: all of it.
+    (§18 T5).  Delivered 2026-12-31 by wave i317 (cause 1): the one
+    entry — `yeah-turn--normalize-call-args` converts plist,
+    positional list or string once at `yeah-turn--take-calls`, the
+    three late conversions and the private string parse of
+    `yeah-turn--bash-command` are gone; the two delivery checks run
+    their fixture in both shapes through one helper and each still
+    bites under its own inverted control (the entry conversion — resp.
+    the promotion call — sed-reverted, both answer exit 1; the old
+    summary check could not, its scenario pushed failures onto its
+    parameter and the caller never collected the return — fixed in the
+    same wave); 12/12 ert, parens, byte-compile-all, both checks green.
+    Open: cause 2 (the remark as the answer — N2), the `write` version
+    and the `journal-query` empty-type answer, N2 of the efficiency
+    plan and W7, W8 of the reliability road, the day-after
+    delivery-health re-measurement of `docs/STATUS.md`.
 
 32. **The gate before a merge is stated three ways.**  `AGENTS.md`
     (e5b2c14, 2026-12-29) runs `./scripts/dev gate-fast` once per branch

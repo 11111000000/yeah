@@ -1391,7 +1391,7 @@ asked, so that an answer which comes later still finds it there.  The
 returned slot owns stable ids shared by request, permission and tool-end.
 ANSWERER is whose answer the decision of the slot carries."
   (let* ((name (yeah-turn--tool-name (nth 0 call)))
-         (args (yeah-tools-normalize-args name (nth 1 call)))
+         (args (nth 1 call))
          (spec (yeah-tools-get name))
          (kind (yeah-tools-kind name))
          (named-args (yeah-tools-named-args name args))
@@ -1561,14 +1561,14 @@ the regexp asks for the `-' or the heredoc after the interpreter, so
 `python3 scripts/fixed-point-share' stays a command that does work.")
 
 (defun yeah-turn--bash-command (call)
-  "Return the command the bash CALL carries, or nil."
-  (let* ((name (yeah-turn--tool-name (nth 0 call)))
-         (raw (nth 1 call))
-         (args (if (stringp raw)
-                   (condition-case nil
-                       (car (read-from-string raw))
-                     (error nil))
-                 raw))
+  "Return the command the bash CALL carries, or nil.
+The arguments arrive in the shape the transport sent -- positional
+list, plist or a string that holds the list -- and read as the
+positional form the registry declares: `yeah-turn--normalize-call-args'
+converts them, idempotently (wave i317)."
+  (let* ((call (yeah-turn--normalize-call-args call))
+         (name (yeah-turn--tool-name (nth 0 call)))
+         (args (nth 1 call))
          (first (and (listp args) (car args))))
     (and (equal name "bash") (stringp first) first)))
 
@@ -1774,7 +1774,7 @@ in the form the request of that call was written, so that a reader of the
 journal matches the drop with the request it refuses."
   (when (yeah-turn-session turn)
     (let* ((name (yeah-turn--tool-name (nth 0 call)))
-           (args (yeah-tools-normalize-args name (nth 1 call))))
+           (args (nth 1 call)))
       (yeah-turn--write turn "tool-dropped"
                         (yeah-turn--context
                          turn nil (yeah-turn-turn-event-id turn))
@@ -2169,7 +2169,7 @@ when the whole batch is silent."
         (refusal (format "The call was refused: %s" text)))
     (dolist (call calls)
       (let* ((name (yeah-turn--tool-name (nth 0 call)))
-             (args (yeah-tools-normalize-args name (nth 1 call)))
+             (args (nth 1 call))
              (kind (yeah-tools-kind name))
              (named-args (yeah-tools-named-args name args))
              (tool-call-id (format "%s-refusal-%d" (yeah-turn-id turn)
@@ -2913,9 +2913,11 @@ instead of trusting a model-keyed shortcut."
 (defun yeah-turn--summary-of-batch (calls)
   "Return the summary string the batch hands to `finish', or nil.
 CALLS is the batch: a call of `finish' carries its summary as the
-first element of its arguments; a batch without `finish' answers nil."
+first element of its arguments; a batch without `finish' answers nil.
+The arguments arrive in any shape the wire sends and are normalized
+here, idempotently (wave i317)."
   (let ((summary nil))
-    (dolist (call calls)
+    (dolist (call (mapcar #'yeah-turn--normalize-call-args calls))
       (when (equal "finish" (yeah-turn--tool-name (nth 0 call)))
         (let ((args (nth 1 call)))
           (when (and (consp args) (stringp (car args)))
@@ -2928,9 +2930,10 @@ CALLS is the batch: a call of `finish' may carry its answer as the
 second element of its arguments, beside the report of the summary.
 The answer is the text the person reads; the summary is the report of
 the run.  A batch without `finish', or a finish without an answer,
-answers nil."
+answers nil.  The arguments arrive in any shape the wire sends and are
+normalized here, idempotently (wave i317)."
   (cl-loop
-   for call in calls
+   for call in (mapcar #'yeah-turn--normalize-call-args calls)
    when (equal "finish" (yeah-turn--tool-name (nth 0 call)))
    thereis (let ((args (nth 1 call)))
              (and (consp args) (consp (cdr args))
@@ -2959,6 +2962,26 @@ promotion makes the journal tell the truth (wave i110)."
                (yeah-turn--context
                 turn nil (yeah-turn-turn-event-id turn))
                (list :payload summary :from-summary t))))))
+
+(defun yeah-turn--normalize-call-args (call)
+  "Return CALL with its arguments in the positional form the registry declares.
+A call arrives as (TOOL ARGS CB), and ARGS reaches the kernel in any
+of three shapes: the plist gptel delivers, the positional list the
+registry expects, or a string that holds the list.  The conversion
+runs once, at the entry of the batch (`yeah-turn--take-calls'), and a
+reader that is handed a call from outside that road normalizes again
+-- the conversion is idempotent, a positional list passes through
+untouched (wave i317)."
+  (let* ((name (yeah-turn--tool-name (nth 0 call)))
+         (raw (nth 1 call))
+         (args (if (stringp raw)
+                   (condition-case nil
+                       (car (read-from-string raw))
+                     (error nil))
+                 raw)))
+    (list (nth 0 call)
+          (yeah-tools-normalize-args name args)
+          (nth 2 call))))
 
 (defun yeah-turn--take-calls (turn answerer transport calls &optional info)
   "Take into TURN the batch that a response of the model brought, on TRANSPORT.
@@ -3009,6 +3032,12 @@ lost either."
              :payload streamed
              (unless (yeah-turn--substance-p streamed)
                (list :road "streamed")))))
+  ;; One entry for the arguments (wave i317): every argument the
+  ;; transport brought is converted once, here, before any reader of
+  ;; the batch runs -- the readers below read `(nth 1 call)' and see
+  ;; the positional form the registry declares, whichever shape the
+  ;; model sent.
+  (setq calls (mapcar #'yeah-turn--normalize-call-args calls))
   (let ((new (yeah-turn--accept-calls turn calls)))
     (when (and new (eq (yeah-turn-state turn) 'deciding))
       ;; A short answer the model repeated across its asks is its

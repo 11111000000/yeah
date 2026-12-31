@@ -23,6 +23,11 @@
 ;; Control (must answer exit 1):
 ;;   sed -i 's/(yeah-turn--batch-carries-finish-p new)/nil/' lib/yeah-turn.el
 ;;
+;; The finish arrives in both shapes the wire sends -- the positional
+;; list the registry declares and the plist gptel delivers -- through
+;; one helper, the two rows a line apart: the guard must refuse either
+;; (wave i317).
+;;
 ;; Exit codes: 0 -- the batch is refused until the words are written;
 ;; 1 -- a batch ended the run in silence.
 
@@ -34,11 +39,21 @@
 (require 'yeah-tools)
 (require 'yeah-turn)
 
-(defun yeah-check--batch-transport ()
-  "Return a transport that plays the live session's shape.
-The first ask sends the tidy-up tool beside the finish and no words;
-the second ask writes the answer as the message; the third ask ends
-the run with a finish that follows the delivered words."
+(defun yeah-check--finish-args (summary form)
+  "Return the arguments of a finish call carrying SUMMARY.
+FORM \\='plist builds `(:summary SUMMARY)', the shape gptel hands
+the kernel; FORM \\='positional builds `(list SUMMARY)', the shape
+the registry declares."
+  (if (eq form 'plist)
+      (list :summary summary)
+    (list summary)))
+
+(defun yeah-check--batch-transport (form)
+  "Return a transport that plays the live session's shape in FORM.
+The first ask sends the tidy-up tool beside the finish -- its
+summary carried in FORM -- and no words; the second ask writes the
+answer as the message; the third ask ends the run with a finish
+that follows the delivered words."
   (let ((asks 0))
     (lambda (_prompt callback)
       (setq asks (1+ asks))
@@ -50,7 +65,8 @@ the run with a finish that follows the delivered words."
                              (list)
                              nil)
                        (list (list :name "finish")
-                             (list "the summary claims the answer")
+                             (yeah-check--finish-args
+                              "the summary claims the answer" form)
                              nil))))
        ((= asks 2)
         (funcall callback
@@ -80,9 +96,9 @@ the run with a finish that follows the delivered words."
       (accept-process-output nil 0.05))
     (funcall predicate)))
 
-(let* ((root (make-temp-file "yeah-batch-refusal" t))
-       (failures nil)
-       (turn nil))
+(let* ((failures nil))
+  ;; The registry and the permission rules are shared by both runs of
+  ;; the dolist, so they are set up once, outside the loop.
   (yeah-tools-register
    (list :name "probe" :description "A tool that runs." :input nil
          :handler (lambda () "the probe ran")))
@@ -90,36 +106,45 @@ the run with a finish that follows the delivered words."
   (yeah-perm-rules-add (yeah-perm-rule-make "probe" "*" 'allow))
   (unwind-protect
       (progn
-        (setq turn (yeah-turn-run (yeah-session-open "batch-refusal" root)
-                                  "answer the person"
-                                  (yeah-check--batch-transport)
-                                  nil 60000 3))
-        (yeah-check--wait-for (lambda () (yeah-turn-done turn)))
-        (unless (eq 'completed (yeah-turn-state turn))
-          (push (format "the run ended in %S: the ladder of the refusal must deliver the words"
-                        (yeah-turn-state turn))
-                failures))
-        (let ((records (yeah-check--records root "batch-refusal")))
-          (let ((refusal (cl-find-if
-                          (lambda (record)
-                            (and (equal "finish" (plist-get record :tool))
-                                 (eq (plist-get record :ok) :false)
-                                 (string-match-p "The person has received no answer text"
-                                                 (or (plist-get record :payload) ""))))
-                          records)))
-            (unless refusal
-              (push "the refused finish of the batch is not in the log: the batch slid through the guard"
-                    failures)))
-          (let ((message (cl-find-if
-                          (lambda (record)
-                            (and (equal "assistant-message" (plist-get record :type))
-                                 (>= (length (or (plist-get record :payload) ""))
-                                     yeah-turn-delivery-min-text-chars)))
-                          records)))
-            (unless message
-              (push "the words of the answer never reached the message channel" failures)))))
-    (yeah-tools-unregister "probe")
-    (ignore-errors (delete-directory root t)))
+        (dolist (form '(positional plist))
+          (let* ((name (format "batch-refusal-%S" form))
+                 (root (make-temp-file "yeah-batch-refusal" t))
+                 (turn nil))
+            (unwind-protect
+                (progn
+                  (setq turn (yeah-turn-run (yeah-session-open name root)
+                                            "answer the person"
+                                            (yeah-check--batch-transport form)
+                                            nil 60000 3))
+                  (yeah-check--wait-for (lambda () (yeah-turn-done turn)))
+                  (unless (eq 'completed (yeah-turn-state turn))
+                    (push (format "%S: the run ended in %S: the ladder of the refusal must deliver the words"
+                                  form (yeah-turn-state turn))
+                          failures))
+                  (let ((records (yeah-check--records root name)))
+                    (let ((refusal (cl-find-if
+                                    (lambda (record)
+                                      (and (equal "finish" (plist-get record :tool))
+                                           (eq (plist-get record :ok) :false)
+                                           (string-match-p "The person has received no answer text"
+                                                           (or (plist-get record :payload) ""))))
+                                    records)))
+                      (unless refusal
+                        (push (format "%S: the refused finish of the batch is not in the log: the batch slid through the guard"
+                                      form)
+                              failures)))
+                    (let ((message (cl-find-if
+                                    (lambda (record)
+                                      (and (equal "assistant-message" (plist-get record :type))
+                                           (>= (length (or (plist-get record :payload) ""))
+                                               yeah-turn-delivery-min-text-chars)))
+                                    records)))
+                      (unless message
+                        (push (format "%S: the words of the answer never reached the message channel"
+                                      form)
+                              failures))))))
+              (ignore-errors (delete-directory root t)))))
+    (yeah-tools-unregister "probe"))
   (dolist (failure failures)
     (message "batch-refusal: %s" failure))
   (if failures

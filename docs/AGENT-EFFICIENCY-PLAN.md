@@ -91,6 +91,19 @@ i108 gets its material there.
 `tests/unit/test-yeah-turn-batch-finish.el`; the checks of the ladder.
 **Risk:** medium — guards that never fired on the wire will.
 
+**Delivered** 2026-12-31 by wave i317: the one entry
+(`yeah-turn--normalize-call-args`, one `mapcar` in
+`yeah-turn--take-calls`), the three late conversions (`:1394`,
+`:1777`, `:2172`) and the private string parse of
+`yeah-turn--bash-command` deleted, the readers unchanged. The fixture
+of the two delivery checks and of the three unit files arrives in both
+shapes through one helper, the rows a line apart; the controls bite —
+with the entry conversion (resp. the promotion call) sed-reverted,
+both checks answer exit 1 — and 12/12 ert, `./scripts/dev parens`,
+`./scripts/dev byte-compile-all` and both checks answer 0 on the
+repaired tree (worktree `feat/n1-args-entry`). The day-after
+delivery-health reading of `docs/STATUS.md` is still owed on the wire.
+
 ### N2 — One definition of the answer
 
 **What.**
