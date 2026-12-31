@@ -114,8 +114,8 @@ whose runs fail, ends the wait with that state named."
           :models (list (intern (or model "glm-5.3-flash")))))
   (setq gptel-model (intern (or model "glm-5.3-flash"))))
 
-(defun live-task-driver--run (&key name session-root cwd task
-                                   transport budget timeout)
+(cl-defun live-task-driver--run (&key name session-root cwd task
+                                        transport budget timeout)
   "Run one live task NAME rooted at SESSION-ROOT and CWD.
 Return the plist (:exit CODE :state STATE :journal PATH).  TRANSPORT
 overrides the provider, for a check; BUDGET bounds the output tokens
