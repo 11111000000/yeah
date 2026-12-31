@@ -711,9 +711,31 @@ What is genuinely open today, each with its evidence:
     guard sed-removed, the false-empty check answers exit 1 in the
     count and the records modes; the tree is restored byte-identical
     in both.  43/43 ert, parens, byte-compile-all, both checks
-    green.  N1–N3 landed (waves i317, i319, i320).  Open: W7, W8 of
-    the reliability road, the day-after delivery-health
-    re-measurement of `docs/STATUS.md`, L1–L13 of
+    green.  N1–N3 landed (waves i317, i319, i320).  Delivered
+    2026-12-31 by wave i321 (the delivery-health reread): the
+    re-measurement answered — the gate reads 7 days 160 turns /
+    5 assisted / 3.1%, 10 days 179 / 9 / 5.0%, 14 days 307 / 149
+    delivered / 32 assisted / 10.4% (`yeah-delivery-health-share`
+    and `yeah-delivery-health-verdict`, commands in
+    `waves/wave-i321.json`) — and the rehearsal caught a tool
+    defect of the same family as this item: `grep` in the
+    directory scope answered a bare «No matches» while the files
+    it never searched (the 3.6 MB log of the rehearsal) were
+    named nowhere.  The landed tree names its skips: the note
+    «(1 file skipped and not searched: 1 past the size bound of
+    1048576 bytes (yeah-files--grep-max-file-size), 0 binary, 0
+    unreadable)» rides every answer whose coverage was not whole
+    (`lib/yeah-files.el:566–573`, the note built at `:126`) and
+    the raw counts ride the metadata; whole coverage answers
+    exactly as before.  The new test fails on an inverted shadow
+    copy (the note sed-removed, `check-parens` clean) and the
+    tree answers 20/20.  L9 read (nothing under `lib/` handles a
+    `length` stop — the turn reads only its own bounds,
+    `lib/yeah-gptel.el:696` — so a cut answer is
+    indistinguishable from a complete one) and L10 read (the
+    catalog, `lib/yeah-model.el:37`, declares names only; no
+    reasoning field exists).  Open: W7, W8 of the reliability
+    road, L1–L8 and L11–L13 of
     `docs/AGENT-EFFICIENCY-PLAN.md`.
 
 32. **The gate before a merge is stated three ways.**  `AGENTS.md`

@@ -202,17 +202,25 @@ turned the URL into a lie about a file that does not exist."
       (should (equal (plist-get result :content)
                      (concat "a.txt:2:needle α\n"
                              "b.el:1:needle two\n"
-                             "b.el:2:needle three\n")))
+                             "b.el:2:needle three\n"
+                             " (1 file skipped and not searched: 0 past the size bound of 1048576 bytes (yeah-files--grep-max-file-size), 1 binary, 0 unreadable)")))
       (should (= (plist-get metadata :count) 3))
+      (should (= (plist-get metadata :skipped-files) 1))
+      (should (= (plist-get metadata :skipped-binary) 1))
       (should-not (plist-get metadata :truncated)))
     (let* ((limited (yeah-files-test--call "grep" "needle" root 1))
            (metadata (plist-get limited :metadata)))
       (should (equal (plist-get limited :content) "a.txt:2:needle α\n"))
+      (should-not (string-match-p "skipped and not searched"
+                                  (plist-get limited :content)))
+      (should-not (plist-get metadata :skipped-files))
       (should (= (plist-get metadata :count) 1))
       (should (plist-get metadata :truncated)))
     (let ((empty (yeah-files-test--call "grep" "absent" root)))
       (should (plist-get empty :ok))
       (should (string-match-p "No matches"
+                              (plist-get empty :content)))
+      (should (string-match-p "1 binary"
                               (plist-get empty :content)))
       (should (= (plist-get (plist-get empty :metadata) :count) 0)))))
 
@@ -233,14 +241,47 @@ character."
       (should (string-match-p "b.txt:1:beta" (plist-get right :content))))))
 
 (ert-deftest yeah-files-grep-skips-large-files ()
-  "Grep does not load files above its size bound."
+  "Grep does not load files above its size bound and names the skip."
   (yeah-files-test--with-directory root
     (yeah-files-test--write root "a-small.txt" "needle\n")
     (yeah-files-test--write root "b-large.txt" "this line is too long: needle\n")
     (let ((yeah-files--grep-max-file-size 20))
-      (let ((result (yeah-files-test--call "grep" "needle" root)))
-        (should (equal (plist-get result :content) "a-small.txt:1:needle\n"))
-        (should (= (plist-get (plist-get result :metadata) :count) 1))))))
+      (let* ((result (yeah-files-test--call "grep" "needle" root))
+             (metadata (plist-get result :metadata)))
+        (should (equal (plist-get result :content)
+                       (concat "a-small.txt:1:needle\n"
+                               " (1 file skipped and not searched: 1 past the size bound of 20 bytes (yeah-files--grep-max-file-size), 0 binary, 0 unreadable)")))
+        (should (= (plist-get metadata :count) 1))
+        (should (= (plist-get metadata :skipped-files) 1))
+        (should (= (plist-get metadata :skipped-size) 1))))))
+
+(ert-deftest yeah-files-grep-names-what-it-skips ()
+  "A directory grep names every file it did not search, in the note.
+The delivery-health reread of 2026-12-31 found a grep of a directory
+that answered a bare \"No matches\" while a whole file had been
+skipped: the answer named neither the skip nor its reason, and the
+session read a bounded answer as the absence of the needle."
+  (yeah-files-test--with-directory root
+    (yeah-files-test--write root "hit.txt" "needle here\n")
+    (yeah-files-test--write root "huge.dat" "needle in a file too big\n")
+    (yeah-files-test--write root "blob.bin" "needle\0inside\n")
+    (let ((yeah-files--grep-max-file-size 20))
+      (let* ((result (yeah-files-test--call "grep" "needle" root))
+             (metadata (plist-get result :metadata)))
+        (should (yeah-result-success-p result))
+        (should (string-match-p "hit.txt:1:needle here"
+                                (plist-get result :content)))
+        (should (string-match-p "2 files skipped and not searched: 1 past the size bound of 20 bytes (yeah-files--grep-max-file-size), 1 binary, 0 unreadable"
+                                (plist-get result :content)))
+        (should (= (plist-get metadata :skipped-files) 2))
+        (should (= (plist-get metadata :skipped-size) 1))
+        (should (= (plist-get metadata :skipped-binary) 1))
+        (should (= (plist-get metadata :skipped-unreadable) 0))))
+    (let* ((clean (yeah-files-test--call "grep" "needle" (expand-file-name "hit.txt" root) 5))
+           (text (yeah-result-model-text clean)))
+      (should (yeah-result-success-p clean))
+      (should-not (string-match-p "skipped and not searched" text))
+      (should-not (plist-get (plist-get clean :metadata) :skipped-files)))))
 
 (ert-deftest yeah-files-grep-rejects-invalid-regexp-directory-and-limit ()
   "Grep reports invalid input without starting a subprocess."

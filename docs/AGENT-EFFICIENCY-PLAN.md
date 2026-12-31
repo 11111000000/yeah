@@ -202,6 +202,26 @@ a returned failure string is part of the wave (recorded in
 `waves/wave-i320.json`). The near-term trio N1–N3 is closed;
 L1–L13 wait on their analyses.
 
+**Delivered** 2026-12-31 by wave i321: the delivery-health reread
+landed — the gate re-measured 7 days 160 turns / 5 assisted / 3.1%,
+10 days 179 / 9 / 5.0%, 14 days 307 / 149 delivered / 32 assisted /
+10.4% (`yeah-delivery-health-verdict`, `yeah-delivery-health-share`,
+commands in `waves/wave-i321.json`); L9 read: no `length` handling
+anywhere under `lib/` (no stop_reason, no finish_reason), the turn
+reads only its own bounds (`lib/yeah-gptel.el:696`), so a cut answer
+is indistinguishable from a complete one; L10 read: the catalog
+(`lib/yeah-model.el:37`) declares names only, no reasoning field.
+The reread also caught, by rehearsal, that directory-scope `grep`
+answered a bare «No matches» while skipping files silently; wave
+i321 lands the fix: the note «(N file(s) skipped and not searched: N
+past the size bound ..., N binary, N unreadable)» rides every
+bounded answer (`lib/yeah-files.el:566–573`) with the raw counts in
+the metadata, whole coverage stays silent, and the new test
+`yeah-files-grep-names-what-it-skips` fails on an inverted shadow
+copy (note sed-removed) while the tree answers 20/20 ert, parens,
+byte-compile-all, the bounded-directory check green. L1–L8 and
+L11–L13 wait on their analyses (L9 and L10 are read, wave i321).
+
 ### Order and acceptance
 
 N1, then N2; N3 at any time. Each in its own worktree and its own wave
@@ -235,8 +255,8 @@ reading is worth its cost.
 | L6 | analysis | Search with context: `:context` on `grep` | The grep → read pairs in live journals | Claude Code's Grep, from its public description; not in the scans |
 | L7 | analysis | Several edits in one call; the diff in the result | The edits per file per turn in live journals | pi `core/tools/edit.ts`; opencode's diff |
 | L8 | analysis | The tool that starts background work says what to do meanwhile and how to wait; Yeah says «waited, not watched» only when the model polls (`lib/yeah-process.el:570`) | Where a start is answered today | opencode `tool/wait-guidance.ts` |
-| L9 | analysis | A call cut by the output limit is not executed | What Yeah does today with tool calls in a response that stopped on `length` — not read | pi `agent-loop.ts:273–278` |
-| L10 | analysis | The reasoning channel as a fact of the model, declared in the catalog, not learned by the session: for a model without one the thinking half of the ladder is dead at run time | Which models of the catalog emit reasoning (`deepseek-chat` is a guess of the reading) | D1; the memory of the shape of the provider |
+| L9 | analysis | A call cut by the output limit is not executed | What Yeah does today with tool calls in a response that stopped on `length` — not read — read 2026-12-31 (wave i321): no `length` handling in `lib/` (no stop_reason, no finish_reason); the turn reads only its own bounds (`lib/yeah-gptel.el:696`) | pi `agent-loop.ts:273–278` |
+| L10 | analysis | The reasoning channel as a fact of the model, declared in the catalog, not learned by the session: for a model without one the thinking half of the ladder is dead at run time | Which models of the catalog emit reasoning (`deepseek-chat` is a guess of the reading) — read 2026-12-31 (wave i321): the catalog (`lib/yeah-model.el:37`) declares names only, no reasoning field | D1; the memory of the shape of the provider |
 | L11 | analysis | The canonical form of the arguments: keep the positional list (the handlers are positional), or make the plist canonical (the form of the wire and of `named_args`) | After N1 the question is internal only; the readers of `(nth 1 call)` across `lib/` | codex, opencode, pi: one typed form, never a positional list |
 | L12 | watch | Tools composed in code: the model writes code that calls the tools; fewer round trips without new tools | Nothing started | codex `core/src/tools/code_mode`; pi `packages/codemode`; opencode `tool/plugin/codemode-*` |
 | L13 | open question | Measuring the silent turns: the health gate counts rescues, and a silence leaves no mark a machine can tell from a short answer | Whether anything can be built at all; what can be read is the person's next message | `lib/yeah-delivery-health.el`; D2 |

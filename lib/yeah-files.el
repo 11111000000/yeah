@@ -113,6 +113,29 @@ names the Emacs form at the moment the answer could lie."
   (when (yeah-files--grep-literal-pipe-p pattern)
     "  Note: a plain | is a literal character in an Emacs regexp; alternation is written \\|."))
 
+(defun yeah-files--grep-skip-reason-text (reason size)
+  "Return the sentence that names why one file was skipped for REASON.
+SIZE is the size of the skipped file in bytes."
+  (pcase reason
+    (`size (format "the file is %d bytes, past the grep file bound of %d bytes (yeah-files--grep-max-file-size)"
+                   size yeah-files--grep-max-file-size))
+    (`binary (format "the file looks binary: a NUL byte within its first %d characters"
+                     yeah-files--binary-sniff-length))
+    (`unreadable "the file cannot be read")))
+
+(defun yeah-files--grep-skip-note (size binary unreadable)
+  "Return the note that names the files a grep did not search.
+SIZE, BINARY and UNREADABLE count the files skipped past the size
+bound, by the binary sniff, and unreadable.  Nil when nothing was
+skipped: the note rides the answer only when the coverage was not
+whole -- the honest bound, not a decoration."
+  (let ((total (+ size binary unreadable)))
+    (when (> total 0)
+      (format " (%d file%s skipped and not searched: %d past the size bound of %d bytes (yeah-files--grep-max-file-size), %d binary, %d unreadable)"
+              total (if (= total 1) "" "s")
+              size yeah-files--grep-max-file-size
+              binary unreadable))))
+
 (defun yeah-files--inside-p (root path)
   "Return non-nil when PATH names a place below ROOT.
 
@@ -352,17 +375,25 @@ Return no more than LIMIT paths."
 
 (defun yeah-files--grep-file (file pattern on-match)
   "Search FILE for PATTERN, calling ON-MATCH with line number and text.
-Skip large, unreadable, and likely binary files."
+Skip large, unreadable, and likely binary files -- and say so: the
+return is nil when the file was searched, otherwise the reason it was
+skipped, `size' past `yeah-files--grep-max-file-size', `unreadable'
+when the file cannot be read, `binary' when the sniff finds a NUL byte.
+A silent skip made the grep of 2026-12-31 answer a bare «No matches»
+over a 2.8 MB session journal whose header line held the pattern."
   (let ((attributes (file-attributes file)))
-    (when (and attributes
-               (<= (or (nth 7 attributes) 0) yeah-files--grep-max-file-size)
-               (file-readable-p file))
+    (cond
+     ((null attributes) 'unreadable)
+     ((> (or (nth 7 attributes) 0) yeah-files--grep-max-file-size) 'size)
+     ((not (file-readable-p file)) 'unreadable)
+     (t
       (with-temp-buffer
         (yeah-untrusted--shield
          (lambda ()
            (let ((coding-system-for-read 'utf-8-unix))
              (insert-file-contents file))))
-        (unless (yeah-files--binary-buffer-p)
+        (if (yeah-files--binary-buffer-p)
+            'binary
           (goto-char (point-min))
           (let ((previous-position -1)
                 (done nil))
@@ -375,12 +406,16 @@ Skip large, unreadable, and likely binary files."
                   (setq previous-position (point))
                 (if (< (point) (point-max))
                     (forward-char 1)
-                  (setq done t))))))))))
+                  (setq done t))))
+            nil)))))))
 
 (defun yeah-files--grep-single-file (pattern file limit)
   "Search the single FILE for Emacs regexp PATTERN, at most LIMIT matches.
 The matches are relative to the directory of the file: the answer of a
-file scope reads like the answer of a directory scope."
+file scope reads like the answer of a directory scope.  When the file
+is skipped -- past the size bound, binary, unreadable -- the answer
+names the skip instead of reading as absence: the journal of
+2026-12-31 grepped a 2.8 MB session and read «No matches»."
   (yeah-files--protect
    "grep"
    (lambda ()
@@ -388,22 +423,26 @@ file scope reads like the answer of a directory scope."
             (directory (file-name-directory (expand-file-name file)))
             (lines nil)
             (count 0)
-            (truncated nil))
+            (truncated nil)
+            (skipped nil))
        (yeah-files--validate-regexp pattern)
        (condition-case nil
-           (yeah-files--grep-file
-            (expand-file-name file) pattern
-            (lambda (line-number text)
-              (setq count (1+ count))
-              (if (> count actual-limit)
-                  (setq truncated t)
-                (push (format "%s:%d:%s"
-                              (file-relative-name (expand-file-name file)
-                                                  directory)
-                              line-number text)
-                      lines))))
+           (setq skipped
+                 (yeah-files--grep-file
+                  (expand-file-name file) pattern
+                  (lambda (line-number text)
+                    (setq count (1+ count))
+                    (if (> count actual-limit)
+                        (setq truncated t)
+                      (push (format "%s:%d:%s"
+                                    (file-relative-name (expand-file-name file)
+                                                        directory)
+                                    line-number text)
+                            lines)))))
          (error nil))
-       (let ((matches (nreverse lines)))
+       (let* ((attributes (file-attributes file))
+              (size (and attributes (or (file-attribute-size attributes) 0)))
+              (matches (nreverse lines)))
          (yeah-result-ok
          (if matches
              (concat (mapconcat #'identity matches "\n")
@@ -411,8 +450,12 @@ file scope reads like the answer of a directory scope."
                        (format "\n(%d more matches not shown here; raise the limit or narrow the pattern)"
                                (1+ (- count actual-limit)))))
            (concat (format "No matches for %S in %s." pattern file)
+                   (when skipped
+                     (format " The file was not searched: %s."
+                             (yeah-files--grep-skip-reason-text skipped size)))
                    (yeah-files--grep-pipe-note pattern)))
-         nil
+         (when skipped
+           (list :skipped-files 1 :skipped-reason skipped))
          truncated))))))
 
 (defun yeah-files--grep (pattern &optional directory limit literal)
@@ -449,7 +492,11 @@ the bound says so, so the model knows what was not searched."
              (truncated nil)
              (scanned-bytes 0)
              (scanned-files 0)
-             (stopped nil))
+             (stopped nil)
+             (skipped nil)
+             (skipped-size 0)
+             (skipped-binary 0)
+             (skipped-unreadable 0))
          (catch 'yeah-files--grep-done
            (dolist (file files)
              ;; The bound is paid before the file is opened: a search
@@ -469,24 +516,46 @@ the bound says so, so the model knows what was not searched."
                      (+ scanned-bytes
                         (min (or size 0) yeah-files--grep-max-file-size)))
                (condition-case nil
-                   (yeah-files--grep-file
-                    file pattern
-                    (lambda (line-number text)
-                      (if (= count actual-limit)
-                          (progn
-                            (setq truncated t)
-                            (throw 'yeah-files--grep-done nil))
-                        (setq count (1+ count))
-                        (push (format "%s:%d:%s\n" relative line-number text)
-                              lines))))
-                 (file-error nil)))))
-         (let* ((stopped-note
+                   (setq skipped
+                         (yeah-files--grep-file
+                          file pattern
+                          (lambda (line-number text)
+                            (if (= count actual-limit)
+                                (progn
+                                  (setq truncated t)
+                                  (throw 'yeah-files--grep-done nil))
+                              (setq count (1+ count))
+                              (push (format "%s:%d:%s\n" relative line-number text)
+                                    lines)))))
+                 (file-error (setq skipped nil))
+                 (error (setq skipped nil
+                              skipped-unreadable (1+ skipped-unreadable))))
+               (cond
+                ((eq skipped 'size)
+                 (setq skipped-size (1+ skipped-size)))
+                ((eq skipped 'binary)
+                 (setq skipped-binary (1+ skipped-binary)))
+                ((eq skipped 'unreadable)
+                 (setq skipped-unreadable (1+ skipped-unreadable)))))))
+         (let* ((skip-note
+                 (yeah-files--grep-skip-note skipped-size skipped-binary
+                                             skipped-unreadable))
+                (stopped-note
                  (when stopped
                    (format "the search stopped after %d files (%d bytes) at the scan bound of %d bytes; files below %s past that point were not searched -- narrow the directory or raise yeah-files-grep-max-scan-bytes"
                            scanned-files scanned-bytes
                            yeah-files-grep-max-scan-bytes root)))
                 (metadata (append
                            (list :count count :truncated truncated)
+                           (when (> (+ skipped-size skipped-binary
+                                       skipped-unreadable)
+                                    0)
+                             (list :skipped-files (+ skipped-size
+                                                     skipped-binary
+                                                     skipped-unreadable)
+                                   :skipped-size skipped-size
+                                   :skipped-binary skipped-binary
+                                   :skipped-unreadable skipped-unreadable))
                            (when stopped
                              (list :stopped t
                                    :scanned-files scanned-files
@@ -495,10 +564,12 @@ the bound says so, so the model knows what was not searched."
            (if (and (= count 0) (null lines))
                (yeah-result-ok
                 (concat (format "No matches for %S below %s." pattern root)
+                        skip-note
                         (yeah-files--grep-pipe-note pattern))
                 metadata)
              (yeah-result-from-output
-              (mapconcat #'identity (nreverse lines) "")
+              (concat (mapconcat #'identity (nreverse lines) "")
+                      (or skip-note ""))
               nil
               metadata))))))))
 
