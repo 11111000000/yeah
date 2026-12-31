@@ -545,7 +545,16 @@ What is genuinely open today, each with its evidence:
     (tool-end 468) — the decisive check died last. The wave: turn
     scoping on count/records and tool counts in the runs entry; the
     discipline side rides item 23 (decisive-cheap-first, and the
-    self-contamination rule for measuring one's own session).
+    self-contamination rule for measuring one's own session).  Wave
+    i322 (2026-12-31) landed the reading side: the `timeline` mode
+    answers one line per record — id, type, tool, the length of the
+    payload, the flags — and no payload; the `records` mode cuts every
+    record at 160 characters with the real length stated (`:full t`
+    answers it whole); the anchor is a record id (`:direction`
+    around/before/after, the anchor counts in the limit) instead of
+    offset arithmetic; and `count` with `:by tools` answers the tool
+    distribution of a turn or of the whole journal. The turn scoping
+    itself had landed with wave i292.
 
 27. **The delegation path's caught rough edges.**  The live run of
     2026-12-29 14:32 UTC (qwen3.8-flash, wave i293) completed, but its

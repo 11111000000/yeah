@@ -95,6 +95,7 @@ tests/checks/check-interactive-journey.el
 tests/checks/check-interface-renders-events.el
 tests/checks/check-journal-query-never-answers-a-false-empty.el
 tests/checks/check-journal-query-reads-runs-and-skips.el
+tests/checks/check-journal-query-timeline-is-compact-and-anchored.el
 tests/checks/check-journal-survives-a-record-it-cannot-write.el
 tests/checks/check-journal-updates-are-coalesced.el
 tests/checks/check-model-turn-runs.el
