@@ -61,10 +61,17 @@
     (make-directory (expand-file-name (format "yeah/projects/%s/" hash) base) t)
     (expand-file-name (format "yeah/projects/%s/" hash) base)))
 
+(defun live-task-driver--as-symbol (value)
+  "Return VALUE as a symbol, whether the record kept a string or one."
+  (if (stringp value) (intern value) value))
+
 (defun live-task-driver--last-turn-end (session)
-  "Return the last `turn-end' record of SESSION, or nil."
+  "Return the last `turn-end' record of SESSION, or nil.
+The type of a record is a fact the journal spells both ways: the
+in-memory list keeps the symbol, the file keeps the string."
   (car (cl-remove-if-not
-        (lambda (record) (eq (plist-get record :type) 'turn-end))
+        (lambda (record)
+          (equal (format "%s" (plist-get record :type)) "turn-end"))
         (yeah-session-records session))))
 
 (defun live-task-driver--wait-chain (control session deadline)
@@ -81,7 +88,8 @@ whose runs fail, ends the wait with that state named."
                          (/= 0 (length (yeah-control-pending control))))))
           (when (and last (/= (plist-get last :id) seen))
             (setq seen (plist-get last :id)
-                  state (intern (plist-get last :state))
+                  state (live-task-driver--as-symbol
+                         (plist-get last :state))
                   quiet nil)
             (princ (format "TURN state=%s\n" state))
             (unless (eq state 'handed-off)
