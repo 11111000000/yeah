@@ -191,6 +191,15 @@ run twice."
   ;; work budget `yeah-turn-budget-checkpoint-fraction' names, and the
   ;; model can pass its path to a handoff instead of re-summarizing.
   (budget-checkpoint-given nil)
+  ;; OUTPUT-CHECKPOINT-GIVEN says the run already wrote the state file
+  ;; of its output budget (wave i323): the checkpoint rides once, at
+  ;; `yeah-turn-output-checkpoint-at' percent of the full budget, at
+  ;; the settle that crossed the percent -- strictly before the
+  ;; refusal that the spent budget can hand the next ask.
+  ;; OUTPUT-CHECKPOINT-PATH holds the path of that file until the
+  ;; notice of the next delivery carries it to the model.
+  (output-checkpoint-given nil)
+  (output-checkpoint-path nil)
   ;; SHORT-MESSAGE-SEEN counts the short answers of the run: an alist
   ;; of the trimmed text to the number of the asks that carried it.
   ;; One short answer is a stray token the degenerate provider shape
@@ -589,6 +598,19 @@ handoff a file the kernel knows exists.  A fraction of zero writes no
 checkpoint.  The default budget is not raised: the checkpoint makes the
 existing budget useful, it does not spend more of it."
   :type 'number
+  :group 'yeah)
+
+(defcustom yeah-turn-output-checkpoint-at 65
+  "The percent of the full output budget at which the kernel writes a checkpoint.
+The checkpoint is the handoff state file of the run: the last message the
+run delivered and the tail of its reasoning, written by the kernel at the
+settle that crossed the percent -- strictly before any refusal of the next
+ask on the spent budget itself.  The checkpoint of the work budget
+\(`yeah-turn-budget-checkpoint-fraction') rides at a share of the work
+line; this one rides at a percent of the whole budget, so the file exists
+even when the delivery reserve moves the work line.  A percent of zero or
+of one hundred writes no checkpoint."
+  :type 'integer
   :group 'yeah)
 
 (defcustom yeah-turn-output-delivery-reserve-fraction 0.2
@@ -1943,6 +1965,53 @@ nil when the run wrote none."
                           :output output :budget budget)
         path))))
 
+(defun yeah-turn--maybe-output-checkpoint (turn)
+  "Write the handoff checkpoint of TURN at a percent of its output budget.
+The checkpoint of the work budget (`yeah-turn--maybe-budget-checkpoint')
+rides at a share of the work line; this one rides at a percent of the
+whole budget, so the file exists even when the delivery reserve moves
+the work line.  It rides at the settle that crossed the percent --
+strictly before the refusal that the spent budget can hand the next
+ask -- and it refuses nothing: a batch that still fits the budget
+runs on.  The percent is `yeah-turn-output-checkpoint-at'; zero or a
+hundred writes none.  Return the path of the checkpoint, or nil when
+the run wrote none."
+  (let ((budget (yeah-turn-max-output turn))
+        (percent (or yeah-turn-output-checkpoint-at 0)))
+    (when (and (not (yeah-turn-output-checkpoint-given turn))
+               (> budget 0)
+               (> percent 0)
+               (< percent 100)
+               (>= (yeah-turn-output-tokens turn)
+                   (/ (* budget percent) 100)))
+      (setf (yeah-turn-output-checkpoint-given turn) t)
+      (let* ((output (yeah-turn-output-tokens turn))
+             (path (make-temp-file
+                    (format "yeah-output-checkpoint-%s-"
+                            (yeah-turn-id turn))
+                    nil ".txt"))
+             (tail (lambda (text limit)
+                     (let ((text (or text "")))
+                       (if (> (length text) limit)
+                           (substring text (- (length text) limit))
+                         text))))
+             (text (format "Run: %s\nOutput: %d of %d output tokens\nCheckpoint percent: %d\n\nLast message:\n%s\n\nReasoning tail:\n%s\n"
+                           (yeah-turn-id turn)
+                           output budget percent
+                           (funcall tail (yeah-turn--last-delivered-text turn)
+                                    4096)
+                           (funcall tail (yeah-turn-reasoning-seen turn)
+                                    8192))))
+        (with-temp-buffer
+          (insert text)
+          (write-region (point-min) (point-max) path nil 'no-message))
+        (setf (yeah-turn-output-checkpoint-path turn) path)
+        (yeah-turn--write turn "budget-checkpoint"
+                          (yeah-turn--context turn)
+                          :path path :percent percent
+                          :output output :budget budget)
+        path))))
+
 (defun yeah-turn--output-warning-text (turn)
   "Return the warning of the output budget of TURN for the model.
 The warning names the tokens the run settled and the budget they
@@ -1965,6 +2034,18 @@ wraps the work up while it still can."
                   "done, call `finish'.")
           (yeah-turn-output-tokens turn)
           (yeah-turn-max-output turn)))
+
+(defun yeah-turn--output-checkpoint-text (path)
+  "Return the notice of the checkpoint at PATH for the model of a run.
+The notice names the file and the road: the model can pass the path
+as the state of a `handoff' instead of re-summarizing the run from
+memory, and it can go on working while the budget still holds."
+  (format (concat "The kernel wrote a checkpoint of the state of this "
+                  "run at %s: the last message and the tail of the "
+                  "reasoning are in the file.  Continue the work, or "
+                  "call `handoff' with next_step only -- pass the path "
+                  "as the state of the handoff.")
+          path))
 
 (defconst yeah-turn--report-exempt-tools
   '("finish" "handoff" "todo_add" "todo_update" "todo_list")
@@ -3385,12 +3466,39 @@ delivered only after the entire batch has settled."
                                :payload text
                                :budget (yeah-turn-max-output turn))
                               text)))
+                 ;; The checkpoint of the output budget rides once with
+                 ;; the delivery that follows the settle that wrote it
+                 ;; (wave i323): the model reads the path of its state
+                 ;; file while it still has the budget to act on it,
+                 ;; before any refusal of the spent budget can end the
+                 ;; run.  The path is consumed here: one notice per
+                 ;; checkpoint.
+                 (checkpoint-path (prog1
+                                      (yeah-turn-output-checkpoint-path
+                                       turn)
+                                    (setf (yeah-turn-output-checkpoint-path
+                                           turn)
+                                          nil)))
+                 (checkpoint (when checkpoint-path
+                               (let ((text (yeah-turn--output-checkpoint-text
+                                            checkpoint-path)))
+                                 (yeah-turn--write
+                                  turn "nudge"
+                                  (yeah-turn--context
+                                   turn nil (yeah-turn-turn-event-id turn))
+                                  :payload text :path checkpoint-path
+                                  :budget (yeah-turn-max-output turn))
+                                 text)))
                  (drought (yeah-turn--write-drought-line turn))
-                 (notice (cond ((and warning drought)
-                                (concat warning "\n\n" drought))
-                               (warning warning)
-                               (drought drought)
-                               (t warning)))
+                 (notice (cond ((and warning checkpoint)
+                                (concat warning "\n\n" checkpoint))
+                               (checkpoint checkpoint)
+                               (t
+                                (cond ((and warning drought)
+                                       (concat warning "\n\n" drought))
+                                      (warning warning)
+                                      (drought drought)
+                                      (t warning)))))
                  (steered steering))
             (yeah-turn--deliver-results results steered notice))))))))
 
@@ -3794,6 +3902,11 @@ the results of every batch together."
   ;; crossed its share: the state file is written while the run still
   ;; holds the words, and a handoff that follows can name its path.
   (yeah-turn--maybe-budget-checkpoint turn)
+  ;; The checkpoint of the output budget rides at the settle that
+  ;; crossed its percent (wave i323), strictly before any refusal of
+  ;; the next ask on the spent budget: the file exists while the run
+  ;; still holds the words it would otherwise lose.
+  (yeah-turn--maybe-output-checkpoint turn)
   (let ((finish (yeah-turn--finish-result calls results)))
     (cond
      (finish

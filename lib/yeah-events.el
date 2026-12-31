@@ -97,7 +97,7 @@
      :required (:payload))
     (:type "nudge"
      :required (:payload)
-     :optional (:calls :budget :demand))
+     :optional (:calls :budget :demand :path))
     (:type "retry"
      :required (:payload)
      :optional (:model))
@@ -142,7 +142,8 @@
     (:type "raw-thought"
      :required (:answer-in-thinking))
     (:type "budget-checkpoint"
-     :required (:path :fraction :output :budget))
+     :required (:path :output :budget)
+     :optional (:fraction :percent))
     (:type "finish"
      :required (:summary)
      :optional (:assisted :from-thinking :from-summary :answer))

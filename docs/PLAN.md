@@ -636,6 +636,10 @@ What is genuinely open today, each with its evidence:
     and the parallel subagent/discriminator protocol are
     `docs/AGENT-RELIABILITY-PLAN.md`.  Open: all eight findings; the
     technical `openwith` fix itself is already merged (`59e53db`).
+    Landed (wave i323): the handoff checkpoint of the output budget
+    rides at the settle that crosses 65 percent of the budget, strictly
+    before the refusal of the spent budget, so a dying run leaves its
+    state on disk.
 
 31. **The delivery ladder reads a form of arguments the wire never
     sends, and a remark counts as the answer.**  Read 2026-12-31 on the
