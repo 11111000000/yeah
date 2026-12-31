@@ -86,6 +86,8 @@ whose runs fail, ends the wait with that state named."
             (princ (format "TURN state=%s\n" state))
             (unless (eq state 'handed-off)
               (throw 'settled state)))
+          (when (and (= seen 0) (null state) (not busy))
+            (throw 'settled nil))
           (if busy
               (setq quiet nil)
             (when (eq state 'handed-off)
@@ -140,19 +142,22 @@ the way `scripts/agent-task.el' does over the wire."
                                   (file-truename cwd)
                                   (string-join tools ", ")))))))
     (let ((yeah-turn-default-max-output
-           (or budget yeah-turn-default-max-output))
-          (first (yeah-control-ask live-task-driver--control task)))
-      (if (null first)
-          (progn
-            (princ "live-task-driver: the run did not start\n")
-            (list :exit 2 :state nil :journal (plist-get session :path)))
-        (let ((state (live-task-driver--wait-chain
-                      live-task-driver--control session deadline)))
-          (live-task-driver--summary name task start state)
-          (princ (format "JOURNAL %s\n" (plist-get session :path)))
-          (list :exit (if (eq state 'completed) 0 1)
-                :state state
-                :journal (plist-get session :path)))))))
+           (or budget yeah-turn-default-max-output)))
+      ;; A nil return of `yeah-control-ask' names two things: the work
+      ;; that finished synchronously, and the run that never started.
+      ;; The journal tells the two apart.
+      (yeah-control-ask live-task-driver--control task)
+      (let ((state (live-task-driver--wait-chain
+                    live-task-driver--control session deadline)))
+        (live-task-driver--summary name task start state)
+        (princ (format "JOURNAL %s\n" (plist-get session :path)))
+        (list :exit (cond
+                     ((eq state 'completed) 0)
+                     ((null state)
+                      (if (live-task-driver--last-turn-end session) 3 2))
+                     (t 1))
+              :state state
+              :journal (plist-get session :path))))))
 
 (defun live-task-driver--env (name fallback)
   "Return the environment value of NAME, or of FALLBACK, or nil."
