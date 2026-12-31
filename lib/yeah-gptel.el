@@ -848,7 +848,19 @@ answer travels as it arrives: it is the road, not the answer."
                           (yeah-gptel--stalled-request-info
                            why chunks model-name)))
                 (ignore-errors
-                  (yeah-gptel--abort-request fsm buffer))))
+                  (yeah-gptel--abort-request fsm buffer))
+                ;; The abort above is the polite road: it asks gptel to
+                ;; stop the request through its own state machine.  The
+                ;; live service of 2026-12-30 had a curl that ran for
+                ;; eight hours because the abort failed silently and
+                ;; the curl subprocess kept the pipe open.  The belt:
+                ;; every process of this buffer is killed, whatever the
+                ;; polite road answered.
+                (dolist (proc (process-list))
+                  (when (and (eq (process-type proc) 'real)
+                             (memq (process-status proc) '(run stop))
+                             (eq (process-buffer proc) buffer))
+                    (ignore-errors (delete-process proc))))))
              (arm
               (lambda (&optional new-leg)
                 ;; A bound is armed against the awake time of now.
