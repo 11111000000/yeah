@@ -11,7 +11,10 @@
 #
 # Environment:
 #   YEAH_LIVE_KEY   the provider key (required)
-#   YEAH_LIVE_DRIVER the driver elisp file (default /tmp/yeah-live-task.el)
+#   YEAH_LIVE_DRIVER the driver elisp file
+#                    (default the tree driver scripts/live-task-driver.el,
+#                    which holds the process until the chain of
+#                    micro-runs settles)
 #   YEAH_LIVE_GPTEL  the gptel package directory (auto-discovered)
 #
 # The script creates ~/.paseo/worktrees/<branch-name> on a new branch
@@ -36,8 +39,8 @@ while [ $# -gt 0 ]; do
 done
 
 : "${YEAH_LIVE_KEY:?live-task-launch: set YEAH_LIVE_KEY}"
-driver=${YEAH_LIVE_DRIVER:-/tmp/yeah-live-task.el}
-[ -f "$driver" ] || { echo "live-task-launch: no driver at $driver" >&2; exit 2; }
+driver=${YEAH_LIVE_DRIVER:-"$(cd "$(dirname "$0")" && pwd)/live-task-driver.el"}
+[ -f "$driver" ] || { echo "live-task-launch: no driver at $driver (the tree driver is scripts/live-task-driver.el)" >&2; exit 2; }
 [ -f "$task_file" ] || { echo "live-task-launch: no task file at $task_file" >&2; exit 2; }
 
 mkdir -p /tmp/yeah-live-tasks

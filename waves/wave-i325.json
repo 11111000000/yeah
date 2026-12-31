@@ -1,0 +1,29 @@
+{
+  "id": "i325",
+  "allocated_by": "wave-next",
+  "title": "the unattended road: one driver that holds the chain",
+  "intent": "The morning of 2026-12-31 ran six waves of the efficiency plan through hand-rolled batch drivers, and every driver walked away after its first turn: the controller queued 33 continuations and 33 of 33 died with the process, three journals were marked session-orphaned, roughly 33 minutes of the day stalled between turns, and the work moved only when the orchestrator pushed it again. The kernel side was never the defect: check-handoff-continuation.el (wave i119) holds the controller to the chain, and the held road is measured working -- 2026-12-29 21 of 21 continuations answered and ended, 2026-12-30 9 of 9 ended, 85 of 89 since 2026-12-15. The defect is the road: scripts/agent-task.el (the service-socket road, which holds the connection and answers permissions) is named nowhere an orchestrator reads, and scripts/live-task-launch demanded a driver from /tmp that is not in the tree. This wave puts the driver in the tree (scripts/live-task-driver.el, waits for the chain, exit codes 0/1/2/3), points live-task-launch at it, holds it to the contract with a check whose control re-creates the walk-away, and names the road at the entry point.",
+  "touches": [
+    "scripts/live-task-driver.el",
+    "scripts/live-task-launch",
+    "tests/checks/check-the-live-driver-holds-the-chain.el",
+    "tests/checks/MANIFEST",
+    "AGENTS.md",
+    "waves/wave-i325.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-live-driver-holds-the-chain.el -- exit 0: the fake transport hands off on turn one, the driver stays for the continuation, the journal reads (handed-off completed), the SUMMARY names completed",
+    "the check carries its own control: the second pass re-creates the walk-away (cl-letf of live-task-driver--wait-chain) inside the check and requires exit 1 with handed-off named -- a run of the check where the control stops biting answers exit 1",
+    "./scripts/dev parens scripts/live-task-driver.el tests/checks/check-the-live-driver-holds-the-chain.el -- exit 0",
+    "./scripts/dev byte-compile-all -- exit 0, no warnings (lib unchanged; the scripts are no-byte-compile by convention)",
+    "./scripts/dev gate-fast -- answers green at merge readiness"
+  ],
+  "claims": [
+    "the-live-driver-holds-the-chain",
+    "the-unattended-road-is-named-at-the-entry-point"
+  ],
+  "commitment": "AGENTS.md is a protected path: the entry-point section «The road of an unattended task» lands under the owner-reviewed label, with the owner's go-ahead of 2026-12-31 («Go ahead with the plan») recorded here as the review. The live acceptance of the road stays owed and is the next measurement of the plan (P1 acceptance, then P2): one real task through scripts/agent-task.el or scripts/live-task-launch with zero `ask:` refusals, zero `session-orphaned` marks and inter-turn stalls of seconds -- the numbers of the morning (33 dead continuations, 104 `ask:` denies, 33 stalled minutes) are its baseline.",
+  "objection": "The strongest objection: the check proves the hold on a fake transport, not on a provider -- a real deadline kill, a provider hang inside a continuation, or the service-socket road failing differently are not covered here; agent-task.el already holds the connection, so the tree driver adds a second behaviour of the road. The answer: the repo already holds two roads (service socket and batch worktree), the batch road had no driver in the tree at all, and the driver shares one controller contract checked by check-handoff-continuation.el; the live acceptance above is what closes the remaining gap, and if the roads diverge in behaviour the entry point must say so.",
+  "note": "Measured baseline on tree 6e10193, journals of 2026-12-31 (jq over ~/.local/share/yeah/projects/*/sessions/*.jsonl): 46 real turn-ends across 12 sessions -- 10 completed, 33 handed-off, 3 failed; 1840 tool calls (1121 reads, 178 writes, 193 verify runs, 104 permission denials, 231 failed calls); 1494 model requests, 1,208,029 output tokens (median 195 per request; 25 responses over 8000 tokens hold 27.8% of it); 277 wall minutes, 228 of them in the model. The controller's own chain check (check-handoff-continuation.el) predates this wave and was not modified. The orchestrator's drivers of the morning lived in its own thread storage and are not part of the tree; scripts/live-task-launch's /tmp default pointed at a file that does not exist on this host.",
+  "made_by": "codex"
+}
