@@ -1,0 +1,49 @@
+{
+  "id": "i318",
+  "allocated_by": "wave-next",
+  "title": "the journal follows the end it shows, unfolds its rows in place, and pulses where it writes",
+  "intent": "The owner's walk of 2026-12-31 on the phone named five defects of the journal. (1) The Activity heading wore its pulse twice: the outline stars drew the kind's icon and the label drew it again. (2) A tap on a row opened a separate page that replaced the journal and showed the raw structure of the records (a pp dump), not information. (3) The icon, the tool's name and the arguments of a compact row wore one face. (4) The live indicator spun in the mode line alone, not where the journal writes. (5) A finger that scrolled to the end left the follow broken: the follow decided by the window's point -- which the precision scroll parks on the window's first row -- read the window as not following, so the output grew below the screen; and a window that did follow was pinned by logical lines, so wrapped rows pushed the end past the window's bottom and redisplay answered by centering it: the end of the journal in the middle of the screen, the bottom half blank. The fixes: one heading, one mark (the outline draws the glyph, the label draws text); a tap unfolds the row in place with the record's information formatted for reading and the raw page moved to the header's record button in a bottom side window (the phone fork); the row reads icon, name and arguments apart (the phone fork); the pulse rides an overlay at the end of the transcript (kernel and phone); the follow reads what the window shows -- remembered on the window by the journal's own pin, disarmed by a drag toward the beginning, and a point parked on the end reads as the end -- and the pin counts display rows by the display engine instead of logical lines (kernel and phone). The copy road also reads the text the buffer holds now: the rendered entry carried the stale text of the first render after any replace.",
+  "touches": [
+    "lib/yeah-journal.el",
+    "tests/checks/check-an-activity-heading-wears-one-icon.el",
+    "tests/checks/check-a-journal-follows-the-end-it-shows.el",
+    "tests/checks/check-a-journal-pulse-rides-the-transcript-end.el",
+    "tests/checks/check-a-replaced-block-carries-its-text.el",
+    "tests/unit/test-yeah-journal.el",
+    "waves/wave-i318.json"
+  ],
+  "checks": [
+    "./scripts/dev parens",
+    "emacs -Q --batch -L lib --eval '(byte-compile-file \"lib/yeah-journal.el\")'",
+    "./scripts/dev ert tests/unit/test-yeah-journal.el tests/unit/test-yeah-presentation.el",
+    "./scripts/dev check tests/checks/check-an-activity-heading-wears-one-icon.el tests/checks/check-a-journal-pulse-rides-the-transcript-end.el tests/checks/check-a-replaced-block-carries-its-text.el",
+    "TERM=vt200 script -qec \"stty rows 30 cols 80; emacs -nw -Q -L lib -l tests/checks/check-a-journal-follows-the-end-it-shows.el\" /dev/null"
+  ],
+  "claims_proposed": [
+    {
+      "id": "an-activity-heading-wears-one-icon",
+      "verifier": "emacs -Q --batch -L lib -l tests/checks/check-an-activity-heading-wears-one-icon.el",
+      "control": "sed -i \"s/(yeah-presentation-marker kind level)/nil/g\" lib/yeah-journal.el"
+    },
+    {
+      "id": "a-journal-pulse-rides-the-transcript-end",
+      "verifier": "./scripts/dev check tests/checks/check-a-journal-pulse-rides-the-transcript-end.el",
+      "control": "sed -i \"s/(yeah-journal--spinner-row-sync)/(ignore)/\" lib/yeah-journal.el"
+    },
+    {
+      "id": "a-journal-follows-the-end-it-shows",
+      "verifier": "TERM=vt200 script -qec \"stty rows 30 cols 80; emacs -nw -Q -L lib -l tests/checks/check-a-journal-follows-the-end-it-shows.el\" /dev/null",
+      "control": "sed -i \"s/(yeah-journal--window-at-end window)/nil/g\" lib/yeah-journal.el"
+    },
+    {
+      "id": "a-replaced-block-carries-its-text",
+      "verifier": "./scripts/dev check tests/checks/check-a-replaced-block-carries-its-text.el",
+      "control": "sed -i \"/(setcar entry text)/d\" lib/yeah-journal.el"
+    }
+  ],
+  "commitment": "A heading whose outline draws a glyph leaves the label its words: the Activity, User and Yeah headings carry exactly one mark where the display draws glyphs, and the kernel's words keep their readable text everywhere. The live pulse of a working run rides an overlay on the last row of the transcript, turns with the tick, follows the growth, and leaves when the run stops. A tap on a row of the phone unfolds the record's information in place and a second tap folds it; the raw page opens in a bottom side window through the header's record button. A window whose display reaches the end follows new output onto its last row (display rows, wraps included); a window dragged toward the beginning keeps its row; a point parked on the end follows; a short journal pins without a blank above it. A replaced block's entry is the text the buffer holds now. Each proposed claim names its verifier and a sed control that breaks the subject; the controls were run against their checks and bit.",
+  "objection": "The first objection: the follow should read what the window shows through `pos-visible-in-window-p', the same road the scroll hints read their far edge. The answer: measured on the walk of 2026-12-31 (the probes under /tmp/yeah-scroll-probe, the log rides the thread), `pos-visible-in-window-p' computed from the window's start answered stale between a pin and the next redisplay -- the window that followed was read as not following and the output grew below the screen; `count-screen-lines' and `vertical-motion' read the text, not the matrix, and `count-screen-lines' counted past the window's bottom (28 rows from a pinned start of a 26-row window), which is exactly the road a pin between two redraws needs. The second objection: the remembered follow is a new state. The answer: the state lives on the window (a window parameter), is armed only by the journal's own pin and the hint's jump, and is disarmed by the only gesture that means reading -- a drag toward the beginning; the i290 law holds whole for windows whose end stands off the screen, and the test now asserts that precondition by construction (fill 4000). The third objection: the inline unfold reads the durable JSONL on every tap. The answer: the page the tap replaced read the same file on every tap; the unfold adds a cache keyed by the file's modification time, and a row that renders again without a new record reads no file at all.",
+  "refuted_by": "2026-12-31 (UTC), worktree feat/journal-follow-end: the kernel ert -- 79 tests, 0 unexpected, including the two window laws of wave i290 under the new follow; the kernel checks -- heading icon, pulse row, replaced block, each green, each with its control biting (the controls ran on copies and turned their checks red); the follow check -- green on a text terminal (80x30) and red under its control; the phone checks -- five green in the yeah-mobile worktree (heading icons, row faces, inline details, spinner row, follows the end) and the affected eight (surfaces, projection, scroll hints, header icons, actions, catalog, atomic buttons, mobile icons) all green; the scroll diagnosis rides the thread as /tmp/yeah-scroll-probe runs on the store Emacs 31.1 and 30.2 with the staged evidence in the thread's storage. Unknown: the touch scroll of the Android port at the end of the buffer -- no such glass exists on this host; the phone walk after the next build names it.",
+  "note": "The four claims above are proposed by this wave and stay unbound until the owner binds them: spec.json is a protected path. The phone's fixes ride the yeah-mobile fork (yeah-journal.el is a fork there; the tap-expand, the record page, the row faces and the header's record button have no kernel counterpart -- the kernel has no compact presets and no details page). The kernel byte-compiles without new warnings; the full gate stays with the release ritual per the owner's word of 2026-12-31.",
+  "made_by": "codex"
+}
