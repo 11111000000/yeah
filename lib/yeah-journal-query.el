@@ -402,6 +402,14 @@ carry the reasons of the deaths; the analysis of the live session of
                   "")))
       exits "\n"))))
 
+(defun yeah-journal-query--optional (value)
+  "Return VALUE when it is a nonempty string; an empty string is not given.
+An optional string parameter that carries no text is treated as absent,
+never as a filter that matches nothing: the model that sent \"\" for the
+path (2026-12-03) meant \"the session I live in\", not a path that
+matches no file."
+  (and (stringp value) (> (length value) 0) value))
+
 (defun yeah-journal-query-tool
     (&optional path type mode last skip limit turn)
   "Answer a question about the journal at PATH by the fields of its schema.
@@ -418,7 +426,7 @@ and never writes: the journal is append-only.  A path that is empty or
 not a string is \\\"not given\\\": the model of the evening of 2026-12-03
 sent \\\"\\\" in the meaning of \\\"the session I live in\\\" and was told that
 no session was running, which was false."
-  (let* ((given (and (stringp path) (> (length path) 0) path))
+  (let* ((given (yeah-journal-query--optional path))
          (path (or given (yeah-journal-query--default-path))))
     (unless (and (stringp path) (> (length path) 0))
       (signal 'user-error
@@ -426,8 +434,14 @@ no session was running, which was false."
     (unless (file-exists-p path)
       (signal 'user-error
               (list (format "journal-query: the journal does not exist: %s" path))))
+    ;; A present but empty :type is a malformed question, never a filter:
+    ;; answering it with a successful «0 records of type :» sent the
+    ;; session of 2026-12-31 to the shell for a round it had already paid.
+    (when (and (stringp type) (= (length type) 0))
+      (signal 'user-error
+              (list "journal-query: the type is empty; give a record type or omit it")))
     (let* ((all (yeah-journal-query--records path))
-           (turn-given (and (stringp turn) (> (length turn) 0) turn))
+           (turn-given (yeah-journal-query--optional turn))
            (records (let ((typed (if type
                                      (cl-remove-if-not
                                       (lambda (record)
@@ -445,7 +459,7 @@ no session was running, which was false."
                                     turn-given))
                            typed)
                         typed)))
-           (mode (or mode "summary")))
+           (mode (or (yeah-journal-query--optional mode) "summary")))
       (let ((answer
              (pcase mode
         ("runs"

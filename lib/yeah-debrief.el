@@ -439,7 +439,7 @@ person copies, so there are not two truths about one evening."
   (list
    (list :name "debrief_text"
          :description
-         "Return the debrief: the same one report the person copies with M-x yeah-debrief -- versions, the state of the flight recorder, the newest events and the tail of *Messages*, bounded and redacted. Ask for detail=full when the frames of the traces are needed."
+         "Return the debrief: the same one report the person copies with M-x yeah-debrief -- versions, the state of the flight recorder, the newest events and the tail of *Messages*, bounded and redacted. detail is \"human\" (the default) or \"full\"; ask for detail=full when the frames of the traces are needed."
          :input (list (list :name "detail" :type 'string))
          :kind "other"
          :risk "read"

@@ -698,10 +698,23 @@ What is genuinely open today, each with its evidence:
     answers exit 1 («the summary never reached the message channel»);
     the run-id filter sed-replaced by `t`, the wire unit test of the
     later run goes red; the tree is restored byte-identical in both.
-    61/61 ert, parens, byte-compile-all, three checks green.  Open: the
-    `write` version and the `journal-query` empty-type answer (N3),
-    W7, W8 of the reliability road, the day-after delivery-health
-    re-measurement of `docs/STATUS.md`.
+    61/61 ert, parens, byte-compile-all, three checks green.
+    Delivered 2026-12-31 by wave i320 (N3): the tools return what the
+    next call needs — `write` carries the version of the file it
+    wrote in its metadata and in its text (`lib/yeah-edit.el:486`),
+    `journal-query` refuses a present-but-empty `:type` by name and
+    one helper (`yeah-journal-query--optional`) decides «an empty
+    string is not given» for every optional string of the tool, and
+    the description of `debrief_text` names both values of `detail`.
+    Both controls bite: the `:version` line sed-removed, the write
+    check answers exit 1 («the write answered no version»); the
+    guard sed-removed, the false-empty check answers exit 1 in the
+    count and the records modes; the tree is restored byte-identical
+    in both.  43/43 ert, parens, byte-compile-all, both checks
+    green.  N1–N3 landed (waves i317, i319, i320).  Open: W7, W8 of
+    the reliability road, the day-after delivery-health
+    re-measurement of `docs/STATUS.md`, L1–L13 of
+    `docs/AGENT-EFFICIENCY-PLAN.md`.
 
 32. **The gate before a merge is stated three ways.**  `AGENTS.md`
     (e5b2c14, 2026-12-29) runs `./scripts/dev gate-fast` once per branch

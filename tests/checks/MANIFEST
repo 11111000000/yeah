@@ -92,6 +92,7 @@ tests/checks/check-handoff-event.el
 tests/checks/check-input-queue-events.el
 tests/checks/check-interactive-journey.el
 tests/checks/check-interface-renders-events.el
+tests/checks/check-journal-query-never-answers-a-false-empty.el
 tests/checks/check-journal-query-reads-runs-and-skips.el
 tests/checks/check-journal-survives-a-record-it-cannot-write.el
 tests/checks/check-journal-updates-are-coalesced.el
@@ -259,6 +260,7 @@ tests/checks/check-wire-permission.el
 tests/checks/check-wire-speaks-acp.el
 tests/checks/check-wire-speaks-over-stdio.el
 tests/checks/check-worktree-seed-carries-evidence.sh
+tests/checks/check-write-returns-the-version-it-wrote.el
 tests/checks/check-yeah-opens-the-service.el
 tests/checks/lib
 tests/checks/check-agent-reliability-gate.el

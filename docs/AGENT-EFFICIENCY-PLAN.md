@@ -180,6 +180,28 @@ without the field the second is refused as stale. `journal-query` with
 
 **Risk:** low. Independent of N1 and N2; may go first.
 
+**Delivered** 2026-12-31 by wave i320: `write` carries the version of
+the file it wrote in its metadata and names it in the text the model
+reads (`lib/yeah-edit.el:486`), so the author of an overwrite holds
+the token of the next call instead of paying a refusal to learn it;
+`journal-query` answers a present-but-empty `:type` with the input
+error «the type is empty; give a record type or omit it»
+(`lib/yeah-journal-query.el:440–442`) and one helper
+(`yeah-journal-query--optional`, `:405`) decides «an empty string is
+not given» for every optional string of the tool (path, mode, turn);
+the description of `debrief_text` names `detail` \"human\" and
+\"full\". The controls bite: with the `:version` line sed-removed the
+write check answers exit 1 (five failures, the first «the write
+answered no version»), with the guard sed-removed the false-empty
+check answers exit 1 in the count and the records modes; the tree is
+restored byte-identical in both; 43/43 ert, parens,
+byte-compile-all and both checks answer 0. The check author met the
+i317 rake again — the helper pushed failures onto its parameter and
+the control answered 0 against the mutated tree — and the rewrite to
+a returned failure string is part of the wave (recorded in
+`waves/wave-i320.json`). The near-term trio N1–N3 is closed;
+L1–L13 wait on their analyses.
+
 ### Order and acceptance
 
 N1, then N2; N3 at any time. Each in its own worktree and its own wave

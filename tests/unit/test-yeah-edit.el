@@ -433,5 +433,34 @@ and that the file on disk was not written."
                              (yeah-edit-test--file-contents path)))))
         (yeah-edit-test--cleanup path)))))
 
+(ert-deftest yeah-edit-write-returns-the-version-it-wrote ()
+  "A successful write answers with the version of the file it wrote, so a
+second overwrite by the same author lands without a stale refusal."
+  (yeah-edit-test--with-tools
+    (let ((path (make-temp-file "yeah-edit-write-version-" nil ".txt")))
+      (delete-file path)
+      (unwind-protect
+          (let* ((first (yeah-tools-call "write" (list path "first\n")))
+                 (version (plist-get (plist-get first :metadata) :version)))
+            (should (yeah-result-success-p first))
+            (should (stringp version))
+            (should (> (length version) 0))
+            (should (equal (yeah-version-file path) version))
+            ;; The model-facing text carries the token by itself; a
+            ;; result that hides it is the defect of 2026-12-31 (D5):
+            ;; the only token the model held came from a stale refusal.
+            (should (string-match-p "\\[version: "
+                                    (yeah-result-model-text first)))
+            ;; The token the write reported is the token the next write
+            ;; presents -- the second overwrite must land.
+            (let ((second (yeah-tools-call
+                           "write" (list path "second\n" t version))))
+              (should (yeah-result-success-p second))
+              (should (equal "second\n"
+                             (yeah-edit-test--file-contents path)))
+              (should (string-match-p "\\[version: "
+                                      (yeah-result-model-text second)))))
+        (yeah-edit-test--cleanup path)))))
+
 (provide 'test-yeah-edit)
 ;;; test-yeah-edit.el ends here

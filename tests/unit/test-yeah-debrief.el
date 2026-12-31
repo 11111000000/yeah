@@ -193,4 +193,11 @@
     (should (string-match-p "main-thread stalls" full))
     (should (not (string-match-p "flight recorder ==" human)))))
 
+(ert-deftest yeah-debrief-text-names-both-details ()
+  "The description of debrief_text names both values of detail, so the
+model knows \"human\" is a value and not only the word of an error text."
+  (let ((description (plist-get (car (yeah-debrief-tools)) :description)))
+    (should (string-match-p "human" description))
+    (should (string-match-p "full" description))))
+
 ;;; test-yeah-debrief.el ends here
