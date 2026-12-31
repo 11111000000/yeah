@@ -1110,6 +1110,25 @@ current tree and the archived ledger (`docs/archive/plan-2026-12-21.md`
   readings ride the same command with the argument changed), and
   `./scripts/dev check tests/checks/check-delivery-health-gate.el`
   (the fixtures decide the verdict; the real data home is reported).
+- The delivery-health reread of 2026-12-31 re-measured the gate on
+  the journals of the morning (wave i321), the first reading after
+  the armed ladder (waves i317-i320).  The gate answers green in
+  every window: the last 7 days hold 144 turns and 5 assisted --
+  3.5 percent; the last 10 days 163 turns, 9 assisted (5.5
+  percent); the last 14 days 291 turns, 32 assisted (11.0 percent)
+  -- all under the threshold of 20, against the red 22.1 percent
+  of 2026-12-20.  The armed window -- the sessions started after
+  07:27 UTC of that morning, ~4 sessions -- held 20 turns and 1
+  emergency delivery (assisted): 5.0 percent.  The ladder bit
+  live: the bash reading-streak guard fired 3 times in
+  n2-answer-definition -- the first live bites of the guard that
+  was blind before wave i317.  The honest caveat: the armed window
+  holds only hours; the day-after and the week re-measurement stay
+  owed.  Measured 2026-12-31:
+  `./scripts/dev check tests/checks/check-delivery-health-gate.el`
+  (exit 0; the three shares above are its printed reading; the
+  armed window and the guard bites ride the same morning's
+  journals).
  
 ## 3. What is open
  
