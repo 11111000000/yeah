@@ -86,8 +86,13 @@ whose runs fail, ends the wait with that state named."
             (princ (format "TURN state=%s\n" state))
             (unless (eq state 'handed-off)
               (throw 'settled state)))
+          ;; A start the timers have not run yet looks idle for a
+          ;; moment: five seconds of true idleness, not a tick, is
+          ;; what names a run that never started.
           (when (and (= seen 0) (null state) (not busy))
-            (throw 'settled nil))
+            (setq quiet (or quiet now))
+            (when (> (- now quiet) 5)
+              (throw 'settled nil)))
           (if busy
               (setq quiet nil)
             (when (eq state 'handed-off)
