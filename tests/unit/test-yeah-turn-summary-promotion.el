@@ -18,8 +18,19 @@
 
 (require 'ert)
 (require 'cl-lib)
+(require 'yeah-perm)
 (require 'yeah-session)
+(require 'yeah-tools)
 (require 'yeah-turn)
+
+(defun yeah-summary-test--register-probe ()
+  "Register a fake `probe' tool and return its name."
+  (when (gethash "probe" yeah-tools--registry)
+    (yeah-tools-unregister "probe"))
+  (yeah-tools-register
+   (list :name "probe" :description "A tool that runs." :input nil
+         :handler (lambda () "the probe ran")))
+  "probe")
 
 (defun yeah-summary-test--records (session type)
   "Return the records of TYPE the journal of SESSION holds, in order."
@@ -44,6 +55,34 @@ i317), so the guard acts on either."
     (while (and (not (yeah-turn-done turn))
                 (< (float-time) deadline))
       (accept-process-output nil 0.02))))
+
+(defun yeah-summary-test--transport (legs asks)
+  "Return a transport that answers ask N with the Nth of LEGS.
+ASKS is a cons cell the transport increments at every ask, so the
+test counts the asks of the run.  The last leg answers every later
+ask.  A leg of tool calls carries the continuation the wire carries:
+gptel hands every call of a batch a function the loop calls with the
+result of the tool, and the function re-enters the provider -- the
+run sits in `deciding' forever without one (the stall of 2026-12-31
+paid for this fixture)."
+  (let ((transport nil))
+    (setq transport
+          (lambda (_prompt callback)
+            (setcar asks (1+ (car asks)))
+            (let ((leg (if (> (car asks) (length legs))
+                           (car (last legs))
+                         (nth (1- (car asks)) legs))))
+              (if (and (consp leg) (eq (car leg) 'tool-call))
+                  (funcall callback
+                           (cons 'tool-call
+                                 (mapcar
+                                  (lambda (entry)
+                                    (list (nth 0 entry) (nth 1 entry)
+                                          (lambda (_result)
+                                            (funcall transport nil callback))))
+                                  (cdr leg))))
+                (funcall callback leg)))))
+    transport))
 
 (ert-deftest yeah-turn-a-substantial-summary-is-delivered-as-the-message ()
   "A finish whose summary holds at least the threshold of the
@@ -128,6 +167,103 @@ shapes of the arguments ride the ladder (wave i317)."
                      (yeah-summary-test--records session "tool-end")))
             (should (yeah-summary-test--records session "assistant-message")))
         (ignore-errors (delete-directory root t))))))
+
+(ert-deftest yeah-turn-a-summary-longer-than-the-delivered-remarks-is-the-answer ()
+  "The turn 1 of the live session session-2-63b4a3 wrote two remarks
+on the road -- 82 and 109 characters -- and ended on a finish whose
+summary held 261: the remarks are the road, the summary is the answer
+the person read beside them, and the promotion delivers it as the
+message of the run (wave i319).  A run that delivered no message of
+the substance threshold keeps the rule of wave i110; a run that
+delivered words promotes the summary when it is longer than the
+longest payload the run delivered.  The record marks the promotion on
+both the assistant-message and the finish."
+  (let* ((root (make-temp-file "yeah-summary-remarks-" t))
+         (session (yeah-session-open "session-remarks" root))
+         (asks (list 0))
+         (remark-1 (make-string 82 ?д))
+         (remark-2 (make-string 109 ?е))
+         (summary (make-string 261 ?с))
+         (turn nil)
+         (yeah-perm--rules (list (yeah-perm-rule-make "*" "*" 'allow))))
+    (unwind-protect
+        (progn
+          (yeah-summary-test--register-probe)
+          (setq turn
+                (yeah-turn-run
+                 session "answer the person"
+                 (yeah-summary-test--transport
+                  (list (list 'tool-call
+                              (list (list :name "probe")
+                                    (list)
+                                    nil))
+                        remark-1
+                        remark-2
+                        (list 'tool-call
+                              (list (list :name "finish")
+                                    (list summary)
+                                    nil)))
+                  asks)
+                 nil 60000 3))
+          (yeah-summary-test--wait turn)
+          (should (eq (yeah-turn-state turn) 'completed))
+          (should (= (car asks) 4))
+          (let ((messages (yeah-summary-test--records session
+                                                      "assistant-message")))
+            (should (= (length messages) 3))
+            (should (equal (plist-get (car (last messages)) :payload)
+                           summary))
+            (should (eq (plist-get (car (last messages)) :from-summary) t)))
+          (let ((finish (car (yeah-summary-test--records session "finish"))))
+            (should finish)
+            (should (eq (plist-get finish :from-summary) t))))
+      (yeah-tools-unregister "probe")
+      (ignore-errors (delete-directory root t)))))
+
+(ert-deftest yeah-turn-a-summary-shorter-than-the-delivered-message-is-no-second-answer ()
+  "A run that delivered its answer as a message -- 1500 characters --
+and ended on a finish whose summary held 200 owes no second answer:
+the promotion keeps quiet, the run completes on the words it
+delivered, and the journal holds one message -- the answer, not the
+report (wave i319)."
+  (let* ((root (make-temp-file "yeah-summary-long-" t))
+         (session (yeah-session-open "session-long" root))
+         (asks (list 0))
+         (message (make-string 1500 ?м))
+         (summary (make-string 200 ?с))
+         (turn nil)
+         (yeah-perm--rules (list (yeah-perm-rule-make "*" "*" 'allow))))
+    (unwind-protect
+        (progn
+          (yeah-summary-test--register-probe)
+          (setq turn
+                (yeah-turn-run
+                 session "answer the person"
+                 (yeah-summary-test--transport
+                  (list (list 'tool-call
+                              (list (list :name "probe")
+                                    (list)
+                                    nil))
+                        message
+                        (list 'tool-call
+                              (list (list :name "finish")
+                                    (list summary)
+                                    nil)))
+                  asks)
+                 nil 60000 3))
+          (yeah-summary-test--wait turn)
+          (should (eq (yeah-turn-state turn) 'completed))
+          (should (= (car asks) 3))
+          (let ((messages (yeah-summary-test--records session
+                                                      "assistant-message")))
+            (should (= (length messages) 1))
+            (should (equal (plist-get (car messages) :payload) message))
+            (should (null (plist-get (car messages) :from-summary))))
+          (let ((finish (car (yeah-summary-test--records session "finish"))))
+            (should finish)
+            (should (null (plist-get finish :from-summary)))))
+      (yeah-tools-unregister "probe")
+      (ignore-errors (delete-directory root t)))))
 
 (provide 'test-yeah-turn-summary-promotion)
 ;;; test-yeah-turn-summary-promotion.el ends here

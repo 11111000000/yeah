@@ -223,6 +223,7 @@ tests/checks/check-the-site-shows-the-current-version.el
 tests/checks/check-the-site-shows-the-diagrams.el
 tests/checks/check-the-state-diagram-comes-from-the-code.sh
 tests/checks/check-the-station-tmp-is-protected.sh
+tests/checks/check-the-summary-longer-than-the-message-is-the-answer.el
 tests/checks/check-the-summary-of-a-compaction-does-not-grow.el
 tests/checks/check-the-summary-of-the-context-is-asked-again.el
 tests/checks/check-the-support-fixtures-load.el

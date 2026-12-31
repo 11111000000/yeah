@@ -686,10 +686,22 @@ What is genuinely open today, each with its evidence:
     summary check could not, its scenario pushed failures onto its
     parameter and the caller never collected the return — fixed in the
     same wave); 12/12 ert, parens, byte-compile-all, both checks green.
-    Open: cause 2 (the remark as the answer — N2), the `write` version
-    and the `journal-query` empty-type answer, N2 of the efficiency
-    plan and W7, W8 of the reliability road, the day-after
-    delivery-health re-measurement of `docs/STATUS.md`.
+    Delivered 2026-12-31 by wave i319 (cause 2): one definition of the
+    answer — `yeah-turn--delivered-words-of-run` reads the words of the
+    run by its run id, `yeah-turn--delivered-text-p` and
+    `yeah-turn--last-delivered-text` read it, the wire's copy
+    (`yeah-acp--delivered-words-p`) is deleted and the finish clause
+    asks the same reader with the run id of the finish record; the
+    promotion gains the second arm — a summary longer than the longest
+    payload the run delivered is the answer (the remarks on the road
+    are not).  Both controls bite: the arm sed-removed, the new check
+    answers exit 1 («the summary never reached the message channel»);
+    the run-id filter sed-replaced by `t`, the wire unit test of the
+    later run goes red; the tree is restored byte-identical in both.
+    61/61 ert, parens, byte-compile-all, three checks green.  Open: the
+    `write` version and the `journal-query` empty-type answer (N3),
+    W7, W8 of the reliability road, the day-after delivery-health
+    re-measurement of `docs/STATUS.md`.
 
 32. **The gate before a merge is stated three ways.**  `AGENTS.md`
     (e5b2c14, 2026-12-29) runs `./scripts/dev gate-fast` once per branch

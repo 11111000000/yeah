@@ -2425,10 +2425,32 @@ work is the work that ends the run."
   (or (yeah-turn--batch-carries-finish-p calls)
       (yeah-turn--batch-carries-handoff-p calls)))
 
+(defun yeah-turn--delivered-words-of-run (records run-id)
+  "Return the payloads of the assistant-message words of RUN-ID in RECORDS.
+RECORDS are the records of the session in append order.  The list
+holds the payload of every `assistant-message' whose :run_id equals
+RUN-ID and that carries no :progress, in append order -- the oldest
+first, the newest last.  The question «what did the person receive
+from this run» is answered here, once (wave i319): a reader that
+measures the words against its own threshold measures the road this
+run delivered, and a reader that wants the words themselves holds
+them."
+  (let ((words nil))
+    (dolist (record records)
+      (when (and (equal "assistant-message" (plist-get record :type))
+                 (equal run-id (plist-get record :run_id))
+                 ;; A note about the progress of the work (wave i86) is
+                 ;; part of the transcript and is never the answer of
+                 ;; the work.
+                 (not (plist-get record :progress))
+                 (stringp (plist-get record :payload)))
+        (setq words (cons (plist-get record :payload) words))))
+    (nreverse words)))
+
 (defun yeah-turn--delivered-text-p (turn)
   "Return non-nil when TURN has delivered substantive text to the person.
-The delivery is a fact of the journal: an `assistant-message' record of
-this run whose payload holds at least
+The delivery is a fact of the journal: the words of this run
+\(`yeah-turn--delivered-words-of-run') hold a payload of at least
 `yeah-turn-delivery-min-text-chars' characters.  A model that wrote its
 answer as message text reached the person; a run that handed back a
 stray first token did not -- the live session of 2026-12-11
@@ -2436,35 +2458,35 @@ stray first token did not -- the live session of 2026-12-11
 answer that lived in its thinking, and the guard of wave i75 counted
 the letter as words."
   (cl-some
-   (lambda (record)
-     (and (equal "assistant-message" (plist-get record :type))
-          ;; A note about the progress of the work (wave i86) is part
-          ;; of the transcript and is never the answer of the work:
-          ;; the guard demands the words of the answer itself.
-          (not (plist-get record :progress))
-          (equal (yeah-turn-id turn) (plist-get record :run_id))
-          (stringp (plist-get record :payload))
-          (>= (length (plist-get record :payload))
-              yeah-turn-delivery-min-text-chars)))
-   (yeah-session-records (yeah-turn-session turn))))
+   (lambda (payload)
+     (>= (length payload) yeah-turn-delivery-min-text-chars))
+   (yeah-turn--delivered-words-of-run
+    (yeah-session-records (yeah-turn-session turn))
+    (yeah-turn-id turn))))
 
 (defun yeah-turn--last-delivered-text (turn)
-  "Return the last substantive text TURN delivered to the person, or nil.
-The record scan is the one `yeah-turn--delivered-text-p' performs: an
-`assistant-message' of this run, not a progress note, holding at least
-`yeah-turn-delivery-min-text-chars' characters.  The verdict road of
-wave i297 needs the words themselves, not only the fact that some
-substantive message was delivered."
-  (let ((found nil))
-    (dolist (record (yeah-session-records (yeah-turn-session turn)))
-      (when (and (equal "assistant-message" (plist-get record :type))
-                 (not (plist-get record :progress))
-                 (equal (yeah-turn-id turn) (plist-get record :run_id))
-                 (stringp (plist-get record :payload))
-                 (>= (length (plist-get record :payload))
-                     yeah-turn-delivery-min-text-chars))
-        (setq found (plist-get record :payload))))
-    found))
+  "Return the last text TURN delivered to the person, or nil.
+The last payload of the words of this run
+\(`yeah-turn--delivered-words-of-run') is the newest word the person
+read -- the verdict road of wave i297 needs the words themselves, not
+only the fact that some substantive message was delivered."
+  (car (last (yeah-turn--delivered-words-of-run
+              (yeah-session-records (yeah-turn-session turn))
+              (yeah-turn-id turn)))))
+
+(defun yeah-turn--longest-delivered-length (turn)
+  "Return the length of the longest payload the run of TURN delivered.
+The measure runs over every payload of the words of this run
+\(`yeah-turn--delivered-words-of-run'), of any length, and answers 0
+when the run delivered nothing -- a remark of three characters beside
+a summary of a hundred does not hide the summary behind the threshold
+of the substance (wave i319)."
+  (let ((longest 0))
+    (dolist (payload (yeah-turn--delivered-words-of-run
+                      (yeah-session-records (yeah-turn-session turn))
+                      (yeah-turn-id turn)))
+      (setq longest (max longest (length payload))))
+    longest))
 
 (defun yeah-turn--answer-in-thinking-p (turn)
   "Return non-nil when the raw thought of TURN carries answer-like volume.
@@ -2946,22 +2968,32 @@ normalized here, idempotently (wave i317)."
 CALLS is the batch.  A finish whose summary holds at least
 `yeah-turn-delivery-summary-min-chars' characters is the answer the
 model wrote where it stood: the kernel journals it as the message of
-the run and lets the finish end the run on it.  The live session of
-2026-12-13 (session-2-885f36) wrote a summary of hundreds of
-characters beside its finish -- the person read it in the client
-while the journal swore the person had received no words; the
-promotion makes the journal tell the truth (wave i110)."
-  (when (and (yeah-turn--batch-carries-finish-p calls)
-             (not (yeah-turn--delivered-text-p turn)))
-    (let ((summary (yeah-turn--summary-of-batch calls)))
-      (when (and (stringp summary)
-                 (>= (length summary)
-                     yeah-turn-delivery-summary-min-chars))
-        (setf (yeah-turn-summary-promoted turn) t)
-        (apply #'yeah-turn--write turn "assistant-message"
-               (yeah-turn--context
-                turn nil (yeah-turn-turn-event-id turn))
-               (list :payload summary :from-summary t))))))
+the run and lets the finish end the run on it.  Two arms serve the
+one condition (wave i319): a run that delivered no message of
+`yeah-turn-delivery-min-text-chars' characters keeps the rule of
+wave i110; a run that already delivered words promotes the summary
+when it is longer than the longest payload the run delivered -- the
+remarks on the road are not the answer, and a summary the person
+reads whole beside them is (the live session session-2-63b4a3 ended
+its first turn on remarks of 82 and 109 characters that hid a summary
+of 261).  The live session of 2026-12-13 (session-2-885f36) wrote a
+summary of hundreds of characters beside its finish -- the person
+read it in the client while the journal swore the person had received
+no words; the promotion makes the journal tell the truth (wave i110)."
+  (let ((summary (yeah-turn--summary-of-batch calls)))
+    (when (and (yeah-turn--batch-carries-finish-p calls)
+               (stringp summary)
+               (or (and (not (yeah-turn--delivered-text-p turn))
+                        (>= (length summary)
+                            yeah-turn-delivery-summary-min-chars))
+                   (and (> (yeah-turn--longest-delivered-length turn) 0)
+                        (> (length summary)
+                           (yeah-turn--longest-delivered-length turn)))))
+      (setf (yeah-turn-summary-promoted turn) t)
+      (apply #'yeah-turn--write turn "assistant-message"
+             (yeah-turn--context
+              turn nil (yeah-turn-turn-event-id turn))
+             (list :payload summary :from-summary t)))))
 
 (defun yeah-turn--normalize-call-args (call)
   "Return CALL with its arguments in the positional form the registry declares.

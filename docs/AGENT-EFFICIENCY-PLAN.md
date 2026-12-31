@@ -142,6 +142,22 @@ alone sends the summary; red with the scan of the whole session.
 **Risk:** medium — 39 claims of `spec.json` name the delivery (a keyword
 count over their text).
 
+**Delivered** 2026-12-31 by wave i319: the one function
+(`yeah-turn--delivered-words-of-run records run-id`) returns the
+payloads of the run's own `assistant-message` records, the two readers
+of the kernel sit on it, the wire's `yeah-acp--delivered-words-p` is
+deleted and the finish clause of `yeah-acp--update-for` asks the same
+function with the run id of the finish record — the later turn's
+summary is no longer hidden behind an earlier turn's answer; the
+promotion carries the second arm (a run with delivered words promotes
+a summary longer than the longest of them); one sentence in the
+description of `finish` says it. The controls bite: with the arm
+sed-removed the new check answers exit 1, with the run-id filter
+sed-replaced by `t` the wire unit test of the later run answers red;
+the tree is restored byte-identical in both; 61/61 ert, parens,
+byte-compile-all and the three checks answer 0. The texts of the two
+claims of `spec.json` still wait on the decisions of the owner (below).
+
 ### N3 — The tools return what the next call needs
 
 **What.**
