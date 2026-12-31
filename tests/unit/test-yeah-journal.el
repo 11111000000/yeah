@@ -1074,15 +1074,18 @@ was watching (wave i290)."
 
 (ert-deftest yeah-journal-window-scrolled-up-keeps-its-place ()
   "A window reading the middle of the transcript is not dragged along.
-The follow of the tail is for the windows that stood at the tail; a
-window scrolled into the conversation keeps its line through a
-re-render (wave i290)."
+The follow of the tail is for the windows whose display reaches the
+end of the transcript (the walk of 2026-12-31 read the window, not
+the point the precision scroll parks); a window scrolled into the
+conversation keeps its line through a re-render (wave i290).  The
+transcript here grows past the window, so the park's end stands off
+the screen."
   (let* ((journal (yeah-journal-open (yeah-journal-test--driver)
                                      (yeah-ui-view (yeah-journal-test--records
                                                     "first answer"))))
          (buffer (yeah-journal-buffer journal))
          (window (selected-window))
-         (fill (make-string 1200 ?y)))
+         (fill (make-string 4000 ?y)))
     (unwind-protect
         (let ((mid (with-current-buffer buffer
                      (save-excursion (goto-char (point-min))
@@ -1092,6 +1095,9 @@ re-render (wave i290)."
           (with-current-buffer buffer
             (goto-char mid)
             (set-window-start window mid t))
+          ;; The law's precondition: this window does not show the end
+          ;; of the transcript, so the follow must leave it alone.
+          (should (not (yeah-journal--window-at-end window)))
           (yeah-journal--apply-view
            journal
            (yeah-ui-view (list (list :type "user-message" :id 1

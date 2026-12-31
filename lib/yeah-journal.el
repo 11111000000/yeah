@@ -116,6 +116,12 @@ word of the state blinks until the question is answered.")
 (defvar-local yeah-journal--spinner-start nil
   "The float time the live run was first seen, or nil.")
 
+(defvar-local yeah-journal--spinner-row nil
+  "The overlay of the live indicator at the end of the transcript.
+The mode line carries the pulse, and the row the journal writes to
+carries it too: the run speaks at the end of what it wrote (the
+request of 2026-12-31).")
+
 (defvar-local yeah-journal--view-level nil
   "The view of this journal buffer: `chat' or `journal'.
 Nil means `yeah-journal-default-view' applies.")
@@ -196,15 +202,20 @@ heading as part of the machinery of the run."
         (put-text-property 0 (length stars) 'display marker stars)))
     stars))
 
-(defun yeah-journal--heading-line (level face kind label &optional clock)
+(defun yeah-journal--heading-line (level face kind label &optional clock machine)
   "Return an outline heading at LEVEL for a journal block.
 FACE colors the outline stars, KIND carries the semantic icon and face,
 LABEL is the heading text, and CLOCK is the record's own clock, shown
 dimmed.  The text stays readable without an icon package: the label is
 the fallback of `yeah-faces-label'."
-  (concat (yeah-journal--outline-stars level face kind)
+  (concat (yeah-journal--outline-stars level face kind machine)
           " "
-          (yeah-faces-label kind label)
+          ;; One heading, one mark: the outline that draws its own
+          ;; glyph leaves the label its words alone (the walk of
+          ;; 2026-12-31 saw the pulse of an activity twice).
+          (yeah-faces-label
+           kind label
+           (and (yeah-presentation-marker kind level) 'never))
           (when (and clock (not (string-empty-p clock)))
           (concat " " (yeah-faces-metadata clock)))))
 
@@ -402,9 +413,8 @@ what the truth is."
                       (yeah-journal--render-tool child 2))
                     "\n")))
     (concat
-     (yeah-journal--outline-stars 1 'yeah-faces-metadata 'activity t)
-     " "
-     (yeah-faces-label 'activity "Activity")
+     (yeah-journal--heading-line
+      1 'yeah-faces-metadata 'activity "Activity" nil t)
      (if (equal text "") "" (concat "\n" text)))))
 
 (defun yeah-journal--event-kind (event-type)
@@ -692,22 +702,74 @@ new tail even when the buffer point sat elsewhere (wave i290)."
           :tail (1- (point-max))
           :windows
           (mapcar (lambda (window)
-                    (list window (window-start window) (window-point window)))
+                    (list window (window-start window) (window-point window)
+                          (yeah-journal--window-at-end window)))
                   (get-buffer-window-list buffer nil t)))))
 
+(defun yeah-journal--window-at-end (window)
+  "Return non-nil when WINDOW shows the end of its journal.
+The end is what the window displays, not where its point stands: the
+precision scroll of a finger carries the point to the window's first
+row while the last row of the transcript stays on the screen (the
+walk of 2026-12-31).  The follow is remembered, not inferred: the
+journal's own pin arms it on the window, and a drag toward the
+beginning disarms it through the scroll hook.  A point the person or
+a jump parked on the end reads as the end too -- the road of the
+keyboard and of the hint."
+  (and (window-live-p window)
+       (> (point-max) (point-min))
+       (or (let ((following (window-parameter window 'yeah-journal-following))
+                 (pinned (window-parameter
+                          window 'yeah-journal-following-start)))
+             ;; A drag toward the beginning moved the start above the
+             ;; pin: the person is reading, and the follow is over
+             ;; until a pin or a jump arms it again.
+             (when (and following (numberp pinned)
+                        (< (window-start window) pinned))
+               (set-window-parameter window 'yeah-journal-following nil)
+               (setq following nil))
+             following)
+           (>= (window-point window) (1- (point-max))))))
+
 (defun yeah-journal--scroll-window-to-end (window)
-  "Show the end of WINDOW's buffer and place its point there.
-WINDOW keeps its unselected state: the reading place of a window
-that stood at the end follows the streaming output on its own, and
-the window the person is reading is not touched (wave i290)."
-  (let ((height (max 2 (window-body-height window))))
-    (set-window-point window (point-max))
-    (set-window-start window
-                      (save-excursion
-                        (goto-char (point-max))
-                        (forward-line (- height))
-                        (max (point-min) (point)))
-                      t)))
+  "Show the end of WINDOW's buffer on the window's last row.
+The end counts the rows as they display, wraps included: the pin
+measures the rows from the end with the display engine itself, and
+clears the pixel vscroll a gesture left.  A start that lands a row
+off answers by the journal's own conservative scroll -- one line,
+never the centering that put the end of the journal in the middle
+of the window with the bottom half blank (the walk of 2026-12-31).
+The pin arms the follow of the window: a drag toward the beginning
+disarms it through the scroll hook.  WINDOW keeps its unselected
+state in spirit: the reading place of a window that stood at the
+end follows the streaming output on its own, and the window the
+person is reading is not touched (wave i290)."
+  (when (window-live-p window)
+    (with-selected-window window
+      (set-window-point window (point-max))
+      (set-window-vscroll window 0 t)
+      (set-window-start
+       window
+       (max (point-min)
+            (save-excursion
+              (goto-char (point-max))
+              (vertical-motion (- (1- (window-text-height window))))
+              (point)))
+       t)
+      ;; The window follows now: the state lives on the window.
+      (set-window-parameter window 'yeah-journal-following t)
+      (set-window-parameter window 'yeah-journal-following-start
+                            (window-start window)))))
+
+(defun yeah-journal--pin-following-windows (journal)
+  "Put the end of JOURNAL on the last row of every window that reads it.
+The live row of the indicator moved with the end, so the windows
+that follow pin once more after it."
+  (let ((buffer (yeah-journal-buffer journal)))
+    (when (buffer-live-p buffer)
+      (dolist (window (get-buffer-window-list buffer nil t))
+        (when (yeah-journal--window-at-end window)
+          (yeah-journal--scroll-window-to-end window))))))
 
 (defun yeah-journal--restore-window-state (buffer state following)
   "Restore BUFFER's point/window state from STATE.
@@ -728,10 +790,14 @@ it was reading (wave i290)."
         (dolist (entry (plist-get state :windows))
           (let ((window (car entry)))
             (when (window-live-p window)
-              (if (and tail (>= (nth 2 entry) tail))
-                  (yeah-journal--scroll-window-to-end window)
+              (cond
+               ;; A window that read the end follows, whatever the
+               ;; finger did with its point afterwards.
+               ((nth 3 entry)
+                (yeah-journal--scroll-window-to-end window))
+               (t
                 (set-window-point window (min (point-max) (nth 2 entry)))
-                (set-window-start window (min (point-max) (nth 1 entry)) t)))))))))
+                (set-window-start window (min (point-max) (nth 1 entry)) t))))))))))
 
 (defun yeah-journal--fold-machinery (start end)
   "Fold the machinery entries between START and END.
@@ -824,6 +890,11 @@ BUTTONIZE makes the web addresses of the new text buttons."
                 (yeah-journal--buttonize-links start (point)))
               (when fold
                 (yeah-journal--fold-machinery start (point)))
+              ;; The entry carries the text the buffer holds now: the
+              ;; copy road reads the entry, and a stale text answered
+              ;; for a row that was not on the screen (the fold of
+              ;; 2026-12-31).
+              (setcar entry text)
               (set-marker start-marker start)
               (set-marker end-marker (point)))
           (goto-char (point-max))
@@ -939,6 +1010,7 @@ report of 2026-12-22 04:41)."
                      (yeah-journal--header-width))))
       (force-mode-line-update))
     (yeah-journal--spinner-sync journal)
+    (yeah-journal--pin-following-windows journal)
     journal)))
 
 (defun yeah-journal--flush-pending (journal)
@@ -997,7 +1069,40 @@ report of 2026-12-22 04:41)."
             (yeah-journal--spinner-stop journal)
          (setq yeah-journal--spinner-frame
                 (1+ yeah-journal--spinner-frame))
+         (when (overlayp yeah-journal--spinner-row)
+           (overlay-put yeah-journal--spinner-row 'after-string
+                        (yeah-journal--spinner-row-text)))
          (force-mode-line-update))))))
+
+(defun yeah-journal--spinner-row-text ()
+  "Return the text of the transcript's live row.
+The frame and the elapsed time, dimmed, on a row of their own: the
+row stands where the journal writes, and a window that follows pins
+it to the bottom of the screen."
+  (let ((bolp (save-excursion (goto-char (point-max)) (bolp))))
+    (propertize
+     (concat (if bolp "" "\n")
+             (yeah-journal--spinner-glyph)
+             (when-let* ((elapsed (yeah-journal--spinner-elapsed)))
+               (concat " " elapsed)))
+     'face 'yeah-faces-metadata)))
+
+(defun yeah-journal--spinner-row-sync ()
+  "Move the live row of this journal to the end of its transcript.
+The overlay anchors before the last character, so an append that
+grows the journal leaves the row behind: every application moves it
+to the new end, and a stopped run takes it away."
+  (if (and yeah-journal--spinner-timer (> (point-max) (point-min)))
+      (progn
+        (unless (overlayp yeah-journal--spinner-row)
+          (setq yeah-journal--spinner-row (make-overlay 1 1 nil t)))
+        (move-overlay yeah-journal--spinner-row
+                      (1- (point-max)) (point-max))
+        (overlay-put yeah-journal--spinner-row
+                     'after-string (yeah-journal--spinner-row-text)))
+    (when (overlayp yeah-journal--spinner-row)
+      (delete-overlay yeah-journal--spinner-row)
+      (setq yeah-journal--spinner-row nil))))
 
 (defun yeah-journal--below-count ()
   "Return the lines of the transcript below the reading place.
@@ -1071,6 +1176,7 @@ trouble."
         (setq timer yeah-journal--spinner-timer
               yeah-journal--spinner-timer nil
               yeah-journal--spinner-start nil)
+        (yeah-journal--spinner-row-sync)
         (force-mode-line-update)))
     (when (timerp timer)
       (cancel-timer timer))))
@@ -1096,6 +1202,7 @@ trouble."
               (run-at-time 1 1 #'yeah-journal--spinner-tick journal)))
        (yeah-journal--spinner-timer
         (yeah-journal--spinner-stop journal))))
+    (yeah-journal--spinner-row-sync)
     journal)))
 
 (defun yeah-journal-full-render (journal &optional view)
@@ -1545,6 +1652,13 @@ narrow window read the text edge to edge."
   "A read-only journal of one Yeah session."
   (require 'yeah-mode-line)
   (setq-local mode-line-format '(:eval (yeah-journal--mode-line)))
+  ;; The journal never asks redisplay to center the reading place: a
+  ;; point the display engine would center is the end of the journal
+  ;; in the middle of the window, the bottom half blank (the walk of
+  ;; 2026-12-31).  The scroll hook disarms the follow the finger
+  ;; dragged toward the beginning; every other start change keeps the
+  ;; state as the pin wrote it.
+  (setq-local scroll-conservatively 101)
   (setq-local outline-regexp "^\\*+ ")
   (outline-minor-mode 1)
   (visual-line-mode 1)
