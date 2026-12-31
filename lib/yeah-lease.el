@@ -22,7 +22,14 @@
 
 (require 'cl-lib)
 (require 'yeah-session)
-(defvar yeah-data-home nil)
+;; The value of `yeah-data-home' is owned by the defcustom in
+;; yeah-product.el.  This declaration only marks the variable special
+;; for the byte compiler: a second defvar that carries a value wins the
+;; load-order race when this file loads before yeah-product, the
+;; product default never applies, and every session root then builds
+;; under the process cwd -- the dead service of 2026-12-31 built its
+;; sessions inside the read-only store of the orchestrator (wave i316).
+(defvar yeah-data-home)
 
 (defgroup yeah-lease nil
   "One writer per task."

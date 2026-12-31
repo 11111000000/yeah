@@ -29,7 +29,11 @@
 (require 'yeah-child)
 (require 'yeah-wire-socket)
 (require 'yeah-session)
-(defvar yeah-data-home nil)
+;; The value is owned by the defcustom in yeah-product.el; this bare
+;; declaration only marks the variable special (see yeah-lease.el and
+;; wave i316 -- a second defvar with a value shadowed the product
+;; default by load order).
+(defvar yeah-data-home)
 
 (defgroup yeah-service nil
   "A service Emacs running the Yeah harness."
