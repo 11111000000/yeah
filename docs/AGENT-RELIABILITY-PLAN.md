@@ -310,3 +310,26 @@ verdict.  A model substitution is recorded in the wave note.
 - `rg -n "check-handoff|service-lifecycle|quota-exhausted" tests/` — the
   existing coverage and its gaps.
 
+## 11. Amendment — 2026-12-31
+
+The reading `docs/archive/DELIVERY-EFFICIENCY-READING-2026-12-31.md`
+found that the kernel's readers of a call's arguments parse a positional
+list while gptel hands a plist. Three consequences for this plan, before
+any of its workstreams merges:
+
+- **W7 and W5 are verified on the wire's form or not at all.** Their
+  checks must carry the fixture as gptel delivers it
+  (`(list :summary summary)`) beside the positional one. Today the checks
+  of the delivery ladder are green on the positional form and red on the
+  wire's. N1 of `docs/AGENT-EFFICIENCY-PLAN.md` — one conversion at the
+  entry of the turn — is the prerequisite of W7 and of the assertion of
+  W8, «the answer delivered once».
+- **Invariant 7 needs one more clause.** «If no message exists» counts a
+  remark written before a tool call as a message. N2 of that plan
+  refines the rule: the summary is the answer when it is longer than the
+  longest message of the run.
+- **W5 and the stale retry.** `write` returns no version of the file it
+  wrote, so the second overwrite by the same author is always stale.
+  N3 returns it, and the retry of W5 is not needed for that case.
+
+The order of §5 stands (B → A → C). N1 rides before A.

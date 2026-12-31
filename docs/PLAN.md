@@ -631,6 +631,56 @@ What is genuinely open today, each with its evidence:
     `docs/AGENT-RELIABILITY-PLAN.md`.  Open: all eight findings; the
     technical `openwith` fix itself is already merged (`59e53db`).
 
+31. **The delivery ladder reads a form of arguments the wire never
+    sends, and a remark counts as the answer.**  Read 2026-12-31 on the
+    tree of `354ec9c` from the Yeah Mobile session `session-2-63b4a3`
+    (`deepseek-chat`): its first turn ended `completed` with two remarks
+    of 82 and 109 characters on the wire and its answer, 261
+    characters, in the summary of `finish`.  The code confirms two
+    independent causes.  (1) gptel hands every call as `(TOOL ARGS CB)`
+    with ARGS a plist (`gptel-request.el:837–848`, `:1964`), the
+    transport forwards it (`lib/yeah-gptel.el:973–975`), and
+    `yeah-turn--summary-of-batch`, `yeah-turn--finish-answer-of-batch`
+    and `yeah-turn--bash-command` read a positional list
+    (`lib/yeah-turn.el:2913–2939`, `:1563–1573`).  The project's own
+    checks answer it: with the fixture rewritten to
+    `(list :summary summary)`, `./scripts/dev check` on copies of
+    `check-a-substantial-summary-finish-delivers-the-message.el` and
+    `check-a-finish-in-a-batch-without-a-message-is-refused.el` answers
+    exit 1 («the summary never reached the message channel», «the batch
+    slid through the guard»); with the fixture of the tree, exit 0
+    (2026-12-31, Emacs 30.2, outside `mathc run`).  The live journals of
+    this host (1,881 files) hold no `from-summary` record
+    (`grep -l '"from-summary":true' ~/.local/share/yeah/projects/*/sessions/*.jsonl | wc -l`
+    = 0), and 49 finishes since wave i110 carry a summary of 512+
+    characters with no message of the model, 47 of them delivered from
+    thinking instead.  (2) Any `assistant-message` of 32 characters
+    without `:progress` makes `yeah-turn--delivered-text-p` true
+    (`lib/yeah-turn.el:2428`), and the text before a tool call is
+    journaled as such a message (`:3004–3012`); nine guards ask the
+    predicate.  The wire keeps a second copy of it without the filter of
+    the run (`lib/yeah-acp.el:1358–1372`).  Beside these: `write`
+    returns no version of the file it wrote (`lib/yeah-edit.el:483–489`;
+    `edit` does, `:235`), and `journal-query` answers «0 records of type
+    :» to an empty `:type` (`lib/yeah-journal-query.el:430–434`).  The
+    near-term work — one entry for the arguments, one definition of the
+    answer, the tools that return what the next call needs — and the
+    long-range questions marked for analysis are
+    `docs/AGENT-EFFICIENCY-PLAN.md`; the reading is
+    `docs/archive/DELIVERY-EFFICIENCY-READING-2026-12-31.md`.  N1 of
+    the plan is the prerequisite of W7 and W8 of the reliability road
+    (§18 T5).  Open: all of it.
+
+32. **The gate before a merge is stated three ways.**  `AGENTS.md`
+    (e5b2c14, 2026-12-29) runs `./scripts/dev gate-fast` once per branch
+    at merge readiness and `./scripts/dev map` for the record;
+    `docs/PLAN.md` §17.2 (1697690, the decision of the owner of
+    2026-12-29) makes the per-merge gate the short loop and reserves
+    gate-fast, the map and the full gate for the release;
+    `docs/AGENT-RELIABILITY-PLAN.md` §5 (0855291, 2026-12-30) runs
+    gate-fast and the map at each merge.  Reported 2026-12-31 before
+    merging a diff of documents alone; not resolved by an agent.
+
 ### 17.2 The decisions of the owner
 
 None of these may be decided by an agent.  Each of them is recorded with
@@ -824,6 +874,15 @@ and a check that cannot fail is a comment:
 reliability gate), with a read-only discriminator reviewing every branch
 before the root merges it.  The first wave is allocated at implementation
 start with `./scripts/dev wave-next`; the number is never picked by hand.
+
+The reading of 2026-12-31
+(`docs/archive/DELIVERY-EFFICIENCY-READING-2026-12-31.md`, §17.1 item
+31) adds a prerequisite to this road: the readers of a call's arguments
+parse a positional list and the transport hands a plist, so W7 and W5
+would be verified once more on a fixture the wire never sends.  N1 of
+`docs/AGENT-EFFICIENCY-PLAN.md` rides before W7; N2 and N3 refine W7
+and W5; the long-range questions (L1–L13) are marked for analysis in
+that plan.
 
 After that road, if the owner says nothing, the waves go in this
 order:
