@@ -1058,5 +1058,40 @@ the summary stays the agent_message_chunk, the channel of the last hope."
     (should (equal "the only words of the run, whole"
                    (plist-get (plist-get update :content) :text)))))
 
+(ert-deftest yeah-acp-the-finish-of-a-later-run-asks-its-own-run-about-the-words ()
+  "The words of the first run do not hide the summary of the second.
+The live session session-2-63b4a3 answered its first run with a
+message the journal holds and ended a later turn on a summary-only
+finish: the session-wide scan found the first run's words and kept
+the second finish's summary off the message channel, and the person
+read the second answer nowhere.  The run id of the finish record
+filters the records beside it (wave i319): the second run delivered
+no message of its own -- a progress note is not words -- so its
+summary travels agent_message_chunk."
+  (let* ((records (list (list :type "assistant-message"
+                              :run_id "run-1"
+                              :payload (make-string
+                                        (+ yeah-turn-delivery-min-text-chars 1)
+                                        ?a))
+                        (list :type "finish"
+                              :run_id "run-1"
+                              :summary "the report of the first run")
+                        (list :type "assistant-message"
+                              :run_id "run-2"
+                              :progress t
+                              :payload (make-string 200 ?p))
+                        (list :type "finish"
+                              :run_id "run-2"
+                              :summary "the only words of the second run")))
+         (update (yeah-acp--update-for
+                  "finish"
+                  (list :summary "the only words of the second run"
+                        :run_id "run-2")
+                  18 records nil)))
+    (should (equal "agent_message_chunk"
+                   (plist-get update :sessionUpdate)))
+    (should (equal "the only words of the second run"
+                   (plist-get (plist-get update :content) :text)))))
+
 (provide 'test-yeah-acp)
 ;;; test-yeah-acp.el ends here

@@ -1355,25 +1355,6 @@ carry is left out of the update."
       (plist-put update :reason reason))
     update))
 
-(defun yeah-acp--delivered-words-p (records)
-  "Return non-nil when RECORDS hold words the person already received.
-RECORDS are the records of the session in append order.  An
-`assistant-message' of at least `yeah-turn-delivery-min-text-chars'
-characters beside the finish of the same run is the answer the person
-read; a note of the progress (wave i86) is part of the road and never
-the answer.  The finish whose summary would ride behind it carries the
-report of the run, not a second answer.  A journal that holds no such
-record -- the model that answers only through the finish tool -- leaves
-the summary as the answer, the channel of the last hope."
-  (cl-some
-   (lambda (record)
-     (and (equal "assistant-message" (plist-get record :type))
-          (not (plist-get record :progress))
-          (stringp (plist-get record :payload))
-          (>= (length (plist-get record :payload))
-              yeah-turn-delivery-min-text-chars)))
-   records))
-
 (defun yeah-acp--assistant-message-update (payload streamed)
   "Return the message update for a settled PAYLOAD the stream may have carried.
 STREAMED is the text the chunks already delivered (nil when the stream
@@ -1397,7 +1378,8 @@ times the model spoke."
   "Return the ACP update for the journal event TYPE with FIELDS, or nil.
 ID names the record.  RECORDS names the projection of the session the
 event belongs to, when the caller holds one: the finish of a run that
-already delivered its words checks the road beside it against RECORDS.
+already delivered its words checks the words of its own run against
+RECORDS -- the run id of the finish record is the filter (wave i319).
 QUEUE-EVENTS says that the client understands
 Yeah's own queue events; a client that does not know them refuses the
 whole update, so they travel only where they were asked for.  The
@@ -1456,12 +1438,21 @@ editor learns the queue from the journal and keeps no state of its own."
      ;; stays off the message channel -- the person holds the answer,
      ;; and the report lives in the journal the replay reads.  The live
      ;; session session-2-e70a20 (2026-12-15) read the answer and the
-     ;; report of the finish as two answers.  A run whose only words
+     ;; report of the finish as two answers.  The words are the words of
+     ;; this run: the run id of the finish record filters the records
+     ;; beside it (wave i319), so a later turn's summary is no longer
+     ;; hidden behind an earlier turn's answer -- the predicate asks the
+     ;; run, not the session, which is what this road always promised.
+     ;; A run whose only words
      ;; live in the summary -- the model that answers through the finish
      ;; tool and wrote no message the journal holds -- keeps the old road:
      ;; the summary is the message, the channel of the last hope.
      (unless (or (plist-get fields :from-summary)
-                 (and records (yeah-acp--delivered-words-p records)))
+                 (cl-some (lambda (payload)
+                            (>= (length payload)
+                                yeah-turn-delivery-min-text-chars))
+                          (yeah-turn--delivered-words-of-run
+                           records (plist-get fields :run_id))))
        (yeah-acp--content-chunk "agent_message_chunk"
                                 (plist-get fields :summary))))
     ("tool-request"
