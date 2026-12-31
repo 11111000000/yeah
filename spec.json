@@ -15010,7 +15010,7 @@
       "register": "fact",
       "control": "sed -i 's/buffer-substring-no-properties (point-min) (point-max)/buffer-string/' lib/yeah-compose.el",
       "catches": "serialized prompt payload retains text properties",
-      "control_twin": "sed -i 's/(prin1-to-string (yeah-input--plain queue))/(prin1-to-string queue)/' lib/yeah-input.el",
+      "control_twin": "sed -i \"s/(string-bytes (encode-coding-string content 'utf-8))/(length (encode-coding-string content 'utf-8))/\" lib/yeah-input.el",
       "waiver": null
     },
     {
