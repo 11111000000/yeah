@@ -268,7 +268,13 @@ What is genuinely open today, each with its evidence:
     break the shared checkout of the copy), not a measurement.  The
     choice — `MATHC_WORKERS=1` in the rituals of this host, or the
     isolation of the copies in mathc — is the owner's (§17.2).  The
-    reading is `docs/archive/SESSION-REVIEW-2026-12-19.md` §8.
+    reading is `docs/archive/SESSION-REVIEW-2026-12-19.md` §8.  Again on
+    2026-12-31 (06:10–06:21 UTC): three runs of `gate-fast` on a branch
+    that changes documents only answered 3 on one claim,
+    `prompts-strip-text-properties` (inconclusive in the copy of the
+    method), the third of them with `MATHC_WORKERS=1`, while the same
+    check answered 0 on `main`, on the branch and in a `git archive`
+    copy of it.  The parallel controls are not the whole mechanism.
 12. **The allocator of the waves does not see branch names.**  The
     collision of 183/184 on 2026-12-19 happened because `wave-next`
     counts the waves of the working tree and the wave stubs, not the
