@@ -1,0 +1,28 @@
+{
+  "id": "i316",
+  "allocated_by": "wave-next",
+  "title": "the data home survives the load order and the wire names its failures",
+  "intent": "The Yeah provider of Paseo timed out on the phone of 2026-12-31 (\"Timed out refreshing Yeah after 120000ms\"). The road of the failure, each step measured: the service start of wave i314 brought yeah-lease.el and yeah-service.el, each defining yeah-data-home with nil; the service loads lease before product, the defcustom of yeah-product.el (the default ~/.local/share/yeah/) does not override a bound variable, so the value stayed nil; the plugin launches the service with an empty YEAH_ACP_DATA_HOME, so nothing set it either; every session/new then built projects/<hash>/ under the process cwd -- the directory of the orchestrator inside the read-only store -- and died of EROFS (strace of the live service PID 8138, 2026-12-31 04:41 UTC: mkdir .../projects/2fc80a... -> EROFS). The wire handler of yeah-acp.el caught every dispatch error in the same clause as the parse failure and answered -32700 \"Parse error\" with no id: the client could not attach the answer to its request (\"Got response to unknown request {}\" in the daemon log), the connector hung, and the 120s refresh deadline fired. The fix: the lease and the service modules declare the variable special without a value, so the product defcustom owns the default under any load order; the wire handler answers a dispatch failure with the request's id (-32603, the cause named on stderr) and keeps -32700 strictly for lines that do not parse; a parse error carries the contract null instead of an empty object.",
+  "touches": [
+    "lib/yeah-lease.el",
+    "lib/yeah-service.el",
+    "lib/yeah-acp.el",
+    "tests/unit/test-yeah-data-home.el",
+    "tests/unit/test-yeah-acp-wire-errors.el",
+    "waves/wave-i316.json"
+  ],
+  "checks": [
+    "./scripts/dev parens",
+    "./scripts/dev byte-compile-all",
+    "./scripts/dev ert tests/unit/test-yeah-data-home.el tests/unit/test-yeah-acp-wire-errors.el"
+  ],
+  "claims": [
+    "data-home-default-survives-the-load-order",
+    "wire-dispatch-failure-carries-the-request-id"
+  ],
+  "commitment": "A plain Emacs that requires yeah-lease before yeah-product -- and one that requires yeah-service before yeah-product, the orders of the service start -- reads the product default (~/.local/share/yeah/), not nil; a session root builds under the data home it names. A session/new whose session root signals a file-error answers -32603 with the request's id and the cause of the file-error; a domain refusal keeps -32602 with its id; a line that does not parse answers -32700 with the null id. On the broken subject the same orders read nil and the same dispatch failure answered -32700 with an empty-object id.",
+  "objection": "The first objection: requiring yeah-product from yeah-lease would own the default harder. The answer: the product module is a high layer (approvals, delegation, disciplines); the lease and the service are low layers the product itself may load -- a bare declaration keeps the layering and the defcustom keeps the value. The second objection: the -32603 answer hands the client internals. The answer: the client is the local orchestrator; an honest refusal names its cause, and the same text lands in the service log where a reader already greps. The third objection: the empty data home could be fixed in the plugin settings instead. The answer: the plugin launches dozens of configurations, and the kernel owns its default -- the launch of 2026-12-31 (and every launch before it) carried the empty variable by the plugin's own default; a kernel that dies on its own default when a layer loads first is the defect, not the launch.",
+  "refuted_by": "2026-12-31 (UTC), worktree fix/data-home-wire-errors: the load-order controls -- a plain emacs -Q --batch -L lib that requires yeah-lease then yeah-product (and yeah-service then yeah-product) -- print the product default /home/az/.local/share/yeah/ (6/6 green, ./scripts/dev ert tests/unit/test-yeah-data-home.el tests/unit/test-yeah-acp-wire-errors.el); the wire control -- session/new under a session root that signals (file-error \"Creating directory\" \"Read-only file system\" ...) -- answers {\"id\":7,\"error\":{\"code\":-32603,\"message\":\"... , /nix/store/orthogonal/projects\"}}; the unparseable line answers -32700 with the null id. The broken subject of the morning is on the record: strace -p 8138 at 04:41 UTC shows the EROFS mkdir and the id-less -32700 answer, and the direct probe of the live socket at 04:41 UTC returned {\"id\":{},\"error\":{\"code\":-32700,\"message\":\"Parse error\"}}.",
+  "note": "2026-12-31 (UTC): the wave ran outside Yeah (the analysis and the fix ran in the shell of the orchestrator agent); the journal numbers it carries are the daemon log of Paseo (first refresh timeout 03:42:41, \"Got response to unknown request {}\" at 03:39:22 and 04:32:02, the service respawns at 03:50:18 and 04:13:45) and the session files of the project (the last one written 18:23 of 2026-12-30). The spec.json claims are proposed by this wave and stay unbound until the owner binds them: spec.json is a protected path. The restart of the live service and the retry of the phone are the observation this wave still owes after the merge.",
+  "made_by": "opencode"
+}

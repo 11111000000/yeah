@@ -2595,7 +2595,15 @@ and asynchronously answered prompts."
      (yeah-acp--error id -32601 (format "Method not found: %s" method)))))
 
 (defun yeah-acp-handle-message (json-string)
-  "Handle the JSON-STRING of one JSON-RPC message; return a response or nil."
+  "Handle the JSON-STRING of one JSON-RPC message; return a response or nil.
+Only a line that does not parse is a parse error (-32700), and by the
+wire's contract it carries no id.  An error inside the dispatch of a
+parsed request belongs to that request: the answer carries the
+request's id (-32602 for a domain refusal, -32603 for the rest) and
+names the failure, so a client can attach the answer and a reader can
+see what broke.  The masked parse error of 2026-12-31 turned a
+read-only data home into an unattachable \"Parse error\", the client
+could not attach it, and the provider hung (wave i316)."
   (condition-case nil
       (let* ((parsed (json-parse-string json-string :object-type 'plist
                                         :array-type 'list))
@@ -2605,12 +2613,17 @@ and asynchronously answered prompts."
         (if (null method)
             (when (yeah-acp--route-response parsed)
               nil)
-          (condition-case err
+          (condition-case dispatch-error
               (yeah-acp--dispatch method params id)
             (user-error
-             (yeah-acp--error id -32602 (error-message-string err))))))
+             (yeah-acp--error id -32602 (error-message-string dispatch-error)))
+            (error
+             (message "yeah-acp: the dispatch of %s failed: %S"
+                      method dispatch-error)
+             (yeah-acp--error id -32603
+                              (error-message-string dispatch-error))))))
     (error
-     (yeah-acp--error nil -32700 "Parse error"))))
+     (yeah-acp--error :null -32700 "Parse error"))))
 
 ;;;; Serving
 
