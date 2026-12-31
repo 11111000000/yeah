@@ -77,12 +77,19 @@ in-memory list keeps the symbol, the file keeps the string."
 (defun live-task-driver--wait-chain (control session deadline)
   "Wait for the chain of CONTROL to settle by DEADLINE.
 Return the state symbol of the last terminal turn.  A handed-off run
-is held through its continuation; a chain the limit stops, or one
-whose runs fail, ends the wait with that state named."
+is held through its continuation, and a turn the kernel superseded
+(the nudge that re-asks a words-only answer) is held as well; a chain
+the limit stops, or one whose runs fail, ends the wait with that
+state named.  Five seconds of true idleness before the first turn
+names a run that never started."
   (let ((seen 0) (state nil) (quiet nil))
     (catch 'settled
       (while (< (float-time) deadline)
-        (let* ((last (live-task-driver--last-turn-end session))
+        (let* ((last (car (last (cl-remove-if-not
+                                 (lambda (record)
+                                   (equal (format "%s" (plist-get record :type))
+                                          "turn-end"))
+                                 (yeah-session-records session)))))
                (now (float-time))
                (busy (or (yeah-control-active-turn control)
                          (/= 0 (length (yeah-control-pending control))))))
@@ -92,21 +99,14 @@ whose runs fail, ends the wait with that state named."
                          (plist-get last :state))
                   quiet nil)
             (princ (format "TURN state=%s\n" state))
-            (unless (eq state 'handed-off)
+            (unless (memq state '(handed-off superseded))
               (throw 'settled state)))
-          ;; A start the timers have not run yet looks idle for a
-          ;; moment: five seconds of true idleness, not a tick, is
-          ;; what names a run that never started.
-          (when (and (= seen 0) (null state) (not busy))
+          (cond
+           (busy (setq quiet nil))
+           ((memq state '(nil handed-off superseded))
             (setq quiet (or quiet now))
             (when (> (- now quiet) 5)
-              (throw 'settled nil)))
-          (if busy
-              (setq quiet nil)
-            (when (eq state 'handed-off)
-              (setq quiet (or quiet now))
-              (when (> (- now quiet) 5)
-                (throw 'settled state)))))
+              (throw 'settled state)))))
         (accept-process-output nil 0.2)))
     state))
 
