@@ -213,3 +213,28 @@ Nothing here is a device verdict, a live-provider run, or a gate
 result. The merges are named by their SHAs; the phone behaviour, the
 delegation gap and the release gates keep their own evidence roads
 (`docs/LIVE-EVIDENCE.md`, the release ritual). Unknown is not pass.
+
+## 8. Addendum of 2026-12-31: three measurements that lived only in the entry point
+
+Added on 2026-12-31, when the entry point was said once and ordered by
+use (wave i315); the sections above are the reading of 2026-12-29 and
+are not touched. Until then the three measurements below stood in
+`AGENTS.md` and nowhere else in the tree (`grep` over the documents
+and the sources, 2026-12-30). They are carried here verbatim, with the
+source they named: the timelines of Paseo and `.math/v7/runs.jsonl`.
+They carry a date and a named source, and no command that reproduces
+them — by the rule of this review they are dated memories, not
+evidence, and they are kept because the rules they justify cite them.
+
+1. The wait. Measured 2026-12-29: 45 sleep-poll calls burned 129
+   minutes in two days — 80 of them beside gates, 46 beside the Android
+   build. The breakdown adds up to neither figure (80 + 46 is neither
+   129 nor 45); its unit is not recorded, and it is reproduced as it
+   stood.
+2. The gate of the loop. Measured 2026-12-29: branches paid 2–5
+   gate-fast runs each.
+3. The fresh worktree. Measured 2026-12-29: a fresh worktree paid a
+   full 87/87 run (525 s), because the evidence of `.math/` does not
+   travel with `git worktree add`. Sections 3 and 5 above record the
+   prototype of `worktree-seed` at 539→145 s; the subcommand
+   `./scripts/dev worktree-seed` is that copy made a command.
