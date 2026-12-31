@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
 <title>Yeah Mobile — Emacs 31.1 for Android</title>
-    <meta name="description" content="Yeah Mobile: GNU Emacs 31.1 for Android with the Yeah agent, TLS and text shaping in one signed APK. Download v0.84, install steps and the build journal.">
+    <meta name="description" content="Yeah Mobile: GNU Emacs 31.1 for Android with the Yeah agent, TLS and text shaping in one signed APK. Download v0.85, install steps and the build journal.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#d9d9d9">
 <meta property="og:type" content="website">
@@ -155,7 +155,7 @@
       <span class="header-line__left">
         <span class="header-line__item">Yeah Mobile</span>
         <span class="header-line__sep" aria-hidden="true">·</span>
-        <span class="header-line__item">v0.84</span>
+        <span class="header-line__item">v0.85</span>
       </span>
       <span class="header-line__right">
         <span class="header-line__item">arm64 · org.yeah.mobile</span>
@@ -179,21 +179,21 @@
             <img class="mobile-hero__icon" src="icon.png?v=3" alt="The Yeah Mobile application icon: the white Y mark over the brand purple.">
             <div>
               <h1 id="mobile-title" class="headline">Yeah Mobile</h1>
-              <p class="mobile-hero__sub">GNU Emacs 31.1 for Android · v0.84 · arm64</p>
+              <p class="mobile-hero__sub">GNU Emacs 31.1 for Android · v0.85 · arm64</p>
             </div>
           </div>
 
-          <a class="dl-button" href="https://github.com/11111000000/yeah-mobile/releases/download/v0.84/yeah-mobile-v0.84-arm64.apk">
+          <a class="dl-button" href="https://github.com/11111000000/yeah-mobile/releases/download/v0.85/yeah-mobile-v0.85-arm64.apk">
             <img class="dl-button__icon" src="icon.png?v=3" alt="">
             <span class="dl-button__text">
               <span class="dl-button__title">Download for Android</span>
-              <span class="dl-button__meta">v0.84 · arm64 · 91 MB · signed APK</span>
+              <span class="dl-button__meta">v0.85 · arm64 · 91 MB · signed APK</span>
               <span class="dl-button__warn">Regular update over v0.70; over v0.69 and older — uninstall first (the key changed).</span>
             </span>
             <span class="dl-button__mx" aria-hidden="true">M-x yeah-download</span>
           </a>
 
-          <p class="mobile-sha">sha256 <code>e5af952376ea073acd653cd23364b5d30a83bc418ee4ac7142b1d70867fc561d</code></p>
+          <p class="mobile-sha">sha256 <code>ad412f2a98cf50bf8b487eb7f73001b3023a54991f5c114f87df680f53d026dc</code></p>
 
           <p class="lead lead--wide">
             A private distribution for Android, in three layers: a Unix
@@ -234,6 +234,13 @@
         <div class="window__body">
           <p class="comment">;; The journal of builds: what changed and why.</p>
           <h2 id="changelog-title" class="headline">The journal of builds</h2>
+
+          <p class="paper__meta"><strong>v0.85</strong> — 2026-12-31</p>
+          <ul>
+            <li>The kernel rides v0.24.0 (waves i313–i326): the unattended driver holds the whole chain instead of dying after the first turn; the output-budget checkpoint writes the handoff file at 65 percent; journal-query answers with a compact timeline and an anchor cursor; grep names the files it skipped; and the Paseo provider stopped timing out on the phone — the wire names its failures instead of a masked parse error.</li>
+            <li>A tap on a journal row unfolds the record in place; the record page has its own window, and the follow is remembered on the window.</li>
+            <li>Installs as a regular update over v0.70+ — the key and the sessions stay.</li>
+          </ul>
 
           <p class="paper__meta"><strong>v0.84</strong> — 2026-12-30</p>
           <ul>
