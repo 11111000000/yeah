@@ -71,21 +71,18 @@ mismatch of the tooling is blocked, not a successful check.
 
 ## The road of an unattended task
 
-- Two roads hand a task to the agent without a person. The service
-  road is `scripts/agent-task.el` over the socket of the running
-  service; the batch road is `scripts/live-task-launch <task-file>
-  <session> <branch>`, which makes its own worktree and runs
+- Two roads hand a task to the agent without a person: the service
+  road `scripts/agent-task.el` over the socket of the running service,
+  and the batch road `scripts/live-task-launch <task-file> <session>
+  <branch>`, which makes its own worktree and runs
   `scripts/live-task-driver.el`. Both hold until the chain of
-  micro-runs settles, and both answer `0` when the run answered, `1`
-  when it did not, `2` when the wire or the arguments failed, `3`
-  when the deadline passed.
+  micro-runs settles; both answer `0` answered, `1` failed, `2` wire
+  or args, `3` deadline.
 - A client that walks away after the first turn cancels the next
-  micro-run. The hand-rolled drivers of 2026-12-31 walked away 33
-  times: 33 of 33 continuations died with their process, three
-  journals were marked `session-orphaned`, and the work moved only
-  when the orchestrator pushed it again. A driver of one's own is a
-  second behaviour of the road -- hold the chain, or do not start
-  the task.
+  micro-run: the hand-rolled drivers of 2026-12-31 died 33 of 33
+  times, three journals `session-orphaned`. A driver of
+  one's own is a second behaviour of the road -- hold the chain, or
+  do not start the task.
 
 ## The road of a change
 
@@ -97,15 +94,15 @@ mismatch of the tooling is blocked, not a successful check.
   running process kills the process mid-read (four demonstration runs
   of 2026-12-20 died exactly so, and two waves landed as parallel
   branches of the same morning). Branch work happens in
-  `git worktree add` -- for example
+  `git worktree add` -- e.g.
   `git worktree add ~/.paseo/worktrees/<slug> -b feat/<name> main` --
-  and never in `git checkout` or `git switch` of this checkout.
-  `main` merges, pushes and the installation run here, because this
-  checkout stays on `main` forever.
+  and never by `git checkout` or `git switch` here; `main`
+  merges, pushes and installs run here, this checkout stays on `main`
+  forever.
 - A fresh worktree inherits the tree and not the evidence of the method
   (`.math/` is not tracked) and its first gate pays for a full run:
   seed it with `./scripts/dev worktree-seed` before the first gate
-  (measured 2026-12-29: `docs/archive/SESSION-REVIEW-2026-12-29.md` §8).
+  (measured 2026-12-29: SESSION-REVIEW-2026-12-29 §8).
 - Follow the stage order in `docs/PLAN.md`; do not start ACP, placements
   or sub-agents ahead of their prerequisites.
 - Before creating a wave file, call `./scripts/dev wave-next` and take
