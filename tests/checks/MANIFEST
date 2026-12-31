@@ -267,3 +267,8 @@ tests/checks/check-write-returns-the-version-it-wrote.el
 tests/checks/check-yeah-opens-the-service.el
 tests/checks/lib
 tests/checks/check-agent-reliability-gate.el
+tests/checks/check-a-journal-follows-the-end-it-shows.el
+tests/checks/check-a-journal-pulse-rides-the-transcript-end.el
+tests/checks/check-a-replaced-block-carries-its-text.el
+tests/checks/check-an-activity-heading-wears-one-icon.el
+tests/checks/check-budget-checkpoint-fires-before-the-refusal.el
