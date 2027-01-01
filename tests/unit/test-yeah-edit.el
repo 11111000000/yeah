@@ -462,5 +462,113 @@ second overwrite by the same author lands without a stale refusal."
                                       (yeah-result-model-text second)))))
         (yeah-edit-test--cleanup path)))))
 
+(ert-deftest yeah-edit-a-stale-version-retry-lands-without-a-read ()
+  "The stale version refusal carries the version and tick of the file now,
+and an edit that re-presents that version as retry_version lands against the
+file as it is now, without a fresh read."
+  (yeah-edit-test--with-tools
+    (let ((path (make-temp-file "yeah-edit-retry-version-" nil ".txt")))
+      (unwind-protect
+          (progn
+            (with-temp-file path (insert "alpha beta"))
+            (let* ((version (plist-get (plist-get (yeah-files--read path)
+                                                 :metadata)
+                                       :version)))
+              (should (stringp version))
+              ;; The file changes under the model after the read.
+              (with-temp-file path (insert "gamma delta"))
+              (let ((refused (yeah-tools-call
+                              "edit" (list path "gamma" "omega" nil nil version))))
+                (should-not (yeah-result-success-p refused))
+                (let ((metadata (plist-get refused :metadata)))
+                  ;; The refusal hands the state the retry needs.
+                  (should (equal (yeah-version-file path)
+                                 (plist-get metadata :version)))
+                  (should (integerp (plist-get metadata :tick))))
+                ;; The retry: the version the refusal returned, and no
+                ;; fresh read.
+                (let* ((retry-version
+                        (plist-get (plist-get refused :metadata) :version))
+                       (result (yeah-tools-call
+                                "edit" (list path "gamma" "omega" nil nil
+                                             version retry-version))))
+                  (should (yeah-result-success-p result))
+                  (should (eq t (plist-get (plist-get result :metadata)
+                                           :retry)))
+                  (should (equal "omega delta"
+                                 (yeah-edit-test--file-contents path)))))))
+        (yeah-edit-test--cleanup path)))))
+
+(ert-deftest yeah-edit-a-stale-tick-retry-lands-without-a-read ()
+  "The stale tick refusal carries the version and tick of the file now, and
+an edit that re-presents that version as retry_version lands despite the tick
+the buffer has left behind."
+  (yeah-edit-test--with-tools
+    (let ((path (make-temp-file "yeah-edit-retry-tick-" nil ".txt")))
+      (unwind-protect
+          (progn
+            (with-temp-file path (insert "first word"))
+            (let* ((buffer (find-file-noselect path))
+                   (stale-tick (with-current-buffer buffer
+                                 (buffer-chars-modified-tick))))
+              ;; One successful edit moves the tick of the buffer.
+              (let ((first (yeah-tools-call "edit" (list path "first" "second"))))
+                (should (yeah-result-success-p first)))
+              ;; The tick before that edit is stale now.
+              (let ((refused (yeah-tools-call
+                              "edit" (list path "second" "third" stale-tick))))
+                (should-not (yeah-result-success-p refused))
+                (should (string-match-p "stale tick"
+                                        (plist-get refused :error)))
+                (let ((metadata (plist-get refused :metadata)))
+                  ;; The refusal carries the tick of the file now, not
+                  ;; the stale tick the model presented.
+                  (should (and (integerp (plist-get metadata :tick))
+                               (/= stale-tick (plist-get metadata :tick))))
+                  (should (equal (yeah-version-file path)
+                                 (plist-get metadata :version))))
+                ;; The retry presents the version the refusal returned; the
+                ;; stale tick itself is not held against it.
+                (let* ((retry-version
+                        (plist-get (plist-get refused :metadata) :version))
+                       (result (yeah-tools-call
+                                "edit" (list path "second" "third" stale-tick
+                                             nil nil retry-version))))
+                  (should (yeah-result-success-p result))
+                  (should (eq t (plist-get (plist-get result :metadata)
+                                           :retry)))
+                  (should (equal "third word"
+                                 (yeah-edit-test--file-contents path)))))))
+        (yeah-edit-test--cleanup path)))))
+
+(ert-deftest yeah-edit-a-second-stale-failure-is-refused ()
+  "A retry_version that is not the version of the file now is a second stale
+failure: the retry is spent, and the file keeps the text it has now."
+  (yeah-edit-test--with-tools
+    (let ((path (make-temp-file "yeah-edit-retry-spent-" nil ".txt")))
+      (unwind-protect
+          (progn
+            (with-temp-file path (insert "alpha beta"))
+            (let* ((version (plist-get (plist-get (yeah-files--read path)
+                                                 :metadata)
+                                       :version)))
+              (with-temp-file path (insert "gamma delta"))
+              (let ((refused (yeah-tools-call
+                              "edit" (list path "gamma" "omega" nil nil version))))
+                (should-not (yeah-result-success-p refused))
+                ;; The retry presents a version the file has left behind.
+                (let ((spent (yeah-tools-call
+                              "edit" (list path "gamma" "omega" nil nil
+                                           version "wrong-token"))))
+                  (should-not (yeah-result-success-p spent))
+                  (should (string-match-p "the retry is spent"
+                                          (plist-get spent :error)))
+                  (should (equal (yeah-version-file path)
+                                 (plist-get (plist-get spent :metadata)
+                                            :version))))
+                (should (equal "gamma delta"
+                               (yeah-edit-test--file-contents path))))))
+        (yeah-edit-test--cleanup path)))))
+
 (provide 'test-yeah-edit)
 ;;; test-yeah-edit.el ends here

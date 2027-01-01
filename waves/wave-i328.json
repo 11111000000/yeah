@@ -1,0 +1,29 @@
+{
+  "id": "i328",
+  "allocated_by": "wave-next",
+  "made_by": "codex",
+  "title": "the stale-edit retry: one safe retry per stale refusal, no fresh read",
+  "intent": "W5, the first two bullets of docs/AGENT-RELIABILITY-PLAN.md. The journals of 2026-12-31 (12 sessions, jq over ~/.local/share/yeah/projects/*/sessions/*.jsonl) measured edit failing 41 of 178 calls (23%) and write 13 of 49 (27%); 16 of the failures were a stale tick or version -- the model edited from an outdated read and paid a full round trip to re-read and re-type the payload. This wave gives every stale refusal of edit and write the version and tick of the file now in its metadata (:version, :tick -- the same fields the success result carries since wave i320) and adds retry_version: the caller re-presents the version the refusal returned and the call applies against the file as it is now, without a separate read -- one safe retry per refusal; a retry_version the file has left behind is refused, the retry is spent, and the refusal still carries :version+:tick. The guards the retry leg keeps: the file modtime, the unsaved changes in Emacs, the exact match, the window of size and the balance of Elisp (the D2 boundary is untouched). The tool catalog names retry_version in the text the model reads and in the :input the registry validates against.",
+  "touches": [
+    "lib/yeah-edit.el",
+    "tests/unit/test-yeah-edit.el",
+    "tests/unit/test-yeah-write-guard.el",
+    "tests/checks/check-a-stale-edit-retries-once-against-the-returned-version.el",
+    "tests/checks/MANIFEST",
+    "waves/wave-i328.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-edit.el tests/unit/test-yeah-write-guard.el tests/unit/test-yeah-version-guard.el tests/unit/test-yeah-files.el -- 40/40 passed, 0 unexpected (the new fixtures: the stale-version retry lands with :retry t, the stale-tick retry lands, a second stale edit is refused, a stale write retries and its second stale failure is refused)",
+    "./scripts/dev check tests/checks/check-a-stale-edit-retries-once-against-the-returned-version.el -- exit 0: stale-retry: the retry holds (a stale edit refusal carries :version+:tick, the retry lands with :retry t and no fresh read, a second stale failure is refused with the file keeping its text; the same three for write; the catalog names retry_version in the text and the :input of both tools)",
+    "the inverted control, executed: with the retry_version :input line of both specs removed, the check answers exit 1 -- the arity gate of the registry refuses the retry call (yeah-tools-call: edit expected 3..6 args, got 7) and the catalog test fails by name; restored, the check answers exit 0 again and the version token of lib/yeah-edit.el returns to bc98f6e59d68",
+    "./scripts/dev parens -- exit 0",
+    "./scripts/dev byte-compile-all -- exit 0, no warnings",
+    "./scripts/dev ert tests/unit/*.el -- 1211 of 1212; the one failure (yeah-service-ui-starts-clean-and-names-a-missing-model, 30 s, file-error Read-only file system /nix/store/.../projects) fails on the baseline too (git stash; the rerun answers the same) -- environmental, not this wave"
+  ],
+  "claims": [
+    "a-stale-edit-retries-once-against-the-returned-version"
+  ],
+  "commitment": "The stale refusal of edit and write carries the version and tick of the file now (:version, :tick) and says «Retry once by passing retry_version with the version this refusal reports, or read fresh state». A retry_version that is the version of the file now lets the call apply against the file as it is now -- one safe retry, marked :retry t in the metadata of the success result, without a fresh read; the guards of the file itself keep their work (modtime, unsaved changes, exact match, size window, Elisp balance). A retry_version that is not the version of the file now is a second stale failure: the refusal says «the retry is spent», carries :version+:tick+:retry t, and the file keeps its text. The retry refusal keeps its answer over the stale-version refusal when a caller presents both. The catalog names retry_version in :description and declares it in :input of both tools, so the arity gate holds the contract together with the handler.",
+  "objection": "The strongest objection: a retry_version that lands without a fresh read writes over a file whose current text the model has not read -- the very race the version guard exists to stop; the model saw the changed text only through the refusal metadata, not through a read. The answer: the version token is the read for this one retry -- it names the exact file state the refusal described, the token is refused the moment the file changes again, and the call still refuses when old_str does not match, when the buffer holds unsaved changes, or when the modtime moved outside the tools; the race window is one call wide and it is exactly the window the measured defect paid a whole round trip to reopen. A model that needs the whole file reads it; a model that renames one token takes the retry.",
+  "note": "Falsifier of a-stale-edit-retries-once-against-the-returned-version, executed on this tree: removing the retry_version :input declarations (the control above) answers exit 1 with the arity refusal; the handler leg is held by the :retry mark the retry must answer (T2/T5) -- with the leg removed the retry answers without the mark and the check fails. Handler fix this wave: the version guard of edit no longer overwrites the retry refusal (a caller that presented both a stale version and a retry_version was retrying, and «the retry is spent» is the answer it needs); the write handler's cond already gave the retry clause priority. The measured baseline the wave answers: journals of 2026-12-31, 12 sessions -- edit 41/178 refused (23%), write 13/49 (27%), 16 stale. The balanced-Elisp write boundary (D2, 14 of the failures) is untouched by design. This wave does not edit spec.json."
+}

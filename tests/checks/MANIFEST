@@ -40,6 +40,7 @@ tests/checks/check-a-session-changes-its-permission-profile-over-the-wire.el
 tests/checks/check-a-session-may-work-without-a-person.el
 tests/checks/check-a-session-runs-in-its-own-directory.el
 tests/checks/check-a-skill-loads-progressively-and-is-recorded.el
+tests/checks/check-a-stale-edit-retries-once-against-the-returned-version.el
 tests/checks/check-a-stale-socket-does-not-stop-a-service.el
 tests/checks/check-a-stall-fallback-continues-the-answer.el
 tests/checks/check-a-text-answer-does-not-end-a-supervised-run.el
