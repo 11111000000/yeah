@@ -1045,10 +1045,15 @@ the previous end of the buffer (wave i290)."
                                   "place the reader stood on\n"
                                   (make-string 300 ?\n)))))
           (with-current-buffer buffer
-            (should (>= (point) (1- (point-max))))
-            (should (>= (window-point window) (1- (point-max))))
+            ;; The follow is remembered by the param and the display,
+            ;; not by the buffer point: the point parks on the start
+            ;; row the display keeps (2027-01-02), and the end of the
+            ;; transcript stands on the window's last row.
+            (should (eq (window-parameter window 'yeah-journal-following) t))
             (should (>= (window-end window t) (1- (point-max))))))
-      (set-window-buffer window (current-buffer)))))
+      (set-window-buffer window (current-buffer))
+      (set-window-parameter window 'yeah-journal-following nil)
+      (set-window-parameter window 'yeah-journal-following-start nil))))
 
 (ert-deftest yeah-journal-unfocused-window-at-the-end-follows-new-output ()
   "A window that was not the selected one keeps following the tail.
@@ -1073,8 +1078,10 @@ was watching (wave i290)."
                           "one"
                           (list (list :type "assistant-message" :id 3
                                       :payload (make-string 300 ?\n))))))
-          (should (>= (window-point other)
-                      (1- (with-current-buffer buffer (point-max)))))
+          ;; The follow of the tail lives on the window's param and
+          ;; its display: the point parks on the row the display
+          ;; keeps (2027-01-02).
+          (should (eq (window-parameter other 'yeah-journal-following) t))
           (should (>= (window-end other t)
                       (1- (with-current-buffer buffer (point-max)))))
           (should (= (point) (with-current-buffer buffer (point-min)))))
@@ -1116,6 +1123,89 @@ the screen."
           (should (= (window-start window) mid))
           (should (= (with-current-buffer buffer (point)) mid)))
       (set-window-buffer window (current-buffer)))))
+
+(ert-deftest yeah-journal-follow-watermark-yields-to-the-finger ()
+  "A drag under the pin disarms the follow; the road back arms it again.
+The phone of 2027-01-02: the pin sat above the start the display
+kept, and a drag of a few pixels never crossed it -- every streaming
+chunk dragged the view back to the end and the finger could not
+leave the end at all.  The pin is a watermark: it names the start
+the display really keeps, it never walks down while the window
+follows, and a drag that puts the start under it disarms the follow
+until the view comes back to the end."
+  (let* ((fill (make-string 4000 ?y))
+         (journal (yeah-journal-open
+                   (yeah-journal-test--driver)
+                   (yeah-ui-view (list (list :type "assistant-message" :id 1
+                                             :payload (concat "first answer " fill))))
+                   "*Yeah follow watermark*"))
+         (buffer (yeah-journal-buffer journal))
+         (window (selected-window)))
+    (unwind-protect
+        (with-current-buffer buffer
+          (set-window-buffer window buffer)
+          (yeah-journal--scroll-window-to-end window)
+          ;; The law's precondition: the pin names the start the
+          ;; display keeps, and the window follows.
+          (should (eq (window-parameter window 'yeah-journal-following) t))
+          (should (= (window-parameter window 'yeah-journal-following-start)
+                     (window-start window)))
+          ;; The finger drags the start under the watermark: the
+          ;; follow disarms, whatever the point does -- a drag of a
+          ;; few pixels can leave the point standing on the end it
+          ;; left behind.
+          (let* ((pin (window-parameter window 'yeah-journal-following-start))
+                 (drag-start (save-excursion
+                               (goto-char pin)
+                               (forward-line -2)
+                               (point))))
+            (set-window-start window drag-start t)
+            (set-window-point window (point-max))
+            (should (null (yeah-journal--window-at-end window)))
+            (should (null (window-parameter window 'yeah-journal-following)))
+            ;; The watermark never walks down while the window
+            ;; follows: a display that clamps the pin's start later
+            ;; rides the watermark up, and the next drag crosses the
+            ;; start the person actually sees.
+            (yeah-journal--scroll-window-to-end window)
+            (let* ((re-pin (window-parameter window 'yeah-journal-following-start))
+                   (later (save-excursion
+                            (goto-char re-pin)
+                            (forward-line 2)
+                            (point))))
+              (set-window-start window later t)
+              (should (yeah-journal--window-at-end window))
+              (should (= (window-parameter window 'yeah-journal-following-start)
+                         later))
+              ;; The road back through the display (a finger that
+              ;; scrolls to the end again) shows itself in real
+              ;; redisplay -- the check of the follow reads it on a
+              ;; terminal.  The batch road here reads the keyboard
+              ;; road: a jump parks the point on the end.
+              (set-window-point window (point-max))
+              (should (yeah-journal--window-at-end window))
+              (should (eq (window-parameter window 'yeah-journal-following) t))
+              ;; The person reads again: a window under the watermark
+              ;; and away from the end is not following, and the
+              ;; answer of a live run must not drag it.
+              (let ((mid (save-excursion
+                           (goto-char (point-min))
+                           (forward-line 1)
+                           (point))))
+                (set-window-start window mid t)
+                (set-window-point window mid)
+                (should (null (yeah-journal--window-at-end window)))
+                (yeah-journal--apply-view
+                 journal
+                 (yeah-ui-view (list (list :type "user-message" :id 3
+                                           :payload (concat "hello " fill))
+                                     (list :type "assistant-message" :id 4
+                                           :payload (concat "replacement " fill)))))
+                (should (= (window-start window) mid))
+                (should (= (window-point window) mid))))))
+      (set-window-buffer window (current-buffer))
+      (set-window-parameter window 'yeah-journal-following nil)
+      (set-window-parameter window 'yeah-journal-following-start nil))))
 
 ;;; test-yeah-journal.el ends here
 

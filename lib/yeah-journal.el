@@ -712,38 +712,68 @@ The end is what the window displays, not where its point stands: the
 precision scroll of a finger carries the point to the window's first
 row while the last row of the transcript stays on the screen (the
 walk of 2026-12-31).  The follow is remembered, not inferred: the
-journal's own pin arms it on the window, and a drag toward the
-beginning disarms it through the scroll hook.  A point the person or
-a jump parked on the end reads as the end too -- the road of the
-keyboard and of the hint."
+journal's own pin arms it on the window, and the pin is a watermark
+-- it rides the start the display really keeps (the rows an
+iterator counts drift from the rows the typography draws), it never
+walks down while the window follows, and a drag that puts the start
+under it -- one pixel of a finger, one line of a wheel -- disarms
+the follow until the view comes back to the end or a jump arms it
+again.  A point the person or a jump parked on the end reads as the
+end too -- the road of the keyboard and of the hint."
   (and (window-live-p window)
-       (> (point-max) (point-min))
-       (or (let ((following (window-parameter window 'yeah-journal-following))
-                 (pinned (window-parameter
-                          window 'yeah-journal-following-start)))
-             ;; A drag toward the beginning moved the start above the
-             ;; pin: the person is reading, and the follow is over
-             ;; until a pin or a jump arms it again.
-             (when (and following (numberp pinned)
-                        (< (window-start window) pinned))
-               (set-window-parameter window 'yeah-journal-following nil)
-               (setq following nil))
-             following)
-           (>= (window-point window) (1- (point-max))))))
+       (with-current-buffer (window-buffer window)
+         (and (> (point-max) (point-min))
+       (let* ((following (window-parameter window 'yeah-journal-following))
+              (pinned (window-parameter window 'yeah-journal-following-start))
+              (start (window-start window)))
+         (when (and (numberp pinned) (> pinned (point-max)))
+           ;; The transcript shrank under the watermark: the pin names
+           ;; a position the buffer no longer has (pruning).
+           (setq pinned nil)
+           (set-window-parameter window 'yeah-journal-following-start nil))
+         (cond
+          ;; The finger walked toward the beginning: the person reads,
+          ;; whatever the point and the display do -- a drag of a few
+          ;; pixels can leave the point on the end it left behind.
+          ((and following (numberp pinned) (< start pinned))
+           (set-window-parameter window 'yeah-journal-following nil)
+           nil)
+          ;; Armed: the watermark rides the start the display keeps.
+          (following
+           (set-window-parameter window 'yeah-journal-following-start
+                                 (if (numberp pinned) (max pinned start) start))
+           t)
+          ;; The view came back to the end the pin kept: follow again.
+          ((and (numberp pinned)
+                (>= start pinned)
+                (pos-visible-in-window-p (1- (point-max)) window))
+           (set-window-parameter window 'yeah-journal-following t)
+           (set-window-parameter window 'yeah-journal-following-start start)
+           t)
+          ;; A point the person or a jump parked on the end reads as
+          ;; the end too -- the road of the keyboard and of the hint.
+          ((>= (window-point window) (1- (point-max)))
+           (when (numberp pinned)
+             (set-window-parameter window 'yeah-journal-following-start
+                                   (max pinned start)))
+           t)
+          (t nil)))))))
 
 (defun yeah-journal--scroll-window-to-end (window)
   "Show the end of WINDOW's buffer on the window's last row.
 The end counts the rows as they display, wraps included: the pin
 measures the rows from the end with the display engine itself, and
-clears the pixel vscroll a gesture left.  A start that lands a row
-off answers by the journal's own conservative scroll -- one line,
-never the centering that put the end of the journal in the middle
-of the window with the bottom half blank (the walk of 2026-12-31).
-The pin arms the follow of the window: a drag toward the beginning
-disarms it through the scroll hook.  WINDOW keeps its unselected
-state in spirit: the reading place of a window that stood at the
-end follows the streaming output on its own, and the window the
-person is reading is not touched (wave i290)."
+clears the pixel vscroll a gesture left.  The iterator's rows drift
+from the rows the typography draws, so the pin lets the display
+settle once and keeps the start the display really shows -- the end
+on the last row, never the centering that put the end of the
+journal in the middle of the window with the bottom half blank (the
+walk of 2026-12-31, the phone of 2027-01-02).  The pin arms the
+follow of the window: a drag toward the beginning disarms it.
+WINDOW keeps its unselected state in spirit: the reading place of a
+window that stood at the end follows the streaming output on its
+own, and the window the person is reading is not touched (wave
+i290)."
   (when (window-live-p window)
     (with-selected-window window
       (set-window-point window (point-max))
@@ -756,7 +786,18 @@ person is reading is not touched (wave i290)."
               (vertical-motion (- (1- (window-text-height window))))
               (point)))
        t)
-      ;; The window follows now: the state lives on the window.
+      ;; The iterator's rows drift from the drawn ones: let the
+      ;; display clamp the start and keep what it really shows.  The
+      ;; watermark the disarm reads must name the start the person
+      ;; sees, or a drag of a few pixels cannot cross it.
+      (redisplay)
+      ;; The point parks on the start row the display keeps, never on
+      ;; the end: a point parked on the end is a point the display
+      ;; engine drags every later start back to -- the fight that ate
+      ;; every drag the finger made while the output streamed (the
+      ;; phone of 2027-01-02).  The end is what the window shows, not
+      ;; where its point stands.
+      (set-window-point window (window-start window))
       (set-window-parameter window 'yeah-journal-following t)
       (set-window-parameter window 'yeah-journal-following-start
                             (window-start window)))))
