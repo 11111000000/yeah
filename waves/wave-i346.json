@@ -1,18 +1,30 @@
 {
-  "id": "i346",
-  "allocated_by": "wave-next",
-  "title": "the budget-checkpoint claim follows the i338 rename",
-  "intent": "Wave i338 renamed the budget-checkpoint canary to check-budget-checkpoint-fires-before-the-handoff.el; the spec claim of wave i344 still named the old path and the check could not start. This wave repoints the claim's requirement, scope and falsifier text — the claim text and control are untouched.",
-  "touches": [
-    "spec.json",
-    "waves/wave-i346.json"
-  ],
-  "checks": [
-    "the new-path check by hand -- exit 0",
-    "jq empty spec.json -- exit 0",
-    "./scripts/dev check tests/checks/check-every-check-is-bound.sh -- exit 0"
-  ],
-  "claims": [],
-  "note": "The rename landed on main after i344 was composed; both allocator races and this rename are drifts of 2027-01-01's parallel trains.",
-  "made_by": "orchestrator"
+ "id": "i346",
+ "allocated_by": "wave-next",
+ "made_by": "codex",
+ "title": "the journal follow yields to the finger and pins the start the display keeps",
+ "intent": "The phone of 2027-01-02 could not scroll the journal at all while the output streamed: the pin left the window's point standing on the end of the buffer, so the display engine dragged every start the finger set back to the point -- a drag of a few pixels was eaten between two streaming chunks, and the watermark the disarm read sat above the start the display really kept (the rows an iterator counts drift from the rows the typography draws: on the walk of 2027-01-01 the estimate landed four rows above the display's clamp).  The design: the pin lets the display settle once and keeps the start the display really shows -- the end on the last row; the point parks on that start row, never on the end, so the engine has no end-point to drag a drag back to; the pin becomes a watermark that never walks down while the window follows, and a drag that puts the start under it -- one pixel of a finger, one line of a wheel -- disarms the follow until the view comes back to the end or a jump arms it again; the reading road reads the buffer through the window it names, not whatever buffer the timer happened to leave current.  The measured road this replaces (the traces of 2027-01-01, /tmp/yeah-inspect): every streaming chunk re-pinned the window the finger had moved, and the view walked back to the end between every two drags.",
+ "touches": [
+  "lib/yeah-journal.el",
+  "tests/unit/test-yeah-journal.el",
+  "tests/checks/check-a-journal-follows-the-end-it-shows.el",
+  "waves/wave-i346.json"
+ ],
+ "checks": [
+  "./scripts/dev parens",
+  "./scripts/dev byte-compile-all",
+  "./scripts/dev ert tests/unit/test-yeah-journal.el",
+  "TERM=vt200 script -qec \"stty rows 30 cols 80; emacs -nw -Q -L lib -l tests/checks/check-a-journal-follows-the-end-it-shows.el\" /dev/null"
+ ],
+ "claims_proposed": [
+  {
+   "id": "the-journal-follow-yields-to-the-finger",
+   "verifier": "TERM=vt200 script -qec \"stty rows 30 cols 80; emacs -nw -Q -L lib -l tests/checks/check-a-journal-follows-the-end-it-shows.el\" /dev/null",
+   "control": "sed -i 's/(< start pinned)/(> start pinned)/' lib/yeah-journal.el"
+  }
+ ],
+ "commitment": "A window whose display reaches the end of the transcript follows the output onto the last row, and the pin names the start the display really keeps.  A drag that puts the window start under the watermark -- a few pixels of a finger -- disarms the follow whatever the point does, and the output the person is not reading never moves the row they read.  A view that comes back to the end, and a point a jump parks on the end, arm the follow again.  The reading road reads the buffer the window shows.  Each proposed claim carries a control that breaks the subject by a real edit and makes its verifier answer 1.",
+ "objection": null,
+ "refuted_by": null,
+ "note": "The phone walks of 2026-12-31 and 2027-01-01: the follow read the point the precision scroll parks, then the pin ate every drag the finger made while the output streamed.  The user's word of 2027-01-02: scrolling must let the person read calmly; a scroll back to the end puts the output on the screen again."
 }

@@ -17,11 +17,15 @@
 ;;
 ;; The follow now reads what the window shows -- a window that sees
 ;; the end of the transcript is the window that follows -- and the
-;; pin asks the display engine for the last row (`recenter -1').
-;; Both answers live in real redisplay: a batch run computes nothing
-;; of the kind.  The verifier therefore runs this check on a text
-;; terminal, the one road this host can afford; the phone walk
-;; confirms the glass.
+;; pin asks the display engine for the last row and keeps the start
+;; the display really shows.  The pin is a watermark: a drag that
+;; puts the window start under it -- one pixel of a finger (the
+;; phone of 2027-01-02, where the finger could not leave the end at
+;; all) -- disarms the follow until the view comes back to the end
+;; or a jump arms it again.  Both answers live in real redisplay: a
+;; batch run computes nothing of the kind.  The verifier therefore
+;; runs this check on a text terminal, the one road this host can
+;; afford; the phone walk confirms the glass.
 ;;
 ;;   TERM=vt200 script -qec "stty rows 30 cols 80; emacs -nw -Q -L lib \
 ;;     -l tests/checks/check-a-journal-follows-the-end-it-shows.el" /dev/null
@@ -174,6 +178,61 @@
         (check-follow--note
          (not (check-follow--last-visible-p))
          "the reading window jumped to the end it had left"))
+      ;; The finger drags a few pixels toward the beginning while the
+      ;; output streams: the follow disarms, and the next output must
+      ;; not steal the row the person reads (the phone of 2027-01-02,
+      ;; where every chunk dragged the view back to the end).
+      (yeah-journal--scroll-window-to-end window)
+      (redisplay t)
+      ;; The read heals the watermark to the start the display really
+      ;; keeps when its clamp moved the pin's start (the read below).
+      (yeah-journal--window-at-end window)
+      (let ((pin (window-parameter window 'yeah-journal-following-start))
+            (drag-start nil))
+        (check-follow--note
+         (and (numberp pin) (= (window-start window) pin))
+         "the pin does not name the start the display keeps")
+        ;; The drag: a few pixels toward the beginning -- the start
+        ;; walks under the watermark, the way one pixel of a finger
+        ;; moves it on the glass.
+        (setq drag-start
+              (save-excursion (goto-char pin)
+                              (vertical-motion -2)
+                              (point)))
+        (set-window-start window drag-start t)
+        (goto-char (window-start window))
+        (redisplay t)
+        (check-follow--log "dragged a few pixels")
+        (check-follow--note
+         (not (yeah-journal--window-at-end window))
+         "a window the finger dragged out of the end reads as following")
+        (check-follow--note
+         (null (window-parameter window 'yeah-journal-following))
+         "a drag under the watermark did not disarm the follow")
+        ;; The output arrives while the person reads: the row they
+        ;; read stands still.
+        (yeah-journal-update journal (check-follow--view 32))
+        (yeah-journal--flush-pending journal)
+        (redisplay t)
+        (check-follow--log "appended 3")
+        (check-follow--note
+         (= (window-start window) drag-start)
+         "the reading window was moved by output it did not follow")
+        ;; The person scrolls back down to the end: the follow arms
+        ;; again, and the output lands on the screen they watch.
+        (yeah-journal--scroll-window-to-end window)
+        (redisplay t)
+        (yeah-journal-update journal (check-follow--view 34))
+        (yeah-journal--flush-pending journal)
+        (redisplay t)
+        (check-follow--log "came back to the end")
+        (check-follow--note
+         (yeah-journal--window-at-end window)
+         "a window the person dragged back to the end does not follow")
+        (check-follow--note
+         (check-follow--last-visible-p)
+         "the follow the person came back to does not show the end"))
+      (check-follow--log "escape and resume read")
       ;; A short journal pins to the end without a blank above it.
       (let ((short (check-follow--open "*Yeah check follows short*" 1)))
         (switch-to-buffer short)
