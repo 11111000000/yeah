@@ -92,9 +92,9 @@ executed, and the continuation completes the run."
             ;; The kernel settled the handoff at the spent budget: the
             ;; event names the settlement, and the turn ended
             ;; handed-off.
-            (should (= 1 (length handoffs)))
+            (should (= 1 (length records)))
             (should (string-match-p "kernel settled this handoff"
-                                    (or (plist-get (car handoffs) :summary) "")))
+                                    (or (plist-get (car records) :summary) "")))
             (should (cl-find-if
                      (lambda (record)
                        (equal "handed-off" (plist-get record :state)))
@@ -122,6 +122,7 @@ road that fires beside no checkpoint fails this by its own assertion."
          (asks 0)
          (yeah-turn-budget-checkpoint-fraction nil)
          (yeah-turn-output-checkpoint-at nil)
+         (yeah-turn-default-max-output 100)
          (transport
           (lambda (_prompt callback)
             (setq asks (1+ asks))

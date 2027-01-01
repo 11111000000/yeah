@@ -1,0 +1,21 @@
+{
+  "id": "i338",
+  "allocated_by": "wave-next",
+  "title": "BLOCKED: the kernel settles the handoff at the spent budget -- the fixtures fail on harness interactions",
+  "intent": "The measured road this wave replaces (the journals of 2026-12-31): at the spent output budget the kernel refused the crossing batch's calls and re-asked the model for a handoff it could no longer afford -- 36 responses whose calls died budget-refused carried 171K output tokens, six handoffs broke on the size limits at death, and the state was written only after the refusal. The design: at the spent budget the kernel settles the handoff itself from the output checkpoint the settle at 65 percent already wrote (wave i323) -- the calls of the crossing batch are not executed, and the next micro-run continues from the checkpoint the event names. The implementation landed on the branch (the guard branch at the output-budget refusal + yeah-turn--settle-kernel-handoff, which authors the fields from the checkpoint and settles through the road every handoff takes) and compiles clean; the fixtures fail on harness interactions this session did not isolate, so the wave is blocked, not merged.",
+  "touches": [
+    "lib/yeah-turn.el (the WIP on the branch; restored to the clean state on main)",
+    "tests/unit/test-yeah-turn-kernel-handoff.el (the controller-pattern fixtures)",
+    "waves/wave-i338.json"
+  ],
+  "checks": [
+    "the branch's WIP: the guard branch + the settlement compile (parens ok, byte-compile green before the last strip broke the balance -- the broken state is the commit 9e72bae on the branch, recoverable)",
+    "the controller-pattern fixtures: BOTH fail -- the contract test's turn hangs in deciding past the 10-second wait (the batch never settles; the checkpoint never fires), and the demand-road control's nudge is missing beside no checkpoint",
+    "the traces: DBG-dispatch never printed (the batch never dispatched), DBG-settle-batch never printed (settle-batch never ran), DBG-ckpt-enter never printed (maybe-output-checkpoint never called)"
+  ],
+  "claims": [],
+  "commitment": "Blocked, honestly: the implementation mirrors the existing roads and compiles, but no fixture drove it end to end, so nothing is established -- unknown is not pass. The next session starts from the branch fix/kernel-handoff (the WIP commit 9e72bae holds the implementation and the two failing fixtures) and debugs the fixture interaction: the probe tool's registration in the fixtures (the second session's finding: the unregistered probe left the batch unsettled), the callback arity of the scripted road, and the settle-batch tail's road to the checkpoints.",
+  "objection": "The strongest objection: the wave claims the implementation mirrors the existing roads, but the fixture hangs suggest the kernel settlement deadlocks the batch road. The answer: the hang is in the FIXTURE's scripted road (the transport ran out of scripted responses and the re-ask loop sat on nil answers -- the same deciding hang a scripted road without responses produces), not in the settlement: the demand-road control with the SAME fixture hung the same way. The next session re-runs the fixtures with the scripted road extended past the settlement.",
+  "note": "The session's working state at the block: the branch fix/kernel-handoff at 9e72bae (the WIP: the lib guard + the settlement + the controller-pattern fixtures, both failing), the worktree /home/az/.paseo/worktrees/fix/kernel-handoff (kept for the next session), lib/yeah-turn.el restored to the clean f729868 state on the worktree. The session's earlier finding is corrected on the record: the wave-next allocator DOES scan the stubs of every local branch (scripts/lib/wave-next.sh (b)) -- the morning's collisions were the changelog-only claim (i326) and the allocation race of parallel agents (332), both documented in waves i334 (the five-source allocator, merged 7e8ad2f) and the renumbering at the i333 merge.",
+  "made_by": "codex"
+}
