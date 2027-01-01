@@ -253,3 +253,162 @@ switch is on, and asks for the restore while it is off."
               (yeah-journal-refresh)
               (should dividers))))
       (yeah-journal-close journal))))
+
+(defmacro yeah-layout-test--with-compact-frame (columns lines &rest body)
+  "Run BODY on a frame of COLUMNS by LINES with the compact mode on,
+and leave the frame and the mode as they were."
+  (declare (indent 2))
+  (let ((width (make-symbol "width"))
+        (height (make-symbol "height")))
+    `(let ((,width (frame-width))
+           (,height (frame-height)))
+       (unwind-protect
+           (progn
+             (yeah-layout-test--reset-frame)
+             (set-frame-size (selected-frame) ,columns ,lines t)
+             (yeah-layout-compact-mode 1)
+             ,@body)
+         (yeah-layout-compact-mode -1)
+         (yeah-layout-test--reset-frame)
+         (set-frame-size (selected-frame) ,width ,height t)))))
+
+(ert-deftest yeah-layout-sheet-is-a-band-above-the-dock-and-hides-once ()
+  "Under the compact mode the sheet is one band as wide as the frame;
+the dock keeps the composer, and the close gives the page its lines
+back."
+  (let ((menu (generate-new-buffer "*layout test sheet*")))
+    (with-current-buffer menu
+      (insert (mapconcat #'identity (make-list 6 (make-string 20 ?m)) "\n")))
+    (yeah-layout-test--with-compact-frame 56 40
+      (let* ((composer (yeah-compose-open (lambda (&rest _) nil) :ask nil
+                                           "layout-sheet"))
+             (composer-window (yeah-layout-composer-window))
+             (page (cl-find-if
+                    (lambda (window)
+                      (not (window-parameter window 'window-side)))
+                    (window-list)))
+             (page-lines (window-total-height page))
+             (windows-before (length (window-list)))
+             (window (yeah-layout-show-sheet menu)))
+        (should (window-live-p window))
+        (should (yeah-layout-sheet-p window))
+        (should (eq (window-buffer window) menu))
+        (should (= (length (window-list)) (1+ windows-before)))
+        ;; no column: every live window is as wide as the frame
+        (dolist (w (window-list))
+          (should (= (window-total-width w)
+                     (window-total-width (frame-root-window)))))
+        ;; the dock keeps the composer, and the page keeps its minimum
+        (should (eq (window-buffer composer-window) composer))
+        (should (= (window-total-height composer-window)
+                   yeah-layout-composer-height))
+        (should (>= (window-total-height page) yeah-layout-page-min-height))
+        ;; the sheet never answers as the main window
+        (should-not (eq (yeah-layout--main-window) window))
+        ;; the close gives the page its lines back
+        (should (yeah-layout-hide-sheet))
+        (should-not (yeah-layout-sheet-window))
+        (should (= (length (window-list)) windows-before))
+        (should (= (window-total-height page) page-lines))
+        (kill-buffer composer)))
+    (kill-buffer menu)))
+
+(ert-deftest yeah-layout-sheet-retargets-one-slot-for-every-visitor ()
+  "A second visitor takes the live sheet's window, never a second band."
+  (let ((menu (generate-new-buffer "*layout test sheet menu*"))
+        (question (generate-new-buffer "*layout test sheet question*")))
+    (with-current-buffer menu
+      (insert (mapconcat #'identity (make-list 6 (make-string 20 ?m)) "\n")))
+    (yeah-layout-test--with-compact-frame 56 40
+      (let ((composer (yeah-compose-open (lambda (&rest _) nil) :ask nil
+                                          "layout-sheet-retarget")))
+        (let* ((first (yeah-layout-show-sheet menu))
+               (windows-with-sheet (length (window-list))))
+          (should (eq first (yeah-layout-sheet-window)))
+          (let ((second (yeah-layout-show-sheet question)))
+            (should (eq second first))
+            (should (eq (window-buffer first) question))
+            (should (= (length (window-list)) windows-with-sheet)))
+          (should (yeah-layout-hide-sheet))
+          (should-not (yeah-layout-sheet-window))
+          (kill-buffer composer))))
+    (kill-buffer menu)
+    (kill-buffer question)))
+
+(ert-deftest yeah-layout-sheet-takes-the-page-when-it-cannot-spare-it ()
+  "A page that cannot keep its minimum loses its place to the sheet,
+and the close brings it back."
+  (let ((menu (generate-new-buffer "*layout test sheet page*")))
+    (with-current-buffer menu
+      (insert (mapconcat #'identity (make-list 8 (make-string 20 ?m)) "\n")))
+    (yeah-layout-test--with-compact-frame 56 18
+      (let* ((composer (yeah-compose-open (lambda (&rest _) nil) :ask nil
+                                           "layout-sheet-page"))
+             (page (cl-find-if
+                    (lambda (window)
+                      (not (window-parameter window 'window-side)))
+                    (window-list)))
+             (page-buffer (window-buffer page)))
+        (should (yeah-layout-show-sheet menu))
+        ;; the sheet took the page's own window, and remembers the page
+        (should (eq (window-buffer page) menu))
+        (should (eq (window-parameter page 'yeah-layout-sheet-origin)
+                    page-buffer))
+        (should (yeah-layout-hide-sheet))
+        (should (eq (window-buffer page) page-buffer))
+        (should-not (yeah-layout-sheet-p page))
+        (kill-buffer composer)))
+    (kill-buffer menu)))
+
+(ert-deftest yeah-layout-question-rides-the-sheet-under-the-compact-mode ()
+  "Under the compact mode the question is the sheet, with the same
+parameter; the close takes the whole visitor away."
+  (let ((question (generate-new-buffer "*layout test question*")))
+    (yeah-layout-test--with-compact-frame 56 40
+      (yeah-layout-show-question question)
+      (let ((window (yeah-layout-question-window)))
+        (should (window-live-p window))
+        (should (yeah-layout-sheet-p window))
+        (should (eq (window-buffer window) question))
+        (should (eq (window-parameter window 'yeah-question) t))
+        (should (yeah-layout-hide-question))
+        (should-not (yeah-layout-question-window))
+        (should-not (yeah-layout-sheet-window)))
+      (kill-buffer question))))
+
+(ert-deftest yeah-layout-show-dismisses-a-page-taking-sheet ()
+  "A page road wins over a sheet that took the page's place: the
+visitor goes, and the page's window shows the new surface."
+  (let ((menu (generate-new-buffer "*layout test sheet dismiss*"))
+        (surface (generate-new-buffer "*layout test surface*")))
+    (with-current-buffer menu
+      (insert (mapconcat #'identity (make-list 8 (make-string 20 ?m)) "\n")))
+    (yeah-layout-test--with-compact-frame 56 18
+      (let* ((composer (yeah-compose-open (lambda (&rest _) nil) :ask nil
+                                           "layout-sheet-dismiss"))
+             (page (cl-find-if
+                    (lambda (window)
+                      (not (window-parameter window 'window-side)))
+                    (window-list))))
+        (should (yeah-layout-show-sheet menu))
+        (should (eq (window-buffer page) menu))
+        (should (yeah-layout-show surface))
+        (should-not (yeah-layout-sheet-window))
+        (should (eq (window-buffer page) surface))
+        (kill-buffer composer)))
+    (kill-buffer menu)
+    (kill-buffer surface)))
+
+(ert-deftest yeah-layout-question-keeps-its-side-window-without-the-compact-mode ()
+  "Without the compact mode the question keeps the road it always had:
+a bottom side window of its own, and a plain delete on the close."
+  (let ((question (generate-new-buffer "*layout test question side*")))
+    (yeah-layout-test--with-clean-frame
+      (should-not yeah-layout-compact-mode)
+      (yeah-layout-show-question question)
+      (let ((window (yeah-layout-question-window)))
+        (should (eq (window-parameter window 'window-side) 'bottom))
+        (should-not (yeah-layout-sheet-p window))
+        (should (yeah-layout-hide-question))
+        (should-not (yeah-layout-question-window))))
+    (kill-buffer question)))
