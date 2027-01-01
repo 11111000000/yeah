@@ -1,0 +1,23 @@
+{
+  "id": "i327",
+  "allocated_by": "wave-next",
+  "title": "the delivered-words control bites by assertion, not by a broken parse",
+  "intent": "The release train re-anchored the control of a-finish-beside-delivered-words-is-not-a-second-answer to the one-definition form (cfe2755, documented in the v0.24.0 changelog as wave i326), but its range-sed replaces the call line and its argument line with `nil)' each -- the mutated lib/yeah-acp.el does not parse, so the verifier fails by a broken build, and the method does not accept a control that bites by crashing the subject. This wave replaces the control with a syntax-preserving mutation: the call head becomes `ignore', the words leg of the delivered-words check dies, and the assertion of yeah-acp-the-finish-of-a-run-with-delivered-words-is-not-a-second-answer (tests/unit/test-yeah-acp.el:999) fails by itself. Measured: check-every-control-reaches-its-subject answers 219 controls green; the manual run of the new control makes ./scripts/dev ert tests/unit/test-yeah-acp.el answer 1; the tree is restored byte-identical (cmp).",
+  "touches": [
+    "spec.json",
+    "waves/wave-i327.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-every-control-reaches-its-subject.el -- exit 0: 219 controls, every one reaches its subject (92 files in the copy)",
+    "the manual run of the new control (the spec's own sed against a copy of lib/yeah-acp.el) -- ./scripts/dev ert tests/unit/test-yeah-acp.el answers 1; restored byte-identical (cmp), recorded in this wave",
+    "./scripts/dev byte-compile-all -- exit 0, no warnings",
+    "./scripts/dev gate-fast -- answers green at merge readiness"
+  ],
+  "claims": [
+    "the-i319-control-bites-by-assertion"
+  ],
+  "commitment": "spec.json is a protected path: this control edit lands under the owner-reviewed label, with the owner's order of 2027-01-01 (close the dead control of i319 first, then P2) recorded here as the review. The allocator anomaly is on the record: ./scripts/dev wave-next answered 326, but 326 is already claimed by the release train (commit cfe2755 and the v0.24.0 changelog line waves i313-i326) while waves/wave-i326.json does not exist in the tree -- this wave takes 327 and the allocator needs to read the changelog or the release ritual needs to write the wave file it names.",
+  "objection": "The strongest objection: the crash-bite control of wave i326 still catches a dead pattern -- a sed that matches nothing leaves the verifier green, and a sed that breaks the parse reds it, so the release-train control was not blind. The answer: the method says what a control is (a real assertion on a live subject, never a crash), and a parse-broken lib also reds every other claim that names the file -- one broken control poisons the map's ability to tell which claim actually failed. The assertion-bite control costs the same sed and names the exact leg it kills.",
+  "note": "The discovery road: gate-fast on the i325 branch answered red on this claim (2026-12-31, tree 3d38c73); the reading of 2027-01-01 05:22 UTC reproduced it once on clean main and then the same tree answered green twice -- the re-anchor had already landed with the release train, and the single red reading is not reproducible; what stays true is the bite quality, and that is what this wave fixes. The 2027-01-01 05:22 reading ran on tree 3d38c73 with the concurrent p2-w5-32k live run active in a sibling worktree; no cause was isolated for the one-off red, and the claim is on the record as unexplained rather than resolved.",
+  "made_by": "codex"
+}
