@@ -15252,6 +15252,521 @@
       "catches": null,
       "control_twin": null,
       "waiver": null
+    },
+    {
+      "id": "data-home-default-survives-the-load-order",
+      "text": "a plain Emacs that requires yeah-lease before yeah-product -- and one that requires yeah-service before yeah-product, the orders of the service start -- reads the product default of `yeah-data-home' (~/.local/share/yeah/), not the nil the load order used to pre-bind, and a session root builds under the data home it names",
+      "scope": [
+        "lib/yeah-lease.el",
+        "lib/yeah-service.el",
+        "tests/unit/test-yeah-data-home.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "low",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-data-home.el tests/unit/test-yeah-acp-wire-errors.el"
+        }
+      ],
+      "falsifier": "a plain Emacs that requires yeah-lease before yeah-product reads nil for `yeah-data-home', or a session root of the service builds outside the data home it names",
+      "register": "fact",
+      "control": "sed -i 's/(defvar yeah-data-home)/(defvar yeah-data-home nil)/' lib/yeah-lease.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
+    },
+    {
+      "id": "wire-dispatch-failure-carries-the-request-id",
+      "text": "a JSON-RPC line whose dispatch signals answers -32603 with the request's id and the cause of the failure, a domain refusal keeps -32602 with its id, and a line that does not parse answers -32700 with the null id -- where the broken subject answered the dispatch failure -32700 with an empty-object id",
+      "scope": [
+        "lib/yeah-acp.el",
+        "tests/unit/test-yeah-acp-wire-errors.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "low",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-data-home.el tests/unit/test-yeah-acp-wire-errors.el"
+        }
+      ],
+      "falsifier": "a dispatch failure answers -32700 with an empty-object id again, or a domain refusal loses -32602",
+      "register": "fact",
+      "control": "sed -i 's/(yeah-acp--error id -32603/(yeah-acp--error id -32700/' lib/yeah-acp.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
+    },
+    {
+      "id": "call-arguments-normalized-once-at-the-entry",
+      "text": "every argument batch of the turn converts once at the entry -- yeah-turn--take-calls maps yeah-turn--normalize-call-args over the calls before any reader runs, the helper passing the positional list through untouched, converting the plist gptel delivers and reading the string that holds the list -- and the readers read (nth 1 call) without converting again (yeah-turn--bash-command normalizes its own call, a reader outside the entry road)",
+      "scope": [
+        "lib/yeah-turn.el",
+        "tests/unit/test-yeah-turn-bash-read-streak.el",
+        "tests/unit/test-yeah-turn-summary-promotion.el",
+        "tests/unit/test-yeah-turn-batch-finish.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "low",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-turn-bash-read-streak.el tests/unit/test-yeah-turn-summary-promotion.el tests/unit/test-yeah-turn-batch-finish.el"
+        }
+      ],
+      "falsifier": "a plist-shaped call the wire sends reaches a reader unconverted -- the delivery checks' plist legs answer red, the batch carrying no finish and the promotion seeing no summary",
+      "register": "fact",
+      "control": "sed -i 's/(mapcar #.yeah-turn--normalize-call-args calls)/calls/' lib/yeah-turn.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
+    },
+    {
+      "id": "promotion-and-batch-refusal-act-on-both-argument-shapes",
+      "text": "the summary promotion and the batch refusal see the same finish from either argument shape -- yeah-turn--summary-of-batch and yeah-turn--finish-answer-of-batch normalize again, idempotently -- so a substantial summary delivers and a wordless finish beside a tool is refused whether the wire sent the positional list or the plist",
+      "scope": [
+        "lib/yeah-turn.el",
+        "tests/unit/test-yeah-turn-batch-finish.el",
+        "tests/checks/check-a-substantial-summary-finish-delivers-the-message.el",
+        "tests/checks/check-a-finish-in-a-batch-without-a-message-is-refused.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "low",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-substantial-summary-finish-delivers-the-message.el tests/checks/check-a-finish-in-a-batch-without-a-message-is-refused.el"
+        }
+      ],
+      "falsifier": "the promotion or the refusal answers from one shape and not the other -- the check's plist leg delivers nothing, or a wordless batch ends the run in silence",
+      "register": "fact",
+      "control": "sed -i 's/(yeah-turn--batch-carries-finish-p new)/nil/' lib/yeah-turn.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
+    },
+    {
+      "id": "the-summary-longer-than-the-message-is-the-answer",
+      "text": "a run that delivered words promotes its finish summary when it is strictly longer than the longest payload the run delivered -- marked from-summary on the assistant-message and the finish record -- while a run that delivered no message of the substance threshold keeps wave i110's rule",
+      "scope": [
+        "lib/yeah-turn.el",
+        "tests/unit/test-yeah-turn-summary-promotion.el",
+        "tests/checks/check-the-summary-longer-than-the-message-is-the-answer.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "low",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-summary-longer-than-the-message-is-the-answer.el"
+        }
+      ],
+      "falsifier": "a summary longer than the delivered remarks stays hidden behind them -- no assistant-message carries it and the finish record names no promotion",
+      "register": "fact",
+      "control": "sed -i 's/(> (yeah-turn--longest-delivered-length turn) 0)/nil/' lib/yeah-turn.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
+    },
+    {
+      "id": "the-wire-asks-the-run-not-the-session",
+      "text": "the wire suppresses the summary chunk of a finish only when the words of the finish's own run reach the substance threshold -- yeah-turn--delivered-words-of-run filters assistant-messages by run-id, progress and payload -- not when the session delivered words some other run",
+      "scope": [
+        "lib/yeah-turn.el",
+        "lib/yeah-acp.el",
+        "tests/unit/test-yeah-acp.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "low",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-acp.el"
+        }
+      ],
+      "falsifier": "the wire asks the session instead of the run: a finish whose own run delivered nothing loses its summary chunk because an earlier run delivered words",
+      "register": "fact",
+      "control": "sed -i 's/(equal run-id (plist-get record :run_id))/t/' lib/yeah-turn.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
+    },
+    {
+      "id": "write-returns-the-version-it-wrote",
+      "text": "the metadata of a write carries :version -- the version of the file it wrote -- the model-facing text names it, and a second overwrite by the same author that presents that version lands with a new one",
+      "scope": [
+        "lib/yeah-edit.el",
+        "tests/checks/check-write-returns-the-version-it-wrote.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "low",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-write-returns-the-version-it-wrote.el"
+        }
+      ],
+      "falsifier": "the author of a write is left without the token of the next one: the metadata carries no version and the second overwrite is refused stale",
+      "register": "fact",
+      "control": "sed -i '/^                       :version (yeah-version-file expanded)$/d' lib/yeah-edit.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
+    },
+    {
+      "id": "journal-query-never-answers-a-false-empty",
+      "text": "an empty :type in a typed mode of journal-query is an input error -- the type is empty; give a record type or omit it -- and one helper (yeah-journal-query--optional) decides that an empty string is not given for every optional string of the tool, so :mode \"\" answers the summary and :turn \"\" no longer filters",
+      "scope": [
+        "lib/yeah-journal-query.el",
+        "tests/checks/check-journal-query-never-answers-a-false-empty.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "low",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-journal-query-never-answers-a-false-empty.el"
+        }
+      ],
+      "falsifier": "the malformed question is answered as a real one again -- a successful zero records of type : -- or an empty optional string becomes a filter that matches nothing",
+      "register": "fact",
+      "control": "sed -i '/(when (and (stringp type) (= (length type) 0))/,+2d' lib/yeah-journal-query.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
+    },
+    {
+      "id": "grep-names-what-it-skips",
+      "text": "a directory grep past a file names what it did not search: the per-file skip reasons are counted over the walk, the counts ride the metadata (:skipped-files/:skipped-size/:skipped-binary/:skipped-unreadable) and the note built by yeah-files--grep-skip-note rides the text the model reads -- only when the coverage was not whole, a search that saw every file answers exactly as before",
+      "scope": [
+        "lib/yeah-files.el",
+        "tests/unit/test-yeah-files.el",
+        "tests/checks/check-grep-names-what-it-skipped.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "low",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-grep-names-what-it-skipped.el"
+        }
+      ],
+      "falsifier": "a directory search past one huge log answers a bare No matches and the file the search never saw is named nowhere",
+      "register": "fact",
+      "control": "sed -i 's/(or skip-note \"\")/\"\"/' lib/yeah-files.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
+    },
+    {
+      "id": "journal-query-timeline-is-compact-and-anchored",
+      "text": "the timeline mode of journal-query answers under a head line that counts the records one line per record -- id, type, tool, the length of the payload and the flags keyed by the underscore JSON forms the journals really write -- and no payload; the records mode cuts every record at yeah-journal-query--payload-chars with the real length stated and answers it whole on :full t; the anchor is a record id and :direction around|before|after pages around it, the anchor counting in the limit",
+      "scope": [
+        "lib/yeah-journal-query.el",
+        "tests/unit/test-yeah-journal-query.el",
+        "tests/checks/check-journal-query-timeline-is-compact-and-anchored.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "low",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-journal-query-timeline-is-compact-and-anchored.el"
+        }
+      ],
+      "falsifier": "the timeline answers a whole records dump again, or paging around a record already read needs offset arithmetic instead of a record id",
+      "register": "fact",
+      "control": "sed -i '/(\"timeline\" (yeah-journal-query--timeline-answer/d' lib/yeah-journal-query.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
+    },
+    {
+      "id": "budget-checkpoint-fires-before-the-refusal",
+      "text": "the kernel writes the checkpoint of the run at yeah-turn-output-checkpoint-at percent of the full output budget, at the settle that crossed the percent -- strictly before the refusal a spent budget can hand the next ask -- and the delivery that follows names the path of the file",
+      "scope": [
+        "lib/yeah-turn.el",
+        "lib/yeah-events.el",
+        "tests/unit/test-yeah-turn-budget-checkpoint.el",
+        "tests/checks/check-budget-checkpoint-fires-before-the-refusal.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "low",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-budget-checkpoint-fires-before-the-refusal.el"
+        }
+      ],
+      "falsifier": "a run that dies on its output budget writes the checkpoint of its state only after the refusal again, or never",
+      "register": "fact",
+      "control": "sed -i '/maybe-output-checkpoint turn/d' lib/yeah-turn.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
+    },
+    {
+      "id": "the-live-driver-holds-the-chain",
+      "text": "the batch driver of an unattended task stays for the chain: a first turn that hands off holds the driver through the continuation and the driver answers exit 0 only on a chain that ended completed, the journal reading handed-off on the way",
+      "scope": [
+        "scripts/live-task-driver.el",
+        "tests/checks/check-the-live-driver-holds-the-chain.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "low",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "env -u YEAH_LIVE_TASK_FILE ./scripts/dev check tests/checks/check-the-live-driver-holds-the-chain.el"
+        }
+      ],
+      "falsifier": "the driver walks away after the first turn and the continuation dies with the process -- the journal marks session-orphaned instead of completed",
+      "register": "fact",
+      "control": "sed -i 's/(while (< (float-time) deadline)/(while nil/' scripts/live-task-driver.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
+    },
+    {
+      "id": "the-unattended-road-is-named-at-the-entry-point",
+      "text": "AGENTS.md names the road of an unattended task at the entry point: scripts/live-task-launch and scripts/live-task-driver.el are named where the method reads them",
+      "scope": [
+        "AGENTS.md",
+        "tests/checks/check-agents-md-is-compact.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "low",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-agents-md-is-compact.el"
+        }
+      ],
+      "falsifier": "the entry point stops naming the road of an unattended task and a fresh session learns it only from the journal",
+      "register": "fact",
+      "control": "sed -i 's#live-task-launch#ROAD-GONE#; s#live-task-driver#ROAD-GONE#; s#docs/STATUS.md#ROAD-GONE#' AGENTS.md",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
+    },
+    {
+      "id": "the-i319-control-bites-by-assertion",
+      "text": "the control of the wire claim bites by assertion: check-every-control-reaches-its-subject applies every control of every active claim to a copy of the files it names and requires a change -- a sed that matches nothing is named before the merge -- and the manual run of the re-anchored control against a copy of lib/yeah-acp.el made tests/unit/test-yeah-acp.el answer 1 with the tree restored byte-identical",
+      "scope": [
+        "spec.json",
+        "tests/checks/check-every-control-reaches-its-subject.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "low",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-every-control-reaches-its-subject.el"
+        }
+      ],
+      "falsifier": "the sed of the wire control matches nothing -- a dead pattern -- and the wire test stays green: a control that reaches nothing and no assertion that catches it",
+      "register": "fact",
+      "control": "sed -i 's/(< (length controls) 30)/(< (length controls) 3000)/' tests/checks/check-every-control-reaches-its-subject.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
+    },
+    {
+      "id": "a-stale-edit-retries-once-against-the-returned-version",
+      "text": "the edit and write tools that fail stale answer with the version and tick of the file now, and retry_version re-presents that version for one safe retry that lands without a fresh read (:retry t in the metadata); a second stale failure -- a retry_version the file has left behind -- is refused and the file keeps its text",
+      "scope": [
+        "lib/yeah-edit.el",
+        "tests/unit/test-yeah-edit.el",
+        "tests/unit/test-yeah-write-guard.el",
+        "tests/unit/test-yeah-version-guard.el",
+        "tests/unit/test-yeah-files.el",
+        "tests/checks/check-a-stale-edit-retries-once-against-the-returned-version.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "low",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-a-stale-edit-retries-once-against-the-returned-version.el"
+        }
+      ],
+      "falsifier": "a stale refusal leaves the author without a token to retry with, or a retry_version the file has left behind lands anyway",
+      "register": "fact",
+      "control": "sed -i '/list :name \"retry_version\" :type .string :optional t/d' lib/yeah-edit.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
+    },
+    {
+      "id": "the-launcher-names-its-child-and-the-driver-names-its-start",
+      "text": "the launcher of an unattended task forks its child past the teardown of the launching session (setsid --fork) and the driver names its start in the log at load -- the LIVE-DRIVER pid/session/cwd/budget/timeout/model line lands before any provider call -- so the next silent death names itself instead of vanishing",
+      "scope": [
+        "scripts/live-task-launch",
+        "scripts/live-task-driver.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "low",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "bash -n scripts/live-task-launch && grep -q 'setsid --fork' scripts/live-task-launch || { echo \"live-task-launch no longer forks its child past the teardown of the launching session: setsid --fork is gone\" >&2; false; }"
+        },
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev parens scripts/live-task-driver.el && grep -q 'LIVE-DRIVER pid=' scripts/live-task-driver.el || { echo \"live-task-driver no longer names its start: the LIVE-DRIVER pid= line is gone\" >&2; false; }"
+        }
+      ],
+      "falsifier": "a launch dies silent again: the child is caught between fork and setsid and no start trace in the log names it",
+      "register": "fact",
+      "control": "sed -i 's/setsid --fork/setsid/' scripts/live-task-launch && sed -i 's/LIVE-DRIVER pid=/SILENT pid=/' scripts/live-task-driver.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
+    },
+    {
+      "id": "the-wave-allocator-skips-claimed-numbers",
+      "text": "the wave allocator counts five sources before it answers the next free number -- the working tree, the stubs of every local branch, origin/main's tree, the main working tree, and the numbers CHANGELOG.md claims (a range claims every number in it) -- so a number a pushed-and-deleted branch held, or the release train's changelog claimed, is skipped",
+      "scope": [
+        "scripts/lib/wave-next.sh",
+        "tests/checks/check-the-wave-allocator-skips-claimed-numbers.sh"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "low",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-wave-allocator-skips-claimed-numbers.sh"
+        }
+      ],
+      "falsifier": "the allocator answers a taken number again -- one the changelog of the release train claims or a pushed-and-deleted branch held",
+      "register": "fact",
+      "control": "sed -i 's/grep -oiE/false: #/; s/ls-tree -r --name-only origin.main/false: #/' scripts/lib/wave-next.sh",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
+    },
+    {
+      "id": "a-response-at-the-bound-has-its-calls-refused",
+      "text": "a response the provider cut at the bound of one response has its calls refused with the bound named -- a cut in the middle may have truncated a call's arguments -- and the honest re-ask delivers the answer; the cut is detected by the usage the provider reported (yeah-turn--response-cut-p), the openai backend naming no stop reason",
+      "scope": [
+        "lib/yeah-turn.el",
+        "tests/unit/test-yeah-turn-response-bound.el",
+        "tests/checks/check-a-response-over-its-bound-is-not-executed.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "low",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-turn-response-bound.el"
+        }
+      ],
+      "falsifier": "the calls of a cut response are executed again -- a probe whose arguments may be half a line reaches the tools",
+      "register": "fact",
+      "control": "sed -i 's/(>= output bound)//' lib/yeah-turn.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
+    },
+    {
+      "id": "the-default-output-budget-rides-the-measured-ladder",
+      "text": "the default budget of the output tokens of a run rides the measured ladder of 2027-01-01: yeah-turn-default-max-output reads 131072, the leg that completed in one turn (16.4 minutes, 56,614 output tokens, no burst over 8,000) where 32768 completed through three handoffs and 65536 ended at the chain limit without completing, with the delivery reserve fractional (0.2, floor 4096) and the session ceiling (4,000,000) far above",
+      "scope": [
+        "lib/yeah-turn.el",
+        "tests/unit/test-yeah-turn-spent-demand.el",
+        "tests/unit/test-yeah-turn-batch-finish.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "low",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev ert tests/unit/test-yeah-turn-spent-demand.el tests/unit/test-yeah-turn-batch-finish.el"
+        }
+      ],
+      "falsifier": "the default leaves the measured winner -- the defcustom stops reading 131072 while the demand tests still pass, for they set their own budgets",
+      "register": "fact",
+      "control": "sed -i 's/carries at most 1024 /carries at most 4096 /' lib/yeah-turn.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
     }
   ],
   "claim_budget": 150
