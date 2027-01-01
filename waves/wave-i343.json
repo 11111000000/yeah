@@ -1,0 +1,18 @@
+{
+  "id": "i343",
+  "allocated_by": "wave-next",
+  "title": "the claim budget rises to 150",
+  "intent": "The standing spec absorbed 19 claims of waves i316-i337 (wave i341) and the owner raised the budget from 100 to 150 so the binding can land current. The owner's order of 2027-01-01 in the orchestrator chat — «бюджет подними до 150» — is recorded here as the owner review (the protected-path precedent of wave i327).",
+  "touches": [
+    "spec.json",
+    "waves/wave-i343.json"
+  ],
+  "checks": [
+    "jq empty spec.json -- exit 0",
+    "./scripts/dev check tests/checks/check-every-check-is-bound.sh -- exit 0",
+    "the claim-budget line moves 100 -> 150 (jq)"
+  ],
+  "claims": [],
+  "commitment": "The budget is the owner's number, not an agent's: this wave only carries the order into the one source. The next mathc run answers the budget against 150 with the 19 bound claims of wave i341 counted.",
+  "note": "Owner order 2027-01-01: «бюджет подними до 150». Active claims on main at merge time: 100/100 (their waves i338-i340 brought main to the exact limit). wave i341 adds 19 -> 119 of 150. made_by: orchestrator on the owner's order."
+}
