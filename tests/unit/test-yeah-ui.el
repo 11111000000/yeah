@@ -569,6 +569,44 @@ id, never a guess across calls."
     (should (eq (plist-get (plist-get view :status) :state)
                 'awaiting-approval))))
 
+(ert-deftest yeah-ui-auto-grants-sit-between-the-calls-they-answer ()
+  "An auto grant keeps its place in the stream: the activity ends after
+the call it answers, the quiet line follows it, and the next call
+continues the same activity without a second Activity heading."
+  (let* ((view (yeah-ui-view
+                (list
+                 (yeah-ui-fixture-header)
+                 (yeah-ui-fixture-event 1 "user-message" :payload "run both")
+                 (yeah-ui-fixture-event 2 "tool-request"
+                                        :tool_call_id "call-a"
+                                        :tool "probe" :args '("a"))
+                 (yeah-ui-fixture-event 3 "permission-auto"
+                                        :tool_call_id "call-a"
+                                        :action "probe" :resource "a"
+                                        :effect "allow")
+                 (yeah-ui-fixture-event 4 "tool-request"
+                                        :tool_call_id "call-b"
+                                        :tool "probe" :args '("b"))
+                 (yeah-ui-fixture-event 5 "permission-auto"
+                                        :tool_call_id "call-b"
+                                        :action "probe" :resource "b"
+                                        :effect "allow"))))
+         (blocks (plist-get view :blocks))
+         (activities (yeah-ui-test--blocks view :activity))
+         (grants (yeah-ui-test--blocks view :bookkeeping)))
+    (should (equal (mapcar (lambda (block) (plist-get block :kind)) blocks)
+                   '(:user :activity :bookkeeping :activity :bookkeeping)))
+    (should (= 2 (length activities)))
+    (should-not (plist-get (nth 0 activities) :continued))
+    (should (plist-get (nth 1 activities) :continued))
+    (should (equal (mapcar (lambda (block)
+                             (plist-get (car (plist-get block :children)) :id))
+                           activities)
+                   '("call-a" "call-b")))
+    (should (equal (mapcar (lambda (block) (plist-get block :text)) grants)
+                   '("probe a · allowed without a question"
+                     "probe b · allowed without a question")))))
+
 (ert-deftest yeah-ui-request-started-is-quiet-bookkeeping ()
   "The boundary of a model request is machinery: a bookkeeping line the
 chat toggle governs, not a generic event name on every request."

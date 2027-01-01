@@ -848,6 +848,53 @@ of 2026-12-29 read a wall of Approval headings for auto-allowed calls."
           (should (string-match-p "Approval" (buffer-string))))
       (yeah-journal-close journal))))
 
+(ert-deftest yeah-journal-auto-grant-sits-beside-its-call ()
+  "A quiet auto grant follows the call it answers, not the whole
+activity: the next call continues under the one Activity heading, and
+the folded tool bodies leave the grant lines visible where they were
+recorded."
+  (let* ((view (yeah-ui-view
+                (list
+                 (list :type "header" :id 0 :session_id "s")
+                 (list :type "user-message" :id 1 :payload "run both")
+                 (list :type "tool-request" :id 2 :tool_call_id "call-a"
+                       :tool "probe" :args '("a"))
+                 (list :type "permission-auto" :id 3 :tool_call_id "call-a"
+                       :action "probe" :resource "a" :effect "allow")
+                 (list :type "tool-end" :id 4 :tool_call_id "call-a"
+                       :tool "probe" :ok t :payload "first")
+                 (list :type "tool-request" :id 5 :tool_call_id "call-b"
+                       :tool "probe" :args '("b"))
+                 (list :type "permission-auto" :id 6 :tool_call_id "call-b"
+                       :action "probe" :resource "b" :effect "allow")
+                 (list :type "tool-end" :id 7 :tool_call_id "call-b"
+                       :tool "probe" :ok t :payload "second"))))
+         (journal (yeah-journal-open (yeah-journal-test--driver)
+                                     view "*Yeah auto grants*")))
+    (unwind-protect
+        (with-current-buffer (yeah-journal-buffer journal)
+          (let* ((text (buffer-string))
+                 (first-call (string-match "\\*\\* probe" text))
+                 (first-grant (string-match
+                               "probe a · allowed without a question" text))
+                 (second-call (and first-grant
+                                   (string-match "\\*\\* probe" text
+                                                 (1+ first-grant))))
+                 (second-grant (string-match
+                                "probe b · allowed without a question" text)))
+            ;; Today's heading carries the call count after the label, so
+            ;; the one heading is matched as a line prefix, not whole.
+            (should (equal 1 (how-many "^\\* Activity"
+                                       (point-min) (point-max))))
+            (should (equal 2 (how-many "allowed without a question"
+                                       (point-min) (point-max))))
+            (should (and first-call first-grant second-call second-grant
+                         (< first-call first-grant second-call second-grant))))
+          (goto-char (point-min))
+          (search-forward "probe a · allowed without a question")
+          (should-not (get-char-property (1- (point)) 'invisible)))
+      (yeah-journal-close journal))))
+
 (ert-deftest yeah-journal-chat-keeps-an-approval-a-person-answered ()
   "A question a person answered is conversation: its heading stays in
 the chat view, unlike an auto grant."
