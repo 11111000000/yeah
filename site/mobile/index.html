@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
 <title>Yeah Mobile — Emacs 31.1 for Android</title>
-    <meta name="description" content="Yeah Mobile: GNU Emacs 31.1 for Android with the Yeah agent, TLS and text shaping in one signed APK. Download v0.87, install steps and the build journal.">
+    <meta name="description" content="Yeah Mobile: GNU Emacs 31.1 for Android with the Yeah agent, TLS and text shaping in one signed APK. Download v0.89, install steps and the build journal.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#d9d9d9">
 <meta property="og:type" content="website">
@@ -155,7 +155,7 @@
       <span class="header-line__left">
         <span class="header-line__item">Yeah Mobile</span>
         <span class="header-line__sep" aria-hidden="true">·</span>
-        <span class="header-line__item">v0.87</span>
+        <span class="header-line__item">v0.89</span>
       </span>
       <span class="header-line__right">
         <span class="header-line__item">arm64 · org.yeah.mobile</span>
@@ -179,21 +179,21 @@
             <img class="mobile-hero__icon" src="icon.png?v=3" alt="The Yeah Mobile application icon: the white Y mark over the brand purple.">
             <div>
               <h1 id="mobile-title" class="headline">Yeah Mobile</h1>
-              <p class="mobile-hero__sub">GNU Emacs 31.1 for Android · v0.87 · arm64</p>
+              <p class="mobile-hero__sub">GNU Emacs 31.1 for Android · v0.89 · arm64</p>
             </div>
           </div>
 
-          <a class="dl-button" href="https://github.com/11111000000/yeah-mobile/releases/download/v0.87/yeah-mobile-v0.87-arm64.apk">
+          <a class="dl-button" href="https://github.com/11111000000/yeah-mobile/releases/download/v0.89/yeah-mobile-v0.89-arm64.apk">
             <img class="dl-button__icon" src="icon.png?v=3" alt="">
             <span class="dl-button__text">
               <span class="dl-button__title">Download for Android</span>
-              <span class="dl-button__meta">v0.87 · arm64 · 91 MB · signed APK</span>
+              <span class="dl-button__meta">v0.89 · arm64 · 99 MB · signed APK</span>
               <span class="dl-button__warn">Regular update over v0.70; over v0.69 and older — uninstall first (the key changed).</span>
             </span>
             <span class="dl-button__mx" aria-hidden="true">M-x yeah-download</span>
           </a>
 
-          <p class="mobile-sha">sha256 <code>db98584ef44d427841d2bcf5749c4bc1bcb61e19a8ecc942181545aa22852209</code></p>
+          <p class="mobile-sha">sha256 <code>06df2b7753c670624d7adb708c58eece04b6c36cc15f27d7cbded77f0cbf59b1</code></p>
 
           <p class="lead lead--wide">
             A private distribution for Android, in three layers: a Unix
@@ -234,6 +234,15 @@
         <div class="window__body">
           <p class="comment">;; The journal of builds: what changed and why.</p>
           <h2 id="changelog-title" class="headline">The journal of builds</h2>
+
+          <p class="paper__meta"><strong>v0.89</strong> — 2027-01-01</p>
+          <ul>
+            <li>The phone turns the compact layout on: the model picker, the app menu, the journal menu and the record page open as the one sheet of the frame — as wide as the screen, above the input field, never a column beside it; when there is no room, the sheet temporarily takes the screen and the close brings it back (stage 2 of the windows plan — the «выбрать модель» column is gone).</li>
+            <li>The sessions list becomes a full-screen page on a narrow frame: the journal keeps its 53 columns, the list takes the whole screen, and the close brings the conversation back (stage 3).  The list opens fast — it reads the header and the tail of each journal instead of every record — and marks the session the journal is reading right at open.</li>
+            <li>A session file with a torn last record no longer breaks the list and no longer errors on open: the reader skips a line that does not parse and keeps the readable records.</li>
+            <li>The kernel rides the parent main at 2cdba17 (waves i329, i330, i332, i336, i337, i339): the compact layout, the tolerant session reader, the cheap sessions index, the copy-key walker and the default output budget ladder.</li>
+            <li>Installs as a regular update over v0.70+ — the key and the sessions stay.</li>
+          </ul>
 
           <p class="paper__meta"><strong>v0.87</strong> — 2027-01-01</p>
           <ul>
