@@ -2666,6 +2666,44 @@ of the substance (wave i319)."
       (setq longest (max longest (length payload))))
     longest))
 
+(defun yeah-turn--terminal-delivered-word-p (records run-id)
+  "Return non-nil when the words of RUN-ID in RECORDS end terminal.
+RECORDS are the records of the session in append order.  A terminal
+word is a substantive `assistant-message' of the run -- a payload of
+the words of `yeah-turn--delivered-words-of-run' that holds at least
+`yeah-turn-delivery-min-text-chars' characters -- that stands after
+the last executed tool-end of the run: a `tool-end' with ok true
+whose tool is neither `finish' nor `handoff', the two ends that close
+a run and cannot stand between the words and the answer (the count
+that reads them in is the counting artifact the study of wave i324
+warns of).  A run that executed no tool holds the word it wrote at
+the end of its road by default: the word the person read before the
+finish is the final text of the run, and a copy of the answer beside
+it would read twice.  The question «does the answer the finish
+carries still have a channel to the person» is answered here, once:
+words the run wrote mid-road -- a plan sentence the road outgrew --
+do not stand between the answer and the person, and the finish beside
+them delivers the answer instead of dropping it (wave i353)."
+  (let ((terminal nil))
+    (dolist (record records)
+      (cond
+       ((and (equal "tool-end" (plist-get record :type))
+             (equal run-id (plist-get record :run_id))
+             (eq (plist-get record :ok) t)
+             (not (member (plist-get record :tool) '("finish" "handoff"))))
+        ;; The road moved on: a word that stood at the end of it stands
+        ;; no longer -- the next word, if any, must stand after this
+        ;; end to be the word the person reads at the finish.
+        (setq terminal nil))
+       ((and (equal "assistant-message" (plist-get record :type))
+             (equal run-id (plist-get record :run_id))
+             (not (plist-get record :progress))
+             (stringp (plist-get record :payload))
+             (>= (length (plist-get record :payload))
+                 yeah-turn-delivery-min-text-chars))
+        (setq terminal t))))
+    terminal))
+
 (defun yeah-turn--answer-in-thinking-p (turn)
   "Return non-nil when the raw thought of TURN carries answer-like volume.
 The message channel of the run stayed empty -- no `assistant-message'
@@ -4145,8 +4183,20 @@ the results of every batch together."
         ;; it as the message of the run, and the summary stays the
         ;; report of the journal.  The delivery rides before the finish
         ;; record, as every delivery does, and it rides once per run.
+        ;; The gate is terminality, not presence (wave i353): any word
+        ;; anywhere killed the answer before, and a plan sentence the
+        ;; run wrote mid-road silenced a finish that carried the answer
+        ;; -- the premature-finish shape of 2027-01-01 (remark-fix-1
+        ;; and a study session, twice live) left the person reading the
+        ;; narration.  A word stands between the answer and the person
+        ;; only when it stands after the last executed tool-end of the
+        ;; run (`yeah-turn--terminal-delivered-word-p'); a copy of the
+        ;; answer beside such a word would read twice, so the gate
+        ;; holds there, and a silent run delivers as it always did.
         (when (and answer
-                   (not (yeah-turn--delivered-text-p turn)))
+                   (not (yeah-turn--terminal-delivered-word-p
+                         (yeah-session-records (yeah-turn-session turn))
+                         (yeah-turn-id turn))))
           (yeah-turn--write turn "assistant-message"
                             (yeah-turn--context
                              turn nil (yeah-turn-turn-event-id turn))
