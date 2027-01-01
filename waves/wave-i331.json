@@ -1,0 +1,24 @@
+{
+  "id": "i331",
+  "allocated_by": "wave-next",
+  "title": "the launcher names its child, forks its own session, and the driver names its start",
+  "intent": "Three detached launches of the live driver died silently: scripts/live-task-launch answered 0, the log file existed with zero bytes, and the emacs was gone before its first record -- leg 1 attempt 1 (2027-01-01 05:12), leg 2 attempt 1 (05:46), and a manual relaunch of leg 3 attempt 1 (11:10, the same command that survived twice). The mechanism is unproven; what is on the record is the asymmetry -- three deaths behind the launcher and the worktree-add, four survivals behind a manual setsid in a pre-existing worktree. This wave removes the silent part and hardens the fork: the launcher spawns with setsid --fork (the fork out of the old process group is explicit, not a fallback), names the child pid, and the driver names its own pid, session, cwd, budget and timeout the moment it loads -- a death can no longer be silent, it can only be early. Probe evidence of this wave: a fake driver with a 30-second heartbeat launched through the fixed launcher ran its full window and exited by itself (heartbeat file /tmp/probe-sd2-hb, age checked at 34 s = self-exit).",
+  "touches": [
+    "scripts/live-task-driver.el",
+    "scripts/live-task-launch",
+    "waves/wave-i331.json"
+  ],
+  "checks": [
+    "bash -n scripts/live-task-launch -- exit 0",
+    "./scripts/dev parens scripts/live-task-driver.el -- exit 0",
+    "live probe through the fixed launcher (fake heartbeat driver, setsid --fork): the heartbeat ran its full 30-second window past the end of the launching shell -- the fork-and-trace survives the teardown that killed the three pre-fix launches",
+    "the driver's own start trace: LIVE-DRIVER pid/session/cwd/budget/timeout line lands in the log at load, before any provider call"
+  ],
+  "claims": [
+    "the-launcher-names-its-child-and-the-driver-names-its-start"
+  ],
+  "commitment": "The mechanism of the three silent deaths stays unproven and stays on the record: the working theory is a teardown of the launching session that catches the child between fork and setsid, and setsid --fork closes that window; the next silent death, if one comes, names itself in the log (the start trace) instead of vanishing. The P2 budget ladder ran on manual relaunches while this was open; its legs are unaffected as measurements -- the driver, not the launcher, held every chain.",
+  "objection": "The strongest objection: three deaths and one probe is a small base, and setsid --fork may be a coincidental survivor rather than a fix -- the honest reading is hardening-plus-diagnosability, not a proven repair. The answer: the wave claims exactly that (names, forks, traces -- does not claim to know the killer), and the next real launch through the launcher is the test the record owes.",
+  "note": "The P2 ladder state while this wave landed: leg 1 (32k) ended completed -- 4 turns, 20.8 min, 94,479 output tokens, 3 handoffs, 6 budget checkpoints, 0 denials, 0 orphans, stalls median 0 s max 1 s -- and its result (wave i328, the W5 stale-edit retry) was reviewed and merged separately (5dcf7af); leg 2 (64k) ended handed-off at the chain limit -- 4 turns, 0 completed, 41.5 min, 233,105 output tokens, 5 bursts over 8000 tokens (73,561), 16 failed calls, first-write median 414 s, the partial work left uncommitted in the worktree and snapshotted to /tmp/yeah-p2/p2-w5-64k-uncommitted.diff; leg 3 (128k) was running (pid 3984). The account road: live-glm.env (zai_2) answered 1113 Insufficient balance all morning -- probes p2-w5-32k-probe{,2,3}; the working road is the service key on /api/paas/v4/chat/completions.",
+  "made_by": "codex"
+}

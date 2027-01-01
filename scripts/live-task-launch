@@ -63,9 +63,10 @@ env YEAH_LIVE_KEY="$YEAH_LIVE_KEY" \
     YEAH_LIVE_TASK_FILE="$task_copy" \
     YEAH_LIVE_CWD="$cwd" \
     ${budget:+YEAH_LIVE_BUDGET="$budget"} \
-    setsid nohup emacs -Q --batch \
+    setsid --fork nohup emacs -Q --batch \
       -L "$cwd/lib" -L "$gptel" \
       -l "$driver" \
       > "/tmp/yeah-live-$session.log" 2>&1 < /dev/null &
+pid=$!
 
-echo "live-task-launch: $session launched on $branch at $cwd (log: /tmp/yeah-live-$session.log)"
+echo "live-task-launch: $session launched on $branch at $cwd (pid: $pid, log: /tmp/yeah-live-$session.log)"
