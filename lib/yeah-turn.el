@@ -540,7 +540,7 @@ full budget and the report is asked for only after it is spent."
   :type 'integer
   :group 'yeah)
 
-(defcustom yeah-turn-default-max-output 131072
+(defcustom yeah-turn-default-max-output 32768
   "Default budget of the output tokens of a run.
 A budget of zero bounds no run.  The tokens are the ones the provider
 reported for the settled requests of the run -- the same numbers
@@ -550,15 +550,7 @@ live turn of 2026-12-10 (the turn of 13:37 of session-3-9c44f5) spent
 four times and never called `finish', and the answer arrived empty
 twenty minutes in, while forty-eight calls of the tools stayed under the
 budget of the calls and the twenty minutes stayed under the deadline.
-The budget ladder of 2027-01-01 -- one task, three budgets, the journals
-p2-w5-32k / p2-w5-64k / p2-w5-128k -- measured this default: 32768 completed
-through three handoffs (20.8 minutes, 94,479 output tokens), 65536 ended at
-the chain limit without completing (four handoffs, 233,105 tokens -- the
-middle ground spent its budget on thinking), and 131072 completed in one turn
-(16.4 minutes, 56,614 tokens, no burst over 8,000).  The default rides the
-measured winner, beside the bound of one response (yeah-gptel-max-response-
-tokens), and one replay per leg is the recorded caveat of the ladder (the
-owner declined more).  When the settled
+The healthy turn of the same session spent 3,305.  When the settled
 output of the run reaches the budget, the run asks the model for its
 report instead of another call, exactly as the budget of the calls
 does; a model that keeps calling ends the run as a failed run that
@@ -2022,7 +2014,6 @@ hundred writes none.  Return the path of the checkpoint, or nil when
 the run wrote none."
   (let ((budget (yeah-turn-max-output turn))
         (percent (or yeah-turn-output-checkpoint-at 0)))
-             (yeah-turn-output-tokens turn) (/ (* budget percent) 100) budget)
     (when (and (not (yeah-turn-output-checkpoint-given turn))
                (> budget 0)
                (> percent 0)
@@ -3281,7 +3272,7 @@ lost either."
         ;; are not executed: the budget is spent, and the calls of a
         ;; spent run are the calls the delivery reserve protects the
         ;; answer from.  Without a checkpoint the demand road stands.
-              (if (yeah-turn-output-checkpoint-path turn)
+        (if (yeah-turn-output-checkpoint-path turn)
             (progn
               (yeah-turn--settle-kernel-handoff
                turn (yeah-turn-output-checkpoint-path turn) transport)
