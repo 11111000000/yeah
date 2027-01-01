@@ -1,0 +1,34 @@
+{
+  "id": "i351",
+  "allocated_by": "wave-next",
+  "made_by": "yeah",
+  "title": "piped bash commands answer the failing command's exit code",
+  "intent": "The orchestrator measured 2027-01-01 (14 recent sessions): 551 of 850 bash calls contain a pipe, and 34 of them (3.9%) end with the pattern «cmd | tail; echo EXIT=$?» -- $? read the code of the LAST pipe stage, so a failed left side answered success (./scripts/dev parens 2>&1 | tail -2; echo \"PARENS-EXIT=$?\" printed PARENS-EXIT=0 about a failed parens).  The bash tool now probes the shell once (sh -c 'set -o pipefail; :'), caches the answer in yeah-process-pipefail-supported -- a defvar a test may bind to t or nil, the symbol unknown means not probed yet -- and prefixes the wrapped command with «set -o pipefail; » when the shell supports it: the code after a pipeline is the failing command's code.  Without the support the command runs exactly as it ran before, no error; a command without a pipeline keeps its own exit code; the PATH shims of the shell guard stay in front of the command; the job journal still names the original command text.",
+  "touches": [
+    "lib/yeah-process.el",
+    "tests/unit/test-yeah-process.el",
+    "tests/checks/check-bash-pipefail-makes-the-code-honest.el",
+    "tests/checks/MANIFEST",
+    "waves/wave-i351.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-process.el -- exit 0: Ran 17 tests, 17 results as expected, 0 unexpected (2027-01-01 19:31:50+0000); six pipefail tests among them: the failing left stage, the failing right stage, the PARENS pattern, the no-support road, the plain command, and the probe-once cache",
+    "./scripts/dev check tests/checks/check-bash-pipefail-makes-the-code-honest.el -- exit 0: 916 ms total for 1 file(s); the control bites by assertion: on the sed-cut copy the child answers exit 1 with PIPEFAIL-CONTROL: false | true answered 0, not the failing stage's 1 (and PIPEFAIL-CONTROL: the PARENS pattern still lies: PARENS-EXIT=0), the same child passes the uncut copy, and lib/yeah-process.el stays byte-identical (cmp) before and after",
+    "./scripts/dev parens -- exit 0",
+    "./scripts/dev byte-compile-all -- exit 0",
+    "scripts/gate --changed -- exit 0: the changed mathc run is green (its negative controls bit: the verifier after a negative control exited 1 and the run restored the tree, as every wave's run does)"
+  ],
+  "claims_proposed": [
+    {
+      "id": "a-pipelines-exit-code-is-the-failing-commands",
+      "subject": "a bash command that contains a pipeline answers the exit code of its failing stage when the shell supports pipefail, so the code after the pipeline (echo EXIT=$?) names the failing command and not the last stage that happened to succeed",
+      "verifier": "./scripts/dev check tests/checks/check-bash-pipefail-makes-the-code-honest.el",
+      "falsifier": "false | true answers 0, or sh -c 'exit 3' | tail -1; echo \"PARENS-EXIT=$?\" prints PARENS-EXIT=0, or a plain command's exit code changes, or the no-support road differs from today's, or the shell is asked about pipefail more than once",
+      "control": "sed -i 's/yeah-shell-guard--wrap (yeah-process--pipefail-command command)/yeah-shell-guard--wrap command/' lib/yeah-process.el"
+    }
+  ],
+  "commitment": "the bash tool runs its command with set -o pipefail when the shell supports it: the exit code of a pipeline is the exit code of its failing stage -- false | true answers 1, true | false answers 1, and cmd | tail followed by echo EXIT=$? answers with cmd's failure -- the support is probed once through the same sh the tool runs (sh -c 'set -o pipefail; :') and cached in yeah-process-pipefail-supported, a defvar whose binding (t or nil) answers without probing and whose unknown value means the probe has not run; without the support the command is passed exactly as before and no error is raised; a command without a pipeline keeps its own exit code; the shell guard's PATH export stays in front of the command text; the metadata of the job still names the original command.",
+  "note": "wave-next answered 351 in 55.6 s; its five scans named i350 as the top claim (the working tree, branch feat/bash-pipefail, branch main, origin/main, the main worktree /home/az/Projects/yeah, CHANGELOG.md) and nothing anywhere claimed i351 -- no race to renumber, recorded here against the three 2027-01-01 collisions the allocator protocol asks for.  The control's bite, quoted: PIPEFAIL-CONTROL: false | true answered 0, not the failing stage's 1 (control child exit 1; uncut copy passes the same child; cmp-identical before and after).  The first run of the check failed once in its own parent scenario -- a plain `let' evaluated the override road before the support flag was bound, so false | true answered 1 with the flag nil in scope; the child harness and the shipped code were right, the parent scenario was changed to `let*' and the check then passed; the tree was never touched by that.  The gio/rm trash noise about yeah-timeout markers in some job tails is the session's own cleanup racing a marker file, not a verdict of any check.",
+  "objection": null,
+  "refuted_by": null
+}
