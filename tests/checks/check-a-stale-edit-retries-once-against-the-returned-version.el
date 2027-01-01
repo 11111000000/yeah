@@ -34,7 +34,16 @@
 ;;   5. the write retry lands with :retry t;
 ;;   6. a second stale write is refused and the file keeps its text;
 ;;   7. the catalog names retry_version -- in the text and in the
-;;      :input of both tools.
+;;      :input of both tools;
+;;   8. the same contract on the wire's form: gptel hands a plist of
+;;      named arguments and a model that means no retry pads
+;;      retry_version with "" -- the gate turns the empty string of an
+;;      optional argument into nil, the wire answers the ordinary
+;;      stale refusal with the version and tick of the file now, and
+;;      its retry lands (edit);
+;;   9. the same on the wire's write: a write of a new file that
+;;      carries the padding creates the file, a stale write answers
+;;      the ordinary stale refusal, and its retry lands.
 ;;
 ;; Exit codes: 0 -- the contract holds; 1 -- it does not.
 
@@ -60,11 +69,16 @@
   (plist-get (plist-get (yeah-files--read path) :metadata) :version))
 
 (defun check-stale-edit--disk-text (path)
-  "Return PATH decoded as UTF-8."
-  (with-temp-buffer
-    (let ((coding-system-for-read 'utf-8))
-      (insert-file-contents path))
-    (buffer-string)))
+  "Return PATH decoded as UTF-8, or nil when PATH cannot be read.
+The nil is the answer of the inverted world: a write the contract
+should have made never landed, and the check that reads it must
+report the loss instead of dying before its list of failures."
+  (condition-case nil
+      (with-temp-buffer
+        (let ((coding-system-for-read 'utf-8))
+          (insert-file-contents path))
+        (buffer-string))
+    (error nil)))
 
 (defun check-stale-edit--declares (spec name)
   "Return non-nil when the :input of SPEC declares the parameter NAME."
@@ -111,6 +125,43 @@
                 (string-match-p "the retry is spent" (plist-get spent :error)))
         (report "T3: the second stale failure changed the file"
                 (equal "omega delta" (check-stale-edit--disk-text path)))))
+    ;; 8. the wire's form: gptel hands a plist of named arguments, the
+    ;;    schema of the catalog marks every argument, and a model that
+    ;;    means no retry pads retry_version with "".  The normalization
+    ;;    at the entry of the turn and the gate of the registry meet the
+    ;;    padding: the empty string of an optional argument enters the
+    ;;    handler as nil, so the wire answers the ordinary stale refusal
+    ;;    -- with the version and tick of the file now -- and the retry
+    ;;    lands.
+    (let* ((wire (lambda (name args)
+                   (yeah-tools-call name (yeah-tools-normalize-args name args))))
+           (path (expand-file-name "wire-edit.txt" dir))
+           (_ (with-temp-file path (insert "alpha beta")))
+           (version (check-stale-edit--read-version path))
+           (_ (with-temp-file path (insert "gamma delta")))
+           (refused (funcall
+                     wire "edit"
+                     (list :path path :old_str "gamma" :new_str "omega"
+                           :version version :retry_version "")))
+           (meta (plist-get refused :metadata)))
+      (report "T8: the wire's stale edit answered ok"
+              (not (yeah-result-success-p refused)))
+      (report "T8: the wire took the padded retry_version as an attempt"
+              (string-match-p "stale version" (plist-get refused :error)))
+      (report "T8: the wire's stale edit carries no current version"
+              (equal (yeah-version-file path) (plist-get meta :version)))
+      (report "T8: the wire's stale edit carries no tick"
+              (integerp (plist-get meta :tick)))
+      (let ((ok (funcall
+                 wire "edit"
+                 (list :path path :old_str "gamma" :new_str "omega"
+                       :version version
+                       :retry_version (plist-get meta :version)))))
+        (report "T8: the wire's retry did not land" (yeah-result-success-p ok))
+        (report "T8: the wire's retry carries no :retry mark"
+                (eq t (plist-get (plist-get ok :metadata) :retry)))
+        (report "T8: the wire's retry lost text"
+                (equal "omega delta" (check-stale-edit--disk-text path)))))
     ;; 4. the stale write is refused, and the refusal carries the
     ;;    version of the file now.
     (let* ((path (expand-file-name "write.txt" dir))
@@ -144,6 +195,50 @@
                 (string-match-p "the retry is spent" (plist-get spent :error)))
         (report "T6: the second stale failure changed the file"
                 (equal "omega" (check-stale-edit--disk-text path)))))
+    ;; 9. the wire's form of write: the same padding, and the case the
+    ;;    padding broke hardest -- a write of a new file carried "" in
+    ;;    retry_version and answered «the retry is spent» before the
+    ;;    bytes reached the disk.  The wire's write of a new file
+    ;;    creates the file; the wire's stale write answers the ordinary
+    ;;    stale refusal, and its retry lands.
+    (let* ((wire (lambda (name args)
+                   (yeah-tools-call name (yeah-tools-normalize-args name args))))
+           (fresh (expand-file-name "wire-write-new.txt" dir))
+           (ok (funcall wire "write"
+                        (list :path fresh :content "delta" :overwrite nil
+                              :version nil :retry_version ""))))
+      (report "T9: the wire's write of a new file answered an error"
+              (yeah-result-success-p ok))
+      (report "T9: the wire's write of a new file lost text"
+              (equal "delta" (check-stale-edit--disk-text fresh)))
+      (let* ((path (expand-file-name "wire-write.txt" dir))
+             (_ (with-temp-file path (insert "alpha beta")))
+             (version (check-stale-edit--read-version path))
+             (_ (with-temp-file path (insert "gamma delta")))
+             (refused (funcall
+                       wire "write"
+                       (list :path path :content "omega" :overwrite t
+                             :version version :retry_version ""))))
+        (report "T9: the wire's stale write answered ok"
+                (not (yeah-result-success-p refused)))
+        (report "T9: the wire took the padded retry_version as an attempt"
+                (string-match-p "stale version" (plist-get refused :error)))
+        (report "T9: the wire's stale write carries no current version"
+                (equal (yeah-version-file path)
+                       (plist-get (plist-get refused :metadata) :version)))
+        (let ((retry (funcall
+                      wire "write"
+                      (list :path path :content "omega" :overwrite t
+                            :version version
+                            :retry_version
+                            (plist-get (plist-get refused :metadata)
+                                       :version)))))
+          (report "T9: the wire's write retry did not land"
+                  (yeah-result-success-p retry))
+          (report "T9: the wire's write retry carries no :retry mark"
+                  (eq t (plist-get (plist-get retry :metadata) :retry)))
+          (report "T9: the wire's write retry lost text"
+                  (equal "omega" (check-stale-edit--disk-text path))))))
     ;; 7. the catalog names retry_version: in the text the model reads
     ;;    and in the :input the registry validates against.
     (dolist (spec (yeah-edit-tools))
