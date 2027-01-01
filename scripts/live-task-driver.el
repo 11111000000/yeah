@@ -194,6 +194,8 @@ the way `scripts/agent-task.el' does over the wire."
                     (with-temp-buffer
                       (insert-file-contents task-file)
                       (buffer-string)))))
+    (princ (format "LIVE-DRIVER pid=%s session=%s cwd=%s budget=%s timeout=%s model=%s\n"
+                   (emacs-pid) name cwd budget timeout model))
     (cond
      ((not (and key (> (length key) 0)))
       (princ "live-task-driver: no key (YEAH_LIVE_KEY or YEAH_TEST_KEY)\n")
@@ -215,6 +217,9 @@ the way `scripts/agent-task.el' does over the wire."
                      :timeout timeout)))
         (plist-get result :exit))))))
 
+(when noninteractive
+  (message "live-task-driver: loaded pid=%s task-file=%s"
+           (emacs-pid) (getenv "YEAH_LIVE_TASK_FILE")))
 (when (and noninteractive (getenv "YEAH_LIVE_TASK_FILE"))
   (kill-emacs (or (live-task-driver--main) 0)))
 
