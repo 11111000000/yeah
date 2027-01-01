@@ -1,0 +1,18 @@
+{
+  "id": "i346",
+  "allocated_by": "wave-next",
+  "title": "the budget-checkpoint claim follows the i338 rename",
+  "intent": "Wave i338 renamed the budget-checkpoint canary to check-budget-checkpoint-fires-before-the-handoff.el; the spec claim of wave i344 still named the old path and the check could not start. This wave repoints the claim's requirement, scope and falsifier text — the claim text and control are untouched.",
+  "touches": [
+    "spec.json",
+    "waves/wave-i346.json"
+  ],
+  "checks": [
+    "the new-path check by hand -- exit 0",
+    "jq empty spec.json -- exit 0",
+    "./scripts/dev check tests/checks/check-every-check-is-bound.sh -- exit 0"
+  ],
+  "claims": [],
+  "note": "The rename landed on main after i344 was composed; both allocator races and this rename are drifts of 2027-01-01's parallel trains.",
+  "made_by": "orchestrator"
+}
