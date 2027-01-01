@@ -123,6 +123,32 @@ and to `yeah-tools-names'."
     (should err-long))
   (yeah-tools-reset-for-test))
 
+(ert-deftest yeah-tools-an-empty-optional-string-arrives-nil ()
+  "An empty string in an optional string argument is the model's way
+of saying absent: the schema of the catalog marks every argument, and
+a model that means no retry pads `retry_version' with \"\".  The gate
+hands the handler nil.  A required string keeps its empty string,
+because there the emptiness can be the value."
+  (yeah-tools-reset-for-test)
+  (let* ((seen nil)
+         (handler (lambda (&rest args) (setq seen args) "ok"))
+         (spec (list :name "probe-empty-string"
+                     :description "records the arguments it received"
+                     :input (list (list :name "must" :type 'string)
+                                  (list :name "opt" :type 'string :optional t))
+                     :handler handler)))
+    (yeah-tools-register spec)
+    ;; The optional string the model pads arrives as nil.
+    (yeah-tools-call "probe-empty-string" (list "keep" ""))
+    (should (equal seen '("keep" nil)))
+    ;; A required string keeps its empty string.
+    (yeah-tools-call "probe-empty-string" (list "" ""))
+    (should (equal seen '("" nil)))
+    ;; A real string passes through whole.
+    (yeah-tools-call "probe-empty-string" (list "a" "b"))
+    (should (equal seen '("a" "b"))))
+  (yeah-tools-reset-for-test))
+
 (ert-deftest yeah-tools-register-rejects-duplicate ()
   "`yeah-tools-register' raises `user-error' on a duplicate name."
   (yeah-tools-reset-for-test)

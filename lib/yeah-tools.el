@@ -423,7 +423,10 @@ with arguments it did not ask for.  A duration that is longer than the
 timeout of the tool is refused as well.  Return the arguments the
 handler receives: a string that names a number enters as the number it
 names when the tool declared a number or an integer -- the words of the
-model and the types of the schema meet at this boundary."
+model and the types of the schema meet at this boundary.  An empty
+string in an optional string argument enters as nil, for the same
+reason the empty number does: the schema of the catalog marks every
+argument, and the model that means absent can only pad the string."
   (let* ((params (plist-get spec :input))
          (req (yeah-tools--required-count params))
          (max (length params))
@@ -441,14 +444,22 @@ model and the types of the schema meet at this boundary."
                (pname (plist-get p :name))
                (ptype (plist-get p :type))
                (value (nth idx args))
-               ;; An empty string in an optional number is the model's
+               ;; An empty string in an optional argument is the model's
                ;; way of saying "the default, please": the live session
                ;; of 2026-12-09 spent a refusal on `last=""' -- the rake
-               ;; its own quality plan had recorded a day before.  The
-               ;; empty string becomes nil, and nil passes where the
-               ;; argument is optional.
+               ;; its own quality plan had recorded a day before -- and
+               ;; the replay of 2027-01-01 spent its refusals on
+               ;; `retry_version=""': the schema of the catalog marks
+               ;; every argument, so a model that means absent pads the
+               ;; string, and the stale retry of W5 read the padding as
+               ;; a second attempt -- an ordinary stale edit answered
+               ;; «the retry is spent», and a write of a new file
+               ;; refused at all.  The empty string becomes nil, and nil
+               ;; passes where the argument is optional.  A required
+               ;; string keeps its empty string: there the emptiness can
+               ;; be the value (edit replaces old_str with "").
                (named (cond
-                       ((and (memq ptype '(number integer))
+                       ((and (memq ptype '(string number integer))
                              (stringp value)
                              (string-empty-p (string-trim value))
                              (>= idx req))
