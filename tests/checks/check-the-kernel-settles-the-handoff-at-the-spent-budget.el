@@ -252,12 +252,12 @@ answer in a tick: the continuation is the wire of a scripted run."
             (unless (< checkpoint-index handoff-index)
               (push "the handoff precedes the checkpoint in the journal"
                     failures)))
-          (unless (= 1 (cl-count-if
+          (unless (= 2 (cl-count-if
                         (lambda (record)
                           (and (equal "probe" (plist-get record :tool))
                                (eq t (plist-get record :ok))))
                         tool-ends))
-            (push "the executed probe call is not on the record exactly once"
+            (push "the executed probe calls are not on the record exactly twice"
                   failures))
           (unless (= 1 (cl-count-if
                         (lambda (record)
@@ -266,8 +266,8 @@ answer in a tick: the continuation is the wire of a scripted run."
                         tool-ends))
             (push "the crossing batch's probe is not journaled as refused"
                   failures))
-          (unless (= 1 yeah-check--probe-runs)
-            (push (format "the probe handler ran %d times, expected 1"
+          (unless (= 2 yeah-check--probe-runs)
+            (push (format "the probe handler ran %d times, expected 2"
                           yeah-check--probe-runs)
                   failures))
           (unless (cl-find-if
