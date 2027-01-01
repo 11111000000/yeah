@@ -593,6 +593,17 @@ counted, so what the opening starts is no leak."
     (:command yeah-session-list-mode :in none :kind mode :expect :returns)
     (:command yeah-sidebar-mode :in none :kind mode :expect :returns)
     (:command yeah-grants-mode :in none :kind mode :expect :returns)
+    ;; the compact mode is a toggle, and not a screen: the walk sees
+    ;; it on, then turns it off before the cases that assume the
+    ;; desktop geometry
+    (:command yeah-layout-compact-mode :in none :expect :returns
+              :check (lambda ()
+                       ;; a toggle, and not a screen: the walk sees it
+                       ;; on, then turns it off before the cases that
+                       ;; assume the desktop geometry
+                       (unless yeah-layout-compact-mode
+                         (yeah-walk--fail "the compact mode did not turn on"))
+                       (yeah-layout-compact-mode -1)))
     ;; the questions of the person
     (:command yeah-approval-ui-raise :in approval :expect :returns
               :check (lambda ()

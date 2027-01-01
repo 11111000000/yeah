@@ -31,6 +31,9 @@
 (require 'yeah-mode-line)
 (require 'yeah-risk)
 
+(declare-function yeah-layout-show-sheet "yeah-layout"
+                  (buffer &optional select))
+
 (defgroup yeah-approval-ui nil
   "Interactive approval of Yeah tool calls."
   :group 'yeah)
@@ -435,8 +438,11 @@ and gives the window back to the question, without choosing one."
     (let ((window (yeah-layout-question-window)))
       (if window
           ;; the list sits in the window of the question, and the
-          ;; selection follows it
-          (progn
+          ;; selection follows it; a window of the sheet is
+          ;; retargeted by the sheet's own road, which lifts its
+          ;; dedication for the swap
+          (if (window-parameter window 'yeah-layout-sheet)
+              (yeah-layout-show-sheet buffer t)
             (set-window-buffer window buffer)
             (select-window window))
         (yeah-layout-show-question buffer t)))

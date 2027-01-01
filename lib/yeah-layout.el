@@ -17,6 +17,13 @@
 ;; here instead: six call sites opened windows on top of each other,
 ;; and the phone showed the pile (2026-12-20).
 ;;
+;; The compact layout (`yeah-layout-compact-mode', off by default) is
+;; the road of a narrow frame -- the phone: a page, the dock of the
+;; composer and at most one sheet, every window as wide as the frame.
+;; The desktop never turns the mode on, and every road that consults
+;; it keeps the shape it had; the sheet was measured on a frame of 56
+;; columns before the mode carried it (the spike of 2027-01-01).
+;;
 ;; This module decides geometry only.  What a composer sends, what a
 ;; journal renders and what the sidebar lists belong to their own
 ;; modules; the layout never reads a journal and never keeps state of
@@ -38,6 +45,24 @@ design, and the frame it draws tells the rest of its shape."
   :type 'integer
   :group 'yeah-layout)
 
+(defcustom yeah-layout-sheet-min-height 4
+  "Lines the sheet of the compact layout never falls under.
+The count is the window's whole height, its mode line included."
+  :type 'natnum
+  :group 'yeah-layout)
+
+(defcustom yeah-layout-page-min-height 8
+  "Lines the page keeps under the sheet of the compact layout.
+A page that cannot keep them loses its place to the sheet, and
+`yeah-layout-hide-sheet' brings it back."
+  :type 'natnum
+  :group 'yeah-layout)
+
+(defcustom yeah-layout-sheet-max-share 0.5
+  "The greatest share of the page's lines the sheet may take."
+  :type 'float
+  :group 'yeah-layout)
+
 (defun yeah-layout--side-p (window)
   "Return non-nil when WINDOW is a side window of any side."
   (and (window-live-p window)
@@ -47,13 +72,16 @@ design, and the frame it draws tells the rest of its shape."
   "Return the plain window of FRAME that is not a side window.
 The selected window wins when it is plain, so commands act where
 the person looks; otherwise the first plain window of the frame.
-A frame of side windows alone has no home for a journal, and that
-is an error instead of a guess."
+A window of the sheet is not a home for a page either, so the sheet
+never answers as the main window.  A frame of side windows alone has
+no home for a journal, and that is an error instead of a guess."
   (let ((frame (or frame (selected-frame))))
     (or (and (not (yeah-layout--side-p (selected-window)))
+             (not (yeah-layout-sheet-p (selected-window)))
              (selected-window))
         (cl-find-if (lambda (window)
-                      (not (yeah-layout--side-p window)))
+                      (and (not (yeah-layout--side-p window))
+                           (not (yeah-layout-sheet-p window))))
                     (window-list frame))
         (signal 'user-error
                 (list "yeah-layout: the frame has no main window")))))
@@ -86,6 +114,12 @@ the home of the current session, and a Yeah window never opens on
 top of another one."
   (unless (buffer-live-p buffer)
     (signal 'user-error (list "yeah-layout-show: BUFFER is not live")))
+  (when (and yeah-layout-compact-mode
+             (yeah-layout-sheet-window)
+             (null (yeah-layout--page-window)))
+    ;; the sheet has taken the page's place: the page road wins, and
+    ;; the visitor goes
+    (yeah-layout-hide-sheet))
   (let ((window (yeah-layout--main-window)))
     (set-window-buffer window buffer)
     (when select (select-window window))
@@ -115,6 +149,114 @@ the composer, where its mode raises the system keyboard."
                (window-height . ,yeah-layout-composer-height)))))
     (when select (select-window window))
     buffer))
+
+
+;;;; The sheet of the compact layout
+
+(defun yeah-layout-sheet-p (window)
+  "Return non-nil when WINDOW is the sheet of the compact layout."
+  (and (window-live-p window)
+       (window-parameter window 'yeah-layout-sheet)))
+
+(defun yeah-layout-sheet-window (&optional frame)
+  "Return the live window that shows the sheet of FRAME, or nil."
+  (cl-find-if #'yeah-layout-sheet-p (window-list frame)))
+
+(defun yeah-layout--page-window (&optional frame)
+  "Return the plain window of FRAME that is neither a side window
+nor the sheet, or nil when no such window lives."
+  (cl-find-if (lambda (window)
+                (and (not (yeah-layout--side-p window))
+                     (not (yeah-layout-sheet-p window))))
+              (window-list frame)))
+
+(defun yeah-layout--sheet-height (buffer page)
+  "Return the lines the sheet shows BUFFER with, above the PAGE.
+The count is the lines the text fills in the page's width, the
+sheet's header line and mode line included, never more than
+`yeah-layout-sheet-max-share' of the page's lines and never less
+than `yeah-layout-sheet-min-height'."
+  (let* ((need (+ 2 (with-current-buffer buffer
+                      (count-screen-lines (point-min) (point-max) nil page))))
+         (most (max yeah-layout-sheet-min-height
+                    (floor (* yeah-layout-sheet-max-share
+                              (window-total-height page))))))
+    (min need most)))
+
+;;;###autoload
+(defun yeah-layout-show-sheet (buffer &optional select)
+  "Show BUFFER as the one sheet of the compact layout, and return its window.
+A live sheet is retargeted: one slot serves every visitor, and the
+last visitor wins.  A new sheet is a band of its own between the page
+and the dock while the page keeps `yeah-layout-page-min-height' lines
+under it; a page that cannot keep them loses its place, and
+`yeah-layout-hide-sheet' brings it back.  SELECT moves the selection
+into the sheet."
+  (unless (buffer-live-p buffer)
+    (signal 'user-error
+            (list "yeah-layout-show-sheet: BUFFER is not live")))
+  (let ((live (yeah-layout-sheet-window)))
+    (if (window-live-p live)
+        (progn
+          (set-window-dedicated-p live nil)
+          (set-window-buffer live buffer)
+          (set-window-dedicated-p live t)
+          (when select (select-window live))
+          live)
+      (let ((page (yeah-layout--page-window)))
+        (unless page
+          (signal 'user-error
+                  (list "yeah-layout-show-sheet: the frame has no page")))
+        (let* ((height (yeah-layout--sheet-height buffer page))
+               (left (- (window-total-height page) height)))
+          (if (>= left yeah-layout-page-min-height)
+              (let ((window (display-buffer
+                             buffer
+                             (list #'display-buffer-at-bottom
+                                   (cons 'window-height height)
+                                   '(dedicated . t)))))
+                (set-window-parameter window 'yeah-layout-sheet t)
+                (when select (select-window window))
+                window)
+            (set-window-parameter page 'yeah-layout-sheet-origin
+                                  (window-buffer page))
+            (set-window-parameter page 'yeah-layout-sheet t)
+            (set-window-buffer page buffer)
+            (when select (select-window page))
+            page))))))
+
+;;;###autoload
+(defun yeah-layout-hide-sheet ()
+  "Close the sheet of the compact layout, and return non-nil when it closed.
+A band is deleted, and the page takes its lines back; a sheet that
+took the page's place returns the page's buffer.  Nil when no sheet
+is live."
+  (when-let* ((window (yeah-layout-sheet-window)))
+    (if (window-parameter window 'yeah-layout-sheet-origin)
+        (progn
+          (set-window-buffer
+           window (window-parameter window 'yeah-layout-sheet-origin))
+          (set-window-parameter window 'yeah-layout-sheet-origin nil)
+          (set-window-parameter window 'yeah-layout-sheet nil)
+          t)
+      (delete-window window)
+      t)))
+
+;;;###autoload
+(define-minor-mode yeah-layout-compact-mode
+  "Toggle the compact layout: the geometry of a narrow frame.
+The frame holds a page, the dock of the composer and at most one
+sheet, every window as wide as the frame.  The mode is off by
+default, and a desktop that installs Yeah keeps the roads it has
+always had; the roads that consult it are
+`yeah-layout-show-question', `yeah-layout-show-sheet' and
+`yeah-layout-hide-sheet'.  Turning the mode off closes a live sheet,
+so the layout is left as the mode found it."
+  :global t
+  :group 'yeah-layout
+  (unless yeah-layout-compact-mode
+    (when (yeah-layout-sheet-window)
+      (yeah-layout-hide-sheet))))
 
 (defun yeah-layout--margins (total body)
   "Return (LEFT . RIGHT) columns that center BODY in TOTAL, or nil.
@@ -172,29 +314,43 @@ the `yeah-question' parameter, and the layout under it -- the
 journal, the composer -- stays exactly where the person left it.
 The window goes away when the question is answered; the road back
 is `yeah-layout-hide-question'.  SELECT moves the selection into
-the question."
+the question.  Under `yeah-layout-compact-mode' the question rides
+the one sheet instead of its own side window; the parameter is the
+same."
   (unless (buffer-live-p buffer)
     (signal 'user-error
             (list "yeah-layout-show-question: BUFFER is not live")))
-  (let ((window (display-buffer
-                 buffer
-                 `(display-buffer-in-side-window
-                   (side . bottom) (slot . -1)
-                   (window-height .
-                    yeah-layout--question-height)))))
-    (set-window-parameter window 'yeah-question t)
-    (when select (select-window window))
-    buffer))
+  (if yeah-layout-compact-mode
+      ;; the compact road: the question rides the one sheet, above the
+      ;; dock, as wide as the frame
+      (let ((window (yeah-layout-show-sheet buffer select)))
+        (set-window-parameter window 'yeah-question t)
+        buffer)
+    (let ((window (display-buffer
+                   buffer
+                   `(display-buffer-in-side-window
+                     (side . bottom) (slot . -1)
+                     (window-height .
+                      yeah-layout--question-height)))))
+      (set-window-parameter window 'yeah-question t)
+      (when select (select-window window))
+      buffer)))
 
 (defun yeah-layout-hide-question ()
   "Delete the window with the approval question in it.
 Return non-nil when a window was deleted, nil when no question
 window was live.  The space returns to the layout the person had --
-the question never replaced it, so there is nothing to restore."
+the question never replaced it, so there is nothing to restore.
+Under `yeah-layout-compact-mode' the question rides the sheet: the
+band is deleted, or the page is brought back."
   (when-let* ((window (yeah-layout-question-window)))
-    (condition-case nil
-        (progn (delete-window window) t)
-      (error nil))))
+    (if (and yeah-layout-compact-mode (yeah-layout-sheet-p window))
+        (prog1 (yeah-layout-hide-sheet)
+          (when (window-live-p window)
+            (set-window-parameter window 'yeah-question nil)))
+      (condition-case nil
+          (progn (delete-window window) t)
+        (error nil)))))
 
 (provide 'yeah-layout)
 ;;; yeah-layout.el ends here
