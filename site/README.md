@@ -1,7 +1,9 @@
 # Yeah — the site
 
 The static site for Yeah, published by GitHub Pages from this directory.
-There is no build step, framework or runtime dependency: ten pages -- the
+There is no framework and no runtime dependency, and the one computation
+on the road to publication is `scripts/site-numbers`, which rewrites the
+numbers of the pages out of the tree (see *The numbers*): ten pages -- the
 front page `index.html`; the five pages the split of 2026-12-26 made,
 `how-it-works/`, `why-emacs/`, `install/`, `reference/` and `evidence/`;
 and `journal/`, `comparisons/`, `benchmark/` and `mobile/` -- one
@@ -44,11 +46,38 @@ pipeline that draws them is `scripts/dev diagrams`. The page shows the light
 picture by default and the dark one when the frame is in the dark theme; with
 JavaScript disabled the light picture is shown and the page is readable.
 
+## The numbers
+
+The pages speak in measurements (a number carries its date and its
+command), and the tree moves under a page that stands still: the
+fixed-point share, the count of the claims and the count of the unit
+tests were written by hand and grew stale the day the next wave landed.
+`scripts/site-numbers` (`./scripts/dev site-numbers`) is the one writer
+of those numbers: it derives them out of the checkout and rewrites the
+regions of the pages that carry them,
+
+    <!-- numbers:NAME:begin -->
+    ... the rendered content, owned by the script ...
+    <!-- numbers:NAME:end -->
+
+Edit the page outside such a region only; the script owns the region,
+the way the benchmark exporter owns the bench-snapshot region. The build
+of the site (`.github/workflows/pages.yml`) runs the script before the
+upload, so every deploy computes the numbers out of the tree it deploys,
+and the workflow also runs when `waves/`, `spec.json` or `tests/unit/`
+move -- a wave that lands without touching `site/` still refreshes the
+numbers. The script counts what the checkout carries and never runs the
+tests: what the build cannot measure (the pass of the unit suite, the
+green of the map) is said by the page as the work of the ritual that
+measures it, not as a number of the deploy. The historical numbers of
+the journal papers carry their own dates and are not rewritten.
+
 ## Publication
 
 `.github/workflows/pages.yml` deploys `site/` on every push to `main` that
-touches `site/` or the workflow itself. The published address is
-`https://11111000000.github.io/yeah/`.
+touches `site/`, the workflow itself, `waves/`, `spec.json` or
+`tests/unit/`; it rebuilds the numbers before the upload. The published
+address is `https://11111000000.github.io/yeah/`.
 
 To publish it by hand instead, point GitHub Pages at the `main` branch and
 `/site` folder in the repository settings.

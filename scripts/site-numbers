@@ -1,0 +1,207 @@
+#!/usr/bin/env sh
+# site-numbers — the numbers of the site are recomputed out of the tree.
+#
+# The site speaks in measurements (docs/SITE-STYLE.md rule 4: a number
+# carries its date and its command), and the tree moves under a page
+# that stands still: the fixed-point share, the count of the claims and
+# the count of the unit tests were written into the pages by hand and
+# grew stale the day the next wave landed.  This script is the one
+# writer of those numbers: it derives them out of the checkout and
+# rewrites the regions of the pages that carry them.
+#
+# The region.  A page carries a region between two comment markers:
+#
+#   <!-- numbers:NAME:begin -->
+#   ... the rendered content, owned by this script ...
+#   <!-- numbers:NAME:end -->
+#
+# The script owns the region the way bench/export-site.el owns the
+# bench-snapshot region: edit the page outside the region only.  A page
+# whose region is missing or unclosed is a broken contract, and the
+# script answers 1 instead of guessing where the number was.
+#
+# The callers.  The author runs `./scripts/dev site-numbers` and commits
+# the refreshed pages; the build of the site
+# (`.github/workflows/pages.yml`) runs this script before the upload, so
+# every deploy computes the numbers out of the tree it deploys.  The
+# script never talks to the network and never runs the tests: it counts
+# what the checkout carries, and every number it writes names the
+# command that measured it.
+#
+# The numbers and their sources:
+#
+#   fixed-point share   sh scripts/fixed-point-share — the one
+#                       implementation of the metric: this script calls
+#                       it and parses its report, and a second copy of
+#                       the derivation would be a second behaviour of
+#                       the metric;
+#   claims              jq '.claims | length' spec.json;
+#   unit tests          grep -cE '^[[:space:]]*\(ert-deftest' over
+#                       tests/unit/*.el.
+#
+# Exit codes: 0 — the pages carry the numbers of the tree; 1 — the tree
+# or a page is broken (a source is missing, a report has an unknown
+# shape, a region is missing or unclosed); 2 — the inputs are wrong;
+# 3 — an instrument is missing, or the pages cannot be written.
+
+set -u
+LC_ALL=C
+export LC_ALL
+
+cd "$(dirname "$0")/.." || exit 2
+
+tmp_dir="$(mktemp -d "${TMPDIR:-/tmp}/site-numbers.XXXXXX")" || {
+  echo "site-numbers: cannot make a temporary directory" >&2
+  exit 3
+}
+trap 'rm -rf "$tmp_dir"' EXIT INT TERM
+
+# --- 0. the inputs ----------------------------------------------------------
+
+for needed in scripts/fixed-point-share spec.json; do
+  [ -f "$needed" ] || {
+    echo "site-numbers: $needed is not there: the tree is not where we think" >&2
+    exit 2
+  }
+done
+[ -d tests/unit ] || {
+  echo "site-numbers: tests/unit is not there: the tree is not where we think" >&2
+  exit 2
+}
+for needed in \
+  site/index.html \
+  site/why-emacs/index.html \
+  site/evidence/index.html; do
+  [ -f "$needed" ] || {
+    echo "site-numbers: $needed is not there: the tree is not where we think" >&2
+    exit 2
+  }
+done
+
+# --- 1. the instruments -----------------------------------------------------
+
+command -v jq >/dev/null 2>&1 || {
+  echo "site-numbers: jq is not on PATH: the count of the claims cannot be read" >&2
+  exit 3
+}
+command -v awk >/dev/null 2>&1 || {
+  echo "site-numbers: awk is not on PATH: the regions cannot be rewritten" >&2
+  exit 3
+}
+
+# --- 2. the numbers ---------------------------------------------------------
+
+share_out="$(sh scripts/fixed-point-share)" || {
+  echo "site-numbers: fixed-point-share failed: the share cannot be derived" >&2
+  exit 1
+}
+fixed_total="$(printf '%s\n' "$share_out" | sed -n 's/^waves since i12: \([0-9][0-9]*\); through yeah: [0-9][0-9]*; share: [0-9][0-9.]*%$/\1/p')"
+fixed_through="$(printf '%s\n' "$share_out" | sed -n 's/^waves since i12: [0-9][0-9]*; through yeah: \([0-9][0-9]*\); share: [0-9][0-9.]*%$/\1/p')"
+fixed_share="$(printf '%s\n' "$share_out" | sed -n 's/^waves since i12: [0-9][0-9]*; through yeah: [0-9][0-9]*; share: \([0-9][0-9.]*\)%$/\1/p')"
+if [ -z "$fixed_total" ] || [ -z "$fixed_through" ] || [ -z "$fixed_share" ]; then
+  echo "site-numbers: the report of fixed-point-share has an unknown shape: $share_out" >&2
+  exit 1
+fi
+
+claims="$(jq '.claims | length' spec.json)" || {
+  echo "site-numbers: spec.json is not readable JSON" >&2
+  exit 1
+}
+case "$claims" in
+  ''|*[!0-9]*)
+    echo "site-numbers: the count of the claims is not a number: $claims" >&2
+    exit 1
+    ;;
+esac
+
+tests="$(grep -hE '^[[:space:]]*\(ert-deftest' tests/unit/*.el | wc -l | tr -d ' ')" || {
+  echo "site-numbers: the unit tests cannot be counted" >&2
+  exit 1
+}
+case "$tests" in
+  ''|0|*[!0-9]*)
+    echo "site-numbers: the count of the unit tests is not a number above zero: $tests" >&2
+    exit 1
+    ;;
+esac
+
+today="$(date -u +%Y-%m-%d)"
+
+# --- 3. the regions ---------------------------------------------------------
+
+# replace_region FILE NAME BODY — rewrite the content between the two
+# markers of the region NAME of FILE with the content of the file BODY,
+# keeping the markers.  A missing begin marker and an unclosed region
+# are failures of the contract, not silent passes.
+replace_region() {
+  file="$1"
+  name="$2"
+  body="$3"
+  tmp="$file.numbers.$$"
+  begin="<!-- numbers:$name:begin -->"
+  end="<!-- numbers:$name:end -->"
+  awk -v begin="$begin" -v end="$end" -v body="$body" '
+    BEGIN { seen = 0; skipping = 0 }
+    !seen && index($0, begin) {
+      print
+      while ((getline line < body) > 0) print line
+      close(body)
+      seen = 1
+      skipping = 1
+      next
+    }
+    skipping && index($0, end) { skipping = 0 }
+    !skipping { print }
+    END {
+      if (!seen) exit 11
+      if (skipping) exit 12
+    }
+  ' "$file" >"$tmp"
+  rc=$?
+  if [ "$rc" -ne 0 ]; then
+    rm -f "$tmp"
+    if [ "$rc" -eq 11 ]; then
+      echo "site-numbers: $file: the region $name has no begin marker: the page does not carry the region the script owns" >&2
+    elif [ "$rc" -eq 12 ]; then
+      echo "site-numbers: $file: the region $name is not closed: the end marker is missing" >&2
+    else
+      echo "site-numbers: $file: the rewrite of the region $name failed" >&2
+    fi
+    exit 1
+  fi
+  mv "$tmp" "$file" || {
+    rm -f "$tmp"
+    echo "site-numbers: cannot write $file" >&2
+    exit 3
+  }
+}
+
+cat >"$tmp_dir/hero" <<EOF
+              <span class="badge badge--constant" role="listitem" title="$fixed_through of $fixed_total waves since i12 were made through Yeah itself — measured $today, sh scripts/fixed-point-share. Made with real Yeah.">$fixed_share% self-made</span>
+EOF
+
+cat >"$tmp_dir/fundamental" <<EOF
+            <li>
+              <div>
+              <strong>Yeah develops Yeah.</strong>
+              $fixed_through of $fixed_total waves since i12 were made through the kernel itself — $fixed_share%,
+              measured $today (<code>sh scripts/fixed-point-share</code>), not claimed.
+              </div>
+            </li>
+EOF
+
+cat >"$tmp_dir/why-emacs" <<EOF
+                <p>The measurement: $fixed_through of $fixed_total marked waves since i12 — $fixed_share% — were made through Yeah itself ($today, <code>sh scripts/fixed-point-share</code>).</p>
+EOF
+
+cat >"$tmp_dir/evidence" <<EOF
+                <li>The checkout carries <strong>$tests</strong> ERT unit tests and <strong>$claims</strong> machine-checked claims in <code>spec.json</code>, each with a falsifier and a control (measured $today, <code>sh scripts/site-numbers</code>).</li>
+EOF
+
+replace_region site/index.html hero-self-made "$tmp_dir/hero"
+replace_region site/index.html fundamental-self-made "$tmp_dir/fundamental"
+replace_region site/why-emacs/index.html why-emacs-self-made "$tmp_dir/why-emacs"
+replace_region site/evidence/index.html evidence-counts "$tmp_dir/evidence"
+
+echo "site-numbers: $fixed_through of $fixed_total waves since i12 are made through Yeah ($fixed_share%); $claims claims; $tests unit tests; measured $today"
+exit 0

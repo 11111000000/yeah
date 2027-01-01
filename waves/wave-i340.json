@@ -1,0 +1,29 @@
+{
+  "id": "wave-i340",
+  "title": "the numbers of the site are recomputed out of the tree at every build",
+  "intent": "The pages of the site carried numbers written by hand — the fixed-point share (25 of 257 waves, 9.7%, measured 2026-12-29), the count of the unit tests (561 / 561 pass) and the count of the claims (284) — and the tree moved under them: the share is 46 of 318 (14.5%), the suite counts 1229 ERT definitions, the specification carries 558 claims.  The wave makes the checkout the one writer of those numbers: scripts/site-numbers derives them out of the tree (the share through scripts/fixed-point-share, the one implementation of the metric; the claims through jq over spec.json; the unit tests through grep over tests/unit) and rewrites the marked regions of the pages it owns (the hero badge and the fundamental list of the front page, the FIXPOINT paragraph of why-emacs, the counts line of the evidence page).  The build of the site runs the same script before the upload and the workflow also runs when waves/, spec.json or tests/unit move, so every deploy computes the numbers out of the tree it deploys.  The pass counts of the unit suite and the green of the map leave the evidence page as CI-asserted numbers: the build does not run the suite, and a number the build cannot measure is asserted by the ritual that measures it, with its own command named — a count the checkout carries is what the deploy can honestly claim.",
+  "allocated_by": "wave-next",
+  "made_by": "codex",
+  "claims": [
+    "the-site-numbers-are-current"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-site-numbers-are-current.sh"
+  ],
+  "touches": [
+    "scripts/site-numbers",
+    "scripts/dev",
+    "site/index.html",
+    "site/why-emacs/index.html",
+    "site/evidence/index.html",
+    "site/README.md",
+    ".github/workflows/pages.yml",
+    "spec.json",
+    "tests/checks/check-the-site-numbers-are-current.sh",
+    "waves/wave-i340.json"
+  ],
+  "objection": "The first objection: a second writer of the numbers is a second behaviour of the numbers, and the site already refuses a build step.  The answer: the script owns only the marked regions, the way the exporter of the benchmark owns the bench-snapshot region, and the one computation on the road to publication is the same script the author runs — the pages stay static HTML, and the deploy derives, it does not build.  The second objection: the share is parsed out of the report of fixed-point-share, and a parse of an unknown shape could pass as some number.  The answer: an unparsable report, a failed share, a non-numeric count and an empty suite are failures (exit 1), and the check re-derives every number a second way before it believes the page.  The third objection: the control removes one marker and the script could still answer pass.  The answer: a missing begin marker, an unclosed region and an unpaired pair of markers each fail the script or the check by exit code, not by an assertion the reader must trust.",
+  "note": "Measurements (2027-01-01).  The check answers green in 5.3 s: the share of the tree is 46 of 318 waves since i12 (14.5%, sh scripts/fixed-point-share), spec.json carries 558 claims, tests/unit defines 1229 ERT tests, and the regions of the three pages carry exactly those numbers with their date and command.  The build of the site (.github/workflows/pages.yml) runs sh scripts/site-numbers before the upload and also runs when waves/, spec.json or tests/unit move.  The workflow, spec.json and the pages touched by this wave sit on protected paths: the merge carries the owner-reviewed label of docs/CONTRIBUTING.md.  The math-coding block of AGENTS.md reports 92 claims while spec.json carries 558 (225 standing: 99 active, 126 dormant, 333 archived) — the block is stale and the contradiction is reported here instead of being silently resolved.",
+  "refuted_by": [],
+  "commitment": []
+}
