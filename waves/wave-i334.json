@@ -1,1 +1,24 @@
-{}
+{
+  "id": "i334",
+  "allocated_by": "wave-next",
+  "title": "the wave allocator counts every claim: origin/main, the main worktree, and the changelog",
+  "intent": "Two collisions of 2027-01-01 were claims the first scans cannot see: the changelog of v0.24.0 said 'Waves i313-i326' with no wave file anywhere (the allocator answered 326 -- the follow-up repair of that claim had to be renumbered by hand), and a worktree that had branched before i332 landed on main answered with i332 still free (the merge renumbered it to i333, caught by the review). The allocator now walks five sources -- the working tree, the stubs of every local branch, origin/main's tree, the main working tree, and the numbers CHANGELOG.md claims (a range claims every number in it, a range wider than 1000 keeps only its ends) -- and the answer names its sources: one line per claimed number and where it was seen, on stderr, so a command substitution keeps working.",
+  "touches": [
+    "scripts/lib/wave-next.sh",
+    "tests/checks/check-the-wave-allocator-skips-claimed-numbers.sh",
+    "waves/wave-i334.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-wave-allocator-skips-claimed-numbers.sh -- exit 0: the sandbox holds i320 in the working tree, i326 in origin/main's tree, and a changelog claiming 'Waves i313-i326' -- the allocator answers 327",
+    "the inverted control, executed by hand and recorded: with the changelog scan and the origin scan blinded by sed, the allocator answers a taken number (321) and the check answers 1; the script restored from git after the run",
+    "the two pre-existing allocator checks stay green with the new scans (check-the-wave-allocator-names-the-next-free-wave.sh exit 0; check-wave-allocator-discipline.el exit 0)",
+    "./scripts/dev wave-next on the real tree -- names i326 from CHANGELOG.md alone (the blind spot of the morning), answers 336 past the stubs i334/i335"
+  ],
+  "claims": [
+    "the-wave-allocator-skips-claimed-numbers"
+  ],
+  "commitment": "The honest split, again: the leg's agent landed the five-source scan and ended completed without the acceptance battery (no check, the wave file a {} stub); the station wrote the canary, ran its hand control, and wrote this wave file at review. The changelog-only claim of the release train stays a process gap too: the release ritual names waves in the changelog without writing the wave files it names -- the allocator now defends against it, and the release ritual should still write what it names. The uncommitted-scripts near-miss is also on the record: the station's control sed, followed by a restore from the index, wiped the leg's uncommitted scripts change, and the file was rebuilt verbatim from the reviewed diff -- the task files of the ladder did not tell the agents to commit, and that omission is the station's, not the agents'.",
+  "objection": "The strongest objection: the changelog scan is heuristic -- a range wider than 1000 numbers keeps only its ends, and a changelog mention of an unrelated wave reserves that number forever. The answer: the changelog is the owner's own ledger, a false reserve costs only a number, and a false free costs a collision -- the asymmetry is the same one the whole gate is built on.",
+  "note": "The leg's own run: ended completed state=completed wall=833s -- 4 turns (3 handed-off), 147 calls, 0 denials, 0 orphans -- with the acceptance battery undone. The two pre-existing allocator checks stayed green over the new scans. The rebuild of scripts/lib/wave-next.sh from the reviewed diff is byte-for-byte the agent's change (verified by the same checks answering the same).",
+  "made_by": "codex"
+}
