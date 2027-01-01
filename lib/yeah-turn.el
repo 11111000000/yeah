@@ -1820,6 +1820,41 @@ CALLS may run again once their keys are gone."
     (setf (yeah-turn-pending-results turn) nil)
     batches))
 
+(defun yeah-turn--response-bound ()
+  "Return the bound of one response the turn refuses a cut at, or nil.
+The bound is `yeah-gptel-max-response-tokens' of the transport.  The
+turn does not require the transport -- the transport is handed in, and
+the turn does not know how the model is reached -- so the knob is read
+only when it exists.  Zero and negatives are no bound."
+  (let ((bound (and (boundp 'yeah-gptel-max-response-tokens)
+                    yeah-gptel-max-response-tokens)))
+    (and (integerp bound) (> bound 0) bound)))
+
+(defun yeah-turn--response-cut-p (turn)
+  "Return the bound when the last response of TURN reached it, nil otherwise.
+The fact is the turn's own `yeah-turn-last-usage' -- the numbers the
+usage write already read from the info of the answer, not a scan of
+the journal.  A response whose output reached the bound was cut by the
+provider: the openai backend reports no stop reason, so the cut is
+detected by the usage, and a cut in the middle may have truncated a
+call's arguments."
+  (let ((bound (yeah-turn--response-bound))
+        (usage (yeah-turn-last-usage turn))
+        output)
+    (and bound
+         (consp usage)
+         (numberp (setq output (nth 1 usage)))
+         (>= output bound)
+         bound)))
+
+(defun yeah-turn--response-cut-text (tokens bound)
+  "Return the refusal the model reads when its response reached the bound.
+TOKENS is the output the response carried, BOUND is the bound it
+reached."
+  (format
+   "the response was cut by the output bound: it carried %d output tokens of the %d bound.  A cut in the middle may have truncated a call's arguments, so the calls of this response are not executed.  Ask again: a fresh response with shorter reasoning, and go to the work itself."
+   tokens bound))
+
 (defun yeah-turn--calls-budget-spent-p (turn calls)
   "Return non-nil when TURN has spent the budget of its tool requests.
 The exception is a batch whose CALLS carry `finish': the run is ending, and
@@ -3181,6 +3216,25 @@ lost either."
                                  "a destructive command on the tree is refused structurally"
                                  yeah-destructive-refusal
                                  nil)
+        nil)
+       ((yeah-turn--response-cut-p turn)
+        ;; A response the provider cut at the bound of one response is
+        ;; not executed (L9, first half): the cut may have landed in
+        ;; the middle of a call's arguments, and a call whose arguments
+        ;; are half a line is exactly the call the readers must not
+        ;; see.  The fact is the numbers the usage write already read;
+        ;; the refusal rides `yeah-turn--refuse-calls' like every
+        ;; demand of this chain, so a loop of cut responses is bounded
+        ;; by the wrap-ups as much as by the tokens.  The delivered
+        ;; message keeps its road: this guard refuses CALLS, never the
+        ;; words the model wrote.
+        (let ((bound (yeah-turn--response-cut-p turn)))
+          (yeah-turn--refuse-calls
+           turn new transport answerer
+           "the response was cut by the output bound"
+           (yeah-turn--response-cut-text
+            (nth 1 (yeah-turn-last-usage turn)) bound)
+           bound))
         nil)
        ((yeah-turn--calls-budget-spent-p turn new)
         ;; The budget of the calls of the run is spent: the run refuses the

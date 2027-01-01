@@ -1,1 +1,28 @@
-{}
+{
+  "id": "i335",
+  "allocated_by": "wave-next",
+  "title": "the bound of one response: the calls of a cut response are not executed",
+  "intent": "The measured burst (the budget ladder of 2027-01-01, journal p2-w5-64k): one response carried 27,406 output tokens of reasoning -- the run's whole budget died behind that one burst and its calls were refused as budget-dead; across the same day 25 responses held more than 8000 tokens each, 27.8 percent of all output tokens. The kernel had no per-response bound: gptel exposes gptel-max-tokens (the openai backend puts it into every request, gptel-openai.el:238), and the kernel never set it; the provider's cut (finish_reason length) is invisible to the openai backend, so the cut is read from the usage a response already reports. This wave sets the bound of ONE response (yeah-gptel-max-response-tokens, default 16384, nil unbounded), rides it into every request, and refuses the calls of a response that reached the bound -- a cut in the middle may have truncated a call's arguments. The budget of the run and its delivery reserve stay untouched; the bound bounds one response, not the run.",
+  "touches": [
+    "lib/yeah-gptel.el",
+    "lib/yeah-turn.el",
+    "tests/unit/test-yeah-turn-response-bound.el",
+    "tests/checks/check-a-response-over-its-bound-is-not-executed.el",
+    "tests/checks/MANIFEST",
+    "docs/AGENT-EFFICIENCY-PLAN.md",
+    "waves/wave-i335.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-turn-response-bound.el -- 2/2: the decision reads the turn's own last usage, the knob nil never fires, the text names the tokens and the bound",
+    "./scripts/dev check tests/checks/check-a-response-over-its-bound-is-not-executed.el -- exit 0: the scripted road hands a probe call beside the usage of a 20,000-token cut response -- the probe is refused with the bound named, the honest re-ask completes the run; the check carries its own inverted control (the knob nil during the run -- the probe must execute, the cut refusal must never land) and answers 1 when the subject is broken by hand",
+    "./scripts/dev ert tests/unit/test-yeah-turn-batch-finish.el tests/unit/test-yeah-gptel-reasoning-stream.el -- regression green (12/12)",
+    "./scripts/dev parens + ./scripts/dev byte-compile-all -- exit 0"
+  ],
+  "claims": [
+    "a-response-at-the-bound-has-its-calls-refused"
+  ],
+  "commitment": "The honest split of the work: the leg's agent landed the lib half -- the defcustom, the gptel-max-tokens ride, and the guard -- and ended completed without the acceptance battery; the station wrote the unit test, the canary with its own nil-control, the MANIFEST line and the L9 mark at review. The bound's default 16384 sits above every executed write the day measured (the largest, 11,640 tokens) and below every measured burst; the owner tunes it or sets nil. The budget guard's texts and thresholds are untouched.",
+  "objection": "The strongest objection: the bound punishes a legitimate long write -- a write cut at the bound never reached the disk. The answer: that is the point of the refusal -- a cut in the middle may have truncated the content, and landing half a file is exactly the false success the two rules forbid; the model retries in parts, which is the work the bound asks for, and the day's data says legit writes sit under 12,000 tokens.",
+  "note": "The leg's own run completed in ONE turn at output budget 32768 -- the first single-turn completion of the ladder (32k: 4 turns, 64k: 4 turns at the chain limit, 128k: 1 turn) -- with 56,614 output tokens, 0 bursts over 8000 tokens and 0 denials: the journal p2-w5-128k.jsonl. The odd journal line of the leg's reading (a check file printing refusal text) is benign: those strings are the fixtures of wave i328's check, read as content. The knob nil must not shadow the user's own gptel-max-tokens -- the prologue falls back to the ambient value.",
+  "made_by": "codex"
+}

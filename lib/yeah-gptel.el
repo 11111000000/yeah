@@ -36,6 +36,7 @@
 (defvar gptel-include-reasoning nil)
 (defvar gptel-use-context nil)
 (defvar gptel-use-tools nil)
+(defvar gptel-max-tokens nil)
 (defvar gptel-version nil)
 
 (defgroup yeah-gptel nil
@@ -120,6 +121,31 @@ reasoning in the conversation by default; set this to nil to hide it.
 The value is bound per request, never mutated globally."
   :type '(choice (const :tag "Keep the reasoning" t)
                  (const :tag "Hide it" nil))
+  :group 'yeah-gptel)
+
+(defcustom yeah-gptel-max-response-tokens 16384
+  "Largest output ONE model response may carry, or nil for no bound.
+The value rides `gptel-max-tokens' into every request of the transport:
+the openai backend puts it into the body of the request it sends
+(gptel-openai.el:238), and gptel captures the value at the moment
+`gptel-request' is called (gptel-request.el:1158), so the bound holds
+for the one response without touching the user's global setting.
+
+This is the bound of ONE response, not of the run: the budget of the
+run's whole output stays `yeah-turn-default-max-output' and this knob
+does not move it.  The measured burst that asks for the bound (the
+budget ladder of 2027-01-01, journal p2-w5-64k): one response carried
+27 406 output tokens of reasoning, the run's whole budget died behind
+that one burst, and the calls of the same day's bursts died on the
+budget line behind the thinking -- 25 responses held more than 8 000
+tokens each, 27.8% of all output tokens of the day.  A response that
+reaches the bound was cut by the provider (`finish_reason \"length\"';
+the openai backend reports no stop reason, so the cut is read from the
+usage), and a cut in the middle may have truncated a call's arguments:
+the turn refuses the calls of a cut response and the model answers
+again instead of executing a call whose arguments may be half a line."
+  :type '(choice (integer :tag "Maximum output tokens of one response")
+                 (const :tag "No bound" nil))
   :group 'yeah-gptel)
 
 (defcustom yeah-gptel-request-timeout 240
@@ -752,7 +778,11 @@ the service, as before, and a model that was passed as a symbol bypasses
 the routes, as it always did.
 
 The configuration is captured for this request only.  Global gptel settings
-are not modified and ambient gptel editor context is disabled.  The return
+are not modified and ambient gptel editor context is disabled.  The largest
+output of the one response this request may carry is
+`yeah-gptel-max-response-tokens': a number rides `gptel-max-tokens' into
+the request body (the provider cuts the response there -- see
+`gptel-max-tokens'), and nil leaves the response unbounded.  The return
 value is gptel's request state machine, which can be inspected or aborted.
 A request that sees no answer of the provider within
 `yeah-gptel-request-timeout' seconds is aborted here and answered with an
@@ -802,6 +832,13 @@ answer travels as it arrives: it is the road, not the answer."
          (gptel-use-tools (and request-tools t))
          (gptel-use-context nil)
          (gptel-include-reasoning yeah-gptel-include-reasoning)
+         ;; The bound of one response (L9, first half): a number rides
+         ;; `gptel-max-tokens' into the request gptel captures at call
+         ;; time; nil means the kernel imposes no bound, and the
+         ;; ambient value of `gptel-max-tokens' stands -- the knob nil
+         ;; must not shadow the user's own setting with nil.
+         (gptel-max-tokens (or yeah-gptel-max-response-tokens
+                               (default-value 'gptel-max-tokens)))
          (model-name (yeah-gptel--request-model-name name gptel-model)))
     ;; The bound of one request.  The deadline of the whole run bounds the
     ;; run; this timer bounds the wait of one request, and a provider that

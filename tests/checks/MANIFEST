@@ -26,6 +26,7 @@ tests/checks/check-a-refused-model-names-the-truth.el
 tests/checks/check-a-repeated-short-answer-is-the-word.el
 tests/checks/check-a-request-survives-a-freeze.el
 tests/checks/check-a-request-with-a-raw-byte-reaches-the-provider.el
+tests/checks/check-a-response-over-its-bound-is-not-executed.el
 tests/checks/check-a-run-of-a-controller-ends-at-its-deadline.el
 tests/checks/check-a-run-that-calls-a-refused-tool-ends.el
 tests/checks/check-a-run-that-did-not-finish-is-not-a-success.el
