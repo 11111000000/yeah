@@ -1,0 +1,25 @@
+{
+  "id": "i341",
+  "allocated_by": "wave-next",
+  "made_by": "codex",
+  "title": "the spent settlement labels only the files that are really missing",
+  "intent": "The live acceptance of wave i338 (the journal p2-i338-32k of 2027-01-01) surfaced a defect of the spent-budget settlement of wave i179: 'yeah-handoff--missing-files' returns every /tmp and /home path the handoff fields name, and the spent branch of 'yeah-handoff--normalize-args' appended 'named files that do not exist' to the settled state for the kernel's own checkpoint file -- a file the kernel had written seconds before and that exists on disk.  The settled handoff lied to the next micro-run about the one file it must read; the continuation coped, but the state field of every kernel handoff would carry the false label.  The fix: the spent scan filters the named paths by 'file-exists-p' -- the label lands only on the files that really are missing -- and the scan is renamed to 'yeah-handoff--named-files', because existence was never what it returned.",
+  "touches": [
+    "lib/yeah-handoff.el",
+    "tests/unit/test-yeah-handoff-reliability.el",
+    "tests/checks/check-the-kernel-settles-the-handoff-at-the-spent-budget.el",
+    "waves/wave-i341.json"
+  ],
+  "checks": [
+    "./scripts/dev parens lib/yeah-handoff.el and the touched tests -- ok, 2027-01-01",
+    "./scripts/dev byte-compile-all -- green, 2027-01-01",
+    "./scripts/dev ert tests/unit/test-yeah-handoff-reliability.el -- 5/5 green, 2027-01-01",
+    "./scripts/dev check tests/checks/check-the-kernel-settles-the-handoff-at-the-spent-budget.el -- green in 0.9 s with the new assertion, 2027-01-01"
+  ],
+  "claims": [
+    "the-spent-settlement-labels-only-missing-files"
+  ],
+  "commitment": "lib/yeah-handoff.el renames the scan to 'yeah-handoff--named-files' (the name said missing; existence was never what it returned) and the spent branch of 'yeah-handoff--normalize-args' filters the named paths by 'file-exists-p' before it appends the notice: a named path that exists lands silently, a named path that is missing still carries 'named files that do not exist: PATH -- the next run decides whether to write them or to skip them'.  The non-spent refusal road keeps its own 'file-exists-p' check unchanged.  FALSIFIER: the settled handoff labels a file that exists as missing.  CONTROL, ran on this wave: sed -i \"s|(cl-remove-if #'file-exists-p|(identity|\" lib/yeah-handoff.el; tests/unit/test-yeah-handoff-reliability.el answers 1 (yeah-handoff-spent-settlement-labels-only-missing-files reds with the label on the existing file); cp back; cmp identical; 5/5 green.",
+  "objection": "The strongest objection: the label is a warning, not a lie -- the next run 'decides whether to write them or to skip them', and it coped on the live journal.  The answer: the state field is the one file the continuation must trust, and the kernel told it that the file the kernel itself wrote does not exist; a continuation that trusts the label skips the checkpoint and loses the state -- exactly what wave i338 exists to save.  The second objection: renaming a function in a fix wave widens the diff.  The answer: the old name asserted the thing the defect disproved -- it said missing and returned named; the rename is the correction, and the callers are two.",
+  "note": "Found by the live acceptance of wave i338 before the push: the run p2-i338-32k completed (409 s, two micro-runs, the kernel handoff at 26380 of 32768 output tokens, the continuation read the checkpoint and delivered a 301-line report), and the journal's settled state carried the false label.  The claim is bound in spec.json under the owner-approved plan (the same owner review that opened the gate to wave i338's claim)."
+}
