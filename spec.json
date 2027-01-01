@@ -14361,6 +14361,32 @@
       "catches": null,
       "control_twin": null,
       "waiver": null
+    },
+    {
+      "id": "the-session-index-tolerates-a-torn-file",
+      "text": "the session index tolerates a torn session file: a line that does not parse is skipped, a file that yields nothing is skipped, and the sessions the person has remain listed with their readable records",
+      "scope": [
+        "lib/yeah-sessions.el",
+        "tests/checks/check-the-session-index-tolerates-a-torn-file.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "low",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-session-index-tolerates-a-torn-file.el"
+        }
+      ],
+      "falsifier": "the index crashes on a torn session file, or loses the readable records of the sessions the person has",
+      "register": "fact",
+      "control": "python3 -c \"import re; s=open('lib/yeah-sessions.el').read(); s=s.replace('''(let ((record (condition-case nil\n                          (json-parse-string line :object-type 'plist)\n                        (error nil))))\n          (when record\n            (push record records))))''','''(push (json-parse-string line :object-type (quote plist)) records)'''); open('lib/yeah-sessions.el','w').write(s)\"",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
     }
   ],
   "claim_budget": 100

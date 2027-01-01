@@ -1,0 +1,18 @@
+{
+  "id": "i336",
+  "allocated_by": "wave-next",
+  "title": "the session index tolerates a torn session file",
+  "intent": "The phone can die in the middle of writing a session record, and one torn tail line crashes yeah-sessions--records-of -- measured locally (the repro of the three complaints of 2027-01-01: the truncated fixture answered End of file while parsing JSON).  The index then dies entirely, and the session the person tapped answers the error on the click.  The reader now skips a line that does not parse, and the index skips a file that yields nothing -- a session survives with its readable records, the list opens, and the click reads what is readable.",
+  "made_by": "codex",
+  "claims": ["the-session-index-tolerates-a-torn-file"],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-session-index-tolerates-a-torn-file.el -- exit 0: two sessions listed beside a torn file, the torn session keeps its readable records",
+    "the control -- the strict reader restored -- the check answers 1: the torn file did not yield its readable records",
+    "./scripts/dev byte-compile-all -- at merge readiness"
+  ],
+  "touches": ["lib/yeah-sessions.el", "tests/checks/check-the-session-index-tolerates-a-torn-file.el", "spec.json", "waves/wave-i336.json"],
+  "objection": "The strongest objection: skipping an unparseable line hides data corruption.  The answer: the line is already unwritable history -- the reader either crashes (today, taking the whole list down) or reads what is readable; the durable file keeps every byte, and a later repair can still see the torn line in the file.",
+  "note": "Reproduced in the local stand of the windows plan (the three complaints of the owner: slow open, no current mark, the click error -- the click error is this crash).  The slow open is a separate subject: the index projects every record through yeah-ui-view, which the sidebar does not need; that is the next wave.",
+  "refuted_by": [],
+  "commitment": "spec.json is a protected path: the claim lands under the owner-reviewed label, with the owner's order of 2027-01-01 (chine sperva -- repair the three complaints before the release) recorded here as the review."
+}

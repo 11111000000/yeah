@@ -27,11 +27,20 @@
 (require 'yeah-ui)
 
 (defun yeah-sessions--records-of (file)
-  "Return the records of the log FILE."
+  "Return the records of the log FILE.
+A line that does not parse -- a record the phone died in the middle
+of writing -- is skipped, so one torn tail cannot take the session
+or the whole index down."
   (with-temp-buffer
     (insert-file-contents file)
-    (mapcar (lambda (line) (json-parse-string line :object-type 'plist))
-            (split-string (buffer-string) "\n" t))))
+    (let ((records nil))
+      (dolist (line (split-string (buffer-string) "\n" t))
+        (let ((record (condition-case nil
+                          (json-parse-string line :object-type 'plist)
+                        (error nil))))
+          (when record
+            (push record records))))
+      (nreverse records))))
 
 (defun yeah-sessions--cost-from-usage (usage)
   "Return the session cost corresponding to view USAGE.
@@ -69,8 +78,10 @@ second source of truth."
     (when (file-directory-p dir)
       (dolist (file (directory-files dir t "\\.jsonl\\'"))
         (let* ((id (file-name-base file))
-               (records (yeah-sessions--records-of file))
-               (view (yeah-ui-view records))
+               (records (condition-case nil
+                            (yeah-sessions--records-of file)
+                          (error nil)))
+               (view (and records (yeah-ui-view records)))
                (session (plist-get view :session))
                (state (plist-get (plist-get view :status) :state))
                (cost (yeah-sessions--cost-from-usage (plist-get view :usage)))
