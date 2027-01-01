@@ -50,6 +50,7 @@
 (require 'yeah-perm)
 (require 'yeah-session)
 (require 'yeah-events)
+(require 'yeah-handoff)
 (require 'yeah-approval)
 (require 'yeah-result)
 (require 'yeah-compact)
@@ -2021,6 +2022,7 @@ hundred writes none.  Return the path of the checkpoint, or nil when
 the run wrote none."
   (let ((budget (yeah-turn-max-output turn))
         (percent (or yeah-turn-output-checkpoint-at 0)))
+             (yeah-turn-output-tokens turn) (/ (* budget percent) 100) budget)
     (when (and (not (yeah-turn-output-checkpoint-given turn))
                (> budget 0)
                (> percent 0)
@@ -3264,19 +3266,31 @@ lost either."
                                  (yeah-turn-max-calls turn)))
        ((yeah-turn--output-budget-spent-p turn new)
         ;; The budget of the output tokens of the run is spent: the spend
-        ;; of a run can be its thinking, and the run asks for the report
-        ;; the same way the budget of the calls does.  The model reads the
-        ;; refusal as the result of the call it asked for.  (Wave i118:
-        ;; the silence that follows this refusal is answered with the
-        ;; wrap-up demand of the budget -- see `yeah-turn--nudge-text'.)
-        ;; Record the warning before the refusal: the nudge that answers
-        ;; a later silence must know that the budget has already been
-        ;; spent (wave i118).
+        ;; of a run can be its thinking (the live turn of 2026-12-10
+        ;; spent 88,971 output tokens on its own reasoning).  Record the
+        ;; warning before the settlement: the nudge that answers a later
+        ;; silence must know that the budget has already been spent
+        ;; (wave i118).
         (setf (yeah-turn-output-warning-given turn) t)
-        (yeah-turn--refuse-calls turn new transport answerer
-                                 "the budget of the output tokens was spent"
-                                (yeah-turn--output-report-text turn)
-                                (yeah-turn-max-output turn)))
+        ;; Wave i338: the handoff is settled by the kernel from the
+        ;; checkpoint the settle at 65 percent already wrote (wave
+        ;; i323) -- the model that authors a handoff at death spent the
+        ;; day's wrap-ups on the size limits, and the responses whose
+        ;; calls died budget-refused carried 171K output tokens (the
+        ;; journals of 2026-12-31).  The calls of the crossing batch
+        ;; are not executed: the budget is spent, and the calls of a
+        ;; spent run are the calls the delivery reserve protects the
+        ;; answer from.  Without a checkpoint the demand road stands.
+              (if (yeah-turn-output-checkpoint-path turn)
+            (progn
+              (yeah-turn--settle-kernel-handoff
+               turn (yeah-turn-output-checkpoint-path turn) transport)
+              nil)
+          (yeah-turn--refuse-calls turn new transport answerer
+                                   "the budget of the output tokens was spent"
+                                   (yeah-turn--output-report-text turn)
+                                   (yeah-turn-max-output turn))
+          nil))
        ((yeah-turn--session-ceiling-spent-p turn new)
         ;; The session the run belongs to spent its ceiling of tokens
         ;; (wave i154): every run of the session pays into one sum, and
@@ -3802,6 +3816,37 @@ The first run of a chain carries no depth: it is depth zero."
   (or (plist-get (plist-get (yeah-turn-input turn) :frozen)
                  :micro-run-depth)
       0))
+
+(defun yeah-turn--settle-kernel-handoff (turn checkpoint-path transport)
+  "Settle the handoff of TURN from its output checkpoint, kernel-authored.
+The output budget of the run is spent (the caller checked), and the
+checkpoint the settle at 65 percent wrote (wave i323) holds the last
+delivered message and the reasoning tail.  The kernel authors the
+handoff fields from that checkpoint and settles them through the road
+every handoff takes -- the model that authors a handoff at death
+spent the day's wrap-ups on the size limits, and the responses whose
+calls died budget-refused carried 171K output tokens (the journals of
+2026-12-31).  The next micro-run continues from the checkpoint file
+the way the event names."
+  (let* ((output (yeah-turn-output-tokens turn))
+         (budget (yeah-turn-max-output turn))
+         (summary (format "The output budget of the run was spent (%d of %d output tokens); the kernel settled this handoff from the checkpoint the settle at 65 percent of the budget wrote." output budget))
+         (next-step (format "Read the checkpoint file and continue the task from its state: %s" checkpoint-path))
+         (state (format "The checkpoint file holds the last delivered message and the reasoning tail of the run: %s" checkpoint-path))
+         (risk "The checkpoint is a tail of the run, not a plan: verify the state before building on it.")
+         (call-id (format "kernel-handoff-%s" (yeah-turn-id turn)))
+         (args (list summary next-step state risk))
+         (result (yeah-handoff-tool summary next-step state risk))
+         (prepared (list (list :name "handoff"
+                               :tool-call-id call-id
+                               :args args
+                               :kind "other"
+                               :request-event-id (yeah-turn-turn-event-id turn))))
+         (calls (list (list 'tool-call
+                            (list :name "handoff" args nil)
+                            nil)))
+         (results (make-vector 1 result)))
+    (yeah-turn--settle-handoff turn transport calls prepared results)))
 
 (defun yeah-turn--settle-handoff (turn transport calls prepared results)
   "End TURN with the handoff its batch carried.
