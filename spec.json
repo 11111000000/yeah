@@ -14466,6 +14466,7 @@
       "control_twin": null,
       "waiver": null
     },
+    {
       "id": "the-spent-settlement-labels-only-missing-files",
       "text": "at the spent budget the settlement appends the missing-file notice only for the named paths that do not exist; a checkpoint file the kernel wrote is never labeled missing",
       "scope": [
