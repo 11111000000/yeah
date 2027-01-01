@@ -758,7 +758,12 @@ What is genuinely open today, each with its evidence:
     i324 (docs/archive/REMARK-VS-ANSWER-STUDY-2026-12-31.md): the
     silent class 51 of 250 completed runs, 47 percent of the
     delivered runs ended mid-road; the owner chooses among the
-    options A/B/C of the study's section 5.
+    options A/B/C of the study's section 5.  (corrected
+    2027-01-01, wave i342: the 47% counted the finish call itself
+    as the last tool; without finish and handoff tool-ends the
+    mid-road class is 23 of 212 delivered completed runs (~11%)
+    on today's universe, and option A's refusal estimate is 83 of
+    272).
 
 32. **The gate before a merge is stated three ways.**  `AGENTS.md`
     (e5b2c14, 2026-12-29) runs `./scripts/dev gate-fast` once per branch

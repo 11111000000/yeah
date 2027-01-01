@@ -228,3 +228,62 @@ less /tmp/remark-i324-sample.txt
 # the gate this wave must keep green
 ./scripts/dev parens
 ```
+
+## 7. Counting correction (2027-01-01)
+
+The §1 terminal definition has a counting artifact: **the finish call's
+own tool-end id exceeds the ids of the deliveries written at settle
+time.** The kernel delivers the answer around the finish settle — the
+from-summary promotion, the thinking delivery and the from-finish
+message are journaled as part of settling the finish call — so the
+delivered answer's record id is smaller than the id of the finish
+call's own `tool-end` record. Read literally (§1: "a record id greater
+than the last executed tool-end"), the rule counts the finish call
+itself as the last tool, and a run whose answer was the last thing the
+person read is branded mid-road by construction; a `handoff` call does
+the same. The "47 percent" of §2, §4 and §5 measured the artifact, not
+the road.
+
+The instrument lives in the tree now:
+`python3 bench/measure-remark-terminality.py` (wave i342; deterministic,
+the §1 universe, the §1 count printed unchanged beside the corrected
+one). Today, on this tree (branch `feat/remark-study-correction`, base
+`84adbf2`, 2027-01-01), it prints:
+
+- universe: **1912 journal files**, 0 parse failures, 2 non-object
+  records, 1880 runs; **272 `completed`, 212 delivered, 60 silent**.
+- terminality, literal (the §1 count, every tool-end counts):
+  **terminal 108 / mid-road 104 (49% mid-road)** — the same shape as
+  the study's 105/94 over the completed 250; the split rides the
+  universe, the shape stands.
+- terminality, real tools only (finish and handoff tool-ends
+  excluded): **terminal 189 / mid-road 23 (11% mid-road)**.
+- option A refusal estimate (silent + real-only mid-road): **83 of 272
+  completed runs (31%)** — not 145 of 250 (47%).
+
+The strict subset — the completed runs that also carry an explicit
+`finish` record (the second reading of the §2 phrase "completed with a
+finish"): 247 runs, 195 delivered, 52 silent; literal 92/103 (53%);
+real-only 173/22 (11%); option A 74 of 247 (30%).
+
+The counts ride the universe; the numerators of the defect do not: the
+same script, run earlier the same day over a 1909-file universe (270
+completed), printed literal 108/102, real-only 187/23, option A 83 of
+270. Mid-road **23** and refusals **83** across universes; the
+denominators are the universe's size, and ~11 percent is the number.
+
+- **The silent class stands**: 60 of the completed 272 (52 over the
+  completed-with-finish subset) — the study's 51 sits inside the
+  52–60 bracket the two universes give; §2's class is real and was
+  never an artifact.
+- **The hand-read rows of §3 stand**: the correction changes no row —
+  the rows were read by hand from the journals, not classified by the
+  id comparison, and an answer spoken on the road (rows 2, 4, 12) is
+  mid-road under both counts; the artifact inflated the mechanical
+  count, not the reading.
+- **The owner decision of §5 belongs on the corrected numbers**: A's
+  cost is ~11 percent of the delivered completed runs, refused once
+  (83 of 272; the ≥3 false refusals of the 12-row sample still
+  stand), not 47 percent; B is unchanged (live since i319, the ≈45
+  retrospective delta); C is unchanged. The §5 decision point 1
+  count — "A refuses 145/250" — is superseded by this section.
