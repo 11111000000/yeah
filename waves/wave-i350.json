@@ -1,0 +1,32 @@
+{
+  "id": "i350",
+  "allocated_by": "wave-next",
+  "made_by": "yeah",
+  "title": "batch edits apply whole or refuse whole",
+  "intent": "The orchestrator measured 2027-01-01 (14 recent sessions): 95 of 307 file-changing calls (31%) were an immediate repeat edit of the same file with no other call between.  The edit tool gains an optional plural form `edits` -- an array of [old_str, new_str] pairs -- that applies in order against one read of the file, with today's exact-match semantics per pair, inside one atomic change group: a pair that fails to match rolls the whole batch back, and the structured refusal names the failing pair's index and carries :version+:tick -- the same fields a stale refusal carries -- so retry_version works exactly as today: one safe retry re-presenting the returned version applies the WHOLE batch against the file as it is now, without a fresh read; a second stale failure is refused and the retry is spent.  The success carries :version/:tick and a diff of the whole change in the text the model reads.  An empty edits array and a call that names both forms are refused by name.  The write tool and its balanced-Elisp boundary guard are untouched; no docs/, no lib/yeah-files.el.",
+  "touches": [
+    "lib/yeah-edit.el",
+    "tests/unit/test-yeah-edit.el",
+    "tests/checks/check-batch-edit-applies-or-refuses-whole.el",
+    "tests/checks/MANIFEST",
+    "waves/wave-i350.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-edit.el -- exit 0: Ran 27 tests, 27 results as expected, 0 unexpected (2027-01-01 19:18:29)",
+    "./scripts/dev check tests/checks/check-batch-edit-applies-or-refuses-whole.el -- exit 0: 510 ms; the control bites by assertion: on the sed-cut copy the child answers exit 1 with BATCH-CONTROL: the batch applied although its second pair cannot match, the same child passes the uncut copy, and lib/yeah-edit.el stays byte-identical (cmp) before and after",
+    "./scripts/dev parens -- exit 0",
+    "./scripts/dev byte-compile-all -- exit 0",
+    "scripts/gate --changed -- exit 0: the changed mathc run is green (its negative controls bit: verifier after negative control exited 1); mathc printed a worker-kill race noise at the end (Unix_error(ESRCH, kill)) that did not change the verdict"
+  ],
+  "claims_proposed": [
+    {
+      "id": "batch-edit-applies-or-refuses-whole",
+      "verifier": "./scripts/dev check tests/checks/check-batch-edit-applies-or-refuses-whole.el",
+      "control": "sed -i \"s/(signal 'yeah-edit-batch-miss/(ignore/\" lib/yeah-edit.el"
+    }
+  ],
+  "commitment": "edit answers a plural form edits -- an array of [old_str, new_str] pairs -- that applies whole or refuses whole: the pairs apply in order against one read, a pair that cannot match refuses the whole batch with its index (batch pair N of M) and the version+tick of the file now, retry_version re-presents that version for one safe whole-batch retry against the file as it is now, the success carries the version, the tick, the saved flag and a diff of the whole change, an empty edits array is refused by name, and a call that names edits and old_str/new_str together is refused by name.",
+  "note": "wave-next hung twice on 2027-01-01 with no output (60 s and 30 s, silent); the number was taken from the same scans the script makes, bounded with timeout: the working tree holds up to i348, branch main and origin/main both hold i349, nothing anywhere holds i350 -- the race is recorded here as the three 2027-01-01 collisions were.  The control's bite, quoted: BATCH-CONTROL: the batch applied although its second pair cannot match (control child exit 1; uncut copy passes the same child; cmp-identical before and after).  The retry scenario of the check re-presents the refused version with the impossible pair FIXED -- re-presenting the same broken batch answers the same miss refusal, which is the contract working, not a defect.",
+  "objection": null,
+  "refuted_by": null
+}

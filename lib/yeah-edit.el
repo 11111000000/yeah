@@ -35,6 +35,7 @@ boundary is recorded in both cases, so the person can revert."
   :group 'yeah)
 
 (put 'yeah-edit-unbalanced 'error-conditions '(yeah-edit-unbalanced error))
+(put 'yeah-edit-batch-miss 'error-conditions '(yeah-edit-batch-miss error))
 
 (defun yeah-edit--elisp-p (path)
   "Return non-nil when PATH is a file of Elisp source by its extension."
@@ -195,12 +196,90 @@ text the file holds."
     (format "The file on disk holds the text of the edit; the file was written in %s."
             coding))))
 
-(defun yeah-edit--ok (path buffer changed &optional retrying)
+(defconst yeah-edit-diff-context-lines 3
+  "Lines of context the batch diff shows around the changed middle.")
+
+(defconst yeah-edit-diff-min-budget 512
+  "The floor of the character budget of a batch diff.
+When the report of the edit leaves less room than this, the diff is
+cut to this many characters and the cut is said, so a diff of a huge
+change still names its first lines and never exceeds the bound the
+tool answer already lives under.")
+
+(defun yeah-edit--split-lines (text)
+  "Return the lines of TEXT without their newline characters.
+A trailing newline adds no empty last line."
+  (let ((lines nil)
+        (start 0)
+        (length (length text)))
+    (while (< start length)
+      (let ((nl (string-search "\n" text start)))
+        (if nl
+            (progn
+              (push (substring text start nl) lines)
+              (setq start (1+ nl)))
+          (push (substring text start) lines)
+          (setq start length))))
+    (nreverse lines)))
+
+(defun yeah-edit--unified-diff (old new budget)
+  "Return a unified-diff-style rendering of the change OLD to NEW.
+Return nil when the texts are equal.  The rendering keeps the common
+lines at both ends and marks the changed middle with `- `and `+ `
+lines and one `@@' hunk header, the way a unified diff does.  BUDGET
+is the ceiling of the characters of the rendering: a rendering past
+it is cut and the cut is said, so the diff of the whole change stays
+inside the bound the answer already lives under."
+  (when (not (equal old new))
+    (let* ((old-lines (vconcat (yeah-edit--split-lines old)))
+           (new-lines (vconcat (yeah-edit--split-lines new)))
+           (n-old (length old-lines))
+           (n-new (length new-lines))
+           (common (min n-old n-new))
+           (prefix 0)
+           (suffix 0))
+      (while (and (< prefix common)
+                  (equal (aref old-lines prefix) (aref new-lines prefix)))
+        (setq prefix (1+ prefix)))
+      (while (and (< suffix (- common prefix))
+                  (equal (aref old-lines (- n-old 1 suffix))
+                         (aref new-lines (- n-new 1 suffix))))
+        (setq suffix (1+ suffix)))
+      (let* ((context (min yeah-edit-diff-context-lines prefix suffix))
+             (before-start (- prefix context))
+             (after-count (min yeah-edit-diff-context-lines suffix))
+             (old-mid (cl-subseq old-lines prefix (- n-old suffix)))
+             (new-mid (cl-subseq new-lines prefix (- n-new suffix)))
+             (text (mapconcat
+                    #'identity
+                    (cons (format "@@ -%d,%d +%d,%d @@"
+                                  (1+ before-start)
+                                  (+ context (length old-mid) after-count)
+                                  (1+ before-start)
+                                  (+ context (length new-mid) after-count))
+                          (append
+                           (mapcar (lambda (line) (concat " " line))
+                                   (cl-subseq old-lines before-start prefix))
+                           (mapcar (lambda (line) (concat "-" line)) old-mid)
+                           (mapcar (lambda (line) (concat "+" line)) new-mid)
+                           (mapcar (lambda (line) (concat " " line))
+                                   (cl-subseq old-lines (- n-old suffix)
+                                              (+ (- n-old suffix) after-count)))))
+                    "\n")))
+        (if (> (length text) budget)
+            (concat (substring text 0 (max 0 (1- budget)))
+                    "\n[diff truncated]")
+          text)))))
+
+(defun yeah-edit--ok (path buffer changed &optional retrying before)
   "Return a successful edit result for PATH, BUFFER and CHANGED.
 RETRYING, when non-nil, says the edit landed through the retry leg: the
 caller re-presented the version a stale refusal returned, and the result
 says so in its metadata (:retry), so that the two roads an edit takes are
 told apart on the wire.
+BEFORE, when non-nil, is the text of the buffer before a batch edit
+landed: the result then carries a diff of the whole change in the text
+the model reads, bounded so the answer stays within its usual bound.
 The result names what was verified and what was not.  The verification
 is a report and not a veto: the edit that landed is the edit the model
 made, and the report says what is wrong with the text, so that the model
@@ -227,15 +306,22 @@ buffer of the edit when it was not."
                          (with-current-buffer buffer
                            (yeah-verify-buffer buffer path)))))
     (yeah-result-ok
-     (format "%s\n%s\n%s"
-             (if (zerop changed)
-                 (format "No changes; tick %d%s." tick
-                         (if saved "; saved" ""))
-               (format "Replaced %d occurrence%s; tick %d%s."
-                       changed (if (= changed 1) "" "s") tick
-                       (if saved "; saved" "")))
-             (yeah-edit--disk-report saved landed coding expected disk)
-             (yeah-verify-report verification))
+     (let* ((report (format "%s\n%s\n%s"
+                           (if (zerop changed)
+                               (format "No changes; tick %d%s." tick
+                                       (if saved "; saved" ""))
+                             (format "Replaced %d occurrence%s; tick %d%s."
+                                     changed (if (= changed 1) "" "s") tick
+                                     (if saved "; saved" "")))
+                           (yeah-edit--disk-report saved landed coding expected disk)
+                           (yeah-verify-report verification)))
+           (diff (and (stringp before) (> changed 0)
+                      (yeah-edit--unified-diff
+                       before expected
+                       (max yeah-edit-diff-min-budget
+                            (- yeah-result-output-limit
+                               (length report) 128))))))
+       (if diff (concat report "\n" diff) report))
      (list :path path
            :changed changed
            :tick tick
@@ -262,14 +348,122 @@ buffer of the edit when it was not."
             (push (- (point) (length old-str)) positions))
           positions)))))
 
-(defun yeah-edit--edit-validated (path old-str new-str expected-tick replace-all expected-version &optional retry-version)
+(defun yeah-edit--balance-signal (path)
+  "Signal `yeah-edit-unbalanced' when the current buffer is not balanced
+Elisp and PATH names a file of Elisp source.  The signal carries the
+place of the defect; called inside an atomic change group it rolls the
+change back -- the buffer keeps its text, the disk keeps its bytes,
+and the refusal carries the place of the defect."
+  (when (yeah-edit--elisp-p path)
+    (let ((defect (yeah-edit--balance-defect
+                   (buffer-substring-no-properties (point-min) (point-max)))))
+      (when defect
+        (signal 'yeah-edit-unbalanced (list path defect))))))
+
+(defun yeah-edit--batch-refusal (expanded buffer index count reason)
+  "Return the structured refusal of the batch pair INDEX of COUNT.
+REASON is the sentence that says why the pair did not match.  The
+refusal carries the version and tick of the file now -- the same
+fields a stale refusal carries -- so `retry-version' re-presents that
+version and the WHOLE batch applies against the file as it is now,
+without a fresh read; the whole batch, because a refused batch
+applied nothing."
+  (yeah-result-error
+   (format "edit: batch pair %d of %d failed: %s; the whole batch was refused -- nothing was applied; fix the pair or read fresh state before retrying. Retry once by passing retry_version with the version this refusal reports, or read fresh state"
+           index count reason)
+   (list :path expanded
+         :changed 0
+         :pair index
+         :pairs count
+         :tick (with-current-buffer buffer (buffer-chars-modified-tick))
+         :version (yeah-version-file expanded))))
+
+(defun yeah-edit--apply-edits (buffer expanded pairs replace-all)
+  "Apply the batch PAIRS in order in BUFFER; answer the count of the
+occurrences the batch replaced, or the structured refusal of the pair
+that failed.  REPLACE-ALL permits each pair to replace every
+occurrence of its old_str; otherwise each old_str must match exactly
+once, as one edit demands.  Each pair matches against the text as the
+pairs before it left it.  The batch applies whole or refuses whole:
+the pairs change the buffer inside one atomic change group, so a pair
+that fails to match -- or a batch that would leave a file of Elisp
+unbalanced -- rolls the whole batch back before the answer leaves.
+The refusal is built after the rollback, so it carries the tick and
+version of the file as it is now."
+  (condition-case batch-fail
+      (save-restriction
+        (widen)
+        (save-excursion
+          (yeah-undo-around-buffer
+           buffer
+           (lambda ()
+             (atomic-change-group
+               (let ((total 0)
+                     (index 0))
+                 (dolist (pair pairs)
+                   (setq index (1+ index))
+                   (let ((old (car pair))
+                         (new (cadr pair)))
+                     (unless (string= old new)
+                       (let ((positions (yeah-edit--match-positions old)))
+                         (cond
+                          ((null positions)
+                           (signal 'yeah-edit-batch-miss
+                                   (list index
+                                         (format "old_str not found in %s"
+                                                 expanded))))
+                          ((and (not replace-all) (cdr positions))
+                           (signal 'yeah-edit-batch-miss
+                                   (list index
+                                         (format "old_str must match exactly once in %s (found %d)"
+                                                 expanded
+                                                 (length positions)))))
+                          (t
+                           (dolist (start positions)
+                             (goto-char start)
+                             (delete-region start (+ start (length old)))
+                             (insert new))
+                           (setq total (+ total (length positions)))))))))
+                 (yeah-edit--balance-signal expanded)
+                 total))))))
+    (yeah-edit-batch-miss
+     (yeah-edit--batch-refusal expanded buffer (nth 1 batch-fail)
+                               (length pairs) (nth 2 batch-fail)))))
+
+(defun yeah-edit--batch-apply-guarded (buffer expanded edits replace-all retrying)
+  "Apply the batch EDITS in BUFFER and return the structured result.
+The batch runs inside one atomic change group of `yeah-edit--apply-edits',
+the balance of Elisp is checked inside the same group, and a defect
+rolls the whole batch back -- the buffer keeps its text and the disk
+keeps its bytes.  BEFORE holds the text of the buffer as the call saw
+it, so the success carries a diff of the whole change in the text the
+model reads.  RETRYING marks the result when the batch landed through
+the retry leg."
+  (let* ((before (with-current-buffer buffer
+                   (save-restriction
+                     (widen)
+                     (buffer-substring-no-properties
+                      (point-min) (point-max)))))
+         (batch (condition-case unbalanced
+                    (yeah-edit--apply-edits buffer expanded edits replace-all)
+                  (yeah-edit-unbalanced
+                   (yeah-edit--balance-result-error
+                    (nth 1 unbalanced) (nth 2 unbalanced))))))
+    (if (integerp batch)
+        (yeah-edit--ok expanded buffer batch retrying before)
+      batch)))
+
+(defun yeah-edit--edit-validated (path old-str new-str expected-tick replace-all expected-version &optional retry-version edits)
   "Edit PATH replacing OLD-STR with NEW-STR, or all of them when REPLACE-ALL.
 EXPECTED-TICK is an optional expected modification tick.  REPLACE_ALL controls
 whether all matches or exactly one match are accepted.  EXPECTED-VERSION is an
 optional expected version token of the file.  RETRY-VERSION is the version a
 stale refusal returned: when it is the version of the file now, the edit
 applies against the file as it is now -- one safe retry, without a fresh
-read; when it is not, the retry is spent and the call is refused."
+read; when it is not, the retry is spent and the call is refused.
+EDITS, when non-nil, is the parsed list of [old-str new-str] pairs of the
+batch form: the pairs apply in order against one read of the file, and
+the batch applies whole or refuses whole."
   ;; A tick is a promise about the state the model saw, and only a buffer
   ;; that visits the file can hand out a tick.  When no buffer visits the
   ;; file, the model had no tick to read, so the number it sends is a
@@ -385,73 +579,114 @@ read; when it is not, the retry is spent and the call is refused."
                          expanded)
                  (list :path expanded
                        :changed 0))
-              (if (string= old-str new-str)
-                  (yeah-edit--ok expanded buffer 0 retrying)
-                (let ((positions (yeah-edit--match-positions old-str)))
-                  (cond
-                   ((null positions)
-                    (yeah-result-error
-                     (format "edit: old_str not found in %s; read fresh state before retrying"
-                             expanded)
-                     (list :path expanded :changed 0 :tick current-tick)))
-                   ((and (not replace-all) (cdr positions))
-                    (yeah-result-error
-                     (format
-                      "edit: old_str must match exactly once in %s (found %d); read fresh state before retrying"
-                      expanded (length positions))
-                     (list :path expanded :changed 0 :tick current-tick)))
-                   (t
-                    (condition-case unbalanced
-                        (save-restriction
-                          (widen)
-                          (save-excursion
-                            (yeah-undo-around-buffer
-                             buffer
-                             (lambda ()
-                               (atomic-change-group
-                                 (dolist (start positions)
-                                   (goto-char start)
-                                   (delete-region start (+ start (length old-str)))
-                                   (insert new-str))
-                                 ;; The boundary: the text of the buffer
-                                 ;; after the edit must read as balanced
-                                 ;; Elisp.  A defect signals here, and the
-                                 ;; atomic group rolls the edit back -- the
-                                 ;; buffer keeps its text, the disk keeps
-                                 ;; its bytes, and the refusal carries the
-                                 ;; place of the defect.
-                                 (when (yeah-edit--elisp-p expanded)
-                                   (let ((defect (yeah-edit--balance-defect
-                                                  (buffer-substring-no-properties
-                                                   (point-min) (point-max)))))
-                                     (when defect
-                                       (signal 'yeah-edit-unbalanced
-                                               (list expanded defect)))))))))
+              (if edits
+                  ;; The batch leg: the pairs of EDITS apply in order
+                  ;; against one read of the file, inside one atomic
+                  ;; change group -- the batch applies whole or refuses
+                  ;; whole, and the success carries a diff of the whole
+                  ;; change in the text the model reads.
+                  (yeah-edit--batch-apply-guarded
+                   buffer expanded edits replace-all retrying)
+                (if (string= old-str new-str)
+                    (yeah-edit--ok expanded buffer 0 retrying)
+                  (let ((positions (yeah-edit--match-positions old-str)))
+                    (cond
+                     ((null positions)
+                      (yeah-result-error
+                       (format "edit: old_str not found in %s; read fresh state before retrying"
+                               expanded)
+                       (list :path expanded :changed 0 :tick current-tick)))
+                     ((and (not replace-all) (cdr positions))
+                      (yeah-result-error
+                       (format
+                        "edit: old_str must match exactly once in %s (found %d); read fresh state before retrying"
+                        expanded (length positions))
+                       (list :path expanded :changed 0 :tick current-tick)))
+                     (t
+                      (condition-case unbalanced
+                          (save-restriction
+                            (widen)
+                            (save-excursion
+                              (yeah-undo-around-buffer
+                               buffer
+                               (lambda ()
+                                 (atomic-change-group
+                                   (dolist (start positions)
+                                     (goto-char start)
+                                     (delete-region start (+ start (length old-str)))
+                                     (insert new-str))
+                                   ;; The boundary: the text of the buffer
+                                   ;; after the edit must read as balanced
+                                   ;; Elisp.  A defect signals here, and the
+                                   ;; atomic group rolls the edit back -- the
+                                   ;; buffer keeps its text, the disk keeps
+                                   ;; its bytes, and the refusal carries the
+                                   ;; place of the defect.
+                                   (yeah-edit--balance-signal expanded)))))
                           (yeah-edit--ok expanded buffer (length positions) retrying))
-                      (yeah-edit-unbalanced
-                       (yeah-edit--balance-result-error
-                        (nth 1 unbalanced) (nth 2 unbalanced)))))))))))))))
+                        (yeah-edit-unbalanced
+                         (yeah-edit--balance-result-error
+                          (nth 1 unbalanced) (nth 2 unbalanced))))))))))))))))
 
-(defun yeah-edit--edit (path old-str new-str &optional tick replace-all version retry-version)
+(defun yeah-edit--parse-edits (edits)
+  "Return the normalized [OLD NEW] string pairs of EDITS, or signal
+`user-error' naming the first defect of the shape.  EDITS arrives over
+the wire as an array of two-string arrays, so a pair may be a list or
+a vector; an empty EDITS, a pair that is not a two-element array, an
+element that is not a string and an empty old_str are refused by name."
+  (when (vectorp edits)
+    (setq edits (append edits nil)))
+  (unless (and (listp edits) edits)
+    (user-error "edit: edits must be a nonempty array of [old_str, new_str] pairs; give at least one pair"))
+  (let ((pairs nil)
+        (index 0))
+    (dolist (pair edits)
+      (setq index (1+ index))
+      (when (vectorp pair)
+        (setq pair (append pair nil)))
+      (unless (and (listp pair) (= (length pair) 2))
+        (user-error "edit: edits[%d] must be an [old_str, new_str] pair of two strings"
+                    index))
+      (let ((old (nth 0 pair))
+            (new (nth 1 pair)))
+        (unless (and (stringp old) (not (string= old "")))
+          (user-error "edit: edits[%d].old_str must be a nonempty string" index))
+        (unless (stringp new)
+          (user-error "edit: edits[%d].new_str must be a string" index))
+        (push (list old new) pairs)))
+    (nreverse pairs)))
+
+(defun yeah-edit--edit (path old-str new-str &optional tick replace-all version retry-version edits)
   "Return a structured result for the guarded edit of OLD-STR at PATH.
 OLD_STR must be nonempty.  NEW_STR may be empty.  TICK, when non-nil, must
 match `buffer-chars-modified-tick'.  REPLACE_ALL permits multiple matches.
 VERSION, when non-nil, must be the version token of the file as a read
 reported it.  RETRY_VERSION, when non-nil, must be the version token a
 stale refusal of this file reported: one safe retry against the file as
-it is now, refused when the token is not the version of the file now."
+it is now, refused when the token is not the version of the file now.
+EDITS, when non-nil, is the batch form: an array of [old_str, new_str]
+pairs that applies whole or refuses whole, and OLD_STR and NEW_STR must
+then be absent."
   (condition-case err
       (progn
         (unless (and (stringp path) (not (string= path "")))
           (user-error "Edit: path must be a nonempty string"))
-        (unless (and (stringp old-str) (not (string= old-str "")))
-          (user-error "Edit: old_str must be a nonempty string"))
+        ;; The batch form and the singular form are exclusive: EDITS
+        ;; names the pairs, OLD_STR and NEW_STR name one replacement,
+        ;; and a call that names both is refused by name.
+        (if edits
+            (progn
+              (when (or old-str new-str)
+                (user-error "edit: pass either edits (the batch form) or old_str/new_str (the singular form), not both"))
+              (setq edits (yeah-edit--parse-edits edits)))
+          (unless (and (stringp old-str) (not (string= old-str "")))
+            (user-error "Edit: old_str must be a nonempty string"))
+          (unless (stringp new-str)
+            (user-error "Edit: new_str must be a string")))
         (let ((parent (file-name-directory (expand-file-name path))))
           (unless (file-directory-p parent)
             (user-error "Edit: the parent directory %s does not exist; create it before editing %s"
                         parent path)))
-        (unless (stringp new-str)
-          (user-error "Edit: new_str must be a string"))
         (when (and tick (not (integerp tick)))
           (user-error "Edit: tick must be an integer"))
         (when (and replace-all (not (booleanp replace-all)))
@@ -460,7 +695,7 @@ it is now, refused when the token is not the version of the file now."
           (user-error "Edit: version must be a string"))
         (when (and retry-version (not (stringp retry-version)))
           (user-error "Edit: retry_version must be a string"))
-        (yeah-edit--edit-validated path old-str new-str tick replace-all version retry-version))
+        (yeah-edit--edit-validated path old-str new-str tick replace-all version retry-version edits))
     (error
      (yeah-result-error (error-message-string err)))))
 
@@ -574,14 +809,15 @@ now, refused when the token is not the version of the file now."
   (list
    (list :name "edit"
          :description
-         "Replace exact text in a file. old_str must be nonempty and match exactly once unless replace_all is true. Pass the tick and the version token the read of this file reported: the edit is refused when the file changed since, and the refusal reports the current ones to retry with. A tick or token no read handed out is ignored. An edit of a file with unsaved changes in Emacs is refused. A change that would leave an Elisp file (.el) unbalanced is refused before it reaches the disk, with the line and the column of the defect; fix the balance and retry. A stale refusal carries the version and tick of the file now: pass that version again as retry_version and the edit applies against the file as it is now, without reading it again -- one safe retry; a retry_version that is no longer the version of the file is refused, and the retry is spent. The file is saved unless yeah-edit-save-after-edit is nil; after a refusal, read the file again."
+         "Replace exact text in a file. old_str must be nonempty and match exactly once unless replace_all is true. Batch form: pass edits, an array of [old_str, new_str] pairs, instead of old_str/new_str -- old_str and new_str must then be absent, and an empty edits array is refused. All pairs apply in order against one read of the file, with the same exact-match rule per pair; the batch is atomic: if any pair fails to match, nothing is applied, the refusal names the failing pair's index and carries the version and tick of the file now -- pass that version again as retry_version and the WHOLE batch applies against the file as it is now, one safe retry. A successful batch carries a diff of the whole change in its answer. Pass the tick and the version token the read of this file reported: the edit is refused when the file changed since, and the refusal reports the current ones to retry with. A tick or token no read handed out is ignored. An edit of a file with unsaved changes in Emacs is refused. A change that would leave an Elisp file (.el) unbalanced is refused before it reaches the disk, with the line and the column of the defect; fix the balance and retry. A stale refusal carries the version and tick of the file now: pass that version again as retry_version and the edit applies against the file as it is now, without reading it again -- one safe retry; a retry_version that is no longer the version of the file is refused, and the retry is spent. The file is saved unless yeah-edit-save-after-edit is nil; after a refusal, read the file again."
          :input (list (list :name "path" :type 'string)
                       (list :name "old_str" :type 'string)
                       (list :name "new_str" :type 'string)
                       (list :name "tick" :type 'integer :optional t)
                       (list :name "replace_all" :type 'boolean :optional t)
                       (list :name "version" :type 'string :optional t)
-                      (list :name "retry_version" :type 'string :optional t))
+                      (list :name "retry_version" :type 'string :optional t)
+                      (list :name "edits" :type 't :optional t))
          :kind "edit"
          :risk "write"
          :resource "file"
