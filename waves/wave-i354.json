@@ -1,0 +1,37 @@
+{
+  "id": "i354",
+  "allocated_by": "wave-next",
+  "made_by": "yeah",
+  "title": "the provider cut names its reason",
+  "intent": "The remainder of L9: wave i335 refuses the calls of a response that reached the bound of one response by INFERRING the cut from the usage tokens, because the transport named no reason.  The provider names the cut itself.  The installed gptel (gptel-20261104.2111) exposes the reason only on the non-streamed road: gptel-openai.el:190 records the finish reason of the response in the request info as `:stop-reason', while the streamed parser drops it -- gptel-openai.el:94 reads only the content, the tool calls and the usage of the chunks -- so the road every request of Yeah runs on (the stream) never carried the word.  Wave i354 reads the word where it is exposed and captures it where it is not: `yeah-gptel--stop-reason' reads `:stop-reason' of the info (the non-streamed road), and `yeah-gptel--note-stop-reason' -- an :after advice on `gptel-curl--parse-stream', installed once beside the reasoning advice, gated by the new knob `yeah-gptel-stream-stop-reason' (default t) -- reads the last finish_reason the data lines of the output buffer carried into the info as `:yeah-stop-reason' (the streamed road).  The advice only annotates the info of the request: gptel never reads the key, a foreign user of gptel whose stream carries the same JSON key only gains a harmless plist entry, and no global value of gptel changes.  The turn records the word of THIS response (`yeah-turn-last-stop-reason', reset by every answer's info, so the word of a previous response never outlives its own answer), the usage record of the journal carries it as `finish-reason' (the schema of `yeah-events' grew the optional field), and the refusal decision prefers the word: \"length\" is a cut whatever the usage says, \"stop\" and \"tool_calls\" name a whole response whose calls execute whatever the usage carried, and no word at all falls back to the usage inference of i335.  The refusal names the word when the provider named the cut.",
+  "touches": [
+    "lib/yeah-gptel.el",
+    "lib/yeah-turn.el",
+    "lib/yeah-events.el",
+    "tests/unit/test-yeah-gptel-stop-reason.el",
+    "tests/unit/test-yeah-turn-response-bound.el",
+    "tests/checks/check-the-provider-cut-names-its-reason.el",
+    "tests/checks/check-a-response-over-its-bound-is-not-executed.el",
+    "tests/checks/MANIFEST",
+    "spec.json",
+    "waves/wave-i354.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-gptel-stop-reason.el tests/unit/test-yeah-turn-response-bound.el -- exit 0: Ran 9 tests, 9 results as expected, 0 unexpected (2027-01-01 20:36:22, 0.002 s); the response-bound suite passes alone as well (4/4, exit 0).",
+    "./scripts/dev check tests/checks/check-the-provider-cut-names-its-reason.el -- exit 0: three dresses green (\"stop\" spares the probe beside usage 20000 of the 16384 bound, \"length\" refuses and the refusal names finish_reason \"length\", no word falls back to the usage inference), 0.5 s.",
+    "inverted controls, run by hand, both bite by assertion: control one (sed -i 's/(equal reason \"length\")/(not (equal reason \"length\"))/' lib/yeah-turn.el) exit 1 with FINDING the probe was refused though the provider named the response whole; control two (sed -i 's/(if (stringp reason)/(if nil/' lib/yeah-turn.el) exit 1 with the same assertion family; lib/yeah-turn.el cmp-identical after each restore.",
+    "./scripts/dev check tests/checks/check-a-response-over-its-bound-is-not-executed.el -- exit 0 after the road repair of this wave (see the note).",
+    "gates: ./scripts/dev parens exit 0; ./scripts/dev byte-compile-all exit 0 (0 errors, 0 warnings); jq empty spec.json OK; mathc --root . run --changed exit 0 in 205.7 s."
+  ],
+  "claims": [
+    {
+      "id": "the-provider-cut-names-its-reason",
+      "verifier": "./scripts/dev check tests/checks/check-the-provider-cut-names-its-reason.el",
+      "control": "sed -i 's/(equal reason \"length\")/(not (equal reason \"length\"))/' lib/yeah-turn.el"
+    }
+  ],
+  "commitment": "the refusal of a response over the bound of one response prefers the finish reason the provider named on the wire: \"length\" refuses the calls and the refusal names the word, \"stop\" and \"tool_calls\" spare the calls whatever the usage numbers carried, and when the provider named no reason the usage inference of wave i335 answers as before; the word is captured off the stream by an advice that only annotates the info of the request, and the journal keeps it on the usage record it already wrote.",
+  "note": "gptel exposes the reason only on the non-streamed road (gptel-openai.el:190 as `:stop-reason'; the streamed parser drops it, gptel-openai.el:94), so the capture is an :after advice on `gptel-curl--parse-stream' that rescans the output buffer the filter of gptel keeps whole; a JSON null and an empty string are no reason, and the turn resets the word on every answer, cut or not.  The first draft of the check inherited two defects of the i335 road that are drift, not regression -- both fail on the pristine tree too (git stash proved it): the check Emacs never loaded `yeah-gptel', so `yeah-gptel-max-response-tokens' was void and the bound never existed there (the i335 unit test only passed because its file requires `yeah-gptel'; the gptel require is soft, gptel-openai needs no package on the load path); and the fake `probe' tool was never registered, so every execution attempt died as 'there is no tool named probe'.  The repairs are in both checks: (require 'yeah-gptel), yeah-tools-reset-for-test plus a registered probe, and -- per the wire truth of wave i353 -- a continuation on the mid-road probe call, because the kernel does not re-call the transport after a settled batch; the i335 control pass additionally binds the knob to nil now, which is what its comment always promised.  The first draft of control two (s/(yeah-turn-last-stop-reason turn)/nil/g) also hit the setf place in the callback and broke the load instead of the assertion -- the rake of i327 again; the landed control targets only the decision's read ((if (stringp reason) -> (if nil).  The twin control of the claim is documented here and kept out of spec.json: mathc 8.0.0 refuses a claim whose catches and control_twin are not declared together, and the claim declares one control.  mathc --root . run --changed exited 0 and ran the new claim's own control inside the run (the verifier exited 1 under the cut, as it must); one line inside the run showed the i353 midroad control erroring on its shadow copy ('the sed did not change the copy') in the parallel worker -- the same check and control pass standalone on this tree (exit 0), so the line is a flake of the isolated copy, not of this diff.",
+  "objection": null,
+  "refuted_by": null
+}

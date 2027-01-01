@@ -140,7 +140,10 @@ that one burst, and the calls of the same day's bursts died on the
 budget line behind the thinking -- 25 responses held more than 8 000
 tokens each, 27.8% of all output tokens of the day.  A response that
 reaches the bound was cut by the provider (`finish_reason \"length\"';
-the openai backend reports no stop reason, so the cut is read from the
+the non-streamed parser of the openai backend records the reason under
+`:stop-reason' (gptel-openai.el:190), the streamed parser drops it
+(gptel-openai.el:94) and the stream capture of this library reads it
+off the wire -- when no reason is visible, the cut is read from the
 usage), and a cut in the middle may have truncated a call's arguments:
 the turn refuses the calls of a cut response and the model answers
 again instead of executing a call whose arguments may be half a line."
@@ -387,6 +390,67 @@ never answered twice."
     (setq yeah-gptel--reasoning-advice-installed t)
     (advice-add 'gptel-curl--parse-stream :after
                 #'yeah-gptel--reasoning-delta-advice)))
+
+(defcustom yeah-gptel-stream-stop-reason t
+  "Capture the finish reason of a streamed response off the wire.
+The non-streamed parser of the openai backend records the finish
+reason of the response in the request info as `:stop-reason'
+(gptel-openai.el:190); the streamed parser reads only the content, the
+tool calls and the usage of the chunks and drops the reason
+(gptel-openai.el:94), so a streamed answer -- the road every request
+of Yeah runs on -- would never name whether the provider cut it.  With
+this non-nil, yeah-gptel advises the stream parser of gptel to read
+the last finish_reason the data lines of the output buffer carried
+into the info as `:yeah-stop-reason'.  The advice only annotates the
+info: gptel never reads the key, a foreign gptel user whose stream
+carries the same JSON key only gains a harmless plist entry, and no
+global value of gptel changes."
+  :type 'boolean
+  :group 'yeah-gptel)
+
+(defun yeah-gptel--stop-reason (info)
+  "Return the finish reason the provider named in INFO, or nil.
+The captured word of the stream outranks the parser's own key, because
+a streamed answer carries only the captured one.  A JSON null, an
+empty string and an absent key answer nil."
+  (let ((reason (or (plist-get info :yeah-stop-reason)
+                    (plist-get info :stop-reason))))
+    (and (stringp reason) (not (string-empty-p reason)) reason)))
+
+(defun yeah-gptel--note-stop-reason (_backend info)
+  "Record the finish reason the stream in the current buffer carried.
+Runs after every round of the stream parser of BACKEND, inside the
+process filter of gptel, with the output buffer of the request
+current: the filter of gptel appends to that buffer and trims nothing,
+so the whole stream the request received is there at every round and
+the last finish_reason of its data lines is the reason of the
+response.  The reason travels in INFO as `:yeah-stop-reason'.  A value
+of JSON null -- every chunk before the last carries one -- is not a
+reason, and a stream that never named one leaves the info without the
+key, so the turn falls back to the usage inference of wave i335."
+  (when (and yeah-gptel-stream-stop-reason (listp info))
+    (save-excursion
+      (save-restriction
+        (widen)
+        (goto-char (point-min))
+        (let ((reason nil))
+          (while (re-search-forward
+                  "\"finish_reason\"[ \t]*:[ \t]*\"\\([^\"]+\\)\"" nil t)
+            (setq reason (match-string 1)))
+          (when (and reason (not (string-empty-p reason)))
+            (plist-put info :yeah-stop-reason reason)))))))
+
+(defvar yeah-gptel--stop-reason-advice-installed nil
+  "Non-nil when the stop-reason capture sits on the stream parser of gptel.")
+
+(defun yeah-gptel--install-stop-reason-advice ()
+  "Put the stop-reason capture on the stream parser of gptel, once."
+  (when (and yeah-gptel-stream-stop-reason
+             (not yeah-gptel--stop-reason-advice-installed)
+             (fboundp 'gptel-curl--parse-stream))
+    (setq yeah-gptel--stop-reason-advice-installed t)
+    (advice-add 'gptel-curl--parse-stream :after
+                #'yeah-gptel--note-stop-reason)))
 
 (defun yeah-gptel--settle-dead-buffer (process)
   "Settle the request of PROCESS whose output buffer was deleted.
@@ -671,6 +735,12 @@ reading the global state of the service."
       (setq normalized-info (plist-put normalized-info :yeah-usage usage)))
     (when (and (stringp model) (not (string-empty-p model)))
       (setq normalized-info (plist-put normalized-info :yeah-model model)))
+    ;; The finish reason the provider named (L9 remainder): a string or
+    ;; nil, and nil always -- the word of the previous response must not
+    ;; outlive its own answer.
+    (setq normalized-info
+          (plist-put normalized-info :yeah-stop-reason
+                     (yeah-gptel--stop-reason info)))
     (funcall callback
              normalized
              normalized-info)))
@@ -1097,6 +1167,7 @@ answer travels as it arrives: it is the road, not the answer."
                      (yeah-gptel--awake-tick clock))))))
         (funcall arm t)
         (yeah-gptel--install-reasoning-advice)
+        (yeah-gptel--install-stop-reason-advice)
         (yeah-gptel--install-dead-buffer-advice)
         ;; The request road answers the wall the wire already owns: a
         ;; transcript that carries a raw byte (a stream chunk can split

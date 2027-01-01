@@ -271,6 +271,13 @@ run twice."
   ;; request once, and a conversation that does not grow is not a new
   ;; request.
   (last-usage nil)
+  ;; LAST-STOP-REASON is the finish reason the provider named for the
+  ;; last response, as the transport read it off the answer (wave i354):
+  ;; "length" is the word of a cut response, "stop" and "tool_calls"
+  ;; are the words of whole ones.  When the provider named no reason --
+  ;; a stall, an older transport -- the cut is read from LAST-USAGE as
+  ;; wave i335 read it.
+  (last-stop-reason nil)
   (compactions 0)
   (started-at nil)
   ;; A request that the provider dropped is asked again (wave 48).  RETRIES
@@ -1850,29 +1857,39 @@ only when it exists.  Zero and negatives are no bound."
     (and (integerp bound) (> bound 0) bound)))
 
 (defun yeah-turn--response-cut-p (turn)
-  "Return the bound when the last response of TURN reached it, nil otherwise.
-The fact is the turn's own `yeah-turn-last-usage' -- the numbers the
-usage write already read from the info of the answer, not a scan of
-the journal.  A response whose output reached the bound was cut by the
-provider: the openai backend reports no stop reason, so the cut is
-detected by the usage, and a cut in the middle may have truncated a
-call's arguments."
+  "Return the bound when the last response of TURN was cut, nil otherwise.
+The word of the provider comes first: the transport read the finish
+reason of the answer off the info the callback carried (wave i354),
+and \"length\" is the word of a cut response while \"stop\" or
+\"tool_calls\" name a whole one.  When the provider named no reason,
+the fact is the turn's own `yeah-turn-last-usage' -- the numbers the
+usage write already read from the info of the answer (wave i335), not
+a scan of the journal: a response whose output reached the bound was
+cut, and a cut in the middle may have truncated a call's arguments."
   (let ((bound (yeah-turn--response-bound))
+        (reason (yeah-turn-last-stop-reason turn))
         (usage (yeah-turn-last-usage turn))
         output)
     (and bound
-         (consp usage)
-         (numberp (setq output (nth 1 usage)))
-         (>= output bound)
+         (if (stringp reason)
+             (equal reason "length")
+           (and (consp usage)
+                (numberp (setq output (nth 1 usage)))
+                (>= output bound)))
          bound)))
 
-(defun yeah-turn--response-cut-text (tokens bound)
+(defun yeah-turn--response-cut-text (tokens bound &optional reason)
   "Return the refusal the model reads when its response reached the bound.
 TOKENS is the output the response carried, BOUND is the bound it
-reached."
+reached, REASON the finish reason the provider named when it named
+one."
   (format
-   "the response was cut by the output bound: it carried %d output tokens of the %d bound.  A cut in the middle may have truncated a call's arguments, so the calls of this response are not executed.  Ask again: a fresh response with shorter reasoning, and go to the work itself."
-   tokens bound))
+   "the response was cut by the output bound%s: it carried %d output tokens of the %d bound.  A cut in the middle may have truncated a call's arguments, so the calls of this response are not executed.  Ask again: a fresh response with shorter reasoning, and go to the work itself."
+   (if reason
+       (format " (the provider named the cut: finish_reason %S)" reason)
+     "")
+   (or tokens 0)
+   bound))
 
 (defun yeah-turn--calls-budget-spent-p (turn calls)
   "Return non-nil when TURN has spent the budget of its tool requests.
@@ -3322,8 +3339,9 @@ lost either."
         ;; not executed (L9, first half): the cut may have landed in
         ;; the middle of a call's arguments, and a call whose arguments
         ;; are half a line is exactly the call the readers must not
-        ;; see.  The fact is the numbers the usage write already read;
-        ;; the refusal rides `yeah-turn--refuse-calls' like every
+        ;; see.  The provider's own word names the cut when it is
+        ;; visible (wave i354), and the usage numbers of wave i335
+        ;; answer when it is not; the refusal rides `yeah-turn--refuse-calls' like every
         ;; demand of this chain, so a loop of cut responses is bounded
         ;; by the wrap-ups as much as by the tokens.  The delivered
         ;; message keeps its road: this guard refuses CALLS, never the
@@ -3333,7 +3351,9 @@ lost either."
            turn new transport answerer
            "the response was cut by the output bound"
            (yeah-turn--response-cut-text
-            (nth 1 (yeah-turn-last-usage turn)) bound)
+            (or (nth 1 (yeah-turn-last-usage turn)) 0)
+            bound
+            (yeah-turn-last-stop-reason turn))
            bound))
         nil)
        ((yeah-turn--calls-budget-spent-p turn new)
@@ -4710,6 +4730,13 @@ renders Thinking see the same bounded text."
     (when (and (listp info) (stringp (plist-get info :yeah-model)))
       (setf (yeah-turn-request-model turn)
             (plist-get info :yeah-model)))
+    ;; The finish reason of the response (wave i354): the transport
+    ;; normalized it to a string or nil, and the nil resets the word of
+    ;; the previous response -- the decision reads the word of THIS
+    ;; response only.
+    (when (listp info)
+      (setf (yeah-turn-last-stop-reason turn)
+            (plist-get info :yeah-stop-reason)))
     ;; The usage of the request is written once.  The transport hands the
     ;; info of the request to every shape of it: the reasoning of the
     ;; model, the answer that follows it, the text it writes, the tool it
@@ -4726,6 +4753,7 @@ renders Thinking see the same bounded text."
              (output (plist-get reported :output))
              (cache (plist-get reported :cache))
              (cached (plist-get reported :cached))
+             (reason (plist-get info :yeah-stop-reason))
              ;; The model the transport actually served for this request
              ;; (wave i295): the report of this answer first, the last
              ;; report of the turn next.  The name of the configuration is
@@ -4752,7 +4780,9 @@ renders Thinking see the same bounded text."
                                :output (if (numberp output) output 0))
                          (when served (list :model served))
                          (when (numberp cache) (list :cache cache))
-                         (when (numberp cached) (list :cached cached))))
+                         (when (numberp cached) (list :cached cached))
+                         (when (stringp reason)
+                           (list :finish-reason reason))))
           (cl-incf (yeah-turn-input-tokens turn) (if (numberp input) input 0))
           (cl-incf (yeah-turn-output-tokens turn) (if (numberp output) output 0))
           (let ((usage (yeah-context-usage
