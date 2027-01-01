@@ -1,0 +1,31 @@
+{
+ "id": "i352",
+ "allocated_by": "wave-next",
+ "made_by": "yeah",
+ "title": "the session list lives on the cheap index, and the cheap index carries the fields the list renders",
+ "intent": "The sidebar has read `yeah-sessions-index-light' since i339, but the session list page still asked the full scan (`yeah-sessions-index'), and the light entry did not carry :model, :placement and :profile -- the fields its Model and Placement columns render -- so the page could not move to the cheap index without losing its columns. The wave carries those fields on the light entry read the cheap way: :model from the journal's first \"session-model\" record in the head window (the durable way a journal names the model of a session), :placement and :profile from the header record when the writer knew them there, each nil when the head does not name it; `yeah-ui-view' is still never called and one refresh still costs the constant few kilobytes of `yeah-sessions-light-window-bytes'. The session list page (open and refresh) now asks the light index like the sidebar does. The verifier of `the-sidebar-index-is-cheap' grows a fourth fixture session whose head carries a session-model record and a header with the placement and the profile, and watches the session list page with its own `cl-letf' counters: the page must ask the light index and never the full scan, and must render the model and the placement the light entry carried.",
+ "touches": [
+  "lib/yeah-sessions.el",
+  "lib/yeah-session-list.el",
+  "tests/unit/test-yeah-sessions.el",
+  "tests/checks/check-the-sidebar-index-is-cheap.el",
+  "waves/wave-i352.json"
+ ],
+ "checks": [
+  "./scripts/dev parens",
+  "./scripts/dev byte-compile-all",
+  "./scripts/dev ert tests/unit/test-yeah-journal.el tests/unit/test-yeah-sessions.el",
+  "./scripts/dev check tests/checks/check-the-sidebar-index-is-cheap.el"
+ ],
+ "claims_proposed": [
+  {
+   "id": "the-session-list-is-fed-by-the-light-index",
+   "verifier": "./scripts/dev check tests/checks/check-the-sidebar-index-is-cheap.el",
+   "control": "sed -i 's/yeah-sessions-index-light/yeah-sessions-index/' lib/yeah-session-list.el"
+  }
+ ],
+ "commitment": "The session list page is fed by `yeah-sessions-index-light' on open and on refresh, never by the full scan. A light entry carries :id, :mtime, :title, :cwd, :last-status/:status and now :model (from the first \"session-model\" record of the head window), :placement and :profile (from the header record), each nil when the head does not name it. The list renders the model and the placement the light entries carry; a journal that names none keeps its dashes and hides the columns it would hold empty. The full-scan `yeah-sessions-index' is untouched for the callers that need the records.",
+ "objection": "The first objection: reading the metadata could drag the whole journal back in. The answer: `yeah-sessions--light-metadata' walks only the complete lines of the already-read head window -- no second read, no `yeah-ui-view', the same `yeah-sessions-light-window-bytes' per session; the check still asserts the four fixtures list inside one second with one of them at 8000 records. The second objection: the model of a session that switched models mid-run could be reported stale. The answer: the cheap index is honest about what it read -- it names the first model the head window carries, and the full scan stays the reader of the whole journal for the callers that need the records; the docstrings say so. The third objection: the list could render a model the journal never named. The answer: the check asserts the 8000-record fixture, whose head names no model, carries :model nil, and a fixture without the session-model record keeps the metadata nil while the full scan is nil there too.",
+ "refuted_by": "2027-01-01, manual control: sed replaced `yeah-sessions-index-light' with `yeah-sessions-index' in lib/yeah-session-list.el; the check answered red with \"the session list asked the light index 0 times\" and \"the session list asked the full scan 1 times\", exit 1. The switch was restored and the check answered green again. A control that cannot fail is a comment; this one fails on both counters.",
+ "note": "Measurements (2027-01-01, this worktree): parens 106 files, 0 unbalanced; byte-compile-all clean; ert 65/65 (two new: the light entry carries the session-model record's model and the header's placement and profile, and keeps the metadata nil when the journal names none); the check answers green in 0.56 s with the fourth fixture. The allocator (./scripts/dev wave-next) answered i350, the number of this file."
+}

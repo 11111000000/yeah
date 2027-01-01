@@ -205,10 +205,31 @@ four states the list can show answers nil."
         (_ nil)))
      (t (cdr (assoc type yeah-sessions-light-state-by-type))))))
 
+(defun yeah-sessions--light-metadata (header head)
+  "Return the metadata the head window HEAD names, HEADER its first record.
+:model comes from the first \"session-model\" record of the window --
+the durable way a journal names the model of a session --
+:placement and :profile from the header record when the writer knew
+them there.  A field the window does not name stays nil, and the
+walk stops at the first model it reads."
+  (let ((model nil)
+        (lines (yeah-sessions--light-complete-lines head)))
+    (while (and lines (null model))
+      (let ((record (yeah-sessions--light-record (pop lines))))
+        (when (and (equal (plist-get record :type) "session-model")
+                   (plist-get record :model))
+          (setq model (plist-get record :model)))))
+    (list :model model
+          :placement (plist-get header :placement)
+          :profile (plist-get header :profile))))
+
 (defun yeah-sessions--light-entry (file)
   "Return the light index entry of the journal FILE, or nil.
 The entry carries :id, :mtime, :title, :cwd and the state under
-:last-status and its alias :status.  A file that cannot be read or
+:last-status and its alias :status, and the metadata the head
+window names -- :model from the journal's first \"session-model\"
+record, :placement and :profile from its header record -- each nil
+when the journal does not name it.  A file that cannot be read or
 whose head carries no readable record answers nil and is skipped."
   (let* ((attrs (file-attributes file))
          (head (and attrs (yeah-sessions--light-window
@@ -219,13 +240,17 @@ whose head carries no readable record answers nil and is skipped."
              (tail (yeah-sessions--light-window
                     file (max 0 (- size yeah-sessions-light-window-bytes))
                     size))
-             (state (yeah-sessions--light-state tail)))
+             (state (yeah-sessions--light-state tail))
+             (metadata (yeah-sessions--light-metadata header head)))
         (list :id (file-name-base file)
               :mtime (file-attribute-modification-time attrs)
               :title (yeah-sessions--light-title header head)
               :cwd (plist-get header :cwd)
               :last-status state
-              :status state)))))
+              :status state
+              :model (plist-get metadata :model)
+              :placement (plist-get metadata :placement)
+              :profile (plist-get metadata :profile))))))
 
 (defun yeah-sessions-index-light (root)
   "Return the cheap index of the sessions under ROOT, ordered by id.
@@ -236,8 +261,13 @@ constant few kilobytes per session whatever the journals weigh.
 The state of an entry is the one its last complete line names --
 running, awaiting-approval, completed or failed -- and nil when it
 names none; the title is the header's own when it has one, else the
-first words of the person in the head window.  A journal whose head
-carries no readable record is skipped.  The full-scan
+first words of the person in the head window.  An entry also
+carries :model, :placement and :profile, read the same cheap way:
+the model from the head window's first \"session-model\" record,
+the placement and the profile from the header record, each nil
+when the head does not name it -- the fields the session list
+renders, carried without ever reading the whole journal.  A journal
+whose head carries no readable record is skipped.  The full-scan
 `yeah-sessions-index' stays the reader of the whole journal for the
 callers that need the records."
   (let ((dir (expand-file-name "sessions" root))

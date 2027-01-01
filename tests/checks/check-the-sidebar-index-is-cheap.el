@@ -12,13 +12,18 @@
 ;; The verifier of the claim `the-sidebar-index-is-cheap': the sidebar
 ;; feeds its list from `yeah-sessions-index-light', which reads the
 ;; head and the tail of each journal -- never the whole file, never
-;; `yeah-ui-view'.  Three fixture sessions carry the weight: one of
-;; 8000 records that must stay cheap to list, one whose last line was
-;; torn by a mid-write death, one whose header names the title
-;; itself.  A file without a readable record is skipped whole.  The
-;; light index lists all three inside one second, and the render is
-;; watched with a `cl-letf' counter: `yeah-sidebar--render' must ask
-;; the light index, not the full scan.
+;; `yeah-ui-view' -- and so does the session list page, whose model
+;; and placement columns must ride the light entries.  Four fixture
+;; sessions carry the weight: one of 8000 records that must stay
+;; cheap to list, one whose last line was torn by a mid-write death,
+;; one whose header names the title itself, one whose head carries a
+;; session-model record and a header with the placement and the
+;; profile.  A file without a readable record is skipped whole.  The
+;; light index lists all four inside one second, and both renders are
+;; watched with `cl-letf' counters: `yeah-sidebar--render' and the
+;; session list must ask the light index, not the full scan, and the
+;; list must draw the model and the placement the light entry
+;; carried.
 ;;
 ;; Exit codes: 0 -- the list is cheap and is fed by the light index;
 ;; 1 -- it is not.
@@ -27,6 +32,7 @@
 
 (require 'cl-lib)
 (require 'json)
+(require 'yeah-session-list)
 (require 'yeah-sessions)
 (require 'yeah-sidebar)
 
@@ -58,6 +64,7 @@ inserted raw -- the torn tail of a mid-write death."
        (big (expand-file-name "session-big.jsonl" dir))
        (torn (expand-file-name "session-torn.jsonl" dir))
        (quiet (expand-file-name "session-quiet.jsonl" dir))
+       (modelled (expand-file-name "session-modelled.jsonl" dir))
        (lines
         (cl-loop for n from 1 to 7998
                  collect (list :type "reasoning" :id n
@@ -100,6 +107,18 @@ inserted raw -- the torn tail of a mid-write death."
                      :title "тихая сессия")
                (list :type "permission-request" :id 1
                      :action "edit" :resource "lib/yeah-sessions.el")))
+        ;; One session whose head carries the durable names of the
+        ;; columns the list renders: the model rides a session-model
+        ;; record, the placement and the profile ride the header.
+        (check-cheap--journal
+         modelled
+         (list (list :type "header" :schema_version 1 :id 0
+                     :session_id "session-modelled" :cwd root
+                     :placement "service" :profile "build")
+               (list :type "session-model" :schema_version 1 :id 1
+                     :model "модель-света")
+               (list :type "user-message" :id 2 :payload "кто я")
+               (list :type "assistant-message" :id 3 :payload "готово")))
         ;; A file without a readable record is not a session.
         (let ((coding-system-for-write 'utf-8-unix))
           (with-temp-file (expand-file-name "junk.jsonl" dir)
@@ -109,11 +128,12 @@ inserted raw -- the torn tail of a mid-write death."
                (elapsed (- (float-time) t0))
                (big-entry (check-cheap--entry entries "session-big"))
                (torn-entry (check-cheap--entry entries "session-torn"))
-               (quiet-entry (check-cheap--entry entries "session-quiet")))
-          (check-cheap--want (= (length entries) 3)
-                             (format "the light index did not list exactly the three sessions: %S"
+               (quiet-entry (check-cheap--entry entries "session-quiet"))
+               (modelled-entry (check-cheap--entry entries "session-modelled")))
+          (check-cheap--want (= (length entries) 4)
+                             (format "the light index did not list exactly the four sessions: %S"
                                      (mapcar (lambda (e) (plist-get e :id)) entries)))
-          (check-cheap--want (and big-entry torn-entry quiet-entry)
+          (check-cheap--want (and big-entry torn-entry quiet-entry modelled-entry)
                              "the light index lost a fixture session")
           (when big-entry
             (check-cheap--want (eq (plist-get big-entry :status) 'completed)
@@ -121,7 +141,26 @@ inserted raw -- the torn tail of a mid-write death."
             (check-cheap--want (equal (plist-get big-entry :title)
                                       "восемь тысяч тиков")
                                (format "the 8000-record session lost the title of its first question: %S"
+                                       big-entry))
+            (check-cheap--want (null (plist-get big-entry :model))
+                               (format "the 8000-record session named a model its head never carried: %S"
                                        big-entry)))
+          (when modelled-entry
+            (check-cheap--want (equal (plist-get modelled-entry :model)
+                                      "модель-света")
+                               (format "the session-model record's model was not read: %S"
+                                       modelled-entry))
+            (check-cheap--want (equal (plist-get modelled-entry :placement)
+                                      "service")
+                               (format "the header's placement was not read: %S"
+                                       modelled-entry))
+            (check-cheap--want (equal (plist-get modelled-entry :profile)
+                                      "build")
+                               (format "the header's profile was not read: %S"
+                                       modelled-entry))
+            (check-cheap--want (eq (plist-get modelled-entry :status) 'completed)
+                               (format "the modelled session is not completed: %S"
+                                       modelled-entry)))
           (when torn-entry
             (check-cheap--want (eq (plist-get torn-entry :status) 'failed)
                                (format "the torn session is not failed: %S" torn-entry))
@@ -137,7 +176,7 @@ inserted raw -- the torn tail of a mid-write death."
             (check-cheap--want (equal (plist-get quiet-entry :cwd) root)
                                (format "the header's cwd was not read: %S" quiet-entry)))
           (check-cheap--want (< elapsed 1.0)
-                             (format "the light index took %.3fs for three sessions" elapsed)))
+                             (format "the light index took %.3fs for four sessions" elapsed)))
         ;; The render must ask the light index: the counter rides a
         ;; `cl-letf' over the light index itself, so a render that
         ;; calls the full scan answers zero and the check fails.
@@ -163,7 +202,46 @@ inserted raw -- the torn tail of a mid-write death."
             (with-current-buffer buffer
               (goto-char (point-min))
               (check-cheap--want (search-forward "подменная сессия" nil t)
-                                 "the render did not draw what the light index fed it")))))
+                                 "the render did not draw what the light index fed it"))))
+        ;; The session list page must ask the light index too: its
+        ;; model and placement columns ride the light entries, and a
+        ;; list that called the full scan would lift the whole
+        ;; journals again.  The counters ride `cl-letf's over both
+        ;; indices, so a list that asks the full scan answers zero
+        ;; light calls and the check fails; the render must draw the
+        ;; model and the placement the light entry carried.
+        (let ((light-calls 0)
+              (heavy-calls 0)
+              (fake (list (list :id "session-fake"
+                                :title "подменная сессия"
+                                :status 'running
+                                :mtime (current-time)
+                                :model "свет-модель"
+                                :placement "свет-сервис"))))
+          (cl-letf (((symbol-function 'yeah-sessions-index-light)
+                     (lambda (_root)
+                       (cl-incf light-calls)
+                       fake))
+                    ((symbol-function 'yeah-sessions-index)
+                     (lambda (_root)
+                       (cl-incf heavy-calls)
+                       fake)))
+            (let ((buffer (yeah-session-list-open (expand-file-name root))))
+              (unwind-protect
+                  (progn
+                    (check-cheap--want (= light-calls 1)
+                                       (format "the session list asked the light index %d times" light-calls))
+                    (check-cheap--want (= heavy-calls 0)
+                                       (format "the session list asked the full scan %d times" heavy-calls))
+                    (with-current-buffer buffer
+                      (goto-char (point-min))
+                      (check-cheap--want (search-forward "свет-модель" nil t)
+                                         "the list did not render the model the light entry carried")
+                      (goto-char (point-min))
+                      (check-cheap--want (search-forward "свет-сервис" nil t)
+                                         "the list did not render the placement the light entry carried")))
+                (when (buffer-live-p buffer)
+                  (kill-buffer buffer)))))))
     (delete-directory root t)))
 (if check-cheap--failures
     (progn

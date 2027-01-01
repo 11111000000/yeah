@@ -159,7 +159,8 @@ kept."
   (interactive)
   (unless (derived-mode-p 'yeah-session-list-mode)
     (user-error (yeah-tr "Not in a Yeah session list")))
-  (yeah-session-list--populate (yeah-sessions-index yeah-session-list--root)))
+  (yeah-session-list--populate
+   (yeah-sessions-index-light yeah-session-list--root)))
 
 ;;;###autoload
 (defun yeah-session-list-open (root &optional on-open)
@@ -169,7 +170,7 @@ ON-OPEN is called with the id of a selected session."
   (unless (stringp root)
     (signal 'user-error (list "yeah-session-list-open: ROOT must be a string")))
   (let* ((buffer (get-buffer-create "*Yeah Sessions*"))
-         (sessions (yeah-sessions-index root)))
+         (sessions (yeah-sessions-index-light root)))
     (with-current-buffer buffer
       (yeah-session-list-mode)
       (setq yeah-session-list--root (file-truename (directory-file-name root))
