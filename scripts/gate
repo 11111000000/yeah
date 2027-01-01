@@ -124,7 +124,13 @@ fi
 # caller who wants the patience of the full gate names it.
 if [ "$changed" = 1 ]; then
   if [ "$limit_given" = 0 ]; then
-    limit=300
+    # The budget ladder of 2027-01-01 (wave i337) raised the default
+    # output budget of a run to 131072, and the live pilot of the
+    # changed gate ran longer than the 300 seconds the changed mode
+    # assumed -- the pilot was stopped and the map answered unknown on
+    # a run that was merely long.  The changed gate pays the same
+    # backlog wall the merge gate names (AGENTS.md: --limit 900).
+    limit=900
   fi
   if [ "$attempts_given" = 0 ]; then
     attempts=1
