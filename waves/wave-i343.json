@@ -14,5 +14,6 @@
   ],
   "claims": [],
   "commitment": "The budget is the owner's number, not an agent's: this wave only carries the order into the one source. The next mathc run answers the budget against 150 with the 19 bound claims of wave i341 counted.",
-  "note": "Owner order 2027-01-01: «бюджет подними до 150». Active claims on main at merge time: 100/100 (their waves i338-i340 brought main to the exact limit). wave i341 adds 19 -> 119 of 150. made_by: orchestrator on the owner's order."
+  "note": "Owner order 2027-01-01: «бюджет подними до 150». Active claims on main at merge time: 100/100 (their waves i338-i340 brought main to the exact limit). wave i341 adds 19 -> 119 of 150. made_by: orchestrator on the owner's order.",
+  "made_by": "codex"
 }

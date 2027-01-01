@@ -1,0 +1,18 @@
+{
+  "id": "i345",
+  "allocated_by": "wave-next",
+  "title": "the site numbers follow the i344 binding",
+  "intent": "Wave i344 added 19 claims; the site's tree-computed regions (claim count, fixed-point share, unit tests) went stale and the-site-numbers-are-current went red. This wave regenerates the numbers and repairs wave i343's record, which lacked its maker marker and broke the fixed-point measurement.",
+  "touches": [
+    "site/",
+    "waves/wave-i343.json",
+    "waves/wave-i345.json"
+  ],
+  "checks": [
+    "./scripts/dev site-numbers -- exit 0 (48 of 323 waves, 14.9%; 579 claims; 1230 unit tests; 2027-01-01)",
+    "./scripts/dev check tests/checks/check-the-site-numbers-are-current.sh -- exit 0"
+  ],
+  "claims": [],
+  "note": "The i343 made_by amendment is honest metadata, not a rewrite of intent: the budget wave was made outside the kernel by the orchestrator agent, now recorded as codex. Triggered by the mathc verdict after i344.",
+  "made_by": "codex"
+}
