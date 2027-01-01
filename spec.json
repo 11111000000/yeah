@@ -14387,6 +14387,32 @@
       "catches": null,
       "control_twin": null,
       "waiver": null
+    },
+    {
+      "id": "the-sidebar-index-is-cheap",
+      "text": "the session list is fed by the cheap index: one sidebar refresh reads the head and the tail of each journal through yeah-sessions-index-light and never the whole file and never yeah-ui-view, so the cost of the refresh does not grow with the journals",
+      "scope": [
+        "lib/yeah-sessions.el", "lib/yeah-sidebar.el",
+        "tests/checks/check-the-sidebar-index-is-cheap.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "high",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-sidebar-index-is-cheap.el"
+        }
+      ],
+      "falsifier": "the sidebar render reads whole journals or does not ask the light index: a journal of 8000 records makes the render slow, or the render calls the full scan and the counter of the canary answers zero",
+      "register": "fact",
+      "control": "sed -i 's/yeah-sessions-index-light/yeah-sessions-index/' lib/yeah-sidebar.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
     }
   ],
   "claim_budget": 100
