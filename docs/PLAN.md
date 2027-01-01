@@ -649,6 +649,11 @@ What is genuinely open today, each with its evidence:
     rides at the settle that crosses 65 percent of the budget, strictly
     before the refusal of the spent budget, so a dying run leaves its
     state on disk.
+    Landed (wave i338): at the spent budget the kernel refreshes that
+    checkpoint with the last words of the run and settles the handoff
+    itself from it -- the calls of the crossing batch are journaled as
+    not executed, and the demand road of the spent budget stands only
+    when the checkpoints are off.
 
 31. **The delivery ladder reads a form of arguments the wire never
     sends, and a remark counts as the answer.**  Read 2026-12-31 on the

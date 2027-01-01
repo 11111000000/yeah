@@ -99,7 +99,11 @@ Files: `lib/yeah-builtins.el`, `lib/yeah-events.el`, `lib/yeah-turn.el`.
 - Validate before the tool returns; never let a successful tool call be
   followed by an event validation error.
 - Add tests for oversized state, oversized next step, missing paths and a
-  handoff at the spent budget.
+  handoff at the spent budget.  Landed (wave i338): the handoff at the
+  spent budget is the kernel's own -- it refreshes the checkpoint file
+  with the last words of the run and settles from it; the fixtures are
+  `tests/unit/test-yeah-turn-kernel-handoff.el` and
+  `tests/checks/check-the-kernel-settles-the-handoff-at-the-spent-budget.el`.
 
 ### W2 — One writer per task
 
@@ -142,6 +146,11 @@ Files: `lib/yeah-turn.el`, `lib/yeah-control.el`.
   rode.  The budget profiles stay open.
 - Keep the delivery reserve outside the work budget.
 - The default was measured before it moved (wave i337): the budget ladder of 2027-01-01 replayed one task at 32768 / 65536 / 131072 (the journals p2-w5-32k / 64k / 128k) -- 32768 completed through three handoffs, 65536 ended at the chain limit without completing, 131072 completed in one turn -- and the default rides the measured winner. The budget profiles stay open.
+- Landed (wave i338): at the spent output budget the kernel refreshes the
+  checkpoint (65 percent of the full budget, wave i323) with the last
+  words of the run and settles the handoff from it, so a burst that
+  jumps the 65-percent window -- or a budget too small to grow one --
+  still hands off from a file the kernel owns.
 - Add tests for a research-heavy task and an implementation-heavy task.
 
 ### W5 — Tool contract preflight

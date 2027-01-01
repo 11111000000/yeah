@@ -988,3 +988,56 @@ list
   `re.S` is neither.  Find the lines by an exact anchor, rewrite the
   lines found, and never let the engine search for the anchor by
   backtracking through the file.
+
+### §11.40 — a fixture's small budget dies under the delivery reserve
+
+- **Date:** 2027-01-01 (wave i338, the first draft of the kernel-handoff
+  fixtures)
+- **Symptom:** a fixture bound the budget of the output tokens to 100
+  and the very first tool batch was refused with «the budget of the
+  output tokens was spent» before any call ran; the settle tail that
+  writes the checkpoints never executed, and the road under test was
+  never reached.
+- **Cause:** the delivery reserve keeps a floor of 4096 tokens
+  (`yeah-turn-output-delivery-reserve-floor`) whatever the share of the
+  budget names.  The work line is the budget minus the reserve: a
+  budget of 100 carries a work line of −3996, and `(>= output
+  work-line)` is true at output zero.  A small budget is spent before
+  the first call unless the fixture also binds
+  `yeah-turn-output-delivery-reserve-fraction` and
+  `yeah-turn-output-delivery-reserve-floor` to zero -- as the i323
+  fixtures do -- or scales the budget to the production geometry.
+- **Fix:** when a fixture names a small output budget, it names the
+  reserve with it: fraction 0 and floor 0 for the old road, or a
+  budget of the production scale (32768 and up) with the reserve left
+  at its defaults.  A budget that dies under its own reserve floor
+  tests nothing.
+- **Convention:** the reserve is a property of the budget, not of the
+  test; a fixture that moves one moves the other or names why not.
+
+### §11.41 — a kernel-authored batch is a call list, and its ticks walk the machine
+
+- **Date:** 2027-01-01 (wave i338, the kernel settlement at the spent
+  budget)
+- **Symptom:** the kernel built the handoff batch as
+  `(list 'tool-call (list :name "handoff" args nil) nil)` -- the shape
+  of a wire *answer* -- and the settlement signalled
+  «cannot read the name of a tool» at `nth 0`; with the shape fixed,
+  the settlement ticked `tool-end` straight from `post-decide` and the
+  state machine answered «no transition from post-decide on tool-end».
+  Neither defect executed once before the fixtures reached the road.
+- **Cause:** a batch is a list of calls, and a call is
+  `(TOOL ARGS CONT)`: `nth 0` is the tool spec, `nth 1` the arguments,
+  `nth 2` the continuation.  The `tool-call` symbol opens an *answer*,
+  not a call.  And the machine of the run owns the ticks: from
+  `post-decide` a handoff must go through `tool-call` first
+  (post-decide → awaiting-tool), then `tool-end` → `budget-ok` →
+  `handoff` (awaiting-tool → accumulating → post-decide → handed-off).
+- **Fix:** the kernel authors its batch with
+  `(list (list (list :name "handoff") args nil))`, ticks `tool-call`
+  before it journals the calls it does not run, and lets
+  `yeah-turn--settle-handoff` walk the rest -- the same road every
+  handoff takes.
+- **Convention:** kernel-authored wire shapes are tested by a fixture
+  that reaches them; a road that no fixture reaches is a comment that
+  compiles.

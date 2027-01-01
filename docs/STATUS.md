@@ -50,15 +50,31 @@ current tree and the archived ledger (`docs/archive/plan-2026-12-21.md`
 - Completion supervision: a run is supervised by default, a plan is not an
   answer, and a run that spends its budget without an effect ends as failed
   rather than as done.
-- The output tokens of a run are a budget of their own: 32768 by default
+- The output tokens of a run are a budget of their own: 131072 by default
   (`yeah-turn-default-max-output`), counted from the tokens the provider
   reported for the settled requests of the run.  When the budget is spent
-  the run asks the model for its report instead of another call, and a
-  model that keeps calling ends as a failed run that names the budget.
-  Measured 2026-12-10:
+  the kernel settles the handoff itself from the checkpoint file it
+  refreshed with the last words of the run (wave i338): the calls of the
+  crossing batch are journaled as not executed, the run ends
+  `handed-off`, and the controller continues from the checkpoint.  The
+  demand road of the spent budget -- the run asks the model for its
+  report instead of another call, and a model that keeps calling ends as
+  a failed run that names the budget -- stands when the checkpoints are
+  off (`yeah-turn-output-checkpoint-at` at 0 or 100).  The default rode
+  the measured ladder of 2027-01-01 (wave i337): one task at 32768 /
+  65536 / 131072 -- 32768 completed through three handoffs (20.8
+  minutes, 94,479 output tokens), 65536 ended at the chain limit, 131072
+  completed in one turn (16.4 minutes, 56,614 tokens) -- the winner rode
+  the default, one replay per leg is the recorded caveat.  Measured
+  2027-01-01:
+  `./scripts/dev check tests/checks/check-the-kernel-settles-the-handoff-at-the-spent-budget.el`
+  (green in 0.6 s; the control that answers the kernel predicate nil
+  turns it red: the demand road completes the run and no handoff is on
+  the record) and
   `./scripts/dev check tests/checks/check-a-run-that-spends-its-output-budget-asks-for-its-report.el`
-  (green in 0.4 s; the control that removes the guard turns it red: the
-  run does not end and the model calls the tool forty times).
+  (green in 0.4 s with the checkpoints off; the control that removes the
+  guard turns it red: the run does not end and the model calls the tool
+  forty times).
 - The silence that follows a spent-output refusal asks for the wrap-up
   (2026-12-14, wave i118): the refusal names the spend and the budget,
   the kernel remembers that the warning was spent, and a later empty

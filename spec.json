@@ -14413,6 +14413,32 @@
       "catches": null,
       "control_twin": null,
       "waiver": null
+    },
+    {
+      "id": "the-kernel-settles-the-handoff-at-the-spent-budget",
+      "text": "at the spent output budget the kernel refreshes the checkpoint of the output budget with the last words of the run and settles the handoff itself; the calls of the crossing batch are journaled as not executed, the run ends handed-off, and the demand road stands only when the checkpoints of the output budget are off",
+      "scope": [
+        "lib/yeah-turn.el",
+        "tests/checks/check-the-kernel-settles-the-handoff-at-the-spent-budget.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-kernel-settles-the-handoff-at-the-spent-budget.el"
+        }
+      ],
+      "falsifier": "the run asks the model for a handoff at the spent budget, or the kernel settles a handoff beside a demand nudge, or the crossing batch's calls execute",
+      "register": "fact",
+      "control": "sed -i 's|(yeah-turn--kernel-handoff-p turn new)|nil|' lib/yeah-turn.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
     }
   ],
   "claim_budget": 100
