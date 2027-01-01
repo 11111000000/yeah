@@ -570,5 +570,209 @@ failure: the retry is spent, and the file keeps the text it has now."
                                (yeah-edit-test--file-contents path))))))
         (yeah-edit-test--cleanup path)))))
 
+(ert-deftest yeah-edit-batch-applies-all-pairs-in-order ()
+  "The pairs of a batch apply in order against one read, and the success
+carries a diff of the whole change in the text the model reads."
+  (yeah-edit-test--with-tools
+    (let ((path (make-temp-file "yeah-edit-batch-" nil ".txt")))
+      (unwind-protect
+          (progn
+            (with-temp-file path (insert "one two three"))
+            (let* ((version (yeah-version-file path))
+                   (result (yeah-tools-call
+                            "edit"
+                            (list path nil nil nil nil nil nil
+                                  (list (list "two" "TWO")
+                                        (list "TWO" "deux")
+                                        (list "deux" "2")))))
+                   (metadata (plist-get result :metadata)))
+              (should (yeah-result-success-p result))
+              (should (= 3 (plist-get metadata :changed)))
+              ;; Pair 2 matches what pair 1 left and pair 3 what pair 2
+              ;; left: the pairs ran in order, not against the text the
+              ;; read saw.
+              (should (equal "one 2 three"
+                             (yeah-edit-test--file-contents path)))
+              ;; The success carries :version and :tick as today: the
+              ;; version of the file now, after the save.
+              (should (stringp (plist-get metadata :version)))
+              (should-not (equal version (plist-get metadata :version)))
+              (should (integerp (plist-get metadata :tick)))
+              (should (eq t (plist-get metadata :saved)))
+              (should (string-match-p "@@ -1" (plist-get result :content)))
+              (should (string-match-p "^-one two three"
+                                      (plist-get result :content)))
+              (should (string-match-p "^+one 2 three"
+                                      (plist-get result :content)))
+              ;; The diff is the batch's: a singular edit carries none.
+              (let ((single (yeah-tools-call "edit" (list path "2" "deux"))))
+                (should (yeah-result-success-p single))
+                (should-not (string-match-p "@@ -"
+                                            (plist-get single :content))))))
+        (yeah-edit-test--cleanup path)))))
+
+(ert-deftest yeah-edit-a-failing-batch-pair-refuses-the-whole-batch ()
+  "A pair that does not match refuses the whole batch: nothing is applied,
+the refusal names the failing pair and carries the version and tick of
+the file now."
+  (yeah-edit-test--with-tools
+    (let ((path (make-temp-file "yeah-edit-batch-miss-" nil ".txt")))
+      (unwind-protect
+          (progn
+            (with-temp-file path (insert "one two three"))
+            (let ((result (yeah-tools-call
+                           "edit"
+                           (list path nil nil nil nil nil nil
+                                 (list (list "two" "TWO")
+                                       (list "absent" "ghost"))))))
+              (should-not (yeah-result-success-p result))
+              (should (string-match-p "batch pair 2 of 2"
+                                      (plist-get result :error)))
+              (should (string-match-p "the whole batch was refused"
+                                      (plist-get result :error)))
+              (let ((metadata (plist-get result :metadata)))
+                (should (= 2 (plist-get metadata :pair)))
+                (should (= 2 (plist-get metadata :pairs)))
+                (should (integerp (plist-get metadata :tick)))
+                (should (equal (yeah-version-file path)
+                               (plist-get metadata :version))))
+              ;; The first pair did not land either: the batch refused
+              ;; whole.
+              (should (equal "one two three"
+                             (yeah-edit-test--file-contents path)))))
+        (yeah-edit-test--cleanup path)))))
+
+(ert-deftest yeah-edit-a-stale-batch-retry-applies-the-whole-batch ()
+  "A stale version refusal of a batch carries the version and tick of the
+file now, a retry that re-presents that version applies the whole batch
+against the file as it is now, and a second stale failure is refused."
+  (yeah-edit-test--with-tools
+    (let ((path (make-temp-file "yeah-edit-batch-retry-" nil ".txt")))
+      (unwind-protect
+          (progn
+            (with-temp-file path (insert "alpha beta"))
+            (let ((stale (yeah-version-file path)))
+              (with-temp-file path (insert "gamma delta"))
+              (let ((refused (yeah-tools-call
+                              "edit"
+                              (list path nil nil nil nil stale nil
+                                    (list (list "gamma" "gamma2")
+                                          (list "delta" "delta2"))))))
+                (should-not (yeah-result-success-p refused))
+                (should (string-match-p "stale version"
+                                        (plist-get refused :error)))
+                (let ((metadata (plist-get refused :metadata)))
+                  (should (equal (yeah-version-file path)
+                                 (plist-get metadata :version)))
+                  (should (integerp (plist-get metadata :tick))))
+                (let ((retried (yeah-tools-call
+                                "edit"
+                                (list path nil nil nil nil nil
+                                      (plist-get (plist-get refused :metadata)
+                                                 :version)
+                                      (list (list "gamma" "gamma2")
+                                            (list "delta" "delta2"))))))
+                  (should (yeah-result-success-p retried))
+                  (should (eq t (plist-get (plist-get retried :metadata)
+                                           :retry)))
+                  (should (equal "gamma2 delta2"
+                                 (yeah-edit-test--file-contents path))))
+                (let ((spent (yeah-tools-call
+                              "edit"
+                              (list path nil nil nil nil nil "wrong-token"
+                                    (list (list "gamma2" "gamma3"))))))
+                  (should-not (yeah-result-success-p spent))
+                  (should (string-match-p "the retry is spent"
+                                          (plist-get spent :error)))
+                  (should (equal "gamma2 delta2"
+                                 (yeah-edit-test--file-contents path)))))))
+        (yeah-edit-test--cleanup path)))))
+
+(ert-deftest yeah-edit-an-empty-edits-array-is-refused-by-name ()
+  "An empty edits array is an input error that names the emptiness, and
+the file keeps its text."
+  (yeah-edit-test--with-tools
+    (let ((path (make-temp-file "yeah-edit-batch-empty-" nil ".txt")))
+      (unwind-protect
+          (progn
+            (with-temp-file path (insert "one two"))
+            (let ((refused (yeah-edit--edit path nil nil nil nil nil nil [])))
+              (should-not (yeah-result-success-p refused))
+              (should (string-match-p
+                       "nonempty array of \\[old_str, new_str\\] pairs"
+                       (plist-get refused :error))))
+            (should (equal "one two" (yeah-edit-test--file-contents path))))
+        (yeah-edit-test--cleanup path)))))
+
+(ert-deftest yeah-edit-the-batch-and-singular-forms-are-exclusive ()
+  "A call that names edits and old_str is refused by name."
+  (yeah-edit-test--with-tools
+    (let ((path (make-temp-file "yeah-edit-batch-both-" nil ".txt")))
+      (unwind-protect
+          (progn
+            (with-temp-file path (insert "one two"))
+            (let ((refused (yeah-tools-call
+                            "edit"
+                            (list path "two" "deux" nil nil nil nil
+                                  (list (list "one" "1"))))))
+              (should-not (yeah-result-success-p refused))
+              (should (string-match-p "not both"
+                                      (plist-get refused :error))))
+            (should (equal "one two" (yeah-edit-test--file-contents path))))
+        (yeah-edit-test--cleanup path)))))
+
+(ert-deftest yeah-edit-a-batch-that-unbalances-elisp-refuses-whole ()
+  "A batch whose pairs would leave an Elisp file unbalanced is refused
+with the place of the defect, and nothing reaches the disk."
+  (yeah-edit-test--with-tools
+    (let ((path (make-temp-file "yeah-edit-batch-elisp-" nil ".el")))
+      (unwind-protect
+          (progn
+            (with-temp-file path (insert "(progn (message \"hi\"))\n"))
+            (let ((refused (yeah-tools-call
+                            "edit"
+                            (list path nil nil nil nil nil nil
+                                  (list (list "(message \"hi\")"
+                                              "(message \"hi\""))))))
+              (should-not (yeah-result-success-p refused))
+              (should (string-match-p "does not read as balanced Elisp"
+                                      (plist-get refused :error)))
+              (should (integerp (plist-get (plist-get refused :metadata)
+                                           :line)))
+              (should (equal "(progn (message \"hi\"))\n"
+                             (yeah-edit-test--file-contents path)))))
+        (yeah-edit-test--cleanup path)))))
+
+(ert-deftest yeah-edit-batch-pairs-honor-the-singular-match-rule ()
+  "Each pair keeps the singular rule: a pair that matches twice without
+replace_all refuses by its index, and replace_all permits every
+occurrence of that pair alone."
+  (yeah-edit-test--with-tools
+    (let ((path (make-temp-file "yeah-edit-batch-multi-" nil ".txt")))
+      (unwind-protect
+          (progn
+            (with-temp-file path (insert "aa bb aa"))
+            (let ((refused (yeah-tools-call
+                            "edit"
+                            (list path nil nil nil nil nil nil
+                                  (list (list "aa" "cc"))))))
+              (should-not (yeah-result-success-p refused))
+              (should (string-match-p "batch pair 1 of 1"
+                                      (plist-get refused :error)))
+              (should (string-match-p "exactly once"
+                                      (plist-get refused :error)))
+              (should (equal "aa bb aa"
+                             (yeah-edit-test--file-contents path))))
+            (let ((result (yeah-tools-call
+                           "edit"
+                           (list path nil nil nil t nil nil
+                                 (list (list "aa" "cc"))))))
+              (should (yeah-result-success-p result))
+              (should (= 2 (plist-get (plist-get result :metadata)
+                                      :changed)))
+              (should (equal "cc bb cc"
+                             (yeah-edit-test--file-contents path)))))
+        (yeah-edit-test--cleanup path)))))
+
 (provide 'test-yeah-edit)
 ;;; test-yeah-edit.el ends here
