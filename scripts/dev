@@ -330,6 +330,8 @@ Subcommands:
                           journal answers blocked (2), never pass
   diagrams              — render every diagram of site/diagrams in both themes
   state-diagram         — write site/diagrams/state-machine.puml out of the code
+  site-numbers          — recompute the numbers of the site out of the tree
+                          (the marked regions of the pages)
   map                   — the standing specification: claims, states, uncovered
   run                   — execute the checks, bind the evidence, write the trail
   worktree-seed [--force]
@@ -889,6 +891,19 @@ EOF
     fi
     generate_state_diagram
     exit 0
+    ;;
+
+  site-numbers)
+    # The numbers of the site, recomputed out of the tree.  The script
+    # owns the marked regions of the pages; the build of the site runs
+    # the same script before the upload, so the author's commit and the
+    # deploy speak with one voice.
+    if [ $# -gt 0 ]; then
+      echo "scripts/dev site-numbers: takes no arguments" >&2
+      exit 2
+    fi
+    sh "$script_dir/site-numbers"
+    exit $?
     ;;
 
   map)

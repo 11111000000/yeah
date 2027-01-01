@@ -14439,6 +14439,32 @@
       "catches": null,
       "control_twin": null,
       "waiver": null
+    },
+    {
+      "id": "the-site-numbers-are-current",
+      "text": "The numbers of the site are the numbers of the tree: the fixed-point share, the count of the claims and the count of the unit tests are rewritten out of the checkout into the marked regions of the pages by scripts/site-numbers — the author runs it through scripts/dev site-numbers, and the build of the site runs the same script before the upload, so every deploy computes the numbers out of the tree it deploys.",
+      "scope": [
+        "site/", "scripts/site-numbers", "scripts/fixed-point-share",
+        "spec.json", "tests/unit"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-site-numbers-are-current.sh"
+        }
+      ],
+      "falsifier": "a number of the site disagrees with the tree (the fixed-point share disagrees with sh scripts/fixed-point-share, the count of the claims disagrees with jq over spec.json, the count of the unit tests disagrees with grep -c over tests/unit), or a region of the pages is missing or unclosed and the script answers pass anyway, or the build of the site does not run the script when the waves, spec.json or tests/unit move",
+      "register": "fact",
+      "control": "sed -i 's|<!-- numbers:hero-self-made:begin -->||' site/index.html",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
     }
   ],
   "claim_budget": 100
