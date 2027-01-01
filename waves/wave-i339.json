@@ -1,0 +1,28 @@
+{
+  "id": "i339",
+  "allocated_by": "wave-next",
+  "title": "the cheap index of the sessions list",
+  "intent": "The sidebar opened slowly because `yeah-sessions-index' read every journal whole and pushed every record through `yeah-ui-view' on each refresh; the session list needs only the id, the title, the state and the mtime of each session. The wave adds `yeah-sessions-index-light' (`lib/yeah-sessions.el'): for each *.jsonl under sessions/ the mtime comes from `file-attributes', the head 4096 bytes give the session header (the first complete line that parses; a torn or unparseable line is skipped, a head without a readable record skips the file whole), the tail 4096 bytes give the state -- the last complete line names running, awaiting-approval, completed or failed through `yeah-sessions-light-state-by-type' and a boundary line's own :state, anything else names nil. `yeah-sidebar--render' now calls the light index; the full-scan index stays for the callers that need the records. The title is the header's own when it has one, else the first words of the person inside the head window -- the payload of a user message or the prompt of a queued input, the road the older journals carry the same words in (`yeah-ui--short-title' both ways).",
+  "touches": [
+    "lib/yeah-sessions.el",
+    "lib/yeah-sidebar.el",
+    "tests/checks/check-the-sidebar-index-is-cheap.el",
+    "spec.json",
+    "waves/wave-i339.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-sidebar-index-is-cheap.el -- exit 0: the three fixture sessions (one of 8000 records, one with a torn last line, one with the title in its header) are listed, the junk file without a readable record is skipped, the listing took far under 1s, and the cl-letf counter saw `yeah-sidebar--render' ask the light index exactly once",
+    "the negative control on a copy: sed 's/yeah-sessions-index-light/yeah-sessions-index/' lib/yeah-sidebar.el -- the canary answers exit 1 with \"the render asked the light index 0 times\" and counts the junk entry the full scan still lists",
+    "./scripts/dev byte-compile-all -- exit 0, no warnings",
+    "./scripts/dev check tests/checks/check-the-sidebar-lists-the-sessions-of-the-project.el -- exit 0 on the changed render",
+    "checkdoc over lib/ -- no new diagnostic from the touched files (34 diagnostics remain in files this wave does not touch, as at HEAD)",
+    "the light index over the live journals of this repository -- 9 entries in 0.009s; the full index on the same tree took 0.652s"
+  ],
+  "claims": [
+    "the-sidebar-index-is-cheap"
+  ],
+  "commitment": "spec.json is protected and owner-reviewed: the add of `the-sidebar-index-is-cheap' rides the owner's decision of 2027-01-01, stage 3 of the windows plan. The cheap index holds only what the sidebar reads: the state is the four words the last complete line names, and the title lives inside the head window. `yeah-ui-view' and the full `yeah-sessions-index' are untouched, as are their other callers.",
+  "objection": "The strongest objection: the light state is a coarser projection than `yeah-ui-view' -- a journal whose last line is bookkeeping (usage-summary after a settled turn, session-orphaned after a sweep) names none of the four words and reads as nil, so the sidebar shows \"unknown\" where the full scan showed completed or unfinished; and a first ask longer than the 4096-byte head window leaves its title unread. The answer: the four words over the last complete line are the rule this wave was given, the trade is recorded here, and the full index stays for any caller that wants the fine projection -- the sidebar's first column still names running and awaiting-approval, the words the person acts on.",
+  "note": "The first draft's title fallback read only user-message payloads; the live journals of this repository showed eight of nine sessions losing their titles -- their first question rides an input-queued record and its user message starts past byte 4096 -- so the fallback reads the queued prompt too, inside the same head window. The full scan lists a file that yields no readable records; the light index skips it, as the sidebar must. The docstring width gate (byte-compile) passed the first draft; checkdoc took one rewrap of a HEADER argument.",
+  "made_by": "yeah"
+}

@@ -14,8 +14,9 @@
 ;; marks the session the journal is reading, and opens a session on
 ;; RET.  It refreshes on demand -- `g', the toggle, or the note an
 ;; open journal leaves -- and never by a poll: no timer is started
-;; here and no journal is watched.  The list itself is the full-scan
-;; index of `yeah-sessions', paid once per refresh, not per second.
+;; here and no journal is watched.  The list itself is the light
+;; index of `yeah-sessions' -- the head and the tail of each journal,
+;; never the whole file -- paid once per refresh, not per second.
 
 ;;; Code:
 
@@ -122,7 +123,7 @@ CURRENT-P marks the session the journal is reading."
 Return the number of sessions listed."
   (let* ((root (buffer-local-value 'yeah-sidebar--root buffer))
          (current (buffer-local-value 'yeah-sidebar--current buffer))
-         (sessions (sort (yeah-sessions-index root)
+         (sessions (sort (yeah-sessions-index-light root)
                          (lambda (a b)
                            (not (time-less-p
                                  (plist-get a :mtime)
