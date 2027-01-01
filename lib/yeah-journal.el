@@ -57,6 +57,16 @@ bookkeeping only in the journal view.  The journal view always shows it."
                  (const :tag "Hide in chat" hide))
   :group 'yeah-journal)
 
+(defcustom yeah-journal-activity-fold 'collapsed
+  "How a contiguous group of tool calls shows in the chat view.
+`collapsed' draws the group as one heading with the count of its
+calls; `TAB' opens the calls, and a second `TAB' opens one call's
+arguments and result.  `expanded' keeps the calls in their rows.
+The journal view is the audit and never folds a group."
+  :type '(choice (const :tag "Collapsed to one heading" collapsed)
+                 (const :tag "Expanded rows" expanded))
+  :group 'yeah-journal)
+
 (defcustom yeah-journal-fontify t
   "Fontify the Markdown of assistant answers in the chat view.
 The journal view stays raw: it is the audit of what was recorded."
@@ -126,6 +136,11 @@ request of 2026-12-31).")
   "The view of this journal buffer: `chat' or `journal'.
 Nil means `yeah-journal-default-view' applies.")
 
+(defvar yeah-journal--fold-group-p nil
+  "Non-nil while the renderer may tag an activity heading for folding.
+`yeah-journal--apply-view' binds it in the chat view alone: the
+journal view keeps its audit unfolded, whatever the default says.")
+
 (cl-defstruct (yeah-journal (:constructor yeah-journal--make))
   "One rendered journal.
 
@@ -135,7 +150,9 @@ markers.  PENDING is the newest view waiting to be applied.  TIMER coalesces
 updates.  SOURCES maps a block id to the (INDEX . BLOCK) that was last
 rendered for it, so a block whose source and place are unchanged is not
 rendered again: the expensive prose typography runs only for what moved.
-UI-CACHE is the incremental projection cache of `yeah-ui-view-cached'."
+UI-CACHE is the incremental projection cache of `yeah-ui-view-cached'.
+FOLDS maps a block id to the fold a person asked for: `collapsed' or
+`expanded'.  An absent entry means the renderer's default."
   (buffer nil)
   (driver nil)
   (view nil)
@@ -143,7 +160,8 @@ UI-CACHE is the incremental projection cache of `yeah-ui-view-cached'."
   (pending nil)
   (timer nil)
   (sources (make-hash-table :test 'equal))
-  (ui-cache (make-hash-table :test 'eq)))
+  (ui-cache (make-hash-table :test 'eq))
+  (folds (make-hash-table :test 'equal)))
 
 (defvar-local yeah-journal--current nil
   "The `yeah-journal' shown in the current buffer.")
@@ -403,8 +421,27 @@ what the truth is."
 
 (defun yeah-journal--render-activity (activity)
   "Return the rendered text of ACTIVITY and its children."
-  (let ((children (plist-get activity :children))
-        (text ""))
+  (let* ((children (plist-get activity :children))
+         (calls (cl-count-if (lambda (child)
+                               (eq (plist-get child :kind) :tool))
+                             children))
+         (failed (cl-count-if
+                  (lambda (child)
+                    (and (eq (plist-get child :kind) :tool)
+                         (memq (plist-get child :state) '(failed refused))))
+                  children))
+         (owed (cl-count-if
+                (lambda (child)
+                  (and (eq (plist-get child :kind) :approval)
+                       (memq (plist-get child :state)
+                             '(pending deferred awaiting-approval))))
+                children))
+         (state (plist-get activity :state))
+         (foldable (and yeah-journal--fold-group-p
+                        (eq yeah-journal-activity-fold 'collapsed)
+                        (> calls 0)
+                        (= owed 0)))
+         (text ""))
     (dolist (child children)
       (setq text
             (concat text
@@ -413,8 +450,25 @@ what the truth is."
                       (yeah-journal--render-tool child 2))
                     "\n")))
     (concat
-     (yeah-journal--heading-line
-      1 'yeah-faces-metadata 'activity "Activity" nil t)
+     (let ((heading
+            (yeah-journal--heading-line
+             1 'yeah-faces-metadata 'activity "Activity" nil t)))
+       (when foldable
+         (put-text-property 0 1 'yeah-journal-fold-group t heading))
+       heading)
+     (when (> calls 0)
+       (concat " "
+               (yeah-faces-metadata
+                (format "%d call%s" calls (if (= calls 1) "" "s")))))
+     (when (> failed 0)
+       (concat " "
+               (yeah-faces-status
+                'failed (format "%d failed" failed)
+                yeah-presentation-chips)))
+     (when (eq state 'running)
+       (concat " "
+               (yeah-faces-status
+                'running "running" yeah-presentation-chips)))
      (if (equal text "") "" (concat "\n" text)))))
 
 (defun yeah-journal--event-kind (event-type)
@@ -843,14 +897,31 @@ it was reading (wave i290)."
 (defun yeah-journal--fold-machinery (start end)
   "Fold the machinery entries between START and END.
 The `**' tool and approval lines fold their bodies; the activity
-heading itself stays visible, and a message body is never touched."
+heading folds its calls as a group when the renderer tagged it, and a
+message body is never touched."
   (save-excursion
     (let ((inhibit-read-only t))
+      (goto-char start)
+      (when (get-text-property (point) 'yeah-journal-fold-group)
+        (outline-hide-subtree)
+        (goto-char end))
       (goto-char start)
       (while (re-search-forward "^\\*\\* " end t)
         (outline-hide-entry)
         ;; step past the heading so the search cannot rematch it
         (goto-char (line-end-position))))))
+
+(defun yeah-journal--fold-restore (journal id start)
+  "Apply the fold a person asked for to block ID at START.
+JOURNAL keeps the choice across the replacement a live run makes;
+an absent choice leaves the renderer's default in place."
+  (when-let* ((state (gethash id (yeah-journal-folds journal))))
+    (save-excursion
+      (let ((inhibit-read-only t))
+        (goto-char start)
+        (if (eq state 'expanded)
+            (outline-show-subtree)
+          (outline-hide-subtree))))))
 
 (defconst yeah-journal--url-regexp
   "\\(https?://[^[:space:]<>\"[:cntrl:]]+\\)"
@@ -931,6 +1002,7 @@ BUTTONIZE makes the web addresses of the new text buttons."
                 (yeah-journal--buttonize-links start (point)))
               (when fold
                 (yeah-journal--fold-machinery start (point)))
+              (yeah-journal--fold-restore journal id start)
               ;; The entry carries the text the buffer holds now: the
               ;; copy road reads the entry, and a stale text answered
               ;; for a row that was not on the screen (the fold of
@@ -976,6 +1048,7 @@ BUTTONIZE makes the web addresses of the new text buttons."
             (yeah-journal--buttonize-links start (point)))
           (when fold
             (yeah-journal--fold-machinery start (point)))
+          (yeah-journal--fold-restore journal id start)
           (let ((start-marker (copy-marker start))
                 (end-marker (copy-marker (point))))
             (puthash id (list text start-marker end-marker)
@@ -1018,7 +1091,11 @@ report of 2026-12-22 04:41)."
                              (text (let ((yeah-journal--prose-p
                                           (and view-chat
                                                (memq kind '(:user :assistant)))))
-                                     (yeah-journal--render-block block index)))
+                                     (let ((yeah-journal--fold-group-p
+                                            (and view-chat
+                                                 (eq kind :activity))))
+                                       (yeah-journal--render-block
+                                        block index))))
                              (fontify (and yeah-journal-fontify
                                            view-chat
                                            (eq kind :assistant)))
@@ -1258,6 +1335,7 @@ trouble."
         (erase-buffer)
         (setf (yeah-journal-blocks journal) (make-hash-table :test 'equal))
         (setf (yeah-journal-sources journal) (make-hash-table :test 'equal))
+        (setf (yeah-journal-folds journal) (make-hash-table :test 'equal))
         (insert "# Yeah session\n\n")
         (setf (yeah-journal-view journal) view)
         (setq header-line-format
@@ -1466,6 +1544,43 @@ BUFFER-NAME names the transcript buffer.  Return the journal."
     (and (outline-next-heading)
          (get-char-property (point) 'invisible))))
 
+(defun yeah-journal--outline-level ()
+  "Return the depth of the star heading at point.
+The journal owns this small answer: an Emacs whose global
+`outline-level' guesses Lisp comments gives `* Activity' and
+`** read' the wrong heights, and the fold then treats the group as
+one call."
+  (cond ((and (bolp) (looking-at "\\*+ "))
+         (1- (- (match-end 0) (match-beginning 0))))
+        (t most-positive-fixnum)))
+
+(defun yeah-journal--block-id-at-point ()
+  "Return the stable id of the rendered block around point, or nil.
+The road is the one `yeah-journal--block-entry-at-point' takes, but it
+answers the id the fold bookkeeping needs, not the entry itself."
+  (let ((found nil)
+        (latest nil))
+    (when yeah-journal--current
+      (maphash (lambda (id entry)
+                 (let ((start (marker-position (nth 1 entry)))
+                       (end (marker-position (nth 2 entry))))
+                   (when (and start end
+                              (<= start (point)) (<= (point) end)
+                              (or (null latest) (< latest start)))
+                     (setq latest start
+                           found id))))
+               (yeah-journal-blocks yeah-journal--current)))
+    found))
+
+(defun yeah-journal--remember-fold (id hidden)
+  "Keep the fold a person asked for: HIDDEN means `collapsed'.
+ID names the rendered block; a live replacement of that block asks
+the journal for this answer before it paints its default."
+  (when-let* ((journal yeah-journal--current)
+              (id id))
+    (puthash id (if hidden 'collapsed 'expanded)
+             (yeah-journal-folds journal))))
+
 (defun yeah-journal-toggle-fold ()
   "Toggle the fold of the journal block at point.
 The machinery of the run (tool and approval lines, the activity) folds
@@ -1473,21 +1588,28 @@ its details and its children; a message heading keeps the outline
 children toggle."
   (interactive)
   (when (save-excursion (beginning-of-line) (outline-on-heading-p t))
-    (save-excursion
-      (beginning-of-line)
-      (cond
-       ((>= (funcall outline-level) 2)
-        (if (yeah-journal--entry-hidden-p)
-            (outline-show-entry)
-          (let ((inhibit-read-only t))
-            (outline-hide-entry))))
-       ((get-text-property (point) 'yeah-journal-machine)
-        (if (yeah-journal--subtree-hidden-p)
-            (outline-show-subtree)
-          (let ((inhibit-read-only t))
-            (outline-hide-subtree))))
-       (t
-        (outline-toggle-children))))))
+    (let ((id (save-excursion
+                (beginning-of-line)
+                (yeah-journal--block-id-at-point)))
+          hidden)
+      (save-excursion
+        (beginning-of-line)
+        (cond
+         ((>= (funcall outline-level) 2)
+          (if (yeah-journal--entry-hidden-p)
+              (outline-show-entry)
+            (let ((inhibit-read-only t))
+              (outline-hide-entry)))
+          (setq hidden (yeah-journal--entry-hidden-p)))
+         ((get-text-property (point) 'yeah-journal-machine)
+          (if (yeah-journal--subtree-hidden-p)
+              (outline-show-subtree)
+            (let ((inhibit-read-only t))
+              (outline-hide-subtree)))
+          (setq hidden (yeah-journal--subtree-hidden-p)))
+         (t
+          (outline-toggle-children))))
+      (yeah-journal--remember-fold id hidden))))
 
 (defun yeah-journal-refresh ()
   "Render the current journal again from its view."
@@ -1701,6 +1823,7 @@ narrow window read the text edge to edge."
   ;; state as the pin wrote it.
   (setq-local scroll-conservatively 101)
   (setq-local outline-regexp "^\\*+ ")
+  (setq-local outline-level #'yeah-journal--outline-level)
   (outline-minor-mode 1)
   (visual-line-mode 1)
   ;; The lines breathe where the display has pixels to spare.

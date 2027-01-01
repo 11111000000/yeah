@@ -920,6 +920,132 @@ the chat view, unlike an auto grant."
             (should-not (get-char-property body 'invisible))))
       (yeah-journal-close journal))))
 
+(defun yeah-journal-test--calls-view (&optional payload)
+  "Return a VIEW with one contiguous group of two settled calls."
+  (yeah-ui-view
+   (list (list :type "tool-request" :id 1 :tool "read"
+               :args '(:path "/tmp/one") :tool_call_id "call-1")
+         (list :type "tool-end" :id 2 :tool "read" :ok t
+               :payload (or payload "one") :tool_call_id "call-1")
+         (list :type "tool-request" :id 3 :tool "edit"
+               :args '(:path "/tmp/two") :tool_call_id "call-2")
+         (list :type "tool-end" :id 4 :tool "edit" :ok t
+               :payload "two" :tool_call_id "call-2"))))
+
+(ert-deftest yeah-journal-activity-group-collapses-by-default ()
+  "A settled contiguous group of calls reads as one heading in chat."
+  (let ((journal (yeah-journal-open (yeah-journal-test--driver)
+                                    (yeah-journal-test--calls-view)
+                                    "*Yeah activity fold*")))
+    (unwind-protect
+        (with-current-buffer (yeah-journal-buffer journal)
+          (should (eq yeah-journal-activity-fold 'collapsed))
+          (should (string-match-p "\\* Activity" (buffer-string)))
+          (should (string-match-p "2 calls" (buffer-string)))
+          ;; The row of the call and its body sit behind the group fold.
+          (goto-char (point-min))
+          (search-forward "** read")
+          (beginning-of-line)
+          (should (get-char-property (point) 'invisible))
+          (search-forward "Arguments:")
+          (should (get-char-property (point) 'invisible)))
+      (yeah-journal-close journal))))
+
+(ert-deftest yeah-journal-activity-group-opens-its-calls ()
+  "TAB opens the group; a second TAB opens one call again."
+  (let ((journal (yeah-journal-open (yeah-journal-test--driver)
+                                    (yeah-journal-test--calls-view)
+                                    "*Yeah activity unfold*")))
+    (unwind-protect
+        (with-current-buffer (yeah-journal-buffer journal)
+          (goto-char (point-min))
+          (search-forward "* Activity")
+          (beginning-of-line)
+          (yeah-journal-toggle-fold)
+          (goto-char (point-min))
+          (search-forward "** read")
+          (beginning-of-line)
+          (should-not (get-char-property (point) 'invisible))
+          (search-forward "one")
+          (should-not (get-char-property (point) 'invisible))
+          (goto-char (point-min))
+          (search-forward "** read")
+          (beginning-of-line)
+          (yeah-journal-toggle-fold)
+          (search-forward "Arguments:")
+          (should (get-char-property (point) 'invisible)))
+      (yeah-journal-close journal))))
+
+(ert-deftest yeah-journal-activity-fold-survives-a-live-replacement ()
+  "A group the person opened stays open when its calls settle."
+  (let* ((journal (yeah-journal-open (yeah-journal-test--driver)
+                                     (yeah-journal-test--calls-view "old")
+                                     "*Yeah activity memory*")))
+    (unwind-protect
+        (with-current-buffer (yeah-journal-buffer journal)
+          (goto-char (point-min))
+          (search-forward "* Activity")
+          (beginning-of-line)
+          (yeah-journal-toggle-fold)
+          (yeah-journal--apply-view journal (yeah-journal-test--calls-view "new"))
+          (goto-char (point-min))
+          (search-forward "** read")
+          (beginning-of-line)
+          (should-not (get-char-property (point) 'invisible))
+          (should (string-match-p "new" (buffer-string))))
+      (yeah-journal-close journal))))
+
+(ert-deftest yeah-journal-a-waiting-question-keeps-its-group-open ()
+  "A fold never hides the approval the person still owes."
+  (let* ((view (yeah-ui-view
+                (list (list :type "tool-request" :id 1 :tool "edit"
+                            :args '(:path "/tmp/ask") :tool_call_id "call-1")
+                      (list :type "permission-request" :id 2 :action "edit"
+                            :resource "/tmp/ask" :tool_call_id "call-1"))))
+         (journal (yeah-journal-open (yeah-journal-test--driver) view
+                                     "*Yeah activity approval*")))
+    (unwind-protect
+        (with-current-buffer (yeah-journal-buffer journal)
+          (goto-char (point-min))
+          (search-forward "** Approval")
+          (beginning-of-line)
+          (should-not (get-char-property (point) 'invisible)))
+      (yeah-journal-close journal))))
+
+(ert-deftest yeah-journal-view-keeps-activity-groups-unfolded ()
+  "The audit view keeps every call visible, whatever the default says."
+  (let ((journal (yeah-journal-open (yeah-journal-test--driver)
+                                    (yeah-journal-test--calls-view)
+                                    "*Yeah activity audit*")))
+    (unwind-protect
+        (with-current-buffer (yeah-journal-buffer journal)
+          (setq yeah-journal--view-level 'journal)
+          (yeah-journal-full-render journal)
+          (goto-char (point-min))
+          (search-forward "* Activity")
+          (beginning-of-line)
+          (should-not (get-text-property (point) 'yeah-journal-fold-group))
+          (search-forward "** read")
+          (beginning-of-line)
+          (should-not (get-char-property (point) 'invisible)))
+      (yeah-journal-close journal))))
+
+(ert-deftest yeah-journal-activity-fold-can-stay-expanded ()
+  "The setting has a road back to the old rows."
+  (let ((yeah-journal-activity-fold 'expanded))
+    (let ((journal (yeah-journal-open (yeah-journal-test--driver)
+                                      (yeah-journal-test--calls-view)
+                                      "*Yeah activity expanded*")))
+      (unwind-protect
+          (with-current-buffer (yeah-journal-buffer journal)
+            (goto-char (point-min))
+            (search-forward "** read")
+            (beginning-of-line)
+            (should-not (get-char-property (point) 'invisible))
+            (search-forward "Arguments:")
+            (should (get-char-property (point) 'invisible)))
+        (yeah-journal-close journal)))))
+
 (ert-deftest yeah-journal-fontifies-assistant-answers-only-in-the-chat-view ()
   "The Markdown adapter runs on chat answers; the journal view stays raw."
   (let* ((calls nil)
