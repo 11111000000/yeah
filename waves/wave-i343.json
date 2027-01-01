@@ -3,6 +3,7 @@
   "allocated_by": "wave-next",
   "title": "the claim budget rises to 150",
   "intent": "The standing spec absorbed 19 claims of waves i316-i337 (wave i341) and the owner raised the budget from 100 to 150 so the binding can land current. The owner's order of 2027-01-01 in the orchestrator chat — «бюджет подними до 150» — is recorded here as the owner review (the protected-path precedent of wave i327).",
+  "made_by": "orchestrator",
   "touches": [
     "spec.json",
     "waves/wave-i343.json"
