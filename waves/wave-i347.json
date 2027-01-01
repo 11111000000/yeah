@@ -1,0 +1,24 @@
+{
+  "id": "i347",
+  "allocated_by": "wave-next",
+  "title": "grep answers its context: one parameter removes the read-after-grep",
+  "intent": "The measurement of 2027-01-01 (14 recent sessions, 2484 tool calls) counted 775 read calls, 170 of them (22%) within three calls after a grep: the model searches, then opens the file to see the surroundings. The grep tool gains an optional `context' parameter -- an integer, default 0 (today's flat answer unchanged), clamped to 0..20, refused by name when it is not an integer. Each match gains up to N lines before and after: context lines read path-line:text, match lines keep path:line:text, and a `--' line separates the groups of matches whose context windows do not touch; windows that touch merge into one group. The catalog text names the parameter and the bound. The answer stays under the existing grep answer bound: truncation and its artifact road work unchanged, with and without context.",
+  "touches": [
+    "lib/yeah-files.el",
+    "tests/unit/test-yeah-files.el",
+    "tests/unit/test-yeah-files-grep-file-scope.el",
+    "tests/checks/check-grep-answers-its-context.el",
+    "tests/checks/MANIFEST",
+    "waves/wave-i347.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-grep-answers-its-context.el"
+  ],
+  "claims": [
+    "grep-answers-its-context"
+  ],
+  "objection": "The first objection: context can grow the answer without bound and break the bound of the answer. The answer: the parameter itself is clamped to 0..20, so one call cannot ask for the whole file, and the content is still cut by the existing answer-limit road -- the unit test yeah-files-grep-context-stays-under-the-answer-bound drives a 600-character budget over 600 match lines and answers truncated with an artifact, with and without context. The second objection: the control could pass because the check harness is broken, not because the code is right. The answer: the control is inverted -- the same child Emacs passes against an uncut copy of the lib (CONTEXT-OK, exit 0) and must fail BY ASSERTION against the seds copy (CONTEXT-MISSING, exit 1); a control that passes is no control. The third objection: the sed could corrupt the tree. The answer: the sed lands on a copy in a temp directory, never on the original, and a byte comparison proves the original lib/yeah-files.el unchanged after the control ran.",
+  "refuted_by": "sed -i 's/(min yeah-files--grep-max-context context)/(min 0 context)/' on a COPY of lib/yeah-files.el (the original is never written) -- the clamp answers 0 for every context, so the tool falls back to the flat answer, and the check's child fails BY ASSERTION: it prints CONTEXT-MISSING: \"a.txt:3:needle\\na.txt:8:needle\\n\" (the flat grep of the fixture) and exits 1 (2027-01-01, manual control run); the same child prints CONTEXT-OK and exits 0 against an uncut copy, and ./scripts/dev check tests/checks/check-grep-answers-its-context.el answers exit 0 only because the control bit.",
+  "note": "2027-01-01 (UTC), measured exit codes: ./scripts/dev ert tests/unit/test-yeah-files.el tests/unit/test-yeah-files-grep-file-scope.el tests/unit/test-yeah-files-dir.el tests/unit/test-yeah-files-literal.el -- 36/36 green, exit 0 (the new tests: context 0 answers today's flat output exactly; context 2 wraps matches with neighbour lines and `--'; touching matches merge; 999 clamps to the 20 bound, -5 clamps to 0, a non-integer is refused by name; the answer bound still truncates with context; a file scope answers its context and a limited file scope still says it stopped). ./scripts/dev check tests/checks/check-grep-answers-its-context.el -- exit 0 in 510 ms: the claim holds and the control bites. Control run by hand: the sed changes exactly line 390 of the copy, the cut child prints CONTEXT-MISSING: \"a.txt:3:needle\\na.txt:8:needle\\n\" and exits 1, the uncut child prints CONTEXT-OK and exits 0, the original lib/yeah-files.el byte-identical after the control ran. ./scripts/dev parens -- exit 0, 0 unbalanced. ./scripts/dev byte-compile-all -- exit 0, clean. mathc run --changed -- exit 0; the tests of the changed files answer green inside the run (the five context tests and the file-scope context test among them), the full-suite batch answers 1232/1233 with one unrelated environment-dependent failure (yeah-context-estimate-is-cjk-aware, a CJK estimate test at tests/unit/test-yeah-context.el:19) and the launcher canary batch answers 2/3 (yeah-child-environment-names-the-class-path-of-the-package, tests/unit/test-yeah-child-launcher.el:26); a third flake (yeah-turn-spent-demand-names-the-handoff-contract) appeared in the first run, passes standalone (ert on its file, exit 0) and in the second run -- none of the three touches grep, lib/yeah-files.el or the context leg.",
+  "made_by": "yeah"
+}

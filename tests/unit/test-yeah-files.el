@@ -294,6 +294,104 @@ session read a bounded answer as the absence of the needle."
     (should (yeah-files-test--error-p
              (yeah-files-test--call "grep" "needle" root 0)))))
 
+(ert-deftest yeah-files-grep-without-context-answers-todays-output ()
+  "Context 0 -- passed or absent -- answers the flat grep of today."
+  (yeah-files-test--with-directory root
+    (yeah-files-test--write root "a.txt" "alpha\nneedle two\nlast\n")
+    (yeah-files-test--write root "b.el" "needle\n")
+    (let* ((absent (yeah-files-test--call "grep" "needle" root))
+           (flat (yeah-files-test--call "grep" "needle" root nil nil 0))
+           (text "a.txt:2:needle two\nb.el:1:needle\n"))
+      (should (plist-get absent :ok))
+      (should (equal (plist-get absent :content) text))
+      (should (equal (plist-get flat :content) text))
+      (should (equal (plist-get absent :metadata)
+                     (plist-get flat :metadata))))))
+
+(ert-deftest yeah-files-grep-wraps-matches-with-their-context ()
+  "Context 2 gains the neighbour lines of every match, `--' between groups."
+  (yeah-files-test--with-directory root
+    (yeah-files-test--write
+     root "a.txt" "one\ntwo\nneedle\nfour\nfive\nsix\nseven\nneedle\nnine\n")
+    (let* ((result (yeah-files-test--call "grep" "needle" root nil nil 2))
+           (text (plist-get result :content)))
+      (should (plist-get result :ok))
+      (should (equal text
+                     (concat "a.txt-1:one\n"
+                             "a.txt-2:two\n"
+                             "a.txt:3:needle\n"
+                             "a.txt-4:four\n"
+                             "a.txt-5:five\n"
+                             "--\n"
+                             "a.txt-6:six\n"
+                             "a.txt-7:seven\n"
+                             "a.txt:8:needle\n"
+                             "a.txt-9:nine\n")))
+      (should (= (plist-get (plist-get result :metadata) :count) 2))
+      ;; the matches themselves still read path:line:text
+      (should (string-match-p "a.txt:3:needle\n" text))
+      (should (string-match-p "a.txt:8:needle\n" text)))))
+
+(ert-deftest yeah-files-grep-context-merges-touching-matches ()
+  "Matches whose context windows touch answer as one group."
+  (yeah-files-test--with-directory root
+    (yeah-files-test--write root "a.txt" "top\nneedle\nneedle\nmid\n")
+    (let ((result (yeah-files-test--call "grep" "needle" root nil nil 2)))
+      (should (equal (plist-get result :content)
+                     (concat "a.txt-1:top\n"
+                             "a.txt:2:needle\n"
+                             "a.txt:3:needle\n"
+                             "a.txt-4:mid\n"))))))
+
+(ert-deftest yeah-files-grep-clamps-context-to-its-bound ()
+  "Context past 0..20 is clamped into the bound, non-integers are refused."
+  (yeah-files-test--with-directory root
+    (yeah-files-test--write
+     root "a.txt" "one\ntwo\nneedle\nfour\nfive\nsix\nseven\nneedle\nnine\n")
+    (let ((pasted (yeah-files-test--call "grep" "needle" root nil nil 999))
+          (at-bound (yeah-files-test--call "grep" "needle" root nil nil 20)))
+      (should (equal (plist-get pasted :content)
+                     (plist-get at-bound :content))))
+    (let ((negative (yeah-files-test--call "grep" "needle" root nil nil -5))
+          (flat (yeah-files-test--call "grep" "needle" root nil nil 0)))
+      (should (equal (plist-get negative :content)
+                     (plist-get flat :content))))
+    (let ((wrong (yeah-files-test--call "grep" "needle" root nil nil "3")))
+      (should (yeah-files-test--error-p wrong))
+      (should (string-match-p "context must be an integer"
+                              (plist-get wrong :error))))))
+
+(ert-deftest yeah-files-grep-context-stays-under-the-answer-bound ()
+  "The answer bound still truncates an answer that carries context."
+  (yeah-files-test--with-directory root
+    (yeah-files-test--write
+     root "big.txt"
+     (mapconcat (lambda (_)
+                  "side\nneedle\nmore\n")
+                (make-list 200 nil) ""))
+    (unwind-protect
+        (progn
+          (let* ((artifacts (make-temp-file "yeah-ctx-artifacts" t))
+                 (result
+                  (let ((yeah-result-output-limit 600)
+                        (yeah-result-artifact-directory artifacts))
+                    (yeah-tools-call "grep" (list "needle" root nil nil 2))))
+                 (text (plist-get result :content)))
+            (should (plist-get result :ok))
+            (should (plist-get result :truncated))
+            (should (<= (length text) 600))
+            (should (string-match-p "needle" text))
+            (should (plist-get result :artifacts)))
+          ;; the same call without the context does not grow past the bound
+          (let* ((artifacts (make-temp-file "yeah-ctx-artifacts" t))
+                 (result
+                  (let ((yeah-result-output-limit 600)
+                        (yeah-result-artifact-directory artifacts))
+                    (yeah-tools-call "grep" (list "needle" root nil nil 20)))))
+            (should (<= (length (plist-get result :content)) 600))
+            (should (plist-get result :truncated)))))))
+
+
 (ert-deftest yeah-files-read-shows-the-tick-to-the-model ()
   "A read of a file open in a buffer gives the model the modification tick."
   (let* ((root (make-temp-file "yeah-tick" t))

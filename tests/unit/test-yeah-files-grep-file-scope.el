@@ -70,5 +70,29 @@
       (should (yeah-result-success-p result))
       (should (plist-get result :truncated)))))
 
+(ert-deftest yeah-files-grep-file-scope-wraps-matches-with-their-context ()
+  "A file scope answers its context too, `--' between the groups."
+  (let* ((path (make-temp-file "yeah-grep" nil ".txt")))
+    (with-temp-buffer
+      (insert "one\ntwo\nneedle\nfour\nfive\nsix\nseven\nneedle\nnine\n")
+      (write-region (point-min) (point-max) path))
+    (unwind-protect
+        (let* ((name (file-name-nondirectory path))
+               (result (yeah-files--grep "needle" path 10 nil 1)))
+          (should (yeah-result-success-p result))
+          (should (equal (plist-get result :content)
+                         (concat name "-2:two\n"
+                                 name ":3:needle\n"
+                                 name "-4:four\n"
+                                 "--\n"
+                                 name "-7:seven\n"
+                                 name ":8:needle\n"
+                                 name "-9:nine")))
+          ;; the context does not lift the limit: a limited file scope
+          ;; still says it stopped
+          (let ((limited (yeah-files--grep "needle" path 1 nil 1)))
+            (should (plist-get limited :truncated))))
+      (ignore-errors (delete-file path)))))
+
 (provide 'test-yeah-files-grep-file-scope)
 ;;; test-yeah-files-grep-file-scope.el ends here
