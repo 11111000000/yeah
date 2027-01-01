@@ -1,0 +1,24 @@
+{
+  "id": "i330",
+  "allocated_by": "wave-next",
+  "title": "the copy-key walker reads both transient shapes: the journal holds on the pinned 31.1",
+  "intent": "The merge gate of wave i329 answered red on unit-tests-pass and the-mode-line-counts-and-raises-waiting-questions, and both verifiers run tests/unit/test-yeah-journal.el.  The measurement: yeah-journal-the-header-and-the-menu-name-the-copy-key fails on the pinned 31.1 and holds on 30.2, on the same tree -- the bundled transient of 31.1 stores the prefix's layout as a vector [LEVEL nil GROUPS] whose suffixes are (transient-suffix PLIST), while 30.2's stores groups as [LEVEL transient-columns NIL SUFFIXES] whose suffixes are (LEVEL transient-suffix PLIST); the walker of the test read only the 30 shape, so the menu's own w-key was invisible to it on 31.1.  The menu works on every Emacs; the walker now reads both shapes, and the journal holds on the pin.  The owner's order of 2027-01-01: chinit' sperva -- the journal gap is repaired before the v0.86 build.",
+  "made_by": "codex",
+  "claims": [
+    "the-copy-key-walker-reads-both-transients"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-journal.el -- 53/53 on the pinned 31.1 and 53/53 on the host's 30.2 (the walker reads both shapes)",
+    "the control of the claim -- the sed that renames the 31-shape symbol away -- the copy-key test answers 1 on 31.1 (the key disappears from the collected menu); the tree restored from the committed state and the check answers 0 again",
+    "./scripts/dev byte-compile-all -- exit 0, no warnings"
+  ],
+  "touches": [
+    "tests/unit/test-yeah-journal.el",
+    "spec.json",
+    "waves/wave-i330.json"
+  ],
+  "objection": "The strongest objection: the walker now knows two shapes, and two shapes are two behaviours.  The answer: the shapes are two names for one fact -- a suffix with its key and its command -- and the menu itself is untouched; the copy-key assertions hold on both emacsen, which is the whole of the wave.  The second objection: the control bites only on 31.1, not on 30.2.  The answer: the claim's verifier runs on the pinned toolchain the gate names, and there the control turns the walker blind and the assertion red; on 30.2 the old shape still walks, as the menu does.",
+  "note": "The probe of the two shapes (the layouts printed verbatim on 30.2 and on 31.1, 2027-01-01) is the measurement this wave stands on.  The discipline incident of the branch, on the record: the first control proof ran `git checkout' on the uncommitted test file and wiped the fix -- the same wipe the wave i329 recorded -- so the proof was discarded and re-run after the commit, where a restore is safe.  The tool: mathc 8.0.0 on PATH (the pinned 7.4.4 refuses spec v8, exit 5).",
+  "refuted_by": [],
+  "commitment": "spec.json is a protected path: the claim lands under the owner-reviewed label, with the owner's order of 2027-01-01 recorded here as the review (chine sperva -- repair the journal gap before the v0.86 build)."
+}

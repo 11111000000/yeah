@@ -654,6 +654,14 @@ of the place, not once per question."
   (let (found)
     (cl-labels ((walk (object)
                   (cond
+                   ;; transient 31: the suffix carries its plist on the
+                   ;; tail -- (transient-suffix PLIST)
+                   ((and (consp object) (eq (car object) 'transient-suffix))
+                    (push (cons (plist-get (cdr object) :key)
+                                (plist-get (cdr object) :command))
+                          found))
+                   ;; transient 30: the level rides before the class --
+                   ;; (LEVEL transient-suffix PLIST)
                    ((and (consp object) (consp (cdr object))
                          (eq (cadr object) 'transient-suffix))
                     (let ((plist (nth 2 object)))
