@@ -15767,6 +15767,34 @@
       "catches": null,
       "control_twin": null,
       "waiver": null
+    },
+    {
+      "id": "an-explicit-answer-outlives-midroad-words",
+      "text": "the explicit answer a finish carries is delivered as the message of the run unless the run's final substantive message stands after its last executed tool-end -- the terminal word the person already read; words the run wrote mid-road -- a plan sentence the road outgrew -- no longer silence the answer, and beside a terminal word the answer is still copied nowhere (wave i353)",
+      "scope": [
+        "lib/yeah-turn.el",
+        "lib/yeah-builtins.el",
+        "tests/unit/test-yeah-turn-finish-answer.el",
+        "tests/checks/check-an-explicit-answer-outlives-midroad-words.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "low",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-an-explicit-answer-outlives-midroad-words.el"
+        }
+      ],
+      "falsifier": "a plan sentence the model wrote before its last executed tool call silences the answer the finish carries -- the person reads the narration, the answer stays in the journal's finish record",
+      "register": "fact",
+      "control": "sed -i 's/(setq terminal t)/(setq terminal nil)/' lib/yeah-turn.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
     }
   ],
   "claim_budget": 150

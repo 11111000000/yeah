@@ -63,6 +63,7 @@ tests/checks/check-an-edit-past-its-window-is-refused.el
 tests/checks/check-an-edit-returns-what-it-verified.el
 tests/checks/check-an-empty-queue-leaves-no-file.el
 tests/checks/check-an-error-record-is-bounded.el
+tests/checks/check-an-explicit-answer-outlives-midroad-words.el
 tests/checks/check-approval-answers-later.el
 tests/checks/check-approvals-have-reply-kinds.el
 tests/checks/check-bash-pipefail-makes-the-code-honest.el

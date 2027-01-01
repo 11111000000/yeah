@@ -1,0 +1,34 @@
+{
+  "id": "i353",
+  "allocated_by": "wave-next",
+  "made_by": "yeah",
+  "title": "an explicit answer outlives mid-road words",
+  "intent": "The measured wire of 2027-01-01: in all eleven real finishes that carried `answer' the person had already read a final text written after the last real tool, so the from-finish arm never fired on the wire -- but twice the same day the premature-finish shape ran live (sessions remark-fix-1 and a study session): the model wrote a substantive sentence mid-road, ran its tools, and called `finish' with the answer, and the old settle gate `(and answer (not (yeah-turn--delivered-text-p turn)))' counted ANY substantive word anywhere in the run and silently dropped the answer -- the person read the narration, the answer stayed in the journal's finish record.  Wave i353 replaces presence with terminality: the answer is delivered as the message of the run unless the run's final substantive message stands after its last executed tool-end, finish and handoff tool-ends excluded from the count (the i324 study's counting artifact), a run that executed no tool holding the word it wrote at the end of its road by default.  The catalog sentence of `finish' in lib/yeah-builtins.el names the same rule.  The existing roads keep their behaviour: the summary promotion, the thinking road and the ladder are untouched; beside a terminal word the answer is still copied nowhere.",
+  "touches": [
+    "lib/yeah-turn.el",
+    "lib/yeah-builtins.el",
+    "tests/unit/test-yeah-turn-finish-answer.el",
+    "tests/checks/check-an-explicit-answer-outlives-midroad-words.el",
+    "tests/checks/MANIFEST",
+    "spec.json",
+    "waves/wave-i353.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-turn-finish-answer.el -- exit 0: Ran 5 tests, 5 results as expected, 0 unexpected (2027-01-01 20:05:38, 0.17 s); the same three new tests pass inside the full suite of the changed mathc run (1085/1256, 1088/1256)",
+    "./scripts/dev check tests/checks/check-an-explicit-answer-outlives-midroad-words.el -- exit 0: 963 ms; the control bites by assertion: on the sed-cut copy the child answers exit 1 with MIDROAD-CONTROL: the answer was copied over the terminal word, the same child passes the uncut copy (TERMINAL-OK, exit 0), and cmp proves lib/yeah-turn.el byte-identical before and after",
+    "./scripts/dev parens -- exit 0",
+    "./scripts/dev byte-compile-all -- exit 0 (3.6 s)",
+    "mathc --root . run --changed -- exit 0: verdict green; an-explicit-answer-outlives-midroad-words: pass, negative control proven (subject changed; verifier failed), holds (current).  The first scripts/gate --changed attempt was stopped by the harness idle bound after 240 s of silence, but its log ran to the end (4051 lines, verdict green, the run's own control bites recorded); the resumed mathc run answered 0 of 121 executed, 121 current"
+  ],
+  "claims_proposed": [
+    {
+      "id": "an-explicit-answer-outlives-midroad-words",
+      "verifier": "./scripts/dev check tests/checks/check-an-explicit-answer-outlives-midroad-words.el",
+      "control": "sed -i 's/(setq terminal t)/(setq terminal nil)/' lib/yeah-turn.el"
+    }
+  ],
+  "commitment": "the finish settle road delivers ANSWER as the message of the run when ANSWER is present and the run holds no terminal delivered word -- terminal being the last non-progress assistant-message of at least yeah-turn-delivery-min-text-chars characters written after the last executed (ok true) tool-end of the run with the finish and handoff tool-ends excluded from the count, a run that executed no tool holding its word by default; when a terminal word exists the answer is copied nowhere, when only mid-road words exist the answer is delivered once, and a silent run delivers as it always did.",
+  "note": "The first drafts of the mid-road harness stalled the run in `deciding' with a journaled request-started and no second ask: the kernel does not re-call the transport after a settled batch -- `yeah-turn--deliver-results' re-asks the model through the tool-call's continuation, and a call with a nil continuation ends the conversation there.  The wire truth (check-a-streamed-tool-call-carries-its-text.el): the words of a leg stream beside the call as :yeah-streamed-text in the answer info, and the next leg rides the continuation of the call; the harnesses now carry a continuation on the mid-road `now' call, and the two shapes run in milliseconds.  Wave-next answered 353 after 60 s: i352 is already claimed on branch main, origin/main and the main worktree, so the wave file and every mention in the code say i353.  The control's bite, quoted: MIDROAD-CONTROL: the answer was copied over the terminal word (cut child exit 1; uncut child TERMINAL-OK exit 0; cmp-identical before and after).",
+  "objection": null,
+  "refuted_by": null
+}
