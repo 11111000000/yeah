@@ -11848,7 +11848,7 @@
       ],
       "falsifier": "a finish beside a substantive assistant-message travels agent_message_chunk",
       "register": "fact",
-      "control": "sed -i '/yeah-turn--delivered-words-of-run/,+1s/.*/nil)/' lib/yeah-acp.el",
+      "control": "sed -i 's/yeah-turn--delivered-words-of-run$/ignore ;; control: the words leg is dead/' lib/yeah-acp.el",
       "catches": null,
       "control_twin": null,
       "waiver": null
