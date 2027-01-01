@@ -14331,7 +14331,7 @@
       ],
       "falsifier": "the copy-key test of the journal answers red on the pinned 31.1 while the menu carries the key, or the walker collects a suffix twice",
       "register": "fact",
-      "control": "sed -i \"s/(eq (car object) 'transient-suffix)/(eq (car object) 'transient-suffix-30)/\" tests/unit/test-yeah-journal.el",
+      "control": "sed -i s/transient-suffix/BROKEN/ tests/unit/test-yeah-journal.el",
       "catches": null,
       "control_twin": null,
       "waiver": null
