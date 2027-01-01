@@ -92,5 +92,53 @@ and the result says that the file was overwritten."
               (should (plist-get (plist-get result :metadata) :overwritten))))
         (yeah-write-guard-test--cleanup path)))))
 
+(ert-deftest yeah-write-a-stale-version-retry-lands-without-a-read ()
+  "The stale write refusal carries the version of the file now, and a write
+that re-presents that version as retry_version lands against the file as it
+is now; a retry_version the file has left behind is a second stale failure
+and the file keeps its text."
+  (yeah-write-guard-test--with-tools
+    (let ((path (make-temp-file "yeah-write-retry-" nil ".txt")))
+      (unwind-protect
+          (progn
+            (with-temp-file path (insert "alpha beta"))
+            (let* ((version (plist-get (plist-get (yeah-files--read path)
+                                                 :metadata)
+                                       :version)))
+              (should (stringp version))
+              ;; The file changes under the model after the read.
+              (with-temp-file path (insert "gamma delta"))
+              (let ((refused (yeah-tools-call
+                              "write" (list path "omega" t version))))
+                (should-not (yeah-result-success-p refused))
+                (should (string-match-p "stale version"
+                                        (plist-get refused :error)))
+                (let ((metadata (plist-get refused :metadata)))
+                  (should (equal (yeah-version-file path)
+                                 (plist-get metadata :version))))
+                ;; The retry: the version the refusal returned, and no
+                ;; fresh read.
+                (let* ((retry-version
+                        (plist-get (plist-get refused :metadata) :version))
+                       (result (yeah-tools-call
+                                "write" (list path "omega" t version
+                                              retry-version))))
+                  (should (yeah-result-success-p result))
+                  (should (eq t (plist-get (plist-get result :metadata)
+                                           :retry)))
+                  (should (equal "omega"
+                                 (yeah-write-guard-test--file-contents path))))
+                ;; The retry is spent: a wrong token refuses, and the file
+                ;; keeps the text the retry wrote.
+                (let ((spent (yeah-tools-call
+                              "write" (list path "kappa" t version
+                                            "wrong-token"))))
+                  (should-not (yeah-result-success-p spent))
+                  (should (string-match-p "the retry is spent"
+                                          (plist-get spent :error)))
+                  (should (equal "omega"
+                                 (yeah-write-guard-test--file-contents path)))))))
+        (yeah-write-guard-test--cleanup path)))))
+
 (provide 'test-yeah-write-guard)
 ;;; test-yeah-write-guard.el ends here
