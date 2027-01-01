@@ -274,4 +274,5 @@ tests/checks/check-a-journal-follows-the-end-it-shows.el
 tests/checks/check-a-journal-pulse-rides-the-transcript-end.el
 tests/checks/check-a-replaced-block-carries-its-text.el
 tests/checks/check-an-activity-heading-wears-one-icon.el
-tests/checks/check-budget-checkpoint-fires-before-the-refusal.el
+tests/checks/check-budget-checkpoint-fires-before-the-handoff.el
+tests/checks/check-the-kernel-settles-the-handoff-at-the-spent-budget.el

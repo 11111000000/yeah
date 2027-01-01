@@ -39,6 +39,13 @@
 ;; tool again and again, and never calls the tool that ends the run.  No
 ;; network is touched and no tool runs past the budget.
 ;;
+;; The demand road of the spent budget is this check's subject, and
+;; since wave i338 it stands only when the checkpoints of the output
+;; budget are off -- at the spent budget the kernel settles the handoff
+;; itself.  The check turns the checkpoints off and zeroes the delivery
+;; reserve, whose floor would spend a budget of ten before the first
+;; call (ELISP §11.40).
+;;
 ;; Exit codes: 0 -- the run asked for its report and ended; 1 -- it did not.
 
 ;;; Code:
@@ -120,6 +127,9 @@ the report and must end without one."
   (let* ((root (make-temp-file "yeah-output" t))
          (session (yeah-session-open "output" root))
          (counter (cons 0 0))
+         (yeah-turn-output-delivery-reserve-fraction 0)
+         (yeah-turn-output-delivery-reserve-floor 0)
+         (yeah-turn-output-checkpoint-at 0)
          (turn nil))
     (yeah-check--probe)
     (setq turn (yeah-turn-run session "do the thing"

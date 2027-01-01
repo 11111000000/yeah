@@ -35,6 +35,12 @@
 ;; the whole budget four times over, the run walks its ladder, and the
 ;; person still receives the words.
 ;;
+;; The checkpoints of the output budget are turned off here: since wave
+;; i338 the kernel settles the handoff itself at the spent budget, and
+;; the ladder this check holds belongs to the demand road that stands
+;; when they are off.  The kernel road has its own check
+;; (`check-the-kernel-settles-the-handoff-at-the-spent-budget.el').
+;;
 ;; Exit codes: 0 -- the overshoot cost one round and the answer was
 ;; delivered; 1 -- the overshoot cost the answer.
 
@@ -74,6 +80,7 @@ thinking, the live shape of the long-thinking run.")
 (let ((failures nil))
   (let* ((root (make-temp-file "yeah-overshoot" t))
          (session (yeah-session-open "overshoot" root))
+         (yeah-turn-output-checkpoint-at 0)
          (turn nil))
     (yeah-tools-reset-for-test)
     (yeah-perm-rules-reset-for-test)

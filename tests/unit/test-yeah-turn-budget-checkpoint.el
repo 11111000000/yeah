@@ -141,13 +141,14 @@ a tick and not in the stack of the call of the tool."
                                counter callback))))))
              (when usage (list usage))))))
 
-(ert-deftest yeah-turn-output-checkpoint-fires-before-the-refusal ()
-  "The checkpoint of the output budget is written before the spent refusal.
+(ert-deftest yeah-turn-output-checkpoint-fires-before-the-handoff ()
+  "The checkpoint of the output budget is written before the kernel handoff.
 The run settles a batch that crosses
 `yeah-turn-output-checkpoint-at' percent of its budget: the checkpoint
 file is written, the record rides the journal, the delivery that
-follows names the path, and the refusal of the spent budget comes only
-after a later batch has run."
+follows names the path, a later batch still runs, and at the spent
+budget the kernel refreshes the file and settles the handoff itself
+\(wave i338) -- the refusal of the spent budget never comes."
   (let* ((root (make-temp-file "yeah-output-checkpoint-" t))
          (session (yeah-session-open "output-checkpoint" root))
          (counter (cons 0 0))
@@ -174,30 +175,48 @@ after a later batch has run."
                  (checkpoints (yeah-budget-checkpoint--records
                                session "budget-checkpoint"))
                  (checkpoint (car checkpoints))
+                 (percent (cl-remove-if-not
+                           (lambda (record) (plist-get record :percent))
+                           checkpoints))
+                 (refresh (cadr percent))
                  (index (cl-position checkpoint records))
-                 (refusal (cl-loop for r in records
-                                   for i from 0
-                                   when (and (equal "nudge"
-                                                    (plist-get r :type))
-                                             (string-match-p
-                                              (concat "budget of the "
-                                                      "output tokens of "
-                                                      "this run is spent")
-                                              (format "%s"
-                                                      (or (plist-get r :payload)
-                                                          ""))))
-                                   return i))
+                 (handoff (cl-find-if
+                           (lambda (record)
+                             (equal "handoff" (plist-get record :type)))
+                           records))
+                 (handoff-index (cl-position handoff records :test #'equal))
+                 (demand (cl-loop for r in records
+                                  when (and (equal "nudge"
+                                                   (plist-get r :type))
+                                            (string-match-p
+                                             (concat "budget of the "
+                                                     "output tokens of "
+                                                     "this run is spent")
+                                             (format "%s"
+                                                     (or (plist-get r :payload)
+                                                         ""))))
+                                  return r))
                  (path (plist-get checkpoint :path)))
-            ;; Exactly one: the work-budget road is off in this test.
-            (should (= 1 (length checkpoints)))
+            ;; Two percent writes: the 65-percent one and the kernel's
+            ;; refresh at the spent budget -- the work-budget road is
+            ;; off in this test.
+            (should (= 2 (length percent)))
             (should path)
             (should (file-exists-p path))
             (should (eq 65 (plist-get checkpoint :percent)))
             (should (= 100 (plist-get checkpoint :budget)))
-            ;; The checkpoint precedes the refusal of the spent budget.
+            (should-not (plist-get checkpoint :at_spent))
+            (should (plist-get refresh :at_spent))
+            (should (equal path (plist-get refresh :path)))
+            ;; The checkpoint precedes the kernel handoff, and the
+            ;; demand road never lands beside the kernel road.
             (should index)
-            (should refusal)
-            (should (< index refusal))
+            (should handoff-index)
+            (should (< index handoff-index))
+            (should-not demand)
+            (should (eq 'handed-off (yeah-turn-state turn)))
+            (should (string-match-p (regexp-quote path)
+                                    (plist-get handoff :next_step)))
             ;; A batch settled after the checkpoint: the run kept
             ;; working, the checkpoint refused nothing.
             (should (cl-loop for r in records
@@ -222,7 +241,10 @@ after a later batch has run."
                                (regexp-quote (yeah-turn-id turn)))
                        (buffer-string)))
               (should (string-match-p "Checkpoint percent: 65"
-                                      (buffer-string))))))
+                                      (buffer-string)))
+              (should (string-match-p
+                       "Checkpoint at the spent budget: yes"
+                       (buffer-string))))))
       (ignore-errors (yeah-turn-cancel turn "the test is over"))
       (ignore-errors (delete-directory root t)))))
 

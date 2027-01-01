@@ -150,12 +150,16 @@ is the work that ends it: another tool is refused, and the refusal
 demands `handoff'.  The handoff that follows ends the run as a
 transition.  Control: set `yeah-turn-output-warning-fraction' to zero
 and no warning is ever given -- the guard never fires and this test
-reds with the second probe running."
+reds with the second probe running.  The checkpoints of the output
+budget are off: since wave i338 the kernel settles the handoff itself
+at the spent budget, and the warning guard this test holds belongs to
+the demand road that stands when they are off."
   (let* ((root (make-temp-file "yeah-handoff-guard-" t))
          (session (yeah-session-open "session-handoff-guard" root))
          (asks 0)
          (turn nil)
          (turn-callback nil)
+         (yeah-turn-output-checkpoint-at 0)
          (yeah-perm--rules (list (yeah-perm-rule-make "*" "*" 'allow)))
          ;; ANSWER is the fake model: the continue of a tool call asks
          ;; it again where the result was delivered, the way a provider
@@ -726,12 +730,16 @@ and died at the write: the tool compacted the field, the writer read the
 raw arguments, and the journal refused them.  The writer now reads the
 fields the tool normalized, and the event carries the compacted next
 step.  Control: make `yeah-turn--settle-handoff' read the raw arguments
-again and this test reds with the journal error."
+again and this test reds with the journal error.  The checkpoints of
+the output budget are off: since wave i338 the kernel settles its own
+handoff at the spent budget, and the model-authored handoff this test
+holds rides the demand road that stands when they are off."
   (let* ((root (make-temp-file "yeah-handoff-normalized-" t))
          (session (yeah-session-open "session-handoff-normalized" root))
          (asks 0)
          (turn nil)
          (turn-callback nil)
+         (yeah-turn-output-checkpoint-at 0)
          (yeah-perm--rules (list (yeah-perm-rule-make "*" "*" 'allow)))
          (next (make-string 1100 ?n))
          (answer nil))

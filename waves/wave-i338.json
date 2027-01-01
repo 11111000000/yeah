@@ -1,0 +1,42 @@
+{
+  "id": "i338",
+  "allocated_by": "wave-next",
+  "made_by": "codex",
+  "title": "the kernel settles the handoff at the spent output budget",
+  "intent": "At the spent output budget the kernel no longer asks the model for a handoff it can no longer afford.  The measured road this replaces (the journals of 2026-12-31): 36 responses whose calls died budget-refused carried 171K output tokens, six handoffs broke on the size limits at death, and the state was written only after the refusal.  The design: at the spent budget the kernel refreshes the checkpoint of the output budget (wave i323, 65 percent of the full budget) with the last words of the run and settles the handoff itself from that file -- the calls of the crossing batch are journaled as not executed, the run ends handed-off, and the controller queues the continuation that reads the checkpoint.  The demand road of the spent budget stands only when the checkpoints are off ('yeah-turn-output-checkpoint-at' at 0 or 100), and the exit batch of the model stays exempt: a model that calls finish or handoff itself is never intercepted.  The road is unconditional while the checkpoints are on -- a burst that jumps the 65-percent window (the bound of one response is 16384 against a window of 4915 at 32K and 9831 at 64K), or a budget too small to grow one (the reserve floor of 4096 puts the work line under the checkpoint percent below a budget of about 11.7K), still hands off from a file the kernel owns.",
+  "touches": [
+    "lib/yeah-turn.el",
+    "lib/yeah-events.el",
+    "spec.json",
+    "tests/unit/test-yeah-turn-kernel-handoff.el",
+    "tests/unit/test-yeah-turn-budget-checkpoint.el",
+    "tests/checks/check-the-kernel-settles-the-handoff-at-the-spent-budget.el",
+    "tests/checks/check-budget-checkpoint-fires-before-the-handoff.el",
+    "tests/checks/check-a-run-that-spends-its-output-budget-asks-for-its-report.el",
+    "tests/checks/check-the-budget-warns-before-it-refuses.el",
+    "tests/checks/check-a-refused-call-of-a-spent-budget-is-seen-by-the-model.el",
+    "tests/checks/check-an-empty-answer-names-its-budget.el",
+    "tests/checks/check-a-budget-overshoot-still-delivers-the-answer.el",
+    "tests/checks/MANIFEST",
+    "waves/wave-i338.json",
+    "docs/STATUS.md",
+    "docs/PLAN.md",
+    "docs/AGENT-RELIABILITY-PLAN.md",
+    "ELISP_BEST_PRACTICES.md"
+  ],
+  "checks": [
+    "./scripts/dev parens (lib/yeah-turn.el, lib/yeah-events.el, the touched tests) -- ok, 2027-01-01",
+    "./scripts/dev byte-compile-all -- green, 2027-01-01",
+    "./scripts/dev ert tests/unit/test-yeah-turn-kernel-handoff.el -- 5/5 green (contract, jumped window, small budget, demand-road control, kernel-error verdict), 2027-01-01",
+    "./scripts/dev ert tests/unit/test-yeah-turn-budget-checkpoint.el tests/unit/test-yeah-turn-kernel-handoff.el -- 9/9 green, 2027-01-01",
+    "./scripts/dev check tests/checks/check-the-kernel-settles-the-handoff-at-the-spent-budget.el -- green in 0.6 s, 2027-01-01",
+    "the family sweep of eleven checks (kernel handoff, checkpoint before the handoff, handoff continuation, the handoff settles when the budget is spent, spends-its-output-budget, warns-before-it-refuses, refused-call-seen, empty-answer, budget overshoot, last calls of the calls budget, agent reliability gate) -- all green, 2027-01-01"
+  ],
+  "claims": [
+    "the-kernel-settles-the-handoff-at-the-spent-budget"
+  ],
+  "commitment": "lib/yeah-turn.el carries 'yeah-turn--kernel-handoff-p' (the spent output budget with a work batch in the batch, and 'yeah-turn-output-checkpoint-at' between 0 and 100) and a cond branch above the spent-budget clause that calls 'yeah-turn--settle-kernel-handoff': the machine is ticked tool-call first (post-decide -> awaiting-tool), the checkpoint file is refreshed through 'yeah-turn--write-output-checkpoint' with :at_spent on the record and the same path the 65-percent road wrote (a durable slot 'output-checkpoint-file' survives the i323 delivery that clears the notice path), the crossing batch's calls are journaled as not executed through 'yeah-turn--journal-refused-calls' (the helper 'yeah-turn--refuse-batch' shares) with their keys released, the four fields are authored from the checkpoint file, validated by 'yeah-handoff-tool' under the dynamics the dispatch road binds (spent, fail count, last args), and settled through 'yeah-turn--settle-handoff' with a call list of (TOOL ARGS CONT).  The whole settlement sits in a condition-case: an error ends the run failed with 'the kernel could not settle its own handoff'.  lib/yeah-events.el adds :at_spent to the optional fields of budget-checkpoint.  FALSIFIER: the run asks the model for a handoff at the spent budget, or the kernel settles a handoff beside a demand nudge, or the crossing batch's calls execute.  CONTROL, ran on this wave: cp lib/yeah-turn.el /tmp/yeah-turn.el.i338-backup; sed -i 's|(yeah-turn--kernel-handoff-p turn new)|nil|' lib/yeah-turn.el; the check answers 1 (the demand road completes the run, no handoff on the record, 2 asks instead of 3); cp back; cmp identical; the check answers 0.  The second control of the renamed i323 check: sed -i '/maybe-output-checkpoint turn/d' lib/yeah-turn.el; the check answers 1 (only the at-spent checkpoint rides, no delivery names the path); cp back; cmp identical; green.",
+  "objection": "The strongest objection: the kernel handoff replaces a working delivery -- the budget-overshoot check holds a ladder whose bottom delivers the composition out of the thinking of a run that cannot finish, and at the spent budget the kernel now hands off before that ladder walks.  The answer: the two roads are both held -- the ladder check turns the checkpoints off and keeps its subject on the demand road, while the kernel road has its own check -- and on the live road the handoff is the safer of the two: the continuation reads the checkpoint file that holds the reasoning tail, where the ladder's synthesis spent its wrap-up ceiling on text the run could no longer afford.  The second objection: the refresh rewrites a file the model was already told about.  The answer: the refresh is the point -- the file gains the last words of the run, the path stays the one the notice named, and the journal marks the write with :at_spent so a reader tells the refresh from the first write.",
+  "note": "The reading of the blocked first session, for the record.  The fixtures failed on a degenerate budget: 100 tokens without the delivery reserve zeroed -- the floor of 4096 put the work line at -3996 and the budget was spent before the first call, so the settle tail never ran and no checkpoint existed (ELISP 11.40).  The first draft's implementation never executed at all, and the reading found four defects in it: the kernel-authored batch used the shape of a wire answer ('tool-call' symbol at nth 0 -- 'cannot read the name of a tool'), the gate read the path slot that the i323 delivery clears to nil (the kernel road was unreachable even with a checkpoint on disk), the settlement ticked tool-end from post-decide (no such transition -- the run would end failed on the machine), and the crossing batch's calls vanished from the journal with their keys held.  Process debts the session left and this session closed: the branch restored its lib from a reviewed diff taken against the pre-i337 base and silently reverted the default budget -- the file is taken from main now; four DBG traces sat uncommitted in the worktree -- removed; the probe tool of the fixture was never registered.  The claims of the revived checks (spends-its-output-budget, warns-before-it-refuses, refused-call-seen) and of the i323 checkpoint stay archived or unregistered in spec.json: their checks are green but no gate runs them -- an owner decision, not this wave's.  W4 budget profiles stay open.",
+  "made_by_codex_note": "Live acceptance: one run of the real task on glm-5.3-flash at a budget of 32768 rides after the merge and the install; the journal must hold a kernel handoff (or, if the model hands off itself at the notice, the honest verdict 'kernel road not reached live'), a budget-checkpoint with :at_spent before it, the crossing batch's refusals, and the continuation with micro-run-depth 1."
+}
