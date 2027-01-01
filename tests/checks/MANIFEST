@@ -65,6 +65,7 @@ tests/checks/check-an-empty-queue-leaves-no-file.el
 tests/checks/check-an-error-record-is-bounded.el
 tests/checks/check-approval-answers-later.el
 tests/checks/check-approvals-have-reply-kinds.el
+tests/checks/check-bash-pipefail-makes-the-code-honest.el
 tests/checks/check-batch-edit-applies-or-refuses-whole.el
 tests/checks/check-bench-names-the-unfinished-shape.el
 tests/checks/check-big-lib-files-have-sections.el

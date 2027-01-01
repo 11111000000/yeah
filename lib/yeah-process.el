@@ -495,6 +495,50 @@ at once."
          (remhash id yeah-process--jobs)
          (signal (car err) (cdr err))))))
 
+(defvar yeah-process-pipefail-supported 'unknown
+  "Whether the shell of the bash tool supports `set -o pipefail'.
+The value is the symbol `unknown' until the first bash command probes
+the shell, t after the probe found the support and nil after it did
+not.  A binding of the variable answers from the binding and never
+probes: the tests play both roads by binding t and nil.  A variable
+and not a constant because the answer is a property of the host shell,
+and a host whose shell has no pipefail keeps today's road -- the
+command runs as it ran before, and no error is raised.")
+
+(defun yeah-process--pipefail-probe ()
+  "Return t when the shell of the bash tool knows `set -o pipefail'.
+The probe asks the same shell the bash tool asks -- `sh', resolved the
+same way `make-process' resolves it -- to set the option and run a
+command that always succeeds, so only the support of the option decides
+the exit: a shell that does not know it refuses the `set' and answers
+with a failure.  A host without a shell at all answers no, and the
+bash tool keeps today's road."
+  (condition-case nil
+      (equal 0 (call-process "sh" nil nil nil "-c" "set -o pipefail; :"))
+    (error nil)))
+
+(defun yeah-process--pipefail-supported-p ()
+  "Answer whether the shell of the bash tool supports pipefail.
+The probe runs once and its answer is cached in
+`yeah-process-pipefail-supported': one question to the host, not one to
+every command.  A binding of that variable answers from the binding and
+never probes."
+  (if (eq yeah-process-pipefail-supported 'unknown)
+      (setq yeah-process-pipefail-supported (yeah-process--pipefail-probe))
+    yeah-process-pipefail-supported))
+
+(defun yeah-process--pipefail-command (command)
+  "Return COMMAND with the pipefail option set in front, when supported.
+With `set -o pipefail' the exit code of a pipeline is the exit code of
+its failing stage, so the code after the pipeline is the code of the
+command that failed and not the code of the `tail' that happened to
+print its end.  Without the support of the shell the command is
+returned as it is.  A command without a pipeline runs the same either
+way: the option only speaks about pipelines."
+  (if (yeah-process--pipefail-supported-p)
+      (concat "set -o pipefail; " command)
+    command))
+
 (defun yeah-process-bash (args done)
   "Run a Bash ARGS specification and eventually call DONE exactly once.
 ARGS contains COMMAND, optional TIMEOUT seconds, optional DIRECTORY and
@@ -512,7 +556,10 @@ optional IDLE seconds without output.  Return the job ID immediately."
     (yeah-shell-guard-check command)
     (yeah-process--run
      done
-     (list "sh" "-c" (yeah-shell-guard--wrap command))
+     (list "sh" "-c"
+           ;; The pipefail prefix is set before the wrap of the guard:
+           ;; the exit code of a pipeline is the failing stage's code.
+           (yeah-shell-guard--wrap (yeah-process--pipefail-command command)))
      :command command
      :directory (yeah-process--directory directory)
      :timeout timeout

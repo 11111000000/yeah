@@ -92,7 +92,9 @@
                 (should (equal command (plist-get metadata :command)))
                 (should (equal directory (plist-get metadata :directory))))
               (let ((job (gethash id yeah-process--jobs)))
-                (should (equal (list "sh" "-c" (yeah-shell-guard--wrap command))
+                (should (equal (list "sh" "-c"
+                                     (yeah-shell-guard--wrap
+                                      (yeah-process--pipefail-command command)))
                                (process-command (yeah-process--job-process job)))))
               (let ((status (yeah-process-job-status id)))
                 (should (equal "exited"
@@ -361,6 +363,101 @@ a job of the shell."
       (should (equal "(prin1 1)"
                      (plist-get (plist-get result :metadata) :command)))
       (should (equal "child" (plist-get result :content))))))
+
+(ert-deftest yeah-process-bash-pipefail-failing-left-stage-answers-its-code ()
+  "The failing left stage of a pipeline is the exit code of the job.
+Before the pipefail road the job answered the `tail' of the pipeline,
+so a failed left side read as success."
+  (skip-unless (eq (yeah-process--pipefail-supported-p) t))
+  (yeah-process-test--with-registry
+    (let ((result nil))
+      (let ((id (funcall (yeah-process-test--handler "bash")
+                         '("false | true" 5)
+                         (lambda (value) (setq result value)))))
+        (yeah-process-test--wait (lambda () result))
+        (should (equal "exited"
+                       (plist-get (plist-get result :metadata) :status)))
+        (should (= 1 (plist-get (plist-get result :metadata) :exit)))))))
+
+(ert-deftest yeah-process-bash-pipefail-failing-right-stage-answers-its-code ()
+  "The failing right stage of a pipeline stays the exit code of the job."
+  (skip-unless (eq (yeah-process--pipefail-supported-p) t))
+  (yeah-process-test--with-registry
+    (let ((result nil))
+      (let ((id (funcall (yeah-process-test--handler "bash")
+                         '("true | false" 5)
+                         (lambda (value) (setq result value)))))
+        (yeah-process-test--wait (lambda () result))
+        (should (= 1 (plist-get (plist-get result :metadata) :exit)))))))
+
+(ert-deftest yeah-process-bash-pipefail-tail-hides-the-failing-code-no-more ()
+  "The measured pattern cmd | tail; echo EXIT=$? names the failure.
+Fourteen recent sessions read «PARENS-EXIT=0» about a command that had
+failed: $? was the code of the `tail', not of the command.  Under the
+pipefail road the echo prints the code of the stage that failed."
+  (skip-unless (eq (yeah-process--pipefail-supported-p) t))
+  (yeah-process-test--with-registry
+    (let ((result nil))
+      (let ((id (funcall (yeah-process-test--handler "bash")
+                         (list (concat "sh -c 'exit 3' | tail -1; "
+                                       "echo \"PARENS-EXIT=$?\"")
+                               5)
+                         (lambda (value) (setq result value)))))
+        (yeah-process-test--wait (lambda () result))
+        ;; the echo still succeeds: the job is green, and the text it
+        ;; printed names the failing stage instead of lying
+        (should (= 0 (plist-get (plist-get result :metadata) :exit)))
+        (should (string-match-p "PARENS-EXIT=3"
+                                (plist-get result :content)))))))
+
+(ert-deftest yeah-process-bash-without-pipefail-keeps-today-s-road ()
+  "With the support flag nil the command runs exactly as it ran before.
+No prefix is added, and a failed left side of a pipeline answers the
+code of the last stage -- today's lie, on the road that asked for it."
+  (let ((yeah-process-pipefail-supported nil))
+    (yeah-process-test--with-registry
+      (let ((command "false | true")
+            (result nil))
+        (let ((id (funcall (yeah-process-test--handler "bash")
+                           (list command 5)
+                           (lambda (value) (setq result value)))))
+          (yeah-process-test--wait (lambda () result))
+          (should (= 0 (plist-get (plist-get result :metadata) :exit)))
+          (should (equal (list "sh" "-c" (yeah-shell-guard--wrap command))
+                         (process-command
+                          (yeah-process--job-process
+                           (gethash id yeah-process--jobs))))))))))
+
+(ert-deftest yeah-process-bash-plain-command-exit-code-is-unaffected ()
+  "A command without a pipeline keeps its own exit code and its output."
+  (skip-unless (eq (yeah-process--pipefail-supported-p) t))
+  (yeah-process-test--with-registry
+    (let ((result nil))
+      (let ((id (funcall (yeah-process-test--handler "bash")
+                         '("printf 'plain\\n'; exit 7" 5)
+                         (lambda (value) (setq result value)))))
+        (yeah-process-test--wait (lambda () result))
+        (should (equal "plain\n" (plist-get result :content)))
+        (should (= 7 (plist-get (plist-get result :metadata) :exit)))))))
+
+(ert-deftest yeah-process-bash-pipefail-support-is-probed-once-and-cached ()
+  "The shell is asked about pipefail once; the answer is cached.
+A binding of the cache answers from the binding and never probes."
+  (let ((probes 0)
+        (yeah-process-pipefail-supported 'unknown))
+    (cl-letf (((symbol-function 'yeah-process--pipefail-probe)
+               (lambda ()
+                 (setq probes (1+ probes))
+                 (eq 0 (call-process "sh" nil nil nil
+                                     "-c" "set -o pipefail; :")))))
+      ;; two questions, one probe: the cache holds the answer
+      (should (eq (yeah-process--pipefail-supported-p)
+                  (yeah-process--pipefail-supported-p)))
+      (should (= 1 probes))
+      (should (memq yeah-process-pipefail-supported '(t nil)))
+      ;; a binding answers from the binding, whatever the cache held
+      (let ((yeah-process-pipefail-supported nil))
+        (should-not (yeah-process--pipefail-supported-p))))))
 
 (provide 'test-yeah-process)
 ;;; test-yeah-process.el ends here
