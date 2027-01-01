@@ -22,6 +22,11 @@
 ;; reserve zeroed is spent before the first call -- the trap this
 ;; session's first draft died in (ELISP §11.40).
 ;;
+;; Every scripted response stays under the bound of one response
+;; (16384 tokens): a response that reaches the bound is treated as cut
+;; by the provider and its calls are refused before the budget guard
+;; ever reads them.
+;;
 ;; The control (T3): with `yeah-turn-output-checkpoint-at' at zero the
 ;; kernel road is off and the demand road stands -- the budget nudge
 ;; appears and no handoff is settled.
@@ -150,7 +155,7 @@ the checkpoint the settle at 65 percent wrote and settles the handoff
 itself; the crossing batch's probe is not executed, and the
 continuation completes the run."
   (let ((session (yeah-kernel-handoff-test--run
-                  32768 65 (list 22000 5000))))
+                  32768 65 (list 15000 7000 6000))))
     (let* ((handoffs (yeah-kernel-handoff-test--records session "handoff"))
            (checkpoints (yeah-kernel-handoff-test--records
                          session "budget-checkpoint"))
@@ -199,10 +204,11 @@ continuation completes the run."
       (should (cl-find-if
                (lambda (record) (equal "completed" (plist-get record :state)))
                turn-ends))
-      ;; The crossing batch's probe did not run: one executed call,
-      ;; one journaled refusal of it.
-      (should (= 1 yeah-kernel-handoff-test--probe-runs))
-      (should (= 1 (length (yeah-kernel-handoff-test--of-tool
+      ;; The crossing batch's probe did not run: two executed calls
+      ;; (the batches the budget still carried), one journaled refusal
+      ;; of the batch that crossed the line.
+      (should (= 2 yeah-kernel-handoff-test--probe-runs))
+      (should (= 2 (length (yeah-kernel-handoff-test--of-tool
                             tool-ends "probe" t))))
       (should (= 1 (length (yeah-kernel-handoff-test--of-tool
                             tool-ends "probe" :false))))
@@ -230,7 +236,7 @@ continuation completes the run."
 was written at a settle, and the kernel writes it at the spent budget
 and hands off from it."
   (let ((session (yeah-kernel-handoff-test--run
-                  32768 65 (list 20000 8000))))
+                  32768 65 (list 14000 14001))))
     (let* ((handoffs (yeah-kernel-handoff-test--records session "handoff"))
            (percent (yeah-kernel-handoff-test--percent-checkpoints
                      (yeah-kernel-handoff-test--records
@@ -277,7 +283,7 @@ the spent budget -- the first ask -- and hands off from it."
 budget nudge appears, the model is asked for the report, and no handoff
 is settled."
   (let ((session (yeah-kernel-handoff-test--run
-                  32768 0 (list 22000 5000))))
+                  32768 0 (list 15000 7000 6000))))
     (let* ((handoffs (yeah-kernel-handoff-test--records session "handoff"))
            (turn-ends (yeah-kernel-handoff-test--records session "turn-end"))
            (nudges (yeah-kernel-handoff-test--records session "nudge")))
@@ -301,7 +307,7 @@ the reason -- it never leaves the run waiting."
                      (lambda (&rest _)
                        (signal 'user-error (list "the handoff tool broke")))))
             (yeah-kernel-handoff-test--run
-             32768 65 (list 22000 5000)
+             32768 65 (list 15000 7000 6000)
              (progn
                (yeah-kernel-handoff-test--wait control)
                session)))))

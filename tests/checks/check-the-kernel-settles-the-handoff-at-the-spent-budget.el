@@ -19,11 +19,15 @@
 ;; tokens explicitly, the delivery reserve keeps its share (0.2, floor
 ;; 4096), so the work line is 26214 and the checkpoint rides at 21299
 ;; (65 percent).  The model is a FAKE: ask 1 runs a probe and spends
-;; 22000 tokens (the checkpoint rides at the settle), ask 2 asks for
-;; the same probe with 5000 more -- the budget is spent, the kernel
-;; refreshes the checkpoint and settles the handoff, and the
-;; continuation answers in words and completes the chain.  No network
-;; is touched.
+;; 15000 tokens, ask 2 spends 7000 more -- the settle of the second
+;; batch crosses the 65 percent and the checkpoint rides -- and ask 3
+;; asks for the same probe with 6000 more: the budget is spent, the
+;; kernel refreshes the checkpoint and settles the handoff, and the
+;; continuation answers in words and completes the chain.  Every
+;; scripted response stays under the bound of one response (16384
+;; tokens): a response that reaches the bound is treated as cut by the
+;; provider and its calls are refused before the budget guard reads
+;; them.  No network is touched.
 ;;
 ;; Six things are checked here.
 ;;
@@ -113,15 +117,26 @@ answer in a tick: the continuation is the wire of a scripted run."
                                         (lambda ()
                                           (yeah-check--answer callback))))))
              (list :yeah-usage
-                   (list :input 100 :output 22000 :cache 0 :cached 0))))
+                   (list :input 100 :output 15000 :cache 0 :cached 0))))
    ((= yeah-check--asked 2)
     (funcall callback
              (list 'tool-call
                    (list (list :name "probe")
                          (list "step-2")
+                         (lambda (_value)
+                           (run-at-time 0 nil
+                                        (lambda ()
+                                          (yeah-check--answer callback))))))
+             (list :yeah-usage
+                   (list :input 100 :output 7000 :cache 0 :cached 0))))
+   ((= yeah-check--asked 3)
+    (funcall callback
+             (list 'tool-call
+                   (list (list :name "probe")
+                         (list "step-3")
                          (lambda (_value) nil)))
              (list :yeah-usage
-                   (list :input 100 :output 5000 :cache 0 :cached 0))))
+                   (list :input 100 :output 6000 :cache 0 :cached 0))))
    (t
     (funcall callback
              "The continuation read the checkpoint file and finished the task."))))
@@ -280,8 +295,8 @@ answer in a tick: the continuation is the wire of a scripted run."
                    queued)
             (push "the continuation does not carry the frozen chain keys"
                   failures))
-          (unless (= 3 yeah-check--asked)
-            (push (format "the fake model answered %d times, expected 3"
+          (unless (= 4 yeah-check--asked)
+            (push (format "the fake model answered %d times, expected 4"
                           yeah-check--asked)
                   failures))
           (when (cl-find-if
