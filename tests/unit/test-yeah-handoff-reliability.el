@@ -56,7 +56,41 @@ settles over paths that would otherwise be refused."
     (should-error (yeah-handoff-tool "summary"
                                      "read /tmp/yeah-handoff-missing-67890.el"
                                      "state" "risk" t)
-                  :type 'user-error)))
+                 :type 'user-error)))
+
+(ert-deftest yeah-handoff-spent-settlement-labels-only-missing-files ()
+  "At the spent budget the settlement appends the missing-file notice
+only for the named paths that really do not exist: a checkpoint file
+the kernel wrote is on disk, and the settled state must not call it
+missing (wave i341; the live journal p2-i338-32k of 2027-01-01 carried
+the false label).  Control: remove the `file-exists-p' filter of the
+spent scan and this test reds with the label on the existing file."
+  (let* ((existing (make-temp-file "yeah-handoff-existing-" nil ".txt"))
+         (missing "/tmp/yeah-handoff-missing-341.txt")
+         (summary "the kernel settled this handoff"))
+    (unwind-protect
+        (let* ((fields
+                (yeah-handoff--normalize-args
+                 summary
+                 (format "Read the checkpoint file: %s" existing)
+                 (format "The checkpoint file holds the tail of the run: %s"
+                         existing)
+                 "risk" t))
+               (state (plist-get fields :state)))
+          (should-not (string-match-p "named files that do not exist"
+                                      state))
+          (let* ((fields2
+                  (yeah-handoff--normalize-args
+                   summary
+                   (format "Read the checkpoint file: %s" missing)
+                   (format "The checkpoint file holds the tail of the run: %s"
+                           missing)
+                   "risk" t))
+                 (state2 (plist-get fields2 :state)))
+            (should (string-match-p "named files that do not exist"
+                                    state2))
+            (should (string-match-p (regexp-quote missing) state2))))
+      (ignore-errors (delete-file existing)))))
 
 (provide 'test-yeah-handoff-reliability)
 ;;; test-yeah-handoff-reliability.el ends here

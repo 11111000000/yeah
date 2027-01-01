@@ -127,8 +127,11 @@ state on 2026-12-17."
                   (length next_step) path)
           path)))
 
-(defun yeah-handoff--missing-files (text)
-  "Return the /tmp and /home paths TEXT names, in order, without duplicates."
+(defun yeah-handoff--named-files (text)
+  "Return the /tmp and /home paths TEXT names, in order, without duplicates.
+The name is what the scan knows: whether a named path exists is the
+caller's question (wave i341 -- the spent-budget settlement labeled an
+existing checkpoint file as missing because this scan never asked)."
   (let ((paths nil)
         (start 0))
     (when (stringp text)
@@ -156,8 +159,11 @@ a plist with the four normalized fields."
              (> (length state) yeah-handoff--state-limit))
     (setq state (car (yeah-handoff--compact-state state))))
   (when spent
-    (let ((missing (append (yeah-handoff--missing-files next_step)
-                           (yeah-handoff--missing-files state))))
+    (let ((missing
+           (cl-remove-if #'file-exists-p
+                         (delete-dups
+                          (append (yeah-handoff--named-files next_step)
+                                  (yeah-handoff--named-files state))))))
       (when (and missing (stringp state))
         (setq state (concat state
                             (format "\nnamed files that do not exist: %s -- the next run decides whether to write them or to skip them"
@@ -185,7 +191,7 @@ a plist with the four normalized fields."
                           (list "state" state)))
         (let ((field (car pair))
               (text (cadr pair)))
-          (dolist (path (yeah-handoff--missing-files text))
+          (dolist (path (yeah-handoff--named-files text))
             (unless (file-exists-p path)
               (setq violations
                     (cons (format "%s names the file %s and it does not exist: write the file before the handoff, or remove the path from the %s"

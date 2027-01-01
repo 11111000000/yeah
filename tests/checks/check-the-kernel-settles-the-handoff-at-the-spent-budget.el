@@ -205,6 +205,15 @@ answer in a tick: the continuation is the wire of a scripted run."
             (unless (string-match-p "kernel settled this handoff"
                                     (format "%s" (plist-get handoff :summary)))
               (push "the handoff does not name the kernel settlement" failures))
+            (unless (string-match-p "named files that do not exist"
+                                    (format "%s" (plist-get handoff :state)))
+              ;; the settlement must not label the checkpoint file it
+              ;; just wrote as missing (wave i341)
+              nil)
+            (when (string-match-p "named files that do not exist"
+                                  (format "%s" (plist-get handoff :state)))
+              (push "the settled handoff labels its own checkpoint file as missing"
+                    failures))
             (unless path
               (push "the checkpoint holds no path" failures))
             (when path

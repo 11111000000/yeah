@@ -14465,6 +14465,35 @@
       "catches": null,
       "control_twin": null,
       "waiver": null
+    },
+      "id": "the-spent-settlement-labels-only-missing-files",
+      "text": "at the spent budget the settlement appends the missing-file notice only for the named paths that do not exist; a checkpoint file the kernel wrote is never labeled missing",
+      "scope": [
+        "lib/yeah-handoff.el",
+        "tests/checks/check-the-kernel-settles-the-handoff-at-the-spent-budget.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-kernel-settles-the-handoff-at-the-spent-budget.el"
+        }
+      ],
+      "falsifier": "the settled handoff labels a file that exists as missing, or a file that is missing carries no label",
+      "register": "fact",
+      "control": "sed -i \"s|(cl-remove-if #'file-exists-p|(identity|\" lib/yeah-handoff.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
+    }
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
     }
   ],
   "claim_budget": 100
