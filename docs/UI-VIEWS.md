@@ -124,6 +124,13 @@ its type — so an unknown event is visible, not invisible.
 - `yeah-journal-bookkeeping` — `dim` (default; bookkeeping as quiet grey
   lines in the chat view) or `hide` (bookkeeping appears only in the
   journal view).
+- `yeah-journal-activity-fold` — `collapsed` (default) or `expanded`.
+  In the chat view a contiguous group of tool calls then opens as one
+  `Activity` heading with its call count, failed count and running
+  state; `TAB` opens the rows, and each row keeps its own body fold.
+  `expanded` keeps the old rows.  The journal view is the audit and
+  never folds a group.  A person's choice of group fold survives a
+  live replacement of that activity.
 - `yeah-journal-fontify` — when non-nil (default), the Markdown of an
   assistant answer is fontified in the chat view; the journal view stays
   raw, because it is the audit of what was recorded.
@@ -234,8 +241,9 @@ keys of reading are named in the header line when the window is wide
 enough and in the menu (`?`) always.
 
 - `n` and `p` walk from block to block; `TAB` folds and unfolds the
-  machinery under point; `RET` opens the block at point through the
-  driver of the session.
+  machinery under point: on an `Activity` heading it opens the group
+  of calls, and on a call it opens that call's arguments and result;
+  `RET` opens the block at point through the driver of the session.
 - `w` (`yeah-journal-copy-at-point`) copies the body of the section at
   point — the innermost heading at or above point: the words the
   person said, the words the run answered, the arguments and the
@@ -299,10 +307,12 @@ is unavailable.
   message carries a hanging indent: the wrapped lines align under the
   body, not under the heading.  The prefixes are display-only — the
   text a person copies keeps its own shape.
-- A tool call is one line: `** <icon> probe  Done · 1.5s` — the name, the
-  state and the measured duration of the record.  Its arguments and
-  result are the body, folded by default in the chat view; `TAB` shows
-  and hides them.  The journal view stays unfolded: it is the audit.
+- A contiguous group of calls is one heading in the chat view:
+  `* <icon> Activity · 12 calls · 1 failed` — collapsed by default so
+  the words of the conversation stay on the screen.  `TAB` opens the
+  rows; `TAB` on a row opens its arguments and result.  The journal
+  view stays unfolded: it is the audit.  An approval the person still
+  owes remains visible beside the group.
 - A live run is announced in the header line with the elapsed time, and
   the announcement stops with the run.
 - A web address in the words of a conversation is a button in the chat
