@@ -894,22 +894,30 @@ it was reading (wave i290)."
                 (set-window-point window (min (point-max) (nth 2 entry)))
                 (set-window-start window (min (point-max) (nth 1 entry)) t))))))))))
 
+(defun yeah-journal--fold-call-bodies (start end)
+  "Fold the bodies of the `**' machinery rows between START and END.
+A call row stays visible; only its arguments and result go behind
+the fold.  A message body is never touched."
+  (save-excursion
+    (let ((inhibit-read-only t))
+      (goto-char start)
+      (while (re-search-forward "^\\*\\* " end t)
+        (outline-hide-entry)
+        ;; step past the heading so the search cannot rematch it
+        (goto-char (line-end-position))))))
+
 (defun yeah-journal--fold-machinery (start end)
   "Fold the machinery entries between START and END.
-The `**' tool and approval lines fold their bodies; the activity
-heading folds its calls as a group when the renderer tagged it, and a
-message body is never touched."
+The activity heading folds its calls as a group when the renderer
+tagged it; otherwise, and inside an expanded group, the `**' tool and
+approval lines fold their bodies alone."
   (save-excursion
     (let ((inhibit-read-only t))
       (goto-char start)
       (when (get-text-property (point) 'yeah-journal-fold-group)
         (outline-hide-subtree)
         (goto-char end))
-      (goto-char start)
-      (while (re-search-forward "^\\*\\* " end t)
-        (outline-hide-entry)
-        ;; step past the heading so the search cannot rematch it
-        (goto-char (line-end-position))))))
+      (yeah-journal--fold-call-bodies start end))))
 
 (defun yeah-journal--fold-restore (journal id start)
   "Apply the fold a person asked for to block ID at START.
@@ -920,7 +928,14 @@ an absent choice leaves the renderer's default in place."
       (let ((inhibit-read-only t))
         (goto-char start)
         (if (eq state 'expanded)
-            (outline-show-subtree)
+            (progn
+              (outline-show-subtree)
+              ;; The group opened, but each call keeps its own body
+              ;; behind its own fold: the levels do not fuse.
+              (when-let* ((entry (gethash id (yeah-journal-blocks journal)))
+                          (end (marker-position (nth 2 entry))))
+                (when (get-text-property start 'yeah-journal-fold-group)
+                  (yeah-journal--fold-call-bodies start end))))
           (outline-hide-subtree))))))
 
 (defconst yeah-journal--url-regexp
@@ -1572,6 +1587,11 @@ answers the id the fold bookkeeping needs, not the entry itself."
                (yeah-journal-blocks yeah-journal--current)))
     found))
 
+(defun yeah-journal--block-entry (journal id)
+  "Return the rendered entry of block ID in JOURNAL."
+  (and journal id
+       (gethash id (yeah-journal-blocks journal))))
+
 (defun yeah-journal--remember-fold (id hidden)
   "Keep the fold a person asked for: HIDDEN means `collapsed'.
 ID names the rendered block; a live replacement of that block asks
@@ -1588,9 +1608,10 @@ its details and its children; a message heading keeps the outline
 children toggle."
   (interactive)
   (when (save-excursion (beginning-of-line) (outline-on-heading-p t))
-    (let ((id (save-excursion
+    (let* ((id (save-excursion
                 (beginning-of-line)
                 (yeah-journal--block-id-at-point)))
+          (entry (yeah-journal--block-entry yeah-journal--current id))
           hidden)
       (save-excursion
         (beginning-of-line)
@@ -1603,7 +1624,15 @@ children toggle."
           (setq hidden (yeah-journal--entry-hidden-p)))
          ((get-text-property (point) 'yeah-journal-machine)
           (if (yeah-journal--subtree-hidden-p)
-              (outline-show-subtree)
+              (progn
+                (outline-show-subtree)
+                ;; Opening the group reveals the rows, not every body:
+                ;; the rows keep the fold they were drawn with.
+                (when-let* ((end (and entry (marker-position
+                                               (nth 2 entry)))))
+                  (when (get-text-property (point)
+                                           'yeah-journal-fold-group)
+                    (yeah-journal--fold-call-bodies (point) end))))
             (let ((inhibit-read-only t))
               (outline-hide-subtree)))
           (setq hidden (yeah-journal--subtree-hidden-p)))

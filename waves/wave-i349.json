@@ -1,1 +1,30 @@
-{}
+{
+  "id": "i349",
+  "allocated_by": "wave-next",
+  "made_by": "codex",
+  "title": "the chat view folds a contiguous group of calls",
+  "intent": "A long run filled the phone journal with rows of Activity: every settled call printed its own row, so the words of the model moved off the screen while the person scrolled through machinery. The chat view now draws a contiguous settled group as one Activity heading with the count of its calls, the count of failed calls and its running state. TAB opens the group to the call rows, and each row keeps its own fold until TAB opens its arguments and result. The journal view remains the unfolded audit. A fold the person chose survives the live replacement of the growing activity; an approval the person still owes remains visible.",
+  "touches": [
+    "lib/yeah-journal.el",
+    "docs/UI-VIEWS.md",
+    "tests/unit/test-yeah-journal.el",
+    "tests/checks/check-an-activity-group-collapses-by-default.el",
+    "tests/checks/MANIFEST",
+    "waves/wave-i349.json"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-an-activity-group-collapses-by-default.el",
+    "./scripts/dev ert tests/unit/test-yeah-journal.el tests/unit/test-yeah-presentation.el"
+  ],
+  "claims_proposed": [
+    {
+      "id": "the-chat-view-folds-a-contiguous-call-group",
+      "verifier": "./scripts/dev check tests/checks/check-an-activity-group-collapses-by-default.el",
+      "control": "sed -i \"s/(eq yeah-journal-activity-fold 'collapsed)/(eq yeah-journal-activity-fold 'never)/\" lib/yeah-journal.el"
+    }
+  ],
+  "commitment": "In the chat view, a contiguous group of tool calls collapses to one readable Activity heading by default; expanding the group reveals the calls, and expanding a call reveals its arguments and result. The setting has an expanded road back. The journal view does not fold. A live update preserves a person's manual group fold, and a pending permission is never hidden by a fold.",
+  "objection": "The first objection: folding could hide a question the person owes. The answer: the projection keeps a permission request outside the activity children; the check opens exactly such a journal and asserts the Approval heading stays visible while the call rows are folded. The second objection: opening the group could tear open every call body and lose the second level. The answer: opening the group re-applies the default body fold to the call rows; the end-to-end check opens the group, sees the row, sees the body still folded, then opens the call body. The third objection: a growing activity could collapse itself again after the person opened it. The answer: the journal remembers the person's fold by stable block id and the replacement road restores it; the unit test replaces the activity with a settled result and keeps the group open.",
+  "refuted_by": "2027-01-01, manual control: sed replaced the exact renderer condition with a `never` comparison on a copy; the check printed \"the settled activity was not tagged as a foldable group\", \"the call row was visible inside a folded group\" and \"TAB did not open the call group\", then exited 1. The untouched file was restored from a byte copy before the next run.",
+  "note": "The worktree also fixes the outline level of journal headings: the local level function counts the stars it drew instead of inheriting a Lisp-comment guess, so `* Activity` folds as level 1 and `** read` as level 2."
+}
