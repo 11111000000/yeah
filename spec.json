@@ -15529,7 +15529,7 @@
         "lib/yeah-turn.el",
         "lib/yeah-events.el",
         "tests/unit/test-yeah-turn-budget-checkpoint.el",
-        "tests/checks/check-budget-checkpoint-fires-before-the-refusal.el"
+        "tests/checks/check-budget-checkpoint-fires-before-the-handoff.el"
       ],
       "source": null,
       "owner": "p.b.kosov@yandex.ru",
@@ -15540,7 +15540,7 @@
       "requirements": [
         {
           "kind": "verifier",
-          "spec": "./scripts/dev check tests/checks/check-budget-checkpoint-fires-before-the-refusal.el"
+          "spec": "./scripts/dev check tests/checks/check-budget-checkpoint-fires-before-the-handoff.el"
         }
       ],
       "falsifier": "a run that dies on its output budget writes the checkpoint of its state only after the refusal again, or never",
