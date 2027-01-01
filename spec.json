@@ -14335,6 +14335,32 @@
       "catches": null,
       "control_twin": null,
       "waiver": null
+    },
+    {
+      "id": "the-sidebar-is-a-page-on-a-narrow-frame",
+      "text": "on the compact layout a sidebar of 34 columns that would leave the page fewer than yeah-layout-page-min-width columns does not open beside the journal: the list takes the page's screen, remembers the buffer it replaced, and the close brings the journal back; a frame that can spare the columns keeps the side window of today, and without the compact mode every frame keeps the roads it always had",
+      "scope": [
+        "lib/yeah-sidebar.el", "lib/yeah-layout.el",
+        "tests/checks/check-the-sidebar-is-a-page-on-a-narrow-frame.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "low",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-sidebar-is-a-page-on-a-narrow-frame.el"
+        }
+      ],
+      "falsifier": "a column stands on a narrow frame, the list does not take the page's screen or forgets the journal it replaced, or the close does not bring the journal back",
+      "register": "fact",
+      "control": "sed -i s/yeah-layout-side-window-fits-p/ignore/ lib/yeah-sidebar.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
     }
   ],
   "claim_budget": 100

@@ -1,0 +1,26 @@
+{
+  "id": "i332",
+  "allocated_by": "wave-next",
+  "title": "the sidebar is a page on a narrow frame: the sessions never squeeze the journal",
+  "intent": "Stage 3 of the windows plan (the owner's decisions of 2027-01-01): a 34-column sidebar beside a 53-column phone frame squeezed the journal to 22 columns -- measured live on the device (the report docs/WINDOW-LAYOUT-2027-01-01.md of yeah-mobile, case I).  The kernel's one owner of the geometry gains the narrow-frame policy -- yeah-layout-page-min-width and yeah-layout-side-window-fits-p -- and yeah-sidebar-show consults it: a side window on a frame that can spare the columns, the page on a frame that cannot, with the replaced journal remembered on the window and brought back by the close.  Without the compact mode every frame keeps the roads it always had.",
+  "made_by": "codex",
+  "claims": [
+    "the-sidebar-is-a-page-on-a-narrow-frame"
+  ],
+  "checks": [
+    "./scripts/dev check tests/checks/check-the-sidebar-is-a-page-on-a-narrow-frame.el -- exit 0: the page on 56 columns with the return proven, the side window on 120 columns, the compact-off road unchanged",
+    "the control of the claim -- sed -i s/yeah-layout-side-window-fits-p/ignore/ lib/yeah-sidebar.el -- the check answers 1 (without the compact mode the sidebar is not a side window; the side window displaced the journal); the tree restored byte-identical",
+    "./scripts/dev byte-compile-all -- to be run at merge readiness"
+  ],
+  "touches": [
+    "lib/yeah-layout.el",
+    "lib/yeah-sidebar.el",
+    "tests/checks/check-the-sidebar-is-a-page-on-a-narrow-frame.el",
+    "spec.json",
+    "waves/wave-i332.json"
+  ],
+  "objection": "The strongest objection: the sidebar page loses the side-by-side reading of sessions beside the journal on every narrow frame.  The answer: that side-by-side is the defect -- 22 columns of journal is not a reading; the page is the shape phone apps use for a session list, and the close is one tap.  The second objection: the fits policy reads the frame width while the kernel elsewhere measures the root window.  The answer: the policy compares the root width minus the side width against the page minimum, and the verifier asserts the resulting window widths, not the frame arithmetic.",
+  "note": "The requirement of the claim was mistyped at add time (an ert line pasted instead of the canary) and re-amended to the real canary in the same wave.  The control journey: the working control is single-quote-free and shell-safe (the wave i330 lesson, applied twice -- the first attempt here repeated it and was discarded).",
+  "refuted_by": [],
+  "commitment": "spec.json is a protected path: the claim lands under the owner-reviewed label, with the owner's decisions of 2027-01-01 recorded here as the review (stage 3 -- the sidebar page on a narrow frame -- approved in the windows plan form and ordered by the owner's go of 2027-01-01)."
+}
