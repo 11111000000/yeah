@@ -141,7 +141,7 @@ Files: `lib/yeah-turn.el`, `lib/yeah-control.el`.
   file; the work-budget checkpoint at a share of the work line already
   rode.  The budget profiles stay open.
 - Keep the delivery reserve outside the work budget.
-- Do not raise the default blindly; measure the replay first.
+- The default was measured before it moved (wave i337): the budget ladder of 2027-01-01 replayed one task at 32768 / 65536 / 131072 (the journals p2-w5-32k / 64k / 128k) -- 32768 completed through three handoffs, 65536 ended at the chain limit without completing, 131072 completed in one turn -- and the default rides the measured winner. The budget profiles stay open.
 - Add tests for a research-heavy task and an implementation-heavy task.
 
 ### W5 — Tool contract preflight

@@ -1,0 +1,23 @@
+{
+  "id": "i337",
+  "allocated_by": "wave-next",
+  "title": "the default output budget rides the measured ladder: 131072",
+  "intent": "W4 asked for the replay before the default moved, and the replay is measured: the budget ladder of 2027-01-01 replayed one task (the W5 stale-edit retry of wave i328) at three budgets -- 32768 completed through three handoffs (20.8 minutes, 94,479 output tokens), 65536 ended at the chain limit without completing (41.5 minutes, 233,105 tokens -- the middle ground spent its budget on thinking), and 131072 completed in one turn (16.4 minutes, 56,614 tokens, no burst over 8,000). The default rides the measured winner; the response bound of one response (wave i335, 16384) guards the burst the small budget died of and was not part of the measured legs -- the combination is recorded as unmeasured. One replay per leg is the recorded caveat: the owner declined more.",
+  "touches": [
+    "lib/yeah-turn.el",
+    "docs/AGENT-RELIABILITY-PLAN.md",
+    "waves/wave-i337.json"
+  ],
+  "checks": [
+    "./scripts/dev byte-compile-all -- exit 0 (the docstring width gate caught the first draft and it was rewrapped)",
+    "./scripts/dev ert tests/unit/test-yeah-turn-spent-demand.el tests/unit/test-yeah-turn-batch-finish.el -- 9/9 green: the demand tests set their own 32768, so the default moved under them harmlessly",
+    "./scripts/dev map -- green at merge readiness"
+  ],
+  "claims": [
+    "the-default-output-budget-rides-the-measured-ladder"
+  ],
+  "commitment": "n=1 per budget is the recorded caveat: leg 2's wall was inflated by the concurrent gate runs (the run lock), and the replay was declined by the owner -- the decision rides one sample per budget plus the response bound of wave i335 that was not part of the measured legs. The delivery reserve is fractional (0.2, floor 4096) and scales with the budget -- 26,214 at 131072. The session ceiling (4,000,000) is far above. The budget profiles of W4 stay open: the default is global, the profiles are per task class.",
+  "objection": "The strongest objection: the ladder is non-monotonic -- 64k was worse than 32k, so 131072 may be luck rather than a trend. The answer: the wave does not claim a trend; it claims the measured winner of the demanded replay, and the confirming replay stays cheap to run if the map answers red on it.",
+  "note": "The allocator of wave i334 answered 337 past the stubs 334/335 and named i336 from the parallel sessions-tolerance wave -- the provenance worked on its first live allocation. The docstring width gate (byte-compile) caught the first draft's 640-character line and it was rewrapped to 78 columns.",
+  "made_by": "codex"
+}

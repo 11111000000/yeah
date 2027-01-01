@@ -257,6 +257,7 @@ tests/checks/check-turn-handles-tool-failures.el
 tests/checks/check-two-calls-on-one-resource-do-not-overlap.el
 tests/checks/check-two-children-run-in-one-turn-of-the-parent.el
 tests/checks/check-wave-allocator-discipline.el
+tests/checks/check-the-wave-allocator-skips-claimed-numbers.sh
 tests/checks/check-wire-cancel-preempts.el
 tests/checks/check-wire-carries-the-text.el
 tests/checks/check-wire-check-decides-its-verdict-by-construction.el
