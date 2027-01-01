@@ -1139,8 +1139,20 @@ current tree and the archived ledger (`docs/archive/plan-2026-12-21.md`
   live: the bash reading-streak guard fired 3 times in
   n2-answer-definition -- the first live bites of the guard that
   was blind before wave i317.  The honest caveat: the armed window
-  holds only hours; the day-after and the week re-measurement stay
-  owed.  Measured 2026-12-31:
+  holds only hours; the week re-measurement stays owed.
+- The delivery-health reading of 2027-01-01 (the day after the armed
+  ladder landed) re-measured the gate green in every window: 7 days
+  hold 211 turns / 13 assisted / 6.16 percent, 10 days 219 / 13 /
+  5.94, 14 days 312 / 37 / 11.86 -- all under the threshold of 20.
+  Measured 2027-01-01:
+  `emacs -Q --batch -L lib -l yeah-delivery-health --eval '(princ (yeah-delivery-health-verdict))'`
+  and the same with `(yeah-delivery-health-share nil 10)` and `nil 14`
+  (exit 0; the three shares above are its printed readings).  The
+  agent-reliability gate answers green on the tree of 2027-01-01
+  (3e1086b): `./scripts/dev check tests/checks/check-agent-reliability-gate.el`
+  exit 0 in 377 ms ("two runs, one writer, one handoff, one stop, one
+  answer each"); re-run it at the release.
+  Measured 2026-12-31:
   `./scripts/dev check tests/checks/check-delivery-health-gate.el`
   (exit 0; the three shares above are its printed reading; the
   armed window and the guard bites ride the same morning's
