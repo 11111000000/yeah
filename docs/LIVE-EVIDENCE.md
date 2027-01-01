@@ -5374,3 +5374,28 @@ The evidence of the runs is `bench/results/20261225T143449Z.jsonl`,
 with their headers and their journals beside them, and -- for the first
 time -- on the site: `site/benchmark/data/` holds the records of the three
 runs and their journals, and the page of the benchmark draws them.
+
+## The live acceptance of wave i338 — the kernel settles the handoff on the wire (2027-01-01)
+
+The unattended road of `scripts/live-task-launch`: one real task (the report of the
+output-budget roads of `lib/yeah-turn.el`, written to `/tmp/yeah-i338-report.md`) on
+`glm-5.3-flash` over the chat endpoint, budget 32768, session `p2-i338-32k`, worktree
+`measure/i338-32k`, on the code of the merge `84adbf2` (wave i338).  **Pass**: the chain
+settled `completed` in 409 s over two micro-runs, and the journal holds the whole kernel
+road the wave was written for — the run died at 26,380 of 32,768 output tokens with the
+checkpoint of 65 percent already on disk (`percent=65`, `output=21907`), the kernel
+refreshed the same file (`:at_spent` t, `output=26380`), journaled the crossing batch's
+probe as not executed (`The call was not executed: the budget of the output tokens was
+spent, and the kernel settled the handoff of the run.`), settled the handoff whose
+`next_step` and `state` name the file, and the controller queued the continuation
+(`micro-run-depth` 1) that read the checkpoint and delivered a 301-line report; the
+demand nudge of the spent budget never landed (0 records).  The task had been told not
+to hand off itself — the settlement is the kernel's own.  The run also surfaced the
+false missing-file label of the spent settlement (the state called the kernel's own
+checkpoint file missing), which wave i341 fixes; the i341 check asserts the settled
+state carries no label for a file that exists.
+
+Run command: `scripts/live-task-launch /tmp/yeah-p2/task-i338-kernel-handoff.txt
+p2-i338-32k measure/i338-32k --budget 32768` with the service key on the chat endpoint
+(the account note of `/tmp/yeah-p2/README.md`).  Journal:
+`~/.local/share/yeah/projects/37c94db4…/sessions/p2-i338-32k.jsonl` (421 records).
