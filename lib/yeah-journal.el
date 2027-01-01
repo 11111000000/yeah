@@ -449,27 +449,33 @@ what the truth is."
                         (yeah-journal--render-approval child 2)
                       (yeah-journal--render-tool child 2))
                     "\n")))
-    (concat
-     (let ((heading
-            (yeah-journal--heading-line
-             1 'yeah-faces-metadata 'activity "Activity" nil t)))
-       (when foldable
-         (put-text-property 0 1 'yeah-journal-fold-group t heading))
-       heading)
-     (when (> calls 0)
-       (concat " "
-               (yeah-faces-metadata
-                (format "%d call%s" calls (if (= calls 1) "" "s")))))
-     (when (> failed 0)
-       (concat " "
-               (yeah-faces-status
-                'failed (format "%d failed" failed)
-                yeah-presentation-chips)))
-     (when (eq state 'running)
-       (concat " "
-               (yeah-faces-status
-                'running "running" yeah-presentation-chips)))
-     (if (equal text "") "" (concat "\n" text)))))
+    ;; A continuation of the activity that an auto grant interrupted
+    ;; keeps its calls beneath the one Activity heading; the quiet
+    ;; grant line stands between the two blocks in its recorded place,
+    ;; outside the folded bodies of the calls.
+    (if (plist-get activity :continued)
+        text
+      (concat
+       (let ((heading
+              (yeah-journal--heading-line
+               1 'yeah-faces-metadata 'activity "Activity" nil t)))
+         (when foldable
+           (put-text-property 0 1 'yeah-journal-fold-group t heading))
+         heading)
+       (when (> calls 0)
+         (concat " "
+                 (yeah-faces-metadata
+                  (format "%d call%s" calls (if (= calls 1) "" "s")))))
+       (when (> failed 0)
+         (concat " "
+                 (yeah-faces-status
+                  'failed (format "%d failed" failed)
+                  yeah-presentation-chips)))
+       (when (eq state 'running)
+         (concat " "
+                 (yeah-faces-status
+                  'running "running" yeah-presentation-chips)))
+       (if (equal text "") "" (concat "\n" text))))))
 
 (defun yeah-journal--event-kind (event-type)
   "Return the semantic kind of the quiet line for EVENT-TYPE.

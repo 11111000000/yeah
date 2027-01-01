@@ -1,0 +1,46 @@
+{
+  "id": "i355",
+  "allocated_by": "wave-next",
+  "made_by": "yeah",
+  "title": "an auto grant sits beside the call it answers instead of collecting after the activity (wave i310 re-implemented against today's renderer)",
+  "intent": "Wave i310 (branch fix/auto-grant-beside-call, af6e51e, 2026-12-29, unmerged) fixed a real defect: a run whose calls were allowed without a question showed every `permission-auto' quiet line piled AFTER the whole Activity -- the projection grouped contiguous tool-requests into one activity block and left the grant lines as top-level bookkeeping blocks after it, so the order the journal recorded was lost on the screen.  The rebase onto today's main conflicts: the renderer evolved (yeah-journal--heading-line with the fold-group tag, the call and failed counts, the running chip) and the renderer af6e51e patched no longer exists as such.  This wave re-implements the same contract against today's code.  The projection: the permission-auto case of yeah-ui--handle ends the activity after the quiet line (yeah-ui--close-activity, the same close the turn boundaries already do), and yeah-ui--start-activity marks the next activity :continued when the head of the blocks is a permission-auto bookkeeping line standing above an activity (yeah-ui--activity-continues-p, the mark withheld for explicit activity events).  The renderer: yeah-journal--render-activity draws a continued activity as its call rows only, under the remembered heading -- today's fold-group, counts and chips stay untouched for normal activities, and a continued activity repeats none of them.  The grant lines stay top-level quiet blocks in their recorded place, outside the folded bodies of the calls, so a fold never hides a grant.",
+  "touches": [
+    "lib/yeah-ui.el",
+    "lib/yeah-journal.el",
+    "tests/unit/test-yeah-ui.el",
+    "tests/unit/test-yeah-journal.el",
+    "tests/checks/check-the-auto-grant-sits-beside-its-call.el",
+    "tests/checks/MANIFEST",
+    "spec.json",
+    "waves/wave-i355.json"
+  ],
+  "checks": [
+    "./scripts/dev ert tests/unit/test-yeah-ui.el",
+    "./scripts/dev ert tests/unit/test-yeah-journal.el",
+    "./scripts/dev check tests/checks/check-the-auto-grant-sits-beside-its-call.el",
+    "./scripts/dev check tests/checks/check-the-auto-approval-settles-its-request.el",
+    "./scripts/dev parens",
+    "./scripts/dev byte-compile-all",
+    "mathc --root . run --changed"
+  ],
+  "claims": [
+    {
+      "id": "an-auto-grant-sits-beside-its-call",
+      "verifier": "./scripts/dev check tests/checks/check-the-auto-grant-sits-beside-its-call.el",
+      "control": "sed -z -i 's|;; Activity heading\\.\\n       (yeah-ui--close-activity projection))|;; Activity heading.\\n       nil)|' lib/yeah-ui.el"
+    }
+  ],
+  "commitment": [],
+  "objection": "The first objection: splitting one activity into two blocks changes the projection shape that other readers may rely on.  The answer: the split is the minimal unit that preserves chronology, the continuation flag keeps the rendered shape one Activity without a second heading, and a person who copies the whole run still copies every call across the continuation blocks; every other reader of the journal reads the records, which never changed.  The second objection: the auto grant could be attached to the tool heading instead, sparing the split.  The answer: the heading folds with the tool body in the chat view, so a grant merged into it disappears behind the fold or forces the heading open; the quiet line belongs outside the fold, exactly where the journal recorded it.  The third objection: today's heading carries the call count, and the continued activity adds its call to no heading, so the count on the one heading undercounts the run.  The answer: yes -- the count names the calls of the block the heading opens, the same semantics the heading already has for every activity block; merging the counts across the grant would need a second heading or a fake block, and the chronology of the grant line is worth more than a summed counter.  The fourth objection: an old journal with a permission-auto after several calls cannot be repaired by rewriting records.  The answer: the projection repairs the rendering from the existing order -- the journal stays append-only, and the grant line follows the request in front of it rather than the end of the Activity.",
+  "refuted_by": "an auto-allowed call separated from its quiet grant by another call, or two Activity headings in one run of auto-allowed calls, or a grant line hidden inside a folded call body",
+  "note": "Measured 2027-01-01 on the tree of this wave (worktree feat/auto-grant-continued off b8ddc9a): the ported unit expectations answer green -- ./scripts/dev ert tests/unit/test-yeah-ui.el 31/31 and tests/unit/test-yeah-journal.el 61/61, both exit 0; check-the-auto-grant-sits-beside-its-call.el answers exit 0 in 398 ms; its control neuters the close (sed -z replaces the `(yeah-ui--close-activity projection))' line by `nil)' inside the permission-auto clause only -- parens stay balanced) and the check fails exit 1 by its own order assertion `auto-grant-beside-call: the auto grants did not stay beside their calls: (43 91 nil nil)'; the restored file answers cmp-identical and the check exits 0 again; ./scripts/dev parens exits 0; ./scripts/dev byte-compile-all exits 0 with no warnings; mathc --root . run --changed exits 0 before the claim was registered and again after, the second run carrying this claim's verifier and its control.  Inside the second run one shadow-copy tally names 1 unexpected (yeah-context-estimate-is-cjk-aware, inside the 1267-test run of the unit-tests-pass claim) -- the same test answers 10/10 standalone on this tree (exit 0): the flake of the isolated copy the note of wave i354 documented, not of this diff; the mathc run itself exits 0.",
+  "checks_measured": {
+    "ert-test-yeah-ui.el": "31/31 passed, 0 unexpected, exit 0",
+    "ert-test-yeah-journal.el": "61/61 passed, 0 unexpected, exit 0",
+    "check-the-auto-grant-sits-beside-its-call.el": "exit 0, 398 ms",
+    "control": "exit 1, auto-grant-beside-call: the auto grants did not stay beside their calls: (43 91 nil nil); restore cmp-identical; re-check exit 0",
+    "parens": "exit 0",
+    "byte-compile-all": "exit 0, no warnings",
+    "mathc-run-changed": "exit 0 (before and after the claim registration); one isolated-copy tally flake documented in the note"
+  }
+}

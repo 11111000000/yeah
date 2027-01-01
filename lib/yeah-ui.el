@@ -216,6 +216,24 @@ and retain the original string when it is not one complete readable value."
   (setf (yeah-ui--projection-current-activity projection) nil
         (yeah-ui--projection-current-activity-key projection) nil))
 
+(defun yeah-ui--activity-continues-p (projection)
+  "Return non-nil when the next activity continues across an auto grant.
+An auto grant is a quiet bookkeeping line between two calls of the same
+activity: the calls stay one activity on the screen, and the grant line
+stands beside the call it answers instead of collecting after every
+tool of the run."
+  (let ((blocks (yeah-ui--projection-blocks projection)))
+    (and blocks
+         (eq (plist-get (car blocks) :kind) :bookkeeping)
+         (equal (plist-get (car blocks) :event-type) "permission-auto")
+         (let ((prior (cdr blocks)))
+           (while (and prior
+                       (eq (plist-get (car prior) :kind) :approval))
+             (setq prior (cdr prior)))
+           (and prior
+                (eq (plist-get (car prior) :kind) :activity)
+                t)))))
+
 (defun yeah-ui--start-activity (projection record index &optional explicit)
   "Start and add an activity for RECORD at INDEX.
 PROJECTION is the projection the activity belongs to.
@@ -223,13 +241,17 @@ EXPLICIT is the activity id supplied by a real activity event, if any."
   (let* ((key (or (yeah-ui--value record :turn_id :turn-id)
                   (yeah-ui--value record :run_id :run-id)
                   'session))
+         (continued
+          (and (not explicit) (yeah-ui--activity-continues-p projection)))
          (activity
-          (yeah-ui--block
-           record index :activity
-           (or explicit (format "activity:%s" (yeah-ui--event-key record index)))
-           :text (plist-get record :payload)
-           :state 'running
-           :children nil)))
+          (append
+           (yeah-ui--block
+            record index :activity
+            (or explicit (format "activity:%s" (yeah-ui--event-key record index)))
+            :text (plist-get record :payload)
+            :state 'running
+            :children nil)
+           (when continued (list :continued t)))))
     (yeah-ui--add-block projection activity)
     (setf (yeah-ui--projection-current-activity projection) activity
           (yeah-ui--projection-current-activity-key projection) key)
@@ -858,7 +880,12 @@ It also sets STATE."
        ;; The auto record answers the request the async road already
        ;; wrote, so the question does not stay owed forever.
        (yeah-ui--auto-settle projection record)
-       (yeah-ui--bookkeeping projection record index))
+       (yeah-ui--bookkeeping projection record index)
+       ;; The grant belongs beside the call it answers.  Ending the
+       ;; activity here keeps the quiet line in its place in the stream;
+       ;; the next call continues the same activity without a second
+       ;; Activity heading.
+       (yeah-ui--close-activity projection))
       ("request-started"
        ;; The boundary of a model request is machinery, not conversation:
        ;; a quiet bookkeeping line the chat toggle governs, not a generic
@@ -1052,7 +1079,11 @@ A deferred approval also has :defer-event-id and the wire's
 :deferred-request-id, and stays in :pending-approvals until a final decision.
 An abandoned approval also has :reason naming the word that ended its run: a
 run that was cancelled, failed or died without answering leaves its question
-in the journal, out of the queue.  Compaction,
+in the journal, out of the queue.
+An activity continued after a permission-auto bookkeeping line carries
+:continued t: its calls render under the preceding Activity heading, so the
+grant stays between the calls it separates instead of collecting after the
+whole activity.  Compaction,
 pruning, steering, nudge, retry, cancel, finish, error, spawn, child-end and
 input-withdrawn have their own kinds.  Unknown or uncorrelatable records become
 explicit :event blocks carrying the original :record and, when applicable,

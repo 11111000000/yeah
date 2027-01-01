@@ -15825,6 +15825,35 @@
       "catches": null,
       "control_twin": null,
       "waiver": null
+    },
+    {
+      "id": "an-auto-grant-sits-beside-its-call",
+      "text": "a permission-auto quiet line stands beside the call it answers in every rendered journal: the projection ends the activity at each auto grant and marks the next one continued, the renderer draws a continued activity without repeating the Activity heading, and the folded bodies of the calls never hide the grant line (wave i355)",
+      "scope": [
+        "lib/yeah-ui.el",
+        "lib/yeah-journal.el",
+        "tests/unit/test-yeah-ui.el",
+        "tests/unit/test-yeah-journal.el",
+        "tests/checks/check-the-auto-grant-sits-beside-its-call.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "low",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-auto-grant-sits-beside-its-call.el"
+        }
+      ],
+      "falsifier": "an auto-allowed call separated from its quiet grant by another call, or two Activity headings in one run of auto-allowed calls, or a grant line hidden inside a folded call body",
+      "register": "fact",
+      "control": "sed -z -i 's|;; Activity heading\\.\\n       (yeah-ui--close-activity projection))|;; Activity heading.\\n       nil)|' lib/yeah-ui.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
     }
   ],
   "claim_budget": 150
