@@ -15795,6 +15795,36 @@
       "catches": null,
       "control_twin": null,
       "waiver": null
+    },
+    {
+      "id": "the-provider-cut-names-its-reason",
+      "text": "the refusal of a response over the bound of one response prefers the finish reason the provider named on the wire -- \"length\" names the cut and the refusal says so, \"stop\" and \"tool_calls\" name a whole response whose calls execute whatever the usage carried -- and the usage inference of wave i335 answers only when the provider named no reason (wave i354)",
+      "scope": [
+        "lib/yeah-gptel.el",
+        "lib/yeah-turn.el",
+        "lib/yeah-events.el",
+        "tests/unit/test-yeah-gptel-stop-reason.el",
+        "tests/unit/test-yeah-turn-response-bound.el",
+        "tests/checks/check-the-provider-cut-names-its-reason.el"
+      ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "low",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "./scripts/dev check tests/checks/check-the-provider-cut-names-its-reason.el"
+        }
+      ],
+      "falsifier": "a response the provider names whole (finish_reason \"stop\") beside usage over the bound still loses its calls to the refusal, or a response the provider names cut loses the word in its refusal",
+      "register": "fact",
+      "control": "sed -i 's/(equal reason \"length\")/(not (equal reason \"length\"))/' lib/yeah-turn.el",
+      "catches": null,
+      "control_twin": null,
+      "waiver": null
     }
   ],
   "claim_budget": 150

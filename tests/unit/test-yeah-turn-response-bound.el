@@ -47,4 +47,50 @@ bound it reached, and the road out."
     (should (string-match-p "not executed" text))
     (should (string-match-p "fresh response" text))))
 
+(ert-deftest yeah-turn-provider-word-names-the-cut ()
+  "The finish reason the provider named decides: \"length\" is a cut
+whatever the usage numbers say, and \"stop\" or \"tool_calls\" name a
+whole response whose calls are not refused."
+  (let* ((root (make-temp-file "yeah-response-bound-" t))
+         (session (yeah-session-open "provider-word" root))
+         (turn (yeah-turn--make :session session)))
+    (unwind-protect
+        (progn
+          ;; The word of a cut response: the bound answers even when
+          ;; the usage numbers never arrived.
+          (setf (yeah-turn-last-stop-reason turn) "length")
+          (should (eq (yeah-turn--response-cut-p turn) 16384))
+          ;; The words of whole responses: no refusal, whatever the
+          ;; usage carried.
+          (setf (yeah-turn-last-stop-reason turn) "stop")
+          (setf (yeah-turn-last-usage turn) (list 500 20000 0 0))
+          (should-not (yeah-turn--response-cut-p turn))
+          (setf (yeah-turn-last-stop-reason turn) "tool_calls")
+          (should-not (yeah-turn--response-cut-p turn))
+          ;; No word: the usage inference of wave i335 answers.
+          (setf (yeah-turn-last-stop-reason turn) nil)
+          (should (eq (yeah-turn--response-cut-p turn) 16384))
+          (setf (yeah-turn-last-usage turn) (list 500 5000 0 0))
+          (should-not (yeah-turn--response-cut-p turn)))
+      (ignore-errors (delete-directory root t)))))
+
+(ert-deftest yeah-turn-cut-text-names-the-provider-word ()
+  "The refusal names the finish reason when the provider named one,
+and stays silent about it when it did not."
+  (let ((text (yeah-turn--response-cut-text 20000 16384 "length")))
+    (should (string-match-p "20000" text))
+    (should (string-match-p "16384" text))
+    (should (string-match-p "finish_reason" text))
+    (should (string-match-p "length" text))
+    (should (string-match-p "not executed" text))
+    (should (string-match-p "fresh response" text)))
+  (let ((text (yeah-turn--response-cut-text 20000 16384)))
+    (should (string-match-p "20000" text))
+    (should-not (string-match-p "finish_reason" text)))
+  ;; The word can arrive without usage numbers: no tokens is not a
+  ;; crash, the refusal still names the bound.
+  (let ((text (yeah-turn--response-cut-text nil 16384 "length")))
+    (should (string-match-p "16384" text))
+    (should (string-match-p "finish_reason" text))))
+
 ;;; test-yeah-turn-response-bound.el ends here

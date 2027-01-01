@@ -281,3 +281,4 @@ tests/checks/check-an-activity-heading-wears-one-icon.el
 tests/checks/check-an-activity-group-collapses-by-default.el
 tests/checks/check-budget-checkpoint-fires-before-the-handoff.el
 tests/checks/check-the-kernel-settles-the-handoff-at-the-spent-budget.el
+tests/checks/check-the-provider-cut-names-its-reason.el

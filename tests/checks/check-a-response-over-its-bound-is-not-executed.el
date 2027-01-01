@@ -27,6 +27,7 @@
 
 (require 'cl-lib)
 (require 'yeah-perm)
+(require 'yeah-gptel)
 (require 'yeah-session)
 (require 'yeah-tools)
 (require 'yeah-turn)
@@ -45,6 +46,13 @@
                 (< (float-time) deadline))
       (accept-process-output nil 0.02))))
 
+(defun yeah-check--probe ()
+  "Register the tool the fake road calls, on a registry of its own."
+  (yeah-tools-reset-for-test)
+  (yeah-tools-register
+   (list :name "probe" :description "probe" :input nil
+         :handler (lambda () "the output of the probe"))))
+
 (let* ((failures nil)
        (root (make-temp-file "yeah-response-bound-" t))
        (yeah-perm--rules (list (yeah-perm-rule-make "*" "*" 'allow)))
@@ -59,7 +67,10 @@
            ((= asks 1)
             (funcall callback
                      (list 'tool-call
-                           (list (list :name "probe") (list) nil))
+                           (list (list :name "probe") (list)
+                                 (lambda (_value)
+                                   (funcall callback
+                                            "Вот полный ответ человеку, длиннее тридцати двух знаков."))))
                      (list :yeah-usage
                            (list :input 500 :output 20000
                                  :cache 0 :cached 0))))
@@ -72,6 +83,7 @@
                                  (list "a short report of the run") nil))))))))
   (unwind-protect
       (progn
+        (yeah-check--probe)
         ;; The contract: the cut response's call is refused with the
         ;; bound named, and the honest re-ask completes the run.
         (let* ((session (yeah-session-open "response-bound-canary" root))
@@ -111,26 +123,29 @@
         ;; execute the probe, and the expected refusal never lands.  A
         ;; subject whose guard fires beside the knob nil fails here.
         (setq asks 0)
-        (let* ((session (yeah-session-open "response-bound-control" root))
-               (run (yeah-turn-run
-                     session "answer the person" transport nil 60000 3)))
-          (yeah-check--wait run)
-          (let ((ends (yeah-check--records session "tool-end")))
-            (unless (cl-find-if
+        ;; The knob nil is bound around the control run: the decision
+        ;; reads no bound, and the probe of the same road executes.
+        (let ((yeah-gptel-max-response-tokens nil))
+          (let* ((session (yeah-session-open "response-bound-control" root))
+                 (run (yeah-turn-run
+                       session "answer the person" transport nil 60000 3)))
+            (yeah-check--wait run)
+            (let ((ends (yeah-check--records session "tool-end")))
+              (unless (cl-find-if
+                       (lambda (record)
+                         (and (equal "probe" (plist-get record :tool))
+                              (eq (plist-get record :ok) t)))
+                       ends)
+                (push "the control pass did not execute the probe beside the knob nil"
+                      failures))
+              (when (cl-find-if
                      (lambda (record)
                        (and (equal "probe" (plist-get record :tool))
-                            (eq (plist-get record :ok) t)))
+                            (eq :false (plist-get record :ok))
+                            (string-match-p "the response was cut by the output bound"
+                                            (or (plist-get record :payload) ""))))
                      ends)
-              (push "the control pass did not execute the probe beside the knob nil"
-                    failures))
-            (when (cl-find-if
-                   (lambda (record)
-                     (and (equal "probe" (plist-get record :tool))
-                          (eq :false (plist-get record :ok))
-                          (string-match-p "the response was cut by the output bound"
-                                          (or (plist-get record :payload) ""))))
-                   ends)
-              (push "the control pass refused the probe with the cut text" failures))))
+                (push "the control pass refused the probe with the cut text" failures)))))
           (dolist (failure (nreverse failures))
             (message "FINDING %s" failure))
           (kill-emacs (if failures 1 0)))
