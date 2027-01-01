@@ -63,6 +63,13 @@ A page that cannot keep them loses its place to the sheet, and
   :type 'float
   :group 'yeah-layout)
 
+(defcustom yeah-layout-page-min-width 40
+  "Columns the page keeps beside a side window of the compact layout.
+A side window that would leave the page less loses its place: the
+surface takes the page's screen and returns on the close."
+  :type 'natnum
+  :group 'yeah-layout)
+
 (defun yeah-layout--side-p (window)
   "Return non-nil when WINDOW is a side window of any side."
   (and (window-live-p window)
@@ -161,6 +168,15 @@ the composer, where its mode raises the system keyboard."
 (defun yeah-layout-sheet-window (&optional frame)
   "Return the live window that shows the sheet of FRAME, or nil."
   (cl-find-if #'yeah-layout-sheet-p (window-list frame)))
+
+(defun yeah-layout-side-window-fits-p (width)
+  "Return non-nil when a side window of WIDTH columns leaves the page
+`yeah-layout-page-min-width' columns on the compact frame.  Without
+the compact mode every side window fits, as it always has."
+  (if (and (boundp 'yeah-layout-compact-mode) yeah-layout-compact-mode)
+      (>= (- (window-total-width (frame-root-window)) width)
+          yeah-layout-page-min-width)
+    t))
 
 (defun yeah-layout--page-window (&optional frame)
   "Return the plain window of FRAME that is neither a side window
