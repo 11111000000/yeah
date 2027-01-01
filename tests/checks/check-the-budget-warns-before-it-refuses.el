@@ -34,6 +34,11 @@
 ;; The model here is a FAKE: a transport that reports usage, calls the
 ;; tool twice and then finishes.  No network is touched.
 ;;
+;; The delivery reserve is zeroed here: its floor of 4096 tokens would
+;; put the work line of a budget of 100 under the warning share, and the
+;; batch that the warning should name would be refused before the
+;; warning ever rode (ELISP §11.40).
+;;
 ;; Exit codes: 0 -- the warning rides and the run ends; 1 -- it does not.
 
 ;;; Code:
@@ -145,6 +150,8 @@ COUNTER counts the answers; SEEN collects the results the model reads."
          (session (yeah-session-open "warn" root))
          (counter (cons 0 0))
          (seen (cons 0 nil))
+         (yeah-turn-output-delivery-reserve-fraction 0)
+         (yeah-turn-output-delivery-reserve-floor 0)
          (turn nil))
     (yeah-check--probe)
     (setq yeah-turn-default-max-wrap-ups 3)

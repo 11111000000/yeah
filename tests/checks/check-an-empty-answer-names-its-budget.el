@@ -26,6 +26,11 @@
 ;;    the work: the wrap-up replaces the ordinary nudge only past the
 ;;    warning share.
 ;;
+;; The checkpoints of the output budget are turned off here: since wave
+;; i338 the kernel settles the handoff itself at the spent budget, and
+;; the silence nudge this check reads belongs to the demand road that
+;; stands when they are off.
+;;
 ;; The model here is a FAKE: a transport whose model burns the output
 ;; tokens and answers with an empty message.  No network is touched.
 ;;
@@ -83,7 +88,8 @@ BUDGET is the budget of the output tokens of the run; the fake model
 reports it as spent in every round.  ROUNDS bounds the rounds of the
 fake model before it finishes.  Return the turn and its records."
   (let* ((root (make-temp-file "yeah-silent" t))
-         (session (yeah-session-open name root)))
+         (session (yeah-session-open name root))
+         (yeah-turn-output-checkpoint-at 0))
     (yeah-check--probe)
     (let ((turn (yeah-turn-run session "start"
                                (yeah-check--silent-provider budget rounds usage)

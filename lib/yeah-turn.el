@@ -50,6 +50,7 @@
 (require 'yeah-perm)
 (require 'yeah-session)
 (require 'yeah-events)
+(require 'yeah-handoff)
 (require 'yeah-approval)
 (require 'yeah-result)
 (require 'yeah-compact)
@@ -200,6 +201,12 @@ run twice."
   ;; notice of the next delivery carries it to the model.
   (output-checkpoint-given nil)
   (output-checkpoint-path nil)
+  ;; OUTPUT-CHECKPOINT-FILE holds the path of the checkpoint file of the
+  ;; output budget for as long as the run lives (wave i338): the notice
+  ;; road clears OUTPUT-CHECKPOINT-PATH once the model has read it, and
+  ;; the kernel handoff at the spent budget must still find the file to
+  ;; refresh and to name.
+  (output-checkpoint-file nil)
   ;; SHORT-MESSAGE-SEEN counts the short answers of the run: an alist
   ;; of the trimmed text to the number of the asks that carried it.
   ;; One short answer is a stray token the degenerate provider shape
@@ -616,8 +623,12 @@ settle that crossed the percent -- strictly before any refusal of the next
 ask on the spent budget itself.  The checkpoint of the work budget
 \(`yeah-turn-budget-checkpoint-fraction') rides at a share of the work
 line; this one rides at a percent of the whole budget, so the file exists
-even when the delivery reserve moves the work line.  A percent of zero or
-of one hundred writes no checkpoint."
+even when the delivery reserve moves the work line.  At the spent budget
+the kernel settles the handoff itself from this checkpoint (wave i338):
+it refreshes the file with the last words of the run and hands off from
+it, so the model is never asked for a handoff it can no longer afford.  A
+percent of zero or of one hundred writes no checkpoint -- and turns the
+kernel road off with it: the demand road of the spent budget stands."
   :type 'integer
   :group 'yeah)
 
@@ -1948,6 +1959,19 @@ only the full budget)."
   (or (yeah-turn-output-warning-given turn)
       (yeah-turn--output-budget-spent-p turn nil)))
 
+(defun yeah-turn--kernel-handoff-p (turn calls)
+  "Return non-nil when the kernel settles the handoff of TURN itself.
+The budget of the output tokens is spent with a work batch in CALLS,
+and the checkpoints of the output budget are on: the percent of
+`yeah-turn-output-checkpoint-at' lies between zero and one hundred
+\(wave i338).  The exit batch of the model is exempt --
+`yeah-turn--output-budget-spent-p' answers nil for it -- and a percent
+of zero or of one hundred turns the kernel road off: the demand road of
+the spent budget stands."
+  (and (yeah-turn--output-budget-spent-p turn calls)
+       (> (or yeah-turn-output-checkpoint-at 0) 0)
+       (< (or yeah-turn-output-checkpoint-at 0) 100)))
+
 (defun yeah-turn--output-warning-p (turn)
   "Return non-nil when TURN should warn the model of its output budget.
 The share of the budget the warning names is
@@ -2008,6 +2032,49 @@ nil when the run wrote none."
                           :output output :budget budget)
         path))))
 
+(defun yeah-turn--write-output-checkpoint (turn &optional at-spent)
+  "Write the checkpoint file of the output budget of TURN.
+The file holds the last message the run delivered and the tail of its
+reasoning, and the journal names it.  AT-SPENT marks the write the
+kernel makes at the spent budget itself (wave i338): the file is the
+existing checkpoint refreshed with the last words of the run, and the
+record carries `:at_spent', so a reader of the journal tells the
+refresh from the first write.  Return the path of the file."
+  (let* ((output (yeah-turn-output-tokens turn))
+         (budget (yeah-turn-max-output turn))
+         (percent (or yeah-turn-output-checkpoint-at 0))
+         (path (or (and at-spent (yeah-turn-output-checkpoint-file turn))
+                   (make-temp-file
+                    (format "yeah-output-checkpoint-%s-"
+                            (yeah-turn-id turn))
+                    nil ".txt")))
+         (tail (lambda (text limit)
+                 (let ((text (or text "")))
+                   (if (> (length text) limit)
+                       (substring text (- (length text) limit))
+                     text))))
+         (text (format "Run: %s\nOutput: %d of %d output tokens\nCheckpoint percent: %d%s\n\nLast message:\n%s\n\nReasoning tail:\n%s\n"
+                       (yeah-turn-id turn)
+                       output budget percent
+                       (if at-spent
+                           "\nCheckpoint at the spent budget: yes"
+                         "")
+                       (funcall tail (yeah-turn--last-delivered-text turn)
+                                4096)
+                       (funcall tail (yeah-turn-reasoning-seen turn)
+                                8192))))
+    (with-temp-buffer
+      (insert text)
+      (write-region (point-min) (point-max) path nil 'no-message))
+    (setf (yeah-turn-output-checkpoint-path turn) path
+          (yeah-turn-output-checkpoint-file turn) path)
+    (apply #'yeah-turn--write turn "budget-checkpoint"
+           (yeah-turn--context turn)
+           (append (list :path path :percent percent
+                         :output output :budget budget)
+                   (when at-spent (list :at_spent t))))
+    path))
+
 (defun yeah-turn--maybe-output-checkpoint (turn)
   "Write the handoff checkpoint of TURN at a percent of its output budget.
 The checkpoint of the work budget (`yeah-turn--maybe-budget-checkpoint')
@@ -2028,32 +2095,7 @@ the run wrote none."
                (>= (yeah-turn-output-tokens turn)
                    (/ (* budget percent) 100)))
       (setf (yeah-turn-output-checkpoint-given turn) t)
-      (let* ((output (yeah-turn-output-tokens turn))
-             (path (make-temp-file
-                    (format "yeah-output-checkpoint-%s-"
-                            (yeah-turn-id turn))
-                    nil ".txt"))
-             (tail (lambda (text limit)
-                     (let ((text (or text "")))
-                       (if (> (length text) limit)
-                           (substring text (- (length text) limit))
-                         text))))
-             (text (format "Run: %s\nOutput: %d of %d output tokens\nCheckpoint percent: %d\n\nLast message:\n%s\n\nReasoning tail:\n%s\n"
-                           (yeah-turn-id turn)
-                           output budget percent
-                           (funcall tail (yeah-turn--last-delivered-text turn)
-                                    4096)
-                           (funcall tail (yeah-turn-reasoning-seen turn)
-                                    8192))))
-        (with-temp-buffer
-          (insert text)
-          (write-region (point-min) (point-max) path nil 'no-message))
-        (setf (yeah-turn-output-checkpoint-path turn) path)
-        (yeah-turn--write turn "budget-checkpoint"
-                          (yeah-turn--context turn)
-                          :path path :percent percent
-                          :output output :budget budget)
-        path))))
+      (yeah-turn--write-output-checkpoint turn))))
 
 (defun yeah-turn--output-warning-text (turn)
   "Return the warning of the output budget of TURN for the model.
@@ -2270,6 +2312,40 @@ asks only when the batch is silent."
   (let ((continue (nth 2 call)))
     (and (functionp continue) continue)))
 
+(defun yeah-turn--journal-refused-calls (turn calls refusal id-base)
+  "Journal every call of CALLS as refused with REFUSAL in TURN.
+The request of the call and the refusal of it are written at the place
+of the call, so that a reader of the log tells a refusal from a call
+that never came; the keys of the calls are released, so the model may
+ask for the same tool again.  ID-BASE names the calls of the journal.
+Return the vector of the refusal results, in the order of the batch."
+  (let ((results (make-vector (length calls) nil))
+        (index 0))
+    (dolist (call calls)
+      (let* ((name (yeah-turn--tool-name (nth 0 call)))
+             (args (nth 1 call))
+             (kind (yeah-tools-kind name))
+             (named-args (yeah-tools-named-args name args))
+             (tool-call-id (format "%s-%s-%d" (yeah-turn-id turn)
+                                    id-base index))
+             (request-event-id
+              (yeah-turn--write turn "tool-request"
+                                (yeah-turn--context
+                                 turn tool-call-id (yeah-turn-turn-event-id turn))
+                                :tool name :args (format "%S" (yeah-mask-value args))
+                                :kind kind
+                                :named_args (yeah-mask-value named-args))))
+        (aset results index (yeah-result-error refusal))
+        (yeah-turn--write turn "tool-end"
+                          (yeah-turn--context turn tool-call-id request-event-id)
+                          :tool name :ok :false :payload refusal
+                          :error t :exit_code 1)
+        (setq index (1+ index))))
+    ;; The calls of the batch settled: they are refused, and the keys of
+    ;; them are free again, so that the model may ask for the same tool.
+    (yeah-turn--release-calls turn calls)
+    results))
+
 (defun yeah-turn--refuse-batch (turn calls text transport answerer)
   "Write into the journal of TURN the refusal of the batch.
 The model reads TEXT as the result of every call of the batch, and CALLS
@@ -2288,32 +2364,10 @@ asked again with the demand, which is what the model reads then -- but
 only when the run can go on from the answer: a batch with a continuation
 dies with the ask, and the refusal rides the nudge path, which asks only
 when the whole batch is silent."
-  (let ((results (make-vector (length calls) nil))
-        (index 0)
-        (refusal (format "The call was refused: %s" text)))
-    (dolist (call calls)
-      (let* ((name (yeah-turn--tool-name (nth 0 call)))
-             (args (nth 1 call))
-             (kind (yeah-tools-kind name))
-             (named-args (yeah-tools-named-args name args))
-             (tool-call-id (format "%s-refusal-%d" (yeah-turn-id turn)
-                                    (yeah-turn-wrap-ups turn)))
-             (request-event-id
-              (yeah-turn--write turn "tool-request"
-                                (yeah-turn--context
-                                 turn tool-call-id (yeah-turn-turn-event-id turn))
-                                :tool name :args (format "%S" (yeah-mask-value args))
-                                :kind kind
-                                :named_args (yeah-mask-value named-args))))
-        (aset results index (yeah-result-error refusal))
-        (yeah-turn--write turn "tool-end"
-                          (yeah-turn--context turn tool-call-id request-event-id)
-                          :tool name :ok :false :payload refusal
-                          :error t :exit_code 1)
-        (setq index (1+ index))))
-    ;; The calls of the batch settled: they are refused, and the keys of
-    ;; them are free again, so that the model may ask for the same tool.
-    (yeah-turn--release-calls turn calls)
+  (let* ((refusal (format "The call was refused: %s" text))
+         (results (yeah-turn--journal-refused-calls
+                   turn calls refusal
+                   (format "refusal-%d" (yeah-turn-wrap-ups turn)))))
     ;; The machine of the run says what happened: the call of the model was
     ;; answered, and the answer was a refusal.
     (yeah-turn--tick turn 'tool-call)
@@ -3262,6 +3316,17 @@ lost either."
                                  "the delivery line of the calls was reached"
                                  (yeah-turn--calls-delivery-text turn)
                                  (yeah-turn-max-calls turn)))
+       ((yeah-turn--kernel-handoff-p turn new)
+        ;; The budget of the output tokens of the run is spent, and the
+        ;; kernel owns the handoff (wave i338): it refreshes the
+        ;; checkpoint with the last words of the run and settles the
+        ;; handoff itself -- the model is never asked for a handoff it
+        ;; can no longer afford (the journals of 2026-12-31: 36
+        ;; responses whose calls died budget-refused carried 171K
+        ;; output tokens, and six handoffs broke on the size limits at
+        ;; death).  The calls of the crossing batch are not executed.
+        (yeah-turn--settle-kernel-handoff turn new transport)
+        nil)
        ((yeah-turn--output-budget-spent-p turn new)
         ;; The budget of the output tokens of the run is spent: the spend
         ;; of a run can be its thinking, and the run asks for the report
@@ -3802,6 +3867,76 @@ The first run of a chain carries no depth: it is depth zero."
   (or (plist-get (plist-get (yeah-turn-input turn) :frozen)
                  :micro-run-depth)
       0))
+
+(defun yeah-turn--settle-kernel-handoff (turn calls transport)
+  "Settle the handoff of TURN itself from its checkpoint, kernel-authored.
+The output budget of the run is spent (the caller checked
+`yeah-turn--kernel-handoff-p') and CALLS is the batch the model brought
+with its last answer: its calls are not executed.  The kernel refreshes
+the checkpoint file with the last words of the run, journals the calls
+it does not run, and authors the four fields of the handoff from the
+checkpoint -- the model is never asked for a handoff it can no longer
+afford (wave i338; the journals of 2026-12-31: 36 responses whose calls
+died budget-refused carried 171K output tokens, six handoffs broke on
+the size limits at death, and the state was written only after the
+refusal).  An error of the kernel ends the run honestly as a failed
+run; it never leaves the run waiting."
+  (condition-case err
+      (let ((output (yeah-turn-output-tokens turn))
+            (budget (yeah-turn-max-output turn)))
+        (setf (yeah-turn-output-warning-given turn) t)
+        ;; The machine moves to the tools first: the batch the model
+        ;; brought is answered by the kernel, and the handoff settles
+        ;; the way every handoff settles -- post-decide, awaiting-tool,
+        ;; accumulating, post-decide, handed-off.
+        (yeah-turn--tick turn 'tool-call)
+        ;; The checkpoint the settle at 65 percent wrote is refreshed
+        ;; with the last words of the run; a run whose window was
+        ;; jumped -- or whose budget never grew one -- gets the file
+        ;; now (wave i338).
+        (let* ((path (yeah-turn--write-output-checkpoint turn t))
+               (summary
+                (format "The output budget of the run was spent (%d of %d output tokens); the kernel settled this handoff from the checkpoint %s."
+                        output budget path))
+               (next-step
+                (format "Read the checkpoint file and continue the task from its state: %s"
+                        path))
+               (state
+                (format "The checkpoint file holds the last delivered message and the reasoning tail of the run: %s"
+                        path))
+               (risk
+                "The checkpoint is a tail of the run, not a plan: verify the state in the working tree before building on it.")
+               (call-id (format "kernel-handoff-%s" (yeah-turn-id turn)))
+               (args (list summary next-step state risk))
+               (result
+                (let ((yeah-turn--output-budget-spent-dyn t)
+                      (yeah-turn--handoff-fail-dyn
+                       (yeah-turn-handoff-fail-count turn))
+                      (yeah-turn--handoff-last-args-dyn
+                       (yeah-turn-handoff-last-args turn)))
+                  (yeah-handoff-tool summary next-step state risk)))
+               (prepared
+                (list (list :name "handoff"
+                            :tool-call-id call-id
+                            :args args
+                            :kind "other"
+                            :request-event-id
+                            (yeah-turn-turn-event-id turn))))
+               (kernel-calls
+                (list (list (list :name "handoff") args nil)))
+               (results (make-vector 1 result)))
+          ;; The calls of the crossing batch are answered, not executed.
+          (yeah-turn--journal-refused-calls
+           turn calls
+           "The call was not executed: the budget of the output tokens was spent, and the kernel settled the handoff of the run."
+           "not-executed")
+          (yeah-turn--settle-handoff
+           turn transport kernel-calls prepared results)))
+    (error
+     (yeah-turn--fail
+      turn
+      (format "the kernel could not settle its own handoff: %s"
+              (error-message-string err))))))
 
 (defun yeah-turn--settle-handoff (turn transport calls prepared results)
   "End TURN with the handoff its batch carried.

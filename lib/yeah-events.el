@@ -143,7 +143,7 @@
      :required (:answer-in-thinking))
     (:type "budget-checkpoint"
      :required (:path :output :budget)
-     :optional (:fraction :percent))
+     :optional (:fraction :percent :at_spent))
     (:type "finish"
      :required (:summary)
      :optional (:assisted :from-thinking :from-summary :answer))

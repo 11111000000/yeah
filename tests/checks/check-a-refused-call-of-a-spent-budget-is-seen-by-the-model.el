@@ -29,7 +29,10 @@
 ;;    of the call, the refusal of it, and the refusal is a failure and not
 ;;    a result.
 ;; 3. The refusal is bounded: a model that asks again and again ends the
-;;    run, and the journal says that the budget of the calls was the reason.
+;;    run, and the journal says that the budget of the calls was the
+;;    reason -- the delivery line of the calls since wave i155, which is
+;;    the calls budget's own refusal at the reserve it keeps for the
+;;    answer.
 ;;
 ;; The model here is a FAKE: a transport that calls a tool again and again
 ;; and never calls the tool that ends the run.  No network is touched and
@@ -199,7 +202,8 @@ that it failed, and the payload of it is what the model read."
                     (plist-get result :state))
             failures))
     (unless (and unfinished
-                 (string-match-p "budget of the calls"
+                 (string-match-p
+                  "budget of the calls\\|delivery line of the calls"
                                  (format "%s" (or (plist-get (car unfinished) :payload) ""))))
       (push "the journal does not say that the budget of the calls was the reason of the end"
             failures))

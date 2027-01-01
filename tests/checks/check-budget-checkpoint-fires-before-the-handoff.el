@@ -1,4 +1,4 @@
-;;; check-budget-checkpoint-fires-before-the-refusal.el --- the checkpoint of the output budget fires before the refusal -*- lexical-binding: t; no-byte-compile: t -*-
+;;; check-budget-checkpoint-fires-before-the-handoff.el --- the checkpoint of the output budget fires before the kernel handoff -*- lexical-binding: t; no-byte-compile: t -*-
 ;;
 ;; Copyright (C) 2026  Petr Kosov
 ;;
@@ -23,6 +23,14 @@
 ;; that follows names the path of the file, so the model can pass it
 ;; as the state of a `handoff' instead of re-summarizing.
 ;;
+;; Wave i338 closes the road after the checkpoint: at the spent budget
+;; the kernel refreshes the checkpoint file with the last words of the
+;; run and settles the handoff itself -- the model is never asked for a
+;; handoff it can no longer afford.  This check now reads the whole
+;; road: the checkpoint at 65 percent, a batch that still runs, the
+;; refresh at the spent budget, and the kernel handoff that names the
+;; file.
+;;
 ;; The run here settles five batches over a budget of 100 output
 ;; tokens: 40, 30, 10, 11 and 12.  The settle of the second batch
 ;; (70 tokens) crosses the 65 percent, the delivery that follows names
@@ -31,14 +39,18 @@
 ;;
 ;; Six things are checked here.
 ;;
-;; 1. The run writes exactly one checkpoint of the output budget, and
-;;    the record carries the percent and the budget.
-;; 2. The checkpoint is a real file that names the run.
+;; 1. The run writes exactly two checkpoints of the output budget: the
+;;    65-percent one and the kernel's refresh at the spent budget --
+;;    the same file, and the refresh record carries `:at_spent'.
+;; 2. The checkpoint is a real file that names the run and the
+;;    spent-budget refresh.
 ;; 3. The delivery that follows the checkpoint names the path.
-;; 4. The checkpoint precedes the refusal of the spent budget.
+;; 4. The checkpoint precedes the kernel handoff, and the handoff's
+;;    next step names the file.
 ;; 5. A batch settled after the checkpoint: the checkpoint refused
 ;;    nothing, the run kept working.
-;; 6. The run ends on the spent budget, as a failed run.
+;; 6. The run ends `handed-off', and the demand road of the spent
+;;    budget never lands beside the kernel road.
 ;;
 ;; The model here is a FAKE: a transport that reports usage and calls a
 ;; tool again and again, and never calls the tool that ends the run.
@@ -179,35 +191,47 @@ its spent budget, and the checkpoint must have ridden before it."
   "Return the ways in which RESULT does not show the checkpoint riding first."
   (let* ((records (plist-get result :records))
          (checkpoints (yeah-check--records-of-type records "budget-checkpoint"))
-         (checkpoint (car checkpoints))
-         (index (cl-position checkpoint records))
-         (refusal (cl-loop for r in records
-                           for i from 0
-                           when (and (equal "nudge" (plist-get r :type))
-                                     (string-match-p
-                                      (concat "budget of the "
-                                              "output tokens of "
-                                              "this run is spent")
-                                      (format "%s" (or (plist-get r :payload)
-                                                       ""))))
-                           return i))
+         (percent (cl-remove-if-not
+                   (lambda (record) (plist-get record :percent))
+                   checkpoints))
+         (checkpoint (car percent))
+         (refresh (cadr percent))
+         (index (and checkpoint (cl-position checkpoint records :test #'equal)))
+         (handoff (cl-find-if
+                   (lambda (record) (equal "handoff" (plist-get record :type)))
+                   records))
+         (handoff-index (and handoff (cl-position handoff records :test #'equal)))
          (path (and checkpoint (plist-get checkpoint :path)))
+         (demand (cl-loop for r in records
+                          when (and (equal "nudge" (plist-get r :type))
+                                    (string-match-p
+                                     (concat "budget of the "
+                                             "output tokens of "
+                                             "this run is spent")
+                                     (format "%s" (or (plist-get r :payload)
+                                                      ""))))
+                          return r))
          (spent (yeah-check--usage-output records))
          (failures nil))
     (unless (plist-get result :done)
       (push (format "the run did not end: the model answered %d times and the run went on"
                     (plist-get result :calls))
             failures))
-    (unless (eq 'failed (plist-get result :state))
-      (push (format "the run ended in %S, not failed: the spent budget did not end it"
+    ;; The kernel settles the handoff at the spent budget (wave i338):
+    ;; the run ends handed-off, and the demand road never lands.
+    (unless (eq 'handed-off (plist-get result :state))
+      (push (format "the run ended in %S, not handed-off: the kernel did not settle the handoff"
                     (plist-get result :state))
+            failures))
+    (when demand
+      (push "the demand road of the spent budget landed beside the kernel road"
             failures))
     (unless (eq t (plist-get result :given))
       (push "the kernel never marked the checkpoint of the output budget as given"
             failures))
-    (unless (= 1 (length checkpoints))
-      (push (format "the journal holds %d records of the checkpoint of the output budget, not 1"
-                    (length checkpoints))
+    (unless (= 2 (length percent))
+      (push (format "the journal holds %d records of the checkpoint of the output budget, not 2"
+                    (length percent))
             failures))
     (when checkpoint
       (unless path
@@ -221,13 +245,25 @@ its spent budget, and the checkpoint must have ridden before it."
       (unless (= yeah-check--budget (plist-get checkpoint :budget))
         (push (format "the record of the checkpoint names the budget %S, not %d"
                       (plist-get checkpoint :budget) yeah-check--budget)
+              failures))
+      (when (plist-get checkpoint :at_spent)
+        (push "the 65-percent checkpoint is marked as the spent-budget write"
+              failures)))
+    (when refresh
+      (unless (plist-get refresh :at_spent)
+        (push "the second checkpoint carries no at_spent mark: the kernel did not refresh the file"
+              failures))
+      (unless (equal path (plist-get refresh :path))
+        (push "the kernel refreshed a different file than the checkpoint named"
               failures)))
     (unless index
       (push "the checkpoint is not a record of the journal" failures))
-    (when (and index refusal)
-      (unless (< index refusal)
-        (push (format "the refusal of the spent budget (record %d) precedes the checkpoint (record %d)"
-                      refusal index)
+    (unless handoff-index
+      (push "the journal holds no handoff record" failures))
+    (when (and index handoff-index)
+      (unless (< index handoff-index)
+        (push (format "the kernel handoff (record %d) precedes the checkpoint (record %d)"
+                      handoff-index index)
               failures)))
     (when index
       (unless (cl-loop for r in records
@@ -252,7 +288,17 @@ its spent budget, and the checkpoint must have ridden before it."
                  (buffer-string))
           (push "the file of the checkpoint does not name the run" failures))
         (unless (string-match-p "Checkpoint percent: 65" (buffer-string))
-          (push "the file of the checkpoint does not name its percent" failures))))
+          (push "the file of the checkpoint does not name its percent" failures))
+        (unless (string-match-p "Checkpoint at the spent budget: yes"
+                                (buffer-string))
+          (push "the refreshed file does not name the spent-budget write"
+                failures))))
+    (when (and handoff path)
+      (unless (string-match-p (regexp-quote path)
+                              (format "%s" (or (plist-get handoff :next_step)
+                                               "")))
+        (push "the handoff does not name the checkpoint file in its next step"
+              failures)))
     (unless (>= spent yeah-check--budget)
       (push (format "the settled output of the run was %d tokens and the budget was %d: the run never crossed the budget"
                     spent yeah-check--budget)
@@ -266,4 +312,4 @@ its spent budget, and the checkpoint must have ridden before it."
       (kill-emacs 1)
     (kill-emacs 0)))
 
-;;; check-budget-checkpoint-fires-before-the-refusal.el ends here
+;;; check-budget-checkpoint-fires-before-the-handoff.el ends here

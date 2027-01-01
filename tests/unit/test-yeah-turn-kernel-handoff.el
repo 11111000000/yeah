@@ -302,9 +302,9 @@ the reason -- it never leaves the run waiting."
                        (signal 'user-error (list "the handoff tool broke")))))
             (yeah-kernel-handoff-test--run
              32768 65 (list 22000 5000)
-             '(progn
-                (yeah-kernel-handoff-test--wait control)
-                session)))))
+             (progn
+               (yeah-kernel-handoff-test--wait control)
+               session)))))
     (let* ((turn-ends (yeah-kernel-handoff-test--records session "turn-end"))
            (errors (yeah-kernel-handoff-test--records session "error")))
       (should (cl-find-if
