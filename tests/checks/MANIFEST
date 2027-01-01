@@ -89,6 +89,7 @@ tests/checks/check-git-tools.el
 tests/checks/check-gptel-hooks-live-in-one-module.sh
 tests/checks/check-gptel-is-the-only-call-site.el
 tests/checks/check-gptel-request-shape.el
+tests/checks/check-grep-answers-its-context.el
 tests/checks/check-grep-names-what-it-skipped.el
 tests/checks/check-handoff-continuation.el
 tests/checks/check-handoff-event.el

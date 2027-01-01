@@ -373,8 +373,119 @@ Return no more than LIMIT paths."
                          (+ (point-min) yeah-files--binary-sniff-length))
                     t)))
 
+(defconst yeah-files--grep-max-context 20
+  "Maximum number of context lines the grep tool adds around a match.
+The bound keeps the context from becoming a read of the whole file by
+another name: twenty lines around the match answers the question the
+search started, and a wider window is the work of the read tool.")
+
+(defun yeah-files--grep-context (context)
+  "Return CONTEXT clamped to 0..`yeah-files--grep-max-context'.
+Nil answers 0 -- today's flat answer.  An integer outside the bound is
+clamped into it; anything else is refused by name."
+  (cond
+   ((null context) 0)
+   ((not (integerp context))
+    (user-error "context must be an integer, got %S" (type-of context)))
+   (t (max 0 (min yeah-files--grep-max-context context)))))
+
+(defun yeah-files--grep-window (buffer line-number context)
+  "Return the CONTEXT lines around LINE-NUMBER in BUFFER as entries.
+The value is the list of (:line N :kind KIND :text TEXT) in file order;
+the match line itself carries KIND `match', the neighbours `context'.
+The window stops at the ends of the file, so the answer of a match on
+the first or the last line is not padded with lines that do not exist."
+  (with-current-buffer buffer
+    (save-excursion
+      (widen)
+      (goto-char (point-min))
+      (forward-line (1- (max 1 (- line-number context))))
+      (let ((line (max 1 (- line-number context)))
+            (last (+ line-number context))
+            (entries nil))
+        (while (and (<= line last) (not (eobp)))
+          (push (list :line line
+                      :kind (if (= line line-number) 'match 'context)
+                      :text (buffer-substring-no-properties
+                             (line-beginning-position)
+                             (line-end-position)))
+                entries)
+          (forward-line 1)
+          (setq line (1+ line)))
+        (nreverse entries)))))
+
+(defun yeah-files--grep-merge-window (group entries)
+  "Merge the window ENTRIES into GROUP and return the merged group.
+Both are in file order and the windows are contiguous, so a walk of
+ENTRIES is enough: a line ENTRIES shares with GROUP keeps the text
+GROUP holds, and a match line of ENTRIES that GROUP holds as a
+neighbour becomes a match line -- the line answers the search in its
+own right."
+  (dolist (entry entries group)
+    (let ((line (plist-get entry :line))
+          (found nil)
+          (tail group))
+      (while (and tail (not found))
+        (when (= line (plist-get (car tail) :line))
+          (setq found (car tail)))
+        (setq tail (cdr tail)))
+      (cond
+       (found
+        (when (eq (plist-get entry :kind) 'match)
+          (plist-put found :kind 'match)))
+       (t
+        (setq group (append group (list entry))))))))
+
+(defun yeah-files--grep-add-record (groups record)
+  "Add RECORD to GROUPS, merging into the last group when it touches it.
+RECORD is (:prefix PREFIX :line LINE :window ENTRIES), one match and
+its context.  A record whose prefix names the file of the last group
+and whose window overlaps the last line of that group extends it --
+the matches read as one region; any other record begins a new group,
+and the regions are separated by a `--' line in the answer.  GROUPS is
+in reverse order: the value pushes the group of RECORD on the front."
+  (let ((prefix (plist-get record :prefix))
+        (entries (plist-get record :window)))
+    (if (and groups
+             (string= (car (car groups)) prefix)
+             (<= (plist-get (car entries) :line)
+                 (plist-get (car (last (cdr (car groups)))) :line)))
+        (cons (cons prefix
+                    (yeah-files--grep-merge-window (cdr (car groups))
+                                                   entries))
+              (cdr groups))
+      (cons (cons prefix entries) groups))))
+
+(defun yeah-files--grep-format-group (prefix group)
+  "Format one GROUP of grep entries below PREFIX.
+A match line reads PREFIX:LINE:TEXT and a neighbour PREFIX-LINE:TEXT:
+the shape of `grep -C', the colon of the match, the hyphen of the
+neighbours."
+  (mapconcat
+   (lambda (entry)
+     (format "%s%s%d:%s"
+             prefix
+             (if (eq (plist-get entry :kind) 'match) ":" "-")
+             (plist-get entry :line)
+             (plist-get entry :text)))
+   group
+   "\n"))
+
+(defun yeah-files--grep-group-records (records)
+  "Merge the match RECORDS into groups of touching context.
+RECORDS is the list of (:prefix PREFIX :line LINE :window ENTRIES) in
+scan order; the value is the list of (PREFIX . ENTRIES) groups, each
+one region of matches and their neighbours, in answer order."
+  (let ((groups nil))
+    (dolist (record records)
+      (setq groups (yeah-files--grep-add-record groups record)))
+    (nreverse groups)))
+
 (defun yeah-files--grep-file (file pattern on-match)
-  "Search FILE for PATTERN, calling ON-MATCH with line number and text.
+  "Search FILE for PATTERN, calling ON-MATCH with the line and the buffer.
+ON-MATCH receives the line number of the match, its text, and the
+buffer it was read from -- the buffer lives only inside this scan, so
+a caller that wants the neighbours of the match reads them there.
 Skip large, unreadable, and likely binary files -- and say so: the
 return is nil when the file was searched, otherwise the reason it was
 skipped, `size' past `yeah-files--grep-max-file-size', `unreadable'
@@ -401,7 +512,8 @@ over a 2.8 MB session journal whose header line held the pattern."
               (funcall on-match
                        (line-number-at-pos (match-beginning 0))
                        (buffer-substring-no-properties
-                        (line-beginning-position) (line-end-position)))
+                        (line-beginning-position) (line-end-position))
+                       (current-buffer))
               (if (/= (point) previous-position)
                   (setq previous-position (point))
                 (if (< (point) (point-max))
@@ -409,8 +521,12 @@ over a 2.8 MB session journal whose header line held the pattern."
                   (setq done t))))
             nil)))))))
 
-(defun yeah-files--grep-single-file (pattern file limit)
+(defun yeah-files--grep-single-file (pattern file limit &optional context)
   "Search the single FILE for Emacs regexp PATTERN, at most LIMIT matches.
+With CONTEXT, each match gains up to CONTEXT lines before and after --
+an integer clamped to 0..`yeah-files--grep-max-context', and 0 keeps
+today's flat answer -- joined with the match, and the groups of
+matches whose context windows touch are separated by a `--' line.
 The matches are relative to the directory of the file: the answer of a
 file scope reads like the answer of a directory scope.  When the file
 is skipped -- past the size bound, binary, unreadable -- the answer
@@ -420,7 +536,11 @@ names the skip instead of reading as absence: the journal of
    "grep"
    (lambda ()
      (let* ((actual-limit (yeah-files--positive-integer limit 200 "limit"))
+            (actual-context (yeah-files--grep-context context))
             (directory (file-name-directory (expand-file-name file)))
+            (relative (file-relative-name (expand-file-name file)
+                                          directory))
+            (groups nil)
             (lines nil)
             (count 0)
             (truncated nil)
@@ -430,22 +550,34 @@ names the skip instead of reading as absence: the journal of
            (setq skipped
                  (yeah-files--grep-file
                   (expand-file-name file) pattern
-                  (lambda (line-number text)
+                  (lambda (line-number text buffer)
                     (setq count (1+ count))
                     (if (> count actual-limit)
                         (setq truncated t)
-                      (push (format "%s:%d:%s"
-                                    (file-relative-name (expand-file-name file)
-                                                        directory)
-                                    line-number text)
-                            lines)))))
+                      (if (= actual-context 0)
+                          (push (format "%s:%d:%s" relative line-number text)
+                                lines)
+                        (push (list :prefix relative
+                                    :line line-number
+                                    :window (yeah-files--grep-window
+                                             buffer line-number actual-context))
+                              groups))))))
          (error nil))
        (let* ((attributes (file-attributes file))
               (size (and attributes (or (file-attribute-size attributes) 0)))
-              (matches (nreverse lines)))
+              (matches (if (= actual-context 0)
+                           (nreverse lines)
+                         (yeah-files--grep-group-records (nreverse groups))))
+              (text (if (= actual-context 0)
+                        (mapconcat #'identity matches "\n")
+                      (mapconcat (lambda (group)
+                                   (yeah-files--grep-format-group
+                                    (car group) (cdr group)))
+                                 matches
+                                 "\n--\n"))))
          (yeah-result-ok
          (if matches
-             (concat (mapconcat #'identity matches "\n")
+             (concat text
                      (when truncated
                        (format "\n(%d more matches not shown here; raise the limit or narrow the pattern)"
                                (1+ (- count actual-limit)))))
@@ -458,12 +590,16 @@ names the skip instead of reading as absence: the journal of
            (list :skipped-files 1 :skipped-reason skipped))
          truncated))))))
 
-(defun yeah-files--grep (pattern &optional directory limit literal)
+(defun yeah-files--grep (pattern &optional directory limit literal context)
   "Search text files below DIRECTORY for Emacs regexp PATTERN.
 DIRECTORY may name a single file: the tool searches that file.  Return
 at most LIMIT path:line:text matches.  With LITERAL non-nil, PATTERN is
 searched as the string it is: a model that writes `a|b' for the shell
-finds the two characters instead of an empty alternation."
+finds the two characters instead of an empty alternation.  With
+CONTEXT, each match gains up to CONTEXT lines before and after -- an
+integer clamped to 0..`yeah-files--grep-max-context', and 0 keeps the
+flat answer -- joined with the match, with a `--' line between the
+groups of matches whose context windows touch."
   (unless (stringp pattern)
     (user-error "Pattern must be a string, got %S" (type-of pattern)))
   (let ((effective (if literal (regexp-quote pattern) pattern))
@@ -472,21 +608,27 @@ finds the two characters instead of an empty alternation."
                            (directory-file-name (expand-file-name directory))))
                      (file-exists-p (expand-file-name directory)))))
     (if target
-        (yeah-files--grep-single-file effective directory limit)
-      (yeah-files--grep-directory effective directory limit))))
+        (yeah-files--grep-single-file effective directory limit context)
+      (yeah-files--grep-directory effective directory limit context))))
 
-(defun yeah-files--grep-directory (pattern &optional directory limit)
+(defun yeah-files--grep-directory (pattern &optional directory limit context)
   "Search the text files below the DIRECTORY for PATTERN.
-Return at most LIMIT path:line:text matches.  The scan of the directory
+Return at most LIMIT path:line:text matches.  With CONTEXT, each match
+gains up to CONTEXT lines before and after -- an integer clamped to
+0..`yeah-files--grep-max-context', and 0 keeps the flat answer --
+joined with the match, with a `--' line between the groups of matches
+whose context windows touch.  The scan of the directory
 is bounded by `yeah-files-grep-max-scan-bytes': a search that stops at
 the bound says so, so the model knows what was not searched."
   (yeah-files--protect
    "grep"
    (lambda ()
      (let ((root (yeah-files--canonical-directory directory))
-           (actual-limit (yeah-files--positive-integer limit 200 "limit")))
+           (actual-limit (yeah-files--positive-integer limit 200 "limit"))
+           (actual-context (yeah-files--grep-context context)))
        (yeah-files--validate-regexp pattern)
        (let ((files (plist-get (yeah-files--discover root) :files))
+             (groups nil)
              (lines nil)
              (count 0)
              (truncated nil)
@@ -519,14 +661,22 @@ the bound says so, so the model knows what was not searched."
                    (setq skipped
                          (yeah-files--grep-file
                           file pattern
-                          (lambda (line-number text)
+                          (lambda (line-number text buffer)
                             (if (= count actual-limit)
                                 (progn
                                   (setq truncated t)
                                   (throw 'yeah-files--grep-done nil))
                               (setq count (1+ count))
-                              (push (format "%s:%d:%s\n" relative line-number text)
-                                    lines)))))
+                              (if (= actual-context 0)
+                                  (push (format "%s:%d:%s\n"
+                                                relative line-number text)
+                                        lines)
+                                (push (list :prefix relative
+                                            :line line-number
+                                            :window (yeah-files--grep-window
+                                                     buffer line-number
+                                                     actual-context))
+                                      groups))))))
                  (file-error (setq skipped nil))
                  (error (setq skipped nil
                               skipped-unreadable (1+ skipped-unreadable))))
@@ -561,14 +711,22 @@ the bound says so, so the model knows what was not searched."
                                    :scanned-files scanned-files
                                    :scanned-bytes scanned-bytes
                                    :note stopped-note)))))
-           (if (and (= count 0) (null lines))
+           (if (and (= count 0) (null lines) (null groups))
                (yeah-result-ok
                 (concat (format "No matches for %S below %s." pattern root)
                         skip-note
                         (yeah-files--grep-pipe-note pattern))
                 metadata)
              (yeah-result-from-output
-              (concat (mapconcat #'identity (nreverse lines) "")
+              (concat (if (= actual-context 0)
+                          (mapconcat #'identity (nreverse lines) "")
+                        (mapconcat (lambda (group)
+                                     (concat (yeah-files--grep-format-group
+                                              (car group) (cdr group))
+                                             "\n"))
+                                   (yeah-files--grep-group-records
+                                    (nreverse groups))
+                                   "--\n"))
                       (or skip-note ""))
               nil
               metadata))))))))
@@ -595,11 +753,12 @@ the bound says so, so the model knows what was not searched."
          :output-limit yeah-files--output-limit
          :handler #'yeah-files--glob)
    (list :name "grep"
-         :description "Search the text files below a directory -- or one named file -- for an Emacs regexp and return path:line:text matches; it returns the matches, not the whole file. To find where a symbol of the code is defined, use xref-definitions instead of grepping for defuns. Pass literal true to search for the pattern as the plain string it is (a model that writes a|b for a shell means the two characters, not an alternation)."
+         :description "Search the text files below a directory -- or one named file -- for an Emacs regexp and return path:line:text matches; it returns the matches, not the whole file. To find where a symbol of the code is defined, use xref-definitions instead of grepping for defuns. Pass literal true to search for the pattern as the plain string it is (a model that writes a|b for a shell means the two characters, not an alternation). Pass context N (an integer, clamped to 0..20, default 0) to gain up to N lines before and after each match: context lines read path-line:text, match lines path:line:text, and a -- line separates the groups of matches whose context windows touch; the answer stays under the same bound as without context."
          :input (list (list :name "pattern" :type 'string)
                       (list :name "directory" :type 'string :optional t)
                       (list :name "limit" :type 'integer :optional t)
-                      (list :name "literal" :type 'boolean :optional t))
+                      (list :name "literal" :type 'boolean :optional t)
+                      (list :name "context" :type 'integer :optional t))
          :kind "search"
          :risk "read"
          :handler #'yeah-files--grep)))
