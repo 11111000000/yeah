@@ -4,6 +4,47 @@ All notable changes to Yeah are documented here, one section per
 release, newest first.  Dates are ISO, in UTC.  One bullet per
 user-visible change.
 
+## v0.25.0 — 2027-01-02
+
+Waves i327–i355: the answers that land, and the journal that reads
+like the chat it is.
+
+- the turn keeps its answer: an explicit `finish.answer` survives
+  mid-road words after the last real tool call (i353), a provider cut
+  names its stop reason — `length` means the refused calls, `stop` and
+  `tool_calls` mean the run is safe, a missing word falls back to the
+  usage reading (i354) — and the calls of a cut response are not
+  executed: the bound of one response (i335)
+- `edit` takes a list of pairs and applies the batch atomically —
+  everything or a refusal, with one diff for the whole batch and the
+  retry version covering it all (i350); `grep` answers with its
+  matched context (`:context` 0–20), so seeing the line in place no
+  longer needs a follow-up read (i347); a piped command answers the
+  failing code instead of the pipe's (i351)
+- the handoff holds the run together: the kernel settles the handoff
+  at the spent budget (i338), the settlement names only the files
+  still missing (i341), the default output budget rides the measured
+  ladder to 131072 (i337), and a stale edit gets one safe retry
+  instead of dying mid-answer (i328)
+- the journal reads like the chat it is: activity call groups collapse
+  by default with nested folds kept inside (i349), a permission grant
+  sits beside its call (i355, reworking i310), the follow watermark
+  yields to the finger (i348), and the copy-key walker reads both
+  transient shapes of the kill ring (i330)
+- sessions open fast and tolerate what they find: the list lives on
+  the cheap index (i339, i352), a torn session file no longer breaks
+  the list or errors on open (i336), the sidebar becomes a page on a
+  narrow frame (i332), and the compact layout keeps one sheet (i329)
+- the unattended roads name themselves: the live-task launcher forks
+  its own session and names its child instead of dying silently (i331);
+  the wave allocator counts origin/main, the worktrees and the
+  changelog, so parallel waves stop colliding (i334); the claim budget
+  rises to 150 and the recent waves sit in the standing spec (i343,
+  i344)
+- the site speaks from the tree: the numbers are recomputed out of the
+  tree at every build (i340, i345), and the remark-study count is
+  corrected — terminality counted without the finish call (i342)
+
 ## v0.24.0 — 2026-12-31
 
 Waves i313–i326: the road that holds, and the tools that answer with
