@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
 <title>Yeah Mobile — Emacs 31.1 for Android</title>
-    <meta name="description" content="Yeah Mobile: GNU Emacs 31.1 for Android with the Yeah agent, TLS and text shaping in one signed APK. Download v0.89, install steps and the build journal.">
+    <meta name="description" content="Yeah Mobile: GNU Emacs 31.1 for Android with the Yeah agent, TLS and text shaping in one signed APK. Download v0.90, install steps and the build journal.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#d9d9d9">
 <meta property="og:type" content="website">
@@ -155,7 +155,7 @@
       <span class="header-line__left">
         <span class="header-line__item">Yeah Mobile</span>
         <span class="header-line__sep" aria-hidden="true">·</span>
-        <span class="header-line__item">v0.89</span>
+        <span class="header-line__item">v0.90</span>
       </span>
       <span class="header-line__right">
         <span class="header-line__item">arm64 · org.yeah.mobile</span>
@@ -179,21 +179,21 @@
             <img class="mobile-hero__icon" src="icon.png?v=3" alt="The Yeah Mobile application icon: the white Y mark over the brand purple.">
             <div>
               <h1 id="mobile-title" class="headline">Yeah Mobile</h1>
-              <p class="mobile-hero__sub">GNU Emacs 31.1 for Android · v0.89 · arm64</p>
+              <p class="mobile-hero__sub">GNU Emacs 31.1 for Android · v0.90 · arm64</p>
             </div>
           </div>
 
-          <a class="dl-button" href="https://github.com/11111000000/yeah-mobile/releases/download/v0.89/yeah-mobile-v0.89-arm64.apk">
+          <a class="dl-button" href="https://github.com/11111000000/yeah-mobile/releases/download/v0.90/yeah-mobile-v0.90-arm64.apk">
             <img class="dl-button__icon" src="icon.png?v=3" alt="">
             <span class="dl-button__text">
               <span class="dl-button__title">Download for Android</span>
-              <span class="dl-button__meta">v0.89 · arm64 · 99 MB · signed APK</span>
+              <span class="dl-button__meta">v0.90 · arm64 · 99 MB · signed APK</span>
               <span class="dl-button__warn">Regular update over v0.70; over v0.69 and older — uninstall first (the key changed).</span>
             </span>
             <span class="dl-button__mx" aria-hidden="true">M-x yeah-download</span>
           </a>
 
-          <p class="mobile-sha">sha256 <code>06df2b7753c670624d7adb708c58eece04b6c36cc15f27d7cbded77f0cbf59b1</code></p>
+          <p class="mobile-sha">sha256 <code>e106c7c044d4f75411f39c87cb322880991c7290581ded6a6deb270155850397</code></p>
 
           <p class="lead lead--wide">
             A private distribution for Android, in three layers: a Unix
@@ -234,6 +234,15 @@
         <div class="window__body">
           <p class="comment">;; The journal of builds: what changed and why.</p>
           <h2 id="changelog-title" class="headline">The journal of builds</h2>
+
+          <p class="paper__meta"><strong>v0.90</strong> — 2027-01-02</p>
+          <ul>
+            <li>The unfolded details of a tool call scroll with the finger again: their arguments and result are reading text, not one screen-sized button.  The compact row still opens them, and a small Close control folds them back.</li>
+            <li>The journal carries a scroll thumb on its right edge; the far edges of the frame rise at rest, and the unfolded block names the tool and the command first.</li>
+            <li>The sessions sidebar opens fast — it reads the header and the tail of each journal on the light index — and opens a session where its journal lives; a session whose journal is gone, or whose project cannot be named, says so instead of opening into nothing.</li>
+            <li>The kernel follow fix rides the mobile fork, and the payload kernel rides the parent main at 422cec6 (v0.25.0, waves i327–i355).</li>
+            <li>Installs as a regular update over v0.70+ — the key and the sessions stay.</li>
+          </ul>
 
           <p class="paper__meta"><strong>v0.89</strong> — 2027-01-01</p>
           <ul>
